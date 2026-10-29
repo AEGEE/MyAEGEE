@@ -20,6 +20,7 @@ const questionLines = require('./question_lines');
 const questions = require('./questions');
 const candidates = require('./candidates');
 const plenaries = require('./plenaries');
+const votings = require('./votings');
 const Bugsnag = require('./bugsnag');
 const cron = require('./cron');
 const imageserv = require('./imageserv');
@@ -36,6 +37,8 @@ const MassMailerRouter = express.Router({ mergeParams: true });
 const VotesAmountRouter = express.Router({ mergeParams: true });
 const PositionsRouter = express.Router({ mergeParams: true });
 const CandidatesRouter = express.Router({ mergeParams: true });
+const VotingsRouter = express.Router({ mergeParams: true });
+const MyVoteRouter = express.Router({ mergeParams: true });
 const PlenariesRouter = express.Router({ mergeParams: true });
 const QuestionLinesRouter = express.Router({ mergeParams: true });
 const QuestionsRouter = express.Router({ mergeParams: true });
@@ -184,6 +187,23 @@ PlenariesRouter.put('/:plenary_id', plenaries.findPlenary, plenaries.editPlenary
 PlenariesRouter.get('/:plenary_id', plenaries.findPlenaryWithAttendances);
 PlenariesRouter.post('/:plenary_id/attendance/mark', plenaries.findPlenary, plenaries.markPlenaryAttendance);
 
+// The vote route of a delegate only asks core who the user is (no permissions, no fetchEvent),
+// because all delegates of the Agora use it at the same moment.
+MyVoteRouter.use(middlewares.authenticateMember, votings.findVotingForMember);
+MyVoteRouter.get('/', votings.getMyVote);
+MyVoteRouter.put('/', votings.submitMyVote);
+
+VotingsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, votings.checkIfAgora);
+VotingsRouter.get('/', votings.listVotings);
+VotingsRouter.post('/', votings.createVoting);
+VotingsRouter.get('/:voting_id', votings.findVoting, votings.getVoting);
+VotingsRouter.put('/:voting_id', votings.findVoting, votings.editVoting);
+VotingsRouter.delete('/:voting_id', votings.findVoting, votings.deleteVoting);
+VotingsRouter.put('/:voting_id/open', votings.findVoting, votings.openVoting);
+VotingsRouter.put('/:voting_id/close', votings.findVoting, votings.closeVoting);
+VotingsRouter.get('/:voting_id/progress', votings.findVoting, votings.getProgress);
+VotingsRouter.get('/:voting_id/result', votings.findVoting, votings.getResult);
+
 server.use(endpointsMetrics.addEndpointMetrics);
 server.use('/events/:event_id/massmailer', endpointsMetrics.recordMountPath('/events/:event_id/massmailer'), MassMailerRouter);
 server.use('/events/:event_id/memberslists', endpointsMetrics.recordMountPath('/events/:event_id/memberslists'), MembersListsRouter);
@@ -191,6 +211,9 @@ server.use('/events/:event_id/question-lines', endpointsMetrics.recordMountPath(
 server.use('/events/:event_id/question-lines/:question_line_id/questions', endpointsMetrics.recordMountPath('/events/:event_id/question-lines/:question_line_id/questions'), QuestionsRouter);
 server.use('/events/:event_id/applications', endpointsMetrics.recordMountPath('/events/:event_id/applications'), ApplicationsRouter);
 server.use('/events/:event_id/applications/:application_id', endpointsMetrics.recordMountPath('/events/:event_id/applications/:application_id'), SingleApplicationRouter);
+// Mounted before EventsRouter: its middlewares run for every path under /events/:event_id.
+server.use('/events/:event_id/votings/:voting_id/my-vote', endpointsMetrics.recordMountPath('/events/:event_id/votings/:voting_id/my-vote'), MyVoteRouter);
+server.use('/events/:event_id/votings', endpointsMetrics.recordMountPath('/events/:event_id/votings'), VotingsRouter);
 server.use('/events/:event_id', endpointsMetrics.recordMountPath('/events/:event_id'), EventsRouter);
 server.use('/events/:event_id/votes-amounts', endpointsMetrics.recordMountPath('/events/:event_id/votes-amounts'), VotesAmountRouter);
 server.use('/events/:event_id/plenaries', endpointsMetrics.recordMountPath('/events/:event_id/plenaries'), PlenariesRouter);

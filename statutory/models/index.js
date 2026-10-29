@@ -15,6 +15,9 @@ const Attendance = require('./Attendance');
 const Image = require('./Image');
 const QuestionLine = require('./QuestionLine');
 const Question = require('./Question');
+const Voting = require('./Voting');
+const VotingBodyAllotment = require('./VotingBodyAllotment');
+const VotingDelegateVote = require('./VotingDelegateVote');
 
 Event.hasMany(Application, { foreignKey: 'event_id' });
 Event.hasMany(MembersList, { foreignKey: 'event_id' });
@@ -53,6 +56,18 @@ QuestionLine.hasMany(Question, { foreignKey: 'question_line_id' });
 Application.hasMany(Question, { foreignKey: 'application_id' });
 Question.belongsTo(Application, { foreignKey: 'application_id' });
 
+Event.hasMany(Voting, { foreignKey: 'event_id' });
+Voting.belongsTo(Event, { foreignKey: 'event_id' });
+
+Voting.hasMany(VotingBodyAllotment, { foreignKey: 'voting_id' });
+VotingBodyAllotment.belongsTo(Voting, { foreignKey: 'voting_id' });
+
+Voting.hasMany(VotingDelegateVote, { foreignKey: 'voting_id' });
+VotingDelegateVote.belongsTo(Voting, { foreignKey: 'voting_id' });
+
+Application.hasMany(VotingDelegateVote, { foreignKey: 'application_id' });
+VotingDelegateVote.belongsTo(Application, { foreignKey: 'application_id' });
+
 const models = [
     Event,
     Application,
@@ -66,7 +81,10 @@ const models = [
     Attendance,
     Image,
     QuestionLine,
-    Question
+    Question,
+    Voting,
+    VotingBodyAllotment,
+    VotingDelegateVote
 ];
 
 // The length of a string column (255 unless the model says otherwise), also for the
