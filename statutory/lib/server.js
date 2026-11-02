@@ -22,6 +22,7 @@ const candidates = require('./candidates');
 const plenaries = require('./plenaries');
 const votings = require('./votings');
 const voteAuthorisations = require('./vote_authorisations');
+const proposals = require('./proposals');
 const Bugsnag = require('./bugsnag');
 const cron = require('./cron');
 const imageserv = require('./imageserv');
@@ -41,6 +42,7 @@ const CandidatesRouter = express.Router({ mergeParams: true });
 const VotingsRouter = express.Router({ mergeParams: true });
 const MyVoteRouter = express.Router({ mergeParams: true });
 const VoteAuthorisationsRouter = express.Router({ mergeParams: true });
+const ProposalsRouter = express.Router({ mergeParams: true });
 const PlenariesRouter = express.Router({ mergeParams: true });
 const QuestionLinesRouter = express.Router({ mergeParams: true });
 const QuestionsRouter = express.Router({ mergeParams: true });
@@ -211,6 +213,12 @@ VoteAuthorisationsRouter.use(middlewares.authenticateUser, middlewares.ensureAut
 VoteAuthorisationsRouter.get('/', voteAuthorisations.listAuthorisations);
 VoteAuthorisationsRouter.put('/:body_id', voteAuthorisations.findBody, voteAuthorisations.confirmAuthorisation);
 VoteAuthorisationsRouter.delete('/:body_id', voteAuthorisations.findBody, voteAuthorisations.withdrawAuthorisation);
+ProposalsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, proposals.checkIfAgora);
+ProposalsRouter.get('/', proposals.listProposals);
+ProposalsRouter.post('/', proposals.submitProposal);
+ProposalsRouter.get('/:proposal_id', proposals.findProposal, proposals.getProposal);
+ProposalsRouter.put('/:proposal_id', proposals.findProposal, proposals.editProposal);
+ProposalsRouter.put('/:proposal_id/status', proposals.findProposal, proposals.setProposalStatus);
 
 server.use(endpointsMetrics.addEndpointMetrics);
 server.use('/events/:event_id/massmailer', endpointsMetrics.recordMountPath('/events/:event_id/massmailer'), MassMailerRouter);
@@ -223,6 +231,7 @@ server.use('/events/:event_id/applications/:application_id', endpointsMetrics.re
 server.use('/events/:event_id/votings/:voting_id/my-vote', endpointsMetrics.recordMountPath('/events/:event_id/votings/:voting_id/my-vote'), MyVoteRouter);
 server.use('/events/:event_id/votings', endpointsMetrics.recordMountPath('/events/:event_id/votings'), VotingsRouter);
 server.use('/events/:event_id/vote-authorisations', endpointsMetrics.recordMountPath('/events/:event_id/vote-authorisations'), VoteAuthorisationsRouter);
+server.use('/events/:event_id/proposals', endpointsMetrics.recordMountPath('/events/:event_id/proposals'), ProposalsRouter);
 server.use('/events/:event_id', endpointsMetrics.recordMountPath('/events/:event_id'), EventsRouter);
 server.use('/events/:event_id/votes-amounts', endpointsMetrics.recordMountPath('/events/:event_id/votes-amounts'), VotesAmountRouter);
 server.use('/events/:event_id/plenaries', endpointsMetrics.recordMountPath('/events/:event_id/plenaries'), PlenariesRouter);
