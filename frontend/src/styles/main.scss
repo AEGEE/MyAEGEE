@@ -494,6 +494,20 @@ a.has-text-info:focus {
   animation: rainbow-text 2s infinite;
 }
 
+// The easter egg stays, but stops moving (and keeps readable text) for people
+// who asked their device for less motion. Same for the page transition.
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-text {
+    animation: none;
+    color: $grey-dark;
+  }
+
+  .route-fade-enter-active,
+  .route-fade-leave-active {
+    transition: none;
+  }
+}
+
 /* for tooltips */
 .tooltip {
 	display: block !important;
