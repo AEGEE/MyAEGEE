@@ -33,7 +33,9 @@ $family-sans-serif: 'Open Sans', sans-serif;
 $primary: $blue-standard;
 $link: $blue;
 $info: $cyan;
-$success: $green;
+// White text on green standard is 2.00:1. Green dark carries white text at 4.84:1.
+// Green standard stays for elements without text on them (stripes, icons, progress bars).
+$success: $green-dark;
 $warning: $yellow;
 $danger: $red;
 $dark: $grey-dark;
@@ -148,6 +150,49 @@ h1, h2, h3, h4, h5, h6 {
 			color: $navbar-dropdown-item-hover-color;
 		}
 	}
+}
+
+// Info (blue light) can't carry white text (2.70:1), so info buttons and tags
+// are outlined in blue standard (5.50:1 on white) instead of filled.
+.button.is-info,
+.button.is-info.is-outlined {
+	background-color: transparent;
+	border-color: $blue-standard;
+	color: $blue-standard;
+
+	&:hover,
+	&.is-hovered,
+	&:focus,
+	&.is-focused {
+		background-color: $blue-standard;
+		border-color: $blue-standard;
+		color: $white;
+	}
+
+	&:active,
+	&.is-active {
+		background-color: $blue-dark;
+		border-color: $blue-dark;
+		color: $white;
+	}
+
+	&[disabled],
+	fieldset[disabled] & {
+		background-color: transparent;
+		border-color: $blue-standard;
+		color: $blue-standard;
+		box-shadow: none;
+	}
+
+	&.is-loading::after {
+		border-color: transparent transparent $blue-standard $blue-standard !important;
+	}
+}
+
+.tag.is-info:not(.is-light) {
+	background-color: transparent;
+	box-shadow: inset 0 0 0 1px $blue-standard;
+	color: $blue-standard;
 }
 
 @import '~nprogress/nprogress.css';
