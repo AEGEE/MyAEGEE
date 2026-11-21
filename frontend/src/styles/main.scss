@@ -18,6 +18,13 @@ $yellow-dark: #cf9800;
 $grey-light: #c5c6c6;
 $grey-standard: #898989;
 $grey-dark: #434242;
+// VIM p11 background tones, one per colour.
+$blue-background: #b2d6ff;
+$red-background: #ffb6b2;
+$green-background: #e5e6bb;
+$purple-background: #e6bde5;
+$yellow-background: #fff0b2;
+$grey-background: #ebecec;
 $black: #000000;
 $white: #FFFFFF;
 
@@ -40,7 +47,7 @@ $warning: $yellow;
 $danger: $red;
 $dark: $grey-dark;
 $text: $grey-dark;
-$background: $grey-light;
+$background: $grey-background; // was grey light #C5C6C6: hovers, tags and disabled fields looked heavy
 $link: $blue;
 $family-primary: $family-sans-serif;
 
@@ -68,6 +75,12 @@ $menu-label-letter-spacing: 0;
 	--purple-light: #{$purple-light};
 	--white-ter: #fafafa;
 	--yellow-light: #{$yellow-light};
+	--blue-background: #{$blue-background};
+	--red-background: #{$red-background};
+	--green-background: #{$green-background};
+	--purple-background: #{$purple-background};
+	--yellow-background: #{$yellow-background};
+	--grey-background: #{$grey-background};
 }
 
 $fa-font-path: "../fonts" !default;
