@@ -195,6 +195,21 @@ h1, h2, h3, h4, h5, h6 {
 	color: $blue-standard;
 }
 
+// A visible keyboard focus ring: 2px VIM blue dark (10.48:1 on white) instead of
+// Bulma's 25% blue glow (1.44:1). :focus-visible keeps it away from mouse clicks.
+:focus-visible {
+	outline: 2px solid $blue-dark;
+	outline-offset: 2px;
+}
+
+// Buefy hides the real checkbox/radio/switch input, so draw the ring on its visual twin.
+.b-checkbox.checkbox input:focus-visible + .check,
+.b-radio.radio input:focus-visible + .check,
+.switch input[type=checkbox]:focus-visible + .check {
+	outline: 2px solid $blue-dark;
+	outline-offset: 2px;
+}
+
 @import '~nprogress/nprogress.css';
 
 .has-text-pre-wrap {
