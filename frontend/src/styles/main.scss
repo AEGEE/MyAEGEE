@@ -239,6 +239,28 @@ h1, h2, h3, h4, h5, h6 {
 	}
 }
 
+// Status text uses the dark shade of each hue; the bright fills stay as they are.
+// (.has-text-success and .help.is-success already follow $success, green dark: 4.84:1.)
+.has-text-success,
+.help.is-success {
+	color: $green-dark !important;
+}
+
+.has-text-info,
+.help.is-info {
+	color: $blue-standard !important; // 5.50:1
+}
+
+a.has-text-info:hover,
+a.has-text-info:focus {
+	color: $blue-dark !important;
+}
+
+.has-text-warning,
+.help.is-warning {
+	color: $yellow-text !important; // 4.81:1
+}
+
 @import '~nprogress/nprogress.css';
 
 .has-text-pre-wrap {
