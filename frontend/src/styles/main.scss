@@ -304,12 +304,14 @@ a.has-text-info:focus {
 		text-underline-offset: 2px;
 	}
 
-	table a:not(.button),
-	.tabs a,
-	.menu a,
-	.pagination a,
-	.breadcrumb a {
+	// Same :not() chain as above so these win on specificity.
+	:is(table, .tabs, .menu, .pagination, .breadcrumb) a:not(.button):not(.tag):not(.dropdown-item) {
 		text-decoration: none;
+	}
+
+	// ...except running text that sits in a table cell, e.g. an event description.
+	:is(td, th) :is(.content, .markdown) a:not(.button):not(.tag):not(.dropdown-item) {
+		text-decoration: underline;
 	}
 }
 
