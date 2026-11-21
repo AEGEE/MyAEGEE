@@ -44,6 +44,19 @@ $background: $grey-light;
 $link: $blue;
 $family-primary: $family-sans-serif;
 
+// Approved screen shades (not VIM values): placeholder grey (4.61:1 on white)
+// and the yellow text shade (4.81:1 on white).
+$placeholder-grey: #757575;
+$yellow-text: #926c00;
+
+// Field and default-button borders: #DBDBDB was 1.38:1 against white.
+// VIM grey standard is 3.50:1; hover goes darker, not lighter.
+$input-border-color: $grey-standard;
+$input-hover-border-color: $grey-dark;
+$button-border-color: $grey-standard;
+$button-hover-border-color: $grey-dark;
+$input-placeholder-color: $placeholder-grey;
+
 :root {
 	--blue-light: #{$blue-light};
 	--red-light: #{$red-light};
@@ -208,6 +221,22 @@ h1, h2, h3, h4, h5, h6 {
 .switch input[type=checkbox]:focus-visible + .check {
 	outline: 2px solid $blue-dark;
 	outline-offset: 2px;
+}
+
+// Buefy hardcodes the switch's off-track to $grey-light (1.71:1 against white),
+// with a knob in the same colour. Grey standard track, white knob (3.50:1).
+.switch {
+	input[type=checkbox] + .check {
+		background: $grey-standard;
+
+		&::before {
+			background: $white;
+		}
+	}
+
+	&:hover input[type=checkbox]:not(:checked) + .check {
+		background: $grey-dark;
+	}
 }
 
 @import '~nprogress/nprogress.css';
