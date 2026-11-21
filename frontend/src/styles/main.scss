@@ -57,6 +57,10 @@ $button-border-color: $grey-standard;
 $button-hover-border-color: $grey-dark;
 $input-placeholder-color: $placeholder-grey;
 
+// Sidebar group labels: Bulma's #7A7A7A at 12px is 4.27:1; grey dark is 10.02:1.
+$menu-label-color: $grey-dark;
+$menu-label-letter-spacing: 0;
+
 :root {
 	--blue-light: #{$blue-light};
 	--red-light: #{$red-light};
@@ -259,6 +263,12 @@ a.has-text-info:focus {
 .has-text-warning,
 .help.is-warning {
 	color: $yellow-text !important; // 4.81:1
+}
+
+// Sentence case reads easier than spaced capitals (CG p10).
+.menu-label {
+	font-weight: 600;
+	text-transform: none;
 }
 
 @import '~nprogress/nprogress.css';
