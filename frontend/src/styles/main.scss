@@ -43,6 +43,10 @@ $info: $cyan;
 // White text on green standard is 2.00:1. Green dark carries white text at 4.84:1.
 // Green standard stays for elements without text on them (stripes, icons, progress bars).
 $success: $green-dark;
+// Bulma derives the text colour of light success variants (is-light buttons
+// and tags, message bodies) from $success; derived from green dark it comes out
+// as a pale green (1.98:1). Pin it to green dark.
+$success-dark: $green-dark;
 $warning: $yellow;
 $danger: $red;
 $dark: $grey-dark;
