@@ -136,15 +136,6 @@ local files with their `.ts` extension. `npm run lint` runs eslint and `tsc --no
 
 Core's seed permissions are CommonJS without types; `support/core.ts` loads them.
 
-## Known bugs
-
-Tests that document a bug that isn't fixed yet call `knownBug('reason', /expected error/)`, which marks
-them as expected to fail. Every error of the test has to match the regex: if the test fails for another
-reason (for example because its setup broke), it is reported as a real failure, with a `known-bug-mismatch`
-annotation in the HTML report. When the fix lands, Playwright reports the test as unexpectedly passing:
-remove the `knownBug` line in the same PR. Run `E2E_SHOW_KNOWN_BUGS=1 npm test` to run them as normal
-tests and see how they fail.
-
 ## CI
 
 The `e2e-test` CircleCI job (workflow `frontend-tests`) runs the same steps in `cimg/node` with a

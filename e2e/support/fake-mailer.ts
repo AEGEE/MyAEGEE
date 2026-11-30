@@ -9,6 +9,8 @@
 //   GET    /__mails/refused  -> the mails it refused, with the answer and every problem
 //   DELETE /__mails          -> clear the accepted mails (the refused ones stay, so that no
 //                               test can hide a mail that broke the contract)
+//   PUT    /__mails/fail-next?to=... -> return 503 for the next valid mail to this address
+//   DELETE /__mails/fail-next?to=... -> clear that failure if it was not used
 // The `mailContract` fixture in support/api.ts fails a test during which a mail was refused.
 import http from 'node:http';
 
@@ -63,6 +65,7 @@ const send = (res: http.ServerResponse, status: number, body: unknown): void => 
 export const createFakeMailer = ({ log = (line: string) => { process.stderr.write(`${line}\n`); } } = {}): http.Server => {
     let mails: Record<string, unknown>[] = [];
     const refused: RefusedMail[] = [];
+    const failNext = new Set<string>();
 
     return http.createServer((req, res) => {
         let raw = '';
@@ -79,13 +82,29 @@ export const createFakeMailer = ({ log = (line: string) => { process.stderr.writ
                 const receivedAt = new Date().toISOString();
                 const answer = answerFor(mail);
                 if (answer.status === 200) {
-                    mails.push({ ...(mail as Record<string, unknown>), received_at: receivedAt });
+                    const validMail = mail as Record<string, unknown>;
+                    const recipients = [validMail.to].flat();
+                    const failingRecipient = recipients.find((to) => typeof to === 'string' && failNext.has(to));
+                    if (typeof failingRecipient === 'string') {
+                        failNext.delete(failingRecipient);
+                        return send(res, 503, { success: false, error: 'Test mail delivery unavailable' });
+                    }
+                    mails.push({ ...validMail, received_at: receivedAt });
                 } else {
                     const template = (mail as { template?: unknown } | null)?.template;
                     refused.push({ id: refused.length + 1, status: answer.status as 404 | 422, error: answer.body.error!, template, mail, received_at: receivedAt });
                     log(`fake mailer: refused a ${String(template)} mail with ${answer.status}: ${answer.body.error}`);
                 }
                 return send(res, answer.status, answer.body);
+            }
+
+            const [pathname, query] = (req.url ?? '').split('?');
+            if (pathname === '/__mails/fail-next' && (req.method === 'PUT' || req.method === 'DELETE')) {
+                const recipient = new URLSearchParams(query).get('to');
+                if (!recipient) return send(res, 400, { success: false, error: 'Missing recipient' });
+                if (req.method === 'PUT') failNext.add(recipient);
+                else failNext.delete(recipient);
+                return send(res, 200, { success: true });
             }
 
             if (req.url === '/__mails' && req.method === 'GET') {

@@ -25,7 +25,7 @@
         <p><strong>Total bodies listed:</strong> {{ limits.length }}</p>
         <p><strong>Bodies with custom limits: </strong>{{ limits.filter(l => !l.default).length }}</p>
 
-        <div class="table-container">
+        <div class="table-container" style="position: relative">
           <table class="table is-bordered is-striped is-narrow is-fullwidth">
             <thead>
               <tr>

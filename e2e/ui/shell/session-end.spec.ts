@@ -1,8 +1,7 @@
 // The session ending while a page is open: the member logs out from the account menu, or the
 // page gets a 401 that can no longer be renewed. Either way the app forgets the member at once,
 // while the page is still on screen, so every page that reads the member has to cope with
-// there being none. Each page of the small areas and of the shell ends on the login page,
-// without an error in the page (their areas are enforced: a console.error fails the test).
+// there being none. Each page ends on the login page without an error in the page.
 // When the session ends by itself, the page's requests are stopped: no error of the page shows
 // over the login page, the progress bar at the top finishes, and the member is told why.
 import { FIXED_NOW, ok } from '../support/factories/base.ts';
@@ -11,15 +10,15 @@ import { freezeTime, openAccountMenu, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
-const AREAS = ['auth', 'dashboard', 'static', 'resources', 'network', 'discounts'];
-
 // The pages a logged-in member stays on (the login page sends a member to the dashboard).
-const PAGES = ROUTES.filter((route) => AREAS.includes(route.area) && !redirectOf(route) && route.name !== 'oms.login');
+const PAGES = ROUTES.filter((route) => !redirectOf(route) && route.name !== 'oms.login');
 
-// Pages that ask the API nothing once they are open, so no request of theirs can get a 401.
+// Pages that make no authenticated request when opened. Logging out is still tested on them.
 const ASK_NOTHING = [
     'oms.about', 'oms.status', 'oms.bug_report', 'oms.confluence', 'oms.calendar',
-    'oms.resources.categories.create', 'oms.discounts.categories.create', 'oms.discounts.create'
+    'oms.resources.categories.create', 'oms.discounts.categories.create', 'oms.discounts.create',
+    'oms.bodies.bulk_import', 'oms.bodies.create', 'oms.bodies.new_member', 'oms.circles.create',
+    'oms.permissions.create', 'oms.statutory.create', 'oms.summeruniversity.seasons.create'
 ];
 
 const SESSION_ENDED = 'Your session has ended. Please log in again. Changes that were not saved are lost.';
@@ -40,6 +39,8 @@ for (const route of PAGES) {
 
         test('ends on the login page', async ({ page, layout }) => {
             await page.goto(route.url);
+            await expect(page).toHaveTitle(`MyAEGEE | ${route.label}`);
+            await page.waitForLoadState('networkidle');
 
             const account = await openAccountMenu(page, layout);
             await account.getByRole('button', { name: 'Logout' }).click();
@@ -68,9 +69,10 @@ for (const route of PAGES.filter((item) => item.auth && !ASK_NOTHING.includes(it
             for (const service of ['events', 'statutory', 'summeruniversity'] as const) {
                 api.on(`* ${service} *`, { status: 401, json: { success: false, message: 'Error fetching data: user is not authenticated.' } }, reason);
             }
-            api.on('* core *', { status: 401, json: { success: false, message: 'You are not authorized.' } }, reason);
+            const unauthorized = { status: 401, json: { success: false, message: 'You are not authorized.' } };
+            api.on('* core *', unauthorized, reason);
             const known = { optional: 'asked when the app starts, but not by every page of the app' };
-            api.on('GET core /members/me', () => ({ json: ok(me) }), known);
+            api.on('GET core /members/me', ({ headers }) => (headers['x-for-auth'] ? { json: ok(me) } : unauthorized), known);
             api.on('GET core /my_permissions', () => ({ json: ok(myPermissions) }), known);
             api.on('POST core /renew', { status: 403, json: { success: false, message: 'Token is not found.' } });
 
