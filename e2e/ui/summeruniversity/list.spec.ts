@@ -329,9 +329,9 @@ test.describe('Summer University list', () => {
         await expect(page.getByRole('button', { name: 'Load more events' })).toBeHidden();
 
         const menu = await openMenu(page, layout);
-        await menu.getByRole('button', { name: 'SU listing' }).click();
-        // The events have an "Organising" link too, in their own group, which stays closed.
-        await menu.getByRole('link', { name: 'Organising' }).click();
+        const summerUniversity = menu.getByRole('list', { name: 'Summer University', exact: true });
+        await expect(summerUniversity.getByRole('button', { name: 'SU listing' })).toHaveAttribute('aria-expanded', 'true');
+        await summerUniversity.getByRole('link', { name: 'Organising', exact: true }).click();
 
         await expect(page).toHaveURL('/summeruniversity/organizing');
         await expect(page.getByRole('article', { name: 'Organised by me' })).toBeVisible();
