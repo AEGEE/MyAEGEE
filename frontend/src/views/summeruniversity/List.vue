@@ -293,8 +293,8 @@ export default {
       if (this.$route.name === 'oms.summeruniversity.list.participating') return 'participating'
       if (this.$route.name === 'oms.summeruniversity.list.organizing') return 'organizing'
 
-      /* istanbul ignore next -- the view is only mounted by the three list routes above */
-      throw new Error('Unknown scope: ' + this.$route.name)
+      // The route can change before this view is destroyed.
+      return null
     },
     isLoadingSomething () {
       return this.isLoading.permissions || this.isLoading.events
@@ -318,6 +318,7 @@ export default {
     fetchData () {
       // The list asked for, also when the answer arrives on another route.
       const scope = this.scope
+      if (!scope) return
       this.isLoading.events = true
       if (this.source) this.source.cancel()
       this.source = this.axios.CancelToken.source()

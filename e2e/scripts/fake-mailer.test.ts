@@ -118,4 +118,21 @@ describe('the fake mailer', () => {
         assert.deepEqual(await get('/__mails'), []);
         assert.equal((await get<RefusedMail[]>('/__mails/refused')).length, refusedBefore);
     });
+
+    test('simulates one delivery failure for the selected recipient and still checks the contract', async () => {
+        const to = 'outage@example.com';
+        const control = `${base}/__mails/fail-next?to=${encodeURIComponent(to)}`;
+        const valid = confirmEmail(VALID_PARAMETERS);
+        const refusedBefore = (await get<RefusedMail[]>('/__mails/refused')).length;
+        assert.equal((await fetch(control, { method: 'PUT' })).status, 200);
+        assert.equal((await post(valid)).status, 200);
+        assert.equal((await post({ ...valid, to, parameters: {} })).status, 422);
+        assert.equal((await post({ ...valid, to })).status, 503);
+        assert.equal((await get<RefusedMail[]>('/__mails/refused')).length, refusedBefore + 1);
+        assert.equal((await post({ ...valid, to })).status, 200);
+
+        assert.equal((await fetch(control, { method: 'PUT' })).status, 200);
+        assert.equal((await fetch(control, { method: 'DELETE' })).status, 200);
+        assert.equal((await post({ ...valid, to })).status, 200);
+    });
 });

@@ -12,7 +12,7 @@
             </div>
           </div>
 
-          <div class="field is-grouped">
+          <div class="field is-grouped is-grouped-multiline">
             <div class="control">
               <button type="button" @click="exportDelegatesJc()" class="button is-primary">Export all delegates for OMS JC</button>
             </div>

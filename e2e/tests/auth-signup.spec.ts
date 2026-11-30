@@ -2,6 +2,7 @@
 // the confirmation link, confirming, logging in, and what the campaign decides.
 import { test, expect, mailLink } from '../support/api.ts';
 import { logInThroughPage, newAccount, removeAccount, signUpThroughPage } from '../support/auth-data.ts';
+import { url } from '../support/constants.ts';
 import { asAdmin, createCampaign } from '../support/core-data.ts';
 
 test.describe('signing up against core', () => {
@@ -66,6 +67,30 @@ test.describe('signing up against core', () => {
             await expect(page.getByRole('alert').filter({ hasText: 'The token is invalid.' })).toBeVisible();
         } finally {
             await remove();
+        }
+    });
+
+    test('a mailer outage returns 503 and the same signup can be retried', async ({ page, api, request }) => {
+        const account = newAccount('mail-outage');
+        const failure = `${url('mailer')}/__mails/fail-next?to=${encodeURIComponent(account.email)}`;
+        try {
+            await expect(await request.put(failure)).toBeOK();
+            await page.goto('/signup/default');
+            const [response] = await Promise.all([
+                page.waitForResponse((result) => result.request().method() === 'POST'
+                    && new URL(result.url()).pathname === '/api/core/signup/default'),
+                signUpThroughPage(page, account)
+            ]);
+            expect(response.status()).toBe(503);
+            await expect(page.getByRole('alert').filter({ hasText: 'The mail could not be sent, so nothing was saved. Please try again later.' })).toBeVisible();
+            await expect(page).toHaveURL('/signup/default');
+
+            await page.getByRole('button', { name: 'Register', exact: true }).click();
+            await expect(page).toHaveURL('/confirm_signup');
+            await api.waitForMail({ to: account.email, template: 'confirm_email.html' });
+        } finally {
+            await request.delete(failure);
+            await removeAccount(api, account.username)();
         }
     });
 

@@ -351,15 +351,9 @@ export async function loginInBrowser(page: Page, api: Api, username: Username): 
     }, [access, refresh]);
 }
 
-// eslint-disable-next-line no-control-regex
-const stripAnsi = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, '');
-
-// Expected errors of the known-bug tests in this worker, by test ID.
-const knownBugErrors = new Map<string, RegExp>();
-
 const LOCAL_HOSTS = ['127.0.0.1', 'localhost'];
 
-export const test = base.extend<{ api: Api; otherAntenna: TestAntenna; knownBugGuard: void; contractCheck: void; mailContract: void } & CoverageFixtures, CoverageWorkerFixtures>({
+export const test = base.extend<{ api: Api; otherAntenna: TestAntenna; contractCheck: void; mailContract: void } & CoverageFixtures, CoverageWorkerFixtures>({
     // Frontend coverage of the tests that open a browser, and the routes they visit
     // (only with E2E_COVERAGE=1, see support/coverage.ts).
     ...coverageFixtures('real'),
@@ -389,33 +383,11 @@ export const test = base.extend<{ api: Api; otherAntenna: TestAntenna; knownBugG
             expect(contractProblems(), 'fields of the factories that this test left unchecked').toEqual([]);
         }
     }, { auto: true }],
-    // Reports a known-bug test as a real failure when it fails with a different error
-    // than the documented one. Every error of the test has to match, so a soft
-    // assertion failing for another reason isn't hidden either.
-    knownBugGuard: [async ({}, use, testInfo) => { // eslint-disable-line no-empty-pattern
-        await use();
-
-        const expectedError = knownBugErrors.get(testInfo.testId);
-        knownBugErrors.delete(testInfo.testId);
-        if (!expectedError || testInfo.status !== 'failed') {
-            return;
-        }
-
-        const messages = testInfo.errors.map((error) => stripAnsi(error.message ?? ''));
-        if (messages.length === 0 || !messages.every((message) => expectedError.test(message))) {
-            testInfo.expectedStatus = 'passed';
-            testInfo.annotations.push({
-                type: 'known-bug-mismatch',
-                description: `Expected the failure to match ${expectedError}, so this is reported as a real failure.`
-            });
-        }
-    }, { auto: true }],
     // Fails a test during which the fake mailer refused a mail (support/fake-mailer.ts): a
     // service sent a mail that the real mailer would refuse too, so it would never arrive.
     // Many services only log a failed mail and answer the request as usual, so the test
     // would not notice otherwise. Always checked, also after a failure, because a refused
-    // mail often explains it. Declared after knownBugGuard, so it runs before that guard
-    // after the test and a known-bug test that also sends a broken mail is reported as failed.
+    // mail often explains it.
     mailContract: [async ({ api }, use) => {
         const before = Math.max(0, ...(await api.refusedMails()).map((mail) => mail.id));
         await use();
@@ -426,24 +398,6 @@ export const test = base.extend<{ api: Api; otherAntenna: TestAntenna; knownBugG
             + ' (fix the sender, or the contract and both renderers; a mail a service sends late can show up in the test after its own)').toEqual([]);
     }, { auto: true }]
 });
-
-const showKnownBugs = ['1', 'true'].includes(process.env.E2E_SHOW_KNOWN_BUGS ?? '');
-
-// Marks a test as documenting a known bug: it is expected to fail until the bug is fixed.
-// `expectedError` is a regex every failure of the test has to match; if the test fails for
-// another reason (e.g. its setup broke), it is reported as a real failure.
-// Set E2E_SHOW_KNOWN_BUGS=1 to run these as normal tests and see how they fail.
-export const knownBug = (reason: string, expectedError: RegExp): void => {
-    if (showKnownBugs) {
-        return;
-    }
-
-    // Without the global/sticky flags, test() doesn't keep state between calls.
-    const pattern = new RegExp(expectedError.source, expectedError.flags.replace(/[gy]/g, ''));
-    test.fail(true, reason);
-    test.info().annotations.push({ type: 'known-bug-error', description: String(pattern) });
-    knownBugErrors.set(test.info().testId, pattern);
-};
 
 // Details for a test that only checks behaviour of one module and belongs in that module's tests
 // (see "Scope" in the README). `npx playwright test --list --grep @move-to-module` lists them.

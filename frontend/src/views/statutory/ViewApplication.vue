@@ -1,5 +1,5 @@
 <template>
-  <div class="tile is-ancestor">
+  <div class="tile is-ancestor" v-if="loginUser">
     <div class="tile is-parent">
       <div class="tile is-child">
         <h1 class="title">See application on {{ event.name }}</h1>
