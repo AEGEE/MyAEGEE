@@ -97,14 +97,28 @@ test.describe('the comments and the fulfilment mail of the Antenna Criteria', ()
     });
 
     test('saving the mail texts sends the changed ones and takes the new texts', async ({ page, api }) => {
-        mockAcCheck(api, DEFAULT);
+        let release = (): void => {};
+        const held = new Promise<void>((resolve) => { release = resolve; });
+        const { agorae } = mockAcCheck(api, DEFAULT);
+        api.on('GET statutory /', async () => {
+            await held;
+            return { json: ok(agorae) };
+        });
         api.on('PUT network /mailComponent', ({ body: sent }) => ({ json: ok(mailComponent(sent as object)) }));
 
-        await loaded(page);
-        await acCheck(page).getByRole('button', { name: 'Change fulfilment email text' }).click();
+        const edit = acCheck(page).getByRole('button', { name: 'Change fulfilment email text' });
+        try {
+            await page.goto('/network/ac_check');
+            await expect(edit).toBeDisabled();
+        } finally {
+            release();
+        }
+        await edit.click();
         const texts = dialog(page, 'Change fulfilment email text');
+        const attendance = texts.getByLabel('Agora attendance');
+        await expect(attendance).toHaveValue('agora attendance text');
         await texts.getByLabel('Closing').fill('Kind regards, {netcom_name}');
-        await texts.getByLabel('Agora attendance').fill('');
+        await attendance.fill('');
         await texts.getByRole('button', { name: 'Save' }).click();
 
         await expect(toast(page, 'Mail components updated.')).toBeVisible();

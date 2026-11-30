@@ -22,7 +22,7 @@
               <button type="button" class="button is-info" v-if="hideSafeLocals" @click="toggleHideSafeLocals()">Show all Locals</button>
               <button type="button" class="button is-info" v-if="!hideSafeLocals" @click="toggleHideSafeLocals()">Show only Locals in danger</button>
 
-              <button type="button" class="button is-info" v-if="can.sendFulfilmentEmails" @click="openAntennaCriteriaMail()">Change fulfilment email text</button>
+              <button type="button" class="button is-info" v-if="can.sendFulfilmentEmails" :disabled="!selectedAgora || isLoading" @click="openAntennaCriteriaMail()">Change fulfilment email text</button>
             </div>
 
             <div class="antenna-criteria-check-table-scroll">
