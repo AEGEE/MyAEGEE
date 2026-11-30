@@ -1,6 +1,6 @@
 {
   "oms.network.ac_check": {
-    "color-contrast": 4
+    "color-contrast": 3
   },
   "oms.network.boards.list": {
     "color-contrast": 5
