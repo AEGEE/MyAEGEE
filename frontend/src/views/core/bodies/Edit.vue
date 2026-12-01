@@ -114,7 +114,7 @@
           <label class="label" for="body-country">Country</label>
           <div class="control">
             <div class="select">
-              <select id="body-country" v-model="body.country">
+              <select id="body-country" v-model="body.country" :disabled="!canEditBodyField('country')">
                 <option v-for="(country, index) in countries" v-bind:key="index">
                   {{ country }}
                 </option>
@@ -128,6 +128,7 @@
           <label class="label" for="body-founded-at">Founded at <span class="has-text-danger">*</span></label>
           <b-datepicker
             id="body-founded-at"
+            :disabled="!canEditBodyField('founded_at')"
             editable
             :mobile-native="false"
             :date-formatter="formatDate"
@@ -142,6 +143,7 @@
           <label class="label" for="body-founded-at">Founded at (if applicable)</label>
           <b-datepicker
             id="body-founded-at"
+            :disabled="!canEditBodyField('founded_at')"
             editable
             :mobile-native="false"
             :date-formatter="formatDate"
@@ -168,7 +170,7 @@
               id="body-gsuite-id"
               class="input"
               type="email"
-              :disabled="!can.editGsuite"
+              :disabled="!canSetGoogleFields"
               v-model="body.gsuite_id"
               placeholder="Type the Google Workspace email of the body"
             />
@@ -183,7 +185,7 @@
               id="body-google-group"
               class="input"
               type="email"
-              :disabled="!can.editGsuite"
+              :disabled="!canSetGoogleFields"
               v-model="body.google_group"
               placeholder="Type the Google Group of the body"
             />
@@ -350,12 +352,24 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['services']),
+    ...mapGetters({ services: 'services', globalPermissions: 'permissions' }),
+    canSetGoogleFields () {
+      return this.$route.params.id
+        ? this.can.editGsuite
+        : this.globalPermissions.some(permission => permission.combined === 'global:create:body')
+    },
     filteredShadowCircles () {
       return this.body.circles.filter((circle) => circle.name.toLowerCase().includes((this.autocompleteBody || '').toLowerCase()))
     }
   },
   methods: {
+    canEditBodyField (field) {
+      if (!this.$route.params.id) return true
+      const permission = ['global:update:body', 'local:update:body', 'join_request:update:body']
+        .map(scope => this.permissions.find(entry => entry.combined === scope))
+        .find(Boolean)
+      return !!permission && (!permission.filters?.length || permission.filters.includes(field))
+    },
     parseDate (date) {
       return date ? moment(date, 'YYYY-MM-DD').toDate() : null
     },
@@ -387,6 +401,7 @@ export default {
     saveBody () {
       if (
         ['antenna', 'contact antenna', 'contact'].includes(this.body.type)
+        && this.canEditBodyField('founded_at')
         && !this.body.founded_at
       ) {
         return this.$root.showError('Please set the founding date of the local.')

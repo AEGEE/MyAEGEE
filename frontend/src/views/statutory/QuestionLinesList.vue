@@ -148,7 +148,7 @@
               <button
                 type="button"
                 class="button is-small is-danger"
-                v-show="loginUser.id === props.row.application.id || can.manage_question_lines"
+                v-show="(loginUser && loginUser.id === props.row.application.user_id && selectedQuestionLine.status === 'open') || can.manage_question_lines"
                 @click="askDeleteQuestion(selectedQuestionLine, props.row, props.index)">
                 Delete
               </button>

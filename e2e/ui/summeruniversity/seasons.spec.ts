@@ -1,6 +1,7 @@
 // Seasons (/summeruniversity/seasons): the seasons of the Summer Universities and which one is
 // active.
 import { forbidden, ok } from '../support/factories/base.ts';
+import { permission } from '../support/factories/core.ts';
 import { suSeason } from '../support/factories/summeruniversity.ts';
 import { cellOf, dialog, expectEmptyTable, openMenu, tableRows, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
@@ -28,6 +29,10 @@ const PREVIOUS = suSeason({
 const DATABASE_DOWN = 'connect ECONNREFUSED 127.0.0.1:5432';
 
 test.describe('Summer University seasons', () => {
+    test.beforeEach(({ myPermissions }) => {
+        myPermissions.push(permission('global:manage_seasons:summeruniversity'));
+    });
+
     test('lists the seasons with their dates and the active one', async ({ page, api }) => {
         api.json('GET summeruniversity /seasons', ok([ACTIVE, PREVIOUS]));
         await page.goto('/summeruniversity/seasons');

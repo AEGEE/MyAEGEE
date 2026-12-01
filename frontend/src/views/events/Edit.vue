@@ -1,7 +1,8 @@
 <template>
   <div class="tile is-ancestor ">
     <div class="tile is-child">
-      <form @submit.prevent="saveEvent()">
+      <p v-if="editDenied">You are not allowed to edit this event.</p>
+      <form v-else @submit.prevent="saveEvent()">
         <div class="notification is-info" v-if="!$route.params.id">
           <div class="content">
             <p>If you want to upload an image, please do it from the event page after creating the event.</p>
@@ -719,6 +720,7 @@ export default {
         disableMobile: true
       },
       errors: {},
+      editDenied: false,
       isLoading: false,
       left: false,
       isSaving: false
@@ -984,6 +986,7 @@ export default {
 
       return this.axios.get(this.services['events'] + '/single/' + this.$route.params.id).then((eventsResponse) => {
         this.event = eventsResponse.data.data
+        this.editDenied = !eventsResponse.data.permissions.edit_event
 
         this.dates.starts = this.event.starts = new Date(this.event.starts)
         this.dates.ends = this.event.ends = new Date(this.event.ends)

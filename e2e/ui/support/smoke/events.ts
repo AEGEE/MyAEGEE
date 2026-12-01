@@ -28,7 +28,7 @@ export const smoke = (api: ApiMock): void => {
             question({ type: 'checkbox', description: 'I am vegetarian' }),
             question({ type: 'select', description: 'T-shirt size', values: ['S', 'M', 'L'] })
         ]
-    }), { permissions: eventPermissions() }));
+    }), { permissions: eventPermissions({ edit_event: true }) }));
     // The member hasn't applied yet: the application form.
     api.on('GET events /single/:id/applications/:application_id', { status: 404, json: notFound('Application with id me not found') });
     // The editor shows a map for in-person events.

@@ -1,7 +1,8 @@
 <template>
   <div class="tile is-ancestor">
     <div class="tile is-child">
-      <form @submit.prevent="saveEvent()">
+      <p v-if="editDenied">You are not allowed to edit this event.</p>
+      <form v-else @submit.prevent="saveEvent()">
         <div class="notification is-info" v-if="!$route.params.id">
           <div class="content">
             <p>If you want to upload an image, please do it from the event page after creating the event.</p>
@@ -879,6 +880,7 @@ export default {
         editFee: false
       },
       errors: {},
+      editDenied: false,
       isLoading: false,
       isSaving: false
     }
@@ -1159,6 +1161,7 @@ export default {
           if (load !== this.loads) return
 
           this.event = eventsResponse.data.data
+          this.editDenied = !eventsResponse.data.permissions.edit_summeruniversity
           this.can = eventsResponse.data.permissions
           this.can.editEventType = response.data.data.some(permission => permission.combined.endsWith('global:edit:su_type'))
           this.can.editFee = response.data.data.some(permission => permission.combined.endsWith('global:edit:su_fee'))

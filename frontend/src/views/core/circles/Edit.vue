@@ -33,7 +33,7 @@
     <hr />
 
     <div class="tile is-child" v-if="$route.params.id">
-      <div class="field">
+      <div class="field" v-if="canEditHierarchy">
         <label class="label" for="circle-parent">Parent circle</label>
         <div class="control">
           <div class="field has-addons">
@@ -75,6 +75,7 @@
               <button
                 type="button"
                 class="delete is-small"
+                v-if="canEditHierarchy"
                 :aria-label="'Remove child circle ' + childCircle.name"
                 @click="unsetAsParentCircle(childCircle)" />
             </span>
@@ -85,7 +86,7 @@
         </ul>
       </div>
 
-      <div class="field">
+      <div class="field" v-if="canEditHierarchy">
         <label class="label" for="circle-add-child">Add child circle</label>
         <div class="control">
           <div class="field has-addons">
@@ -119,6 +120,7 @@
               <button
                 type="button"
                 class="delete is-small"
+                v-if="canEditPermissions"
                 :aria-label="'Remove permission ' + permission.combined"
                 @click="deletePermission(permission)" />
             </span>
@@ -129,7 +131,7 @@
         </ul>
       </div>
 
-      <div class="field">
+      <div class="field" v-if="canEditPermissions">
         <label class="label" for="circle-add-permission">Add permission</label>
         <div class="control">
           <div class="field has-addons">
@@ -189,7 +191,15 @@ export default {
       isSaving: false
     }
   },
-  computed: mapGetters(['services']),
+  computed: {
+    ...mapGetters(['services', 'permissions']),
+    canEditHierarchy () {
+      return this.permissions.some(permission => permission.combined === 'global:put_parent:circle')
+    },
+    canEditPermissions () {
+      return this.permissions.some(permission => permission.combined === 'global:put_permissions:circle')
+    }
+  },
   methods: {
     fetchSomething (query, key, context) {
       if (!query) return

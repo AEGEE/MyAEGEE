@@ -116,7 +116,7 @@ export default {
       this.axios.get(this.services['core'] + '/my_permissions').then((response) => {
         const permissions = response.data.data
 
-        this.can.create = permissions.some(permission => permission.combined.endsWith('create:campaign'))
+        this.can.create = permissions.some(permission => permission.combined === 'global:create:campaign')
       }).catch((err) => {
         this.$root.showError('Could not fetch campaign list', err)
       })

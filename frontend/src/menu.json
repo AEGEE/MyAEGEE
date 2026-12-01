@@ -97,7 +97,8 @@
               "global:approve_event:nwm",
               "global:approve_event:training",
               "global:approve_event:conference",
-              "global:approve_event:cultural"
+              "global:approve_event:cultural",
+              "global:approve_event:thematic"
             ]
           },
           {

@@ -187,14 +187,14 @@
                   </td>
                   <td v-if="!body.email"><i>Not set.</i></td>
                 </tr>
-                <tr v-if="can.editGsuite">
+                <tr v-if="can.editBodyGlobally">
                   <th scope="row">Google Workspace account</th>
                   <td v-if="body.gsuite_id">
                     <a :href="'mailto:' + body.gsuite_id">{{ body.gsuite_id }}</a>
                   </td>
                   <td v-if="!body.gsuite_id"><i>Not set.</i></td>
                 </tr>
-                <tr v-if="can.editGsuite">
+                <tr v-if="can.editBodyGlobally">
                   <th scope="row">Google Group</th>
                   <td v-if="body.google_group">
                     <a :href="'mailto:' + body.google_group">{{ body.google_group }}</a>
@@ -221,7 +221,7 @@
                     }}</a>
                   </td>
                 </tr>
-                <tr v-if="can.viewShadowCircles">
+                <tr v-if="can.editBodyGlobally">
                   <th scope="row">Shadow circle</th>
                   <td v-if="body.shadow_circle">
                     <router-link
@@ -353,7 +353,7 @@ export default {
         updateBody: false,
         deleteBody: false,
         addMembers: false,
-        editGsuite: false
+        editBodyGlobally: false
       }
     }
   },
@@ -605,14 +605,13 @@ export default {
                 && ['contact', 'contact antenna', 'antenna'].includes(this.body.type)
               this.can.viewJoinRequests = this.permissions.some((permission) => permission.combined.endsWith('view:join_request'))
               this.can.viewCampaigns = this.permissions.some((permission) => permission.combined.endsWith('view:campaign'))
-              this.can.viewShadowCircles = this.permissions.some((permission) => permission.combined.endsWith('view:shadow_circle'))
-              this.can.createBoundCircles = this.permissions.some((permission) => permission.combined.endsWith('create:bound_circle'))
+              this.can.createBoundCircles = this.permissions.some((permission) => permission.combined.endsWith('create:circle'))
               this.can.manageBoards = this.permissions.some((permission) => permission.combined.endsWith('manage_network:boards'))
               this.can.updateBody = this.permissions.some((permission) => permission.combined.endsWith('update:body'))
-              this.can.deleteBody = this.permissions.some((permission) => permission.combined.endsWith('delete:body'))
+              this.can.deleteBody = this.permissions.some((permission) => permission.combined === 'global:delete:body')
               this.can.addMembers = this.permissions.some((permission) => permission.combined.endsWith('add_member:body'))
                 && this.permissions.some((permission) => permission.combined === 'global:search:member')
-              this.can.editGsuite = this.permissions.some((permission) => permission.combined.endsWith('global:update:body'))
+              this.can.editBodyGlobally = this.permissions.some((permission) => permission.combined === 'global:update:body')
 
               this.isLoading = false
             })

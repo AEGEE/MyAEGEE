@@ -33,6 +33,8 @@ test.describe('creating a body', () => {
         await expect(field(page, 'Abbreviation (if applicable)')).toBeVisible();
         await expect(field(page, 'Founded at (if applicable)')).toBeVisible();
         await expect(field(page, 'Shadow circle')).toHaveCount(0);
+        await expect(field(page, 'Google Workspace account')).toBeDisabled();
+        await expect(field(page, 'Google Group')).toBeDisabled();
         await expect.poll(() => api.callsTo('* core *').map((call) => call.path)).not.toContain('/bodies/new');
     });
 
@@ -54,7 +56,8 @@ test.describe('creating a body', () => {
         expect(api.callsTo('POST core /bodies')).toHaveLength(0);
     });
 
-    test('creates a working group and opens its page', async ({ page, api }) => {
+    test('creates a working group with its Google settings and opens its page', async ({ page, api, myPermissions }) => {
+        myPermissions.push(permission('global:create:body'));
         api.json('POST core /bodies', ok(body({ id: 42 })));
         editing(api, bodyDetail({ id: 42, name: 'IT Working Group', type: 'working group' }));
         answerBodyPage(api);
@@ -69,9 +72,8 @@ test.describe('creating a body', () => {
         await field(page, 'Email').fill('itwg@example.com');
         await field(page, 'Founded at (if applicable)').fill('1985-04-15');
         await field(page, 'Founded at (if applicable)').blur();
-        // Only holders of the global right to update bodies may set them, and that is decided per body.
-        await expect(field(page, 'Google Workspace account')).toBeDisabled();
-        await expect(field(page, 'Google Group')).toBeDisabled();
+        await field(page, 'Google Workspace account').fill('itwg-workspace@example.org');
+        await field(page, 'Google Group').fill('itwg-group@example.org');
         await save(page).click();
 
         await expect(toast(page, 'Body is saved.')).toBeVisible();
@@ -84,8 +86,8 @@ test.describe('creating a body', () => {
             id: null,
             code: 'ITW',
             email: 'itwg@example.com',
-            gsuite_id: null,
-            google_group: null,
+            gsuite_id: 'itwg-workspace@example.org',
+            google_group: 'itwg-group@example.org',
             phone: null,
             address: null,
             postal_address: null,

@@ -76,6 +76,7 @@ test.describe('an application to a statutory event', () => {
         await expect(page.getByRole('link', { name: 'AEGEE-Antenna' })).toHaveAttribute('href', '/bodies/1');
         await expect(page.getByText('Member name:')).toBeHidden();
         await expect(page.getByRole('row', { name: 'Question Answer', exact: true })).toBeVisible();
+        await expect(detail(page, 'Why do you want to go?')).toHaveText('To meet the network');
 
         await expect(detail(page, 'Statutory ID')).toHaveText('001-0001');
         await expect(detail(page, 'Applied on')).toHaveText('2027-01-10 10:30');

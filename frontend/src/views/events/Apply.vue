@@ -7,8 +7,8 @@
         </div>
         <template v-else>
           <div class="title" role="heading" aria-level="1" v-show="isNew">Apply to {{ event.name }}</div>
-          <div class="title" role="heading" aria-level="1" v-show="!isNew && this.can.apply">Edit your application on {{ event.name }}</div>
-          <div class="title" role="heading" aria-level="1" v-show="!isNew && !this.can.apply">See your application on {{ event.name }}</div>
+          <div class="title" role="heading" aria-level="1" v-show="!isNew && canEditApplication">Edit your application on {{ event.name }}</div>
+          <div class="title" role="heading" aria-level="1" v-show="!isNew && !canEditApplication">See your application on {{ event.name }}</div>
 
           <div class="subtitle" v-show="isNew && !this.can.apply">You cannot apply: the applications are closed or the event is not published yet.</div>
           <div class="notification is-warning" v-if="isNew && activeEventApplicationBan">
@@ -105,7 +105,7 @@
               </div>
             </div>
 
-            <div v-show="!isNew && !this.can.apply" class="tile is-parent">
+            <div v-show="!isNew && !canEditApplication" class="tile is-parent">
               <div class="tile is-child">
                 <p>
                   <b>You applied from this body:</b>
@@ -147,7 +147,7 @@
               </div>
             </div>
 
-            <div class="tile is-parent" v-show="!isNew && !this.can.apply">
+            <div class="tile is-parent" v-show="!isNew && !canEditApplication">
               <div class="tile is-child">
                 <div class="notification is-warning" v-if="application.status === 'pending'">
                   Your application is being processed, please wait for the organisers to evaluate your application. Unfortunately you can not edit it anymore.
@@ -197,7 +197,8 @@ export default {
         agreed_to_privacy_policy: false
       },
       can: {
-        apply: false
+        apply: false,
+        editEvent: false
       },
       errors: {},
       isLoading: false,
@@ -260,8 +261,11 @@ export default {
       // No member any more once they have logged out on this page.
       return Boolean(this.loginUser && this.loginUser.event_application_ban) && new Date(this.loginUser.event_application_ban.ban_until) > new Date()
     },
+    canEditApplication () {
+      return this.can.editEvent || (this.can.apply && this.loginUser && this.application.user_id === this.loginUser.id)
+    },
     canSubmitApplication () {
-      return this.can.apply && (!this.isNew || !this.activeEventApplicationBan)
+      return this.isNew ? this.can.apply && !this.activeEventApplicationBan : this.canEditApplication
     }
   },
   mounted () {
@@ -269,7 +273,8 @@ export default {
     this.axios.get(this.services['events'] + '/single/' + this.$route.params.id).then((response) => {
       this.event = response.data.data
 
-      this.can.apply = this.event.application_status === 'open' && this.event.status === 'published'
+      this.can.apply = response.data.permissions.apply
+      this.can.editEvent = response.data.permissions.edit_event
 
       // Prefilling default values for application answers
       this.application.answers = Array.from({ length: this.event.questions.length }, (value, index) => {

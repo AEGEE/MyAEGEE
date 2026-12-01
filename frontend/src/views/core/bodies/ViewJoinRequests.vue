@@ -32,7 +32,7 @@
             {{ props.row.created_at | datetime }}
           </b-table-column>
 
-          <b-table-column label="Approve" v-slot="props">
+          <b-table-column label="Approve" :visible="canProcess" v-slot="props">
             <div class="field" v-if="props.row.status === 'pending'">
               <div class="control">
                 <button type="button" class="button is-small is-info" @click="askSetMemberApproved(props.row, true)">
@@ -43,7 +43,7 @@
             </div>
           </b-table-column>
 
-          <b-table-column label="Reject" v-slot="props">
+          <b-table-column label="Reject" :visible="canProcess" v-slot="props">
             <div class="field" v-if="props.row.status === 'pending'">
               <div class="control">
                 <button type="button" class="button is-small is-danger" @click="askSetMemberApproved(props.row, false)">
@@ -81,6 +81,7 @@ export default {
   data () {
     return {
       members: [],
+      canProcess: false,
       isLoading: false,
       displayAccepted: true,
       query: '',
@@ -164,6 +165,11 @@ export default {
     }
   },
   mounted () {
+    this.axios.get(this.services['core'] + '/bodies/' + this.$route.params.id + '/my_permissions').then(({ data }) => {
+      this.canProcess = data.data.some(permission => permission.combined.endsWith('process:join_request'))
+    }).catch(() => {
+      this.canProcess = false
+    })
     this.fetchData()
   }
 }

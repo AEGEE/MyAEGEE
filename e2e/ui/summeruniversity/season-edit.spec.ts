@@ -1,5 +1,6 @@
 // Season editor (/summeruniversity/seasons/new and /summeruniversity/seasons/:year/edit).
 import { ok, validationError } from '../support/factories/base.ts';
+import { permission } from '../support/factories/core.ts';
 import { suSeason } from '../support/factories/summeruniversity.ts';
 import { openMenu, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
@@ -19,6 +20,10 @@ const SEASON = suSeason({
 const DATABASE_DOWN = 'connect ECONNREFUSED 127.0.0.1:5432';
 
 test.describe('Summer University season editor', () => {
+    test.beforeEach(({ myPermissions }) => {
+        myPermissions.push(permission('global:manage_seasons:summeruniversity'));
+    });
+
     test('creating a season sends its dates and goes back to the list', async ({ page, api }) => {
         api.on('POST summeruniversity /seasons', ({ body }) => ({
             status: 201,

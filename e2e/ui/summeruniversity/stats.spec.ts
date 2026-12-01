@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 
 import { forbidden, ok } from '../support/factories/base.ts';
+import { permission } from '../support/factories/core.ts';
 import { suSeason, suStats, type SuStats } from '../support/factories/summeruniversity.ts';
 import { openAccountMenu, openMenu, tableRows, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
@@ -33,7 +34,18 @@ const EMPTY: SuStats = {
 // What a service answers when its database can't be reached.
 const DATABASE_DOWN = 'connect ECONNREFUSED 127.0.0.1:5432';
 
+test('a member without statistics permission gets no export', async ({ page }) => {
+    await page.goto('/summeruniversity/stats');
+
+    await expect(page.getByText('You are not allowed to see Summer University statistics.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export applicants by body' })).toHaveCount(0);
+});
+
 test.describe('Summer University statistics', () => {
+    test.beforeEach(({ myPermissions }) => {
+        myPermissions.push(permission('global:manage_summeruniversity:regular'));
+    });
+
     test('shows the active season\'s statistics, most applications first', async ({ page, api }) => {
         api.json('GET summeruniversity /seasons', ok(SEASONS));
         api.json('GET summeruniversity /applications', ok(suStats({

@@ -850,7 +850,7 @@ test.describe('Summer University editor', () => {
         });
 
         test('a refused edit shows the service\'s message', async ({ page, api, me }) => {
-            showEdit(api, me, { ...EDITED, status: 'second approval' });
+            showEdit(api, me, EDITED);
             api.on('PUT summeruniversity /single/:id', { status: 403, json: { success: false, message: 'You cannot edit this event' } });
             await page.goto('/summeruniversity/mountain-su/edit');
 
