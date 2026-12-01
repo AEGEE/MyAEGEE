@@ -45,22 +45,27 @@ test.describe('discount integrations list', () => {
         });
     });
 
-    test('a member without the permission gets no way to create an integration', async ({ page, api }) => {
+    test('a member without the permission gets no integration management actions', async ({ page, api }) => {
         api.json('GET discounts /integrations', ok([FLIXBUS]));
 
         await page.goto('/discounts/integrations');
 
         await expect(tableRows(table(page))).toHaveCount(1);
         await expect(list(page).getByRole('link', { name: 'Create integration' })).toHaveCount(0);
+        await expect(list(page).getByRole('link', { name: 'Edit integration Flixbus' })).toHaveCount(0);
+        await expect(list(page).getByRole('link', { name: 'Add codes to Flixbus' })).toHaveCount(0);
     });
 
-    test('a member with a manage:discounts permission gets the way to create an integration', async ({ page, api, myPermissions }) => {
+    test('a member with manage:discounts gets all integration management actions', async ({ page, api, myPermissions }) => {
         myPermissions.push(permission('global:manage:discounts'));
         api.json('GET discounts /integrations', ok([FLIXBUS]));
 
         await page.goto('/discounts/integrations');
 
+        await expect(tableRows(table(page))).toHaveCount(1);
         await expect(list(page).getByRole('link', { name: 'Create integration' })).toBeVisible();
+        await expect(list(page).getByRole('link', { name: 'Edit integration Flixbus' })).toBeVisible();
+        await expect(list(page).getByRole('link', { name: 'Add codes to Flixbus' })).toBeVisible();
     });
 
     test('says so when there are no integrations', async ({ page, api }) => {

@@ -31,6 +31,15 @@ const exported = (api: ApiMock) => api.callsTo('GET statutory /events/:id/positi
     .map(({ params, query }) => ({ id: params.id, select: query.getAll('select[]'), status: query.get('filter[status]') }));
 
 test.describe('exporting the candidatures of an Agora', () => {
+    test('a member without export permission sees a notice instead of the form', async ({ page, api }) => {
+        api.json('GET statutory /events/:id', ok(statutoryEvent({ url: 'agora-spring', permissions: statutoryEventPermissions() })));
+
+        await page.goto('/statutory/agora-spring/positions/export');
+
+        await expect(page.getByText('You are not allowed to export candidates.')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Export candidates data' })).toHaveCount(0);
+    });
+
     test('every column is chosen at first, for every candidature', async ({ page, api }) => {
         mockPage(api);
         // The export page, not a list of positions called "export".

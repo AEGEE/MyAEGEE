@@ -3,7 +3,7 @@
     <div class="tile is-parent">
       <div class="tile is-child">
         <h1 class="title">Export candidates</h1>
-        <div>
+        <div v-if="can.manage_candidates">
           <div class="field is-fullwidth">
             <label class="label" for="statutory-candidates-export-status">Filter on candidate status</label>
             <div class="select">
@@ -38,6 +38,7 @@
             </div>
           </div>
         </div>
+        <p v-else-if="event.permissions">You are not allowed to export candidates.</p>
       </div>
     </div>
   </div>
@@ -117,12 +118,13 @@ export default {
     }
   },
   mounted () {
-    this.axios.get(this.services['statutory'] + '/events/' + this.$route.params.id).then((event) => {
+    this.axios.get(this.services['statutory'] + '/events/' + this.$route.params.id).then(async (event) => {
       this.event = event.data.data
       this.can = event.data.data.permissions
 
-      return this.axios.get(this.services['statutory'] + '/events/' + this.$route.params.id + '/fields/candidates')
-    }).then((response) => {
+      if (!this.can.manage_candidates) return
+
+      const response = await this.axios.get(this.services['statutory'] + '/events/' + this.$route.params.id + '/fields/candidates')
       this.fields = response.data.data
 
       // To not copypaste stuff.

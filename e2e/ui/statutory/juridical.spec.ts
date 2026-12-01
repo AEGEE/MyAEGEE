@@ -49,6 +49,18 @@ const select = (page: Page, column: 'JC registered' | 'Departed', name: string) 
 const exportButton = (page: Page) => page.getByRole('button', { name: 'Export all delegates for OMS JC' });
 
 test.describe('the juridical commission\'s page', () => {
+    test('an applications manager can see delegates without the JC export', async ({ page, api }) => {
+        mockPage(api, undefined, statutoryEvent({
+            url: 'agora-spring',
+            permissions: statutoryEventPermissions({ manage_applications: true, see_applications_juridical: true })
+        }));
+
+        await page.goto('/statutory/agora-spring/juridical');
+
+        await expect(page.getByRole('region', { name: 'Participants' })).toContainText('Alex');
+        await expect(page.getByRole('button', { name: 'Export all delegates for OMS JC' })).toHaveCount(0);
+    });
+
     test('shows the participants who paid, with their place and registration', async ({ page, api }) => {
         mockPage(api);
         await page.goto('/statutory/agora-spring/juridical');

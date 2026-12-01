@@ -37,7 +37,7 @@ const fact = (page: Page, name: string) => facts(page).getByRole('row').filter({
 // Everything a board member of an antenna may do there; today's checks and the service's
 // rules both accept this set.
 const BOARD = [
-    'local:view_members:body', 'global:view:board', 'local:view:join_request', 'local:view:campaign', 'local:add_member:body',
+    'local:view_members:body', 'global:view:board', 'local:view:join_request', 'local:view:campaign', 'local:add_member:body', 'global:search:member',
     'local:create:bound_circle', 'global:create:circle', 'local:update:body', 'global:update:body', 'local:manage_network:boards',
     'global:delete:body', 'local:view:shadow_circle'
 ];

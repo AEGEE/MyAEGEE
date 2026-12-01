@@ -611,6 +611,7 @@ export default {
               this.can.updateBody = this.permissions.some((permission) => permission.combined.endsWith('update:body'))
               this.can.deleteBody = this.permissions.some((permission) => permission.combined.endsWith('delete:body'))
               this.can.addMembers = this.permissions.some((permission) => permission.combined.endsWith('add_member:body'))
+                && this.permissions.some((permission) => permission.combined === 'global:search:member')
               this.can.editGsuite = this.permissions.some((permission) => permission.combined.endsWith('global:update:body'))
 
               this.isLoading = false

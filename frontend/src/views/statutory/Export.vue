@@ -21,7 +21,7 @@
           <hr />
         </div>
 
-        <div>
+        <div v-if="can.export.all || can.export.incoming">
           <div class="field is-fullwidth" v-if="this.can.export.all">
             <label class="label" for="export-status">Filter on participant status</label>
             <div class="select">
@@ -86,6 +86,7 @@
             </div>
           </div>
         </div>
+        <p v-else-if="event.permissions">You are not allowed to export participants.</p>
       </div>
     </div>
   </div>
@@ -192,16 +193,17 @@ export default {
     }
   },
   mounted () {
-    this.axios.get(this.services['statutory'] + '/events/' + this.$route.params.id).then((event) => {
+    this.axios.get(this.services['statutory'] + '/events/' + this.$route.params.id).then(async (event) => {
       this.event = event.data.data
       this.can = event.data.data.permissions
+
+      if (!(this.can.export.all || this.can.export.incoming)) return
 
       const prefix = this.can.export.all
         ? 'all'
         : 'incoming'
 
-      return this.axios.get(this.services['statutory'] + '/events/' + this.$route.params.id + '/fields/applications/' + prefix)
-    }).then((response) => {
+      const response = await this.axios.get(this.services['statutory'] + '/events/' + this.$route.params.id + '/fields/applications/' + prefix)
       this.fields = response.data.data
 
       // To not copypaste stuff.

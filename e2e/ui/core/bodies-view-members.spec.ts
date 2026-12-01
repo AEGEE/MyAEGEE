@@ -65,14 +65,33 @@ test.describe('members of a body', () => {
     });
 
     test('those who may add and create members get the buttons for it', async ({ page, api }) => {
-        // Today's check and the service's both accept this set.
-        answer(api, [], ['global:create:member', 'local:add_member:body', 'local:create_member:body']);
+        answer(api, [], ['global:search:member', 'local:add_member:body', 'local:create_member:body']);
 
         await page.goto('/bodies/1/members');
 
         await expect(page.getByRole('button', { name: 'Add member' })).toBeVisible();
         await expect(page.getByRole('link', { name: 'Create member' })).toHaveAttribute('href', '/bodies/1/new_member');
         await expect(page.getByRole('link', { name: 'Bulk import members' })).toHaveAttribute('href', '/bodies/1/bulk_import');
+    });
+
+    test('an authorized board can add an existing member without creating accounts', async ({ page, api }) => {
+        answer(api, [], ['local:add_member:body', 'global:search:member']);
+
+        await page.goto('/bodies/1/members');
+
+        await expect(page.getByRole('button', { name: 'Add member' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Create member' })).toHaveCount(0);
+        await expect(page.getByRole('link', { name: 'Bulk import members' })).toHaveCount(0);
+    });
+
+    test('creating accounts does not require access to the global member picker', async ({ page, api }) => {
+        answer(api, [], ['local:create_member:body', 'local:add_member:body']);
+
+        await page.goto('/bodies/1/members');
+
+        await expect(page.getByRole('link', { name: 'Create member' })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Bulk import members' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Add member' })).toHaveCount(0);
     });
 
     test('searching asks again for the body, its members and the permissions', async ({ page, api }) => {
@@ -234,7 +253,7 @@ test.describe('members of a body for a visitor', () => {
 });
 
 test.describe('adding an existing member to a body', () => {
-    const creating = ['global:create:member', 'local:add_member:body', 'local:create_member:body'];
+    const creating = ['global:search:member', 'local:add_member:body', 'local:create_member:body'];
 
     test('finds the person and adds them', async ({ page, api }) => {
         answer(api, [], creating);

@@ -81,22 +81,26 @@ test.describe('discount categories list', () => {
         });
     });
 
-    test('a member without the permission gets no way to create a category', async ({ page, api }) => {
+    test('a member without the permission gets no category management actions', async ({ page, api }) => {
         api.json('GET discounts /categories', ok([TRAVEL]));
 
         await page.goto('/discounts/categories/');
 
         await expect(tableRows(table(page))).toHaveCount(1);
         await expect(list(page).getByRole('link', { name: 'Create category' })).toHaveCount(0);
+        await expect(list(page).getByRole('link', { name: 'Edit category Travel' })).toHaveCount(0);
+        await expect(list(page).getByRole('button', { name: 'Delete category Travel' })).toHaveCount(0);
     });
 
-    test('a member with a manage:discounts permission gets the way to create a category', async ({ page, api, myPermissions }) => {
+    test('a member with manage:discounts gets all category management actions', async ({ page, api, myPermissions }) => {
         myPermissions.push(permission('global:manage:discounts'));
         api.json('GET discounts /categories', ok([TRAVEL]));
 
         await page.goto('/discounts/categories/');
 
         await expect(list(page).getByRole('link', { name: 'Create category' })).toBeVisible();
+        await expect(list(page).getByRole('link', { name: 'Edit category Travel' })).toBeVisible();
+        await expect(list(page).getByRole('button', { name: 'Delete category Travel' })).toBeVisible();
     });
 
     test('says so when there are no categories', async ({ page, api }) => {
