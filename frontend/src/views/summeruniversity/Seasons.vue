@@ -4,7 +4,7 @@
       <article class="tile is-child">
         <h4 class="title">Summer University seasons</h4>
 
-        <div class="field">
+        <div class="field" v-if="canManageSeasons">
           <div class="control">
             <router-link class="button is-primary" :to="{ name: 'oms.summeruniversity.seasons.create' }">Create season</router-link>
           </div>
@@ -34,10 +34,10 @@
 
           <b-table-column field="active" label="Active" v-slot="props">
             <span v-if="props.row.active" class="tag is-success">Active</span>
-            <button v-else @click="askSetActive(props.row)" class="button is-small is-info">Set active</button>
+            <button v-else-if="canManageSeasons" @click="askSetActive(props.row)" class="button is-small is-info">Set active</button>
           </b-table-column>
 
-          <b-table-column label="Edit" v-slot="props">
+          <b-table-column label="Edit" :visible="canManageSeasons" v-slot="props">
             <router-link :to="{ name: 'oms.summeruniversity.seasons.edit', params: { year: props.row.year } }" class="button is-small is-warning">Edit</router-link>
           </b-table-column>
 
@@ -64,7 +64,10 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['services'])
+    canManageSeasons () {
+      return this.permissions.some(permission => permission.combined === 'global:manage_seasons:summeruniversity')
+    },
+    ...mapGetters(['services', 'permissions'])
   },
   methods: {
     askSetActive (season) {

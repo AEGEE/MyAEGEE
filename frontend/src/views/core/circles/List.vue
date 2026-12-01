@@ -115,7 +115,7 @@ export default {
       }).then((response) => {
         this.permissions = response.data.data
 
-        this.can.createFree = this.permissions.some(permission => permission.combined.endsWith('create:free_circle'))
+        this.can.createFree = this.permissions.some(permission => permission.combined === 'global:create:circle')
         this.isLoading = false
       }).catch((err) => {
         if (this.axios.isCancel(err)) {

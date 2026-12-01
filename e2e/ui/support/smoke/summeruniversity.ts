@@ -9,7 +9,7 @@ export const smoke = (api: ApiMock): void => {
     // social media links.
     api.json('GET summeruniversity /single/:id', ok(
         suEvent({ id: 1, url: '1', status: 'first draft', locations: [], photos: [], social_media: [] }),
-        { permissions: suPermissions({ apply: false }) }
+        { permissions: suPermissions({ apply: false, edit_summeruniversity: true }) }
     ));
     api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2027 })]));
     // The member hasn't applied yet: the application form.

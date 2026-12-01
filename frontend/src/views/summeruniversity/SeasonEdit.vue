@@ -1,7 +1,7 @@
 <template>
   <div class="tile is-ancestor">
     <div class="tile is-child">
-      <form @submit.prevent="saveSeason()">
+      <form v-if="canManageSeasons" @submit.prevent="saveSeason()">
         <div class="field">
           <label class="label" for="season-year">Year <span class="has-text-danger">*</span></label>
           <div class="control">
@@ -55,6 +55,7 @@
           </div>
         </div>
       </form>
+      <p v-else>You are not allowed to manage seasons.</p>
     </div>
   </div>
 </template>
@@ -89,7 +90,10 @@ export default {
     }
   },
   computed: {
-    ...mapGetters(['services'])
+    canManageSeasons () {
+      return this.permissions.some(permission => permission.combined === 'global:manage_seasons:summeruniversity')
+    },
+    ...mapGetters(['services', 'permissions'])
   },
   methods: {
     // Converts a timestamp to the browser's local time for a datetime-local input.
@@ -132,7 +136,7 @@ export default {
     }
   },
   mounted () {
-    if (!this.$route.params.year) {
+    if (!this.canManageSeasons || !this.$route.params.year) {
       return // if creating a new season
     }
 

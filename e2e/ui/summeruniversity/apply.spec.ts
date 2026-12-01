@@ -339,7 +339,7 @@ test.describe('applying to a Summer University', () => {
     });
 
     test('the read-only view shows the profile values and leaves out the visa when none is needed', async ({ page, api }) => {
-        existingApplication(api, suApplication({ gender: 'neutral', date_of_birth: '1999-05-01', allergies: 'Nuts' }), suApplicationPermissions({ apply: false }));
+        existingApplication(api, suApplication({ gender: 'neutral', date_of_birth: '1999-05-01', allergies: 'Nuts' }), suApplicationPermissions({ apply: false, edit_application: false }));
 
         await page.goto('/summeruniversity/mountains/applications/me');
 
@@ -356,7 +356,7 @@ test.describe('applying to a Summer University', () => {
         ['rejected', 'Sorry, but you were not accepted to the event.']
     ] as const) {
         test(`a ${status} application says so`, async ({ page, api }) => {
-            existingApplication(api, suApplication({ status }), suApplicationPermissions({ apply: false }));
+            existingApplication(api, suApplication({ status }), suApplicationPermissions({ apply: false, edit_application: false }));
 
             await page.goto('/summeruniversity/mountains/applications/me');
 
@@ -365,7 +365,7 @@ test.describe('applying to a Summer University', () => {
     }
 
     test('without questions the read-only view says none were needed', async ({ page, api }) => {
-        existingApplication(api, suApplication({ answers: [] }), suApplicationPermissions({ apply: false }), mountains({ questions: [] }));
+        existingApplication(api, suApplication({ answers: [] }), suApplicationPermissions({ apply: false, edit_application: false }), mountains({ questions: [] }));
 
         await page.goto('/summeruniversity/mountains/applications/me');
 
@@ -517,7 +517,7 @@ test.describe('applying to a Summer University', () => {
     });
 
     test('the body of an application is named, also when the member has left it', async ({ page, api }) => {
-        existingApplication(api, suApplication({ body_id: 99, body_name: 'AEGEE-Gone' }), suApplicationPermissions({ apply: false }));
+        existingApplication(api, suApplication({ body_id: 99, body_name: 'AEGEE-Gone' }), suApplicationPermissions({ apply: false, edit_application: false }));
 
         await page.goto('/summeruniversity/mountains/applications/me');
 

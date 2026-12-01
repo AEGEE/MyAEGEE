@@ -254,10 +254,9 @@ test.describe('boards listing', () => {
     });
 });
 
-test.describe('boards listing for a member', () => {
+test.describe('boards listing for a board viewer', () => {
     test('a member who opens the page sees the list, but the menu has no entry for it', async ({ page, api, layout, myPermissions }) => {
-        // Members read boards through global:view:board (given to the members circle by network's
-        // board rules); the menu entry stays for holders of global:manage_network:boards.
+        // A viewer can read boards with an explicit grant. The menu requires board management.
         myPermissions.push(permission('global:view:board'));
         api.json('GET core /bodies', ok([ALPHA, BETA]));
         api.json('GET network /boards', ok([ALPHA_BOARD]));

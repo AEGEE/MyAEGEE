@@ -3,8 +3,8 @@
     <div class="tile is-parent">
       <div class="tile is-child">
         <div class="title" role="heading" aria-level="1" v-show="isNew">Apply to {{ event.name }}</div>
-        <div class="title" role="heading" aria-level="1" v-show="!isNew && this.can.apply">Edit your application on {{ event.name }}</div>
-        <div class="title" role="heading" aria-level="1" v-show="!isNew && !this.can.apply">See your application on {{ event.name }}</div>
+        <div class="title" role="heading" aria-level="1" v-show="!isNew && canEditApplication">Edit your application on {{ event.name }}</div>
+        <div class="title" role="heading" aria-level="1" v-show="!isNew && !canEditApplication">See your application on {{ event.name }}</div>
 
         <div class="subtitle" v-show="isNew && !this.can.apply">You cannot apply to this event.</div>
         <div class="notification is-warning" v-if="isNew && activeEventApplicationBan">
@@ -325,7 +325,7 @@
           </div>
         </form>
 
-        <div v-show="!isNew && !this.can.apply" class="tile is-parent">
+        <div v-show="!isNew && !canEditApplication" class="tile is-parent">
           <div class="tile is-child">
             <p>
               <b>You applied from this body:</b>
@@ -484,7 +484,7 @@
           </div>
         </div>
 
-        <div class="tile is-parent" v-show="!isNew && !this.can.apply">
+        <div class="tile is-parent" v-show="!isNew && !canEditApplication">
           <div class="tile is-child">
             <div class="notification is-warning" v-if="application.status === 'pending'">
               Your application is being processed, please wait for the organisers to evaluate your application. Unfortunately you can not edit it anymore.
@@ -630,8 +630,11 @@ export default {
     activeEventApplicationBan () {
       return this.loginUser && this.loginUser.event_application_ban && new Date(this.loginUser.event_application_ban.ban_until) > new Date()
     },
+    canEditApplication () {
+      return this.can.edit_application
+    },
     canSubmitApplication () {
-      return this.can.apply && (!this.isNew || !this.activeEventApplicationBan)
+      return this.isNew ? this.can.apply && !this.activeEventApplicationBan : this.canEditApplication
     }
   },
   mounted () {

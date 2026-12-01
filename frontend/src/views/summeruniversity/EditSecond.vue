@@ -1,6 +1,7 @@
 <template>
   <div class="tile is-ancestor">
-    <div class="tile is-child">
+    <p v-if="editDenied">You are not allowed to edit this event.</p>
+    <div v-else class="tile is-child">
       <h2 class="subtitle">Update event logo</h2>
 
       <div class="field is-grouped">
@@ -534,6 +535,7 @@ export default {
         editEventType: false
       },
       errors: {},
+      editDenied: false,
       isLoading: false,
       isSaving: false
     }
@@ -755,6 +757,7 @@ export default {
 
       return this.axios.get(this.services['summeruniversity'] + '/single/' + this.$route.params.id).then((eventsResponse) => {
         this.event = eventsResponse.data.data
+        this.editDenied = !eventsResponse.data.permissions.edit_summeruniversity
         this.can = eventsResponse.data.permissions
         this.can.editEventType = response.data.data.some(permission => permission.combined.endsWith('global:edit:su_type'))
 

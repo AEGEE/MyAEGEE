@@ -42,6 +42,15 @@ const exportButton = (page: Page) => page.getByRole('button', { name: 'Export pa
 const openSlidesButton = (page: Page) => page.getByRole('button', { name: 'Export OpenSlides data' });
 
 test.describe('the export page of a statutory event', () => {
+    test('a member without export permission sees a notice instead of the form', async ({ page, api }) => {
+        api.json('GET statutory /events/:id', ok(statutoryEvent({ url: 'agora-spring', permissions: statutoryEventPermissions() })));
+
+        await page.goto('/statutory/agora-spring/applications/export');
+
+        await expect(page.getByText('You are not allowed to export participants.')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Export participants data' })).toHaveCount(0);
+    });
+
     test('exports the chosen fields of the participants who match the filters', async ({ page, api }) => {
         await freezeTime(page);
         mockPage(api);

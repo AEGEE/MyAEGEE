@@ -111,7 +111,7 @@ export default {
 
       this.can.edit = this.permissions.some(permission => permission.combined.endsWith('update:permission'))
       this.can.delete = this.permissions.some(permission => permission.combined.endsWith('delete:permission'))
-      this.can.viewMembers = this.permissions.some(permission => permission.combined.endsWith('view:member'))
+      this.can.viewMembers = this.permissions.some(permission => permission.combined === 'global:view:member')
 
       this.isLoading = false
     }).catch((err) => {

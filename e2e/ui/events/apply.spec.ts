@@ -26,7 +26,7 @@ const PRIVACY = /I agree with my personal data to be processed/;
 // Serves the event and the member's application (none when `existing` is null).
 const mockEvent = (api: ApiMock, data: Event, existing: Application | null = null) => {
     api.on('GET events /single/:id', ({ params }) => (params.id === data.url
-        ? { json: ok(data, { permissions: eventPermissions() }) }
+        ? { json: ok(data, { permissions: eventPermissions({ apply: data.application_status === 'open' && data.status === 'published' && !data.deleted }) }) }
         : { status: 404, json: notFound(`Event with id ${params.id} not found`) }));
     api.on('GET events /single/:id/applications/:application_id', existing
         ? { json: ok(existing) }

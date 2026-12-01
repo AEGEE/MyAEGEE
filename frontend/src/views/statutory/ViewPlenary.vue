@@ -12,7 +12,7 @@
           </ul>
         </div>
 
-        <form v-on:submit.prevent="addAttendance">
+        <form v-if="can.mark_attendance" v-on:submit.prevent="addAttendance">
           <div class="field">
             <label class="label" for="plenary-application-id">Application ID or statutory ID</label>
             <div class="field has-addons">

@@ -2,7 +2,8 @@
 // approving or rejecting one.
 import type { Page } from '@playwright/test';
 
-import { badRequest, forbidden, okList } from '../support/factories/base.ts';
+import { badRequest, forbidden, ok, okList } from '../support/factories/base.ts';
+import { permission } from '../support/factories/core.ts';
 import { joinRequest, type JoinRequest } from '../support/factories/core-campaigns.ts';
 import { memberListItem } from '../support/factories/core-members.ts';
 import type { ApiMock } from '../support/api-mock.ts';
@@ -28,6 +29,12 @@ const answer = (api: ApiMock, requests: JoinRequest[] = [JANE, JOHN]): void => {
 const fullPage = () => Array.from({ length: 30 }, (_, index) => asking(200 + index, 'Member', `Number ${index}`));
 
 test.describe('the join requests of a body', () => {
+    test.beforeEach(({ api }) => {
+        api.json('GET core /bodies/:id/my_permissions', ok([permission('local:process:join_request')]), {
+            optional: 'the visitor is redirected before the page asks for its permissions'
+        });
+    });
+
     test('lists every request, with the actions on the pending ones', async ({ page, api }) => {
         answer(api);
 

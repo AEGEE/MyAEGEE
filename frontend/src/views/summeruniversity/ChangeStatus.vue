@@ -148,12 +148,14 @@ export default {
       left: false,
       events: [],
       isLoading: false,
-      permissions: [],
       eventTypes: constants.SUMMERUNIVERSITY_TYPES_NAMES
     }
   },
-  computed: mapGetters(['services']),
+  computed: mapGetters(['services', 'permissions']),
   methods: {
+    canManage (type) {
+      return this.permissions.some(permission => permission.combined === 'global:manage_summeruniversity:' + type)
+    },
     changeStatus (event, newStatus) {
       this.axios.put(this.services['summeruniversity'] + '/single/' + event.id + '/status', {
         status: newStatus

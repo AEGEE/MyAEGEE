@@ -108,7 +108,7 @@ export default {
     },
     // The member's permissions as the app loaded them when the member logged in.
     canCreate () {
-      return this.permissions.some(permission => permission.combined.endsWith('manage_event:agora') || permission.combined.endsWith('manage_event:epm'))
+      return this.permissions.some(permission => ['global:manage_event:agora', 'global:manage_event:epm', 'global:manage_event:spm'].includes(permission.combined))
     },
     ...mapGetters(['services', 'permissions'])
   },

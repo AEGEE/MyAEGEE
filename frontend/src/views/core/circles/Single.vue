@@ -202,12 +202,12 @@ export default {
         this.can.delete = this.permissions.some(permission => permission.combined.endsWith('delete:circle'))
         this.can.viewMembers = this.permissions.some(permission => permission.combined.endsWith('view_members:circle'))
 
-        // A person has the right to add members in 2 cases: this person has add_member:circle permission and
-        // 1) the circle is bound to a body
-        // 2) the circle is unbound and the person has view:member permission (to search globally for users)
         const hasPermissionToAdd = this.permissions.some(permission => permission.combined.endsWith('add_member:circle'))
-        const hasPermissionToViewMembers = this.permissions.some(permission => permission.combined.endsWith('view:member'))
-        this.can.addMembers = hasPermissionToAdd && (this.circle.body_id || hasPermissionToViewMembers)
+        // The member picker reads the body's roster for a bound circle, or the global roster.
+        const canSearchMembers = this.circle.body_id
+          ? this.permissions.some(permission => permission.combined.endsWith('view_members:body'))
+          : this.permissions.some(permission => permission.combined === 'global:view:member')
+        this.can.addMembers = hasPermissionToAdd && canSearchMembers
 
         return this.axios.get(this.services['core'] + '/circles/' + id + '/permissions')
       }).then((response) => {

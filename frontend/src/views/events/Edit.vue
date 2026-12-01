@@ -1,7 +1,8 @@
 <template>
   <div class="tile is-ancestor ">
     <div class="tile is-child">
-      <form @submit.prevent="saveEvent()">
+      <p v-if="editDenied">You are not allowed to edit this event.</p>
+      <form v-else :key="$route.path" @submit.prevent="saveEvent()">
         <div class="notification is-info" v-if="!$route.params.id">
           <div class="content">
             <p>If you want to upload an image, please do it from the event page after creating the event.</p>
@@ -719,8 +720,9 @@ export default {
         disableMobile: true
       },
       errors: {},
+      editDenied: false,
       isLoading: false,
-      left: false,
+      loadRequest: 0,
       isSaving: false
     }
   },
@@ -931,6 +933,70 @@ export default {
       }
 
       this.map.actions.fitBounds([minCoords, maxCoords], { padding: 50 })
+    },
+
+    loadEditor () {
+      const loadRequest = ++this.loadRequest
+      const eventId = this.$route.params.id
+      this.axios.get(this.services['core'] + '/bodies/').then((response) => {
+        if (loadRequest !== this.loadRequest) return
+
+        this.bodies = response.data.data
+
+        if (!eventId) {
+          this.isLoading = false
+          this.event.organizers.push({
+            user_id: this.loginUser.id,
+            first_name: this.loginUser.first_name,
+            last_name: this.loginUser.last_name,
+            comment: 'Event creator.',
+            disableEdit: true
+          })
+          return
+        }
+
+        return this.axios.get(this.services['events'] + '/single/' + eventId).then((eventsResponse) => {
+          if (loadRequest !== this.loadRequest) return
+
+          this.event = eventsResponse.data.data
+          this.editDenied = !eventsResponse.data.permissions.edit_event
+
+          this.dates.starts = this.event.starts = new Date(this.event.starts)
+          this.dates.ends = this.event.ends = new Date(this.event.ends)
+          this.dates.application_starts = this.event.application_starts = new Date(this.event.application_starts)
+          this.dates.application_ends = this.event.application_ends = new Date(this.event.application_ends)
+
+          for (const body of this.event.organizing_bodies) {
+            const foundBody = this.bodies.find(b => b.id === body.body_id)
+            this.$set(body, 'body', foundBody)
+          }
+
+          for (const organizer of this.event.organizers) {
+            if (this.loginUser.id === organizer.user_id) {
+              this.$set(organizer, 'disableEdit', true)
+              break
+            }
+          }
+
+          this.isLoading = false
+
+          // The map may have loaded before the event: it is centred on the locations now.
+          if (this.map.actions) {
+            this.centerMap()
+          }
+        })
+      }).catch((err) => {
+        if (loadRequest !== this.loadRequest) return
+
+        this.isLoading = false
+        if (err.response && err.response.status === 404) {
+          this.$root.showError('Event is not found')
+        } else {
+          this.$root.showError('Some error happened', err)
+        }
+
+        this.$router.push({ name: 'oms.events.list.all' })
+      })
     }
   },
   computed: {
@@ -948,9 +1014,15 @@ export default {
     }
   },
   watch: {
+    '$route.params.id': function () {
+      const loadRequest = this.loadRequest
+      Object.assign(this.$data, this.$options.data.call(this))
+      this.loadRequest = loadRequest
+      this.loadEditor()
+    },
     'event.name': function (newName) {
       if (!this.$route.params.id) {
-        this.event.url = this.$root.sluggify(newName)
+        this.event.url = this.$root.sluggify(newName || '')
       }
     },
     'dates.application_starts': function (newDate) {
@@ -967,64 +1039,11 @@ export default {
     }
   },
   mounted () {
-    this.axios.get(this.services['core'] + '/bodies/').then((response) => {
-      this.bodies = response.data.data
-
-      if (!this.$route.params.id) {
-        this.isLoading = false
-        this.event.organizers.push({
-          user_id: this.loginUser.id,
-          first_name: this.loginUser.first_name,
-          last_name: this.loginUser.last_name,
-          comment: 'Event creator.',
-          disableEdit: true
-        })
-        return
-      }
-
-      return this.axios.get(this.services['events'] + '/single/' + this.$route.params.id).then((eventsResponse) => {
-        this.event = eventsResponse.data.data
-
-        this.dates.starts = this.event.starts = new Date(this.event.starts)
-        this.dates.ends = this.event.ends = new Date(this.event.ends)
-        this.dates.application_starts = this.event.application_starts = new Date(this.event.application_starts)
-        this.dates.application_ends = this.event.application_ends = new Date(this.event.application_ends)
-
-        for (const body of this.event.organizing_bodies) {
-          const foundBody = this.bodies.find(b => b.id === body.body_id)
-          this.$set(body, 'body', foundBody)
-        }
-
-        for (const organizer of this.event.organizers) {
-          if (this.loginUser.id === organizer.user_id) {
-            this.$set(organizer, 'disableEdit', true)
-            break
-          }
-        }
-
-        this.isLoading = false
-
-        // The map may have loaded before the event: it is centred on the locations now.
-        if (this.map.actions) {
-          this.centerMap()
-        }
-      })
-    }).catch((err) => {
-      if (this.left) return
-
-      this.isLoading = false
-      if (err.response && err.response.status === 404) {
-        this.$root.showError('Event is not found')
-      } else {
-        this.$root.showError('Some error happened', err)
-      }
-
-      this.$router.push({ name: 'oms.events.list.all' })
-    })
+    this.loadEditor()
   },
   beforeDestroy () {
     // A request that fails after the member left the page is not theirs to see any more.
-    this.left = true
+    this.loadRequest++
   }
 }
 </script>

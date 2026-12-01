@@ -353,8 +353,8 @@ export default {
       this.isLoading.permissions = true
 
       this.axios.get(this.services['core'] + '/my_permissions').then((response) => {
-        this.can.createEvent = response.data.data.some(permission => permission.combined.endsWith('create:summeruniversity'))
-        this.can.apply = response.data.data.some(permission => permission.combined.endsWith('apply:summeruniversity'))
+        this.can.createEvent = response.data.data.some(permission => permission.combined === 'global:create:summeruniversity')
+        this.can.apply = response.data.data.some(permission => permission.combined === 'global:apply:summeruniversity')
 
         this.isLoading.permissions = false
       }).catch((err) => {

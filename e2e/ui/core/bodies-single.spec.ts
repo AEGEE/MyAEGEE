@@ -37,9 +37,9 @@ const fact = (page: Page, name: string) => facts(page).getByRole('row').filter({
 // Everything a board member of an antenna may do there; today's checks and the service's
 // rules both accept this set.
 const BOARD = [
-    'local:view_members:body', 'global:view:board', 'local:view:join_request', 'local:view:campaign', 'local:add_member:body',
-    'local:create:bound_circle', 'global:create:circle', 'local:update:body', 'global:update:body', 'local:manage_network:boards',
-    'global:delete:body', 'local:view:shadow_circle'
+    'local:view_members:body', 'global:view:board', 'local:view:join_request', 'local:view:campaign', 'local:add_member:body', 'global:search:member',
+    'local:create:circle', 'local:update:body', 'global:update:body', 'local:manage_network:boards',
+    'global:delete:body'
 ];
 
 test.describe('the page of a body', () => {
@@ -234,10 +234,11 @@ test.describe('the page of a body', () => {
 
         await expect(page.getByRole('link', { name: 'Edit body details', exact: true })).toHaveAttribute('href', '/bodies/1/edit');
         await expect(page.getByRole('button', { name: 'Delete body' })).toHaveCount(0);
+        await expect(fact(page, 'Shadow circle')).toHaveCount(0);
     });
 
     test('a body without a shadow circle or Workspace account says so', async ({ page, api }) => {
-        answer(api, bodyDetail({ id: 1, gsuite_id: null, google_group: 'group@example.org', shadow_circle: null }), { permissions: ['global:update:body', 'global:view:shadow_circle'] });
+        answer(api, bodyDetail({ id: 1, gsuite_id: null, google_group: 'group@example.org', shadow_circle: null }), { permissions: ['global:update:body'] });
 
         await page.goto('/bodies/1');
 

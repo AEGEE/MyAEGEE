@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 
 import type { ApiMock } from '../support/api-mock.ts';
 import { forbidden, ok } from '../support/factories/base.ts';
-import { body, circle } from '../support/factories/core.ts';
+import { body, circle, permission } from '../support/factories/core.ts';
 import { suApplication, suApplicationPermissions, suBoardviewApplication, type SuBoardviewApplication } from '../support/factories/summeruniversity.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { dialog, expectEmptyTable, openMenu, tableRows, toast } from '../support/shell.ts';
@@ -66,6 +66,19 @@ test.describe('Summer University board view', () => {
         await expect(page.getByText('You are not a board member of any body.')).toBeVisible();
         await expect(page.getByRole('table')).toHaveCount(0);
         expect(api.callsTo('POST core /my_permissions').map((call) => call.body)).toEqual([{ action: 'approve_members', object: 'summeruniversity' }]);
+    });
+
+    test('a global approver can read applications from outside their body without editing comments', async ({ page, api, myPermissions }) => {
+        myPermissions.push(permission('global:approve_members:summeruniversity'));
+        boardOf(api, []);
+        api.json('GET core /bodies', ok([body({ id: 4, name: 'AEGEE-Other' })]));
+        api.json('GET summeruniversity /boardview/:body_id', ok([dana()]));
+
+        await page.goto('/summeruniversity/boardview');
+
+        await expect(page.getByRole('table')).toContainText('Dana Other');
+        await expect(page.getByRole('textbox', { name: 'Board comment for Dana Other' })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(0);
     });
 
     test('a board member of one body sees its applications, the newest change first', async ({ page, api }) => {

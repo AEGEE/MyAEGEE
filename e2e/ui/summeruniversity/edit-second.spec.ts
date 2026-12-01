@@ -568,7 +568,8 @@ test.describe('Summer University second submission editor', () => {
         await expect(page).toHaveURL('/dashboard');
     });
 
-    test('leaving before the map library has loaded throws nothing', async ({ page, api, layout }) => {
+    test('leaving before the map library has loaded throws nothing', async ({ page, api, layout, me }) => {
+        showForm(api, me);
         // The page the member goes to belongs to another area: any answer will do for it. The
         // map's style is only asked for when the map starts before the member leaves.
         api.fallback(() => { mockEverything(api); mockMap(api); });

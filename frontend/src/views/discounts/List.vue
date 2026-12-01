@@ -4,7 +4,7 @@
       <article class="tile is-child" aria-labelledby="discount-integrations-title" :aria-busy="isLoading">
         <h1 class="title" id="discount-integrations-title">Discounts integrations list</h1>
 
-        <div class="field" v-if="can.create">
+        <div class="field" v-if="can.manage">
           <div class="control">
             <router-link class="button is-primary" :to="{ name: 'oms.discounts.create' }">Create integration</router-link>
           </div>
@@ -27,11 +27,11 @@
             {{ props.row.quota_amount }}/{{ props.row.quota_period }}
           </b-table-column>
 
-          <b-table-column label="Edit" v-slot="props">
+          <b-table-column label="Edit" :visible="can.manage" v-slot="props">
             <router-link :to="{ name: 'oms.discounts.edit', params: { id: props.row.id } }" class="button is-small is-warning" :aria-label="'Edit integration ' + props.row.name">Edit</router-link>
           </b-table-column>
 
-          <b-table-column label="Add codes" v-slot="props">
+          <b-table-column label="Add codes" :visible="can.manage" v-slot="props">
             <router-link :to="{ name: 'oms.discounts.add_codes', params: { id: props.row.id } }" class="button is-small is-warning" :aria-label="'Add codes to ' + props.row.name">Add codes</router-link>
           </b-table-column>
 
@@ -59,7 +59,7 @@ export default {
     // The same check as the discounts service's: a permission that ends in manage:discounts.
     can () {
       return {
-        create: this.permissions.some(permission => permission.combined.endsWith('manage:discounts'))
+        manage: this.permissions.some(permission => permission.combined.endsWith('manage:discounts'))
       }
     },
     ...mapGetters(['services', 'permissions'])

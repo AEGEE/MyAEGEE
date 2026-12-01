@@ -10,7 +10,7 @@
         </article>
       </div>
       <div class="tile is-parent">
-        <article class="tile is-child is-info" v-if="can.edit || can.setActive || can.setEventApplicationBan || can.setSuperadmin || can.delete">
+        <article class="tile is-child is-info" v-if="can.edit || canChangeActive || can.setEventApplicationBan || can.setSuperadmin || can.delete">
           <div class="field is-grouped" v-if="can.edit">
             <button type="button" class="button is-fullwidth is-primary" @click="openPictureModal()">
               <span>Change picture</span>
@@ -62,7 +62,7 @@
             </button>
           </div>
 
-          <div class="field is-grouped" v-if="can.setActive && !isOwnProfile">
+          <div class="field is-grouped" v-if="canChangeActive">
             <button
               v-if="user.active"
               type="button"
@@ -647,6 +647,9 @@ export default {
     this.fetchUser()
   },
   computed: {
+    canChangeActive () {
+      return this.can.setActive && !this.isOwnProfile && this.loginUser && (this.loginUser.superadmin || !this.user.superadmin)
+    },
     ...mapGetters({
       loginUser: 'user',
       services: 'services'

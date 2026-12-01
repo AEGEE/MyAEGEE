@@ -68,10 +68,11 @@
           </b-table-column>
 
           <b-table-column field="board_comment" label="Board comment" v-slot="props">
-            <textarea class="textarea" v-model="props.row.board_comment" :aria-label="'Board comment for ' + props.row.first_name + ' ' + props.row.last_name" />
+            <textarea v-if="canEditComment" class="textarea" v-model="props.row.board_comment" :aria-label="'Board comment for ' + props.row.first_name + ' ' + props.row.last_name" />
+            <span v-else>{{ props.row.board_comment }}</span>
           </b-table-column>
 
-          <b-table-column label="Save" v-slot="props">
+          <b-table-column label="Save" :visible="canEditComment" v-slot="props">
             <button type="button" class="button is-primary" @click="submitComment(props.row)">
               <span class="icon"><font-awesome-icon icon="save" /></span>
               <span>Save</span>
@@ -97,6 +98,7 @@ export default {
     return {
       applications: [],
       boardBodies: [],
+      localBoardIds: [],
       boardBodiesLoaded: false,
       isLoading: false,
       selectedBody: null,
@@ -172,10 +174,12 @@ export default {
       })
     }
   },
-  computed: mapGetters({
-    services: 'services',
-    loginUser: 'user'
-  }),
+  computed: {
+    ...mapGetters({ services: 'services', permissions: 'permissions', loginUser: 'user' }),
+    canEditComment () {
+      return this.localBoardIds.includes(this.selectedBody)
+    }
+  },
   watch: {
     // The applications of the body chosen before are not shown (nor saved) under another one.
     selectedBody () {
@@ -185,17 +189,24 @@ export default {
   },
   mounted () {
     const request = this.request
-    this.axios.post(this.services['core'] + '/my_permissions/', {
+    const canViewAllBodies = this.permissions.some(permission => permission.combined === 'global:approve_members:summeruniversity')
+    const localBodies = this.axios.post(this.services['core'] + '/my_permissions/', {
       action: 'approve_members',
       object: 'summeruniversity'
-    }).then((bodies) => {
-      // Getting bodies IDs list from POST /my_permissions. Copied from statutory backend
-      const boardIds = bodies.data.data.reduce((acc, val) => acc.concat(val), [])
-        .filter(elt => elt.body_id)
-        .map(elt => elt.body_id)
-        .filter((elt, index, array) => array.indexOf(elt) === index)
+    }).then(({ data }) => {
+      const boardIds = data.data.flat().map(circle => circle.body_id)
+      return this.loginUser ? this.loginUser.bodies.filter(body => boardIds.includes(body.id)) : []
+    })
+    const allowedLocalBodies = canViewAllBodies ? localBodies.catch(() => []) : localBodies
+    const visibleBodies = canViewAllBodies
+      ? this.axios.get(this.services['core'] + '/bodies').then(({ data }) => data.data)
+      : localBodies
 
-      this.boardBodies = this.loginUser.bodies.filter((body) => boardIds.includes(body.id))
+    Promise.all([visibleBodies, allowedLocalBodies]).then(([boardBodies, editableBodies]) => {
+      if (request !== this.request) return
+
+      this.localBoardIds = editableBodies.map(body => body.id)
+      this.boardBodies = boardBodies
       this.boardBodiesLoaded = true
 
       if (this.boardBodies.length === 1) {

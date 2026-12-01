@@ -4,7 +4,7 @@
       <article class="tile is-child" aria-labelledby="discount-categories-title" :aria-busy="isLoading">
         <h1 class="title" id="discount-categories-title">Discounts categories list</h1>
 
-        <div class="field" v-if="can.create">
+        <div class="field" v-if="can.manage">
           <div class="control">
             <router-link class="button is-primary" :to="{ name: 'oms.discounts.categories.create' }">Create category</router-link>
           </div>
@@ -21,11 +21,11 @@
             </ul>
           </b-table-column>
 
-          <b-table-column label="Edit" v-slot="props">
+          <b-table-column label="Edit" :visible="can.manage" v-slot="props">
             <router-link :to="{ name: 'oms.discounts.categories.edit', params: { id: props.row.id } }" class="button is-small is-warning" :aria-label="'Edit category ' + props.row.name">Edit</router-link>
           </b-table-column>
 
-          <b-table-column label="Delete" v-slot="props">
+          <b-table-column label="Delete" :visible="can.manage" v-slot="props">
             <button type="button" @click="askDeleteCategory(props.index)" class="button is-small is-danger" :aria-label="'Delete category ' + props.row.name">Delete</button>
           </b-table-column>
 
@@ -53,7 +53,7 @@ export default {
     // The same check as the discounts service's: a permission that ends in manage:discounts.
     can () {
       return {
-        create: this.permissions.some(permission => permission.combined.endsWith('manage:discounts'))
+        manage: this.permissions.some(permission => permission.combined.endsWith('manage:discounts'))
       }
     },
     ...mapGetters(['services', 'permissions'])

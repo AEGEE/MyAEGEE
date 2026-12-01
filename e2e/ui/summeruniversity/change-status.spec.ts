@@ -6,6 +6,7 @@ import { forbidden, ok } from '../support/factories/base.ts';
 import { suEvent, type SuEvent, type SuStatus } from '../support/factories/summeruniversity.ts';
 import { cellOf, dialog, expectEmptyTable, openMenu, tableRows, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
+import { permission } from '../support/factories/core.ts';
 import { test, expect } from '../support/test.ts';
 
 const STATUS_CHANGED = { success: true, message: 'Successfully changed approval status' };
@@ -28,6 +29,10 @@ const showList = (api: import('../support/api-mock.ts').ApiMock, events: SuEvent
 const DATABASE_DOWN = 'connect ECONNREFUSED 127.0.0.1:5432';
 
 test.describe('Summer University statuses', () => {
+    test.beforeEach(({ myPermissions }) => {
+        myPermissions.push(permission('global:manage_summeruniversity:regular'), permission('global:manage_summeruniversity:pilot'));
+    });
+
     test('lists the SUs, latest start first, with the status changes of each status', async ({ page, api }) => {
         const statuses: [string, SuStatus, string[]][] = [
             ['Alpine SU', 'first draft', ['Submit first draft']],

@@ -128,7 +128,7 @@
                 </tr>
                 <tr v-for="(question, index) in event.questions" v-bind:key="index">
                   <th scope="row">{{ question.description }}</th>
-                  <td class="has-text-pre-wrap" v-if="can.see_applications">{{ application.answers[index] | beautify }}</td>
+                  <td class="has-text-pre-wrap" v-if="can.see_application || can.see_application_incoming">{{ application.answers[index] | beautify }}</td>
                 </tr>
               </tbody>
             </table>
@@ -227,9 +227,9 @@
 
         <b-loading is-full-page="false" :active.sync="isLoading" />
 
-        <hr v-show="can.set_application_cancelled || can.edit || can.apply" />
+        <hr v-show="can.set_application_cancelled || can.edit_application || can.apply" />
 
-        <div class="buttons" v-show="can.set_application_cancelled || can.edit || can.apply">
+        <div class="buttons" v-show="can.set_application_cancelled || can.edit_application || can.apply">
           <router-link
             :to="{ name: 'oms.statutory.applications.new', params: { id: event.url } }"
             class="button is-warning"

@@ -13,7 +13,7 @@
           </div>
 
           <div class="field is-grouped is-grouped-multiline">
-            <div class="control">
+            <div class="control" v-if="event.permissions && event.permissions.export.delegates_jc">
               <button type="button" @click="exportDelegatesJc()" class="button is-primary">Export all delegates for OMS JC</button>
             </div>
             <!-- Only Agorae have votes. -->

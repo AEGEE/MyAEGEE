@@ -251,7 +251,7 @@
             </router-link>
           </div>
 
-          <div class="field is-grouped" v-if="can.edit_event">
+          <div class="field is-grouped" v-if="can.change_event_status">
             <button
               type="button"
               @click="askSwitchStatus('draft')"

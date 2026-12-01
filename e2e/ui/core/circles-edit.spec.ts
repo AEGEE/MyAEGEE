@@ -121,6 +121,10 @@ test.describe('creating a circle', () => {
 });
 
 test.describe('editing a circle', () => {
+    test.beforeEach(({ myPermissions }) => {
+        myPermissions.push(permission('global:put_parent:circle'), permission('global:put_permissions:circle'));
+    });
+
     test('shows the circle in the form and saves the changes', async ({ page, api }) => {
         editing(api);
         api.json('PUT core /circles/:id', ok(circle({ id: 5, name: 'Comité Directeur', description: 'The board' })));

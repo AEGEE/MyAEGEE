@@ -10,14 +10,14 @@
           </div>
         </div>
 
-        <div class="field is-grouped is-grouped-multiline" v-if="can.create">
-          <div class="control">
+        <div class="field is-grouped is-grouped-multiline" v-if="can.addMembers || can.create">
+          <div class="control" v-if="can.addMembers">
             <button type="button" @click="openAddMemberModal()" class="button is-primary">Add member</button>
           </div>
-          <div class="control">
+          <div class="control" v-if="can.create">
             <router-link :to="{ name: 'oms.bodies.new_member', params: { id: $route.params.id } }" class="button is-primary">Create member</router-link>
           </div>
-          <div class="control">
+          <div class="control" v-if="can.create">
             <router-link :to="{ name: 'oms.bodies.bulk_import', params: { id: $route.params.id } }" class="button is-primary">Bulk import members</router-link>
           </div>
         </div>
@@ -109,6 +109,7 @@ export default {
       can: {
         edit: false,
         delete: false,
+        addMembers: false,
         create: false,
         viewMember: false,
         viewPayment: false,
@@ -269,7 +270,9 @@ export default {
 
         this.can.edit = this.permissions.some(permission => permission.combined.endsWith('update_member:body'))
         this.can.delete = this.permissions.some(permission => permission.combined.endsWith('delete_member:body'))
-        this.can.create = this.permissions.some(permission => permission.combined.endsWith('create:member'))
+        this.can.addMembers = this.permissions.some(permission => permission.combined.endsWith('add_member:body'))
+          && this.permissions.some(permission => permission.combined === 'global:search:member')
+        this.can.create = this.permissions.some(permission => permission.combined.endsWith('create_member:body'))
         this.can.viewMember = this.permissions.some(permission => permission.combined.endsWith('view:member'))
         this.can.viewPayment = this.permissions.some(permission => permission.combined.endsWith('view:payment'))
         this.can.createPayment = this.permissions.some(permission => permission.combined.endsWith('create:payment'))

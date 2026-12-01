@@ -116,7 +116,7 @@ export default {
       }
 
       // Otherwise, check if user has such a permission.
-      return item.permissions.some(itemPermission => this.permissions.find(userPermission => userPermission.combined.includes(itemPermission)))
+      return item.permissions.some(itemPermission => this.permissions.some(userPermission => userPermission.combined === itemPermission))
     },
     isExpanded (item) {
       return item.expanded

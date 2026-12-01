@@ -49,7 +49,7 @@ test.describe('circles list', () => {
 
     test('a member who may create circles gets a link to create one', async ({ page, api, myPermissions }) => {
         // Both names: the one the page looks for and the one creating a circle needs.
-        myPermissions.push(permission('global:create:free_circle'), permission('global:create:circle'));
+        myPermissions.push(permission('global:create:circle'));
         api.json('GET core /circles', okList([circle()]));
 
         await page.goto('/circles');
