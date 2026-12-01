@@ -542,6 +542,22 @@ test.describe('event editor', () => {
         });
     });
 
+    test('an event the member cannot edit does not block the creation form', async ({ page, api, layout }) => {
+        bodies(api);
+        eventPage(api, organizedEvent({ id: 12, url: 'spring-training', name: 'Spring Training', status: 'published' }));
+
+        await page.goto('/events/spring-training/edit');
+        await expect(page.getByText('You are not allowed to edit this event.')).toBeVisible();
+
+        const menu = await openMenu(page, layout);
+        const listing = menu.getByRole('button', { name: 'Events listing' });
+        if (await listing.getAttribute('aria-expanded') !== 'true') await listing.click();
+        await menu.getByRole('link', { name: 'Create event' }).click();
+
+        await expect(page).toHaveURL('/events/new');
+        await expect(textbox(page, /^Title/)).toHaveValue('');
+    });
+
     test.describe('editing an event', () => {
         const stored = (overrides: Partial<Event> = {}) => organizedEvent({
             id: 12,
