@@ -100,13 +100,16 @@ describe('Codes claiming', () => {
     });
 
     test('skips archived and expired codes and claims in expiry order, with undated codes last', async () => {
-        const integration = await generator.createIntegration({ quota_amount: 4 });
+        const integration = await generator.createIntegration({ quota_amount: 5 });
         const undated = await generator.createCode({}, integration);
         const later = await generator.createCode({ expires_at: new Date('2099-01-02T10:00:00Z') }, integration);
         const soon = await generator.createCode({ expires_at: new Date('2099-01-01T10:00:00Z') }, integration);
         const same = await generator.createCode({ expires_at: soon.expires_at }, integration);
         await generator.createCode({ expires_at: new Date('2020-01-01T10:00:00Z') }, integration);
-        await generator.createCode({ archived_at: new Date() }, integration);
+        await generator.createCode({
+            expires_at: new Date('2098-01-01T10:00:00Z'),
+            archived_at: new Date()
+        }, integration);
 
         const claim = () => request({
             path: `/integrations/${integration.id}/claim`, method: 'POST', headers: { 'X-Auth-Token': 'blablabla' }
@@ -115,6 +118,9 @@ describe('Codes claiming', () => {
         expect((await claim()).body.data.id).toBe(same.id);
         expect((await claim()).body.data.id).toBe(later.id);
         expect((await claim()).body.data).toMatchObject({ id: undated.id, expires_at: null });
+        const unavailable = await claim();
+        expect(unavailable.statusCode).toBe(403);
+        expect(unavailable.body.message).toBe('There are no codes left. Wait for CD to add them.');
     });
 
     test('counts a claimed expired code by claimed_at, regardless of when it was updated', async () => {
