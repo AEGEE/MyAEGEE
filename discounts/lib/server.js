@@ -9,6 +9,7 @@ const morgan = require('./morgan');
 const middlewares = require('./middlewares');
 const integrations = require('./integrations');
 const categories = require('./categories');
+const codeManagement = require('./code-management');
 const metrics = require('./metrics');
 const endpointsMetrics = require('./endpoints_metrics');
 const db = require('./sequelize');
@@ -39,6 +40,8 @@ GeneralRouter.use(middlewares.authenticateUser);
 // integrations and codes
 GeneralRouter.get('/integrations', integrations.listAllIntegrations);
 GeneralRouter.post('/integrations', integrations.createIntegration);
+GeneralRouter.get('/integrations/:integration_id/codes', codeManagement.requireManager, integrations.findIntegration, codeManagement.list);
+GeneralRouter.patch('/integrations/:integration_id/codes', codeManagement.requireManager, integrations.findIntegration, codeManagement.changeArchive);
 GeneralRouter.post('/integrations/:integration_id/codes', integrations.findIntegration, integrations.addCodesToIntegration);
 GeneralRouter.post('/integrations/:integration_id/claim', integrations.findIntegration, integrations.claimCode);
 GeneralRouter.get('/integrations/:integration_id', integrations.findIntegration, integrations.getIntegration);

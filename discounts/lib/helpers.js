@@ -1,3 +1,5 @@
+const moment = require('moment');
+
 const { CLAIM_BODY_TYPES } = require('./constants');
 
 // The largest Postgres INTEGER, which is the type of the IDs.
@@ -41,7 +43,8 @@ You've claimed the code for the discount, here are the details.<br/>
 Partner: ${integration.name}<br/>
 Code: ${code.value}<br/>
 Claimed on: ${formatClaimTime(code.updated_at)}<br/>
-<br/>
+${code.expires_at ? `This code is valid until ${moment.utc(code.expires_at).locale('en').format('D MMMM YYYY, HH:mm [UTC]')}.<br/>
+` : ''}<br/>
 ${integration.description}<br/>
 <br/>
 Sincerely yours,<br/>
