@@ -28,6 +28,11 @@
             {{ props.row.updated_at | datetimeseconds }}
           </b-table-column>
 
+          <b-table-column field="expires_at" label="Expiry" v-slot="{ row }">
+            {{ row.expires_at ? formatCodeDate(row.expires_at) : 'Never' }}
+            <span v-if="isExpired(row)" class="tag is-warning">Expired</span>
+          </b-table-column>
+
           <b-table-column field="name" label="Partner name" v-slot="props">
             {{ props.row.integration.name }}
           </b-table-column>
@@ -47,6 +52,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import { formatCodeDate } from './code-dates'
 
 export default {
   name: 'MyDiscountsList',
@@ -62,6 +68,10 @@ export default {
     ...mapGetters(['services'])
   },
   methods: {
+    formatCodeDate,
+    isExpired (code) {
+      return code.expires_at && Date.parse(code.expires_at) <= Date.now()
+    },
     claimCode () {
       if (!this.selectedIntegration) {
         return this.$root.showError('Please select a partner first.')

@@ -973,6 +973,14 @@ module.exports = [
     }
   },
   {
+    name: 'oms.discounts.codes',
+    path: '/discounts/integrations/:id/codes',
+    component: 'discounts/Codes',
+    meta: {
+      label: 'Manage discount codes'
+    }
+  },
+  {
     name: 'oms.discounts.add_codes',
     path: '/discounts/integrations/:id/add-codes',
     component: 'discounts/AddCodes',
