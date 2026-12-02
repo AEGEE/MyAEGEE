@@ -50,7 +50,7 @@
         </b-table-column>
         <b-table-column label="Action" v-slot="{ row }">
           <button
-            v-if="!row.claimed_at"
+            v-if="!row.claimed"
             class="button is-small"
             type="button"
             :disabled="busy"
@@ -162,9 +162,12 @@ export default {
       }
     },
     archiveAll () {
+      const { free, expired } = this.meta.counts
+      const count = free + expired
+      const noun = count === 1 ? 'code' : 'codes'
       this.$buefy.dialog.confirm({
         title: 'Archive all unclaimed codes',
-        message: 'Archive every unclaimed code for this integration, including expired codes?',
+        message: `Archive ${count} unclaimed ${noun} for this integration?`,
         confirmText: 'Archive all',
         type: 'is-warning',
         onConfirm: () => this.changeArchive({ all_unclaimed: true }, true)

@@ -18,6 +18,7 @@
               id="add-codes-expiry"
               class="input"
               type="datetime-local"
+              step="1"
               v-model="expiry"
               aria-describedby="add-codes-time-zone"
               max="9999-12-31T23:59" />
@@ -78,10 +79,8 @@ export default {
 
       this.isSaving = true
 
-      this.axios.post(this.services['discounts'] + '/integrations/' + this.integration.id + '/codes', {
-        codes: this.codes,
-        expires_at: expiresAt
-      }).then(() => {
+      const body = expiresAt ? { codes: this.codes, expires_at: expiresAt } : this.codes
+      this.axios.post(this.services['discounts'] + '/integrations/' + this.integration.id + '/codes', body).then(() => {
         this.isSaving = false
 
         this.$root.showSuccess('Codes are added.')

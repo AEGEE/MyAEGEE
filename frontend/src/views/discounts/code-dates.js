@@ -18,5 +18,5 @@ export function localExpiryToUTC (value) {
   if (Number.isNaN(local.getTime())) return null
 
   const wallTime = new Date(local.getTime() - local.getTimezoneOffset() * 60000)
-  return wallTime.toISOString().slice(0, 16) === value ? local.toISOString() : null
+  return wallTime.toISOString().slice(0, 16) === value.slice(0, 16) ? local.toISOString() : null
 }
