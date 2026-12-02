@@ -9,7 +9,9 @@ const change = 'PATCH discounts /integrations/:id/codes';
 const partner = integration({ id: 7 });
 const counts = { free: 50, archived: 1, expired: 1, claimed: 1 };
 const row = managedCode({ id: 3, expires_at: '2027-07-01T10:00:00.000Z' });
-const used = managedCode({ id: 4, value: 'USED', state: 'expired', claimed_at: '2020-06-01T10:00:00.000Z', expires_at: '2020-07-01T10:00:00.000Z' });
+// Old service versions can write claims without a claimed_at timestamp.
+const used = { ...managedCode({ id: 4, value: 'USED', state: 'claimed', expires_at: '2020-07-01T10:00:00.000Z' }), claimed: true };
+const expired = managedCode({ id: 5, value: 'EXPIRED', state: 'expired', expires_at: '2020-07-01T10:00:00.000Z' });
 
 test.describe('managing codes', () => {
     test.use({ session: 'superadmin', timezoneId: 'Europe/Amsterdam' });
@@ -18,9 +20,10 @@ test.describe('managing codes', () => {
         api.json('GET discounts /integrations/:id', ok(partner));
         api.on(list, ({ query }) => {
             const state = query.get('state');
-            const rows = state === 'expired' ? [used] : [row];
+            const rowsByState = { expired: [expired], claimed: [used], free: [row] };
+            const rows = rowsByState[state as keyof typeof rowsByState] ?? [row];
             return { json: {
-                ...ok(query.get('page') === '2' || state === 'claimed' ? [] : rows),
+                ...ok(query.get('page') === '2' || state === 'archived' ? [] : rows),
                 meta: { counts, page: Number(query.get('page')), total_pages: state ? 1 : 2 }
             } };
         });
@@ -38,9 +41,11 @@ test.describe('managing codes', () => {
         await expect(page.getByText('RIDE-3')).toBeVisible();
         await page.getByLabel('Sort by').selectOption('expires_at');
         await page.getByLabel('State').selectOption('expired');
+        await expect(page.getByRole('button', { name: 'Archive code EXPIRED' })).toBeVisible();
+        await page.getByLabel('State').selectOption('claimed');
         await expect(page.getByText('USED')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Archive code USED' })).toHaveCount(0);
-        await page.getByLabel('State').selectOption('claimed');
+        await page.getByLabel('State').selectOption('archived');
         await expect(page.getByText('No codes match.')).toBeVisible();
         expect(api.callsTo(list).map(({ query }) => Object.fromEntries(query))).toContainEqual({ page: '1', sort: 'expires_at', state: 'expired' });
     });
@@ -108,7 +113,7 @@ test.describe('managing codes', () => {
         const archiveAll = page.getByRole('button', { name: 'Archive all unclaimed' });
         const confirm = dialog(page, 'Archive all unclaimed codes');
         await archiveAll.click();
-        await expect(confirm).toContainText('including expired codes');
+        await expect(confirm).toContainText('Archive 51 unclaimed codes');
         await confirm.getByRole('button', { name: 'Cancel' }).click();
         await expect(confirm).toBeHidden();
         expect(api.callsTo(change)).toHaveLength(2);

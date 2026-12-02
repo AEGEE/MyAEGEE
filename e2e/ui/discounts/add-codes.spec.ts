@@ -27,13 +27,13 @@ test.describe('adding codes to a discount integration', () => {
         await expect(page.getByRole('heading', { name: 'Add codes for Flixbus' })).toBeVisible();
         await expect(page.getByText(/Europe\/Amsterdam/)).toBeVisible();
         await codesField(page).fill('FLIX-1');
-        await page.getByLabel('Expiry date and time').fill('2037-07-01T12:30');
+        await page.getByLabel('Expiry date and time').fill('2037-07-01T12:30:45');
         api.fallback(mockEverything);
         await submit(page).click();
 
         await expect(toast(page, 'Codes are added.')).toBeVisible();
         expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => call.body)).toEqual([
-            { codes: ['FLIX-1'], expires_at: '2037-07-01T10:30:00.000Z' }
+            { codes: ['FLIX-1'], expires_at: '2037-07-01T10:30:45.000Z' }
         ]);
     });
 
@@ -81,7 +81,7 @@ test.describe('adding codes to a discount integration', () => {
         await expect(toast(page, 'Codes are added.')).toBeVisible();
         await expect(page).toHaveURL(/\/discounts\/integrations$/);
         expect(api.callsTo('GET discounts /integrations/:id').map((call) => call.params)).toEqual([{ id: '7' }]);
-        expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => [call.params, call.body])).toEqual([[{ id: '7' }, { codes: ['FLIX-1', 'FLIX-2', 'FLIX-3'], expires_at: null }]]);
+        expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => [call.params, call.body])).toEqual([[{ id: '7' }, ['FLIX-1', 'FLIX-2', 'FLIX-3']]]);
     });
 
     test('Windows line endings and spaces around a code are not part of it', async ({ page, api }) => {
@@ -95,7 +95,7 @@ test.describe('adding codes to a discount integration', () => {
         await submit(page).click();
 
         await expect(toast(page, 'Codes are added.')).toBeVisible();
-        expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => call.body)).toEqual([{ codes: ['FLIX-1', 'FLIX-2', 'FLIX-3'], expires_at: null }]);
+        expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => call.body)).toEqual([['FLIX-1', 'FLIX-2', 'FLIX-3']]);
     });
 
     test('only empty lines are not sent', async ({ page, api }) => {
@@ -135,7 +135,7 @@ test.describe('adding codes to a discount integration', () => {
         await expect(page).toHaveURL(/\/add-codes$/);
         await expect(codesField(page)).toHaveValue('FLIX-1\nFLIX-2\nFLIX-3');
         await expect(submit(page)).toBeEnabled();
-        expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => call.body)).toEqual([{ codes: ['FLIX-1', 'FLIX-2', 'FLIX-3'], expires_at: null }]);
+        expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => call.body)).toEqual([['FLIX-1', 'FLIX-2', 'FLIX-3']]);
     });
 
     test('the button is off while the codes are being added', async ({ page, api }) => {
