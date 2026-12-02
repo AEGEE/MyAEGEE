@@ -1,5 +1,5 @@
 # OpenAPI lint (npx redocly lint) and type generation (npx openapi-typescript) for the
-# services' specs. Each service's audit PR adds its entry, in alphabetical order:
+# services' specs. Each service's audit PR adds its entry:
 #   <service>:
 #     root: ./<service>/openapi.yaml
 #     x-openapi-ts:
