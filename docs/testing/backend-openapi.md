@@ -341,7 +341,7 @@ Not checked at all:
 The pull request that writes a service's spec does all of this in one go:
 
 1. `<service>/openapi.yaml`.
-2. Its entry in `redocly.yaml`, alphabetically:
+2. Its entry in `redocly.yaml`:
 
    ```yaml
    apis:
@@ -603,10 +603,12 @@ from an earlier local run can never hide a response that no test produces any mo
   a reason fails the coverage job.
 - `collectCoverageFrom` in `<service>/package.json` lists the include globs (`lib/**/*.js`,
   `models/**/*.js`, and core's `middlewares/**/*.js`) and these exclusions, no others:
-  `!lib/sequelize.js` and `!lib/logger.js` in core, statutory, network and discounts, and
-  `!lib/run.js` in network (which also has a file-level ignore). Events and summeruniversity
-  have none and cover both files. A new exclusion is an `istanbul ignore` with its reason, not
-  another `!` glob: the coverage job's check for a reason cannot see a glob.
+  `!lib/sequelize.js` and `!lib/logger.js` in core, statutory, network and discounts. They stay
+  out on purpose: both are process set-up, and what the tests do not reach in them is start-up
+  failure handling (a missing database setting exits the process) and log output, which the
+  tests silence. Covering them would add tests that catch nothing. Events and summeruniversity
+  have no exclusions and cover both files. A new exclusion is an `istanbul ignore` with its
+  reason, not another `!` glob: the coverage job's check for a reason cannot see a glob.
 - Codecov stays informational: its uploads and `target: auto` statuses are unchanged.
 
 ### CircleCI, per service

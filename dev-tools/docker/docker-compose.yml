@@ -47,7 +47,7 @@ services:
   swagger:
     image: swaggerapi/swagger-ui:v5.35.1
     # Reads each service's openapi.yaml from the checkout (docs/testing/backend-openapi.md).
-    # The pull request that writes a service's spec adds its two lines, in alphabetical order:
+    # The pull request that writes a service's spec adds its two lines:
     #   volumes:  - ./<service>/openapi.yaml:/usr/share/nginx/html/specs/<service>.yaml:ro
     #   URLS:     {url: './specs/<service>.yaml', name: '<service>'}
     # For reading only: "Try it out" cannot reach the APIs from this host.
