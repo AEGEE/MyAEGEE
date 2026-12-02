@@ -14,6 +14,7 @@ const operations = listOperations(spec).filter((operation) => operation.pathPara
 
 const bodies = {
     addIntegrationCodes: () => ['NEW-CODE'],
+    changeIntegrationCodeArchive: () => ({ values: ['NEW-CODE'], archived: true }),
     updateIntegration: () => ({ name: 'New name' }),
     updateCategory: () => ({ name: 'New name' })
 };
@@ -53,11 +54,13 @@ describe('Path parameters', () => {
     test('covers the integration and category routes', () => {
         expect(operations.map((operation) => operation.operationId).sort()).toEqual([
             'addIntegrationCodes',
+            'changeIntegrationCodeArchive',
             'claimIntegrationCode',
             'deleteCategory',
             'deleteIntegration',
             'getCategory',
             'getIntegration',
+            'listIntegrationCodes',
             'updateCategory',
             'updateIntegration'
         ]);

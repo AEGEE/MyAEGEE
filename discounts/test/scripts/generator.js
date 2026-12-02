@@ -51,7 +51,11 @@ exports.createIntegration = (options = {}) => {
 };
 
 exports.createCode = (options = {}, integration = null) => {
-    return Code.create(exports.generateCode(options, integration));
+    const code = exports.generateCode(options, integration);
+    if (code.claimed_by != null && !Object.hasOwn(code, 'claimed_at')) {
+        code.claimed_at = new Date();
+    }
+    return Code.create(code);
 };
 
 exports.createCategory = (options = {}) => {
