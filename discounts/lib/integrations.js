@@ -82,18 +82,29 @@ exports.deleteIntegration = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to delete integration.');
     }
 
-    // Codes keep their integration: members see their claimed codes with it under "My codes".
-    const codesCount = await Code.count({ where: { integration_id: req.integration.id } });
-    if (codesCount > 0) {
-        return errors.makeError(res, 409, 'The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays.');
-    }
+    const result = await sequelize.transaction(async (transaction) => {
+        const integration = await lockIntegration(req.integration.id, transaction);
+        if (!integration) {
+            return { status: 404, message: 'The integration is not found.' };
+        }
 
-    await req.integration.destroy();
+        // Codes keep their integration so members can see their claims under "My codes".
+        const codesCount = await Code.count({ where: { integration_id: integration.id }, transaction });
+        if (codesCount > 0) {
+            return {
+                status: 409,
+                message: 'The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays.'
+            };
+        }
 
-    return res.json({
-        success: true,
-        data: req.integration
+        await integration.destroy({ transaction });
+        return { integration };
     });
+
+    if (result.status) {
+        return errors.makeError(res, result.status, result.message);
+    }
+    return res.json({ success: true, data: result.integration });
 };
 
 exports.addCodesToIntegration = async (req, res) => {
@@ -207,10 +218,11 @@ exports.claimCode = async (req, res) => {
             where: {
                 claimed_by: req.user.id,
                 integration_id: integration.id,
-                claimed_at: {
-                    [Sequelize.Op.gte]: startPeriod,
-                    [Sequelize.Op.lt]: nextPeriod
-                }
+                // Older service versions only wrote updated_at when issuing a code.
+                [Sequelize.Op.and]: Sequelize.where(
+                    Sequelize.fn('COALESCE', Sequelize.col('claimed_at'), Sequelize.col('updated_at')),
+                    { [Sequelize.Op.gte]: startPeriod, [Sequelize.Op.lt]: nextPeriod }
+                )
             },
             transaction
         });

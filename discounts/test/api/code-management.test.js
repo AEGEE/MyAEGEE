@@ -95,7 +95,7 @@ describe('Integration code management', () => {
         const filtered = await call('GET', undefined, '?state=free&sort=expires_at&limit=1&page=2');
         expect(filtered.body.meta).toEqual({ ...all.body.meta, total_pages: 2 });
         expect(filtered.body.data).toEqual([{
-            id: plain.id, value: 'PLAIN', state: 'free', expires_at: null, archived_at: null, claimed_at: null
+            id: plain.id, value: 'PLAIN', state: 'free', claimed: false, expires_at: null, archived_at: null, claimed_at: null
         }]);
 
         const expiredList = await call('GET', undefined, '?state=expired');

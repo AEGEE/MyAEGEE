@@ -56,8 +56,8 @@ exports.list = async (req, res) => {
     // One instant and database snapshot for both the summary and the current page.
     const state = Sequelize.literal(`CASE
         WHEN archived_at IS NOT NULL THEN 'archived'
-        WHEN expires_at <= ${sequelize.escape(new Date())} THEN 'expired'
         WHEN claimed_by IS NOT NULL THEN 'claimed'
+        WHEN expires_at <= ${sequelize.escape(new Date())} THEN 'expired'
         ELSE 'free' END`);
     const scope = { integration_id: req.integration.id };
     const { data, meta } = await sequelize.transaction({
@@ -83,7 +83,7 @@ exports.list = async (req, res) => {
             order.push(['id', 'ASC']);
         }
         const codes = await Code.findAll({
-            attributes: [...codeFields, [state, 'state']],
+            attributes: [...codeFields, [state, 'state'], [Sequelize.literal('claimed_by IS NOT NULL'), 'claimed']],
             where,
             order,
             offset: (page - 1) * limit,

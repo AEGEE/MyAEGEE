@@ -10,7 +10,7 @@ const partner = integration({ id: 7 });
 const counts = { free: 50, archived: 1, expired: 1, claimed: 1 };
 const row = managedCode({ id: 3, expires_at: '2027-07-01T10:00:00.000Z' });
 // Old service versions can write claims without a claimed_at timestamp.
-const used = { ...managedCode({ id: 4, value: 'USED', state: 'claimed', expires_at: '2020-07-01T10:00:00.000Z' }), claimed: true };
+const used = managedCode({ id: 4, value: 'USED', state: 'claimed', expires_at: '2020-07-01T10:00:00.000Z', claimed: true });
 const expired = managedCode({ id: 5, value: 'EXPIRED', state: 'expired', expires_at: '2020-07-01T10:00:00.000Z' });
 
 test.describe('managing codes', () => {

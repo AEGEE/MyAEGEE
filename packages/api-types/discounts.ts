@@ -96,8 +96,9 @@ export interface paths {
         /**
          * List codes of a partner
          * @description Returns a page of codes and counts across the integration before filtering. The states
-         *     are disjoint. A manually archived code is archived, then an elapsed expiry takes
-         *     precedence over whether a code has been claimed. The response omits member identities.
+         *     are disjoint. Archived takes precedence, followed by claimed regardless of expiry.
+         *     Of the other codes, those with elapsed expiry are expired and the rest are free.
+         *     The response omits member identities.
          *     Sorts place nulls last and break ties by ascending id.
          */
         get: operations["listIntegrationCodes"];
@@ -145,9 +146,10 @@ export interface paths {
          * Claim a code of a partner
          * @description Gives the caller an unclaimed, unarchived, unexpired code and mails it to their
          *     notification address. Earliest expiry comes first, codes without expiry come last,
-         *     and ties are broken by ascending id. Quota uses the original claim time, including
-         *     for codes that have since expired. The mail is best effort: when it fails, the code is still claimed and the
-         *     answer is still 200.
+         *     and ties are broken by ascending id. Quota uses the original claim time, or the last
+         *     update timestamp for claims written by older versions without a claim timestamp.
+         *     Expired claims still count. The mail is best effort: when it fails, the code is still
+         *     claimed and the answer is still 200.
          *
          *     403 has three causes, each with its own message: the caller is not a member of an
          *     antenna, contact antenna or contact that still exists; the caller reached the
@@ -365,6 +367,8 @@ export interface components {
             id: number;
             value: string;
             state: components["schemas"]["CodeState"];
+            /** @description Whether the code has been claimed, including claims with no recorded claim timestamp. */
+            claimed: boolean;
             expires_at: components["schemas"]["CodeInstant"];
             archived_at: components["schemas"]["CodeInstant"];
             claimed_at: components["schemas"]["CodeInstant"];

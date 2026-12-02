@@ -113,6 +113,7 @@ export const managedCode = (overrides: Partial<ManagedCode> = {}): ManagedCode =
     expires_at: null,
     archived_at: null,
     claimed_at: null,
+    claimed: false,
     ...overrides
 });
 

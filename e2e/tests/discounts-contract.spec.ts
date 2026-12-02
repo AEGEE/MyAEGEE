@@ -54,9 +54,10 @@ test.describe('discounts factories match the real API', () => {
 
         const codes = await api.call<Envelope<Row[]>>('admin', 'GET', `/api/discounts/integrations/${created.id}/codes`);
         expectStatus(codes, 200);
-        expectShape('managedCode', managedCode({ expires_at: expiry, claimed_at: expiry }), codes.body.data.find((row) => row.value === toClaim));
+        expectShape('managedCode', managedCode({ expires_at: expiry, claimed_at: expiry, claimed: true }), codes.body.data.find((row) => row.value === toClaim));
         expectShape('managedCode', managedCode({ expires_at: expiry, archived_at: expiry }), codes.body.data.find((row) => row.value === toArchive));
         expect(codes.body.data.map((row) => row.state)).toEqual(['claimed', 'archived']);
+        expect(codes.body.data.map((row) => row.claimed)).toEqual([true, false]);
         expect(codes.body.meta).toEqual({ counts: { free: 0, claimed: 1, expired: 0, archived: 1 }, page: 1, total_pages: 1 });
     });
 });
