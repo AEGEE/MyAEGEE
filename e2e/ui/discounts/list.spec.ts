@@ -35,6 +35,7 @@ test.describe('discount integrations list', () => {
             await expect(await cellOf(table(page), rows.nth(1), 'Quota')).toHaveText('1/year');
             await expect(list(page).getByRole('link', { name: 'Edit integration Hostelworld' })).toHaveAttribute('href', '/discounts/integrations/2/edit');
             await expect(list(page).getByRole('link', { name: 'Add codes to Flixbus' })).toHaveAttribute('href', '/discounts/integrations/1/add-codes');
+            await expect(list(page).getByRole('link', { name: 'Manage codes for Flixbus' })).toHaveAttribute('href', '/discounts/integrations/1/codes');
             // The app asked for the permissions once, when it started; the page didn't ask again.
             expect(api.callsTo('GET core /my_permissions')).toHaveLength(1);
             expect(api.callsTo('GET discounts /integrations')).toHaveLength(1);
@@ -54,6 +55,7 @@ test.describe('discount integrations list', () => {
         await expect(list(page).getByRole('link', { name: 'Create integration' })).toHaveCount(0);
         await expect(list(page).getByRole('link', { name: 'Edit integration Flixbus' })).toHaveCount(0);
         await expect(list(page).getByRole('link', { name: 'Add codes to Flixbus' })).toHaveCount(0);
+        await expect(list(page).getByRole('link', { name: 'Manage codes for Flixbus' })).toHaveCount(0);
     });
 
     test('a member with manage:discounts gets all integration management actions', async ({ page, api, myPermissions }) => {

@@ -15,6 +15,20 @@ const codesPage = (page: Page) => page.getByRole('article', { name: 'My codes cl
 const codesTable = (page: Page) => codesPage(page).getByRole('table');
 
 test.describe('my discount codes', () => {
+    test.use({ timezoneId: 'Europe/Amsterdam' });
+
+    test('keeps expired claimed codes visible with their expiry in the member’s time zone', async ({ page, api }) => {
+        const expired = myDiscountCode({ integration: FLIXBUS, value: 'FLIX-EXPIRED', expires_at: '2020-07-01T10:00:00.000Z' });
+        api.json('GET discounts /codes/mine', ok([expired]));
+        api.json('GET discounts /integrations', ok([FLIXBUS]));
+
+        await page.goto('/discounts/my');
+        const row = tableRows(codesTable(page)).first();
+        await expect(row).toContainText('FLIX-EXPIRED');
+        await expect(row.getByText('Expired', { exact: true })).toBeVisible();
+        await expect(row).toContainText(/12:00.*Europe\/Amsterdam/);
+    });
+
     test('claiming a code of the chosen partner adds it on top, with a toast', async ({ page, api }) => {
         api.json('GET discounts /codes/mine', ok([myDiscountCode({ value: 'FLIX-OLD', integration: FLIXBUS })]));
         api.json('GET discounts /integrations', ok([FLIXBUS, HOSTELWORLD]));
