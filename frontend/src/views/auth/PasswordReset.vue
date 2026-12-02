@@ -5,9 +5,10 @@
         <div class="box">
           <form v-on:submit.prevent="resetPassword">
             <div class="field">
-              <label class="label">Email</label>
+              <label class="label" for="password-reset-email">Email</label>
               <div class="control">
                 <input
+                  id="password-reset-email"
                   v-model="email"
                   required
                   class="input"
@@ -15,7 +16,6 @@
                   placeholder="Type the email you've registered with."
                 />
               </div>
-              <p class="help is-danger" v-if="error">{{ error }}</p>
             </div>
 
             <hr />
@@ -41,28 +41,22 @@ export default {
   name: 'PasswordReset',
   data () {
     return {
-      email: '',
-      error: ''
+      email: ''
     }
   },
   computed: mapGetters(['services']),
   methods: {
     resetPassword () {
-      this.error = ''
-
       this.axios
         .post(this.services['core'] + '/password_reset', {
           email: this.email
         })
-        .then(() => {
-          this.$root.showSuccess('Password reset triggered. Check your email.')
+        .then((response) => {
+          // The answer is the same whether or not the email belongs to an account.
+          this.$root.showSuccess(response.data.message)
           this.$router.push({ name: 'oms.password_confirm' })
         })
         .catch((err) => {
-          if (err.response.status === 404) {
-            return this.$root.showError('Could not find this email.')
-          }
-
           this.$root.showError('Could not reset password', err)
         })
     }

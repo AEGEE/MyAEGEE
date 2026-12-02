@@ -1,5 +1,6 @@
 module.exports = {
     CURRENT_USER_PREFIX: 'me',
+    EVENT_TYPES: ['agora', 'epm', 'spm'],
     ALLOWED_NETWORK_LIST_FIELDS: [
         'id',
         'statutory_id',
@@ -110,6 +111,92 @@ module.exports = {
         'body_id',
         'body_name'
     ],
+    ALLOWED_VOTES_APPLICATION_FIELDS: [
+        'statutory_id',
+        'user_id',
+        'body_id'
+    ],
+    // The fields the filters support, with the values each of them accepts:
+    // either a list of values or 'boolean'.
+    ALLOWED_APPLICATION_FILTER_FIELDS: {
+        status: ['pending', 'waiting_list', 'accepted', 'rejected'],
+        cancelled: 'boolean',
+        confirmed: 'boolean',
+        incoming: 'boolean',
+        participant_type: ['delegate', 'observer', 'envoy', 'visitor']
+    },
+    ALLOWED_CANDIDATE_FILTER_FIELDS: {
+        status: ['approved', 'rejected', 'pending']
+    },
+    // The fields of the application form, the only ones
+    // that are saved from the request when applying or editing an application.
+    APPLICATION_FORM_FIELDS: [
+        'body_id',
+        'visa_required',
+        'visa_place_of_birth',
+        'visa_passport_number',
+        'visa_passport_issue_date',
+        'visa_passport_expiration_date',
+        'visa_passport_issue_authority',
+        'visa_embassy',
+        'visa_street_and_house',
+        'visa_postal_code',
+        'visa_city',
+        'visa_country',
+        'nationality',
+        'number_of_events_visited',
+        'meals',
+        'allergies',
+        'answers'
+    ],
+    // The fields of the other forms. As for applications, a request saves these and nothing
+    // else: the ID, the timestamps, the parent and the status of a record are set by the service.
+    EVENT_FORM_FIELDS: [
+        'name',
+        'url',
+        'description',
+        'body_id',
+        'starts',
+        'ends',
+        'application_period_starts',
+        'application_period_ends',
+        'board_approve_deadline',
+        'participants_list_publish_deadline',
+        'memberslist_submission_deadline',
+        'draft_proposal_deadline',
+        'final_proposal_deadline',
+        'candidature_deadline',
+        'booklet_publication_deadline',
+        'updated_booklet_publication_deadline',
+        'booklet_folder',
+        'locations',
+        'questions',
+        'fee',
+        'vegetarian'
+    ],
+    // The dates whose rules compare them with each other. An edit that changes one of them
+    // is checked against the others as they are stored.
+    EVENT_DATE_FIELDS: [
+        'starts',
+        'ends',
+        'application_period_starts',
+        'application_period_ends',
+        'board_approve_deadline',
+        'participants_list_publish_deadline',
+        'memberslist_submission_deadline',
+        'draft_proposal_deadline',
+        'final_proposal_deadline',
+        'candidature_deadline',
+        'booklet_publication_deadline',
+        'updated_booklet_publication_deadline'
+    ],
+    PERIOD_FIELDS: ['starts', 'ends'],
+    POSITION_FORM_FIELDS: ['name', 'places', 'starts', 'ends', 'start_term', 'end_term', 'body_id', 'requirements'],
+    PLENARY_FORM_FIELDS: ['name', 'starts', 'ends'],
+    QUESTION_LINE_FORM_FIELDS: ['name'],
+    QUESTION_FORM_FIELDS: ['text'],
+    MEMBERSLIST_FORM_FIELDS: ['currency', 'members'],
+    PAX_LIMIT_FORM_FIELDS: ['body_id', 'delegate', 'envoy', 'observer', 'visitor'],
     APPLICATION_FIELD_NAMES: {
         id: 'ID',
         statutory_id: 'Statutory ID',
@@ -170,7 +257,7 @@ module.exports = {
         european_experience: 'European experience',
         local_experience: 'Local experience',
         attended_agorae: 'Number of Agorae visited',
-        attended_epms: 'Number of EPMs visited',
+        attended_epm: 'Number of EPMs visited',
         attended_conferences: 'Attended European Events',
         external_experience: 'External experience',
         motivation: 'Motivation',
@@ -179,8 +266,8 @@ module.exports = {
         agreed_to_privacy_policy: 'Agreed to privacy policy?',
         status: 'Status'
     },
+    // The host is a configuration value (conversion_rate_api.host).
     CONVERSION_RATE_API: {
-        host: 'https://ec.europa.eu',
         path: '/budg/inforeuro/api/public/monthly-rates',
     },
     CONVERSION_RATE_MAP: {

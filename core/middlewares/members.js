@@ -2,11 +2,12 @@ const moment = require('moment');
 const _ = require('lodash');
 const { request } = require('../lib/http');
 
-const { User, Body, BodyMembership, MailChange, MailConfirmation, EventApplicationBan } = require('../models');
+const { User, Body, BodyMembership, MailChange, MailConfirmation, EventApplicationBan, PasswordReset } = require('../models');
 const config = require('../config');
 const constants = require('../lib/constants');
 const helpers = require('../lib/helpers');
 const errors = require('../lib/errors');
+const logger = require('../lib/logger');
 const mailer = require('../lib/mailer');
 const { sequelize, Sequelize } = require('../lib/sequelize');
 
@@ -34,7 +35,7 @@ exports.listAllUsers = async (req, res) => {
     const result = await User.findAndCountAll({
         where: helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER),
         ...helpers.getPagination(req.query),
-        order: helpers.getSorting(req.query)
+        order: helpers.getSorting(req.query, User)
     });
 
     return res.json({
@@ -128,7 +129,7 @@ exports.searchAllUsers = async (req, res) => {
 
     // Only sort by returned fields: sorting by anything else (like email) would leak its order.
     const fields = canViewMembers ? constants.MEMBERS_SEARCH.FIELDS_WITH_VIEW_MEMBER : constants.MEMBERS_SEARCH.FIELDS;
-    const order = helpers.getSorting(req.query);
+    const order = helpers.getSorting(req.query, User);
     if (!fields.includes(order[0][0])) {
         order[0][0] = 'id';
     }
@@ -172,7 +173,7 @@ exports.listAllUnconfirmedUsers = async (req, res) => {
             mail_confirmed_at: null
         },
         ...helpers.getPagination(req.query),
-        order: helpers.getSorting(req.query)
+        order: helpers.getSorting(req.query, User)
     });
 
     return res.json({
@@ -230,14 +231,16 @@ exports.lookupUser = async (req, res) => {
 
 exports.getUsersEmail = async (req, res) => {
     const correctQuery = req.query.query && typeof req.query.query === 'string' && req.query.query.trim().length > 0 && req.query.query.match(/^\d+(?:,\d+)*$/g);
+    // Each id also has to be one that a member can have.
+    const userIds = correctQuery ? req.query.query.split(',').map(helpers.parseId) : [];
 
-    if (!correctQuery) {
+    if (!correctQuery || userIds.includes(null)) {
         return errors.makeBadRequestError(res, 'Query should be a string of 1 id or multiple ids seperated by commas.');
     }
 
-    const userIds = req.query.query.split(',');
-
-    if (!req.permissions.hasPermission('global:mail:member') && Number(userIds[0]) !== req.user.id) {
+    // Without the permission, a member can only look up their own id.
+    const onlyOwnId = userIds.every((id) => id === req.user.id);
+    if (!req.permissions.hasPermission('global:mail:member') && !onlyOwnId) {
         return errors.makeForbiddenError(res, 'Permission global:mail:member is required, but not present.');
     }
 
@@ -260,7 +263,26 @@ exports.updateUser = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
     }
 
-    await req.currentUser.update(req.body, { fields: constants.FIELDS_TO_UPDATE.USER.UPDATE });
+    // The Google Workspace account is managed centrally. From anyone else the field is ignored
+    // and not refused, because clients send the whole profile back on every edit.
+    const fields = req.permissions.hasPermission('global:update:member')
+        ? constants.FIELDS_TO_UPDATE.USER.UPDATE
+        : constants.FIELDS_TO_UPDATE.USER.UPDATE.filter((field) => field !== 'gsuite_id');
+
+    // The primary email can only be the Google Workspace account for a member who has one.
+    // Checked here and not on the model, so a member who is stored otherwise can still be edited.
+    const usesWorkspaceWithoutAccount = (values) => values.primary_email === 'gsuite' && !values.gsuite_id;
+    const current = _.pick(req.currentUser, ['primary_email', 'gsuite_id']);
+    const updated = { ...current, ..._.pick(req.body, fields.filter((field) => field in current)) };
+
+    if (usesWorkspaceWithoutAccount(updated) && !usesWorkspaceWithoutAccount(current)) {
+        return errors.makeValidationError(res, {
+            primary_email: ['The primary email can only be the Google Workspace account for a member who has one.']
+        });
+    }
+
+    await req.currentUser.update(req.body, { fields });
+    await req.currentUser.reload();
     return res.json({
         success: true,
         data: req.currentUser
@@ -286,11 +308,12 @@ exports.setUserPassword = async (req, res) => {
 
     const userWithPassword = await User.scope('withPassword').findByPk(req.currentUser.id);
 
-    if (!await userWithPassword.checkPassword(req.body.old_password)) {
+    // A password that is missing or not a text never matches, and can't be set.
+    if (!await userWithPassword.checkPassword(helpers.stringOrEmpty(req.body.old_password))) {
         return errors.makeValidationError(res, 'The old password is invalid.');
     }
 
-    await userWithPassword.update({ password: req.body.password });
+    await userWithPassword.update({ password: helpers.stringOrEmpty(req.body.password) });
 
     // TODO: add a mail that the password was changed.
 
@@ -301,8 +324,25 @@ exports.setUserPassword = async (req, res) => {
 };
 
 exports.setUserActive = async (req, res) => {
-    if (!req.permissions.hasPermission('update_active:member')) {
-        return errors.makeForbiddenError(res, 'Permission update_active:member is required, but not present.');
+    if (!req.permissions.hasPermission('global:update_active:user')) {
+        return errors.makeForbiddenError(res, 'Permission global:update_active:user is required, but not present.');
+    }
+
+    if (req.currentUser.superadmin && !req.user.superadmin) {
+        return errors.makeForbiddenError(res, 'Only a superadmin can suspend or activate a superadmin.');
+    }
+
+    if (req.currentUser.id === req.user.id) {
+        // A suspended member is not logged in, so whoever reaches this route is active:
+        // activating yourself changes nothing.
+        if (req.body.active === true) {
+            return res.json({
+                success: true,
+                data: req.currentUser
+            });
+        }
+
+        return errors.makeValidationError(res, 'You cannot suspend yourself.');
     }
 
     await req.currentUser.update({ active: req.body.active });
@@ -317,7 +357,9 @@ exports.setEventApplicationBan = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission global:update_application_ban:member is required, but not present.');
     }
 
-    const banUntil = moment(req.body.ban_until);
+    // A date in ISO notation, with or without a time. Anything else is not read as a date:
+    // not a missing value as now, and not what only JavaScript's own date parsing understands.
+    const banUntil = moment(helpers.stringOrEmpty(req.body.ban_until), moment.ISO_8601, true);
     if (!banUntil.isValid()) {
         return errors.makeValidationError(res, { ban_until: ['Ban end date should be valid.'] });
     }
@@ -395,13 +437,15 @@ exports.confirmUser = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission global:confirm:member is required, but not present.');
     }
 
-    await req.currentUser.update({ mail_confirmed_at: new Date() });
+    await sequelize.transaction(async (t) => {
+        // A member who is confirmed already keeps the date.
+        if (!req.currentUser.mail_confirmed_at) {
+            await req.currentUser.update({ mail_confirmed_at: new Date() }, { transaction: t });
+        }
 
-    const confirmation = await MailConfirmation.findOne({
-        where: { user_id: req.currentUser.id }
+        // There's none for a member who was created by a board, or who is confirmed already.
+        await MailConfirmation.destroy({ where: { user_id: req.currentUser.id }, transaction: t });
     });
-
-    await confirmation.destroy();
 
     return res.json({
         success: true,
@@ -415,7 +459,12 @@ exports.setPrimaryBody = async (req, res) => {
     }
 
     if (req.body.primary_body_id) {
-        const body = await Body.findByPk(req.body.primary_body_id);
+        const bodyId = helpers.parseId(req.body.primary_body_id);
+        if (!bodyId) {
+            return errors.makeBadRequestError(res, 'The body ID is not valid.');
+        }
+
+        const body = await Body.findByPk(bodyId);
         if (!body) {
             return errors.makeNotFoundError(res, 'Body is not found.');
         }
@@ -429,84 +478,240 @@ exports.setPrimaryBody = async (req, res) => {
         await req.currentUser.update({ primary_body_id: null });
     }
 
+    // The answer shows the primary body that is stored now, not the one that was loaded before the update.
+    req.currentUser.setDataValue('primary_body', await req.currentUser.getPrimary_body());
+
     return res.json({
         success: true,
         data: req.currentUser
     });
 };
 
+// Requests a change of the login email. The new address always has to confirm it. If somebody
+// else requests it for the member, the member's current address has to confirm it as well,
+// unless the requester has global:update:member.
 exports.triggerEmailChange = async (req, res) => {
-    if (!req.permissions.hasPermission('update:member') && req.user.id !== req.currentUser.id) {
+    const isOwnChange = req.user.id === req.currentUser.id;
+
+    if (!req.permissions.hasPermission('update:member') && !isOwnChange) {
         return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
     }
 
-    if (!req.body.new_email) {
+    const newEmail = typeof req.body.new_email === 'string' ? req.body.new_email.trim() : '';
+    if (!newEmail) {
         return errors.makeBadRequestError(res, 'No new email is provided.');
     }
 
-    if (constants.RESTRICTED_EMAILS.some((email) => req.body.new_email.includes(email))) {
+    if (helpers.isRestrictedEmail(newEmail)) {
         return errors.makeValidationError(res, 'New email can not be in one of the following domains: ' + constants.RESTRICTED_EMAILS.join(', ').trim() + '.');
     }
 
     const existingMail = await User.findOne({
-        where: {
-            email: {
-                [Sequelize.Op.iLike]: req.body.new_email.trim()
-            }
-        }
+        where: helpers.equalsIgnoreCase('email', newEmail)
     });
 
     if (existingMail) {
         return errors.makeValidationError(res, 'User with this email already exists.');
     }
 
+    const needsOldConfirmation = !isOwnChange && !req.permissions.hasPermission('global:update:member');
+    const requestedBy = isOwnChange ? null : req.user.id;
+    const names = {
+        name: req.currentUser.first_name,
+        surname: req.currentUser.last_name
+    };
+
+    // The mail to the current address tells who asks and through which of the member's bodies.
+    let requesterBodies = [];
+    if (needsOldConfirmation) {
+        const bodyIds = await req.permissions.fetchUserPermissionBodyIds(req.currentUser, 'update:member');
+        requesterBodies = await Body.findAll({
+            where: { id: { [Sequelize.Op.in]: bodyIds } },
+            attributes: ['name'],
+            order: [['name', 'ASC']]
+        });
+    }
+
     await sequelize.transaction(async (t) => {
-        const mailChange = await MailChange.createForUser(req.currentUser, req.body.new_email, t);
+        // Requests for one member at the same time are processed one by one.
+        await helpers.lockMailChanges(req.currentUser.id, t);
+
+        // There's at most one pending change per member and requester: a new request replaces the earlier one.
+        await MailChange.destroy({
+            where: { user_id: req.currentUser.id, requested_by: requestedBy },
+            transaction: t
+        });
+
+        const mailChange = await MailChange.createForUser(req.currentUser, newEmail, {
+            requestedBy,
+            needsOldConfirmation,
+            transaction: t
+        });
 
         await mailer.sendMail({
-            to: req.body.new_email,
+            to: mailChange.new_email,
             subject: constants.MAIL_SUBJECTS.MAIL_CHANGE,
             template: 'mail_change.html',
             parameters: {
+                ...names,
                 token: mailChange.value
             }
         });
+
+        if (needsOldConfirmation) {
+            await mailer.sendMail({
+                to: req.currentUser.email,
+                subject: constants.MAIL_SUBJECTS.MAIL_CHANGE_OLD_CONFIRM,
+                template: 'mail_change_old_confirm.html',
+                parameters: {
+                    ...names,
+                    new_email: mailChange.new_email,
+                    requester_name: `${req.user.first_name} ${req.user.last_name}`,
+                    requester_body: requesterBodies.map((body) => body.name).join(', '),
+                    token: mailChange.old_value
+                }
+            });
+        }
     });
 
     return res.json({
         success: true,
-        message: 'The mail change was triggered. Check your email.'
+        message: needsOldConfirmation
+            ? 'The email change was requested. The member has to confirm it from both their current address '
+                + 'and the new address; a mail was sent to each. If the member can no longer read their current address, '
+                + 'ask the MyAEGEE Helpdesk (http://aegee.org/helpdesk) to change the email: it can do that without this confirmation.'
+            : 'The email change was requested. It takes effect after it is confirmed from the new address.',
+        data: { needs_old_address_confirmation: needsOldConfirmation }
     });
 };
 
+// Confirms a change of the login email with the token that was sent to the new address or the
+// one that was sent to the current address. The email changes once every address that has
+// to confirm has done so, and the old address is told about it.
 exports.confirmEmailChange = async (req, res) => {
-    const mailChange = await MailChange.findOne({
-        where: { value: (req.body.token || '').trim() },
-        include: [User]
-    });
-
-    if (!mailChange) {
+    const token = typeof req.body.token === 'string' ? req.body.token.trim() : '';
+    if (!token) {
         return errors.makeNotFoundError(res, 'Token is invalid.');
     }
 
-    if (moment(mailChange.expires_at).isBefore(moment())) {
-        return errors.makeNotFoundError(res, 'Token is expired.');
+    const tokenMatches = { [Sequelize.Op.or]: [{ value: token }, { old_value: token }] };
+
+    // The transaction locks the member first and the change after that, so it needs to know the member.
+    const found = await MailChange.findOne({ where: tokenMatches, attributes: ['id', 'user_id'] });
+    if (!found) {
+        return errors.makeNotFoundError(res, 'Token is invalid.');
     }
 
-    await sequelize.transaction(async (t) => {
-        await mailChange.user.update({ email: mailChange.new_email }, { transaction: t });
-        await mailChange.destroy({ transaction: t });
+    const result = await sequelize.transaction(async (t) => {
+        // Confirmations at the same time (from both addresses, or of several changes
+        // of one member) are processed one by one.
+        await helpers.lockMailChanges(found.user_id, t);
+        const user = await User.findByPk(found.user_id, { transaction: t });
+        const mailChange = await MailChange.findOne({
+            where: { id: found.id, ...tokenMatches },
+            lock: t.LOCK.UPDATE,
+            transaction: t
+        });
+
+        // It can be gone by now, if another change of the member just took effect.
+        // The link of a suspended member does not work, as if it did not exist.
+        if (!user || !mailChange || !user.active) {
+            return { notFound: 'Token is invalid.' };
+        }
+
+        if (moment(mailChange.expires_at).isBefore(moment())) {
+            return { notFound: 'Token is expired.' };
+        }
+
+        // A change only counts for the login address it was requested for.
+        if (user.email.toLowerCase() !== mailChange.old_email.toLowerCase()) {
+            return { notFound: 'Token is invalid.' };
+        }
+
+        const confirmedField = mailChange.value === token ? 'new_confirmed_at' : 'old_confirmed_at';
+        if (!mailChange[confirmedField]) {
+            await mailChange.update({ [confirmedField]: new Date() }, { transaction: t });
+        }
+
+        const waitingFor = mailChange.waitingFor();
+        if (waitingFor) {
+            return { waitingFor };
+        }
+
+        const existingMail = await User.findOne({
+            where: helpers.equalsIgnoreCase('email', mailChange.new_email),
+            transaction: t
+        });
+
+        if (existingMail) {
+            return { emailTaken: true };
+        }
+
+        const requester = mailChange.requested_by
+            ? await User.findByPk(mailChange.requested_by, { transaction: t })
+            : null;
+
+        // The notice goes to the address which is replaced, and to the one notifications go to, if that's another one.
+        const recipients = [user.email];
+        if (user.notification_email && user.notification_email.toLowerCase() !== user.email.toLowerCase()) {
+            recipients.push(user.notification_email);
+        }
+
+        // Including the other pending changes of the member: they were requested for the previous address.
+        await MailChange.destroy({ where: { user_id: user.id }, transaction: t });
+
+        // A password reset goes to the login address, so the ones which were sent to the
+        // previous address end here. The member's sessions stay. This comes before the
+        // notice, so that a wait for a lock fails the change before anybody is told about it.
+        await PasswordReset.destroy({ where: { user_id: user.id }, transaction: t });
+
+        // The notice is sent before the member's row is written, so that row is not locked
+        // while the mailer answers. If the mail fails, nothing is changed.
+        await mailer.sendMail({
+            to: recipients.length === 1 ? recipients[0] : recipients,
+            subject: constants.MAIL_SUBJECTS.MAIL_CHANGE_NOTICE,
+            template: 'mail_change_notice.html',
+            parameters: {
+                name: user.first_name,
+                surname: user.last_name,
+                new_email: mailChange.new_email,
+                changed_by: requester ? `${requester.first_name} ${requester.last_name}` : 'yourself'
+            }
+        });
+
+        await user.update({ email: mailChange.new_email }, { transaction: t });
+
+        return { changed: true };
     });
+
+    if (result.notFound) {
+        return errors.makeNotFoundError(res, result.notFound);
+    }
+
+    if (result.emailTaken) {
+        return errors.makeValidationError(res, { email: ['User with this email already exists.'] });
+    }
+
+    if (result.waitingFor) {
+        return res.json({
+            success: true,
+            message: result.waitingFor === 'old_email'
+                ? 'Confirmed. The email changes after the current address of the member confirms it too.'
+                : 'Confirmed. The email changes after the new address confirms it too.',
+            data: { changed: false, waiting_for: result.waitingFor }
+        });
+    }
 
     return res.json({
         success: true,
-        message: 'Mail was changed successfully.'
+        message: 'Mail was changed successfully.',
+        data: { changed: true }
     });
 };
 
 exports.subscribeListserv = async (req, res) => {
     if (!req.permissions.hasPermission('global:subscribe:listserv') && req.user.id !== req.currentUser.id) {
-        return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
+        return errors.makeForbiddenError(res, 'Permission global:subscribe:listserv is required, but not present.');
     }
 
     if (!req.body.mailinglists) {
@@ -521,25 +726,31 @@ exports.subscribeListserv = async (req, res) => {
         return errors.makeValidationError(res, 'Mailinglists must not be empty.');
     }
 
-    const mailinglists = req.body.mailinglists.map((list) => list.toUpperCase());
+    const mailinglists = req.body.mailinglists.map((list) => helpers.stringOrEmpty(list).toUpperCase());
 
     if (mailinglists.some((list) => !constants.LISTSERV_LISTS.includes(list))) {
         return errors.makeValidationError(res, `Mailinglists must be one of the following: ${constants.LISTSERV_LISTS.join(', ')}.`);
     }
 
     try {
-        await request({
+        const response = await request({
             url: config.listserv_endpoint,
             method: 'POST',
             form: {
                 token: config.listserv_token,
-                email: req.user.notification_email,
-                name: `${req.user.first_name} ${req.user.last_name}`,
+                email: req.currentUser.notification_email,
+                name: `${req.currentUser.first_name} ${req.currentUser.last_name}`,
                 lists: mailinglists.join(','),
-            }
+            },
+            fullResponse: true
         });
+
+        if (response.statusCode < 200 || response.statusCode >= 300) {
+            throw new Error(`Listserv responded with status ${response.statusCode}.`);
+        }
     } catch (err) {
-        return errors.makeInternalError(res, err);
+        logger.error({ err }, 'Could not subscribe to the mailing lists');
+        return errors.makeInternalError(res);
     }
 
     return res.json({

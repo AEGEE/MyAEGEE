@@ -97,7 +97,8 @@
               "global:approve_event:nwm",
               "global:approve_event:training",
               "global:approve_event:conference",
-              "global:approve_event:cultural"
+              "global:approve_event:cultural",
+              "global:approve_event:thematic"
             ]
           },
           {
@@ -162,6 +163,21 @@
             "name": "oms.summeruniversity.boardview",
             "label": "Board view",
             "permissions": ["global:see_boardview:summeruniversity"]
+          },
+          {
+            "name": "oms.summeruniversity.seasons",
+            "label": "Seasons",
+            "permissions": ["global:manage_seasons:summeruniversity"]
+          },
+          {
+            "name": "oms.summeruniversity.stats",
+            "label": "Statistics",
+            "permissions": [
+              "global:manage_summeruniversity:regular",
+              "global:manage_summeruniversity:pilot",
+              "global:approve_summeruniversity:regular",
+              "global:approve_summeruniversity:pilot"
+            ]
           }
         ]
       },

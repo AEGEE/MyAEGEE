@@ -7,6 +7,7 @@ const Code = sequelize.define('code', {
         defaultValue: '',
         validate: {
             notEmpty: { msg: 'Code should be set.' },
+            len: { args: [0, 255], msg: 'Code should be at most 255 characters long.' }
         },
     },
     integration_id: {
@@ -15,10 +16,14 @@ const Code = sequelize.define('code', {
         defaultValue: '',
         validate: {
             notEmpty: { msg: 'Integration ID should be set.' },
+            isInt: { msg: 'Integration ID should be valid.' },
         },
     },
     claimed_by: {
-        type: Sequelize.INTEGER
+        type: Sequelize.INTEGER,
+        validate: {
+            isInt: { msg: 'Claimed by should be valid.' },
+        },
     }
 }, {
     underscored: true,

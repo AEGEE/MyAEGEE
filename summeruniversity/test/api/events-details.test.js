@@ -184,6 +184,37 @@ describe('Event details', () => {
         expect(res.body.permissions.export_pax).toEqual(true);
     });
 
+    test('should not show an unpublished event of another type to an approver', async () => {
+        mock.mockAll({ core: { notSuperadmin: true }, mainPermissions: { permissions: ['global:approve_summeruniversity:pilot'] } });
+        const event = await generator.createEvent({ type: 'regular', published: 'none', status: 'first submission' });
+
+        const res = await request({ path: '/single/' + event.id, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
+
+        expect(res.statusCode).toEqual(403);
+        expect(res.body.message).toEqual('You cannot see this event.');
+    });
+
+    test('should only show the public fields of a published event to an approver of another type', async () => {
+        mock.mockAll({ core: { notSuperadmin: true }, mainPermissions: { permissions: ['global:approve_summeruniversity:pilot'] } });
+        const event = await generator.createEvent({ type: 'regular' });
+
+        const res = await request({ path: '/single/' + event.id, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
+
+        expect(res.statusCode).toEqual(200);
+        expect(Object.keys(res.body.data).sort()).toEqual([...constants.EVENT_FULL_FIELDS].sort());
+        expect(res.body.permissions.change_status.second_submission).toEqual(false);
+    });
+
+    test('should not offer applying to a deleted, published and open event', async () => {
+        mock.mockAll({ core: { notSuperadmin: true }, mainPermissions: { permissions: ['global:apply:summeruniversity'] } });
+        const event = await generator.createEvent({ deleted: true, organizers: generator.generateOrganizers(5) });
+
+        const res = await request({ path: '/single/' + event.id, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
+
+        expect(res.statusCode).toEqual(200);
+        expect(res.body.permissions.apply).toEqual(false);
+    });
+
     describe('apply permission', () => {
         const applicantMocks = {
             core: { notSuperadmin: true },
@@ -239,6 +270,26 @@ describe('Event details', () => {
             expect(res.body.permissions.apply).toEqual(false);
         });
 
+        test('should not allow applying if the user has an active application for another event in the event\'s season', async () => {
+            mock.mockAll(applicantMocks);
+            const event = await generator.createEvent({ season: 2025 });
+            await generator.createApplication(await generator.createEvent({ season: 2025 }), { user_id: 5 });
+
+            const res = await request({ path: '/single/' + event.id, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
+
+            expect(res.body.permissions.apply).toEqual(false);
+        });
+
+        test('should allow applying to an event in another season than the user\'s active application', async () => {
+            mock.mockAll(applicantMocks);
+            const event = await generator.createEvent({ season: 2025 });
+            await generator.createApplication(await generator.createEvent({ season: 2026 }), { user_id: 5 });
+
+            const res = await request({ path: '/single/' + event.id, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
+
+            expect(res.body.permissions.apply).toEqual(true);
+        });
+
         test('should allow applying if the application for another event was rejected or cancelled, or in another season', async () => {
             mock.mockAll(applicantMocks);
             const event = await generator.createEvent();
@@ -280,5 +331,31 @@ describe('Event details', () => {
 
         expect(res.body.data.available_spots).toEqual(15);
         expect(res.body.data.application_status).toEqual('open');
+    });
+    describe('event ids that are not stored ids', () => {
+        test.each(['1.5', '99999999999', 'Infinity', '1e3', '-1'])('should return 404 for /single/%s', async (id) => {
+            await generator.createEvent();
+
+            const res = await request({
+                path: '/single/' + id,
+                headers: { 'X-Auth-Token': 'foobar' },
+                method: 'GET'
+            });
+
+            expect(res.statusCode).toEqual(404);
+            expect(res.body.success).toEqual(false);
+        });
+    });
+    test('should find an event by its URL in any letter case', async () => {
+        const event = await generator.createEvent({ url: 'case-test-event' });
+
+        const res = await request({
+            path: '/single/Case-Test-EVENT',
+            headers: { 'X-Auth-Token': 'foobar' },
+            method: 'GET'
+        });
+
+        expect(res.statusCode).toEqual(200);
+        expect(res.body.data.id).toEqual(event.id);
     });
 });

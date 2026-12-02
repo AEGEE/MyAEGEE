@@ -4,6 +4,26 @@ orbs:
   shellcheck: circleci/shellcheck@3.5.1
   slack: circleci/slack@6.1.3
 version: 2.1
+commands:
+  semantic-release:
+    description: >-
+      Run semantic-release for a service as the AEGEE release GitHub App, not a
+      personal account. Needs GITHUB_APP_ID and GITHUB_APP_PRIVATE_KEY from
+      the myaegee-release-bot context.
+    parameters:
+      service:
+        type: string
+    steps:
+      - run:
+          name: Run semantic-release for << parameters.service >>
+          working_directory: ~/project/<< parameters.service >>
+          command: |
+            # semantic-release reads GH_TOKEN before GITHUB_TOKEN for the API and
+            # GIT_CREDENTIALS first for git push. Set all three so an old project
+            # variable can't win. Git needs the x-access-token: user for an App token.
+            GH_TOKEN="$(node ../.circleci/github-app-token.mjs)"
+            export GH_TOKEN GITHUB_TOKEN="${GH_TOKEN}" GIT_CREDENTIALS="x-access-token:${GH_TOKEN}"
+            npm run semantic-release
 jobs:
   yamllint:
     docker:
@@ -43,6 +63,10 @@ jobs:
             pip install poetry
             poetry install --with dev
             poetry run pytest
+      # pytest writes coverage.xml and fails below the threshold in pyproject.toml.
+      - codecov/upload:
+          files: dispatcher/coverage.xml
+          flags: dispatcher
   hadolint:
     docker:
       - image: hadolint/hadolint:latest-alpine
@@ -61,6 +85,47 @@ jobs:
           name: Run shellcheck
           command: |
             shellcheck --exclude=SC2002,SC2086,SC2126,SC2154 $(find . -name '*.sh' -not -path '*/node_modules/*' -not -path './mailer/*' -type f)
+  openapi:
+    # Lints the services' OpenAPI files, checks the generated types in packages/api-types,
+    # and tests and lints the shared helpers (docs/testing/backend-openapi.md).
+    docker:
+      - image: cimg/node:26.13.1
+    steps:
+      - checkout
+      # Only the root tools and two workspaces: core provides ajv, yaml, express, eslint and
+      # istanbul-lib-coverage to the helpers and their tests, e2e provides the TypeScript that
+      # openapi-typescript needs. Half the download of all nine workspaces. Own cache-version,
+      # because the e2e job caches the full install of the same lockfile.
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project
+          cache-version: openapi-v1
+          override-ci-command: npm ci --legacy-peer-deps --workspace core --workspace e2e --include-workspace-root
+      - run:
+          name: Lint the OpenAPI files
+          command: npx redocly lint
+      - run:
+          name: Check the OpenAPI files against the service conventions (closed schemas, no Todo)
+          command: node packages/backend-test-utils/spec-lint.js
+      - run:
+          # Generates the types and fails on any difference to the committed files.
+          # openapi-typescript --check stops at the first API in redocly.yaml that is up to date.
+          name: Check that the generated types are up to date
+          command: npm run openapi:types:check
+      - run:
+          name: Test the shared backend test helpers
+          command: node --test packages/backend-test-utils/test/
+      - run:
+          name: Lint the shared backend test helpers
+          command: npx eslint packages/backend-test-utils
+      - run:
+          name: Check codecov.yml after_n_builds against the uploads
+          command: node packages/backend-test-utils/check-codecov-builds.js
+      - run:
+          name: Check that no coverage ratchet was lowered without a Coverage-lowered trailer
+          command: |
+            git fetch --quiet origin stable
+            node packages/backend-test-utils/check-coverage-lowered.js core statutory events summeruniversity network discounts mailer dispatcher
   core-test:
     docker:
       - image: cimg/node:26.13.1
@@ -80,13 +145,38 @@ jobs:
           name: Run core tests
           working_directory: ~/project/core
           command: |
-            TEST=$(circleci tests glob "test/**/*.js" | circleci tests split --split-by=timings)
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- --reporters=default --reporters=jest-junit
+            mkdir -p ~/shard
+            TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
+            OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- \
+              --reporters=default --reporters=jest-junit --coverageThreshold='{}'
+            cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
+      - persist_to_workspace:
+          root: ~/shard
+          paths: [.]
       - codecov/upload
       - store_test_results:
           path: ~/reports
       - store_artifacts:
           path: ~/reports
+  core-coverage:
+    # The shards of core-test together: the coverage ratchet of core/package.json, and every
+    # response that core/openapi.yaml documents has a test (docs/testing/backend-openapi.md).
+    docker:
+      - image: cimg/node:26.13.1
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project/core
+          override-ci-command: npm ci --legacy-peer-deps
+      - attach_workspace:
+          at: ~/shard
+      - run: node packages/backend-test-utils/check-coverage.js core --expect 4 ~/shard/coverage-*.json
+      - run: node packages/backend-test-utils/unexercised.js core ~/shard/openapi-hits-*.txt
+      - run:
+          name: Every coverage ignore has a reason
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' core/lib core/models core/middlewares"
   core-db-recreate:
     docker:
       - image: cimg/node:26.13.1
@@ -193,10 +283,8 @@ jobs:
       - run:
           name: Install monorepo workspace dependencies
           command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for core
-          working_directory: ~/project/core
-          command: npm run semantic-release
+      - semantic-release:
+          service: core
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -305,7 +393,7 @@ jobs:
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 4
+    parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
     resource_class: large
     steps:
       - checkout
@@ -318,13 +406,35 @@ jobs:
           name: Run discounts tests
           working_directory: ~/project/discounts
           command: |
-            TEST=$(circleci tests glob "test/**/*.js" | circleci tests split --split-by=timings)
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- --reporters=default --reporters=jest-junit
+            mkdir -p ~/shard
+            OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+              --reporters=default --reporters=jest-junit --coverageThreshold='{}'
+            cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
+      - persist_to_workspace:
+          root: ~/shard
+          paths: [.]
       - codecov/upload
       - store_test_results:
           path: ~/reports
       - store_artifacts:
           path: ~/reports
+  discounts-coverage:
+    docker:
+      - image: cimg/node:26.13.1
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project/discounts
+          override-ci-command: npm ci --legacy-peer-deps
+      - attach_workspace:
+          at: ~/shard
+      - run: node packages/backend-test-utils/check-coverage.js discounts --expect 1 ~/shard/coverage-*.json
+      - run: node packages/backend-test-utils/unexercised.js discounts ~/shard/openapi-hits-*.txt
+      - run:
+          name: Every coverage ignore has a reason
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' discounts/lib discounts/models"
   discounts-build:
     docker:
       - image: cimg/base:2026.11
@@ -414,10 +524,8 @@ jobs:
       - run:
           name: Install monorepo workspace dependencies
           command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for discounts
-          working_directory: ~/project/discounts
-          command: npm run semantic-release
+      - semantic-release:
+          service: discounts
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -526,7 +634,7 @@ jobs:
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 4
+    parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
     resource_class: large
     steps:
       - checkout
@@ -539,13 +647,35 @@ jobs:
           name: Run events tests
           working_directory: ~/project/events
           command: |
-            TEST=$(circleci tests glob "test/**/*.js" | circleci tests split --split-by=timings)
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- --reporters=default --reporters=jest-junit
+            mkdir -p ~/shard
+            OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+              --reporters=default --reporters=jest-junit --coverageThreshold='{}'
+            cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
+      - persist_to_workspace:
+          root: ~/shard
+          paths: [.]
       - codecov/upload
       - store_test_results:
           path: ~/reports
       - store_artifacts:
           path: ~/reports
+  events-coverage:
+    docker:
+      - image: cimg/node:26.13.1
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project/events
+          override-ci-command: npm ci --legacy-peer-deps
+      - attach_workspace:
+          at: ~/shard
+      - run: node packages/backend-test-utils/check-coverage.js events --expect 1 ~/shard/coverage-*.json
+      - run: node packages/backend-test-utils/unexercised.js events ~/shard/openapi-hits-*.txt
+      - run:
+          name: Every coverage ignore has a reason
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' events/lib events/models"
   events-db-recreate:
     docker:
       - image: cimg/node:26.13.1
@@ -652,10 +782,8 @@ jobs:
       - run:
           name: Install monorepo workspace dependencies
           command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for events
-          working_directory: ~/project/events
-          command: npm run semantic-release
+      - semantic-release:
+          service: events
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -847,10 +975,8 @@ jobs:
       - run:
           name: Install monorepo workspace dependencies
           command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for frontend
-          working_directory: ~/project/frontend
-          command: npm run semantic-release
+      - semantic-release:
+          service: frontend
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -953,227 +1079,6 @@ jobs:
                 }
               ]
             }
-  knowledge-test:
-    docker:
-      - image: cimg/node:26.13.1
-      - image: cimg/postgres:18.7
-        environment:
-          POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 4
-    resource_class: large
-    steps:
-      - checkout
-      - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/knowledge
-          override-ci-command: npm ci --legacy-peer-deps
-      - run: mkdir -p ~/reports/jest
-      - run:
-          name: Run knowledge tests
-          working_directory: ~/project/knowledge
-          command: |
-            TEST=$(circleci tests glob "test/**/*.js" | circleci tests split --split-by=timings)
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- --reporters=default --reporters=jest-junit
-      - codecov/upload
-      - store_test_results:
-          path: ~/reports
-      - store_artifacts:
-          path: ~/reports
-  knowledge-build:
-    docker:
-      - image: cimg/base:2026.11
-    resource_class: large
-    steps:
-      - checkout
-      - setup_remote_docker:
-          version: default
-      - run: docker-compose -f knowledge/docker/docker-compose.yml -f knowledge/docker/docker-compose.dev.yml build --no-cache knowledge
-  knowledge-eslint:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/knowledge
-          override-ci-command: npm ci --legacy-peer-deps
-      - run: mkdir -p ~/reports
-      - run:
-          name: Run knowledge eslint
-          working_directory: ~/project/knowledge
-          command: npm run lint -- --format junit --output-file ~/reports/eslint.xml
-      - store_test_results:
-          path: ~/reports
-      - store_artifacts:
-          path: ~/reports
-  knowledge-audit:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - run:
-          name: Run knowledge audit
-          working_directory: ~/project/knowledge
-          command: npm audit --production
-      - slack/notify:
-          event: fail
-          custom: |
-            {
-              "blocks": [
-                {
-                  "type": "section",
-                  "text": {
-                    "type": "mrkdwn",
-                    "text": ":x: The audit check for knowledge module in `$CIRCLE_PROJECT_REPONAME` has failed."
-                  }
-                },
-                {
-                  "type": "section",
-                  "fields": [
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Project*\n$CIRCLE_PROJECT_REPONAME"
-                    },
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Job Number*\n$CIRCLE_BUILD_NUM"
-                    }
-                  ]
-                },
-                {
-                  "type": "actions",
-                  "elements": [
-                    {
-                      "type": "button",
-                      "text": {
-                        "type": "plain_text",
-                        "text": "Visit Job"
-                      },
-                      "url": "${CIRCLE_BUILD_URL}"
-                    }
-                  ]
-                }
-              ]
-            }
-  knowledge-docker-build-and-push:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - setup_remote_docker:
-          version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for knowledge
-          working_directory: ~/project/knowledge
-          command: npm run semantic-release
-      - run:
-          name: Set up Docker Buildx for multi-platform builds
-          command: |
-            docker buildx create --name multiarch --use
-            docker buildx inspect --bootstrap
-      - run:
-          name: Export PACKAGE_VERSION for knowledge
-          command: |
-            PACKAGE_VERSION="$(.circleci/package-version.sh knowledge)"
-            echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
-      - run:
-          name: Build and push knowledge Docker image (multi-platform)
-          working_directory: ~/project/knowledge
-          command: |
-            printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
-            # TODO: re-enable provenance and sbom once Docker has been updated
-            docker buildx build --provenance=false --sbom=false --platform linux/amd64,linux/arm64 \
-              --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
-              --tag aegee/knowledge:$PACKAGE_VERSION \
-              --tag aegee/knowledge:latest \
-              -f docker/knowledge/Dockerfile \
-              --output type=registry,oci-mediatypes=false .
-      - slack/notify:
-          event: pass
-          custom: |
-            {
-              "blocks": [
-                {
-                  "type": "section",
-                  "text": {
-                    "type": "mrkdwn",
-                    "text": ":white_check_mark: The Docker image for knowledge module with tags `$PACKAGE_VERSION` and `latest` has been pushed to Dockerhub."
-                  }
-                },
-                {
-                  "type": "section",
-                  "fields": [
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Project*\n$CIRCLE_PROJECT_REPONAME"
-                    },
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Job Number*\n$CIRCLE_BUILD_NUM"
-                    }
-                  ]
-                },
-                {
-                  "type": "actions",
-                  "elements": [
-                    {
-                      "type": "button",
-                      "text": {
-                        "type": "plain_text",
-                        "text": "Visit Job"
-                      },
-                      "url": "${CIRCLE_BUILD_URL}"
-                    }
-                  ]
-                }
-              ]
-            }
-      - slack/notify:
-          event: fail
-          custom: |
-            {
-              "blocks": [
-                {
-                  "type": "section",
-                  "text": {
-                    "type": "mrkdwn",
-                    "text": ":octagonal_sign: The Docker image for knowledge module build and push has failed."
-                  }
-                },
-                {
-                  "type": "section",
-                  "fields": [
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Project*\n$CIRCLE_PROJECT_REPONAME"
-                    },
-                    {
-                      "type": "mrkdwn",
-                      "text": "*Job Number*\n$CIRCLE_BUILD_NUM"
-                    }
-                  ]
-                },
-                {
-                  "type": "actions",
-                  "elements": [
-                    {
-                      "type": "button",
-                      "text": {
-                        "type": "plain_text",
-                        "text": "Visit Job"
-                      },
-                      "url": "${CIRCLE_BUILD_URL}"
-                    }
-                  ]
-                }
-              ]
-            }
   mailer-test:
     machine:
       image: ubuntu-2404:2026.10.1
@@ -1187,18 +1092,34 @@ jobs:
     steps:
       - checkout
       - run:
-          # Run in the same Elixir/OTP image the mailer is deployed with.
+          # Run in the image the mailer is deployed with (mailer/docker/mailer/Dockerfile).
+          # coveralls.multiple writes cover/lcov.info and fails below the minimum in
+          # mailer/coveralls.json.
           name: Run mailer tests in elixir:1.20-alpine
           working_directory: ~/project/mailer
           command: |
             docker run --rm -v "$PWD":/app -w /app \
               -e MIX_ENV -e SMTP_USER -e SMTP_NAME -e SMTP_PASSWORD -e SMTP_HOST \
-              elixir:1.20-alpine sh -c '
+              elixir:1.20-alpine@sha256:a2f0fe1bfd8a2f9cc91d913f4a12e6430e27e618720f753a514e2fff3d35f5a7 sh -c '
                 apk add --no-cache git make gcc g++ &&
                 mix local.hex --force &&
                 mix local.rebar --force &&
                 mix deps.get --locked &&
-                mix coveralls'
+                mix coveralls.multiple --type lcov --type local'
+      - codecov/upload:
+          files: mailer/cover/lcov.info
+          flags: mailer
+  mail-contract:
+    # The mail contract (mailer/contract/README.md): the manifest, its examples, the template
+    # sets of the mailer and the dispatcher, and the template names the services send.
+    # No dependencies, so no install.
+    docker:
+      - image: cimg/node:26.13.1
+    steps:
+      - checkout
+      - run:
+          name: Check the mail contract
+          command: node --test mailer/contract/
   mailer-smoke-test:
     machine:
       image: ubuntu-2404:2026.10.1
@@ -1240,10 +1161,8 @@ jobs:
       - run:
           name: Install monorepo workspace dependencies
           command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for mailer
-          working_directory: ~/project/mailer
-          command: npm run semantic-release
+      - semantic-release:
+          service: mailer
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -1372,7 +1291,7 @@ jobs:
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
             docker buildx build --provenance=false --sbom=false --platform linux/amd64,linux/arm64 \
-              --tag aegee/nginx-static:1.28.1 \
+              --tag aegee/nginx-static:1.30.7 \
               --tag aegee/nginx-static:stable \
               --tag aegee/nginx-static:latest \
               -f docker/nginx-static/Dockerfile \
@@ -1386,7 +1305,7 @@ jobs:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": ":white_check_mark: The Docker image for nginx-static with tags `1.28.1`, `stable` and `latest` has been pushed to Dockerhub."
+                    "text": ":white_check_mark: The Docker image for nginx-static with tags `1.30.7`, `stable` and `latest` has been pushed to Dockerhub."
                   }
                 },
                 {
@@ -1463,7 +1382,7 @@ jobs:
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 4
+    parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
     resource_class: large
     steps:
       - checkout
@@ -1476,13 +1395,35 @@ jobs:
           name: Run network tests
           working_directory: ~/project/network
           command: |
-            TEST=$(circleci tests glob "test/**/*.js" | circleci tests split --split-by=timings)
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- --reporters=default --reporters=jest-junit
+            mkdir -p ~/shard
+            OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+              --reporters=default --reporters=jest-junit --coverageThreshold='{}'
+            cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
+      - persist_to_workspace:
+          root: ~/shard
+          paths: [.]
       - codecov/upload
       - store_test_results:
           path: ~/reports
       - store_artifacts:
           path: ~/reports
+  network-coverage:
+    docker:
+      - image: cimg/node:26.13.1
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project/network
+          override-ci-command: npm ci --legacy-peer-deps
+      - attach_workspace:
+          at: ~/shard
+      - run: node packages/backend-test-utils/check-coverage.js network --expect 1 ~/shard/coverage-*.json
+      - run: node packages/backend-test-utils/unexercised.js network ~/shard/openapi-hits-*.txt
+      - run:
+          name: Every coverage ignore has a reason
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' network/lib network/models"
   network-build:
     docker:
       - image: cimg/base:2026.11
@@ -1572,10 +1513,8 @@ jobs:
       - run:
           name: Install monorepo workspace dependencies
           command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for network
-          working_directory: ~/project/network
-          command: npm run semantic-release
+      - semantic-release:
+          service: network
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -1697,13 +1636,36 @@ jobs:
           name: Run statutory tests
           working_directory: ~/project/statutory
           command: |
-            TEST=$(circleci tests glob "test/**/*.js" | circleci tests split --split-by=timings)
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- --reporters=default --reporters=jest-junit
+            mkdir -p ~/shard
+            TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
+            OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- \
+              --reporters=default --reporters=jest-junit --coverageThreshold='{}'
+            cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
+      - persist_to_workspace:
+          root: ~/shard
+          paths: [.]
       - codecov/upload
       - store_test_results:
           path: ~/reports
       - store_artifacts:
           path: ~/reports
+  statutory-coverage:
+    docker:
+      - image: cimg/node:26.13.1
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project/statutory
+          override-ci-command: npm ci --legacy-peer-deps
+      - attach_workspace:
+          at: ~/shard
+      - run: node packages/backend-test-utils/check-coverage.js statutory --expect 4 ~/shard/coverage-*.json
+      - run: node packages/backend-test-utils/unexercised.js statutory ~/shard/openapi-hits-*.txt
+      - run:
+          name: Every coverage ignore has a reason
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' statutory/lib statutory/models"
   statutory-build:
     docker:
       - image: cimg/base:2026.11
@@ -1793,10 +1755,8 @@ jobs:
       - run:
           name: Install monorepo workspace dependencies
           command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for statutory
-          working_directory: ~/project/statutory
-          command: npm run semantic-release
+      - semantic-release:
+          service: statutory
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -1905,7 +1865,7 @@ jobs:
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 4
+    parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
     resource_class: large
     steps:
       - checkout
@@ -1918,13 +1878,35 @@ jobs:
           name: Run summeruniversity tests
           working_directory: ~/project/summeruniversity
           command: |
-            TEST=$(circleci tests glob "test/**/*.js" | circleci tests split --split-by=timings)
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- --reporters=default --reporters=jest-junit
+            mkdir -p ~/shard
+            OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+              --reporters=default --reporters=jest-junit --coverageThreshold='{}'
+            cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
+      - persist_to_workspace:
+          root: ~/shard
+          paths: [.]
       - codecov/upload
       - store_test_results:
           path: ~/reports
       - store_artifacts:
           path: ~/reports
+  summeruniversity-coverage:
+    docker:
+      - image: cimg/node:26.13.1
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project/summeruniversity
+          override-ci-command: npm ci --legacy-peer-deps
+      - attach_workspace:
+          at: ~/shard
+      - run: node packages/backend-test-utils/check-coverage.js summeruniversity --expect 1 ~/shard/coverage-*.json
+      - run: node packages/backend-test-utils/unexercised.js summeruniversity ~/shard/openapi-hits-*.txt
+      - run:
+          name: Every coverage ignore has a reason
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' summeruniversity/lib summeruniversity/models"
   summeruniversity-db-recreate:
     docker:
       - image: cimg/node:26.13.1
@@ -2031,10 +2013,8 @@ jobs:
       - run:
           name: Install monorepo workspace dependencies
           command: npm install --ignore-scripts
-      - run:
-          name: Run semantic-release for summeruniversity
-          working_directory: ~/project/summeruniversity
-          command: npm run semantic-release
+      - semantic-release:
+          service: summeruniversity
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -2137,15 +2117,88 @@ jobs:
                 }
               ]
             }
+  frontend-mocked-test:
+    # The frontend in a browser with every API call answered by the test
+    # (e2e/playwright.ui.config.ts): no services needed. Runs on a desktop and on a phone
+    # viewport, split over the containers; each container builds the instrumented frontend
+    # and hands its coverage and axe results to frontend-coverage. See docs/testing/running.md.
+    docker:
+      - image: cimg/node:26.13.1
+    resource_class: large
+    # Enough for the suite as it is. The plan for the complete suite is 8.
+    parallelism: 8
+    environment:
+      E2E_COVERAGE: "1"
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project
+          override-ci-command: npm ci --legacy-peer-deps
+      - run:
+          name: Playwright version
+          working_directory: ~/project/e2e
+          command: npx playwright --version > /tmp/playwright-version
+      - restore_cache:
+          keys:
+            - playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
+      - run:
+          name: Install Playwright browser
+          working_directory: ~/project/e2e
+          command: npx playwright install --with-deps chromium
+      - save_cache:
+          key: playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
+          paths:
+            - ~/.cache/ms-playwright
+      - run:
+          name: Build the instrumented frontend
+          working_directory: ~/project/e2e
+          command: npm run setup:frontend
+      - run:
+          name: Run the mocked-API tests (both projects, one shard)
+          working_directory: ~/project/e2e
+          command: npx playwright test -c playwright.ui.config.ts --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
+      - run:
+          name: Collect coverage and axe results for frontend-coverage
+          working_directory: ~/project/e2e
+          command: |
+            mkdir -p ws/raw/mocked-$CIRCLE_NODE_INDEX ws/routes/mocked-$CIRCLE_NODE_INDEX ws/a11y/mocked-$CIRCLE_NODE_INDEX
+            cp -r .coverage/raw/. ws/raw/mocked-$CIRCLE_NODE_INDEX/
+            # A shard may hold no behavioural test or no axe test at all.
+            if [ -d .coverage/routes ]; then cp -r .coverage/routes/. ws/routes/mocked-$CIRCLE_NODE_INDEX/; fi
+            if [ -d a11y-results ]; then cp -r a11y-results/. ws/a11y/mocked-$CIRCLE_NODE_INDEX/; fi
+            # Every container builds the same commit; the build's own files are taken from one.
+            if [ "$CIRCLE_NODE_INDEX" = 0 ]; then cp -r .coverage/build ws/build; fi
+      - persist_to_workspace:
+          root: ~/project/e2e/ws
+          paths:
+            - .
+      - store_test_results:
+          path: ~/project/e2e/test-results-ui
+      - store_artifacts:
+          path: ~/project/e2e/playwright-report-ui
+          destination: playwright-report-ui
+      - store_artifacts:
+          path: ~/project/e2e/test-results-ui
+          destination: test-results-ui
+      - store_artifacts:
+          path: ~/project/e2e/a11y-results
+          destination: a11y-results
   e2e-test:
-    # Runs core, events and summeruniversity as plain Node processes against one
-    # Postgres, with the built frontend and a fake mailer (see e2e/README.md).
+    # Runs core, events, summeruniversity, statutory, network and discounts as plain Node
+    # processes against one Postgres, with the built frontend and a fake mailer (see
+    # e2e/README.md). Each container has its own Postgres and stack, and every test makes its
+    # own data, so the containers can each take a share of the tests.
     docker:
       - image: cimg/node:26.13.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: 5ecr3t
     resource_class: large
+    # Enough for the suite as it is. The plan for the complete suite is 3.
+    parallelism: 1
+    environment:
+      E2E_COVERAGE: "1"
     steps:
       - checkout
       - node/install-packages:
@@ -2155,11 +2208,24 @@ jobs:
       - run:
           name: Lint and type-check e2e tests
           working_directory: ~/project/e2e
-          command: npm run lint
+          command: |
+            # Once is enough.
+            if [ "$CIRCLE_NODE_INDEX" = 0 ]; then npm run lint; fi
+      - run:
+          name: Playwright version
+          working_directory: ~/project/e2e
+          command: npx playwright --version > /tmp/playwright-version
+      - restore_cache:
+          keys:
+            - playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
       - run:
           name: Install Playwright browser
           working_directory: ~/project/e2e
           command: npx playwright install --with-deps chromium
+      - save_cache:
+          key: playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
+          paths:
+            - ~/.cache/ms-playwright
       - run:
           name: Wait for Postgres
           command: |
@@ -2169,13 +2235,25 @@ jobs:
             done
             echo "Postgres did not start" && exit 1
       - run:
-          name: Prepare databases, fixtures and frontend
+          name: Prepare databases, fixtures and the instrumented frontend
           working_directory: ~/project/e2e
           command: npm run setup
       - run:
-          name: Run e2e tests
+          name: Run e2e tests (one shard)
           working_directory: ~/project/e2e
-          command: npx playwright test
+          command: npx playwright test --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
+      - run:
+          name: Collect coverage for frontend-coverage
+          working_directory: ~/project/e2e
+          command: |
+            mkdir -p ws/raw/real-$CIRCLE_NODE_INDEX ws/routes/real-$CIRCLE_NODE_INDEX
+            # A shard may hold only tests that never open a page.
+            if [ -d .coverage/raw ]; then cp -r .coverage/raw/. ws/raw/real-$CIRCLE_NODE_INDEX/; fi
+            if [ -d .coverage/routes ]; then cp -r .coverage/routes/. ws/routes/real-$CIRCLE_NODE_INDEX/; fi
+      - persist_to_workspace:
+          root: ~/project/e2e/ws
+          paths:
+            - .
       - store_test_results:
           path: ~/project/e2e/test-results
       - store_artifacts:
@@ -2184,6 +2262,46 @@ jobs:
       - store_artifacts:
           path: ~/project/e2e/test-results
           destination: test-results
+  frontend-coverage:
+    # Puts the coverage of all containers of frontend-mocked-test and e2e-test together,
+    # reports it to Codecov and checks the gate per area and the axe baseline.
+    # See docs/testing/coverage.md and docs/testing/accessibility.md.
+    docker:
+      - image: cimg/node:26.13.1
+    resource_class: medium
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: ~/project
+          override-ci-command: npm ci --legacy-peer-deps
+      - attach_workspace:
+          at: ~/project/e2e/ws
+      - run:
+          name: Merge and report the frontend coverage
+          working_directory: ~/project/e2e
+          command: |
+            node scripts/coverage.ts merge --raw ws/raw --routes ws/routes --build ws/build
+            node scripts/coverage.ts report
+      # Before the gate, so Codecov has the numbers also when the gate fails.
+      - codecov/upload:
+          files: e2e/.coverage/report/lcov.info
+          flags: frontend
+          disable_search: true
+      - run:
+          name: Check the coverage gate per area
+          working_directory: ~/project/e2e
+          command: node scripts/coverage.ts gate
+      - run:
+          name: Check that the accessibility baseline is up to date
+          working_directory: ~/project/e2e
+          command: node scripts/a11y-baseline.ts check-stale --complete ws/a11y
+      - store_artifacts:
+          path: ~/project/e2e/.coverage/report
+          destination: coverage-report
+      - store_artifacts:
+          path: ~/project/e2e/.coverage/summary.md
+          destination: coverage-summary.md
 workflows:
   lint-yaml:
     jobs:
@@ -2191,6 +2309,9 @@ workflows:
   lint-shell:
     jobs:
       - shellcheck
+  openapi:
+    jobs:
+      - openapi
   lint-python:
     jobs:
       - pylint
@@ -2214,9 +2335,12 @@ workflows:
   core-test:
     jobs:
       - core-test
+      - core-coverage:
+          requires: [core-test]
   core-docker-build-and-push:
     jobs:
       - core-docker-build-and-push:
+          context: myaegee-release-bot
           filters:
             branches:
               only: stable
@@ -2241,9 +2365,12 @@ workflows:
   discounts-test:
     jobs:
       - discounts-test
+      - discounts-coverage:
+          requires: [discounts-test]
   discounts-docker-build-and-push:
     jobs:
       - discounts-docker-build-and-push:
+          context: myaegee-release-bot
           filters:
             branches:
               only: stable
@@ -2269,12 +2396,17 @@ workflows:
   events-test:
     jobs:
       - events-test
+      - events-coverage:
+          requires: [events-test]
   summeruniversity-test:
     jobs:
       - summeruniversity-test
+      - summeruniversity-coverage:
+          requires: [summeruniversity-test]
   events-docker-build-and-push:
     jobs:
       - events-docker-build-and-push:
+          context: myaegee-release-bot
           filters:
             branches:
               only: stable
@@ -2299,6 +2431,7 @@ workflows:
   frontend-docker-build-and-push:
     jobs:
       - frontend-docker-build-and-push:
+          context: myaegee-release-bot
           filters:
             branches:
               only: stable
@@ -2311,33 +2444,6 @@ workflows:
               only: stable
     jobs:
       - frontend-audit
-  knowledge-linters:
-    jobs:
-      - knowledge-eslint
-  knowledge-build:
-    jobs:
-      - knowledge-build:
-          filters:
-            branches:
-              ignore: stable
-  knowledge-test:
-    jobs:
-      - knowledge-test
-  knowledge-docker-build-and-push:
-    jobs:
-      - knowledge-docker-build-and-push:
-          filters:
-            branches:
-              only: stable
-  knowledge-audit:
-    triggers:
-      - schedule:
-          cron: "0 0 * * 5"
-          filters:
-            branches:
-              only: stable
-    jobs:
-      - knowledge-audit
   network-linters:
     jobs:
       - network-eslint
@@ -2350,9 +2456,12 @@ workflows:
   network-test:
     jobs:
       - network-test
+      - network-coverage:
+          requires: [network-test]
   network-docker-build-and-push:
     jobs:
       - network-docker-build-and-push:
+          context: myaegee-release-bot
           filters:
             branches:
               only: stable
@@ -2377,9 +2486,12 @@ workflows:
   statutory-test:
     jobs:
       - statutory-test
+      - statutory-coverage:
+          requires: [statutory-test]
   statutory-docker-build-and-push:
     jobs:
       - statutory-docker-build-and-push:
+          context: myaegee-release-bot
           filters:
             branches:
               only: stable
@@ -2404,9 +2516,13 @@ workflows:
   mailer-smoke-test:
     jobs:
       - mailer-smoke-test
+  mail-contract:
+    jobs:
+      - mail-contract
   mailer-docker-build-and-push:
     jobs:
       - mailer-docker-build-and-push:
+          context: myaegee-release-bot
           filters:
             branches:
               only: stable
@@ -2423,6 +2539,7 @@ workflows:
   summeruniversity-docker-build-and-push:
     jobs:
       - summeruniversity-docker-build-and-push:
+          context: myaegee-release-bot
           filters:
             branches:
               only: stable
@@ -2441,6 +2558,11 @@ workflows:
           filters:
             branches:
               only: stable
-  e2e-test:
+  frontend-tests:
     jobs:
+      - frontend-mocked-test
       - e2e-test
+      - frontend-coverage:
+          requires:
+            - frontend-mocked-test
+            - e2e-test

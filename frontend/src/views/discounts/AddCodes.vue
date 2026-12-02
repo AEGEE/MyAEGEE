@@ -1,17 +1,17 @@
 <template>
   <div class="tile is-ancestor ">
     <div class="tile is-child">
-      <h4 class="title">Add codes for {{ integration.name }}</h4>
+      <h1 class="title" id="add-codes-title">Add codes for {{ integration.name }}</h1>
 
-      <form @submit.prevent="addCodes()">
+      <form class="is-relative" @submit.prevent="addCodes()" aria-labelledby="add-codes-title" :aria-busy="isLoading">
         <div class="field">
-          <label class="label">Please enter each code on a separate line, without any spaces or tabs.</label>
+          <label class="label" for="add-codes-codes">Please enter each code on a separate line, without any spaces or tabs.</label>
           <div class="control">
-            <textarea class="textarea" placeholder="e.g. Hello world" rows="20" required v-model="codesRaw" />
+            <textarea class="textarea" id="add-codes-codes" placeholder="e.g. Hello world" rows="20" required v-model="codesRaw" />
           </div>
         </div>
 
-        <b-loading is-full-page="false" :active.sync="isLoading" />
+        <b-loading :is-full-page="false" :active.sync="isLoading" />
 
         <div class="field">
           <div class="control">
@@ -35,7 +35,8 @@ export default {
         name: 'integration that is loading'
       },
       codesRaw: '',
-      isLoading: false
+      isLoading: false,
+      isSaving: false
     }
   },
   computed: {
@@ -43,6 +44,7 @@ export default {
     codes () {
       return this.codesRaw
         .split('\n')
+        .map(l => l.trim())
         .filter(l => l.length > 0)
     }
   },
@@ -72,7 +74,7 @@ export default {
       this.integration = response.data.data
       this.isLoading = false
     }).catch((err) => {
-      if (err.response.status === 404) {
+      if (err.response && err.response.status === 404) {
         this.$root.showError('Integration is not found')
       } else {
         this.$root.showError('Some error happened', err)

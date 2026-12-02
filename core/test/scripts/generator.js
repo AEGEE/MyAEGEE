@@ -16,8 +16,11 @@ const {
     BodyMembership,
     JoinRequest,
     Payment,
-    EventApplicationBan
+    EventApplicationBan,
+    ResourceCategory,
+    ResourceLink
 } = require('../../models');
+const joinRequests = require('../../middlewares/join-requests');
 
 const notSet = (field) => typeof field === 'undefined';
 
@@ -54,10 +57,18 @@ exports.createMailConfirmation = (user = null, options = {}) => {
     return MailConfirmation.create(exports.generateMailConfirmation(user, options));
 };
 
+// Body codes are three letters and unique whatever the case, so random ones collide now and
+// then (1 in 17576 for two bodies). These count up from a random start instead.
+let bodyCodeNumber = faker.number.int({ min: 0, max: (26 ** 3) - 1 });
+const nextBodyCode = () => {
+    bodyCodeNumber = (bodyCodeNumber + 1) % (26 ** 3);
+    return [676, 26, 1].map((unit) => String.fromCharCode(97 + (Math.floor(bodyCodeNumber / unit) % 26))).join('');
+};
+
 exports.generateBody = (options = {}) => {
     if (notSet(options.name)) options.name = faker.person.firstName();
     if (notSet(options.description)) options.description = faker.lorem.paragraph();
-    if (notSet(options.code)) options.code = faker.string.alpha(3);
+    if (notSet(options.code)) options.code = nextBodyCode();
     if (notSet(options.email)) options.email = faker.internet.email();
     if (notSet(options.phone)) options.phone = faker.phone.number();
     if (notSet(options.address)) options.address = faker.lorem.paragraph();
@@ -201,6 +212,7 @@ exports.generateMailChange = (user, options = {}) => {
     if (notSet(options.expires_at)) options.expires_at = faker.date.future();
     if (notSet(options.new_email)) options.new_email = faker.internet.email();
     if (user) options.user_id = user.id;
+    if (notSet(options.old_email)) options.old_email = user ? user.email : faker.internet.email();
 
     return options;
 };
@@ -209,7 +221,36 @@ exports.createMailChange = (user = null, options = {}) => {
     return MailChange.create(exports.generateMailChange(user, options));
 };
 
+exports.generateResourceCategory = (options = {}) => {
+    if (notSet(options.name)) options.name = faker.lorem.words(2);
+    if (notSet(options.theme)) options.theme = 'blue';
+
+    return options;
+};
+
+exports.createResourceCategory = (options = {}) => {
+    return ResourceCategory.create(exports.generateResourceCategory(options));
+};
+
+exports.generateResourceLink = (category, options = {}) => {
+    if (category && category.id) options.category_id = category.id;
+    if (notSet(options.title)) options.title = faker.lorem.words(3);
+    if (notSet(options.description)) options.description = faker.lorem.sentence();
+    if (notSet(options.url)) options.url = faker.internet.url();
+
+    return options;
+};
+
+exports.createResourceLink = (category, options = {}) => {
+    return ResourceLink.create(exports.generateResourceLink(category, options));
+};
+
 exports.clearAll = async () => {
+    // The mails to the boards about join requests are sent after the answer, and look up
+    // members: they are done before anything is deleted.
+    await joinRequests.waitForBoardMails();
+    await ResourceLink.destroy({ where: {}, truncate: { cascade: true } });
+    await ResourceCategory.destroy({ where: {}, truncate: { cascade: true } });
     await MailChange.destroy({ where: {}, truncate: { cascade: true } });
     await EventApplicationBan.destroy({ where: {}, truncate: { cascade: true } });
     await Payment.destroy({ where: {}, truncate: { cascade: true } });

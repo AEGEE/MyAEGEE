@@ -6,13 +6,15 @@ const config = {
         postgres: {
             host: process.env.DB_HOST || 'postgres-core',
             port: parseInt(process.env.DB_PORT, 10) || 5432,
-            username: process.env.USERNAME || 'postgres',
+            username: process.env.DB_USERNAME || 'postgres',
             password: process.env.PG_PASSWORD || '5ecr3t',
             database: process.env.DB_DATABASE || 'core'
         },
         mailer: {
             url: 'http://mailer',
-            port: 4000
+            port: 4000,
+            // How long a mail may take; after that the request fails like any mailer error.
+            timeout: 10 * 1000 // 10 seconds
         },
         listserv_email: process.env.LISTSERV_EMAIL || 'listserv@example.com',
         listserv_endpoint: process.env.LISTSERV_ENDPOINT || 'https://lists.example.com/subscribe',
@@ -27,6 +29,10 @@ const config = {
                 max: 10
             }
         },
+        // How long a request waits for another request that holds a lock on the same data
+        // (the same refresh token, the email changes of the same member) before it answers 503.
+        // Each waiting request holds a database connection.
+        lock_timeout: 3 * 1000, // 3 seconds
         google_workspace_notifications: [
             'workspace-admins@aegee.eu'
         ],
@@ -40,6 +46,8 @@ const config = {
         salt_rounds: 12,
         ttl: {
             access_token: 10 * 60, // 10 minutes
+            // How long a rotated refresh token keeps working, so parallel renews (e.g. two tabs) both succeed.
+            refresh_token_grace_period: 30, // 30 seconds
             mail_confirmation: 48 * 60 * 60, // 48 hours,
             mail_change: 48 * 60 * 60, // 48 hours,
             password_reset: 24 * 60 * 60 // 24 hours
@@ -60,25 +68,25 @@ const config = {
     },
     // End-to-end tests: services run as plain Node processes on localhost (see e2e/README.md).
     e2e: {
-        port: 18084,
+        port: Number(process.env.E2E_PORT) || 18084,
         postgres: {
             host: process.env.DB_HOST || 'localhost',
             username: process.env.DB_USERNAME || 'postgres',
-            database: 'core-e2e'
+            database: process.env.E2E_DB_NAME || 'core-e2e'
         },
         mailer: {
             url: 'http://localhost',
-            port: 18090
+            port: Number(process.env.E2E_MAILER_PORT) || 18090
         },
         logger: {
             level: process.env.LOGLEVEL || 'warn'
         },
-        media_dir: '/tmp/myaegee-e2e/core-media',
+        media_dir: `${process.env.E2E_MEDIA_ROOT || '/tmp/myaegee-e2e'}/core-media`,
         salt_rounds: 4,
         bugsnag_key: '00000000000000000000000000000000' // valid format; reporting is disabled in e2e
     },
     test: {
-        port: 8085,
+        port: parseInt(process.env.TEST_PORT, 10) || 8085,
         postgres: {
             host: 'localhost',
             database: 'core-testing'

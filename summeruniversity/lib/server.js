@@ -8,6 +8,7 @@ const morgan = require('./morgan');
 const db = require('./sequelize');
 const applications = require('./applications'); // API middlewares for applications management
 const events = require('./events'); // API middlewares for events management
+const seasons = require('./seasons'); // API middlewares for seasons management
 const imageserv = require('./imageserv');
 const log = require('./logger');
 const middlewares = require('./middlewares');
@@ -24,11 +25,12 @@ const server = express();
 // lowers qs's array limit to 20. Keep Express 4's behaviour: nested and bracketed
 // parameters (filter[status]=..., type[]=...) with up to 1000 array items.
 server.set('query parser', (str) => qs.parse(str, { allowPrototypes: true, arrayLimit: 1000 }));
-server.use(bodyParser.json());
+// The second edit form sends every long text of a Summer University in one request.
+server.use(bodyParser.json({ limit: '1mb' }));
+server.use(middlewares.checkJsonBody);
 server.use(morgan);
 server.use(queryBoolean());
 
-/* istanbul ignore next */
 process.on('unhandledRejection', (err) => {
     log.error({ err }, 'Unhandled rejection');
 
@@ -58,8 +60,16 @@ GeneralRouter.get('/boardview/:body_id', middlewares.ensureAuthorized, events.li
 
 GeneralRouter.get('/applications/future/:user_id', middlewares.ensureAuthorized, applications.listFutureApplicationsForUser);
 GeneralRouter.get('/applications', middlewares.ensureAuthorized, applications.getStats);
+GeneralRouter.get('/applications/export', middlewares.ensureAuthorized, applications.exportStatsByBody);
 
 GeneralRouter.get('/recents', middlewares.ensureAuthorized, events.listMostRecentEvents);
+
+// Listing the seasons is public, like listing the events.
+GeneralRouter.get('/seasons', cors(corsOptions), seasons.listSeasons);
+GeneralRouter.get('/seasons/active', cors(corsOptions), seasons.getActiveSeason);
+GeneralRouter.post('/seasons', middlewares.ensureAuthorized, seasons.createSeason);
+GeneralRouter.put('/seasons/:year', middlewares.ensureAuthorized, seasons.updateSeason);
+GeneralRouter.put('/seasons/:year/active', middlewares.ensureAuthorized, seasons.setActiveSeason);
 
 // All requests from here on use the getEvent middleware to fetch a single event from db
 EventsRouter.use(middlewares.fetchSingleEvent);
@@ -89,8 +99,8 @@ EventsRouter.put('/applications/:application_id/status', middlewares.fetchSingle
 EventsRouter.put('/applications/:application_id/comment', middlewares.fetchSingleApplication, applications.setApplicationComment);
 
 server.use(endpointsMetrics.addEndpointMetrics);
-server.use('/', GeneralRouter);
-server.use('/single/:event_id', EventsRouter);
+server.use('/', endpointsMetrics.recordMountPath('/'), GeneralRouter);
+server.use('/single/:event_id', endpointsMetrics.recordMountPath('/single/:event_id'), EventsRouter);
 
 server.use(middlewares.notFound);
 server.use(middlewares.errorHandler);
@@ -98,7 +108,8 @@ server.use(middlewares.errorHandler);
 let app;
 async function startServer() {
     return new Promise((res, rej) => {
-        log.info({ config }, 'Starting server with the following config');
+        // Host, port and environment only: the configuration holds passwords and keys.
+        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
             if (err) return rej(err);
@@ -107,7 +118,6 @@ async function startServer() {
             await db.authenticate();
             return res();
         });
-        /* istanbul ignore next */
         localApp.on('error', (err) => rej(new Error('Error starting server: ' + err.stack)));
     });
 }
@@ -115,7 +125,6 @@ async function startServer() {
 async function stopServer() {
     log.info('Stopping server...');
     app.close();
-    /* istanbul ignore next */
     if (process.env.NODE_ENV !== 'test') await db.close();
     app = null;
 }

@@ -26,13 +26,17 @@ const storage = multer.diskStorage({ // multers disk storage settings
         cb(null, `${prefix}-${date}${extension}`);
     },
 });
+// Profile and event pictures; a photo from a phone fits well within this.
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
 const upload = multer({
     storage,
+    limits: { fileSize: MAX_IMAGE_SIZE, files: 1, fields: 10 },
     fileFilter(req, file, cb) {
         const extension = path.extname(file.originalname).toLowerCase();
         if (!allowedExtensions.includes(extension)) {
             const allowed = allowedExtensions.map((e) => `'${e}'`).join(', ');
-            return cb(new Error(`Allowed extensions: ${allowed}, but '${extension}' was passed.`));
+            return cb(new Error(`Allowed extensions: ${allowed}.`));
         }
 
         return cb(null, true);
@@ -40,6 +44,15 @@ const upload = multer({
 }).single('image');
 
 const uploadAsync = util.promisify(upload);
+
+// Checks the permission before uploadImage runs, so a refused upload never stores a file.
+exports.requirePermission = (permission, message) => (req, res, next) => {
+    if (!req.permissions[permission]) {
+        return errors.makeForbiddenError(res, message);
+    }
+
+    return next();
+};
 
 exports.uploadImage = async (req, res, next) => {
     // If upload folder doesn't exists, create it.
@@ -50,13 +63,22 @@ exports.uploadImage = async (req, res, next) => {
     try {
         await uploadAsync(req, res);
     } catch (err) {
-        log.error('Could not store image', err);
+        log.error({ err }, 'Could not store image');
+
+        if (err.code === 'LIMIT_FILE_SIZE') {
+            return errors.makeValidationError(res, 'The image should be at most 5 MB.');
+        }
 
         if (err.message === 'Unexpected end of form') {
-            return errors.makeValidationError(res, 'No head_image is specified.');
+            return errors.makeValidationError(res, 'No image is specified.');
         }
 
         return errors.makeValidationError(res, err);
+    }
+
+    // If the image field is missing, do nothing.
+    if (!req.file) {
+        return errors.makeValidationError(res, 'No image is specified.');
     }
 
     // If the file's content is malformed, don't save it.
@@ -67,6 +89,7 @@ exports.uploadImage = async (req, res, next) => {
     const determinedExtension = (type && type.ext ? `.${type.ext}` : 'unknown');
 
     if (originalExtension !== determinedExtension || !allowedExtensions.includes(determinedExtension)) {
+        await fs.promises.unlink(req.file.path).catch((err) => log.warn({ err }, 'Could not remove rejected image'));
         return errors.makeValidationError(res, 'Malformed file content.');
     }
 
@@ -76,6 +99,7 @@ exports.uploadImage = async (req, res, next) => {
         file_folder: uploadFolderName
     });
 
-    req.image = image;
+    // Read back as clients get it, without the folder and the uploader.
+    req.image = await Image.findByPk(image.id);
     return next();
 };

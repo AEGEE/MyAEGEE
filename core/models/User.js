@@ -2,6 +2,8 @@ const bcrypt = require('bcrypt');
 const moment = require('moment');
 
 const constants = require('../lib/constants');
+const helpers = require('../lib/helpers');
+const validators = require('../lib/validators');
 const { Sequelize, sequelize } = require('../lib/sequelize');
 const config = require('../config');
 
@@ -34,7 +36,7 @@ const User = sequelize.define('user', {
             notNull: { msg: 'Email should be set.' },
             isEmail: { msg: 'Email should be valid.' },
             isValid(value) {
-                if (constants.RESTRICTED_EMAILS.some((email) => value.includes(email))) {
+                if (helpers.isRestrictedEmail(value)) {
                     throw new Error('Email can not be in one of the following domains: ' + constants.RESTRICTED_EMAILS.join(', ').trim() + '.');
                 }
             }
@@ -47,6 +49,8 @@ const User = sequelize.define('user', {
         validate: {
             notNull: { msg: 'Password should be set.' },
             notEmpty: { msg: 'Password should be set.' },
+            // It is hashed before it is stored, and the hash takes only a text.
+            isText: validators.isText('Password should be a text.'),
             len: { args: [8], msg: 'Password should be at least 8 characters long.' }
         }
     },
@@ -59,7 +63,7 @@ const User = sequelize.define('user', {
         allowNull: false,
         defaultValue: true,
         validate: {
-            isBoolean: { msg: 'Active should be valid.' }
+            isBoolean: validators.isBoolean('Active should be valid.')
         }
     },
     superadmin: {
@@ -67,12 +71,16 @@ const User = sequelize.define('user', {
         allowNull: false,
         defaultValue: false,
         validate: {
-            isBoolean: { msg: 'Superadmin should be valid.' }
+            isBoolean: validators.isBoolean('Superadmin should be valid.')
         }
     },
     privacy_consent: {
         type: Sequelize.DATE,
-        allowNull: true
+        set: validators.setDate('privacy_consent'),
+        allowNull: true,
+        validate: {
+            isDate: validators.isDate('Privacy consent should be a valid date.')
+        }
     },
     first_name: {
         type: Sequelize.STRING,
@@ -82,7 +90,7 @@ const User = sequelize.define('user', {
             notNull: { msg: 'First name should be set.' },
             isValid(value) {
                 if (!NAME_REGEX.test(value)) {
-                    throw new Error(`First name should only contain letters, spaces and dashes, got "${value}".`);
+                    throw new Error('First name should only contain letters, spaces and dashes.');
                 }
             }
         }
@@ -95,15 +103,17 @@ const User = sequelize.define('user', {
             notNull: { msg: 'Last name should be set.' },
             isValid(value) {
                 if (!NAME_REGEX.test(value)) {
-                    throw new Error(`Last name should only contain letters, spaces and dashes, got "${value}".`);
+                    throw new Error('Last name should only contain letters, spaces and dashes.');
                 }
             }
         }
     },
     date_of_birth: {
         type: Sequelize.DATEONLY,
+        set: validators.setDate('date_of_birth'),
         allowNull: true,
         validate: {
+            isDate: validators.isDate('Birthday should be a valid date.'),
             isPast(value) {
                 if (!value) {
                     return;
@@ -142,7 +152,10 @@ const User = sequelize.define('user', {
     primary_email: {
         type: Sequelize.ENUM('personal', 'gsuite'),
         allowNull: false,
-        defaultValue: 'personal'
+        defaultValue: 'personal',
+        validate: {
+            isOneOf: validators.isOneOf(['personal', 'gsuite'], 'Primary email should be one of these: "personal", "gsuite".')
+        }
     },
     notification_email: {
         type: Sequelize.VIRTUAL,
@@ -165,7 +178,14 @@ const User = sequelize.define('user', {
         type: Sequelize.STRING,
         allowNull: true,
         validate: {
-            isEmail: { msg: 'GSuite ID should be a valid email.' }
+            isEmail: { msg: 'GSuite ID should be a valid email.' },
+            // The login email can't be on these domains, so the two can never be the same address.
+            isValid(value) {
+                // Custom validators also run for an empty value; other types are caught by isEmail.
+                if (typeof value === 'string' && !helpers.isRestrictedEmail(value)) {
+                    throw new Error('GSuite ID should be in one of the following domains: ' + constants.RESTRICTED_EMAILS.join(', ').trim() + '.');
+                }
+            }
         },
         unique: true
     }
@@ -214,18 +234,6 @@ User.beforeUpdate(encryptPassword);
 
 User.prototype.checkPassword = async function checkPassword(password) {
     return bcrypt.compare(password, this.password);
-};
-
-/* istanbul ignore next */
-User.prototype.notValidFields = function notValidFields() {
-    const errors = {};
-
-    if (!this.gender) errors.gender = ['Gender should be set.'];
-    if (!this.date_of_birth) errors.date_of_birth = ['Date of birth should be set.'];
-    if (!this.phone) errors.phone = ['Phone should be set.'];
-    if (!this.address) errors.address = ['Address should be set.'];
-
-    return errors;
 };
 
 module.exports = User;

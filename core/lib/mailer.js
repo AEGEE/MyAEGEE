@@ -1,6 +1,7 @@
 const { request } = require('./http');
 
 const config = require('../config');
+const { createMailError } = require('./errors');
 
 /**
  * @param {Object} options
@@ -11,25 +12,48 @@ const config = require('../config');
  * @param {object} options.parameters
  */
 module.exports.sendMail = async (options) => {
-    const mailerBody = await request({
-        url: config.mailer.url + ':' + config.mailer.port + '/',
-        method: 'POST',
-        body: {
-            from: options.from,
-            to: options.to,
-            subject: options.subject,
-            template: options.template,
-            parameters: options.parameters,
-            reply_to: options.reply_to
-        }
-    });
+    const { timeout } = config.mailer;
+    // Every error names the template, so that a failure can be told apart without an address.
+    const fail = (message, cause) => {
+        const err = createMailError(message, cause);
+        err.template = options.template;
+        return err;
+    };
+    let response;
 
-    if (typeof mailerBody !== 'object') {
-        throw new Error('Malformed response from mailer: ' + mailerBody);
+    try {
+        response = await request({
+            url: config.mailer.url + ':' + config.mailer.port + '/',
+            method: 'POST',
+            body: {
+                from: options.from,
+                to: options.to,
+                subject: options.subject,
+                template: options.template,
+                parameters: options.parameters,
+                reply_to: options.reply_to
+            },
+            fullResponse: true,
+            timeout
+        });
+    } catch (err) {
+        // A mailer that hangs must not hold the request, and the database transaction around it, for longer.
+        if (err.name === 'TimeoutError') {
+            throw fail(`No response from mailer within ${timeout} ms`, err);
+        }
+
+        throw fail('Could not reach the mailer', err);
+    }
+
+    const mailerBody = response.body;
+
+    // The messages carry the status only: the mailer's error text can name a recipient.
+    if (!mailerBody || typeof mailerBody !== 'object') {
+        throw fail(`Malformed response from mailer (status ${response.statusCode})`);
     }
 
     if (!mailerBody.success) {
-        throw new Error('Unsuccessful response from mailer: ' + JSON.stringify(mailerBody));
+        throw fail(`Unsuccessful response from mailer (status ${response.statusCode})`);
     }
 
     return mailerBody;

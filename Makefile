@@ -7,11 +7,14 @@
 include .env
 export $(shell sed 's/=.*//' .env)
 
+# docker-compose (v1) when it's installed, the Compose plugin otherwise.
+COMPOSE := $(shell command -v docker-compose >/dev/null 2>&1 && echo docker-compose || echo docker compose)
+
 .PHONY: default init build start bootstrap refresh live_refresh list debug config monitor stop down restart hard_restart \
         nuke_dev clean_docker_dangling_images clean_docker_images clean prune listen_frontend rebuild_frontend rebuild_core \
-        rebuild_events rebuild_summeruniversity rebuild_statutory rebuild_discounts rebuild_mailer rebuild_network rebuild_knowledge \
+        rebuild_events rebuild_summeruniversity rebuild_statutory rebuild_discounts rebuild_mailer rebuild_network \
 	    bump install-agents remove-agents backup backup_core backup_events backup_discounts backup_network backup_summeruniversity \
-	    backup_knowledge backup_statping backup_statistics backup_security backup_shortener backup_survey
+	    backup_statping backup_statistics backup_security backup_shortener backup_survey
 
 default:
 	@echo 'Most common options are bootstrap, start, monitor, live_refresh, restart, nuke_dev, clean (cleans untagged/unnamed images)'
@@ -111,9 +114,6 @@ rebuild_network:
 rebuild_summeruniversity:
 	./helper.sh --docker -- up -d --build --force-recreate summeruniversity
 
-rebuild_knowledge:
-	./helper.sh --docker -- up -d --build --force-recreate knowledge
-
 bump_and_commit:
 	./helper.sh --bump $(module) #FIXME it is missing something (like variable declaration)
 
@@ -122,14 +122,14 @@ bump:
 
 # Monitors
 install-agents:
-	docker-compose -f gateways/docker/docker-compose.yml -f monitor-agents/docker/docker-compose.yml up -d
+	$(COMPOSE) -f gateways/docker/docker-compose.yml -f monitor-agents/docker/docker-compose.yml up -d traefik cadvisor node-exporter node-exporter-tunnel logstash-tunnel logspout
 
 remove-agents:
-	docker-compose -f monitor-agents/docker/docker-compose.yml down
+	$(COMPOSE) -f monitor-agents/docker/docker-compose.yml down
 
 # Backups
 backup:
-	./scripts-server/dump.sh postgres-core postgres-events postgres-statutory postgres-discounts postgres-network postgres-summeruniversity postgres-knowledge
+	./scripts-server/dump.sh postgres-core postgres-events postgres-statutory postgres-discounts postgres-network postgres-summeruniversity
 
 backup_core:
 	./scripts-server/dump.sh postgres-core
@@ -148,9 +148,6 @@ backup_network:
 
 backup_summeruniversity:
 	./scripts-server/dump.sh postgres-summeruniversity
-
-backup_knowledge:
-	./scripts-server/dump.sh postgres-knowledge
 
 backup_statping:
 	docker run --volumes-from=myaegee_statping_1 --entrypoint=/bin/bash nouchka/sqlite3 sqlite3 /app/statup.db ".backup '/app/statup.db.backup'" && docker cp myaegee_statping_1:/app/statup.db.backup "/opt/MyAEGEE/statup.db.backup-$(shell date +%Y-%m-%dT%H:%M)"

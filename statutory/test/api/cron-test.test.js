@@ -1,4 +1,5 @@
 const moment = require('moment');
+const scheduler = require('node-schedule');
 
 const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
@@ -6,9 +7,14 @@ const mock = require('../scripts/mock-core-registry');
 const generator = require('../scripts/generator');
 const { Position, Attendance } = require('../../models');
 const cron = require('../../lib/cron');
+const logger = require('../../lib/logger');
 
-// eslint-disable-next-line no-promise-executor-return
-const sleep = (delay) => new Promise((res) => setTimeout(res, delay));
+// Runs the scheduled job of this type now, through the scheduler's own callback,
+// instead of waiting for its time to come.
+const runScheduledJob = async (type) => {
+    const job = Object.values(cron.jobs).find((scheduled) => scheduled.key === type.key);
+    await scheduler.scheduledJobs[String(job.id)].invoke();
+};
 
 describe('Cron testing', () => {
     beforeAll(async () => {
@@ -27,6 +33,31 @@ describe('Cron testing', () => {
         mock.cleanAll();
         await generator.clearAll();
         cron.clearAll();
+        jest.restoreAllMocks();
+    });
+
+    test('should log the scheduled time with seconds when adding a job', async () => {
+        const infoSpy = jest.spyOn(logger, 'info');
+        const time = moment().add(1, 'week').seconds(56).milliseconds(789);
+
+        cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, time.toDate(), { id: 1337 });
+
+        expect(infoSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ scheduled_on: time.format('YYYY-MM-DD HH:mm') + ':56' }),
+            'Added a job'
+        );
+    });
+
+    test('should log the scheduled time with seconds when not adding a job in the past', async () => {
+        const warnSpy = jest.spyOn(logger, 'warn');
+        const time = moment().subtract(1, 'week').seconds(56).milliseconds(789);
+
+        cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, time.toDate(), { id: 1337 });
+
+        expect(warnSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ scheduled_on: time.format('YYYY-MM-DD HH:mm') + ':56' }),
+            'Job is not added: is in the past, not scheduling.'
+        );
     });
 
     test('should not clear the events that don\'t match the params', async () => {
@@ -45,12 +76,49 @@ describe('Cron testing', () => {
         expect(Object.keys(cron.jobs).length).toEqual(1);
     });
 
+    test('should cancel the scheduled job when cancelling a job', async () => {
+        const id = cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+        expect(scheduler.scheduledJobs[String(id)]).toBeDefined();
+
+        cron.cancelJob(id);
+        expect(scheduler.scheduledJobs[String(id)]).toBeUndefined();
+    });
+
     test('should do nothing if trying to execute nonexistant job', async () => {
         const id = cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
         expect(Object.keys(cron.jobs).length).toEqual(1);
 
         await cron.executeJob(id + 1);
         expect(Object.keys(cron.jobs).length).toEqual(1);
+    });
+
+    test('should not list the tasks without the permission to see them', async () => {
+        mock.mockAll({ mainPermissions: { noPermissions: true } });
+        cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+
+        const res = await request({
+            path: '/tasks',
+            method: 'GET',
+            headers: { 'X-Auth-Token': 'blablabla' }
+        });
+
+        expect(res.statusCode).toEqual(403);
+        expect(res.body).toEqual({ success: false, message: 'You cannot see background tasks.' });
+    });
+
+    test('should list the tasks with the permission to see them alone', async () => {
+        mock.mockAll({ mainPermissions: { permissions: ['global:see_background_tasks:statutory'] } });
+        const id = cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+
+        const res = await request({
+            path: '/tasks',
+            method: 'GET',
+            headers: { 'X-Auth-Token': 'blablabla' }
+        });
+
+        expect(res.statusCode).toEqual(200);
+        expect(Object.keys(res.body.data)).toEqual([String(id)]);
+        expect(res.body.data[id]).toMatchObject({ key: 'OPEN_POSITION_APPLICATIONS', params: { id: 1337 }, id });
     });
 
     test('should get tasks properly', async () => {
@@ -204,7 +272,7 @@ describe('Cron testing', () => {
         test('should execute the application opening', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const position = generator.generatePosition({
-                starts: moment().add(3, 'second').toDate(),
+                starts: moment().add(1, 'hour').toDate(),
                 ends: moment().add(1, 'week').toDate(),
             });
 
@@ -223,7 +291,7 @@ describe('Cron testing', () => {
 
             expect(Object.keys(cron.jobs).length).toEqual(2); // opening, closing
 
-            await sleep(4000);
+            await runScheduledJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS);
 
             const positionFromDb = await Position.findByPk(res.body.data.id);
             expect(positionFromDb.status).toEqual('open');
@@ -234,7 +302,7 @@ describe('Cron testing', () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const position = generator.generatePosition({
                 starts: moment().subtract(1, 'week').toDate(),
-                ends: moment().add(1, 'second').toDate()
+                ends: moment().add(1, 'hour').toDate()
             });
 
             const res = await request({
@@ -252,7 +320,7 @@ describe('Cron testing', () => {
 
             expect(Object.keys(cron.jobs).length).toEqual(1); // closing
 
-            await sleep(4000);
+            await runScheduledJob(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS);
 
             const positionFromDb = await Position.findByPk(res.body.data.id);
             expect(positionFromDb.status).toEqual('closed');
@@ -482,18 +550,22 @@ describe('Cron testing', () => {
             const application = await generator.createApplication({}, event);
             const plenary = await generator.createPlenary({
                 starts: moment().subtract(2, 'week').toDate(),
-                ends: moment().add(1, 'second').toDate()
+                ends: moment().add(1, 'hour').toDate()
             }, event);
+            // Marked as present and not as having left.
             const attendance = await generator.createAttendance({
-                application_id: application.id
+                application_id: application.id,
+                starts: moment().subtract(1, 'hour').toDate(),
+                ends: null
             }, plenary);
 
             expect(Object.keys(cron.jobs).length).toEqual(1);
 
-            await sleep(4000);
+            await runScheduledJob(cron.JOB_TYPES.CLOSE_ATTENDANCES);
 
             const attendanceFromDb = await Attendance.findByPk(attendance.id);
             expect(attendanceFromDb.ends).not.toEqual(null);
+            expect(Object.keys(cron.jobs).length).toEqual(0);
         });
     });
 });

@@ -1,6 +1,7 @@
 const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
 const generator = require('../scripts/generator');
+const { Circle } = require('../../models');
 
 describe('Body circles creating', () => {
     beforeAll(async () => {
@@ -116,7 +117,7 @@ describe('Body circles creating', () => {
         await generator.createPermission({ scope: 'global', action: 'create', object: 'circle' });
 
         const body = await generator.createBody();
-        const circle = generator.generateCircle({ body_id: 1337 });
+        const circle = generator.generateCircle({ body_id: 2147483647 });
 
         const res = await request({
             path: '/bodies/' + body.id + '/circles/',
@@ -129,6 +130,33 @@ describe('Body circles creating', () => {
         expect(res.body.success).toEqual(true);
         expect(res.body).not.toHaveProperty('errors');
         expect(res.body).toHaveProperty('data');
-        expect(res.body.data.body_id).not.toEqual(1337);
+        expect(res.body.data.body_id).not.toEqual(2147483647);
+    });
+
+    test('should ignore fields that are not allowed', async () => {
+        const user = await generator.createUser({ superadmin: true });
+        const token = await generator.createAccessToken(user);
+
+        await generator.createPermission({ scope: 'global', action: 'create', object: 'circle' });
+
+        const body = await generator.createBody();
+        const parentCircle = await generator.createCircle();
+        const circle = generator.generateCircle({ parent_circle_id: parentCircle.id, gsuite_id: 'example-circle@aegee.eu' });
+
+        const res = await request({
+            path: '/bodies/' + body.id + '/circles/',
+            method: 'POST',
+            headers: { 'X-Auth-Token': token.value },
+            body: circle
+        });
+
+        expect(res.statusCode).toEqual(200);
+        expect(res.body.success).toEqual(true);
+
+        const circleFromDb = await Circle.findByPk(res.body.data.id);
+        expect(circleFromDb.name).toEqual(circle.name);
+        expect(circleFromDb.body_id).toEqual(body.id);
+        expect(circleFromDb.parent_circle_id).toBeNull();
+        expect(circleFromDb.gsuite_id).toBeNull();
     });
 });

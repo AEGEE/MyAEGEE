@@ -13,7 +13,6 @@ class PermissionsManager {
         this.circlesMap = {};
     }
 
-    // istanbul ignore next
     addCircles(circles) {
         for (const circle of circles) {
             if (!this.circlesMap[circle.id]) {
@@ -23,7 +22,6 @@ class PermissionsManager {
         }
     }
 
-    // istanbul ignore next
     addPermissions(permissions) {
         for (const permission of permissions) {
             if (!this.permissionsMap[permission.combined]) {
@@ -66,20 +64,21 @@ class PermissionsManager {
         }
     }
 
+    // The IDs of all the circles below a circle: its child circles, their child circles and so on.
     getIndirectChildCircles(circleId) {
-        const directChildCirclesIds = this.circles
-            .filter((circle) => circle.parent_circle_id === circleId)
-            .map((circle) => circle.id);
+        const childCircleIds = [];
 
-        if (!directChildCirclesIds.length) {
-            return [];
-        }
+        const addChildCircles = (parentCircleId) => {
+            for (const circle of this.circles) {
+                if (circle.parent_circle_id === parentCircleId && !childCircleIds.includes(circle.id)) {
+                    childCircleIds.push(circle.id);
+                    addChildCircles(circle.id);
+                }
+            }
+        };
 
-        for (const id of directChildCirclesIds) {
-            directChildCirclesIds.push(...this.getIndirectChildCircles(id));
-        }
-
-        return directChildCirclesIds;
+        addChildCircles(circleId);
+        return childCircleIds;
     }
 
     getIndirectParentCircles(circleId) {
@@ -115,21 +114,27 @@ class PermissionsManager {
     }
 
     async fetchCurrentUserPermissions() {
-        // for superadmin, just assign all the permissions.
+        // 1) get the list of the circles user's in, and their parent circles.
+        const directCircleMemberships = await CircleMembership.findAll({
+            where: { user_id: this.user.id }
+        });
+        const indirectCirclesArray = helpers.traverseIndirectCircles(this.circlesMap, directCircleMemberships.map((membership) => membership.circle_id));
+
+        // A superadmin has all the permissions. The rows have the same shape as for everybody else:
+        // `circle_permissions` lists the circles of the superadmin that have the permission, often none.
         if (this.user.superadmin) {
-            const permissions = await Permission.findAll();
+            const permissions = await Permission.findAll({
+                include: [{
+                    model: CirclePermission,
+                    where: { circle_id: { [Sequelize.Op.in]: indirectCirclesArray } },
+                    required: false
+                }]
+            });
             this.addPermissions(permissions);
             return;
         }
 
-        // Fetching permissions.
-        // 1) get the list of the circles user's in.
-        const directCircleMemberships = await CircleMembership.findAll({
-            where: { user_id: this.user.id }
-        });
-
         // 2) fetch all the permissions
-        const indirectCirclesArray = helpers.traverseIndirectCircles(this.circlesMap, directCircleMemberships.map((membership) => membership.circle_id));
         const permissions = await Permission.findAll({
             where: {
                 '$circle_permissions.circle_id$': { [Sequelize.Op.in]: indirectCirclesArray },
@@ -210,6 +215,42 @@ class PermissionsManager {
         });
 
         this.addPermissions(joinRequestPermissions);
+    }
+
+    // The ids of the bodies through which the current user holds a permission (like `update:member`)
+    // on the given member: with the local scope in a body of the member, or with the
+    // join request scope in a body the member asked to join.
+    async fetchUserPermissionBodyIds(user, permission) {
+        const [action, object] = permission.split(':');
+        const scopes = {
+            local: user.bodies.map((body) => body.id),
+            join_request: user.join_requests.map((request) => request.body_id)
+        };
+        const bodyIds = new Set();
+
+        for (const [scope, scopeBodyIds] of Object.entries(scopes)) {
+            const circlePermissions = await CirclePermission.findAll({
+                include: [{ model: Permission, where: { scope, action, object }, attributes: [], required: true }]
+            });
+            const circlesWithPermission = circlePermissions.map((circlePermission) => circlePermission.circle_id);
+
+            const circlesIds = this.circles
+                .filter((circle) => scopeBodyIds.includes(circle.body_id))
+                .map((circle) => circle.id);
+            const circleMemberships = await CircleMembership.findAll({
+                where: { user_id: this.user.id, circle_id: { [Sequelize.Op.in]: circlesIds } }
+            });
+
+            // Each membership gives the permissions of its circle and of the parent circles of that one.
+            for (const membership of circleMemberships) {
+                const circles = this.getIndirectParentCircles(membership.circle_id);
+                if (circles.some((circleId) => circlesWithPermission.includes(circleId))) {
+                    bodyIds.add(this.circlesMap[membership.circle_id].body_id);
+                }
+            }
+        }
+
+        return [...bodyIds];
     }
 
     async fetchCirclePermissions(circle) {

@@ -8,13 +8,15 @@ const constants = require('./constants');
 const logger = require('./logger');
 
 exports.findPosition = async (req, res, next) => {
-    if (Number.isNaN(Number(req.params.position_id))) {
+    if (!helpers.isNumber(req.params.position_id)) {
         return errors.makeBadRequestError(res, 'The position ID is invalid.');
     }
 
+    // Only a position of the event in the URL.
     const position = await Position.findOne({
         where: {
             id: Number(req.params.position_id),
+            event_id: req.event.id,
             deleted: false
         }
     });
@@ -35,7 +37,8 @@ exports.findPosition = async (req, res, next) => {
 exports.listAllPositions = async (req, res) => {
     const positions = await Position.findAll({
         where: { event_id: req.event.id, deleted: false },
-        order: [['created_at', 'ASC']]
+        // By ID for rows that were created in the same millisecond.
+        order: [['created_at', 'ASC'], ['id', 'ASC']]
     });
     return res.json({
         success: true,
@@ -52,7 +55,9 @@ exports.listPositionsWithAllCandidates = async (req, res) => {
         where: { event_id: req.event.id, deleted: false },
         order: [
             ['created_at', 'ASC'],
-            [Candidate, 'created_at', 'ASC']
+            ['id', 'ASC'],
+            [Candidate, 'created_at', 'ASC'],
+            [Candidate, 'id', 'ASC']
         ],
         include: [{
             model: Candidate,
@@ -84,7 +89,9 @@ exports.listPositionsWithApprovedCandidates = async (req, res) => {
         where: { event_id: req.event.id, deleted: false },
         order: [
             ['created_at', 'ASC'],
-            [Candidate, 'created_at', 'ASC']
+            ['id', 'ASC'],
+            [Candidate, 'created_at', 'ASC'],
+            [Candidate, 'id', 'ASC']
         ],
         include: [{
             model: Candidate,
@@ -137,7 +144,8 @@ exports.createPosition = async (req, res) => {
         return errors.makeForbiddenError(res, 'You cannot manage positions.');
     }
 
-    delete req.body.status;
+    // Only the fields of the position form are saved, anything else in the request is ignored.
+    req.body = helpers.whitelistObject(req.body, constants.POSITION_FORM_FIELDS);
     req.body.event_id = req.event.id;
 
     const newPosition = await Position.create(req.body);
@@ -153,10 +161,13 @@ exports.editPosition = async (req, res) => {
         return errors.makeForbiddenError(res, 'You cannot manage positions.');
     }
 
-    delete req.body.status;
-    delete req.body.id;
-    delete req.body.event_id;
-    await req.position.update(req.body);
+    // Only the fields of the position form are saved, anything else in the request is ignored.
+    req.body = helpers.whitelistObject(req.body, constants.POSITION_FORM_FIELDS);
+    // returning: the answer has the values as they were stored, not as they were sent.
+    await req.position.update(req.body, {
+        returning: true,
+        fields: helpers.changedFields(req.position, req.body, constants.PERIOD_FIELDS)
+    });
 
     return res.json({
         success: true,
@@ -198,12 +209,18 @@ exports.exportAll = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to export candidates.');
     }
 
+    req.query.select = helpers.toList(req.query.select);
     if (!Array.isArray(req.query.select)) {
         req.query.select = Object.keys(constants.CANDIDATE_FIELDS);
     }
 
     if (typeof req.query.filter !== 'object') {
         req.query.filter = {};
+    }
+
+    const filterError = helpers.getFilterError(req.query.filter, constants.ALLOWED_CANDIDATE_FILTER_FIELDS);
+    if (filterError) {
+        return errors.makeBadRequestError(res, filterError);
     }
 
     // Default query is empty.
@@ -215,10 +232,11 @@ exports.exportAll = async (req, res) => {
     const headersNames = constants.CANDIDATE_FIELDS;
     const headers = req.query.select.map((field) => headersNames[field]);
 
+    // The export is always for this event only.
     const applications = await Candidate.findAll({
         where: {
-            '$position.event_id$': req.event.id,
             ...applicationsFilter,
+            '$position.event_id$': req.event.id,
             '$position.deleted$': false
         },
         include: [{

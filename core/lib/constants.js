@@ -13,7 +13,6 @@ module.exports = {
                 'privacy_consent',
                 'address',
                 'about_me',
-                'primary_email',
             ],
             UPDATE: [
                 'username',
@@ -29,8 +28,58 @@ module.exports = {
                 'primary_email',
             ],
         },
+        BODY: {
+            CREATE: [
+                'name',
+                'description',
+                'task_description',
+                'code',
+                'abbreviation',
+                'email',
+                'phone',
+                'address',
+                'postal_address',
+                'type',
+                'fee_currency',
+                'pays_fees',
+                'founded_at',
+                'country',
+                'website',
+                'gsuite_id',
+                'google_group',
+            ],
+            UPDATE: [
+                'name',
+                'description',
+                'task_description',
+                'code',
+                'abbreviation',
+                'email',
+                'phone',
+                'address',
+                'postal_address',
+                'type',
+                'fee_currency',
+                'pays_fees',
+                'founded_at',
+                'country',
+                'website',
+                'gsuite_id',
+                'google_group',
+                'shadow_circle_id',
+            ],
+        },
+        CAMPAIGN: {
+            CREATE: ['name', 'url', 'active', 'description_short', 'description_long', 'activate_user'],
+            UPDATE: ['name', 'url', 'active', 'description_short', 'description_long', 'activate_user'],
+        },
         CIRCLE: {
             CREATE: ['name', 'description'],
+            UPDATE: ['name', 'description', 'gsuite_id'],
+        },
+        PERMISSION: {
+            CREATE: ['scope', 'action', 'object', 'description', 'filters'],
+            UPDATE: ['scope', 'action', 'object', 'description', 'filters'],
         },
         PAYMENT: {
             UPDATE: [
@@ -43,6 +92,8 @@ module.exports = {
                 'invoice_address',
             ],
         },
+        RESOURCE_CATEGORY: ['name', 'theme'],
+        RESOURCE_LINK: ['category_id', 'title', 'description', 'url'],
     },
     FIELDS_TO_QUERY: {
         BODY: ['code', 'name', 'abbreviation'],
@@ -95,6 +146,8 @@ module.exports = {
     MAIL_SUBJECTS: {
         MAIL_CONFIRMATION: 'MyAEGEE: Please confirm your account',
         MAIL_CHANGE: 'MyAEGEE: Email change',
+        MAIL_CHANGE_OLD_CONFIRM: 'MyAEGEE: Confirm the change of your email',
+        MAIL_CHANGE_NOTICE: 'MyAEGEE: Your email was changed',
         PASSWORD_RESET: 'MyAEGEE: Password reset request',
         NEW_JOIN_REQUEST: 'MyAEGEE: New join request for your body',
         NEW_MEMBER: 'MyAEGEE: Welcome to AEGEE',
@@ -103,4 +156,6 @@ module.exports = {
     },
     RESTRICTED_EMAILS: ['aegee.org', 'aegee.eu'],
     LISTSERV_LISTS: ['AEGEE-L', 'AEGEENEWS-L', 'ANNOUNCE-L', 'AEGEE-EVENT-L'],
+    // Must match THEMES in frontend/src/views/resources/helpers.js.
+    RESOURCE_THEMES: ['blue', 'blue-dark', 'purple', 'red', 'grey', 'yellow', 'green'],
 };

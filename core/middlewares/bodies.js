@@ -38,7 +38,7 @@ exports.listAllBodies = async (req, res) => {
     const result = await Body.findAndCountAll({
         where,
         ...helpers.getPagination(req.query),
-        order: helpers.getSorting(req.query)
+        order: helpers.getSorting(req.query, Body)
     });
 
     return res.json({
@@ -64,8 +64,7 @@ exports.createBody = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission global:create:body is required, but not present.');
     }
 
-    // TODO: filter out fields that are changed in the other way
-    const body = await Body.create(req.body);
+    const body = await Body.create(helpers.whitelistObject(req.body, constants.FIELDS_TO_UPDATE.BODY.CREATE));
     return res.json({
         success: true,
         data: body
@@ -77,7 +76,34 @@ exports.updateBody = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission update:body is required, but not present.');
     }
 
-    await req.currentBody.update(req.body, { fields: req.permissions.getPermissionFilters('update:body') });
+    // Passing the allowed fields as `fields` would make Sequelize validate all of them, also the
+    // ones that don't change, so an old value that wouldn't pass validation today (like a website
+    // from before links were validated) would block editing anything else.
+    const allowedFields = req.permissions.getPermissionFilters('update:body') || constants.FIELDS_TO_UPDATE.BODY.UPDATE;
+    const values = helpers.whitelistObject(req.body, allowedFields);
+
+    // New members of the body join its shadow circle, so a new one can only be one of the body's own circles.
+    // The stored value is not checked again: clients send the whole body back on every edit.
+    const isId = (value) => ['number', 'string'].includes(typeof value) && /^[0-9]+$/.test(String(value));
+    const shadowCircleId = isId(values.shadow_circle_id) ? Number(values.shadow_circle_id) : values.shadow_circle_id;
+
+    if (shadowCircleId !== undefined && shadowCircleId !== null && shadowCircleId !== req.currentBody.shadow_circle_id) {
+        const circle = isId(shadowCircleId)
+            ? await Circle.findOne({ where: { id: shadowCircleId, body_id: req.currentBody.id } })
+            : null;
+
+        if (!circle) {
+            return errors.makeValidationError(res, { shadow_circle_id: ['The shadow circle should be a circle of this body.'] });
+        }
+    }
+
+    if (shadowCircleId !== undefined) {
+        values.shadow_circle_id = shadowCircleId;
+    }
+
+    await req.currentBody.update(values);
+    // The answer shows the body as it is stored now, with the shadow circle that is set now.
+    await req.currentBody.reload();
     return res.json({
         success: true,
         data: req.currentBody
@@ -108,6 +134,9 @@ exports.setBodyStatus = async (req, res) => {
         await Circle.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
         await Payment.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
     });
+
+    // The answer shows the body as it is stored now: a deleted one has no circles anymore.
+    await req.currentBody.reload();
 
     return res.json({
         success: true,
@@ -152,9 +181,10 @@ exports.createBoundCircle = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission create:circle is required, but not present.');
     }
 
-    req.body.body_id = req.currentBody.id;
-
-    const circle = await Circle.create(req.body);
+    const circle = await Circle.create({
+        ...helpers.whitelistObject(req.body, constants.FIELDS_TO_UPDATE.CIRCLE.CREATE),
+        body_id: req.currentBody.id
+    });
 
     return res.json({
         success: true,

@@ -1,16 +1,60 @@
 const moment = require('moment');
 
 const constants = require('./constants');
+const errors = require('./errors');
 const { Application, Event } = require('../models');
-const { Sequelize } = require('./sequelize');
+const { Sequelize, sequelize } = require('./sequelize');
+const config = require('../config');
+
+// Dates are YYYY-MM-DD, or an ISO 8601 timestamp (the frontend sends one to /recents), read
+// strictly; the list queries read their date part. The year must be at least 1000: Postgres
+// refuses some earlier dates in the form the queries send them.
+const DAY_FORMATS = ['YYYY-MM-DD', moment.ISO_8601];
+const isValidDay = (value) => typeof value === 'string'
+    && moment(value, DAY_FORMATS, true).isValid()
+    && moment(value, DAY_FORMATS, true).year() >= 1000;
+
+const APPLICATION_STATUSES = ['open', 'closed'];
+
+// The largest Postgres INTEGER: the type of the IDs, and the largest offset and limit.
+const MAX_ID = 2147483647;
+
+const asList = (value) => (Array.isArray(value) ? value : [value]);
+
+// An empty filter (?type=) is no filter, as in the list queries below.
+const isSet = (value) => typeof value !== 'undefined' && value !== '';
+
+// Checks the filters of the event lists. Returns a message for the user, or null if the
+// filters are fine. Without this, an unknown type or date reaches Postgres and fails there.
+exports.validateListQuery = (query) => {
+    if (isSet(query.type) && !asList(query.type).every((type) => constants.EVENT_TYPES.includes(type))) {
+        return `The type filter should be one or more of: ${constants.EVENT_TYPES.join(', ')}.`;
+    }
+
+    if (isSet(query.season) && !exports.isNumber(query.season)) {
+        return 'The season filter should be a year.';
+    }
+
+    for (const field of ['starts', 'ends']) {
+        if (isSet(query[field]) && !isValidDay(query[field])) {
+            return `The ${field} filter should be a date (YYYY-MM-DD).`;
+        }
+    }
+
+    if (isSet(query.application_status)
+        && !asList(query.application_status).every((status) => APPLICATION_STATUSES.includes(status))) {
+        return `The application_status filter should be one or more of: ${APPLICATION_STATUSES.join(', ')}.`;
+    }
+
+    return null;
+};
 
 // A helper to get default search/query/pagination filter for events listings.
 exports.getDefaultQuery = (req) => {
     // Default filter is empty.
     const queryObj = {
         where: {},
-        order: [['starts', 'ASC']],
-        select: constants.EVENT_PUBLIC_FIELDS
+        order: [['starts', 'ASC']]
     };
 
     // If search is set, searching for event by name or description case-insensitive.
@@ -39,10 +83,11 @@ exports.getDefaultQuery = (req) => {
     if (req.query.ends) dateQuery.push({ ends: { [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate() } });
     queryObj.where[Sequelize.Op.and] = dateQuery;
 
-    // If offset is set and is valid, use it.
+    // If offset is set and is valid, use it. Like an invalid one, an offset or a limit above the
+    // integer range is ignored: far beyond it, Postgres answers "bigint out of range".
     if (req.query.offset) {
         const offset = parseInt(req.query.offset, 10);
-        if (!Number.isNaN(offset) && offset >= 0) {
+        if (!Number.isNaN(offset) && offset >= 0 && offset <= MAX_ID) {
             queryObj.offset = offset;
         }
     }
@@ -50,12 +95,65 @@ exports.getDefaultQuery = (req) => {
     // If limit is set and is valid, use it.
     if (req.query.limit) {
         const limit = parseInt(req.query.limit, 10);
-        if (!Number.isNaN(limit) && limit > 0) {
+        if (!Number.isNaN(limit) && limit > 0 && limit <= MAX_ID) {
             queryObj.limit = limit;
         }
     }
 
     return queryObj;
+};
+
+// A 422 for fields the handler checks itself: `errors` in the shape of a model validation
+// error, and `message`, which the frontend shows, with the same text.
+exports.makeFieldErrors = (res, fieldErrors) => res.status(422).json({
+    success: false,
+    message: Object.values(fieldErrors).flat().join(' '),
+    errors: fieldErrors
+});
+
+exports.makeFieldError = (res, field, message) => exports.makeFieldErrors(res, { [field]: [message] });
+
+// Thrown inside changeWithLockedEvent to answer 422 on `field` with the error's message.
+class FieldError extends Error {
+    constructor(field, message) {
+        super(message);
+        this.field = field;
+    }
+}
+exports.FieldError = FieldError;
+
+// Postgres's error code when lock_timeout passes before a lock is granted.
+const LOCK_NOT_AVAILABLE = '55P03';
+
+// Runs `change(event, transaction)` in a transaction that first locks the event's row, so that
+// changes of the same event that check its free spots run one after the other: the check, the
+// change and the count of accepted participants see each other's results. FOR NO KEY UPDATE
+// excludes the other callers and updates of the row, but not the lock a new application takes on
+// it (its event_id) until its mails are sent, so applying does not hold the organisers up. A request waits at
+// most config.lock_timeout ms for the lock, and then answers 503. A FieldError from `change`
+// answers 422. Returns whether it answered.
+exports.changeWithLockedEvent = async (req, res, change) => {
+    try {
+        await sequelize.transaction(async (t) => {
+            await sequelize.query(`SET LOCAL lock_timeout = ${Number(config.lock_timeout)}`, { transaction: t });
+            const event = await Event.findByPk(req.event.id, { transaction: t, lock: t.LOCK.NO_KEY_UPDATE });
+            await change(event, t);
+        });
+    } catch (err) {
+        if (err instanceof FieldError) {
+            exports.makeFieldError(res, err.field, err.message);
+            return true;
+        }
+
+        if (err.parent && err.parent.code === LOCK_NOT_AVAILABLE) {
+            errors.makeError(res, 503, 'Another change to this event is in progress. Please try again.');
+            return true;
+        }
+
+        throw err;
+    }
+
+    return false;
 };
 
 // A helper to flatten the nested object. Copypasted from Google.
@@ -72,21 +170,16 @@ exports.flattenObject = (obj, prefix = '') => {
     }, {});
 };
 
-// Figure out if the value is a number or a string containing only numbers
+// Figure out if the value is an integer or a string containing only digits, within the ID range
 exports.isNumber = (value) => {
-    /* istanbul ignore if */
     if (typeof value === 'number') {
-        return true;
+        return Number.isInteger(value) && value >= 0 && value <= MAX_ID;
     }
 
-    /* istanbul ignore else */
     if (typeof value === 'string') {
-        const valueAsNumber = +value; // converts to number if it's all numbers or to NaN otherwise
-        return !Number.isNaN(valueAsNumber);
+        return /^\d+$/.test(value) && Number(value) <= MAX_ID;
     }
 
-    // Is not covered, probably will be in the future.
-    /* istanbul ignore next */
     return false;
 };
 
@@ -128,7 +221,7 @@ exports.beautify = (value) => {
 
     // If it's date, return date formatted.
     if (Object.prototype.toString.call(value) === '[object Date]') {
-        return moment(value).format('YYYY-MM-DD HH:mm:SS');
+        return moment(value).format('YYYY-MM-DD HH:mm:ss');
     }
 
     // Else, present it as it is.
@@ -139,7 +232,9 @@ exports.beautify = (value) => {
 exports.whitelistObject = (object, allowedFields) => {
     const newObject = {};
     for (const field of allowedFields) {
-        newObject[field] = object[field];
+        if (object[field] !== undefined) {
+            newObject[field] = object[field];
+        }
     }
 
     return newObject;
@@ -155,17 +250,17 @@ exports.getApplicationFields = (event) => {
     return fields;
 };
 
-// A helper to determine if user has permission.
-function hasPermission(permissionsList, combinedPermission) {
+// A helper to determine if the user holds the global permission `action:object`.
+// Only global permissions grant these rights: body-bound (local) permissions come
+// from POST /my_permissions and are handled separately.
+function hasPermission(permissionsList, permission) {
     if (!Array.isArray(permissionsList)) {
         return false;
     }
 
-    return permissionsList.some((permission) => permission.combined.endsWith(combinedPermission));
+    const combined = 'global:' + permission;
+    return permissionsList.some((held) => held.combined === combined);
 }
-
-// A helpers to determine if the user is member of a body.
-exports.isMemberOf = (user, bodyId) => user.bodies.map((body) => body.id).includes(bodyId);
 
 // A helper to get bodies list where I have some permission
 // from POST /my_permissions
@@ -203,10 +298,13 @@ exports.getPermissions = (user, corePermissions, approvePermissions) => {
 
     permissions.create_summeruniversity = hasPermission(corePermissions, 'create:summeruniversity');
     permissions.apply_general = hasPermission(corePermissions, 'apply:summeruniversity');
+    permissions.manage_seasons = hasPermission(corePermissions, 'manage_seasons:summeruniversity');
+    permissions.edit_su_type = hasPermission(corePermissions, 'edit:su_type');
+    permissions.edit_su_fee = hasPermission(corePermissions, 'edit:su_fee');
 
     permissions.set_board_comment = {};
     permissions.see_boardview = {
-        global: hasPermission(corePermissions, 'global:approve_members:summeruniversity')
+        global: hasPermission(corePermissions, 'approve_members:summeruniversity')
     };
 
     const approveBodiesList = getBodiesListFromPermissions(approvePermissions);
@@ -233,13 +331,13 @@ exports.getEventPermissions = async ({ permissions, event, user }) => {
     permissions.delete_summeruniversity = permissions.manage_summeruniversity[event.type];
 
     if (user) {
-        // TODO: this is a temporary solution so people that have applied in 2021, 2022, 2023, 2024 and/or 2025 can apply again
+        // A user can have only one application per season.
         const applicationCount = await Application.count({ where: {
             user_id: user.id,
             event_id: { [Sequelize.Op.ne]: event.id },
             status: { [Sequelize.Op.ne]: 'rejected' },
             cancelled: false,
-            '$event.season$': 2026
+            '$event.season$': event.season
         },
         include: [{
             model: Event,
@@ -256,6 +354,7 @@ exports.getEventPermissions = async ({ permissions, event, user }) => {
         // TODO: we've seen duplicate applications and people confirmed for two separate events
         permissions.apply = event.application_status === 'open'
             && event.published === 'full'
+            && !event.deleted
             && permissions.apply_general
             && applicationCount === 0
             && acceptedForEvent === 0;
@@ -302,10 +401,30 @@ exports.getEventPermissions = async ({ permissions, event, user }) => {
     return permissions;
 };
 
+// The board comment is written by the board of the applicant's body about the applicant.
+// It is returned to the boards and to those who may list the event's applications, but
+// not to the applicant, unless they may set board comments for that body themselves.
+exports.applicationForCaller = (application, { user, permissions }) => {
+    const data = application.toJSON();
+    const isApplicant = Boolean(user) && data.user_id === user.id;
+    const maySeeBoardComment = permissions.list_applications
+        || (permissions.set_board_comment && permissions.set_board_comment[data.body_id]);
+
+    if (isApplicant && !maySeeBoardComment) {
+        delete data.board_comment;
+    }
+
+    return data;
+};
+
 exports.getApplicationPermissions = ({ permissions, user, application }) => {
     const isMine = application.user_id === user.id;
 
-    permissions.view_application = isMine || permissions.list_applications || permissions.see_boardview[application.body_id] || permissions.edit_summeruniversity;
+    permissions.view_application = isMine
+        || permissions.list_applications
+        || permissions.see_boardview.global
+        || permissions.see_boardview[application.body_id]
+        || permissions.edit_summeruniversity;
     permissions.edit_application = (isMine && permissions.apply) || permissions.edit_summeruniversity;
     permissions.set_application_cancelled = (isMine && permissions.apply) || permissions.edit_summeruniversity;
 

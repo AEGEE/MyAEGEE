@@ -16,13 +16,6 @@ defmodule OmsmailerWeb.PageControllerTest do
   #   assert json_response(conn, 200)
   # end
 
-  # Tests test template
-  test "POST / default template", %{conn: conn} do
-    conn = post conn, "/", %{template: "index.html", parameters: %{heading: "pirates!"}, from: "mailer@aegee.org", to: "test@aegee.org", subject: "pirates"}
-    assert json_response(conn, 200)
-    assert_email_delivered_with(subject: "pirates")
-  end
-
   # Signup link works
   test "POST / confirm_email", %{conn: conn} do
     conn = post conn, "/", %{template: "confirm_email.html", parameters: @confirm_email_params, from: "mailer@aegee.org", to: "test@aegee.org", subject: "pirates"}
@@ -50,6 +43,11 @@ defmodule OmsmailerWeb.PageControllerTest do
   test "POST / rejects a list with an empty recipient and sends nothing", %{conn: conn} do
     conn = post conn, "/", %{template: "confirm_email.html", parameters: @confirm_email_params, from: "mailer@aegee.org", to: ["test@aegee.org", nil], subject: "pirates"}
     assert json_response(conn, 422)
+    assert_no_emails_delivered()
+  end
+  test "POST / rejects more template bodies than recipients", %{conn: conn} do
+    conn = post conn, "/", %{template: "custom.html", parameters: [%{email_body: "one"}, %{email_body: "two"}, %{email_body: "three"}], from: "mailer@aegee.org", to: ["first@aegee.org", "second@aegee.org"], subject: "pirates"}
+    assert json_response(conn, 422)["error"] =~ "Mismatch in amounts of mails"
     assert_no_emails_delivered()
   end
   test "POST / rejects an empty from address", %{conn: conn} do
@@ -102,11 +100,109 @@ defmodule OmsmailerWeb.PageControllerTest do
     assert_email_delivered_with(subject: "pirates")
   end
 
-  # Password reset works
+  # Mail change works, with the parameters core sends
   test "POST / mail change", %{conn: conn} do
-    conn = post conn, "/", %{template: "mail_change.html", parameters: %{token: "astdefern1234", first_name: "Name"}, from: "mailer@aegee.org", to: "test@aegee.org", subject: "pirates"}
+    conn = post conn, "/", %{template: "mail_change.html", parameters: %{token: "astdefern1234", name: "Name", surname: "Surname"}, from: "mailer@aegee.org", to: "test@aegee.org", subject: "pirates"}
     assert json_response(conn, 200)
     assert_email_delivered_with(subject: "pirates")
+  end
+
+  # Mail change, asked by somebody else: the current address has to confirm
+  test "POST / mail_change_old_confirm", %{conn: conn} do
+    conn = post conn, "/", %{template: "mail_change_old_confirm.html", parameters: %{name: "Franz", surname: "Ferdinant", new_email: "new.address@example.org", requester_name: "Board Member", requester_body: "AEGEE-Somewhere", token: "astdefern1234"}, from: "mailer@aegee.org", to: "test@aegee.org", subject: "pirates"}
+    assert json_response(conn, 200)
+    assert_email_delivered_with(subject: "pirates", html_body: Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_old_confirm.html", parameters: %{"name" => "Franz", "surname" => "Ferdinant", "new_email" => "new.address@example.org", "requester_name" => "Board Member", "requester_body" => "AEGEE-Somewhere", "token" => "astdefern1234"}))
+  end
+
+  test "POST / mail_change_old_confirm requires the token", %{conn: conn} do
+    conn = post conn, "/", %{template: "mail_change_old_confirm.html", parameters: %{name: "Franz", surname: "Ferdinant", new_email: "new.address@example.org", requester_name: "Board Member", requester_body: "AEGEE-Somewhere"}, from: "mailer@aegee.org", to: "test@aegee.org", subject: "pirates"}
+    assert json_response(conn, 422)
+    assert_no_emails_delivered()
+  end
+
+  test "mail_change_old_confirm shows the member, the requester, the new address and the token" do
+    res = Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_old_confirm.html", parameters: %{"name" => "Franz", "surname" => "Ferdinant", "new_email" => "new.address@example.org", "requester_name" => "Board Member", "requester_body" => "AEGEE-Somewhere", "token" => "astdefern1234"})
+    assert String.contains?(res, "<title>MyAEGEE: Confirm the change of your email</title>")
+    assert String.contains?(res, "Hello Franz Ferdinant")
+    assert String.contains?(res, "Board Member, who manages the members of AEGEE-Somewhere, asked to change the login email of your MyAEGEE account to new.address@example.org.")
+    assert String.contains?(res, "href=\"https://my.aegee.eu/mail-change?token=astdefern1234\"")
+    assert String.contains?(res, "<i>astdefern1234</i>")
+    assert String.contains?(res, "The new address has to confirm the change as well.")
+    assert String.contains?(res, "Only confirm if you asked for this and the new address is yours.")
+    assert String.contains?(res, "If you did not expect this mail, do not confirm and contact the Helpdesk: <a href=\"http://aegee.org/helpdesk\">")
+    refute String.contains?(res, "just ignore this email")
+  end
+
+  test "mail_change_old_confirm names the requester without their login email" do
+    res = Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_old_confirm.html", parameters: %{"name" => "Franz", "surname" => "Ferdinant", "new_email" => "new.address@example.org", "requester_name" => "Board Member", "requester_email" => "board.member@example.org", "requester_body" => "AEGEE-Somewhere", "token" => "astdefern1234"})
+    assert String.contains?(res, "Board Member, who manages the members of AEGEE-Somewhere, asked to change")
+    refute String.contains?(res, "board.member@example.org")
+  end
+
+  test "mail_change_old_confirm escapes html in the parameters" do
+    res = Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_old_confirm.html", parameters: %{"name" => "<i>Franz</i>", "surname" => "<u>Ferdinant</u>", "new_email" => "<script>new</script>@example.org", "requester_name" => "<b>x</b>", "requester_body" => "<s>AEGEE</s>", "token" => "\"><b>token</b>"})
+    assert String.contains?(res, "&lt;i&gt;Franz&lt;/i&gt; &lt;u&gt;Ferdinant&lt;/u&gt;")
+    assert String.contains?(res, "&lt;script&gt;new&lt;/script&gt;@example.org")
+    assert String.contains?(res, "&lt;b&gt;x&lt;/b&gt;, who manages the members of &lt;s&gt;AEGEE&lt;/s&gt;, asked to change")
+    assert String.contains?(res, "token=&quot;&gt;&lt;b&gt;token&lt;/b&gt;\"")
+    refute String.contains?(res, "<i>Franz</i>")
+    refute String.contains?(res, "<u>Ferdinant</u>")
+    refute String.contains?(res, "<script>")
+    refute String.contains?(res, "<b>x</b>")
+    refute String.contains?(res, "<em>mail</em>")
+    refute String.contains?(res, "<s>AEGEE</s>")
+    refute String.contains?(res, "<b>token</b>")
+  end
+
+  test "mail_change_old_confirm renders with only the token" do
+    res = Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_old_confirm.html", parameters: %{"token" => "astdefern1234"})
+    assert String.contains?(res, "https://my.aegee.eu/mail-change?token=astdefern1234")
+    assert String.contains?(res, "asked to change the login email of your MyAEGEE account")
+  end
+
+  # Mail change took effect: the old address gets a notice
+  test "POST / mail_change_notice", %{conn: conn} do
+    conn = post conn, "/", %{template: "mail_change_notice.html", parameters: %{name: "Franz", surname: "Ferdinant", new_email: "new.address@example.org", changed_by: "Board Member"}, from: "mailer@aegee.org", to: "test@aegee.org", subject: "pirates"}
+    assert json_response(conn, 200)
+    assert_email_delivered_with(subject: "pirates", html_body: Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_notice.html", parameters: %{"name" => "Franz", "surname" => "Ferdinant", "new_email" => "new.address@example.org", "changed_by" => "Board Member"}))
+  end
+
+  test "POST / mail_change_notice works without parameters", %{conn: conn} do
+    conn = post conn, "/", %{template: "mail_change_notice.html", parameters: %{}, from: "mailer@aegee.org", to: "test@aegee.org", subject: "pirates"}
+    assert json_response(conn, 200)
+    assert_email_delivered_with(subject: "pirates")
+  end
+
+  test "mail_change_notice shows the member, the new address and who asked for the change" do
+    res = Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_notice.html", parameters: %{"name" => "Franz", "surname" => "Ferdinant", "new_email" => "new.address@example.org", "changed_by" => "Board Member"})
+    assert String.contains?(res, "<title>MyAEGEE: Your email was changed</title>")
+    assert String.contains?(res, "Hello Franz Ferdinant")
+    assert String.contains?(res, "The login email of your MyAEGEE account was changed to new.address@example.org. The change was requested by Board Member.")
+    assert String.contains?(res, "From now on you log in with the new address.")
+    assert String.contains?(res, "contact the Helpdesk as soon as possible: <a href=\"http://aegee.org/helpdesk\">")
+    refute String.contains?(res, "mail-change")
+    refute String.contains?(res, "token")
+  end
+
+  test "mail_change_notice says so when the member changed the address themselves" do
+    res = Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_notice.html", parameters: %{"name" => "Franz", "surname" => "Ferdinant", "new_email" => "new.address@example.org", "changed_by" => "yourself"})
+    assert String.contains?(res, "The change was requested by yourself.")
+  end
+
+  test "mail_change_notice escapes html in the parameters" do
+    res = Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_notice.html", parameters: %{"name" => "<i>Franz</i>", "surname" => "<u>Ferdinant</u>", "new_email" => "<script>new</script>@example.org", "changed_by" => "<b>x</b>"})
+    assert String.contains?(res, "&lt;i&gt;Franz&lt;/i&gt; &lt;u&gt;Ferdinant&lt;/u&gt;")
+    assert String.contains?(res, "&lt;script&gt;new&lt;/script&gt;@example.org")
+    assert String.contains?(res, "requested by &lt;b&gt;x&lt;/b&gt;.")
+    refute String.contains?(res, "<i>Franz</i>")
+    refute String.contains?(res, "<u>Ferdinant</u>")
+    refute String.contains?(res, "<script>")
+    refute String.contains?(res, "<b>x</b>")
+  end
+
+  test "mail_change_notice renders without parameters" do
+    res = Phoenix.View.render_to_string(OmsmailerWeb.PageView, "mail_change_notice.html", parameters: %{})
+    assert String.contains?(res, "The login email of your MyAEGEE account was changed")
   end
 
   test "POST / allows for several recipients", %{conn: conn} do

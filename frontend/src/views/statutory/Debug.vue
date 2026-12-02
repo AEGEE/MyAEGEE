@@ -2,9 +2,9 @@
   <div class="tile is-ancestor">
     <div class="tile is-parent">
       <div class="tile is-child">
-        <div class="title">Statutory service page</div>
+        <h1 class="title">Statutory service page</h1>
 
-        <div class="subtitle">Permissions</div>
+        <h2 class="subtitle">Permissions</h2>
 
         <b-table :data="flattenedPermissions" :loading="isLoading">
           <b-table-column field="permission" label="Permission" v-slot="props">
@@ -81,7 +81,7 @@ export default {
       this.isLoading = false
     }).catch((err) => {
       this.isLoading = false
-      if (err.response.status === 404) {
+      if (err.response && err.response.status === 404) {
         this.$root.showError('Event is not found')
       } else {
         this.$root.showError('Some error happened', err)

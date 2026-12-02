@@ -1,5 +1,5 @@
 const path = require('path');
-const nock = require('nock');
+const { default: nock } = require('nock');
 
 const config = require('../../config');
 const regularUser = require('../assets/core-valid.json').data;
@@ -34,6 +34,22 @@ exports.mockCore = (options) => {
             .persist()
             .get('/members/me')
             .replyWithFile(401, path.join(__dirname, '..', 'assets', 'core-unauthorized.json'));
+    }
+
+    // A member whose application ban ends at the given moment.
+    if (options.eventApplicationBanUntil) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get('/members/me')
+            .reply(200, {
+                success: true,
+                data: {
+                    ...regularUser,
+                    event_application_ban: {
+                        ban_until: options.eventApplicationBanUntil
+                    }
+                }
+            });
     }
 
     if (options.eventApplicationBanned) {
@@ -114,6 +130,13 @@ exports.mockCoreMainPermissions = (options) => {
             .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-permissions-edit-between-deadlines-global.json'));
     }
 
+    if (options.incomingPermissions) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get('/my_permissions')
+            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-permissions-incoming.json'));
+    }
+
     if (options.seeMemberslistsPermissions) {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
@@ -126,6 +149,20 @@ exports.mockCoreMainPermissions = (options) => {
             .persist()
             .get('/my_permissions')
             .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-empty.json'));
+    }
+
+    // An explicit list of combined permissions, such as ['global:manage_event:agora'].
+    if (options.permissions) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get('/my_permissions')
+            .reply(200, {
+                success: true,
+                data: options.permissions.map((combined) => {
+                    const [scope, action, object] = combined.split(':');
+                    return { scope, action, object, combined };
+                })
+            });
     }
 
     if (options.applicationBanPermission) {
@@ -232,48 +269,6 @@ exports.mockCoreMemberslistPermissions = (options) => {
         .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-approve-permissions-full.json'));
 };
 
-exports.mockCoreMembers = (options) => {
-    if (options.netError) {
-        return nock(`${config.core.url}:${config.core.port}`)
-            .persist()
-            .get('/members')
-            .reply(500, 'Some random error.');
-    }
-
-    if (options.badResponse) {
-        return nock(`${config.core.url}:${config.core.port}`)
-            .persist()
-            .get('/members')
-            .reply(500, 'Some error happened.');
-    }
-
-    if (options.unsuccessfulResponse) {
-        return nock(`${config.core.url}:${config.core.port}`)
-            .persist()
-            .get('/members')
-            .reply(500, { success: false, message: 'Some error' });
-    }
-
-    if (options.unauthorized) {
-        return nock(`${config.core.url}:${config.core.port}`)
-            .persist()
-            .get('/members')
-            .replyWithFile(403, path.join(__dirname, '..', 'assets', 'core-unauthorized.json'));
-    }
-
-    if (options.empty) {
-        return nock(`${config.core.url}:${config.core.port}`)
-            .persist()
-            .get('/members')
-            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-empty.json'));
-    }
-
-    return nock(`${config.core.url}:${config.core.port}`)
-        .persist()
-        .get('/members')
-        .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-members.json'));
-};
-
 exports.mockCoreBodies = (options) => {
     if (options.netError) {
         return nock(`${config.core.url}:${config.core.port}`)
@@ -310,6 +305,14 @@ exports.mockCoreBodies = (options) => {
             .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-empty.json'));
     }
 
+    // Core knows exactly these bodies.
+    if (options.data) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get('/bodies')
+            .reply(200, { success: true, data: options.data });
+    }
+
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .get('/bodies')
@@ -338,14 +341,20 @@ exports.mockCoreBody = (options) => {
             .reply(500, { success: false, message: 'Some error' });
     }
 
-    if (options.type) {
-        const body = regularUser.bodies[0];
-        body.type = options.type;
+    // Core does not know the body.
+    if (options.notFound) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get(/^\/bodies\/[0-9a-zA-Z].*$/)
+            .reply(404, { success: false, message: 'Body is not found.' });
+    }
 
+    // The user's first body, as a body of another type.
+    if (options.type) {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get(/^\/bodies\/[0-9].*$/)
-            .reply(500, { success: true, data: body });
+            .reply(200, { success: true, data: { ...regularUser.bodies[0], type: options.type } });
     }
 
     return nock(`${config.core.url}:${config.core.port}`)
@@ -410,22 +419,25 @@ exports.mockCoreMailer = (options) => {
         .reply(200, { success: true });
 };
 
+// Read on every call: a test can point the configuration at another host.
+const conversionRateApiHost = () => config.conversion_rate_api.host;
+
 exports.mockConversionApi = (options) => {
     if (options.netError) {
-        return nock(constants.CONVERSION_RATE_API.host)
+        return nock(conversionRateApiHost())
             .persist()
             .get(constants.CONVERSION_RATE_API.path)
             .reply(500, 'Some random error.');
     }
 
     if (options.badResponse) {
-        return nock(constants.CONVERSION_RATE_API.host)
+        return nock(conversionRateApiHost())
             .persist()
             .get(constants.CONVERSION_RATE_API.path)
             .reply(500, 'Some error happened.');
     }
 
-    return nock(constants.CONVERSION_RATE_API.host)
+    return nock(conversionRateApiHost())
         .persist()
         .get(constants.CONVERSION_RATE_API.path)
         .replyWithFile(200, path.join(__dirname, '..', 'assets', 'conversion-rates-api.json'));
@@ -523,6 +535,22 @@ exports.mockCoreMails = (options) => {
             .reply(500, { success: false, message: 'Some error' });
     }
 
+    // Core refuses the lookup, as it does when the caller may not read the addresses.
+    if (options.forbidden) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get(/\/members_email\?query=[0-9,].*/)
+            .reply(403, { success: false, message: 'Permission global:mail:member is required, but not present.' });
+    }
+
+    // Core knows none of the users.
+    if (options.empty) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get(/\/members_email\?query=[0-9,].*/)
+            .reply(200, { success: true, data: [] });
+    }
+
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .get(/\/members_email\?query=[0-9,].*/)
@@ -535,7 +563,6 @@ exports.mockAll = (options = {}) => {
     const mainPermissionsStub = exports.mockCoreMainPermissions(options.mainPermissions || {});
     const approvePermissionsStub = exports.mockCoreApprovePermissions(options.approvePermissions || {});
     const memberslistPermissionsStub = exports.mockCoreMemberslistPermissions(options.memberslistPermissions || {});
-    const coreMembersStub = exports.mockCoreMembers(options.members || {});
     const coreBodyMembersStub = exports.mockCoreBodyMembers(options.bodyMembers || {});
     const coreBodiesStub = exports.mockCoreBodies(options.bodies || {});
     const coreBodyStub = exports.mockCoreBody(options.body || {});
@@ -550,7 +577,6 @@ exports.mockAll = (options = {}) => {
         mainPermissionsStub,
         approvePermissionsStub,
         memberslistPermissionsStub,
-        coreMembersStub,
         coreBodiesStub,
         coreBodyStub,
         coreMemberStub,

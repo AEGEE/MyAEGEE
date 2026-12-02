@@ -210,7 +210,7 @@ module.exports = [
     path: '/bodies/:id/campaigns',
     component: 'core/bodies/CampaignsList',
     meta: {
-      label: 'View members of a body'
+      label: 'View recruitment campaigns of a body'
     }
   },
   {
@@ -395,14 +395,6 @@ module.exports = [
   },
   /* Events management */
   {
-    name: 'oms.events.admin',
-    path: '/events/serviceadmin',
-    component: 'events/ServiceAdmin',
-    meta: {
-      label: 'Service admin page'
-    }
-  },
-  {
     name: 'oms.events.change_status',
     path: '/events/change_status',
     component: 'events/ChangeStatus',
@@ -460,14 +452,6 @@ module.exports = [
     }
   },
   {
-    name: 'oms.events.accepted',
-    path: '/events/:id/accepted',
-    component: 'events/Accepted',
-    meta: {
-      label: 'List accepted participants for the event'
-    }
-  },
-  {
     name: 'oms.events.edit',
     path: '/events/:id/edit',
     component: 'events/Edit',
@@ -507,6 +491,38 @@ module.exports = [
     component: 'summeruniversity/BoardView',
     meta: {
       label: 'Board view'
+    }
+  },
+  {
+    name: 'oms.summeruniversity.stats',
+    path: '/summeruniversity/stats',
+    component: 'summeruniversity/Stats',
+    meta: {
+      label: 'Summer University statistics'
+    }
+  },
+  {
+    name: 'oms.summeruniversity.seasons',
+    path: '/summeruniversity/seasons',
+    component: 'summeruniversity/Seasons',
+    meta: {
+      label: 'Manage SU seasons'
+    }
+  },
+  {
+    name: 'oms.summeruniversity.seasons.create',
+    path: '/summeruniversity/seasons/new',
+    component: 'summeruniversity/SeasonEdit',
+    meta: {
+      label: 'Create SU season'
+    }
+  },
+  {
+    name: 'oms.summeruniversity.seasons.edit',
+    path: '/summeruniversity/seasons/:year/edit',
+    component: 'summeruniversity/SeasonEdit',
+    meta: {
+      label: 'Edit SU season'
     }
   },
   {
@@ -866,6 +882,46 @@ module.exports = [
       label: 'Resources'
     },
     component: 'static/Resources'
+  },
+  {
+    name: 'oms.resources.manage',
+    path: '/resources/manage',
+    meta: {
+      label: 'Manage resources'
+    },
+    component: 'resources/Manage'
+  },
+  {
+    name: 'oms.resources.categories.create',
+    path: '/resources/categories/new',
+    meta: {
+      label: 'Add a resources section'
+    },
+    component: 'resources/CategoryEdit'
+  },
+  {
+    name: 'oms.resources.categories.edit',
+    path: '/resources/categories/:id/edit',
+    meta: {
+      label: 'Edit a resources section'
+    },
+    component: 'resources/CategoryEdit'
+  },
+  {
+    name: 'oms.resources.links.create',
+    path: '/resources/links/new',
+    meta: {
+      label: 'Add a resources link'
+    },
+    component: 'resources/LinkEdit'
+  },
+  {
+    name: 'oms.resources.links.edit',
+    path: '/resources/links/:id/edit',
+    meta: {
+      label: 'Edit a resources link'
+    },
+    component: 'resources/LinkEdit'
   },
   /* Discounts distribution */
   {

@@ -100,6 +100,19 @@ describe('Netcom', () => {
         expect(res.body.errors).toHaveProperty('netcom_id');
     });
 
+    test('should fail creating Netcom assignment if netcom_id is not a number', async () => {
+        const res = await request({
+            path: '/netcom',
+            method: 'PUT',
+            body: { body_id: 34, netcom_id: 'x' },
+            headers: { 'X-Auth-Token': 'blablabla' }
+        });
+
+        expect(res.statusCode).toEqual(422);
+        expect(res.body.success).toEqual(false);
+        expect(res.body.errors).toHaveProperty('netcom_id');
+    });
+
     test('should create new Netcom assignment if everything is okay', async () => {
         const netcom = generator.generateNetcom();
 
@@ -172,5 +185,29 @@ describe('Netcom', () => {
         const netcomFromDB = await Netcom.findByPk(netcom.body_id);
 
         expect(netcomFromDB).toEqual(null);
+    });
+
+    test('should fail deleting Netcom assignment if body_id is not a number', async () => {
+        const res = await request({
+            path: '/netcom/lalala',
+            method: 'DELETE',
+            headers: { 'X-Auth-Token': 'blablabla' }
+        });
+
+        expect(res.statusCode).toEqual(400);
+        expect(res.body.success).toEqual(false);
+        expect(res.body.message).toEqual('Body ID is invalid.');
+    });
+
+    test('should fail deleting Netcom assignment if it does not exist', async () => {
+        const res = await request({
+            path: '/netcom/1337',
+            method: 'DELETE',
+            headers: { 'X-Auth-Token': 'blablabla' }
+        });
+
+        expect(res.statusCode).toEqual(404);
+        expect(res.body.success).toEqual(false);
+        expect(res.body.message).toEqual('NetCom assignment is not found.');
     });
 });

@@ -4,10 +4,11 @@
       <div class="tile is-parent is-vertical">
         <article class="tile is-child is-primary">
           <figure class="image">
-            <img v-if="!event.image" src="/images/logo.png" />
+            <img v-if="!event.image" src="/images/logo.png" alt="" />
             <img
               v-if="event.image"
               :src="services['events-static'] + '/headimages/' + event.image"
+              :alt="event.name"
             />
           </figure>
         </article>
@@ -23,13 +24,6 @@
               <span class="icon"><font-awesome-icon icon="users" /></span>
             </router-link>
           </div>
-
-          <!--<div class="field is-grouped" v-if="can.view_applications">
-            <router-link :to="{ name: 'oms.events.accepted', params: { id: event.url || event.id } }" class="button is-fullwidth">
-              <span>View participants</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
-            </router-link>
-          </div>-->
 
           <div
             class="field is-grouped"
@@ -48,10 +42,10 @@
           </div>
 
           <div class="field is-grouped" v-if="can.edit_event">
-            <a class="button is-fullwidth is-primary" @click="openPictureModal()">
+            <button type="button" class="button is-fullwidth is-primary" @click="openPictureModal()">
               <span>Change picture</span>
               <span class="icon"><font-awesome-icon icon="camera" /></span>
-            </a>
+            </button>
           </div>
 
           <div class="field is-grouped" v-if="can.edit_event">
@@ -69,10 +63,10 @@
             class="field is-grouped"
             v-if="can.change_status.submitted && event.status === 'draft'"
           >
-            <a class="button is-fullwidth is-warning" @click="askChangeStatus('submitted')">
+            <button type="button" class="button is-fullwidth is-warning" @click="askChangeStatus('submitted')">
               <span>Ask for approval</span>
               <span class="icon"><font-awesome-icon icon="sign-in-alt" /></span>
-            </a>
+            </button>
           </div>
 
           <!-- For EQAC: unpublish event (published -> submitted)  -->
@@ -80,10 +74,10 @@
             class="field is-grouped"
             v-if="can.change_status.submitted && event.status === 'published'"
           >
-            <a class="button is-fullwidth is-danger" @click="askChangeStatus('submitted')">
+            <button type="button" class="button is-fullwidth is-danger" @click="askChangeStatus('submitted')">
               <span>Unpublish</span>
               <span class="icon"><font-awesome-icon icon="times-circle" /></span>
-            </a>
+            </button>
           </div>
 
           <!-- For EQAC: approve (submitted -> published) -->
@@ -91,10 +85,10 @@
             class="field is-grouped"
             v-if="can.change_status.published && event.status === 'submitted'"
           >
-            <a class="button is-fullwidth is-primary" @click="askChangeStatus('published')">
+            <button type="button" class="button is-fullwidth is-primary" @click="askChangeStatus('published')">
               <span>Approve event</span>
               <span class="icon"><font-awesome-icon icon="check" /></span>
-            </a>
+            </button>
           </div>
 
           <!-- For EQAC: reject/request for changes (submitted -> draft) -->
@@ -102,25 +96,25 @@
             class="field is-grouped"
             v-if="can.change_status.draft && event.status === 'submitted'"
           >
-            <a class="button is-fullwidth is-danger" @click="askChangeStatus('draft')">
+            <button type="button" class="button is-fullwidth is-danger" @click="askChangeStatus('draft')">
               <span>Request changes</span>
               <span class="icon"><font-awesome-icon icon="times-circle" /></span>
-            </a>
+            </button>
           </div>
 
           <!-- For CD: change European Event status-->
           <div class="field is-grouped" v-if="can.change_european_event_status[event.type]">
-            <a class="button is-fullwidth is-primary" @click="askChangeEuropeanEventStatus()">
+            <button type="button" class="button is-fullwidth is-primary" @click="askChangeEuropeanEventStatus()">
               <span>Change European Event status</span>
               <span class="icon"><font-awesome-icon icon="edit" /></span>
-            </a>
+            </button>
           </div>
 
           <div class="field is-grouped" v-if="can.delete_event">
-            <a class="button is-fullwidth is-danger" @click="askDeleteEvent()">
+            <button type="button" class="button is-fullwidth is-danger" @click="askDeleteEvent()">
               <span>Delete event</span>
               <span class="icon"><font-awesome-icon icon="times" /></span>
-            </a>
+            </button>
           </div>
         </article>
       </div>
@@ -128,7 +122,7 @@
     <div class="tile is-vertical is-parent">
       <article class="tile is-child">
         <div class="content">
-          <p class="title">{{ event.name }}</p>
+          <p class="title" role="heading" aria-level="1">{{ event.name }}</p>
 
           <div class="notification is-info" v-if="isOnlineEvent">
             This is an online event<span v-if="!event.has_applications"
@@ -201,7 +195,7 @@
                   <th>Useful information to travel to this country</th>
                   <td>
                     <a
-                      :href="event.link_info_travel_country"
+                      :href="event.link_info_travel_country | safeUrl"
                       target="_blank"
                       rel="noopener noreferrer"
                     >{{ event.link_info_travel_country }}</a
@@ -250,7 +244,7 @@
                   <td>
                     <a
                       v-if="event.budget"
-                      :href="event.budget"
+                      :href="event.budget | safeUrl"
                       target="_blank"
                       rel="noopener noreferrer"
                     >{{ event.budget }}</a
@@ -262,7 +256,7 @@
                   <td>
                     <a
                       v-if="event.programme"
-                      :href="event.programme"
+                      :href="event.programme | safeUrl"
                       target="_blank"
                       rel="noopener noreferrer"
                     >{{ event.programme }}</a
@@ -297,9 +291,12 @@
           <div
             class="tile"
             style="position: relative; height: 400px"
+            role="region"
+            aria-label="Map"
             v-if="this.event.locations.length > 0"
           >
             <MglMap
+              :mapboxGl="mapboxgl"
               id="map"
               :accessToken="accessToken"
               :mapStyle="map.style"
@@ -330,7 +327,9 @@
 </template>
 
 <script>
+import escapeHtml from 'src/methods/escape-html'
 import { mapGetters } from 'vuex'
+import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { MglMap, MglMarker, MglPopup, MglNavigationControl } from 'vue-mapbox'
 import constants from '../../constants'
@@ -382,10 +381,10 @@ export default {
         zoom: 3
       },
       isLoading: false,
+      left: false,
       can: {
         edit_event: false,
         approve_event: {},
-        view_applications: false,
         apply: false,
         change_status: {
           draft: false,
@@ -401,9 +400,9 @@ export default {
       this.$buefy.modal.open({
         component: PictureModal,
         hasModalCard: true,
+        ariaLabel: 'Change picture',
         props: {
           event: this.event,
-          permissions: this.permissions,
           services: this.services,
           showError: this.$root.showError,
           showSuccess: this.$root.showSuccess,
@@ -447,7 +446,7 @@ export default {
 
       this.$buefy.dialog.confirm({
         title: 'Change status',
-        message: `Are you sure you want to <b>change this event status to "${newStatus}"</b>?`,
+        message: `Are you sure you want to <b>change this event status to "${escapeHtml(newStatus)}"</b>?`,
         confirmText: 'Change status',
         type: 'is-warning',
         hasIcon: true,
@@ -516,6 +515,7 @@ export default {
       this.map.actions = event.component.actions
 
       // waiting till the event is loaded.
+      /* istanbul ignore else -- the map is only rendered once the event has loaded with locations */
       if (!this.isLoading && this.event.id) {
         this.centerMap()
       }
@@ -523,6 +523,7 @@ export default {
     centerMap () {
       // we don't know, what'll happen first, the map will load or the event will load.
       // and we need both to be loaded.
+      /* istanbul ignore if -- the map, and so this call, only exists for an event with locations */
       if (this.event.locations.length === 0) {
         return
       }
@@ -559,11 +560,14 @@ export default {
 
         this.isLoading = false
 
+        /* istanbul ignore if -- the map is only rendered after this, so it can't have loaded yet */
         if (this.map.actions) {
           this.centerMap()
         }
       })
       .catch((err) => {
+        if (this.left) return
+
         this.isLoading = false
         if (err.response && err.response.status === 404) {
           this.$root.showError('Event is not found')
@@ -575,19 +579,25 @@ export default {
       })
   },
   computed: {
+    // vue-mapbox loads mapbox-gl on demand unless it is given: a map taken away before that had
+    // loaded threw when it arrived.
+    mapboxgl () {
+      return mapboxgl
+    },
     ...mapGetters({
       loginUser: 'user',
       services: 'services'
     }),
-    isOrganizer () {
-      return this.loginUser && this.event.organizers.some((org) => org.user_id === this.loginUser.id)
-    },
     isOnlineEvent () {
       return this.event.method === 'online'
     },
     activeEventApplicationBan () {
       return this.loginUser && this.loginUser.event_application_ban && new Date(this.loginUser.event_application_ban.ban_until) > new Date()
     }
+  },
+  beforeDestroy () {
+    // A request that fails after the member left the page is not theirs to see any more.
+    this.left = true
   }
 }
 </script>

@@ -1,17 +1,42 @@
 const errors = require('./errors');
 const { Candidate, Position, Image } = require('../models');
 
+const core = require('./core');
 const helpers = require('./helpers');
 const mailer = require('./mailer');
 const config = require('../config');
 
+// The fields a candidate sets. The others are set by the server (candidate, position, body name)
+// or through their own endpoints (status, image).
+const CANDIDATE_FIELDS = [
+    'body_id',
+    'first_name',
+    'last_name',
+    'date_of_birth',
+    'nationality',
+    'languages',
+    'studies',
+    'member_since',
+    'european_experience',
+    'local_experience',
+    'attended_agorae',
+    'attended_epm',
+    'attended_conferences',
+    'related_experience',
+    'external_experience',
+    'motivation',
+    'program',
+    'agreed_to_privacy_policy'
+];
+
 exports.findCandidate = async (req, res, next) => {
-    if (Number.isNaN(Number(req.params.candidate_id))) {
+    if (!helpers.isNumber(req.params.candidate_id)) {
         return errors.makeBadRequestError(res, 'The candidate ID is invalid.');
     }
 
+    // Only a candidate of the position in the URL.
     const candidate = await Candidate.findOne({
-        where: { id: Number(req.params.candidate_id) },
+        where: { id: Number(req.params.candidate_id), position_id: req.position.id },
         include: [Image]
     });
     if (!candidate) {
@@ -30,9 +55,13 @@ exports.findCandidate = async (req, res, next) => {
 };
 
 exports.getMyCandidatures = async (req, res) => {
+    // The user's candidatures for the positions of this event.
     const candidatures = await Candidate.findAll({
         where: { user_id: req.user.id },
-        include: [Position, Image]
+        include: [
+            { model: Position, where: { event_id: req.event.id, deleted: false }, required: true },
+            Image
+        ]
     });
 
     return res.json({
@@ -46,20 +75,24 @@ exports.submitYourCandidature = async (req, res) => {
         return errors.makeForbiddenError(res, 'You cannot submit candidature.');
     }
 
-    if (!req.body.body_id || !helpers.isMemberOf(req.user, req.body.body_id)) {
+    const body = req.user.bodies.find((userBody) => userBody.id === Number(req.body.body_id));
+    if (!body) {
         return errors.makeForbiddenError(res, 'You cannot apply on behalf of the body you are not a member of.');
     }
 
-    delete req.body.status;
+    const newCandidate = await Candidate.create({
+        ...helpers.whitelistObject(req.body, CANDIDATE_FIELDS),
+        body_id: body.id,
+        body_name: body.name,
+        user_id: req.user.id,
+        position_id: req.position.id
+    });
 
-    req.body.body_name = req.user.bodies.find((body) => body.id === req.body.body_id).name;
-    req.body.user_id = req.user.id;
-    req.body.position_id = req.position.id;
-
-    const newCandidate = await Candidate.create(req.body);
-
-    // Send email to JC when a new application is submitted
-    await mailer.sendMail({
+    // The candidature is saved: the mail to the JC is sent afterwards, and a failure does not undo it.
+    await mailer.sendMailAfterSave({
+        template: 'candidate_applied.html',
+        ids: { candidate_id: newCandidate.id, position_id: req.position.id, event_id: req.event.id }
+    }, () => mailer.sendMail({
         to: config.application_notification,
         subject: 'A new application was submitted',
         template: 'candidate_applied.html',
@@ -67,7 +100,7 @@ exports.submitYourCandidature = async (req, res) => {
             position: req.position,
             candidate: newCandidate
         }
-    });
+    }));
 
     return res.json({
         success: true,
@@ -91,13 +124,25 @@ exports.editCandidature = async (req, res) => {
         return errors.makeForbiddenError(res, 'You cannot edit this candidature.');
     }
 
-    delete req.body.status;
-    delete req.body.user_id;
-    delete req.body.image_id;
+    const candidate = helpers.whitelistObject(req.body, CANDIDATE_FIELDS);
 
-    req.body.body_name = req.user.bodies.find((body) => body.id === req.body.body_id).name;
+    // Only a new body is checked, and it has to be one of the candidate's bodies, also when
+    // someone else (like the JC) edits the candidature.
+    if (candidate.body_id !== undefined && Number(candidate.body_id) !== req.candidate.body_id) {
+        const candidateUser = req.candidate.user_id === req.user.id
+            ? req.user
+            : await core.fetchApplicationUser(req.candidate.user_id);
+        const body = (candidateUser.bodies || []).find((candidateBody) => candidateBody.id === Number(candidate.body_id));
+        if (!body) {
+            return errors.makeForbiddenError(res, 'The candidate is not a member of this body.');
+        }
 
-    await req.candidate.update(req.body);
+        candidate.body_id = body.id;
+        candidate.body_name = body.name;
+    }
+
+    // returning: the answer has the values as they were stored, not as they were sent.
+    await req.candidate.update(candidate, { returning: true });
 
     return res.json({
         success: true,
@@ -106,18 +151,14 @@ exports.editCandidature = async (req, res) => {
 };
 
 exports.updateCandidateImage = async (req, res) => {
-    if (!req.permissions.edit_candidature) {
-        await req.image.destroy();
-        return errors.makeForbiddenError(res, 'You cannot edit this candidature.');
-    }
-
+    // The permission is checked in imageserv.requirePermission before the upload.
     // removing old image
     if (req.candidate.image_id) {
         // first updating the candidate's image to the new one, and then deleting the old one
         // doing it the other way around would violate the foreign key constraint.
         const oldImageId = req.candidate.image_id;
         await req.candidate.update({ image_id: req.image.id });
-        await Image.destroy({
+        await Image.unscoped().destroy({
             where: { id: oldImageId },
             limit: 1,
             individualHooks: true

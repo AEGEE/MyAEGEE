@@ -33,8 +33,32 @@ exports.isObject = (value) => typeof value === 'object' && value !== null;
 // A helper to check if the value is set.
 exports.isDefined = (value) => typeof value !== 'undefined';
 
+// The fields to check and save on an edit: the ones that were sent, and, when one of them
+// is a date whose rules compare it with other dates, those other dates as well.
+// The fields an edit changes, to save and to check: the forms send the whole record back,
+// and a stored value that today's checks would refuse is not checked when it stays as it is.
+// A changed date comes with the other dates of the record, which it is checked against.
+exports.changedFields = (instance, values, dateFields) => {
+    instance.set(values);
+    const changed = instance.changed() || [];
+    return exports.withRelatedDates(Object.fromEntries(changed.map((field) => [field, true])), dateFields);
+};
+
+exports.withRelatedDates = (fields, dateFields) => {
+    const sent = Object.keys(fields);
+    return sent.some((field) => dateFields.includes(field)) ? [...new Set([...sent, ...dateFields])] : sent;
+};
+
+// A list parameter of the query string: one value comes without brackets and is not a list yet.
+exports.toList = (value) => (typeof value === 'string' ? [value] : value);
+
 // A helper to check if the value is truthy.
 exports.isTruthy = (value) => exports.isDefined(value) && value !== null;
+
+// A change of the board that the participants limits or the orders of a body do not allow.
+// The board routes refuse it with 403.
+class BoardChangeRefused extends Error {}
+exports.BoardChangeRefused = BoardChangeRefused;
 
 // A helper to check if the boardview update for application was okay.
 // It's run within a transaction, so if this will throw an error, the transaction will be rolled back.
@@ -48,7 +72,7 @@ exports.checkApplicationBoardviewValidity = async ({ event, application, body, t
     }
 
     // Fetching pax limits for this body for this event.
-    const limit = await PaxLimit.fetchOrUseDefaultForBody(body, event.type);
+    const limit = await PaxLimit.fetchOrUseDefaultForBody(body, event.type, transaction);
 
     // Second, get from database how many people we have for this event
     // from this body with this pax type.
@@ -69,7 +93,7 @@ exports.checkApplicationBoardviewValidity = async ({ event, application, body, t
         // that means setting the pax order for this user was a mistake and
         // this needs to be rolled back.
         if (limit[application.participant_type] < applicationsCount) {
-            throw new Error(`Too much applications \
+            throw new BoardChangeRefused(`Too much applications \
 for body #${application.body_id} for type "${application.participant_type}": \
 expected ${limit[application.participant_type]}, got ${applicationsCount}.`);
         }
@@ -77,8 +101,8 @@ expected ${limit[application.participant_type]}, got ${applicationsCount}.`);
         // If the participant_order is bigger than the limit (e.g. envoy (4) when only 3 envoys are eligible)
         // then rolling back as well.
         if (application.participant_order > limit[application.participant_type]) {
-            throw new Error(`Expected participant number from 1 to ${applicationsCount}, \
-got participant type ${application.participant_order}`);
+            throw new BoardChangeRefused(`Expected a participant order from 1 to ${limit[application.participant_type]}, \
+got ${application.participant_order}.`);
         }
     }
 };
@@ -112,28 +136,33 @@ exports.normalizeMoney = (value) => {
     return Object.is(roundedValue, -0) ? 0 : roundedValue;
 };
 
-// Figure out if the value is a number or a string containing only numbers
+// The largest Postgres INTEGER, which is the type of the IDs.
+const MAX_ID = 2147483647;
+
+// Figure out if the value is an integer or a string containing only digits, within the ID range
 exports.isNumber = (value) => {
     if (typeof value === 'number') {
-        return true;
+        return Number.isInteger(value) && value >= 0 && value <= MAX_ID;
     }
 
-    /* istanbul ignore else */
     if (typeof value === 'string') {
-        const valueAsNumber = +value; // converts to number if it's all numbers or to NaN otherwise
-        return !Number.isNaN(valueAsNumber);
+        return /^\d+$/.test(value) && Number(value) <= MAX_ID;
     }
 
-    // Is not covered, probably will be in the future.
-    /* istanbul ignore next */
     return false;
 };
+
+// A text to search for with LIKE: the text as it is written, matched anywhere. The
+// characters that LIKE reads as wildcards (% and _) and its escape character are escaped.
+exports.toLikePattern = (text) => '%' + String(text).replace(/[\\%_]/g, '\\$&') + '%';
 
 // A helper to whilelist object's properties.
 exports.whitelistObject = (object, allowedFields) => {
     const newObject = {};
     for (const field of allowedFields) {
-        newObject[field] = object[field];
+        if (object[field] !== undefined) {
+            newObject[field] = object[field];
+        }
     }
 
     return newObject;
@@ -149,6 +178,33 @@ exports.blacklistObject = (object, filteredFields) => {
     return newObject;
 };
 
+// A helper to check a filter passed by a client before using it in a query.
+// allowedFields maps each supported field to the values it accepts: a list
+// of values, or 'boolean' (query strings pass booleans as 'true' and 'false').
+// A filter value is one of these values, null, or a list of them.
+// Returns the error message, or null if the filter is fine.
+exports.getFilterError = (filter, allowedFields) => {
+    const fieldNames = Object.keys(allowedFields);
+    const booleanValues = [true, false, 'true', 'false'];
+
+    for (const [field, value] of Object.entries(filter)) {
+        if (!Object.prototype.hasOwnProperty.call(allowedFields, field)) {
+            return `Filtering by this field is not supported. The supported filter fields are: ${fieldNames.join(', ')}.`;
+        }
+
+        const isBoolean = allowedFields[field] === 'boolean';
+        const allowedValues = isBoolean ? booleanValues : allowedFields[field];
+
+        const values = Array.isArray(value) ? value : [value];
+        if (!values.every((item) => item === null || allowedValues.includes(item))) {
+            const supported = isBoolean ? 'true, false' : allowedValues.join(', ');
+            return `The filter value for "${field}" is not supported. The supported values are: ${supported}.`;
+        }
+    }
+
+    return null;
+};
+
 // A helper to filter object by another object fields.
 exports.filterObject = (object, targetObject) => {
     for (const field in targetObject) {
@@ -160,11 +216,7 @@ exports.filterObject = (object, targetObject) => {
     return true;
 };
 
-exports.shouldHideApplicationStatus = (event, permissions = {}) => {
-    if (!event) {
-        return false;
-    }
-
+exports.shouldHideApplicationStatus = (event, permissions) => {
     if (permissions.change_status) {
         return false;
     }
@@ -269,13 +321,18 @@ exports.getApplicationFields = (event) => {
     return fields;
 };
 
-// A helper to determine if user has permission.
+// A helper to determine if user has permission, given in full ('global:manage_event:agora').
 function hasPermission(permissionsList, combinedPermission) {
     if (!Array.isArray(permissionsList)) {
         return false;
     }
 
-    return permissionsList.some((permission) => permission.combined.endsWith(combinedPermission));
+    return permissionsList.some((permission) => permission.combined === combinedPermission);
+}
+
+// Uploading and editing a memberslist after the deadline.
+function hasMemberslistLatePermission(permissionsList, eventType) {
+    return hasPermission(permissionsList, 'global:memberslist_late:' + eventType);
 }
 
 // A helper to get bodies list where I have some permission
@@ -291,17 +348,29 @@ function getBodiesListFromPermissions(result) {
         .filter((elt, index, array) => array.indexOf(elt) === index);
 }
 
+// The event types whose events the user manages.
+exports.hasPermission = hasPermission;
+
+exports.getManagedEventTypes = (corePermissions) => {
+    return constants.EVENT_TYPES.filter((type) => hasPermission(corePermissions, 'global:manage_event:' + type));
+};
+
+// A draft event is only visible to those who manage events of its type.
+exports.canSeeEvent = (event, corePermissions) => {
+    return event.status === 'published' || exports.getManagedEventTypes(corePermissions).includes(event.type);
+};
+
 exports.getPermissions = (user, corePermissions) => {
     return {
         create_event: {
-            agora: hasPermission(corePermissions, 'manage_event:agora'),
-            epm: hasPermission(corePermissions, 'manage_event:epm'),
-            spm: hasPermission(corePermissions, 'manage_event:spm')
+            agora: hasPermission(corePermissions, 'global:manage_event:agora'),
+            epm: hasPermission(corePermissions, 'global:manage_event:epm'),
+            spm: hasPermission(corePermissions, 'global:manage_event:spm')
         },
         edit_pax_limits: {
-            agora: hasPermission(corePermissions, 'manage_event:agora'),
-            epm: hasPermission(corePermissions, 'manage_event:epm'),
-            spm: hasPermission(corePermissions, 'manage_event:spm')
+            agora: hasPermission(corePermissions, 'global:manage_event:agora'),
+            epm: hasPermission(corePermissions, 'global:manage_event:epm'),
+            spm: hasPermission(corePermissions, 'global:manage_event:spm')
         },
         see_background_tasks: hasPermission(corePermissions, 'global:see_background_tasks:statutory')
     };
@@ -328,9 +397,12 @@ exports.getEventPermissions = (data) => {
     permissions.edit_event = hasPermission(corePermissions, 'global:manage_event:' + event.type);
     permissions.change_event_status = hasPermission(corePermissions, 'global:manage_event:' + event.type);
     permissions.delete_event = hasPermission(corePermissions, 'global:manage_event:' + event.type);
-    permissions.apply = event.can_apply
+    // Nobody can apply to a draft event.
+    permissions.apply = event.status === 'published' && (
+        event.can_apply
         || hasPermission(corePermissions, 'global:manage_applications:' + event.type)
-        || hasPermission(corePermissions, 'global:apply:' + event.type);
+        || hasPermission(corePermissions, 'global:apply:' + event.type)
+    );
 
     permissions.use_massmailer = hasPermission(corePermissions, 'global:use_massmailer:' + event.type);
 
@@ -390,8 +462,8 @@ exports.getEventPermissions = (data) => {
     for (const body of bodies) {
         permissions.set_board_comment_and_participant_type[body.id] = event.can_approve_members && approveBodiesList.includes(body.id);
         permissions.see_boardview[body.id] = approveBodiesList.includes(body.id);
-        permissions.upload_memberslist[body.id] = (event.can_upload_memberslist || hasPermission(corePermissions, 'memberslist_late:' + event.type)) && memberslistBodiesList.includes(body.id) && exports.isLocal(body);
-        permissions.edit_memberslist[body.id] = (event.can_edit_memberslist || hasPermission(corePermissions, 'memberslist_late:' + event.type)) && memberslistBodiesList.includes(body.id) && exports.isLocal(body);
+        permissions.upload_memberslist[body.id] = (event.can_upload_memberslist || hasMemberslistLatePermission(corePermissions, event.type)) && memberslistBodiesList.includes(body.id) && exports.isLocal(body);
+        permissions.edit_memberslist[body.id] = (event.can_edit_memberslist || hasMemberslistLatePermission(corePermissions, event.type)) && memberslistBodiesList.includes(body.id) && exports.isLocal(body);
         if (isBetweenMemberslistDeadlines) {
             permissions.edit_memberslist[body.id] = permissions.edit_memberslist[body.id] && hasMemberslistEditBetweenDeadlinesPermission;
         }
@@ -406,33 +478,36 @@ exports.getEventPermissions = (data) => {
 
     permissions.manage_question_lines = hasPermission(corePermissions, 'global:manage_question_lines:' + event.type);
     permissions.see_question_lines = hasPermission(corePermissions, 'global:see_question_lines:' + event.type);
-    permissions.see_questions = permissions.manage_question_lines || permissions.see_question_lines || (myApplication ? myApplication.confirmed : false);
-    permissions.submit_questions = myApplication ? myApplication.confirmed : false;
+    // Without a permission for question lines, an application that is confirmed and not cancelled is needed.
+    const hasConfirmedApplication = Boolean(myApplication && myApplication.confirmed && !myApplication.cancelled);
+    permissions.see_questions = permissions.manage_question_lines || permissions.see_question_lines || hasConfirmedApplication;
+    permissions.submit_questions = hasConfirmedApplication;
 
     return permissions;
 };
 
 exports.getApplicationPermissions = ({ permissions, corePermissions, event, mine, application }) => {
     // Apply disregard the application period
-    const canApply = hasPermission(corePermissions, 'apply:' + event.type);
+    const canApply = hasPermission(corePermissions, 'global:apply:' + event.type);
 
     // Basically do everything with applications.
-    const canManage = hasPermission(corePermissions, 'manage_applications:' + event.type);
+    const canManage = hasPermission(corePermissions, 'global:manage_applications:' + event.type);
 
     // See pax list and change 'confirmed', 'incoming' and 'attended' attribute only.
-    const isIncoming = hasPermission(corePermissions, 'manage_incoming:' + event.type);
+    const isIncoming = hasPermission(corePermissions, 'global:manage_incoming:' + event.type);
 
     // See JC list and change 'registered' and 'departed' attributes only.
-    const isJuridical = hasPermission(corePermissions, 'manage_juridical:' + event.type);
+    const isJuridical = hasPermission(corePermissions, 'global:manage_juridical:' + event.type);
 
     // Update is_on_memberslist attribute (Network Director).
-    const updateMemberslistStatus = hasPermission(corePermissions, 'update_memberslist_status:' + event.type);
+    const updateMemberslistStatus = hasPermission(corePermissions, 'global:update_memberslist_status:' + event.type);
 
-    permissions.see_application = mine || canManage || permissions.see_boardview[application.body_id];
+    permissions.see_application = mine || canManage || permissions.see_boardview.global || permissions.see_boardview[application.body_id];
     permissions.see_application_incoming = isIncoming;
 
-    // User can edit application if it's his application and it's within the deadline and it's not accepted yet, or if he has the permission.
-    permissions.edit_application = (mine && event.can_apply && application.status !== 'accepted') || canManage || (canApply && application.status !== 'accepted');
+    // User can edit application if it's his application, it's within the deadline (or he can apply regardless of it)
+    // and it's not accepted yet, or if he can manage applications.
+    permissions.edit_application = (mine && (event.can_apply || canApply) && application.status !== 'accepted') || canManage;
 
     // For cancellation, the same.
     permissions.set_application_cancelled = (mine && event.can_apply) || canManage;

@@ -8,6 +8,8 @@ const morgan = require('./morgan');
 const db = require('./sequelize');
 const log = require('./logger');
 const config = require('../config');
+const helpers = require('./helpers');
+const errors = require('./errors');
 const Bugsnag = require('./bugsnag');
 const cron = require('./cron');
 const imageserv = require('./imageserv');
@@ -31,6 +33,7 @@ const circlePermissions = require('../middlewares/circle-permissions');
 const endpointsMetrics = require('../middlewares/endpoint-metrics');
 const metrics = require('../middlewares/metrics');
 const bugReport = require('../middlewares/bug-report');
+const resources = require('../middlewares/resources');
 
 const GeneralRouter = express.Router({ mergeParams: true });
 const MemberRouter = express.Router({ mergeParams: true });
@@ -43,6 +46,8 @@ const CampaignsRouter = express.Router({ mergeParams: true });
 const BodyCampaignsRouter = express.Router({ mergeParams: true });
 const PaymentsRouter = express.Router({ mergeParams: true });
 const CircleMembershipsRouter = express.Router({ mergeParams: true });
+const ResourceCategoriesRouter = express.Router({ mergeParams: true });
+const ResourceLinksRouter = express.Router({ mergeParams: true });
 
 const server = express();
 // Express 5 defaults to the 'simple' query parser, and its 'extended' parser
@@ -52,13 +57,26 @@ server.set('query parser', (str) => qs.parse(str, { allowPrototypes: true, array
 // Requests come through Traefik, which appends the client IP to X-Forwarded-For.
 server.set('trust proxy', 1);
 server.use(bodyParser.json());
+// The routes read fields from `req.body`. The JSON parser leaves it unset for a request without
+// a body, and a JSON list has no fields, so both are handled like an empty object.
+server.use((req, res, next) => {
+    if (typeof req.body === 'undefined' || Array.isArray(req.body)) {
+        req.body = {};
+    }
+
+    // Postgres cannot store U+0000 in a text, so a body with one is refused before any model sees it.
+    if (helpers.containsNulCharacter(req.body)) {
+        return errors.makeBadRequestError(res, 'Texts in the request body cannot contain the character U+0000.');
+    }
+
+    return next();
+});
 server.use(morgan);
 server.use(queryBoolean());
 server.use(cors());
 
-/* istanbul ignore next */
 process.on('unhandledRejection', (err) => {
-    log.error('Unhandled rejection: ', err);
+    log.error({ err }, 'Unhandled rejection');
 
     if (process.env.NODE_ENV !== 'test') {
         Bugsnag.notify(err);
@@ -99,6 +117,9 @@ GeneralRouter.get('/permissions', middlewares.ensureAuthorized, permissions.list
 GeneralRouter.post('/permissions', middlewares.ensureAuthorized, permissions.createPermission);
 GeneralRouter.get('/campaigns', middlewares.ensureAuthorized, campaigns.listAllCampaigns);
 GeneralRouter.post('/campaigns', middlewares.ensureAuthorized, campaigns.createCampaign);
+GeneralRouter.get('/resources', middlewares.ensureAuthorized, resources.listAllResources);
+GeneralRouter.post('/resources/categories', middlewares.ensureAuthorized, resources.createCategory);
+GeneralRouter.post('/resources/links', middlewares.ensureAuthorized, resources.createLink);
 
 // Everything related to a specific (maybe logged in) user. Auth only.
 MemberRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchUser);
@@ -180,7 +201,6 @@ CampaignsRouter.use(middlewares.maybeAuthorize, fetch.fetchCampaign);
 CampaignsRouter.get('/', campaigns.getCampaign);
 CampaignsRouter.use(middlewares.ensureAuthorized);
 CampaignsRouter.get('/members', campaigns.listCampaignMembers);
-CampaignsRouter.get('/', campaigns.getCampaign);
 CampaignsRouter.put('/', campaigns.updateCampaign);
 CampaignsRouter.delete('/', campaigns.deleteCampaign);
 
@@ -196,19 +216,36 @@ PaymentsRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fet
 PaymentsRouter.put('/', payments.updatePayment);
 PaymentsRouter.delete('/', payments.deletePayment);
 
+// Everything related to a specific section of the Resources page. Auth only.
+ResourceCategoriesRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchResourceCategory);
+ResourceCategoriesRouter.get('/', resources.getCategory);
+ResourceCategoriesRouter.put('/', resources.updateCategory);
+ResourceCategoriesRouter.delete('/', resources.deleteCategory);
+ResourceCategoriesRouter.put('/links/order', resources.setLinksOrder);
+
+// Everything related to a specific link of the Resources page. Auth only.
+ResourceLinksRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchResourceLink);
+ResourceLinksRouter.get('/', resources.getLink);
+ResourceLinksRouter.put('/', resources.updateLink);
+ResourceLinksRouter.delete('/', resources.deleteLink);
+
 server.use(endpointsMetrics.addEndpointMetrics);
 server.get('/members/unconfirmed', middlewares.maybeAuthorize, middlewares.ensureAuthorized, members.listAllUnconfirmedUsers);
-server.use('/members/:user_id', MemberRouter);
-server.use('/bodies/:body_id/members/:membership_id', BodyMembershipsRouter);
-server.use('/bodies/:body_id/join-requests/:request_id', JoinRequestsRouter);
-server.use('/bodies/:body_id/campaigns/:campaign_id', BodyCampaignsRouter);
-server.use('/bodies/:body_id/payments/:payment_id', PaymentsRouter);
-server.use('/bodies/:body_id', BodiesRouter);
-server.use('/circles/:circle_id/members/:membership_id', CircleMembershipsRouter);
-server.use('/circles/:circle_id', CirclesRouter);
-server.use('/permissions/:permission_id', PermissionsRouter);
-server.use('/campaigns/:campaign_id', CampaignsRouter);
-server.use('/', GeneralRouter);
+// Before the section router, which would take `order` as a section ID.
+server.put('/resources/categories/order', middlewares.maybeAuthorize, middlewares.ensureAuthorized, resources.setCategoriesOrder);
+server.use('/members/:user_id', endpointsMetrics.recordMountPath('/members/:user_id'), MemberRouter);
+server.use('/bodies/:body_id/members/:membership_id', endpointsMetrics.recordMountPath('/bodies/:body_id/members/:membership_id'), BodyMembershipsRouter);
+server.use('/bodies/:body_id/join-requests/:request_id', endpointsMetrics.recordMountPath('/bodies/:body_id/join-requests/:request_id'), JoinRequestsRouter);
+server.use('/bodies/:body_id/campaigns/:campaign_id', endpointsMetrics.recordMountPath('/bodies/:body_id/campaigns/:campaign_id'), BodyCampaignsRouter);
+server.use('/bodies/:body_id/payments/:payment_id', endpointsMetrics.recordMountPath('/bodies/:body_id/payments/:payment_id'), PaymentsRouter);
+server.use('/bodies/:body_id', endpointsMetrics.recordMountPath('/bodies/:body_id'), BodiesRouter);
+server.use('/circles/:circle_id/members/:membership_id', endpointsMetrics.recordMountPath('/circles/:circle_id/members/:membership_id'), CircleMembershipsRouter);
+server.use('/circles/:circle_id', endpointsMetrics.recordMountPath('/circles/:circle_id'), CirclesRouter);
+server.use('/permissions/:permission_id', endpointsMetrics.recordMountPath('/permissions/:permission_id'), PermissionsRouter);
+server.use('/campaigns/:campaign_id', endpointsMetrics.recordMountPath('/campaigns/:campaign_id'), CampaignsRouter);
+server.use('/resources/categories/:category_id', endpointsMetrics.recordMountPath('/resources/categories/:category_id'), ResourceCategoriesRouter);
+server.use('/resources/links/:link_id', endpointsMetrics.recordMountPath('/resources/links/:link_id'), ResourceLinksRouter);
+server.use('/', endpointsMetrics.recordMountPath('/'), GeneralRouter);
 
 server.use(middlewares.notFound);
 server.use(middlewares.errorHandler);
@@ -216,7 +253,8 @@ server.use(middlewares.errorHandler);
 let app;
 async function startServer() {
     return new Promise((res, rej) => {
-        log.info({ config }, 'Starting server with the following config');
+        // Host, port and environment only: the configuration holds passwords and keys.
+        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
             if (err) return rej(err);
@@ -226,7 +264,6 @@ async function startServer() {
             log.info('DB connection is successful.');
 
             // no need it in test
-            /* istanbul ignore if */
             if (process.env.NODE_ENV !== 'test') {
                 await cron.registerAllTasks();
                 log.info('All cron tasks are registered.');
@@ -234,7 +271,6 @@ async function startServer() {
 
             return res();
         });
-        /* istanbul ignore next */
         localApp.on('error', (err) => rej(new Error('Error starting server: ' + err.stack)));
     });
 }
@@ -242,7 +278,6 @@ async function startServer() {
 async function stopServer() {
     log.info('Stopping server...');
     app.close();
-    /* istanbul ignore next */
     if (process.env.NODE_ENV !== 'test') await db.close();
     app = null;
 }

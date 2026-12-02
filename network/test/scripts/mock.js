@@ -1,5 +1,5 @@
 const path = require('path');
-const nock = require('nock');
+const { default: nock } = require('nock');
 
 const config = require('../../config');
 const body = require('../assets/core-local.json').data;
@@ -78,6 +78,21 @@ exports.mockCoreMainPermissions = (options) => {
             .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-empty.json'));
     }
 
+    // Exactly these permissions, by their combined name.
+    if (options.combined) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get('/my_permissions')
+            .reply(200, { success: true, data: options.combined.map((combined) => ({ combined })) });
+    }
+
+    if (options.viewOnly) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get('/my_permissions')
+            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-permissions-view.json'));
+    }
+
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .get('/my_permissions')
@@ -148,6 +163,13 @@ exports.mockCoreBody = (options) => {
             .reply(500, { success: false, message: 'Some error' });
     }
 
+    if (options.notFound) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get(/\/bodies\/[0-9].*/)
+            .reply(404, { success: false, message: 'Body is not found.' });
+    }
+
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .get(/\/bodies\/[0-9].*/)
@@ -174,6 +196,21 @@ exports.mockCoreMember = (options) => {
             .persist()
             .get(/\/members\/[0-9].*/)
             .reply(500, { success: false, message: 'Some error' });
+    }
+
+    // Members whose id is listed in notFound are unknown to core, those in forbidden are
+    // members the caller may not see (core answers 403); the others exist.
+    if (options.notFound || options.forbidden) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get(/\/members\/[0-9].*/)
+            .reply((mockRequest) => {
+                const uri = new URL(mockRequest.url).pathname;
+                const id = Number(uri.split('/').pop());
+                if ((options.notFound || []).includes(id)) return [404, { success: false, message: 'User is not found.' }];
+                if ((options.forbidden || []).includes(id)) return [403, { success: false, message: 'You are not allowed to see this user.' }];
+                return [200, { success: true, data: user }];
+            });
     }
 
     return nock(`${config.core.url}:${config.core.port}`)

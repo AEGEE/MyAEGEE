@@ -49,11 +49,19 @@ const makeRequest = (options) => {
     return request(requestOptions);
 };
 
+// Returns null if core does not know the body.
 module.exports.fetchBody = async (body, token) => {
-    const bodyRequest = await makeRequest({
+    const response = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/bodies/' + body.body_id,
-        token
+        token,
+        fullResponse: true
     });
+
+    if (response.statusCode === 404) {
+        return null;
+    }
+
+    const bodyRequest = response.body;
 
     if (typeof bodyRequest !== 'object') {
         throw new Error('Malformed response when fetching body: ' + bodyRequest);
@@ -69,11 +77,27 @@ module.exports.fetchBody = async (body, token) => {
     };
 };
 
+// Returns null if core does not know the member, and FORBIDDEN if core does not let
+// the caller see them.
+const FORBIDDEN = 'forbidden';
+module.exports.FORBIDDEN = FORBIDDEN;
+
 module.exports.fetchUser = async (user, token) => {
-    const userRequest = await makeRequest({
+    const response = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/members/' + user,
-        token
+        token,
+        fullResponse: true
     });
+
+    if (response.statusCode === 404) {
+        return null;
+    }
+
+    if (response.statusCode === 403) {
+        return FORBIDDEN;
+    }
+
+    const userRequest = response.body;
 
     if (typeof userRequest !== 'object') {
         throw new Error('Malformed response when fetching user: ' + userRequest);

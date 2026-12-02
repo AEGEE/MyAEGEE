@@ -1,5 +1,6 @@
+const fs = require('fs');
 const path = require('path');
-const nock = require('nock');
+const { default: nock } = require('nock');
 
 const config = require('../../config');
 
@@ -32,6 +33,22 @@ exports.mockCore = (options) => {
             .persist()
             .get('/members/me')
             .replyWithFile(403, path.join(__dirname, '..', 'assets', 'oms-core-unauthorized.json'));
+    }
+
+    // Fields of the valid user replaced per test: `user` for every request, or
+    // `userByToken(token)` to answer as a different user per X-Auth-Token.
+    if (options.user || options.userByToken) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get('/members/me')
+            .reply((mockRequest) => {
+                const body = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'oms-core-valid.json'), 'utf8'));
+                const overrides = options.userByToken
+                    ? options.userByToken(mockRequest.headers.get('x-auth-token'))
+                    : options.user;
+                body.data = { ...body.data, ...overrides };
+                return [200, body];
+            });
     }
 
     return nock(`${config.core.url}:${config.core.port}`)
@@ -74,6 +91,13 @@ exports.mockCoreMainPermissions = (options) => {
             .persist()
             .get('/my_permissions')
             .replyWithFile(200, path.join(__dirname, '..', 'assets', 'oms-core-empty.json'));
+    }
+
+    if (options.malformedEntry) {
+        return nock(`${config.core.url}:${config.core.port}`)
+            .persist()
+            .get('/my_permissions')
+            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'oms-core-permissions-malformed-entry.json'));
     }
 
     return nock(`${config.core.url}:${config.core.port}`)
