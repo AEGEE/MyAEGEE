@@ -40,6 +40,21 @@ describe('Helpers', () => {
         expect(mailTextFor('2026-12-31T23:30:00.000Z')).toContain('Claimed on: 2027-01-01 00:30 CET<br/>');
     });
 
+    test('getMailText should show the expiry in Brussels winter and summer time', () => {
+        const mailTextWithExpiry = (expiresAt) => helpers.getMailText({
+            user: { first_name: 'Alex' },
+            integration: { name: 'Partner', description: 'Description' },
+            code: { value: 'SAVE-123', updated_at: new Date('2026-11-21T14:05:00.000Z'), expires_at: expiresAt }
+        });
+
+        expect(mailTextWithExpiry(new Date('2027-01-31T22:59:00.000Z'))).toContain('This code is valid until 2027-01-31 23:59 CET.<br/>');
+        expect(mailTextWithExpiry('2027-07-31T21:59:00.000Z')).toContain('This code is valid until 2027-07-31 23:59 CEST.<br/>');
+    });
+
+    test('getMailText should leave out the expiry line for a code without expiry', () => {
+        expect(mailTextFor(new Date('2026-11-21T14:05:00.000Z'))).not.toContain('valid until');
+    });
+
     test('getMailText should insert the name and the partner texts as they are, without escaping', () => {
         // Today's behaviour, pinned so that a change to it is deliberate: the mail body is
         // HTML, and the description is the partner's Markdown, which may contain HTML.

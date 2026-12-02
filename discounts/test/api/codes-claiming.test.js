@@ -271,7 +271,7 @@ describe('Codes claiming', () => {
                 && body.template === 'custom.html'
                 && body.parameters.email_body.includes('Partner: Flixbus')
                 && body.parameters.email_body.includes('Code: CLAIM-ME')
-                && body.parameters.email_body.includes('valid until 31 January 2099, 23:59 UTC')
+                && body.parameters.email_body.includes('valid until 2099-02-01 00:59 CET.')
                 && body.parameters.email_body.includes('Ride cheaper'))
             .reply(200, { success: true });
 

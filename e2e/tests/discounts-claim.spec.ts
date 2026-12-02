@@ -74,7 +74,7 @@ test.describe('claiming discount codes', () => {
         await expect(memberPage.getByRole('row').filter({ hasText: 'KEEP-ME' })).toContainText(partner.name);
         const mail = await api.waitForMail({ to: member.email, template: 'custom.html' });
         expect(String(mail.parameters.email_body)).toContain('Code: KEEP-ME');
-        expect(String(mail.parameters.email_body)).toMatch(/valid until .+, \d\d:\d\d UTC/);
+        expect(String(mail.parameters.email_body)).toMatch(/valid until \d{4}-\d\d-\d\d \d\d:\d\d CES?T\./);
 
         await memberPage.getByRole('button', { name: 'Claim code!' }).click();
         await expect(toast(memberPage, 'Could not claim code: There are no codes left. Wait for CD to add them.')).toBeVisible();

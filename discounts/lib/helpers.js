@@ -1,5 +1,3 @@
-const moment = require('moment');
-
 const { CLAIM_BODY_TYPES } = require('./constants');
 
 // The largest Postgres INTEGER, which is the type of the IDs.
@@ -18,8 +16,8 @@ exports.isNumber = (value) => {
     return false;
 };
 
-// Claim times are shown in Brussels time, with CET or CEST after them.
-const claimTimeFormat = new Intl.DateTimeFormat('en-GB', {
+// Mail times are shown in Brussels time, with CET or CEST after them.
+const brusselsTimeFormat = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Brussels',
     year: 'numeric',
     month: '2-digit',
@@ -30,8 +28,8 @@ const claimTimeFormat = new Intl.DateTimeFormat('en-GB', {
     timeZoneName: 'short'
 });
 
-const formatClaimTime = (date) => {
-    const parts = Object.fromEntries(claimTimeFormat.formatToParts(new Date(date)).map(({ type, value }) => [type, value]));
+const formatBrusselsTime = (date) => {
+    const parts = Object.fromEntries(brusselsTimeFormat.formatToParts(new Date(date)).map(({ type, value }) => [type, value]));
     return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ${parts.timeZoneName}`;
 };
 
@@ -42,8 +40,8 @@ You've claimed the code for the discount, here are the details.<br/>
 <br/>
 Partner: ${integration.name}<br/>
 Code: ${code.value}<br/>
-Claimed on: ${formatClaimTime(code.updated_at)}<br/>
-${code.expires_at ? `This code is valid until ${moment.utc(code.expires_at).locale('en').format('D MMMM YYYY, HH:mm [UTC]')}.<br/>
+Claimed on: ${formatBrusselsTime(code.updated_at)}<br/>
+${code.expires_at ? `This code is valid until ${formatBrusselsTime(code.expires_at)}.<br/>
 ` : ''}<br/>
 ${integration.description}<br/>
 <br/>
