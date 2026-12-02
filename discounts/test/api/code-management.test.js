@@ -80,13 +80,16 @@ describe('Integration code management', () => {
         const plain = await generator.createCode({ value: 'PLAIN' }, integration);
         await generator.createCode({ value: 'Z-SOON', expires_at: future }, integration);
         await generator.createCode({ value: 'USED', claimed_by: user.id }, integration);
-        const expired = await generator.createCode({ value: 'EXPIRED', expires_at: past, claimed_by: user.id }, integration);
+        const expired = await generator.createCode({ value: 'EXPIRED', expires_at: past }, integration);
+        const legacy = await generator.createCode({
+            value: 'LEGACY', expires_at: past, claimed_by: user.id, claimed_at: null
+        }, integration);
         await generator.createCode({ value: 'ARCHIVED', archived_at: past, expires_at: past }, integration);
         await generator.createCode({ value: 'OTHER' }, await generator.createIntegration());
 
         const all = await call('GET', undefined, '?sort=value&direction=desc&limit=1&page=2');
         expect(all.statusCode).toBe(200);
-        expect(all.body.meta).toEqual({ counts: { free: 2, claimed: 1, expired: 1, archived: 1 }, page: 2, total_pages: 5 });
+        expect(all.body.meta).toEqual({ counts: { free: 2, claimed: 2, expired: 1, archived: 1 }, page: 2, total_pages: 6 });
         expect(all.body.data.map((code) => code.value)).toEqual(['USED']);
 
         const filtered = await call('GET', undefined, '?state=free&sort=expires_at&limit=1&page=2');
@@ -100,11 +103,21 @@ describe('Integration code management', () => {
             id: expired.id,
             value: 'EXPIRED',
             state: 'expired',
+            claimed: false,
             expires_at: past.toISOString(),
             archived_at: null,
-            claimed_at: expired.claimed_at.toISOString()
+            claimed_at: null
         }]);
-        expect(expiredList.body.data[0]).not.toHaveProperty('claimed_by');
+        const claimedList = await call('GET', undefined, '?state=claimed');
+        expect(claimedList.body.data).toContainEqual({
+            id: legacy.id,
+            value: 'LEGACY',
+            state: 'claimed',
+            claimed: true,
+            expires_at: past.toISOString(),
+            archived_at: null,
+            claimed_at: null
+        });
 
         const empty = await call('GET', undefined, '?state=free&limit=1&page=3');
         expect(empty.body.data).toEqual([]);

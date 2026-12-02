@@ -141,6 +141,71 @@ describe('Codes claiming', () => {
         expect((await claim()).body.data.id).toBe(available.id);
     });
 
+    test('counts an older-service claim by updated_at when claimed_at is null', async () => {
+        const integration = await generator.createIntegration({ quota_period: 'year', quota_amount: 1 });
+        const legacy = await generator.createCode({ claimed_by: user.id, claimed_at: null }, integration);
+        await generator.createCode({}, integration);
+        expect(legacy.claimed_at).toBeNull();
+
+        const result = await request({
+            path: `/integrations/${integration.id}/claim`, method: 'POST', headers: { 'X-Auth-Token': 'blablabla' }
+        });
+        expect(result.statusCode).toBe(403);
+        expect(result.body.message).toBe('Your quota is exceeded for this integration.');
+    });
+
+    describe('at an exact instant', () => {
+        const now = new Date(2027, 5, 30, 23, 59, 59, 999);
+        const nextPeriod = new Date(2027, 6, 1);
+        let integration;
+
+        const call = (action, method) => request({
+            path: `/integrations/${integration.id}/${action}`, method, headers: { 'X-Auth-Token': 'blablabla' }
+        });
+
+        beforeEach(async () => {
+            jest.useFakeTimers({
+                now,
+                doNotFake: [
+                    'hrtime', 'nextTick', 'performance', 'queueMicrotask', 'setImmediate', 'clearImmediate',
+                    'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'
+                ]
+            });
+            integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
+        test('the list and claim both treat expiry equal to now as expired', async () => {
+            const code = await generator.createCode({ expires_at: now }, integration);
+
+            const listed = await call('codes', 'GET');
+            expect(listed.body.data).toEqual([expect.objectContaining({ id: code.id, state: 'expired' })]);
+            expect(listed.body.meta.counts).toEqual({ free: 0, claimed: 0, expired: 1, archived: 0 });
+
+            const claimed = await call('claim', 'POST');
+            expect(claimed.statusCode).toBe(403);
+            expect(claimed.body.message).toBe('There are no codes left. Wait for CD to add them.');
+        });
+
+        test('midnight at the start of the next month belongs only to the next quota', async () => {
+            await generator.createCode({ claimed_by: user.id, claimed_at: nextPeriod }, integration);
+            const available = await generator.createCode({}, integration);
+
+            const prior = await call('claim', 'POST');
+            expect(prior.statusCode).toBe(200);
+            expect(prior.body.data.id).toBe(available.id);
+
+            jest.setSystemTime(nextPeriod);
+            await generator.createCode({}, integration);
+            const next = await call('claim', 'POST');
+            expect(next.statusCode).toBe(403);
+            expect(next.body.message).toBe('Your quota is exceeded for this integration.');
+        });
+    });
+
     test('should fail if there are no codes', async () => {
         const integration = await generator.createIntegration({
             quota_period: 'month',
@@ -516,17 +581,19 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
     // Resolves once another session of the test database waits for a row lock in a
     // SELECT ... FOR UPDATE, which is the claim waiting for the integration's lock. The tests
     // release the lock only then, so they do not depend on how fast the claim gets there.
-    const claimWaitsForLock = async (attempt = 0) => {
+    const claimWaitsForLock = async (attempt = 0, alternative = '%FOR UPDATE%') => {
         const [[{ waiting }]] = await sequelize.query(`
             SELECT count(*)::int AS waiting FROM pg_stat_activity
             WHERE datname = current_database() AND pid <> pg_backend_pid()
-              AND wait_event_type = 'Lock' AND query LIKE '%FOR UPDATE%'`);
+              AND wait_event_type = 'Lock' AND (query LIKE '%FOR UPDATE%' OR query LIKE :alternative)`, {
+            replacements: { alternative }
+        });
         if (waiting > 0) {
             return;
         }
         if (attempt === 100) throw new Error('No request waited for the integration lock');
         await new Promise((resolve) => { setTimeout(resolve, 10); });
-        await claimWaitsForLock(attempt + 1);
+        await claimWaitsForLock(attempt + 1, alternative);
     };
 
     const claim = (integration) => request({
@@ -583,9 +650,10 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
     });
 
     test.each([
-        ['claiming', 'POST', 'claim', undefined],
-        ['adding', 'POST', 'codes', ['NEW']],
-        ['archiving', 'PATCH', 'codes', { all_unclaimed: true, archived: true }]
+        ['claiming', 'POST', '/claim', undefined],
+        ['adding', 'POST', '/codes', ['NEW']],
+        ['archiving', 'PATCH', '/codes', { all_unclaimed: true, archived: true }],
+        ['deleting', 'DELETE', '', undefined]
     ])('should answer 404 when the integration is deleted while %s waits for the lock', async (_, method, action, body) => {
         config.claim.lockTimeout = 30000;
         const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
@@ -596,17 +664,50 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
         await Integration.destroy({ where: { id: integration.id }, transaction });
 
         const pending = request({
-            path: `/integrations/${integration.id}/${action}`, method, body, headers: { 'X-Auth-Token': 'blablabla' }
+            path: `/integrations/${integration.id}${action}`, method, body, headers: { 'X-Auth-Token': 'blablabla' }
         });
         try {
             await claimWaitsForLock();
         } finally {
             await transaction.commit();
+            await pending;
         }
         const res = await pending;
 
         expect(res.statusCode).toEqual(404);
         expect(res.body.message).toEqual('The integration is not found.');
+    });
+
+    test('a delete racing an add waits for the integration lock and returns 409', async () => {
+        const integration = await generator.createIntegration();
+        let resumeAdd;
+        let signalAdd;
+        const addReady = new Promise((resolve) => { signalAdd = resolve; });
+        const addHeld = new Promise((resolve) => { resumeAdd = resolve; });
+        const bulkCreate = Code.bulkCreate;
+        jest.spyOn(Code, 'bulkCreate').mockImplementationOnce(async function heldInsert(...args) {
+            const rows = await bulkCreate.apply(this, args);
+            signalAdd();
+            await addHeld;
+            return rows;
+        });
+
+        const path = `/integrations/${integration.id}`;
+        const headers = { 'X-Auth-Token': 'blablabla' };
+        const adding = request({ path: path + '/codes', method: 'POST', body: ['NEW'], headers });
+        await addReady;
+        const deleting = request({ path, method: 'DELETE', headers });
+        try {
+            await claimWaitsForLock(0, '%DELETE FROM "integrations"%');
+        } finally {
+            resumeAdd();
+            await adding;
+            await deleting;
+        }
+
+        expect((await adding).statusCode).toBe(200);
+        expect((await deleting).statusCode).toBe(409);
+        expect(await Code.count({ where: { integration_id: integration.id } })).toBe(1);
     });
 
     test('an archive waits for a concurrent claim and refuses the code after the claim commits', async () => {

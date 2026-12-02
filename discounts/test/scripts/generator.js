@@ -19,6 +19,8 @@ exports.generateIntegration = (options = {}) => {
 
 exports.generateCode = (options = {}, integration = null) => {
     if (notSet(options.value)) options.value = faker.lorem.word();
+    // An explicit null represents a claim written by an older service.
+    if (options.claimed_by != null && notSet(options.claimed_at)) options.claimed_at = new Date();
 
     if (integration && integration.id) {
         options.integration_id = integration.id;
@@ -51,11 +53,7 @@ exports.createIntegration = (options = {}) => {
 };
 
 exports.createCode = (options = {}, integration = null) => {
-    const code = exports.generateCode(options, integration);
-    if (code.claimed_by != null && !Object.hasOwn(code, 'claimed_at')) {
-        code.claimed_at = new Date();
-    }
-    return Code.create(code);
+    return Code.create(exports.generateCode(options, integration));
 };
 
 exports.createCategory = (options = {}) => {
