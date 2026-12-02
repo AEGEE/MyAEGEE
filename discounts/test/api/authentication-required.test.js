@@ -17,6 +17,7 @@ const operations = listOperations(spec).filter((operation) => operation.auth ===
 const bodies = {
     createIntegration: () => generator.generateIntegration({ code: 'new-integration' }),
     addIntegrationCodes: () => ['NEW-CODE'],
+    changeIntegrationCodeArchive: () => ({ values: ['NEW-CODE'], archived: true }),
     updateIntegration: () => ({ name: 'New name' }),
     createCategory: () => generator.generateCategory(),
     updateCategory: () => ({ name: 'New name' })
@@ -63,6 +64,7 @@ describe('Authentication required', () => {
     test('covers every route except the health check and the metrics', () => {
         expect(operations.map((operation) => operation.operationId).sort()).toEqual([
             'addIntegrationCodes',
+            'changeIntegrationCodeArchive',
             'claimIntegrationCode',
             'createCategory',
             'createIntegration',
@@ -71,6 +73,7 @@ describe('Authentication required', () => {
             'getCategory',
             'getIntegration',
             'listCategories',
+            'listIntegrationCodes',
             'listIntegrations',
             'listMyCodes',
             'updateCategory',

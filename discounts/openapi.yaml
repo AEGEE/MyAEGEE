@@ -96,20 +96,88 @@ paths:
   /integrations/{integration_id}/codes:
     parameters:
       - $ref: '#/components/parameters/IntegrationId'
-    post:
-      operationId: addIntegrationCodes
-      summary: Add codes to a partner
+    get:
+      operationId: listIntegrationCodes
+      summary: List codes of a partner
       description: |
-        Stores each code once per integration, so two members are never handed the same code.
-        Codes are compared without the spaces around them: a code the request has twice is
-        stored once, and a code the integration has already refuses the whole request with 422.
+        Returns a page of codes and counts across the integration before filtering. The states
+        are disjoint. Archived takes precedence, followed by claimed regardless of expiry.
+        Of the other codes, those with elapsed expiry are expired and the rest are free.
+        The response omits member identities.
+        Sorts place nulls last and break ties by ascending id.
+      tags: [integrations]
+      x-permission: manage:discounts
+      parameters:
+        - name: state
+          in: query
+          schema: {$ref: '#/components/schemas/CodeState'}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [id, value, expires_at, archived_at, claimed_at], default: id}
+        - name: direction
+          in: query
+          schema: {type: string, enum: [asc, desc], default: asc}
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 2147483647, default: 1}
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+      responses:
+        '200':
+          description: The requested page and integration-wide counts.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedCodeListResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+    patch:
+      operationId: changeIntegrationCodeArchive
+      summary: Archive or unarchive codes of a partner
+      description: |
+        Select a single code by id, paste values, or archive all unclaimed codes (including
+        those with an elapsed expiry). By value, all matching rows are selected. If any id
+        or value is missing, or any selected row is claimed, the request answers 422 and changes
+        nothing. Archiving and restoring are idempotent and preserve expiry. Only rows whose
+        archive state actually changes count towards the result.
       tags: [integrations]
       x-permission: manage:discounts
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CodesInput'}
+            schema: {$ref: '#/components/schemas/CodeArchiveInput'}
+      responses:
+        '200':
+          description: Number of codes whose archive state changed.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CodeArchiveResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+    post:
+      operationId: addIntegrationCodes
+      summary: Add codes to a partner
+      description: |
+        Stores new codes only when their values are unused within the integration.
+        Codes are compared without the spaces around them: a code the request has twice is
+        stored once, and a code the integration has already refuses the whole request with 422.
+        The optional expiry applies to the whole batch and must be in the future. Omit it or
+        send null to store codes without an expiry. A bare array is accepted for older clients.
+      tags: [integrations]
+      x-permission: manage:discounts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/CodesInput'
+                - $ref: '#/components/schemas/CodeBatchInput'
       responses:
         '200':
           description: The codes are stored.
@@ -117,21 +185,14 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/MessageResponse'}
         '400':
-          description: The body is not an array, or an empty one.
+          description: The codes array is missing or empty.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ErrorResponse'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
-        '422':
-          description: >-
-            A code is not a string with more than spaces in it or is longer than 255 characters,
-            or the integration has some of the codes already, which the message names. No code
-            is stored.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ErrorResponse'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /integrations/{integration_id}/claim:
     parameters:
       - $ref: '#/components/parameters/IntegrationId'
@@ -139,9 +200,12 @@ paths:
       operationId: claimIntegrationCode
       summary: Claim a code of a partner
       description: |
-        Gives the caller a free code of the integration and mails it to their notification
-        address. The mail is best effort: when it fails, the code is still claimed and the
-        answer is still 200.
+        Gives the caller an unclaimed, unarchived, unexpired code and mails it to their
+        notification address. Earliest expiry comes first, codes without expiry come last,
+        and ties are broken by ascending id. Quota uses the original claim time, or the last
+        update timestamp for claims written by older versions without a claim timestamp.
+        Expired claims still count. The mail is best effort: when it fails, the code is still
+        claimed and the answer is still 200.
 
         403 has three causes, each with its own message: the caller is not a member of an
         antenna, contact antenna or contact that still exists; the caller reached the
@@ -229,6 +293,7 @@ paths:
     get:
       operationId: listMyCodes
       summary: The codes the caller claimed
+      description: Includes expired codes with their original expiry.
       tags: [integrations]
       x-permission: authenticated (own codes only)
       responses:
@@ -470,15 +535,105 @@ components:
       type: array
       minItems: 1
       items: {type: string, pattern: '\S'}
+    CodeBatchInput:
+      type: object
+      required: [codes]
+      properties:
+        codes: {$ref: '#/components/schemas/CodesInput'}
+        expires_at:
+          description: 'Future ISO 8601 instant with seconds and Z or an explicit offset, for example 2027-01-31T23:59:00Z.'
+          type: [string, 'null']
+          format: date-time
+    CodeArchiveInput:
+      oneOf:
+        - type: object
+          required: [id, archived]
+          properties:
+            id: {type: integer, minimum: 1, maximum: 2147483647}
+            archived: {type: boolean}
+          additionalProperties: false
+        - type: object
+          required: [values, archived]
+          properties:
+            values: {$ref: '#/components/schemas/CodesInput'}
+            archived: {type: boolean}
+          additionalProperties: false
+        - type: object
+          required: [all_unclaimed, archived]
+          properties:
+            all_unclaimed: {const: true}
+            archived: {const: true}
+          additionalProperties: false
+    CodeArchiveResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: {const: true}
+        data:
+          type: object
+          required: [count]
+          properties:
+            count: {type: integer, minimum: 0}
+          additionalProperties: false
+      additionalProperties: false
+    CodeState:
+      type: string
+      enum: [free, claimed, expired, archived]
+    ManagedCode:
+      type: object
+      required: [id, value, state, claimed, expires_at, archived_at, claimed_at]
+      properties:
+        id: {type: integer}
+        value: {type: string}
+        state: {$ref: '#/components/schemas/CodeState'}
+        claimed:
+          type: boolean
+          description: Whether the code has been claimed, including claims with no recorded claim timestamp.
+        expires_at: {$ref: '#/components/schemas/CodeInstant'}
+        archived_at: {$ref: '#/components/schemas/CodeInstant'}
+        claimed_at: {$ref: '#/components/schemas/CodeInstant'}
+      additionalProperties: false
+    CodeInstant:
+      description: An instant in UTC with a Z suffix, or null when unset.
+      type: [string, 'null']
+      format: date-time
+      pattern: 'Z$'
+    ManagedCodeListResponse:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success: {const: true}
+        data: {type: array, items: {$ref: '#/components/schemas/ManagedCode'}}
+        meta:
+          type: object
+          required: [counts, page, total_pages]
+          properties:
+            counts:
+              type: object
+              required: [free, claimed, expired, archived]
+              properties:
+                free: {type: integer, minimum: 0}
+                claimed: {type: integer, minimum: 0}
+                expired: {type: integer, minimum: 0}
+                archived: {type: integer, minimum: 0}
+              additionalProperties: false
+            page: {type: integer, minimum: 1}
+            total_pages:
+              description: Number of pages after filtering, with a minimum of one.
+              type: integer
+              minimum: 1
+          additionalProperties: false
+      additionalProperties: false
     CodeFields:
       type: object
       allOf:
         - $ref: '#/components/schemas/Timestamps'
-      required: [id, value, integration_id, claimed_by]
+      required: [id, value, integration_id, claimed_by, expires_at]
       properties:
         id: {type: integer}
         value: {type: string}
         integration_id: {type: integer}
+        expires_at: {$ref: '#/components/schemas/CodeInstant'}
         claimed_by:
           description: The id of the member who claimed the code, null while it is free.
           type: [integer, 'null']

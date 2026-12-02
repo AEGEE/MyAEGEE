@@ -8,6 +8,13 @@ const mailer = require('./mailer');
 const config = require('../config');
 const { INTEGRATION_FIELDS, MAX_CODE_LENGTH } = require('./constants');
 const logger = require('./logger');
+const { lockIntegration } = require('./code-management');
+
+// An ISO 8601 date-time with seconds, a valid clock time and an explicit zone.
+// Moment checks the calendar date separately (including leap years).
+const zonedDateTime = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
+// Claim and My codes expose expiry while preserving the original member response fields.
+const memberCodeFields = { exclude: ['archived_at', 'claimed_at'] };
 
 exports.createIntegration = async (req, res) => {
     if (!req.permissions.manage_discounts) {
@@ -75,18 +82,29 @@ exports.deleteIntegration = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to delete integration.');
     }
 
-    // Codes keep their integration: members see their claimed codes with it under "My codes".
-    const codesCount = await Code.count({ where: { integration_id: req.integration.id } });
-    if (codesCount > 0) {
-        return errors.makeError(res, 409, 'The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays.');
-    }
+    const result = await sequelize.transaction(async (transaction) => {
+        const integration = await lockIntegration(req.integration.id, transaction);
+        if (!integration) {
+            return { status: 404, message: 'The integration is not found.' };
+        }
 
-    await req.integration.destroy();
+        // Codes keep their integration so members can see their claims under "My codes".
+        const codesCount = await Code.count({ where: { integration_id: integration.id }, transaction });
+        if (codesCount > 0) {
+            return {
+                status: 409,
+                message: 'The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays.'
+            };
+        }
 
-    return res.json({
-        success: true,
-        data: req.integration
+        await integration.destroy({ transaction });
+        return { integration };
     });
+
+    if (result.status) {
+        return errors.makeError(res, result.status, result.message);
+    }
+    return res.json({ success: true, data: result.integration });
 };
 
 exports.addCodesToIntegration = async (req, res) => {
@@ -94,37 +112,46 @@ exports.addCodesToIntegration = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to populate codes.');
     }
 
-    if (!Array.isArray(req.body)) {
-        return errors.makeBadRequestError(res, 'The body should be an array.');
+    const { codes: input, expires_at: expiry = null } = Array.isArray(req.body) ? { codes: req.body } : Object(req.body);
+    if (!Array.isArray(input)) {
+        return errors.makeBadRequestError(res, 'Provide a codes array.');
     }
 
-    if (req.body.length === 0) {
+    if (input.length === 0) {
         return errors.makeBadRequestError(res, 'No codes are provided.');
     }
 
-    if (!req.body.every((code) => typeof code === 'string' && code.trim() !== '')) {
+    if (!input.every((code) => typeof code === 'string' && code.trim() !== '')) {
         return errors.makeValidationError(res, 'Every code should be a non-empty string.');
     }
 
     // Codes are stored without the spaces around them, which a pasted list often has.
-    const codes = req.body.map((code) => code.trim());
+    const codes = input.map((code) => code.trim());
 
     if (codes.some((code) => code.length > MAX_CODE_LENGTH)) {
         return errors.makeValidationError(res, 'Every code should be at most 255 characters long.');
     }
 
-    // Two members must never be handed the same code, so a code is stored once per integration:
-    // duplicates within the request are dropped, and codes the integration has already refuse
-    // the whole request. The lock on the integration's row makes requests that add codes to it
-    // run one after the other, so two of them cannot both store the same code.
+    let expiresAt = null;
+    if (expiry !== null) {
+        const parsed = typeof expiry === 'string' && zonedDateTime.test(expiry)
+            ? moment.parseZone(expiry, moment.ISO_8601, true)
+            : moment.invalid();
+        if (!parsed.isValid() || parsed.valueOf() <= Date.now()) {
+            const message = 'Expiry must be a future ISO 8601 date and time with Z or an explicit offset.';
+            const item = new Sequelize.ValidationErrorItem(message, 'Validation error', 'expires_at');
+            return errors.makeValidationError(res, new Sequelize.ValidationError(message, [item]));
+        }
+        expiresAt = parsed.toDate();
+    }
+
+    // Drop duplicate values in the request and refuse values already stored in any state.
+    // The integration lock serializes inserts so two requests cannot add the same value.
     const uniqueCodes = [...new Set(codes)];
 
     const storedCodes = await sequelize.transaction(async (transaction) => {
-        await Integration.findOne({
-            where: { id: req.integration.id },
-            lock: transaction.LOCK.UPDATE,
-            transaction
-        });
+        const integration = await lockIntegration(req.integration.id, transaction);
+        if (!integration) return null;
 
         const existing = await Code.findAll({
             attributes: ['value'],
@@ -142,11 +169,16 @@ exports.addCodesToIntegration = async (req, res) => {
 
         await Code.bulkCreate(uniqueCodes.map((code) => ({
             integration_id: req.integration.id,
-            value: code
+            value: code,
+            expires_at: expiresAt
         })), { validate: true, transaction });
 
         return [];
     });
+
+    if (storedCodes === null) {
+        return errors.makeNotFoundError(res, 'The integration is not found.');
+    }
 
     if (storedCodes.length > 0) {
         return errors.makeValidationError(res, `These codes are stored for this integration already: ${storedCodes.join(', ')}.`);
@@ -171,28 +203,26 @@ exports.claimCode = async (req, res) => {
     const result = await sequelize.transaction(async (transaction) => {
         await sequelize.query(`SET LOCAL lock_timeout = ${Number(config.claim.lockTimeout)}`, { transaction });
 
-        const integration = await Integration.findOne({
-            where: { id: req.integration.id },
-            lock: transaction.LOCK.UPDATE,
-            transaction
-        });
+        const integration = await lockIntegration(req.integration.id, transaction);
 
         if (!integration) {
             return { status: 404, message: 'The integration is not found.' };
         }
 
         // Checking if a user has already claimed more codes than available.
-        const startPeriod = moment().startOf(integration.quota_period).toDate();
-        const endPeriod = moment().endOf(integration.quota_period).toDate();
+        const claimedAt = new Date();
+        const startPeriod = moment(claimedAt).startOf(integration.quota_period).toDate();
+        const nextPeriod = moment(startPeriod).add(1, integration.quota_period).toDate();
 
         const existingCodes = await Code.count({
             where: {
                 claimed_by: req.user.id,
                 integration_id: integration.id,
-                updated_at: {
-                    [Sequelize.Op.gte]: startPeriod,
-                    [Sequelize.Op.lte]: endPeriod
-                }
+                // Older service versions only wrote updated_at when issuing a code.
+                [Sequelize.Op.and]: Sequelize.where(
+                    Sequelize.fn('COALESCE', Sequelize.col('claimed_at'), Sequelize.col('updated_at')),
+                    { [Sequelize.Op.gte]: startPeriod, [Sequelize.Op.lt]: nextPeriod }
+                )
             },
             transaction
         });
@@ -201,12 +231,19 @@ exports.claimCode = async (req, res) => {
             return { status: 403, message: 'Your quota is exceeded for this integration.' };
         }
 
-        // Trying to get a free code from DB.
+        // Use the same claim instant for the quota period and expiry check.
         const freeCode = await Code.findOne({
+            attributes: memberCodeFields,
             where: {
                 claimed_by: null,
-                integration_id: integration.id
+                archived_at: null,
+                integration_id: integration.id,
+                [Sequelize.Op.or]: [
+                    { expires_at: null },
+                    { expires_at: { [Sequelize.Op.gt]: claimedAt } }
+                ]
             },
+            order: [['expires_at', 'ASC NULLS LAST'], ['id', 'ASC']],
             transaction
         });
 
@@ -215,7 +252,7 @@ exports.claimCode = async (req, res) => {
             return { status: 403, message: 'There are no codes left. Wait for CD to add them.' };
         }
 
-        await freeCode.update({ claimed_by: req.user.id }, { transaction });
+        await freeCode.update({ claimed_by: req.user.id, claimed_at: claimedAt }, { transaction });
         return { code: freeCode };
     }).catch((err) => {
         // Postgres answers lock_not_available (55P03) when the lock timeout runs out.
@@ -249,14 +286,14 @@ exports.claimCode = async (req, res) => {
         logger.error({ err, code_id: codeToClaim.id, integration_id: req.integration.id }, 'Could not send the claimed code mail');
     }
 
-    return res.json({
-        success: true,
-        data: codeToClaim
-    });
+    const data = codeToClaim.toJSON();
+    delete data.claimed_at;
+    return res.json({ success: true, data });
 };
 
 exports.getMyCodes = async (req, res) => {
     const myCodes = await Code.findAll({
+        attributes: memberCodeFields,
         where: {
             claimed_by: req.user.id
         },

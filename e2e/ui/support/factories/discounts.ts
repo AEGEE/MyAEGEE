@@ -1,5 +1,8 @@
 // Factories for what the discounts service answers: categories of partner descriptions,
 // integrations (the partners whose codes members claim) and codes. See base.ts for the rules.
+// eslint-disable-next-line import/no-relative-packages -- the generated discounts contract is a repository file
+import type { components } from '../../../../packages/api-types/discounts.ts';
+
 import { id, iso } from './base.ts';
 
 // One partner description of a category, as managers type it in. `icon` is a Font Awesome
@@ -72,14 +75,7 @@ export const integration = (overrides: Partial<Integration> = {}): Integration =
 
 // A code of an integration, as `POST discounts /integrations/:id/claim` answers it: the code
 // the member got, claimed (`claimed_by`) at `updated_at`.
-export interface DiscountCode {
-    id: number;
-    value: string;
-    integration_id: number;
-    claimed_by: number | null;
-    created_at: string;
-    updated_at: string;
-}
+export type DiscountCode = components['schemas']['Code'];
 
 export const discountCode = (overrides: Partial<DiscountCode> = {}): DiscountCode => {
     const codeId = overrides.id ?? id();
@@ -90,6 +86,7 @@ export const discountCode = (overrides: Partial<DiscountCode> = {}): DiscountCod
         claimed_by: 2,
         created_at: iso(-10),
         updated_at: iso(-1),
+        expires_at: null,
         ...overrides
     };
 };
@@ -106,3 +103,18 @@ export const myDiscountCode = (overrides: Partial<MyDiscountCode> = {}): MyDisco
         integration: partner
     };
 };
+
+export type ManagedCode = components['schemas']['ManagedCode'];
+
+export const managedCode = (overrides: Partial<ManagedCode> = {}): ManagedCode => ({
+    id: id(),
+    value: 'RIDE-3',
+    state: 'free',
+    expires_at: null,
+    archived_at: null,
+    claimed_at: null,
+    claimed: false,
+    ...overrides
+});
+
+export type CodeArchiveInput = components['schemas']['CodeArchiveInput'];

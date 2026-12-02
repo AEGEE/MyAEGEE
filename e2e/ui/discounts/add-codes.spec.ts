@@ -3,7 +3,7 @@
 // already.
 import type { Page } from '@playwright/test';
 
-import { notFound, ok, unprocessable } from '../support/factories/base.ts';
+import { notFound, ok, unprocessable, validationError } from '../support/factories/base.ts';
 import { integration } from '../support/factories/discounts.ts';
 import { pageFadedIn } from '../support/discounts-helpers.ts';
 import { mockEverything } from '../support/smoke/index.ts';
@@ -17,6 +17,56 @@ const codesField = (page: Page) => page.getByLabel('Please enter each code on a 
 const submit = (page: Page) => page.getByRole('button', { name: 'Add codes to integration' });
 
 test.describe('adding codes to a discount integration', () => {
+    test.use({ timezoneId: 'Europe/Amsterdam' });
+
+    test('converts the batch expiry from the manager’s time zone to UTC', async ({ page, api }) => {
+        api.json('GET discounts /integrations/:id', ok(FLIXBUS));
+        api.json('POST discounts /integrations/:id/codes', { success: true, message: 'Codes are populated.' });
+
+        await page.goto('/discounts/integrations/7/add-codes');
+        await expect(page.getByRole('heading', { name: 'Add codes for Flixbus' })).toBeVisible();
+        await expect(page.getByText(/Europe\/Amsterdam/)).toBeVisible();
+        await codesField(page).fill('FLIX-1');
+        await page.getByLabel('Expiry date and time').fill('2037-07-01T12:30:45');
+        api.fallback(mockEverything);
+        await submit(page).click();
+
+        await expect(toast(page, 'Codes are added.')).toBeVisible();
+        expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => call.body)).toEqual([
+            { codes: ['FLIX-1'], expires_at: '2037-07-01T10:30:45.000Z' }
+        ]);
+    });
+
+    test('refuses a local expiry in a daylight saving gap', async ({ page, api }) => {
+        api.json('GET discounts /integrations/:id', ok(FLIXBUS));
+        await page.goto('/discounts/integrations/7/add-codes');
+        await expect(page.getByRole('heading', { name: 'Add codes for Flixbus' })).toBeVisible();
+        await codesField(page).fill('FLIX-1');
+        await page.getByLabel('Expiry date and time').fill('2027-03-28T02:30');
+        await submit(page).click();
+
+        await expect(toast(page, 'Choose an expiry date and time that exists in your time zone.')).toBeVisible();
+        expect(api.callsTo('POST discounts /integrations/:id/codes')).toHaveLength(0);
+    });
+
+    test('shows the service’s expiry field error and keeps the batch', async ({ page, api }) => {
+        const message = 'Expiry must be a future ISO 8601 date and time with Z or an explicit offset.';
+        api.json('GET discounts /integrations/:id', ok(FLIXBUS));
+        api.on('POST discounts /integrations/:id/codes', { status: 422, json: validationError({ expires_at: [message] }) });
+
+        await page.goto('/discounts/integrations/7/add-codes');
+        await expect(page.getByRole('heading', { name: 'Add codes for Flixbus' })).toBeVisible();
+        await codesField(page).fill('FLIX-1');
+        await page.getByLabel('Expiry date and time').fill('2020-07-01T12:30');
+        await submit(page).click();
+
+        await expect(toast(page, `Could not add codes: ${message}`)).toBeVisible();
+        await expect(codesField(page)).toHaveValue('FLIX-1');
+        expect(api.callsTo('POST discounts /integrations/:id/codes').map((call) => call.body)).toEqual([
+            { codes: ['FLIX-1'], expires_at: '2020-07-01T10:30:00.000Z' }
+        ]);
+    });
+
     test('sends one code per line, without the empty lines, and goes back to the list', async ({ page, api }) => {
         api.json('GET discounts /integrations/:id', ok(FLIXBUS));
         api.json('POST discounts /integrations/:id/codes', { success: true, message: 'Codes are populated.' });

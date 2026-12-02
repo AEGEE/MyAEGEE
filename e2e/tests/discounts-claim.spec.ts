@@ -39,6 +39,47 @@ test.describe('claiming discount codes', () => {
         await expect(table.getByRole('row').filter({ hasText: code })).toContainText(partner.name);
     });
 
+    test('claims only the active code after a manager archives one and another expires', async ({ api, page, otherAntenna }) => {
+        const partner = await createIntegration(api, { quota_amount: 2 });
+        const shortly = new Date(Date.now() + 5000).toISOString();
+        const [expiring] = await addCodes(api, partner, 1, shortly);
+        const expiry = new Date(Date.now() + 86400000).toISOString();
+
+        await loginInBrowser(page, api, 'admin');
+        await page.goto(`/discounts/integrations/${partner.id}/add-codes`);
+        await expect(page.getByRole('heading', { name: `Add codes for ${partner.name}` })).toBeVisible();
+        const localExpiry = await page.evaluate((instant) => {
+            const date = new Date(instant);
+            return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        }, expiry);
+        await page.getByLabel('Expiry date and time').fill(localExpiry);
+        await page.getByLabel('Please enter each code on a separate line').fill('ARCHIVE-ME\nKEEP-ME');
+        await page.getByRole('button', { name: 'Add codes to integration' }).click();
+        await expect(toast(page, 'Codes are added.')).toBeVisible();
+        await page.getByRole('link', { name: `Manage codes for ${partner.name}` }).click();
+        await page.getByRole('button', { name: 'Archive code ARCHIVE-ME' }).click();
+        await expect(page.getByRole('button', { name: 'Unarchive code ARCHIVE-ME' })).toBeVisible();
+
+        const codesPath = `/api/discounts/integrations/${partner.id}/codes`;
+        await expect.poll(async () => {
+            const res = await api.call<Envelope<{ value: string }[]>>('admin', 'GET', codesPath + '?state=expired');
+            return res.body.data.map((code) => code.value);
+        }, { timeout: 10000 }).toEqual([expiring]);
+
+        const { member } = otherAntenna;
+        const memberPage = await page.context().newPage();
+        await loginInBrowser(memberPage, api, member.username);
+        await claimFrom(memberPage, partner);
+        await expect(toast(memberPage, 'Code is added.')).toBeVisible();
+        await expect(memberPage.getByRole('row').filter({ hasText: 'KEEP-ME' })).toContainText(partner.name);
+        const mail = await api.waitForMail({ to: member.email, template: 'custom.html' });
+        expect(String(mail.parameters.email_body)).toContain('Code: KEEP-ME');
+        expect(String(mail.parameters.email_body)).toMatch(/valid until \d{4}-\d\d-\d\d \d\d:\d\d CES?T\./);
+
+        await memberPage.getByRole('button', { name: 'Claim code!' }).click();
+        await expect(toast(memberPage, 'Could not claim code: There are no codes left. Wait for CD to add them.')).toBeVisible();
+    });
+
     test('a member of no antenna, contact antenna or contact is told that they may not claim', async ({ api, page, otherAntenna }) => {
         const partner = await createIntegration(api);
         await addCodes(api, partner, 1);

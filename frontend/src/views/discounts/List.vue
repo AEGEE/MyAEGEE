@@ -35,6 +35,13 @@
             <router-link :to="{ name: 'oms.discounts.add_codes', params: { id: props.row.id } }" class="button is-small is-warning" :aria-label="'Add codes to ' + props.row.name">Add codes</router-link>
           </b-table-column>
 
+          <b-table-column label="Manage codes" :visible="can.manage" v-slot="props">
+            <router-link
+              :to="{ name: 'oms.discounts.codes', params: { id: props.row.id } }"
+              class="button is-small"
+              :aria-label="'Manage codes for ' + props.row.name">Manage codes</router-link>
+          </b-table-column>
+
           <template slot="empty">
             <empty-table-stub />
           </template>

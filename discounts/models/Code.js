@@ -24,7 +24,10 @@ const Code = sequelize.define('code', {
         validate: {
             isInt: { msg: 'Claimed by should be valid.' },
         },
-    }
+    },
+    expires_at: { type: Sequelize.DATE, defaultValue: null },
+    archived_at: { type: Sequelize.DATE },
+    claimed_at: { type: Sequelize.DATE }
 }, {
     underscored: true,
     tableName: 'codes',

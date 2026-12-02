@@ -93,19 +93,37 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List codes of a partner
+         * @description Returns a page of codes and counts across the integration before filtering. The states
+         *     are disjoint. Archived takes precedence, followed by claimed regardless of expiry.
+         *     Of the other codes, those with elapsed expiry are expired and the rest are free.
+         *     The response omits member identities.
+         *     Sorts place nulls last and break ties by ascending id.
+         */
+        get: operations["listIntegrationCodes"];
         put?: never;
         /**
          * Add codes to a partner
-         * @description Stores each code once per integration, so two members are never handed the same code.
+         * @description Stores new codes only when their values are unused within the integration.
          *     Codes are compared without the spaces around them: a code the request has twice is
          *     stored once, and a code the integration has already refuses the whole request with 422.
+         *     The optional expiry applies to the whole batch and must be in the future. Omit it or
+         *     send null to store codes without an expiry. A bare array is accepted for older clients.
          */
         post: operations["addIntegrationCodes"];
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Archive or unarchive codes of a partner
+         * @description Select a single code by id, paste values, or archive all unclaimed codes (including
+         *     those with an elapsed expiry). By value, all matching rows are selected. If any id
+         *     or value is missing, or any selected row is claimed, the request answers 422 and changes
+         *     nothing. Archiving and restoring are idempotent and preserve expiry. Only rows whose
+         *     archive state actually changes count towards the result.
+         */
+        patch: operations["changeIntegrationCodeArchive"];
         trace?: never;
     };
     "/integrations/{integration_id}/claim": {
@@ -126,9 +144,12 @@ export interface paths {
         put?: never;
         /**
          * Claim a code of a partner
-         * @description Gives the caller a free code of the integration and mails it to their notification
-         *     address. The mail is best effort: when it fails, the code is still claimed and the
-         *     answer is still 200.
+         * @description Gives the caller an unclaimed, unarchived, unexpired code and mails it to their
+         *     notification address. Earliest expiry comes first, codes without expiry come last,
+         *     and ties are broken by ascending id. Quota uses the original claim time, or the last
+         *     update timestamp for claims written by older versions without a claim timestamp.
+         *     Expired claims still count. The mail is best effort: when it fails, the code is still
+         *     claimed and the answer is still 200.
          *
          *     403 has three causes, each with its own message: the caller is not a member of an
          *     antenna, contact antenna or contact that still exists; the caller reached the
@@ -178,7 +199,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The codes the caller claimed */
+        /**
+         * The codes the caller claimed
+         * @description Includes expired codes with their original expiry.
+         */
         get: operations["listMyCodes"];
         put?: never;
         post?: never;
@@ -310,10 +334,71 @@ export interface components {
         };
         /** @description The codes to add, each a string with more than spaces in it. Each code is stored without the spaces around it and may have at most 255 characters after that, which a schema cannot express. */
         CodesInput: string[];
+        CodeBatchInput: {
+            codes: components["schemas"]["CodesInput"];
+            /**
+             * Format: date-time
+             * @description Future ISO 8601 instant with seconds and Z or an explicit offset, for example 2027-01-31T23:59:00Z.
+             */
+            expires_at?: string | null;
+        };
+        CodeArchiveInput: {
+            id: number;
+            archived: boolean;
+        } | {
+            values: components["schemas"]["CodesInput"];
+            archived: boolean;
+        } | {
+            /** @constant */
+            all_unclaimed: true;
+            /** @constant */
+            archived: true;
+        };
+        CodeArchiveResponse: {
+            /** @constant */
+            success: true;
+            data: {
+                count: number;
+            };
+        };
+        /** @enum {string} */
+        CodeState: "free" | "claimed" | "expired" | "archived";
+        ManagedCode: {
+            id: number;
+            value: string;
+            state: components["schemas"]["CodeState"];
+            /** @description Whether the code has been claimed, including claims with no recorded claim timestamp. */
+            claimed: boolean;
+            expires_at: components["schemas"]["CodeInstant"];
+            archived_at: components["schemas"]["CodeInstant"];
+            claimed_at: components["schemas"]["CodeInstant"];
+        };
+        /**
+         * Format: date-time
+         * @description An instant in UTC with a Z suffix, or null when unset.
+         */
+        CodeInstant: string | null;
+        ManagedCodeListResponse: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["ManagedCode"][];
+            meta: {
+                counts: {
+                    free: number;
+                    claimed: number;
+                    expired: number;
+                    archived: number;
+                };
+                page: number;
+                /** @description Number of pages after filtering, with a minimum of one. */
+                total_pages: number;
+            };
+        };
         CodeFields: {
             id: number;
             value: string;
             integration_id: number;
+            expires_at: components["schemas"]["CodeInstant"];
             /** @description The id of the member who claimed the code, null while it is free. */
             claimed_by: number | null;
         } & components["schemas"]["Timestamps"];
@@ -543,6 +628,43 @@ export interface operations {
             422: components["responses"]["ValidationFailed"];
         };
     };
+    listIntegrationCodes: {
+        parameters: {
+            query?: {
+                state?: components["schemas"]["CodeState"];
+                sort?: "id" | "value" | "expires_at" | "archived_at" | "claimed_at";
+                direction?: "asc" | "desc";
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                /**
+                 * @description The integration's id when the value is all digits (up to the largest Postgres
+                 *     integer), otherwise its `code`. An integration whose code is all digits is therefore
+                 *     only found by its id.
+                 */
+                integration_id: components["parameters"]["IntegrationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The requested page and integration-wide counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedCodeListResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
     addIntegrationCodes: {
         parameters: {
             query?: never;
@@ -559,7 +681,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CodesInput"];
+                "application/json": components["schemas"]["CodesInput"] | components["schemas"]["CodeBatchInput"];
             };
         };
         responses: {
@@ -572,7 +694,7 @@ export interface operations {
                     "application/json": components["schemas"]["MessageResponse"];
                 };
             };
-            /** @description The body is not an array, or an empty one. */
+            /** @description The codes array is missing or empty. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -584,15 +706,42 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            /** @description A code is not a string with more than spaces in it or is longer than 255 characters, or the integration has some of the codes already, which the message names. No code is stored. */
-            422: {
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    changeIntegrationCodeArchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The integration's id when the value is all digits (up to the largest Postgres
+                 *     integer), otherwise its `code`. An integration whose code is all digits is therefore
+                 *     only found by its id.
+                 */
+                integration_id: components["parameters"]["IntegrationId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeArchiveInput"];
+            };
+        };
+        responses: {
+            /** @description Number of codes whose archive state changed. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
+                    "application/json": components["schemas"]["CodeArchiveResponse"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
         };
     };
     claimIntegrationCode: {

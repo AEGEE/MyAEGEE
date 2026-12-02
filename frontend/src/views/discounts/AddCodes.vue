@@ -11,11 +11,26 @@
           </div>
         </div>
 
+        <div class="field">
+          <label class="label" for="add-codes-expiry">Expiry date and time (optional)</label>
+          <div class="control">
+            <input
+              id="add-codes-expiry"
+              class="input"
+              type="datetime-local"
+              step="1"
+              v-model="expiry"
+              aria-describedby="add-codes-time-zone"
+              max="9999-12-31T23:59" />
+          </div>
+          <p id="add-codes-time-zone" class="help">Time zone: {{ timeZone }}. Leave blank for codes that never expire.</p>
+        </div>
+
         <b-loading :is-full-page="false" :active.sync="isLoading" />
 
         <div class="field">
           <div class="control">
-            <input type="submit" value="Add codes to integration" :disabled="isSaving" class="button is-primary is-fullwidth" />
+            <input type="submit" value="Add codes to integration" :disabled="isLoading || isSaving" class="button is-primary is-fullwidth" />
           </div>
         </div>
       </form>
@@ -25,6 +40,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import { localExpiryToUTC, timeZone } from './code-dates'
 
 export default {
   name: 'AddCodesToIntegration',
@@ -35,6 +51,8 @@ export default {
         name: 'integration that is loading'
       },
       codesRaw: '',
+      expiry: '',
+      timeZone,
       isLoading: false,
       isSaving: false
     }
@@ -54,9 +72,15 @@ export default {
         return this.$root.showError('Please add at least 1 not empty code.')
       }
 
+      const expiresAt = this.expiry ? localExpiryToUTC(this.expiry) : null
+      if (this.expiry && !expiresAt) {
+        return this.$root.showError('Choose an expiry date and time that exists in your time zone.')
+      }
+
       this.isSaving = true
 
-      this.axios.post(this.services['discounts'] + '/integrations/' + this.integration.id + '/codes', this.codes).then(() => {
+      const body = expiresAt ? { codes: this.codes, expires_at: expiresAt } : this.codes
+      this.axios.post(this.services['discounts'] + '/integrations/' + this.integration.id + '/codes', body).then(() => {
         this.isSaving = false
 
         this.$root.showSuccess('Codes are added.')

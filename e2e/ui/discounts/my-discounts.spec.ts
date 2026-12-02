@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 
 import { forbidden, ok } from '../support/factories/base.ts';
 import { discountCode, integration, myDiscountCode } from '../support/factories/discounts.ts';
-import { cellOf, expectEmptyTable, tableRows, toast } from '../support/shell.ts';
+import { cellOf, expectEmptyTable, freezeTime, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const FLIXBUS = integration({ id: 1, name: 'Flixbus', description: 'Use the code on **flixbus.com**.' });
@@ -15,6 +15,37 @@ const codesPage = (page: Page) => page.getByRole('article', { name: 'My codes cl
 const codesTable = (page: Page) => codesPage(page).getByRole('table');
 
 test.describe('my discount codes', () => {
+    test.use({ timezoneId: 'Europe/Amsterdam' });
+
+    test('keeps expired claimed codes visible with their expiry in the member’s time zone', async ({ page, api }) => {
+        const expired = myDiscountCode({ integration: FLIXBUS, value: 'FLIX-EXPIRED', expires_at: '2020-07-01T10:00:00.000Z' });
+        api.json('GET discounts /codes/mine', ok([expired]));
+        api.json('GET discounts /integrations', ok([FLIXBUS]));
+
+        await page.goto('/discounts/my');
+        const row = tableRows(codesTable(page)).first();
+        await expect(row).toContainText('FLIX-EXPIRED');
+        await expect(row.getByText('Expired', { exact: true })).toBeVisible();
+        await expect(row).toContainText(/12:00.*Europe\/Amsterdam/);
+    });
+
+    test('shows undated and future codes without an Expired tag', async ({ api, page }) => {
+        await freezeTime(page);
+        api.json('GET discounts /codes/mine', ok([
+            myDiscountCode({ integration: FLIXBUS, value: 'FLIX-NEVER', expires_at: null }),
+            myDiscountCode({ integration: FLIXBUS, value: 'FLIX-LATER', expires_at: '2027-07-01T10:00:00.000Z' })
+        ]));
+        api.json('GET discounts /integrations', ok([FLIXBUS]));
+
+        await page.goto('/discounts/my');
+        const undated = tableRows(codesTable(page)).filter({ hasText: 'FLIX-NEVER' });
+        const future = tableRows(codesTable(page)).filter({ hasText: 'FLIX-LATER' });
+        await expect(undated).toContainText('Never');
+        await expect(future).toContainText(/12:00.*Europe\/Amsterdam/);
+        await expect(undated.getByText('Expired', { exact: true })).toHaveCount(0);
+        await expect(future.getByText('Expired', { exact: true })).toHaveCount(0);
+    });
+
     test('claiming a code of the chosen partner adds it on top, with a toast', async ({ page, api }) => {
         api.json('GET discounts /codes/mine', ok([myDiscountCode({ value: 'FLIX-OLD', integration: FLIXBUS })]));
         api.json('GET discounts /integrations', ok([FLIXBUS, HOSTELWORLD]));

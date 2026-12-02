@@ -41,9 +41,9 @@ export async function createIntegration(api: Api, overrides: Partial<RealIntegra
 }
 
 // Adds codes to an integration and returns them.
-export async function addCodes(api: Api, integration: RealIntegration, count = 2): Promise<string[]> {
+export async function addCodes(api: Api, integration: RealIntegration, count = 2, expiry: string | null = null): Promise<string[]> {
     const codes = Array.from({ length: count }, (_, index) => `E2E-${integration.id}-${index}-${unique()}`);
-    const res = await api.call('admin', 'POST', `/api/discounts/integrations/${integration.id}/codes`, codes);
+    const res = await api.call('admin', 'POST', `/api/discounts/integrations/${integration.id}/codes`, expiry ? { codes, expires_at: expiry } : codes);
     expect(res.status, `add codes: ${JSON.stringify(res.body)}`).toBe(200);
     return codes;
 }
