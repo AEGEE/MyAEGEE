@@ -1,8 +1,9 @@
 # ADR-0001: Monorepo tooling
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -44,6 +45,19 @@ I propose we adopt **Nx** with **pnpm** workspaces as the shared monorepo toolse
 - Node service images share one pnpm-based Dockerfile (`infra/docker/node-service/Dockerfile`), built from the repo root with `--build-arg APP=<name>`.
 - Elixir mailer and Python dispatcher stay in-repo as Nx projects with custom targets, not as TypeScript apps.
 - This supersedes my earlier personal lean toward Turborepo, and the interim “Nx + npm for now” idea.
+
+## Decision
+
+**Accepted with change:** pnpm workspaces now; **no Nx yet**. Revisit Nx only if CI/cache/boundaries become painful.
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+- WikiRik: yes to pnpm; not convinced Nx earns its keep yet (team moved away from it elsewhere); trial later if needed.
+- Consensus: start with `pnpm workspaces`, amend later if CI/cache hurts.
+
+Consequences of this decision:
+- Install/scripts standardize on pnpm at the repo root now.
+- No Nx learning curve or lock-in on day one.
+- We may still add Nx later without undoing pnpm.
 
 ## Related sources
 

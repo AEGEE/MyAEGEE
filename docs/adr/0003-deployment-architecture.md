@@ -1,8 +1,9 @@
 # ADR-0003: Deployment and runtime architecture
 
-- Status: **Working draft**
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -40,6 +41,19 @@ OG production looks like Docker Compose on a Linux VM (Azure), with Traefik at t
 
 - We still owe a clear prod choice and secrets story.
 - Traefik upgrade is its own migration.
+
+## Decision
+
+**Accepted with change:** stay container-native; cloud stays replaceable; **prod infra stays in the private ITC repo**; edge proxy is **Caddy** (not Traefik v3).
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309), [#2308](https://github.com/AEGEE/MyAEGEE/pull/2308)):
+- WikiRik: agree with container-native lean; prod already has a private infra repo.
+- linuxbandit preferred keeping Traefik for dynamic container routing; Caddy was chosen as friendlier for newcomers (short Caddyfile routes) in the Traefik replacement work.
+
+Consequences of this decision:
+- Public MyAEGEE stays app/runtime focused; ITC/prod wiring stays private for now.
+- Traefik leaves the default path; local and later prod edge align on Caddy.
+- Prod orchestrator (Compose vs k8s vs managed) remains an open follow-up.
 
 ## Related sources
 

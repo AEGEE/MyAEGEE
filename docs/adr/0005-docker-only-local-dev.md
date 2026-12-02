@@ -1,8 +1,9 @@
 # ADR-0005: Docker-only local development
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -36,6 +37,19 @@ I propose **Docker Compose as the supported local path.** Root compose entrypoin
 - README should stop centering `vagrant up`.
 - Traefik v1’s Docker provider breaks on Docker Engine 29+; we need file-based local routes or a Traefik upgrade.
 - Unsupported legacy files should not keep receiving “official” support effort.
+
+## Decision
+
+**Accepted with change:** **hybrid** local path (Compose for deps/edge + apps on the host when useful). **No Vagrant** as the default. Edge proxy **Caddy**.
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+- WikiRik: Compose-on-host is a good compromise and can grow into devcontainers; not Compose-only as the only story; agree to drop Vagrant default and move edge with ADR-0003.
+- linuxbandit: host processes historically made support harder, but AI softens that; “Node only / mock the rest” is too weak for real integration.
+
+Consequences of this decision:
+- Docs teach Compose + optional host apps, not `vagrant up`.
+- Contributors get a fast edit loop without giving up real Postgres/Caddy wiring.
+- Traefik leave / Caddy cutover pairs with ADR-0003.
 
 ## Related sources
 

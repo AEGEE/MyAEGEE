@@ -1,8 +1,9 @@
 # ADR-0008: ORM and database ownership
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -41,6 +42,18 @@ Volunteers should know: **the app that owns the table owns the model.** Shared c
 - Migrations are rewritten per app (no blind auto-translate).
 - Pilot apps first, then roll (I suggest knowledge, then discounts).
 - Reviews should push back on `libs/entities` grab-bags.
+
+## Decision
+
+**Accepted with change:** **Drizzle** instead of TypeORM. Ownership rule stands: **each app owns its schema**; shared helpers are plumbing only; cross-service data stays over HTTP/clients.
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+- WikiRik: looking at Drizzle 1.0; unhappy with Prisma’s direction; Sequelize maintainer here but votes **Drizzle** for MyAEGEE going forward.
+
+Consequences of this decision:
+- Sequelize → Drizzle migrations per owning app.
+- No shared `libs/entities` grab-bag.
+- Proposal text that names TypeORM is historical; Drizzle is what we implement.
 
 ## Related sources
 

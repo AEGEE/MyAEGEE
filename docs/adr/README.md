@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-These are **my proposals** for how we harden and evolve MyAEGEE. They are for team discussion. Nothing here is binding until we mark an ADR **Accepted**.
+These ADRs record how we harden and evolve MyAEGEE. They started as proposals; the Accepted ones below close the round from [PR #2309](https://github.com/AEGEE/MyAEGEE/pull/2309) and follow-up chat.
 
 ## Why this exists
 
@@ -22,15 +22,15 @@ I propose a **small, shared toolset** so contributing stays as simple as possibl
 
 | ID | Title | Status |
 | --- | --- | --- |
-| [0001](0001-monorepo-tooling.md) | Monorepo tooling | Proposed |
-| [0002](0002-typescript-and-backend-framework.md) | TypeScript and backend framework | Proposed |
-| [0003](0003-deployment-architecture.md) | Deployment and runtime | Working draft |
-| [0004](0004-application-topology.md) | Application topology | Working draft |
-| [0005](0005-docker-only-local-dev.md) | Docker-only local development | Proposed |
-| [0006](0006-apps-libs-infra-layout.md) | `apps` / `libs` / `infra` layout | Proposed |
-| [0007](0007-biome-lint-format.md) | Lint and format tool | Proposed |
-| [0008](0008-typeorm-and-db-ownership.md) | ORM and DB ownership | Proposed |
-| [0009](0009-postgresql-standard.md) | Database standard | Proposed |
+| [0001](0001-monorepo-tooling.md) | Monorepo tooling | Accepted |
+| [0002](0002-typescript-and-backend-framework.md) | TypeScript and backend framework | Accepted |
+| [0003](0003-deployment-architecture.md) | Deployment and runtime | Accepted |
+| [0004](0004-application-topology.md) | Application topology | Accepted |
+| [0005](0005-docker-only-local-dev.md) | Docker-only local development | Accepted |
+| [0006](0006-apps-libs-infra-layout.md) | `apps` / `libs` / `infra` layout | Accepted |
+| [0007](0007-biome-lint-format.md) | Lint and format tool | Accepted |
+| [0008](0008-typeorm-and-db-ownership.md) | ORM and DB ownership | Accepted |
+| [0009](0009-postgresql-standard.md) | Database standard | Accepted |
 
 ## Template
 
@@ -46,6 +46,7 @@ I propose a **small, shared toolset** so contributing stays as simple as possibl
 ## What I propose
 ## Benefits I see
 ## Consequences / tradeoffs
+## Decision
 ## Related sources
 ## Open questions for the team
 ```

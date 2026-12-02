@@ -1,8 +1,9 @@
 # ADR-0009: Database standard (PostgreSQL)
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -40,6 +41,18 @@ For a volunteer org, **one relational database product** (with a current major) 
 - Image major bumps need smoke tests. Postgres 18 images keep data under `/var/lib/postgresql`, so compose volumes mount there. Existing local volumes from older majors must be recreated (`docker compose down -v`).
 - YOURLS remains available as `infra/compose/stacks/url-shortener.yml` but is not a default contributor dependency.
 - Short-term infra PR churn.
+
+## Decision
+
+**Accepted:** PostgreSQL only for first-party / maintained infra; standardize on **Postgres 18**.
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+- WikiRik: pass-manager and url-shortener are not prod; keep Postgres as much as possible and migrate to v18. Agreed with the Postgres-only option.
+
+Consequences of this decision:
+- Compose/CI images move to Postgres 18 as stacks are touched (local volume recreate when majors jump).
+- No new MySQL/MariaDB under `infra/`.
+- YOURLS can stay a temporary non-default exception until replaced.
 
 ## Related sources
 

@@ -1,8 +1,9 @@
 # ADR-0006: Repository layout (`apps` / `libs` / `infra`)
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -61,6 +62,18 @@ Non-Node products stay under `apps/` with custom Nx targets. Third-party image s
 
 - CircleCI paths, Docker contexts, and release config need a coordinated update.
 - Short-term churn in import/docs paths.
+
+## Decision
+
+**Accepted:** monorepo layout with `apps/` / `libs/` / `infra/` (local/platform compose and scripts in-repo). Production ITC infra stays in the private repo (ADR-0003).
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+- WikiRik: agree for local infra in this repo; prefer keeping production deployments in the private infra repo.
+
+Consequences of this decision:
+- Path moves for services, shared code, and compose/scripts are in scope for the monorepo train.
+- Reviewers can treat `apps` vs `libs` vs `infra` as different change surfaces.
+- Lint/ORM tool names in the proposal text may differ from ADR-0007/0008 decisions; those ADRs win.
 
 ## Related sources
 

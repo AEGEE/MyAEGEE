@@ -1,8 +1,9 @@
 # ADR-0004: Application topology (modules vs microservices)
 
-- Status: **Working draft**
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -36,6 +37,19 @@ I am not asking us to collapse everything into one process on day one. I am aski
 
 - People still run multiple services for a while.
 - If we later accept a modular monolith, we need an explicit strangler sequence.
+
+## Decision
+
+**Accepted:** keep multi-app shape near term (monorepo + shared libs); move to a **modular monolith on rewrite**. Do not rewrite only for the sake of rewriting.
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+- WikiRik: near-term multi-app with pnpm workspaces; modular monolith when rewriting; low scale need supports fewer processes later.
+- linuxbandit: rework when it extracts shared value, not for rewrite theater.
+- Agreement that many of today’s services could become modules in a rewrite.
+
+Consequences of this decision:
+- Near-term work invests in shared libs and layout, not a big-bang topology collapse.
+- Rewrite planning targets a modular monolith, with an explicit strangler when that starts.
 
 ## Related sources
 

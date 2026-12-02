@@ -1,8 +1,9 @@
 # ADR-0007: Lint and format tool
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -49,6 +50,18 @@ Biome does not enforce this. It keeps blank lines you write but never adds them,
 - Some ESLint-only rules need Biome equivalents or explicit exceptions.
 - Vue SFC linting may need a short dual period.
 - Contributors run Biome via Nx/root scripts, not `eslint .` per service.
+
+## Decision
+
+**Accepted with change:** **Oxlint + oxfmt** (Rik’s suggestion), not Biome.
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+- WikiRik: prefers Oxlint + oxfmt (+ tsgo/tsrs-style type-aware rules later); better custom rules than Biome’s GritQL; closer to the Vite ecosystem.
+
+Consequences of this decision:
+- Root lint/format scripts target Ox, not Biome.
+- Per-app ESLint/Prettier still get dropped as apps are touched.
+- Vertical-whitespace convention can stay review-only until Ox/ESLint stylistic rules earn a place.
 
 ## Related sources
 

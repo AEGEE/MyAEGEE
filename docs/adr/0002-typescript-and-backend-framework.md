@@ -1,8 +1,9 @@
 # ADR-0002: TypeScript and backend framework
 
-- Status: **Proposed** (TypeScript now; NestJS still open)
+- Status: **Accepted**
 - Date: 2026-11-18
 - Proposed by: me (for team review)
+- Accepted: 2026-12-02
 
 ## Context
 
@@ -41,6 +42,19 @@ Volunteers arrive with different language comfort levels. Untyped shared copy-pa
 - Tooling needs to support mixed JS/TS until migration finishes.
 - Nest, if we want it, needs its own explicit decision later.
 - Vue 2 frontend stays on its current stack for this train.
+
+## Decision
+
+**Accepted with change:** TypeScript + **Express v5**; validation **Zod**; observability **OpenTelemetry** (Bugsnag can go); frontend rewrite path **React**. NestJS and Effect are out for this train.
+
+Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+- WikiRik: Effect is fine personally but not beginner-friendly; Nest not a fit; vote TS + Express v5; Zod; OTel-first; React redesign.
+- Agreement that AI can help a TS migration, but default remains incremental and AI must not become a contributor requirement.
+
+Consequences of this decision:
+- New libs and touched backends move to TypeScript on Express v5.
+- Shared validation and telemetry choices are fixed (Zod, OTel).
+- Vue 2 stays until the React redesign; Nest is not the near-term framework bet.
 
 ## Related sources
 
