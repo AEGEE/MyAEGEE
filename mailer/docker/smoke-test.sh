@@ -24,6 +24,9 @@ MAILPIT_IMAGE="axllent/mailpit:v1.33"
 CURL_IMAGE="curlimages/curl:8.11.1"
 SMTP_USER="mailer@aegee.eu"
 SMTP_PASSWORD="smoke-test-password"
+# A build that hangs fails after this many seconds, not at the CI limit of an
+# hour. The builds take a few minutes; `mix compile` once hung (see #2464).
+BUILD_TIMEOUT="${SMOKE_BUILD_TIMEOUT:-600}"
 
 cleanup() {
     status=$?
@@ -44,8 +47,25 @@ curl_in_network() {
     docker run --rm --network "$NETWORK" "$CURL_IMAGE" -s --max-time 10 "$@"
 }
 
-docker build -t "$MAILER_IMAGE" -f docker/mailer/Dockerfile .
-docker build -t "$MTA_IMAGE" -f docker/mail_transfer_agent/Dockerfile .
+# Plain progress logs what each step prints. The default progress display
+# redraws itself several times a second, which filled the CI log and left out
+# the output of the step that hung.
+build_image() {
+    if ! command -v timeout >/dev/null 2>&1; then
+        docker build --progress=plain -t "$1" -f "$2" .
+        return
+    fi
+
+    build_status=0
+    timeout "$BUILD_TIMEOUT" docker build --progress=plain -t "$1" -f "$2" . || build_status=$?
+    if [ "$build_status" -eq 124 ]; then
+        echo "building $2 took longer than $BUILD_TIMEOUT seconds (SMOKE_BUILD_TIMEOUT)"
+    fi
+    return "$build_status"
+}
+
+build_image "$MAILER_IMAGE" docker/mailer/Dockerfile
+build_image "$MTA_IMAGE" docker/mail_transfer_agent/Dockerfile
 
 docker network create "$NETWORK" >/dev/null
 docker volume create "$CERTS_VOLUME" >/dev/null
