@@ -198,7 +198,10 @@ class PermissionsManager {
         // - find all the circles inside these bodies
         // - find all the circle memberships for this circles for the currert user
         // - traverse them recursively
-        const joinRequestIds = user.join_requests.map((request) => request.body_id);
+        // A withdrawn join request gives nothing.
+        const joinRequestIds = user.join_requests
+            .filter((request) => request.status !== 'withdrawn')
+            .map((request) => request.body_id);
         const joinRequestCircleIds = this.circles
             .filter((circle) => joinRequestIds.includes(circle.body_id))
             .map((circle) => circle.id);

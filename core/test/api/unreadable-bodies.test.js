@@ -33,7 +33,7 @@ describe('Request bodies that the server cannot read', () => {
     });
 
     test('covers every operation with a JSON body', () => {
-        expect(operations.length).toEqual(46);
+        expect(operations.length).toEqual(47);
     });
 
     test.each(operations)('$title answers 413 for a body over 100 kB', async (operation) => {

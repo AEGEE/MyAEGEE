@@ -219,6 +219,31 @@ describe('A mailer that fails', () => {
         });
     });
 
+    test('changing the motivation of a join request answers 200, keeps it and reports the failure', async () => {
+        const user = await generator.createUser();
+        const token = await generator.createAccessToken(user);
+        const body = await generator.createBody();
+        const joinRequest = await generator.createJoinRequest(body, user, { motivation: 'Old' });
+
+        const res = await request({
+            path: `/bodies/${body.id}/join-requests/${joinRequest.id}`,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': token.value },
+            body: { motivation: 'New' }
+        });
+
+        expect(res.statusCode).toEqual(200);
+        expect((await JoinRequest.findByPk(joinRequest.id)).motivation).toEqual('New');
+
+        await joinRequests.waitForBoardMails();
+        expectReported('Could not tell the board about an updated join request', {
+            template: 'join_request_updated.html',
+            user_id: user.id,
+            body_id: body.id,
+            join_request_id: joinRequest.id
+        });
+    });
+
     test('approving a join request answers 503 and leaves it pending', async () => {
         const admin = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(admin);

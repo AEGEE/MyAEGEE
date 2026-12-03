@@ -25,16 +25,24 @@ exports.OPERATIONS = listOperations(spec).map((operation) => {
 
 exports.createFixtures = createFixtures;
 
+// Only the member who sent a join request can change it: these go to the superadmin's own one.
+const OWN_JOIN_REQUEST = ['updateJoinRequest', 'withdrawJoinRequest'];
+
+// The body that the path of an operation is under.
+exports.bodyOf = (operation, data) => (OWN_JOIN_REQUEST.includes(operation.operationId) ? data.requestedBody : data.body);
+
 // A value that exists for every parameter in a path.
 const pathValues = (operation, data) => ({
     user_id: data.member.id,
-    body_id: data.body.id,
+    body_id: exports.bodyOf(operation, data).id,
     circle_id: data.circle.id,
     permission_id: data.permission.id,
     // The signup route takes the URL of a campaign, the other routes also its ID.
     campaign_id: operation.template.startsWith('/signup/') ? data.campaign.url : data.campaign.id,
     membership_id: operation.template.startsWith('/circles/') ? data.circleMembership.id : data.membership.id,
-    request_id: data.joinRequest.id,
+    // Changing the superadmin's own request comes before withdrawing it in openapi.yaml, so a
+    // sweep can do both in turn.
+    request_id: OWN_JOIN_REQUEST.includes(operation.operationId) ? data.ownJoinRequest.id : data.joinRequest.id,
     payment_id: data.payment.id,
     category_id: data.category.id,
     link_id: data.link.id

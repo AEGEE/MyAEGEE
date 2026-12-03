@@ -320,7 +320,7 @@ const MAIL_LINKS: [RegExp, (parameters: Record<string, unknown>) => unknown][] =
     [/^confirm_email\.html$/, (parameters) => `/confirm_signup?token=${parameters.token}`],
     [/^password_reset\.html$/, (parameters) => `/password_confirm?token=${parameters.token}`],
     [/^mail_change\.html$/, (parameters) => `/mail-change?token=${parameters.token}`],
-    [/^member_joined\.html$/, (parameters) => `/bodies/${parameters.body_id}`],
+    [/^(member_joined|join_request_updated)\.html$/, (parameters) => `/bodies/${parameters.body_id}`],
     [/^workspace_(new|deleted)_member\.html$/, (parameters) => `/members/${parameters.user_id}`],
     [/^candidate_applied\.html$/, (parameters) => `/statutory/${(parameters.position as { event_id: number }).event_id}`],
     [/^events_(event_created|event_updated|status_changed|european_status_changed|submitted|spc_info)\.html$/, (parameters) => `/events/${(parameters.event as { url: string }).url}`],

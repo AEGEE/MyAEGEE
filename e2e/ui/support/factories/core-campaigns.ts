@@ -78,13 +78,13 @@ export const bodyCampaign = (overrides: Partial<BodyCampaign> = {}): BodyCampaig
 };
 
 // A request to join a body, as `GET core /bodies/:id/join-requests` lists it: with the member who
-// asked. A rejected request is deleted, so the status is pending or approved.
+// asked. A rejected request is deleted, so the status is pending, approved or withdrawn.
 export interface JoinRequest {
     id: number;
     user_id: number;
     body_id: number;
     motivation: string | null;
-    status: 'pending' | 'approved';
+    status: 'pending' | 'approved' | 'withdrawn';
     user: MemberListItem;
     created_at: string;
     updated_at: string;

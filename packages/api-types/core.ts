@@ -1026,6 +1026,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/bodies/{body_id}/join-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A body id, or the three-letter code of the body (in any case). */
+                body_id: components["parameters"]["BodyId"];
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change the motivation of your own join request
+         * @description Only the member who sent the request can change it, and only while it is pending. A
+         *     missing motivation clears it. If the motivation changed, the body and the members who
+         *     can process its join requests are mailed after the answer; if that mail fails, the
+         *     change stays and the failure is logged.
+         */
+        put: operations["updateJoinRequest"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bodies/{body_id}/join-requests/{request_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A body id, or the three-letter code of the body (in any case). */
+                body_id: components["parameters"]["BodyId"];
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Withdraw your own join request
+         * @description Only the member who sent the request can withdraw it, and only while it is pending. The
+         *     request is kept with the status `withdrawn`, so that the board sees it; the board is not
+         *     mailed. Asking to join again replaces it with a new request.
+         */
+        put: operations["withdrawJoinRequest"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bodies/{body_id}/join-requests/{request_id}/status": {
         parameters: {
             query?: never;
@@ -1935,10 +1988,10 @@ export interface components {
             meta: components["schemas"]["ListMeta"];
         };
         /**
-         * @description A rejected request is deleted, so that the member can ask again.
+         * @description A rejected request is deleted, so that the member can ask again. A withdrawn one is kept, so that the board sees it, until the member asks again.
          * @enum {string}
          */
-        JoinRequestStatus: "pending" | "approved";
+        JoinRequestStatus: "pending" | "approved" | "withdrawn";
         JoinRequest: {
             id: number;
             motivation: string | null;
@@ -4616,7 +4669,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             413: components["responses"]["BodyTooLarge"];
             415: components["responses"]["BodyNotReadable"];
-            /** @description The caller asked already, is a member of the body already, or the body is deleted. */
+            /** @description The caller asked already and did not withdraw, is a member of the body already, or the body is deleted. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4863,6 +4916,113 @@ export interface operations {
             404: components["responses"]["NotFound"];
         };
     };
+    updateJoinRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A body id, or the three-letter code of the body (in any case). */
+                body_id: components["parameters"]["BodyId"];
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    motivation?: string | null;
+                } & {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description The changed join request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinRequestResponse"];
+                };
+            };
+            /** @description A request id that is not a number, or a request that is not pending. A text in the request body that contains the character U+0000, or a compressed body that does not decompress, also answers 400. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description The request was sent by somebody else. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["BodyTooLarge"];
+            415: components["responses"]["BodyNotReadable"];
+            /** @description A motivation that is a list or an object. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    withdrawJoinRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A body id, or the three-letter code of the body (in any case). */
+                body_id: components["parameters"]["BodyId"];
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The withdrawn join request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinRequestResponse"];
+                };
+            };
+            /** @description A request id that is not a number, or a request that is not pending. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            /** @description The request was sent by somebody else. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
     setJoinRequestStatus: {
         parameters: {
             query?: never;
@@ -4894,7 +5054,7 @@ export interface operations {
                     "application/json": components["schemas"]["MessageResponse"];
                 };
             };
-            /** @description A request id that is not a number, another status than approved or rejected, or a request that was processed already. A text in the request body that contains the character U+0000, or a compressed body that does not decompress, also answers 400. */
+            /** @description A request id that is not a number, another status than approved or rejected, or a request that was processed or withdrawn already. A text in the request body that contains the character U+0000, or a compressed body that does not decompress, also answers 400. */
             400: {
                 headers: {
                     [name: string]: unknown;

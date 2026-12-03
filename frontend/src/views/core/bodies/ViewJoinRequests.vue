@@ -26,10 +26,15 @@
 
           <b-table-column field="motivation" label="Motivation" v-slot="props">
             {{ props.row.motivation }}
+            <span class="help" v-if="wasEdited(props.row)">Edited {{ props.row.updated_at | datetime }}</span>
           </b-table-column>
 
           <b-table-column field="created_at" label="Date" sortable v-slot="props">
             {{ props.row.created_at | datetime }}
+          </b-table-column>
+
+          <b-table-column field="status" label="Status" v-slot="props">
+            <span :class="['tag', statusClass(props.row.status)]">{{ props.row.status | capitalize }}</span>
           </b-table-column>
 
           <b-table-column label="Approve" :visible="canProcess" v-slot="props">
@@ -105,6 +110,14 @@ export default {
     ...mapGetters(['services'])
   },
   methods: {
+    statusClass (status) {
+      return { pending: 'is-warning', approved: 'is-success' }[status] || 'is-light'
+    },
+    // Only the member changes a pending request, and only its motivation.
+    wasEdited (request) {
+      return request.status === 'pending'
+        && new Date(request.updated_at).getTime() - new Date(request.created_at).getTime() > 1000
+    },
     askSetMemberApproved (member, approved) {
       const title = (approved ? 'Approve' : 'Reject') + ' ' + member.user.first_name + ' ' + member.user.last_name
       const message = 'Are you sure you want to <b>'

@@ -1617,7 +1617,7 @@ paths:
         '413': {$ref: '#/components/responses/BodyTooLarge'}
         '415': {$ref: '#/components/responses/BodyNotReadable'}
         '422':
-          description: The caller asked already, is a member of the body already, or the body is deleted.
+          description: The caller asked already and did not withdraw, is a member of the body already, or the body is deleted.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ErrorResponse'}
@@ -1783,6 +1783,90 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /bodies/{body_id}/join-requests/{request_id}:
+    parameters:
+      - $ref: '#/components/parameters/BodyId'
+      - name: request_id
+        in: path
+        required: true
+        schema: {type: integer}
+    put:
+      operationId: updateJoinRequest
+      summary: Change the motivation of your own join request
+      description: |
+        Only the member who sent the request can change it, and only while it is pending. A
+        missing motivation clears it. If the motivation changed, the body and the members who
+        can process its join requests are mailed after the answer; if that mail fails, the
+        change stays and the failure is logged.
+      tags: [join-requests]
+      x-permission: authenticated; only the member who sent the request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                motivation: {type: [string, 'null']}
+              additionalProperties: true
+      responses:
+        '200':
+          description: The changed join request.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/JoinRequestResponse'}
+        '400':
+          description: 'A request id that is not a number, or a request that is not pending. A text in the request body that contains the character U+0000, or a compressed body that does not decompress, also answers 400.'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          description: The request was sent by somebody else.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorResponse'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413': {$ref: '#/components/responses/BodyTooLarge'}
+        '415': {$ref: '#/components/responses/BodyNotReadable'}
+        '422':
+          description: A motivation that is a list or an object.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorResponse'}
+  /bodies/{body_id}/join-requests/{request_id}/withdraw:
+    parameters:
+      - $ref: '#/components/parameters/BodyId'
+      - name: request_id
+        in: path
+        required: true
+        schema: {type: integer}
+    put:
+      operationId: withdrawJoinRequest
+      summary: Withdraw your own join request
+      description: |
+        Only the member who sent the request can withdraw it, and only while it is pending. The
+        request is kept with the status `withdrawn`, so that the board sees it; the board is not
+        mailed. Asking to join again replaces it with a new request.
+      tags: [join-requests]
+      x-permission: authenticated; only the member who sent the request
+      responses:
+        '200':
+          description: The withdrawn join request.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/JoinRequestResponse'}
+        '400':
+          description: A request id that is not a number, or a request that is not pending.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorResponse'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403':
+          description: The request was sent by somebody else.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorResponse'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /bodies/{body_id}/join-requests/{request_id}/status:
     parameters:
       - $ref: '#/components/parameters/BodyId'
@@ -1815,7 +1899,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/MessageResponse'}
         '400':
-          description: 'A request id that is not a number, another status than approved or rejected, or a request that was processed already. A text in the request body that contains the character U+0000, or a compressed body that does not decompress, also answers 400.'
+          description: 'A request id that is not a number, another status than approved or rejected, or a request that was processed or withdrawn already. A text in the request body that contains the character U+0000, or a compressed body that does not decompress, also answers 400.'
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ErrorResponse'}
@@ -3320,9 +3404,9 @@ components:
         meta: {$ref: '#/components/schemas/ListMeta'}
       additionalProperties: false
     JoinRequestStatus:
-      description: A rejected request is deleted, so that the member can ask again.
+      description: A rejected request is deleted, so that the member can ask again. A withdrawn one is kept, so that the board sees it, until the member asks again.
       type: string
-      enum: [pending, approved]
+      enum: [pending, approved, withdrawn]
     JoinRequest:
       type: object
       required: [id, motivation, status, created_at, updated_at, user_id, body_id]

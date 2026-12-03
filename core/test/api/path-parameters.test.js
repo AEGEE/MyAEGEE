@@ -6,6 +6,7 @@ const {
     OPERATIONS,
     createFixtures,
     buildPath,
+    bodyOf,
     snapshot
 } = require('../scripts/route-table');
 
@@ -81,7 +82,7 @@ describe('Path parameters', () => {
     });
 
     test('covers every parameter of every route', () => {
-        expect(rows.length).toEqual(85);
+        expect(rows.length).toEqual(89);
         expect([...new Set(rows.map((row) => row.name))].sort()).toEqual(Object.keys(PARAMETERS).sort());
     });
 
@@ -142,13 +143,15 @@ describe('Path parameters', () => {
 
         test.each(changes)('$title works like for the ID', async (operation) => {
             // The row that updates the body gives it another code.
-            await data.body.reload();
+            const body = bodyOf(operation, data);
+            await body.reload();
 
             const res = await request({
-                path: buildPath(operation, data, { body_id: data.body.code }),
+                path: buildPath(operation, data, { body_id: body.code }),
                 method: 'PUT',
                 headers: { 'X-Auth-Token': data.token.value },
-                body: operation.body(data)
+                // Withdrawing a join request takes no body.
+                body: operation.body ? operation.body(data) : undefined
             });
 
             expect(res.statusCode).toEqual(200);

@@ -42,7 +42,7 @@ describe('Authentication required', () => {
     test('covers every route but the public ones', () => {
         const others = OPERATIONS.filter((operation) => operation.auth !== 'required').map((operation) => operation.title);
 
-        expect(operations.length).toEqual(85);
+        expect(operations.length).toEqual(87);
         expect(others.sort()).toEqual([
             'GET /bodies',
             'GET /bodies/{body_id}',

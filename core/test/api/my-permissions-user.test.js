@@ -202,6 +202,30 @@ describe('My permissions for user', () => {
         expect(res.body.data[0].combined).toEqual('join_request:action:object');
     });
 
+    test('should not list a join_request permission for a withdrawn join request', async () => {
+        const user = await generator.createUser();
+        const token = await generator.createAccessToken(user);
+
+        const permission = await generator.createPermission({ scope: 'join_request', action: 'action', object: 'object' });
+        const body = await generator.createBody();
+        const circle = await generator.createCircle({ body_id: body.id });
+        const otherUser = await generator.createUser();
+
+        await generator.createCirclePermission(circle, permission);
+        await generator.createBodyMembership(body, user);
+        await generator.createJoinRequest(body, otherUser, { status: 'withdrawn' });
+        await generator.createCircleMembership(circle, user);
+
+        const res = await request({
+            path: '/members/' + otherUser.id + '/my_permissions',
+            method: 'GET',
+            headers: { 'X-Auth-Token': token.value }
+        });
+
+        expect(res.statusCode).toEqual(200);
+        expect(res.body.data).toEqual([]);
+    });
+
     describe('where a local permission counts', () => {
         // A member of a circle of the body which has the local permission, like a board member.
         const createLocalHolder = async (body) => {
