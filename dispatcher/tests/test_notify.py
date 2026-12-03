@@ -68,6 +68,17 @@ def test_the_same_notification_is_sent_once_within_the_cooldown(requests):
     assert [request["payload"]["body"] for request in sent] == ["1", "3"]
 
 
+def test_the_first_notification_is_sent_right_after_boot(requests, monkeypatch):
+    sent, _ = requests
+    # The monotonic clock counts from boot, so a fresh machine or CI runner starts near 0.
+    monkeypatch.setattr(notify.time, "monotonic", lambda: 1.0)
+
+    assert notify.notify("Title", "Body") is True
+    assert notify.notify("Title", "Body") is False
+
+    assert len(sent) == 1
+
+
 def test_the_cooldown_ends(requests, monkeypatch):
     sent, _ = requests
     clock = iter([1000.0, 1000.0 + notify.NOTIFY_COOLDOWN_SECONDS + 1])
