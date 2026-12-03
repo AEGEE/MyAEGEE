@@ -80,9 +80,10 @@ This monorepo uses **independent versioning** with `semantic-release-monorepo` -
    - Determines affected modules based on the files each commit changes
    - Runs semantic-release for each affected module
    - Creates version tags (e.g., `core@1.40.2`)
-   - Updates CHANGELOGs
    - Builds and pushes Docker images
-   - Creates GitHub releases
+   - Creates GitHub releases, with the release notes
+
+**Where the version lives:** in the release tags. Releases don't commit to `stable` (the per-module release jobs run at the same time and would race each other pushing), so each module's `package.json` keeps the placeholder version `0.0.0-development`. The Docker build writes the real version into the image's `package.json`, which the healthcheck and Bugsnag report: the release, such as `1.40.2`, or for a build without a release the last release and the commit, such as `1.40.2-g61b6c72` (`.circleci/package-version.sh`). The release notes are on [GitHub releases](https://github.com/AEGEE/MyAEGEE/releases); there are no CHANGELOG files.
 
 ### Release bot credentials
 
