@@ -8,19 +8,12 @@
             >Your profile has the following issues and you have to fix them before using the
               system:</strong
             >
-            <ul>
+            <ul aria-label="Problems with your profile">
               <li v-for="(error, key) in validationErrors" :key="key">{{ error }}</li>
             </ul>
           </div>
         </div>
       </template>
-
-      <div class="notification is-info" role="status" v-if="pendingJoinRequests.length">
-        <p v-for="request in pendingJoinRequests" :key="request.body_id">
-          Your request to join {{ bodyName(request.body_id) }} is waiting for its board.
-          You can use MyAEGEE once a board member has accepted it.
-        </p>
-      </div>
 
       <form
         @submit.prevent="saveUser()"
@@ -117,6 +110,41 @@
           contact us at <a href="mailto:network@aegee.eu">network@aegee.eu</a>.
         </p>
       </div>
+
+      <section v-if="pendingJoinRequests.length" aria-labelledby="pending-join-requests-title">
+        <hr />
+        <h2 class="label" id="pending-join-requests-title">Your pending join requests</h2>
+        <p class="help">
+          Each request waits for the board of its body.
+          You can use MyAEGEE once a board member has accepted one.
+        </p>
+        <ul class="pending-join-requests">
+          <li class="box" v-for="request in pendingJoinRequests" :key="request.id">
+            <div class="pending-join-request-head">
+              <p>
+                <strong>{{ bodyOf(request).name }}</strong>
+                <span class="has-text-grey" v-if="request.created_at">· sent {{ request.created_at | date }}</span>
+              </p>
+              <div class="buttons">
+                <button
+                  type="button"
+                  class="button is-small is-info"
+                  :aria-label="'Edit motivation for ' + bodyOf(request).name"
+                  @click="openJoinRequestModal(bodyOf(request), request)"
+                >Edit motivation</button>
+                <button
+                  type="button"
+                  class="button is-small is-danger is-outlined"
+                  :aria-label="'Withdraw join request to ' + bodyOf(request).name"
+                  @click="askToWithdraw(request)"
+                >Withdraw</button>
+              </div>
+            </div>
+            <p class="pending-join-request-motivation" v-if="request.motivation">{{ request.motivation }}</p>
+            <p class="has-text-grey is-italic" v-else>No motivation given</p>
+          </li>
+        </ul>
+      </section>
     </div>
   </div>
 </template>
@@ -126,6 +154,7 @@ import escapeHtml from 'src/methods/escape-html'
 import pick from 'lodash/pick'
 import { mapGetters } from 'vuex'
 import moment from 'moment'
+import JoinRequestModal from '../bodies/JoinRequestModal.vue'
 import { RESTRICTED_EMAILS, ALLOWED_BODY_TYPES, isRestrictedEmail } from '../../../validate-user'
 
 export default {
@@ -206,55 +235,63 @@ export default {
         })
     },
     askToJoinBody (bodyId) {
-      const selectedBody = this.bodies.find((body) => body.id === bodyId)
-
-      this.$buefy.dialog.prompt({
-        title: 'Join body',
-        message: this.getJoinRequestMessage(selectedBody),
-        inputAttrs: {
-          'aria-label': 'Motivation',
-          placeholder: 'Motivation',
-          required: false
-        },
-        onConfirm: (motivation) => this.joinBody(bodyId, motivation)
+      this.openJoinRequestModal(this.bodies.find((body) => body.id === bodyId), null)
+    },
+    // Asks to join a body, or, with a join request, changes its motivation.
+    openJoinRequestModal (body, joinRequest) {
+      this.$buefy.modal.open({
+        component: JoinRequestModal,
+        hasModalCard: true,
+        trapFocus: true,
+        ariaLabel: joinRequest ? 'Edit join request' : 'Join body',
+        props: {
+          // A programmatically opened modal has no access to the store, the services and
+          // the notifications, so they are passed (https://github.com/buefy/buefy/issues/55).
+          body,
+          joinRequest,
+          services: this.services,
+          showError: this.$root.showError,
+          showSuccess: this.$root.showSuccess,
+          onSaved: (saved) => this.joinRequestSaved(saved)
+        }
       })
     },
-    joinBody (bodyId, motivation) {
-      this.isLoading = true
+    joinRequestSaved (saved) {
+      // The member stays here until the board accepts; the list shows the request.
+      const index = this.user.join_requests.findIndex((request) => request.id === saved.id)
+      if (index === -1) {
+        this.user.join_requests.push(saved)
+      } else {
+        this.user.join_requests.splice(index, 1, saved)
+      }
+    },
+    askToWithdraw (request) {
+      const name = this.bodyOf(request).name
+
+      this.$buefy.dialog.confirm({
+        title: 'Withdraw join request',
+        message: 'Are you sure you want to <b>withdraw</b> your request to join ' + this.escapeHtml(name) + '? You can ask again later.',
+        confirmText: 'Withdraw',
+        type: 'is-danger',
+        hasIcon: true,
+        onConfirm: () => this.withdraw(request)
+      })
+    },
+    withdraw (request) {
       this.axios
-        .post(this.services['core'] + '/bodies/' + bodyId + '/join-requests', {
-          motivation
-        })
-        .then(() => {
-          this.$root.showSuccess(
-            'Join request is sent. Please wait until a board members accepts it.'
-          )
-          this.isLoading = false
-          // The member stays here until the board accepts; the page says so.
-          this.user.join_requests.push({ body_id: bodyId, status: 'pending' })
+        .put(this.services['core'] + '/bodies/' + request.body_id + '/join-requests/' + request.id + '/withdraw')
+        .then((response) => {
+          this.$root.showSuccess('Your join request is withdrawn.')
+          this.joinRequestSaved(response.data.data)
         })
         .catch((err) => {
-          this.isLoading = false
-          if (err.response && err.response.status === 422) {
-            this.$root.showError("You've already requested to join this body.")
-          } else {
-            this.$root.showError('Could not send join request', err)
-          }
+          this.$root.showError('Could not withdraw your join request', err)
         })
     },
-    getJoinRequestMessage (body) {
-      // A body is always chosen: the button waits for it.
-      const contactDetails = [
-        'Local email: ' + this.escapeHtml(body.email),
-        body.website ? 'Website: ' + this.escapeHtml(body.website) : null
-      ].filter(Boolean).join('<br>')
-
-      return 'To help the Local process your join request more efficiently, we strongly encourage you to also contact the Local board directly by email after submitting your request. Introducing yourself and expressing your motivation to join can help the Local get to know you, support the onboarding process, and avoid delays in communication.<br><br>' + contactDetails
-    },
     escapeHtml,
-    bodyName (bodyId) {
-      const body = this.allBodies.find((b) => b.id === bodyId)
-      return body ? body.name : 'a body'
+    // The body of a join request; one that is gone has no name any more.
+    bodyOf (request) {
+      return this.allBodies.find((b) => b.id === request.body_id) || { id: request.body_id, name: 'a body' }
     },
     changeEmail (newEmail) {
       if (isRestrictedEmail(newEmail)) {
@@ -320,5 +357,27 @@ export default {
 <style scoped>
 #checkbox {
   margin-left: 0.5vw;
+}
+
+.pending-join-requests {
+  list-style: none;
+  margin: 0.75rem 0 0;
+}
+
+.pending-join-request-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pending-join-request-head .buttons {
+  margin-bottom: 0;
+}
+
+.pending-join-request-motivation {
+  margin-top: 0.5rem;
+  white-space: pre-line;
 }
 </style>

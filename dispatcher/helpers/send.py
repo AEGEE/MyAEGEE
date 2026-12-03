@@ -35,6 +35,7 @@ MAIL_SUBJECTS = {
         "MAIL_CHANGE_NOTICE": 'MyAEGEE: Your email was changed',
         "PASSWORD_RESET": 'MyAEGEE: Password reset request',
         "NEW_JOIN_REQUEST": 'MyAEGEE: New join request for your body',
+        "JOIN_REQUEST_UPDATED": 'MyAEGEE: A join request for your body was updated',
         "NEW_MEMBER": 'MyAEGEE: Welcome to AEGEE'
     },
     "EVENTS": {
@@ -94,6 +95,7 @@ MAIL_TEMPLATES = {
         "MAIL_CHANGE_NOTICE": 'mail_change_notice',
         "PASSWORD_RESET": 'password_reset',
         "NEW_JOIN_REQUEST": 'member_joined',
+        "JOIN_REQUEST_UPDATED": 'join_request_updated',
         "NEW_MEMBER": 'new_member'
     },
     "EVENTS": {

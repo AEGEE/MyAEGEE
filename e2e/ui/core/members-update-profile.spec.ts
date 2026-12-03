@@ -27,6 +27,9 @@ const showBodies = (api: ApiMock, bodies: Body[] = BODIES) => api.json('GET core
 const save = (page: Page) => page.getByRole('button', { name: 'Save user' });
 const issues = (page: Page) => page.getByText('Your profile has the following issues and you have to fix them before using the system:');
 const saved = (api: ApiMock) => api.callsTo('PUT core /members/:id').map((call) => [call.params.id, call.body]);
+const pending = (page: Page) => page.getByRole('region', { name: 'Your pending join requests' });
+// The problems with the profile, without the pending join requests that are listed below them.
+const problems = (page: Page) => page.getByRole('list', { name: 'Problems with your profile' }).getByRole('listitem');
 
 test.describe('completing the profile', () => {
     test('a member without privacy consent is sent here, agrees and goes on', async ({ page, api, me }) => {
@@ -199,13 +202,15 @@ test.describe('completing the profile', () => {
             await expect(prompt).toContainText('Local email: board@antenna.example.org');
             await expect(prompt).toContainText('Website: https://antenna.example.org');
             await prompt.getByRole('textbox', { name: 'Motivation' }).fill('I like it');
-            await prompt.getByRole('button', { name: 'OK' }).click();
+            await prompt.getByRole('button', { name: 'Send join request' }).click();
 
-            await expect(toast(page, 'Join request is sent. Please wait until a board members accepts it.')).toBeVisible();
+            await expect(toast(page, 'Join request is sent. Please wait until a board member accepts it.')).toBeVisible();
             await expect.poll(() => api.callsTo('POST core /bodies/:id/join-requests').map((call) => [call.params.id, call.body])).toEqual([['1', { motivation: 'I like it' }]]);
-            // The member is still asked for a local until the board accepts, and is told so.
-            await expect(page.getByRole('status').filter({ hasText: 'Your request to join AEGEE-Antenna is waiting for its board' })).toBeVisible();
-            await expect(page.getByRole('main').getByRole('listitem')).toHaveText(['You should be a member of at least 1 local.']);
+            // The member is still asked for a local until the board accepts, and sees the request.
+            await expect(pending(page).getByRole('listitem')).toHaveCount(1);
+            await expect(pending(page).getByRole('listitem')).toContainText('AEGEE-Antenna');
+            await expect(pending(page).getByRole('listitem')).toContainText('I like it');
+            await expect(problems(page)).toHaveText(['You should be a member of at least 1 local.']);
         });
 
         test('the prompt shows only the email of a local without a website, as text', async ({ page, api, me }) => {
@@ -219,31 +224,128 @@ test.describe('completing the profile', () => {
             const prompt = dialog(page, 'Join body');
             await expect(prompt).toContainText('Local email: contact@example.org');
             await expect(prompt).not.toContainText('Website:');
-            await prompt.getByRole('button', { name: 'OK' }).click();
+            await prompt.getByRole('button', { name: 'Send join request' }).click();
 
-            await expect(toast(page, 'Join request is sent. Please wait until a board members accepts it.')).toBeVisible();
+            await expect(toast(page, 'Join request is sent. Please wait until a board member accepts it.')).toBeVisible();
+            await expect(pending(page).getByRole('listitem')).toContainText('No motivation given');
             // Without a motivation it is empty.
             await expect.poll(() => api.callsTo('POST core /bodies/:id/join-requests').map((call) => [call.params.id, call.body])).toEqual([['2', { motivation: '' }]]);
         });
 
-        test('a pending join request is mentioned when the page opens', async ({ page, api, me }) => {
+        test('the pending join requests are listed when the page opens', async ({ page, api, me }) => {
+            me!.bodies = [];
+            me!.join_requests = [{ id: 9, body_id: 1, user_id: me!.id, status: 'pending', motivation: 'I like it', created_at: '2027-02-10T09:30:00.000Z' }];
+            showBodies(api);
+
+            await page.goto('/profile/update');
+
+            const item = pending(page).getByRole('listitem');
+            await expect(item).toHaveCount(1);
+            await expect(item).toContainText('AEGEE-Antenna');
+            await expect(item).toContainText('sent 2027-02-10');
+            await expect(item).toContainText('I like it');
+            await expect(pending(page)).toContainText('You can use MyAEGEE once a board member has accepted one.');
+            await expect(item.getByRole('button', { name: 'Edit motivation for AEGEE-Antenna' })).toBeVisible();
+            await expect(item.getByRole('button', { name: 'Withdraw join request to AEGEE-Antenna' })).toBeVisible();
+        });
+
+        test('only pending requests are listed, also to a body that is gone', async ({ page, api, me }) => {
+            me!.bodies = [];
+            me!.join_requests = [
+                { id: 9, body_id: 99, user_id: me!.id, status: 'pending', motivation: null },
+                { id: 10, body_id: 1, user_id: me!.id, status: 'approved', motivation: null },
+                { id: 11, body_id: 2, user_id: me!.id, status: 'withdrawn', motivation: null }
+            ];
+            showBodies(api);
+
+            await page.goto('/profile/update');
+
+            await expect(pending(page).getByRole('listitem')).toHaveCount(1);
+            await expect(pending(page).getByRole('listitem')).toContainText('a body');
+            await expect(pending(page).getByRole('listitem')).toContainText('No motivation given');
+        });
+
+        test('nothing is listed without pending join requests', async ({ page, api, me }) => {
+            me!.bodies = [];
+            me!.join_requests = [{ id: 11, body_id: 2, user_id: me!.id, status: 'withdrawn', motivation: null }];
+            showBodies(api);
+
+            await page.goto('/profile/update');
+
+            await expect(page.getByRole('button', { name: 'Join body' })).toBeVisible();
+            await expect(pending(page)).toHaveCount(0);
+        });
+
+        test('changes the motivation of a pending join request', async ({ page, api, me }) => {
             me!.bodies = [];
             me!.join_requests = [{ id: 9, body_id: 1, user_id: me!.id, status: 'pending', motivation: 'I like it' }];
             showBodies(api);
-
+            api.json('PUT core /bodies/:id/join-requests/:request_id', ok({ id: 9, body_id: 1, user_id: me!.id, status: 'pending', motivation: 'I moved to this city' }));
             await page.goto('/profile/update');
 
-            await expect(page.getByRole('status').filter({ hasText: 'Your request to join AEGEE-Antenna is waiting for its board' })).toBeVisible();
+            await pending(page).getByRole('button', { name: 'Edit motivation for AEGEE-Antenna' }).click();
+            const modal = dialog(page, 'Edit join request');
+            // Asking again is not what this is about: no advice on contacting the board.
+            await expect(modal).not.toContainText('we strongly encourage you');
+            const motivation = modal.getByRole('textbox', { name: 'Motivation' });
+            await expect(motivation).toHaveValue('I like it');
+            await motivation.fill('I moved to this city');
+            await modal.getByRole('button', { name: 'Save motivation' }).click();
+
+            await expect(toast(page, 'Your motivation is saved.')).toBeVisible();
+            await expect(modal).toBeHidden();
+            await expect.poll(() => api.callsTo('PUT core /bodies/:id/join-requests/:request_id').map((call) => [call.params, call.body]))
+                .toEqual([[{ id: '1', request_id: '9' }, { motivation: 'I moved to this city' }]]);
+            await expect(pending(page).getByRole('listitem')).toContainText('I moved to this city');
         });
 
-        test('a pending join request to a body that is gone is mentioned too', async ({ page, api, me }) => {
+        test('a motivation that is not saved says why and stays as it was', async ({ page, api, me }) => {
             me!.bodies = [];
-            me!.join_requests = [{ id: 9, body_id: 99, user_id: me!.id, status: 'pending', motivation: null }, { id: 10, body_id: 1, user_id: me!.id, status: 'approved', motivation: null }];
+            me!.join_requests = [{ id: 9, body_id: 1, user_id: me!.id, status: 'pending', motivation: 'I like it' }];
             showBodies(api);
-
+            api.on('PUT core /bodies/:id/join-requests/:request_id', { status: 400, json: { success: false, message: 'Only a pending join request can be changed.' } });
             await page.goto('/profile/update');
 
-            await expect(page.getByRole('status').filter({ hasText: 'Your request to join' })).toHaveText(/^\s*Your request to join a body is waiting for its board\./);
+            await pending(page).getByRole('button', { name: 'Edit motivation for AEGEE-Antenna' }).click();
+            const modal = dialog(page, 'Edit join request');
+            await modal.getByRole('textbox', { name: 'Motivation' }).fill('Something else');
+            await modal.getByRole('button', { name: 'Save motivation' }).click();
+
+            await expect(toast(page, 'Could not save your motivation: Only a pending join request can be changed.')).toBeVisible();
+            await expect(modal).toBeVisible();
+            await modal.getByRole('button', { name: 'Cancel' }).click();
+            await expect(pending(page).getByRole('listitem')).toContainText('I like it');
+        });
+
+        test('withdraws a pending join request after asking', async ({ page, api, me }) => {
+            me!.bodies = [];
+            me!.join_requests = [{ id: 9, body_id: 1, user_id: me!.id, status: 'pending', motivation: 'I like it' }];
+            showBodies(api);
+            api.json('PUT core /bodies/:id/join-requests/:request_id/withdraw', ok({ id: 9, body_id: 1, user_id: me!.id, status: 'withdrawn', motivation: 'I like it' }));
+            await page.goto('/profile/update');
+
+            await pending(page).getByRole('button', { name: 'Withdraw join request to AEGEE-Antenna' }).click();
+            const confirm = dialog(page, 'Withdraw join request');
+            await expect(confirm).toContainText('Are you sure you want to withdraw your request to join AEGEE-Antenna? You can ask again later.');
+            await confirm.getByRole('button', { name: 'Withdraw' }).click();
+
+            await expect(toast(page, 'Your join request is withdrawn.')).toBeVisible();
+            await expect.poll(() => api.callsTo('PUT core /bodies/:id/join-requests/:request_id/withdraw').map((call) => call.params)).toEqual([{ id: '1', request_id: '9' }]);
+            await expect(pending(page)).toHaveCount(0);
+        });
+
+        test('a join request that is not withdrawn says why and stays listed', async ({ page, api, me }) => {
+            me!.bodies = [];
+            me!.join_requests = [{ id: 9, body_id: 1, user_id: me!.id, status: 'pending', motivation: 'I like it' }];
+            showBodies(api);
+            api.on('PUT core /bodies/:id/join-requests/:request_id/withdraw', { status: 500, json: { success: false, message: 'Something went wrong on the server.' } });
+            await page.goto('/profile/update');
+
+            await pending(page).getByRole('button', { name: 'Withdraw join request to AEGEE-Antenna' }).click();
+            await dialog(page, 'Withdraw join request').getByRole('button', { name: 'Withdraw' }).click();
+
+            await expect(toast(page, 'Could not withdraw your join request: Something went wrong on the server.')).toBeVisible();
+            await expect(pending(page).getByRole('listitem')).toHaveCount(1);
         });
 
         test('Join body waits for a choice', async ({ page, api, me }) => {
@@ -275,7 +377,7 @@ test.describe('completing the profile', () => {
 
             await page.getByRole('combobox', { name: /^Body/ }).selectOption({ label: 'AEGEE-Antenna' });
             await page.getByRole('button', { name: 'Join body' }).click();
-            await dialog(page, 'Join body').getByRole('button', { name: 'OK' }).click();
+            await dialog(page, 'Join body').getByRole('button', { name: 'Send join request' }).click();
 
             await expect(toast(page, 'You\'ve already requested to join this body.')).toBeVisible();
         });
@@ -288,10 +390,10 @@ test.describe('completing the profile', () => {
 
             await page.getByRole('combobox', { name: /^Body/ }).selectOption({ label: 'AEGEE-Antenna' });
             await page.getByRole('button', { name: 'Join body' }).click();
-            await dialog(page, 'Join body').getByRole('button', { name: 'OK' }).click();
+            await dialog(page, 'Join body').getByRole('button', { name: 'Send join request' }).click();
 
             await expect(toast(page, 'Could not send join request: Something went wrong on the server.')).toBeVisible();
-            await expect(page.getByRole('status').filter({ hasText: 'Your request to join' })).toHaveCount(0);
+            await expect(pending(page)).toHaveCount(0);
         });
     });
 

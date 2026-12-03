@@ -176,10 +176,11 @@ exports.createBodyMembership = (body, user) => {
     });
 };
 
-exports.createJoinRequest = (body, user) => {
+exports.createJoinRequest = (body, user, options = {}) => {
     return JoinRequest.create({
         body_id: body.id,
-        user_id: user.id
+        user_id: user.id,
+        ...options
     });
 };
 

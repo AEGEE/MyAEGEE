@@ -18,7 +18,7 @@ const asking = (id: number, first: string, last: string, overrides: Partial<Join
     id, body_id: 1, user: memberListItem({ id: id + 100, first_name: first, last_name: last }), ...overrides
 });
 
-const JANE = asking(61, 'Jane', 'Doe', { motivation: 'I study in this city', created_at: '2027-02-10T09:30:00.000Z' });
+const JANE = asking(61, 'Jane', 'Doe', { motivation: 'I study in this city', created_at: '2027-02-10T09:30:00.000Z', updated_at: '2027-02-10T09:30:00.000Z' });
 const JOHN = asking(62, 'John', 'Roe', { status: 'approved' });
 
 const answer = (api: ApiMock, requests: JoinRequest[] = [JANE, JOHN]): void => {
@@ -58,6 +58,27 @@ test.describe('the join requests of a body', () => {
         const [list] = api.callsTo('GET core /bodies/:id/join-requests');
         expect(list.params).toEqual({ id: '1' });
         expect(Object.fromEntries(list.query)).toEqual({ limit: '30', offset: '0' });
+    });
+
+    test('shows the status of each request, and when a pending one was edited', async ({ page, api }) => {
+        const edited = asking(64, 'Eddy', 'Edits', { created_at: '2027-02-10T09:30:00.000Z', updated_at: '2027-02-11T12:00:00.000Z', motivation: 'A better motivation' });
+        const withdrawn = asking(65, 'Wanda', 'Withdrew', { status: 'withdrawn', created_at: '2027-02-10T09:30:00.000Z', updated_at: '2027-02-12T12:00:00.000Z' });
+        answer(api, [edited, withdrawn, JOHN]);
+
+        await page.goto('/bodies/1/join_requests');
+
+        const table = requestsTable(page);
+        const eddy = tableRows(table).filter({ hasText: 'Eddy Edits' });
+        // 12:00 UTC is 13:00 in Brussels in winter.
+        await expect(await cellOf(table, eddy, 'Motivation')).toHaveText(/A better motivation\s+Edited 2027-02-11 13:00/);
+        await expect(await cellOf(table, eddy, 'Status')).toHaveText('Pending');
+        await expect(eddy.getByRole('button', { name: 'Approve' })).toBeVisible();
+        const wanda = tableRows(table).filter({ hasText: 'Wanda Withdrew' });
+        await expect(await cellOf(table, wanda, 'Status')).toHaveText('Withdrawn');
+        // Only the member changes a pending request: a withdrawn one shows no edit, and no actions.
+        await expect(await cellOf(table, wanda, 'Motivation')).not.toContainText('Edited');
+        await expect(wanda.getByRole('button')).toHaveCount(0);
+        await expect(await cellOf(table, tableRows(table).filter({ hasText: 'John Roe' }), 'Status')).toHaveText('Approved');
     });
 
     test('shows only the pending requests, and all of them again', async ({ page, api }) => {

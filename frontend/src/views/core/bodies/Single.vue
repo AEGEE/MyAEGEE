@@ -311,11 +311,11 @@
 </template>
 
 <script>
-import escapeHtml from 'src/methods/escape-html'
 import { mapGetters } from 'vuex'
 import AddBoundCircleModal from './AddBoundCircleModal'
 import AddMemberModal from './AddMemberModal'
 import ChangeBoardModal from './ChangeBoardModal'
+import JoinRequestModal from './JoinRequestModal.vue'
 
 export default {
   name: 'SingleBody',
@@ -456,46 +456,23 @@ export default {
         })
       }
 
-      this.$buefy.dialog.prompt({
-        title: 'Join body',
-        message: this.getJoinRequestMessage(),
-        inputAttrs: {
-          'aria-label': 'Motivation',
-          placeholder: 'Motivation',
-          required: false
-        },
-        onConfirm: (motivation) => this.joinBody(motivation)
+      this.$buefy.modal.open({
+        component: JoinRequestModal,
+        hasModalCard: true,
+        trapFocus: true,
+        ariaLabel: 'Join body',
+        props: {
+          // A programmatically opened modal has no access to the store, the services and
+          // the notifications, so they are passed (https://github.com/buefy/buefy/issues/55).
+          body: this.body,
+          joinRequest: null,
+          services: this.services,
+          showError: this.$root.showError,
+          showSuccess: this.$root.showSuccess,
+          onSaved: () => { this.isRequestingMembership = true }
+        }
       })
     },
-    joinBody (motivation) {
-      this.isLoading = true
-      this.axios
-        .post(this.services['core'] + '/bodies/' + this.$route.params.id + '/join-requests', {
-          motivation
-        })
-        .then(() => {
-          this.$root.showSuccess('Join request is sent.')
-          this.isLoading = false
-          this.isRequestingMembership = true
-        })
-        .catch((err) => {
-          this.isLoading = false
-          if (err.response && err.response.status === 422) {
-            this.$root.showError("You've already requested to join this body.")
-          } else {
-            this.$root.showError('Could not send join request', err)
-          }
-        })
-    },
-    getJoinRequestMessage () {
-      const contactDetails = [
-        'Local email: ' + this.escapeHtml(this.body.email),
-        this.body.website ? 'Website: ' + this.escapeHtml(this.body.website) : null
-      ].filter(Boolean).join('<br>')
-
-      return 'To help the Local process your join request more efficiently, we strongly encourage you to also contact the Local board directly by email after submitting your request. Introducing yourself and expressing your motivation to join can help the Local get to know you, support the onboarding process, and avoid delays in communication.<br><br>' + contactDetails
-    },
-    escapeHtml,
     fetchCurrentBoards () {
       // Boards are for logged-in members only: the network service would answer a visitor
       // with 401, which sends them to the login page.
@@ -592,8 +569,9 @@ export default {
 
         if (this.loginUser) {
           this.isMember = this.loginUser.bodies.some((body) => body.id === this.body.id)
+          // A withdrawn request does not count: the member may ask again.
           this.isRequestingMembership = this.loginUser.join_requests.some(
-            (request) => request.body_id === this.body.id
+            (request) => request.body_id === this.body.id && request.status === 'pending'
           )
 
           return this.axios

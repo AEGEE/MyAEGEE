@@ -915,6 +915,47 @@
         }
       ]
     },
+    "join_request_updated": {
+      "description": "Notice to a body that somebody changed the motivation of their join request.",
+      "senders": [
+        "core/middlewares/join-requests.js"
+      ],
+      "parameters": {
+        "type": "object",
+        "required": [
+          "member_firstname",
+          "member_lastname",
+          "body_name",
+          "body_id"
+        ],
+        "properties": {
+          "member_firstname": {
+            "type": "string"
+          },
+          "member_lastname": {
+            "type": "string"
+          },
+          "body_name": {
+            "type": "string"
+          },
+          "body_id": {
+            "type": "integer"
+          }
+        }
+      },
+      "examples": [
+        {
+          "name": "join request motivation changed",
+          "sender": "core/middlewares/join-requests.js",
+          "parameters": {
+            "member_firstname": "Ada",
+            "member_lastname": "Lovelace",
+            "body_name": "AEGEE-Delft",
+            "body_id": 12
+          }
+        }
+      ]
+    },
     "mail_change": {
       "description": "Confirmation of a login email change, sent to the new address.",
       "senders": [

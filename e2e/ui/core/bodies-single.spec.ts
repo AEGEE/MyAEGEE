@@ -323,9 +323,10 @@ test.describe('joining and leaving a body', () => {
         await expect(prompt).toContainText('Local email: elsewhere@example.com');
         await expect(prompt).toContainText('Website: https://elsewhere.example.org');
         await prompt.getByRole('textbox', { name: 'Motivation' }).fill('I like it');
-        await prompt.getByRole('button', { name: 'OK' }).click();
+        await prompt.getByRole('button', { name: 'Send join request' }).click();
 
-        await expect(toast(page, 'Join request is sent.')).toBeVisible();
+        await expect(toast(page, 'Join request is sent. Please wait until a board member accepts it.')).toBeVisible();
+        await expect(prompt).toBeHidden();
         await expect(page.getByText('Join request sent')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Ask to join body' })).toHaveCount(0);
         await expect.poll(() => api.callsTo('POST core /bodies/:id/join-requests').map((call) => [call.params, call.body])).toEqual([[{ id: '5' }, { motivation: 'I like it' }]]);
@@ -354,13 +355,23 @@ test.describe('joining and leaving a body', () => {
         await expect(page.getByRole('button', { name: 'Ask to join body' })).toHaveCount(0);
     });
 
+    test('a withdrawn request lets the member ask again', async ({ page, api, me }) => {
+        me!.join_requests = [{ id: 1, body_id: 5, user_id: 2, status: 'withdrawn', motivation: 'x' }];
+        answer(api, bodyDetail({ id: 5 }));
+
+        await page.goto('/bodies/5');
+
+        await expect(page.getByRole('button', { name: 'Ask to join body' })).toBeVisible();
+        await expect(page.getByText('Join request sent')).toHaveCount(0);
+    });
+
     test('says when the member asked already', async ({ page, api }) => {
         answer(api, bodyDetail({ id: 5 }));
         api.on('POST core /bodies/:id/join-requests', { status: 422, json: validationError({ body_id: ['body_id must be unique'], user_id: ['user_id must be unique'] }) });
 
         await page.goto('/bodies/5');
         await page.getByRole('button', { name: 'Ask to join body' }).click();
-        await dialog(page, 'Join body').getByRole('button', { name: 'OK' }).click();
+        await dialog(page, 'Join body').getByRole('button', { name: 'Send join request' }).click();
 
         await expect(toast(page, 'You\'ve already requested to join this body.')).toBeVisible();
         await expect(page.getByRole('button', { name: 'Ask to join body' })).toBeVisible();
@@ -373,7 +384,7 @@ test.describe('joining and leaving a body', () => {
 
         await page.goto('/bodies/5');
         await page.getByRole('button', { name: 'Ask to join body' }).click();
-        await dialog(page, 'Join body').getByRole('button', { name: 'OK' }).click();
+        await dialog(page, 'Join body').getByRole('button', { name: 'Send join request' }).click();
 
         await expect(toast(page, 'Could not send join request: Something went wrong on the server.')).toBeVisible();
     });

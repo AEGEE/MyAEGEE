@@ -28,8 +28,8 @@ test.describe('joining a body', () => {
         await page.getByRole('button', { name: 'Ask to join body' }).click();
         const prompt = dialog(page, 'Join body');
         await prompt.getByRole('textbox', { name: 'Motivation' }).fill('I moved to this city');
-        await prompt.getByRole('button', { name: 'OK' }).click();
-        await expect(toast(page, 'Join request is sent.')).toBeVisible();
+        await prompt.getByRole('button', { name: 'Send join request' }).click();
+        await expect(toast(page, 'Join request is sent. Please wait until a board member accepts it.')).toBeVisible();
         await expect(page.getByText('Join request sent')).toBeVisible();
 
         await loginInBrowser(page, api, 'admin');

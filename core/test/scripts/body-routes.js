@@ -43,6 +43,10 @@ exports.createFixtures = async () => {
     const outsider = await generator.createUser();
     const applicant = await generator.createUser();
     const joinRequest = await generator.createJoinRequest(body, applicant);
+    // Only the member who sent a join request can change it, so the superadmin has one too,
+    // in a body of its own so that it does not show among the join requests of the others.
+    const requestedBody = await generator.createBody();
+    const ownJoinRequest = await generator.createJoinRequest(requestedBody, admin);
 
     const unconfirmed = await generator.createUser({ mail_confirmed_at: null });
     const mailConfirmation = await generator.createMailConfirmation(unconfirmed);
@@ -70,6 +74,8 @@ exports.createFixtures = async () => {
         outsider,
         applicant,
         joinRequest,
+        requestedBody,
+        ownJoinRequest,
         unconfirmed,
         mailConfirmation,
         campaign,
@@ -206,6 +212,13 @@ exports.ROUTES = [
         name: '/bodies/:body_id/members/:membership_id',
         path: (d) => `/bodies/${d.body.id}/members/${d.membership.id}`,
         body: () => ({ comment: 'Comment' }),
+        noBody: 200
+    },
+    {
+        method: 'PUT',
+        name: '/bodies/:body_id/join-requests/:request_id',
+        path: (d) => `/bodies/${d.requestedBody.id}/join-requests/${d.ownJoinRequest.id}`,
+        body: () => ({ motivation: 'Motivation' }),
         noBody: 200
     },
     {

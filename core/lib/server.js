@@ -165,9 +165,11 @@ BodyMembershipsRouter.get('/', bodyMemberships.getMembership);
 BodyMembershipsRouter.put('/', bodyMemberships.updateMembership);
 BodyMembershipsRouter.delete('/', bodyMemberships.deleteMembership);
 
-// Everything related to a specific body membership. Auth only.
+// Everything related to a specific join request. Auth only.
 JoinRequestsRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchBody, fetch.fetchJoinRequest);
 JoinRequestsRouter.put('/status', joinRequests.changeRequestStatus);
+JoinRequestsRouter.put('/withdraw', joinRequests.withdrawJoinRequest);
+JoinRequestsRouter.put('/', joinRequests.updateJoinRequest);
 
 // Everything related to a specific circle. Auth only.
 CirclesRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchCircle);
