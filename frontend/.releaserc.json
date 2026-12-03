@@ -30,13 +30,6 @@
       }
     ],
     [
-      "@semantic-release/changelog",
-      {
-        "changelogFile": "CHANGELOG.md",
-        "changelogTitle": "# frontend Module Changelog"
-      }
-    ],
-    [
       "@semantic-release/npm",
       { 
         "npmPublish": false
