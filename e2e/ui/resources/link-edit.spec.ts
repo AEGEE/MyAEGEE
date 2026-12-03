@@ -46,8 +46,9 @@ test.describe('resources link form', () => {
             description: 'The template every antenna uses for its budget.',
             url: 'https://www.aegee.org/budget-template/'
         }]);
-        // The form and then the manage page ask for the sections.
-        expect(api.callsTo('GET core /resources')).toHaveLength(2);
+        // The form and then the manage page ask for the sections. The URL changes before the manage
+        // page sends its request, so this waits for it.
+        await expect.poll(() => api.callsTo('GET core /resources')).toHaveLength(2);
     });
 
     test('without a section asked for, one has to be chosen first', async ({ page, api }) => {
