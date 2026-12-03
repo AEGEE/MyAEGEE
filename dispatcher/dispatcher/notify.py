@@ -47,7 +47,10 @@ def notify(title: str, body: str, tag: str | None = None,
     """
     key = throttle_key or title
     now = time.monotonic()
-    if now - _last_notified.get(key, 0.0) < NOTIFY_COOLDOWN_SECONDS:
+    # A key that was never sent has no cooldown. Defaulting to 0.0 would throttle it while the
+    # monotonic clock, which counts from boot, is still under NOTIFY_COOLDOWN_SECONDS.
+    last = _last_notified.get(key)
+    if last is not None and now - last < NOTIFY_COOLDOWN_SECONDS:
         logging.debug(f"Notification throttled (cooldown active for key={key!r})")
         return False
     _last_notified[key] = now
