@@ -1,5 +1,5 @@
 # Multi-platform support (linux/amd64, linux/arm64)
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS builder
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
 
 WORKDIR /usr/app/src
 
@@ -22,7 +22,7 @@ RUN if [ -n "$PACKAGE_VERSION" ]; then npm pkg set version="$PACKAGE_VERSION"; f
 # Only used without Traefik (MYAEGEE_GATEWAY=devserver, see docker-compose.devserver.yml):
 # the source is bind-mounted and node_modules lives in a named volume, so this
 # stage has no build steps of its own. Not part of the default (runtime) target.
-FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS devserver
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS devserver
 
 WORKDIR /usr/app/src
 # A new named volume copies this directory's owner, so npm can install as `node`.
