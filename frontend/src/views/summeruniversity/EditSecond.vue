@@ -329,10 +329,14 @@
                   <textarea class="textarea" v-model="marker.description" :aria-label="'Location ' + (index + 1) + ' description'" />
                 </td>
                 <td>
-                  <input type="radio" name="start_loc" v-model="marker.start" :value="true" @change="chooseCity(index, 'start')" :aria-label="'Location ' + (index + 1) + ' is the starting city'" />
+                  <b-radio name="start_loc" v-model="marker.start" :native-value="true" @input="chooseCity(index, 'start')">
+                    <span class="is-sr-only">Location {{ index + 1 }} is the starting city</span>
+                  </b-radio>
                 </td>
                 <td>
-                  <input type="radio" name="end_loc" v-model="marker.end" :value="true" @change="chooseCity(index, 'end')" :aria-label="'Location ' + (index + 1) + ' is the ending city'" />
+                  <b-radio name="end_loc" v-model="marker.end" :native-value="true" @input="chooseCity(index, 'end')">
+                    <span class="is-sr-only">Location {{ index + 1 }} is the ending city</span>
+                  </b-radio>
                 </td>
                 <td>
                   <button type="button" class="button is-danger" :aria-label="'Delete location ' + (index + 1)" @click="deleteLocation(index)">Delete location</button>

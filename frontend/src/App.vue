@@ -85,7 +85,7 @@ html, body, #app, .app-main {
   pointer-events: none;
 
   #nprogress {
-    $color: linear-gradient(to right, #c51c13 20%,#a0c514 20%, #a0c514 40%, #981991 40%, #981991 60%, #fbba00 60%, #fbba00 80%, #1468c5 80%);;
+    $color: linear-gradient(to right, $red-standard 20%, $green-standard 20%, $green-standard 40%, $purple-standard 40%, $purple-standard 60%, $yellow-standard 60%, $yellow-standard 80%, $blue-standard 80%);
 
     .bar {
       background: $color;

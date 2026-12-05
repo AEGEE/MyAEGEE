@@ -145,7 +145,7 @@
         </div>
 
         <div class="field notification is-info" v-if="!isOnlineEvent">
-          <p class="label" style="color: white">Regarding water access</p>
+          <p class="label" style="color: var(--white)">Regarding water access</p>
           <p>
             Please make sure that the participants have access to a reasonable amount of water during the event.
           </p>
@@ -612,7 +612,7 @@
           </div>
         </div>
 
-        <div class="notification" style="background-color: purple; color: white;">
+        <div class="notification" style="background-color: var(--purple-standard); color: var(--white);">
           <div class="content">
             <p><strong>Creating a safe event</strong></p>
             <p>AEGEE should be a place in which everyone can feel safe.

@@ -10,15 +10,6 @@
         <p>© 2017-{{ year }} <a href="//aegee.org" target="_blank" rel="noopener noreferrer">AEGEE-Europe</a> &bull;
           Powered by <a href="//myaegee.atlassian.net/wiki/spaces/GENERAL" target="_blank" rel="noopener noreferrer">Online Membership System</a></p>
       </div>
-
-      <article class="footer-message message is-danger">
-        <div class="message-header">
-          <p>DEBUG BUILD</p>
-        </div>
-        <div class="message-body">
-          <strong>All data is volatile and can be reverted at any time!</strong>
-        </div>
-      </article>
     </div>
   </footer>
 </template>
@@ -48,17 +39,8 @@ export default {
     margin-left: 0;
   }
 
-  .footer-message {
-    display: none;
-    border: 1px solid #ff3860;
-  }
-
   .social a {
     border-bottom: none !important;
-  }
-
-  .fa.fa-heart {
-    color: red;
   }
 }
 </style>

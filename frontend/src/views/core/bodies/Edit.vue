@@ -126,31 +126,31 @@
 
         <div class="field" v-if="['antenna', 'contact antenna', 'contact'].includes(body.type)">
           <label class="label" for="body-founded-at">Founded at <span class="has-text-danger">*</span></label>
-          <b-datepicker
-            id="body-founded-at"
-            :disabled="!canEditBodyField('founded_at')"
-            editable
-            :mobile-native="false"
-            :date-formatter="formatDate"
-            :date-parser="parseDate"
-            v-model="foundationDate"
-            @input="transformFoundedAt()"
-          />
+          <div class="control">
+            <flat-pickr
+              id="body-founded-at"
+              :config="dateConfig"
+              :disabled="!canEditBodyField('founded_at')"
+              placeholder="Select date"
+              class="input"
+              v-model="foundationDate"
+              @input="transformFoundedAt()" />
+          </div>
           <p class="help is-danger" v-if="errors.founded_at">{{ errors.founded_at.join(', ') }}</p>
         </div>
 
         <div class="field" v-if="!['antenna', 'contact antenna', 'contact'].includes(body.type)">
           <label class="label" for="body-founded-at">Founded at (if applicable)</label>
-          <b-datepicker
-            id="body-founded-at"
-            :disabled="!canEditBodyField('founded_at')"
-            editable
-            :mobile-native="false"
-            :date-formatter="formatDate"
-            :date-parser="parseDate"
-            v-model="foundationDate"
-            @input="transformFoundedAt()"
-          />
+          <div class="control">
+            <flat-pickr
+              id="body-founded-at"
+              :config="dateConfig"
+              :disabled="!canEditBodyField('founded_at')"
+              placeholder="Select date"
+              class="input"
+              v-model="foundationDate"
+              @input="transformFoundedAt()" />
+          </div>
           <p class="help is-danger" v-if="errors.founded_at">{{ errors.founded_at.join(', ') }}</p>
         </div>
 
@@ -302,12 +302,15 @@
 <script>
 import { mapGetters } from 'vuex'
 import moment from 'moment'
+import 'flatpickr/dist/flatpickr.css'
+import flatPickr from 'vue-flatpickr-component'
 
 import countries from '../../../countries'
 import MarkdownTooltip from '../../../components/tooltips/MarkdownTooltip'
 
 export default {
   components: {
+    flatPickr,
     MarkdownTooltip
   },
   name: 'EditBody',
@@ -335,6 +338,7 @@ export default {
         circles: []
       },
       foundationDate: null,
+      dateConfig: { allowInput: true, disableMobile: true },
       permissions: [],
       can: {
         editName: creating,
@@ -369,12 +373,6 @@ export default {
         .map(scope => this.permissions.find(entry => entry.combined === scope))
         .find(Boolean)
       return !!permission && (!permission.filters?.length || permission.filters.includes(field))
-    },
-    parseDate (date) {
-      return date ? moment(date, 'YYYY-MM-DD').toDate() : null
-    },
-    formatDate (date) {
-      return moment(date).format('YYYY-MM-DD')
     },
     transformFoundedAt () {
       this.body.founded_at = this.foundationDate ? moment(this.foundationDate).format('YYYY-MM-DD') : null
@@ -454,9 +452,7 @@ export default {
       .get(this.services['core'] + '/bodies/' + this.$route.params.id)
       .then((response) => {
         this.body = response.data.data
-        this.foundationDate = response.data.data.founded_at
-          ? moment(response.data.data.founded_at, 'YYYY-MM-DD').toDate()
-          : null
+        this.foundationDate = response.data.data.founded_at || null
 
         this.isLoading = false
         this.fetchPermissions()

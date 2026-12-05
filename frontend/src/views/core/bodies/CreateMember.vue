@@ -35,7 +35,15 @@
 
         <div class="field">
           <label class="label" for="new-member-birthday">Birthday</label>
-          <b-datepicker id="new-member-birthday" editable :mobile-native="false" :date-formatter="formatDate" :date-parser="parseDate" v-model="birthday" @input="transformBirthday()" />
+          <div class="control">
+            <flat-pickr
+              id="new-member-birthday"
+              :config="dateConfig"
+              placeholder="Select date"
+              class="input"
+              v-model="birthday"
+              @input="transformBirthday()" />
+          </div>
           <p class="help is-danger" v-if="errors.date_of_birth">{{ errors.date_of_birth.join(', ')}}</p>
         </div>
 
@@ -96,9 +104,14 @@
 <script>
 import moment from 'moment'
 import { mapGetters } from 'vuex'
+import 'flatpickr/dist/flatpickr.css'
+import flatPickr from 'vue-flatpickr-component'
 
 export default {
   name: 'CreateMemberForBody',
+  components: {
+    flatPickr
+  },
   data () {
     return {
       user: {
@@ -113,17 +126,12 @@ export default {
       },
       errors: {},
       birthday: null,
+      dateConfig: { allowInput: true, disableMobile: true },
       isSaving: false
     }
   },
   computed: mapGetters(['services']),
   methods: {
-    parseDate (date) {
-      return date ? moment(date, 'YYYY-MM-DD').toDate() : null
-    },
-    formatDate (date) {
-      return moment(date).format('YYYY-MM-DD')
-    },
     transformBirthday () {
       this.user.date_of_birth = this.birthday ? moment(this.birthday).format('YYYY-MM-DD') : ''
     },

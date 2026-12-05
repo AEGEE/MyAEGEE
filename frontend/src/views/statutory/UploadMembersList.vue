@@ -44,18 +44,18 @@
           </div>
         </div>
 
-        <article
-          class="message is-warning"
+        <div
+          class="notification is-warning"
           v-if="selectedBody && memberslist && !canEditMemberslist(selectedBody) && isAfterSubmissionDeadline">
-          <div class="message-body" v-if="isAfterEditDeadline">
+          <template v-if="isAfterEditDeadline">
             The edit deadline has passed. If you want to make changes to the members list, reach out to the Network Director at
             <a href="mailto:network@aegee.eu">network@aegee.eu</a>.
-          </div>
-          <div class="message-body" v-else>
+          </template>
+          <template v-else>
             The upload deadline has passed. If you want to make changes to the members list, reach out to the Network Director at
             <a href="mailto:network@aegee.eu">network@aegee.eu</a>.
-          </div>
-        </article>
+          </template>
+        </div>
 
         <div v-if="selectedBody && memberslist">
           <hr />
@@ -74,8 +74,8 @@
               </div>
             </div>
           </div>
-          <div class="message is-warning" v-if="otherPaymentCurrencies.length > 0">
-            <div class="message-body">Some payments are in another currency ({{ otherPaymentCurrencies.join(', ') }}): their fees are not filled in, check them.</div>
+          <div class="notification is-warning" v-if="otherPaymentCurrencies.length > 0">
+            Some payments are in another currency ({{ otherPaymentCurrencies.join(', ') }}): their fees are not filled in, check them.
           </div>
 
           <hr v-if="isEditing" />
@@ -126,14 +126,12 @@
           </table>
         </div>
 
-        <article
-          class="message is-warning"
+        <div
+          class="notification is-warning"
           v-if="selectedBody && !memberslist && !canEditMemberslist(selectedBody) && isAfterSubmissionDeadline">
-          <div class="message-body">
-            The submission deadline has passed. If your local still needs to submit a members list, reach out to the Network Director at
-            <a href="mailto:network@aegee.eu">network@aegee.eu</a>.
-          </div>
-        </article>
+          The submission deadline has passed. If your local still needs to submit a members list, reach out to the Network Director at
+          <a href="mailto:network@aegee.eu">network@aegee.eu</a>.
+        </div>
 
         <div v-if="selectedBody && !memberslist">
           <span>This local hasn't submitted a members list for this event yet.</span>

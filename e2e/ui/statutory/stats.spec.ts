@@ -99,7 +99,7 @@ test.describe('the application statistics of a statutory event', () => {
         await expect(page.getByRole('list', { name: 'Bodies' }).getByRole('listitem')).toHaveText(['AEGEE-Antenna (3)', '99 (1)']);
     });
 
-    test('bodies past the 25 colours get a grey tag', async ({ page, api }) => {
+    test('bodies past the 20 colours get a grey tag', async ({ page, api }) => {
         const many = Array.from({ length: 26 }, (_, index) => body({ id: 100 + index, name: `AEGEE-Body ${index + 1}` }));
         mockPage(api, { bodies: many, stats: statutoryStats({ by_body: many.map((item) => ({ type: item.id, value: 1 })) }) });
         await page.goto('/statutory/agora-spring/applications/stats');
@@ -107,11 +107,11 @@ test.describe('the application statistics of a statutory event', () => {
         const tags = page.getByRole('list', { name: 'Bodies' }).getByRole('listitem');
         await expect(tags).toHaveCount(26);
         await expect(rowsOf(page, 'Applications by body')).toHaveCount(26);
-        // The 25th colour, with white text on it.
-        await expect(tags.nth(24)).toHaveCSS('background-color', 'rgb(22, 62, 122)');
-        await expect(tags.nth(24)).toHaveCSS('color', 'rgb(255, 255, 255)');
-        await expect(tags.nth(25)).toHaveText('AEGEE-Body 26 (1)');
-        await expect(tags.nth(25)).toHaveCSS('background-color', 'rgb(235, 236, 236)');
+        // The 20th colour, with white text on it.
+        await expect(tags.nth(19)).toHaveCSS('background-color', 'rgb(22, 62, 122)');
+        await expect(tags.nth(19)).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await expect(tags.nth(20)).toHaveText('AEGEE-Body 21 (1)');
+        await expect(tags.nth(20)).toHaveCSS('background-color', 'rgb(235, 236, 236)');
     });
 
     test('the quorum counts the antennae only', async ({ page, api }) => {

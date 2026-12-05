@@ -354,13 +354,13 @@
                 <tr>
                   <td><b>Gender</b></td>
                   <td v-show="application.gender">{{ application.gender }}</td>
-                  <td v-show="!application.gender" style="color: #C51C13">Please set your gender in your profile</td>
+                  <td v-show="!application.gender" class="has-text-danger">Please set your gender in your profile</td>
                 </tr>
 
                 <tr>
                   <td><b>Date of birth</b></td>
                   <td v-show="application.date_of_birth">{{ application.date_of_birth | date }}</td>
-                  <td v-show="!application.date_of_birth" style="color: #C51C13">Please set your date of birth in your profile</td>
+                  <td v-show="!application.date_of_birth" class="has-text-danger">Please set your date of birth in your profile</td>
                 </tr>
 
                 <tr>

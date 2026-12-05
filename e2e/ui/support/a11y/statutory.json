@@ -12,9 +12,6 @@
   "oms.statutory.applications.new": {
     "color-contrast": 2
   },
-  "oms.statutory.applications.stats": {
-    "color-contrast": 1
-  },
   "oms.statutory.boardview": {
     "aria-required-attr": 1,
     "color-contrast": 2

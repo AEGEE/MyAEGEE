@@ -198,21 +198,19 @@ export default {
       },
       // The colour of each slice and of the tag of its body, and the text colour of that tag.
       colors: [
-        '#3E95CD', '#8E5EA2', '#3CBA9F', '#E8C3B9', '#C45850',
         '#FFB6B2', '#E5E6BB', '#E6BDE5', '#FFF0B2', '#B2D6FF',
         '#FF5543', '#C2DE5D', '#C44BC2', '#FFDB4C', '#4CA0FF',
         '#C51C13', '#A0C514', '#931991', '#FBBA00', '#1468C5',
         '#7A1E16', '#647A16', '#70086E', '#CF9800', '#163E7A'
       ],
       tagTextColors: [ // using black for all of them except for those when it's unreadable
-        '#FFFFFF', '#FFFFFF', '#000000', '#000000', '#000000',
         '#000000', '#000000', '#000000', '#000000', '#000000',
         '#000000', '#000000', '#000000', '#000000', '#000000',
         '#000000', '#000000', '#FFFFFF', '#000000', '#FFFFFF',
         '#FFFFFF', '#FFFFFF', '#FFFFFF', '#000000', '#FFFFFF'
       ],
       mealColorsMap: {
-        'Meat-eater': '#C45850',
+        'Meat-eater': '#FF5543',
         'Vegetarian': '#C2DE5D',
         'Vegan': '#A0C514'
       }
@@ -298,7 +296,7 @@ export default {
           title: 'By meal preference',
           name: 'Applications by meal preference',
           column: 'Meal preference',
-          colors: this.stats.by_meal.map(s => this.mealColorsMap[s.type] || '#E5E5E5'),
+          colors: this.stats.by_meal.map(s => this.mealColorsMap[s.type] || '#EBECEC'),
           rows: counted(this.stats.by_meal)
         },
         {
@@ -314,7 +312,7 @@ export default {
           name: 'Quorum',
           column: 'Antennae',
           valueColumn: 'Antennae',
-          colors: ['#C2DE5D', '#C45850'],
+          colors: ['#C2DE5D', '#FF5543'],
           rows: [
             { label: `Represented (${percentage.toFixed(2)}%)`, value: present },
             { label: `Not represented (${(total > 0 ? 100 - percentage : 0).toFixed(2)}%)`, value: total - present }
