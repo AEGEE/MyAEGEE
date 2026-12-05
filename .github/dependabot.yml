@@ -73,23 +73,23 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@babel/eslint-parser"
         update-types: ["version-update:semver-major"]
-      # @vue/eslint-config-airbnb 8 only supports ESLint 8 and eslint-plugin-vue 9, so
-      # ESLint 9+ (flat config only) and eslint-plugin-vue 10 can't be adopted until
-      # the Airbnb config does. These move as one migration.
+      # @vue/eslint-config-airbnb (8 is the latest) only supports ESLint 8 and
+      # eslint-plugin-vue 9, so ESLint 9+ (flat config only) and eslint-plugin-vue 10
+      # can't be adopted until a new Airbnb config does. Remove these together then.
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
       - dependency-name: "eslint-plugin-vue"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "@vue/eslint-config-airbnb"
-        update-types: ["version-update:semver-major"]
-      # TypeScript 7 (the native compiler) is its own migration.
+      # TypeScript 7 (the native compiler) is its own migration. Only 7 is ignored, so
+      # TypeScript 8 still shows up.
       - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
+        versions: [">=7, <8"]
       # The preset v10 needs conventional-changelog-writer 9+, but the latest stable
       # @semantic-release/release-notes-generator (14) still uses writer 8, so
-      # release notes fail to render. Wait for release-notes-generator 15.
+      # release notes fail to render. Only v10 is ignored: drop this rule once
+      # release-notes-generator 15 is stable (its major PR will show up) and bump both.
       - dependency-name: "conventional-changelog-conventionalcommits"
-        update-types: ["version-update:semver-major"]
+        versions: [">=10, <11"]
     schedule:
       interval: "weekly"
       day: "friday"
@@ -112,12 +112,6 @@ updates:
       - "/gateways/docker/portal"
       - "/monitor/docker/logstash"
       - "/dispatcher/docker"
-      - "/docker/nginx-static"
-    # nginx-static follows nginx's stable branch (even minor versions); the odd
-    # minor versions are mainline releases.
-    ignore:
-      - dependency-name: "nginx"
-        versions: [">= 1.31, < 1.32", ">= 1.33, < 1.34"]
     # Base images are pinned by digest. Bump each image in all Dockerfiles in one
     # PR (node:26-alpine alone is used by eight of them) instead of one per directory.
     groups:
@@ -125,6 +119,21 @@ updates:
         group-by: dependency-name
         patterns:
           - "*"
+    schedule:
+      interval: "weekly"
+      day: "friday"
+    open-pull-requests-limit: 99
+    reviewers:
+      - "WikiRik"
+
+  # nginx-static follows nginx's stable branch (even minor versions); the odd minor
+  # versions are mainline releases. It has its own entry so this ignore doesn't also
+  # hold back the frontend image, which runs mainline nginx.
+  - package-ecosystem: "docker"
+    directory: "/docker/nginx-static"
+    ignore:
+      - dependency-name: "nginx"
+        versions: [">= 1.31, < 1.32", ">= 1.33, < 1.34"]
     schedule:
       interval: "weekly"
       day: "friday"

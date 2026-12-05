@@ -16,7 +16,7 @@
           <p class="help is-danger" v-if="errors.body_id">{{ errors.body_id.join(', ') }}</p>
         </div>
 
-        <event-no-body-notification v-show="bodies.length == 0" />
+        <event-no-body-notification v-show="bodies.length === 0" />
 
         <div v-if="$route.params.candidate_id">
           <h2 class="subtitle">Update candidature image</h2>

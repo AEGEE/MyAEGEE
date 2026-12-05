@@ -32,7 +32,7 @@
               </td>
               <td>{{ vote.votes }}</td>
             </tr>
-            <tr v-if="antennae.length == 0 && !isLoading">
+            <tr v-if="antennae.length === 0 && !isLoading">
               <td colspan="3">No votes yet!</td>
             </tr>
             <tr v-if="isLoading">
@@ -65,7 +65,7 @@
               <td>{{ vote.type }}</td>
               <td>{{ vote.votes }}</td>
             </tr>
-            <tr v-if="delegates.length == 0 && !isLoading">
+            <tr v-if="delegates.length === 0 && !isLoading">
               <td colspan="5">No votes yet!</td>
             </tr>
             <tr v-if="isLoading">
