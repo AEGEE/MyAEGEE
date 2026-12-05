@@ -124,6 +124,13 @@ form {
   cursor: pointer;
 }
 
+.theme-option input[type=radio] {
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0;
+  accent-color: var(--blue-standard);
+}
+
 .theme-option-swatch {
   padding: 6px 12px;
   border-radius: 6px;

@@ -253,8 +253,6 @@ export default {
 <style lang="scss" scoped>
 @import '~bulma/sass/utilities/mixins';
 
-$grey-background: #ebecec;
-
 .manage-resources {
   position: relative; // for the loading overlay
 }
@@ -319,7 +317,7 @@ $grey-background: #ebecec;
 
 .manage-link {
   padding: 10px 0;
-  border-top: 1px solid $grey-background;
+  border-top: 1px solid var(--grey-background);
 }
 
 .manage-link-text {
@@ -332,7 +330,7 @@ $grey-background: #ebecec;
 
 .manage-link-url,
 .manage-no-links {
-  color: #6b6b6b; // 5.34:1 on white
+  color: var(--grey-text);
 }
 
 .manage-link-url {

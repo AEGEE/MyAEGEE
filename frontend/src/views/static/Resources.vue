@@ -77,17 +77,12 @@ export default {
 <style lang="scss" scoped>
 @import '~bulma/sass/utilities/mixins';
 
-// VI 2.0 values (see styles/main.scss).
-$grey-dark: #434242;
-$grey-background: #ebecec;
-$white: #ffffff;
-
 .resources {
   position: relative; // for the loading overlay
   display: flex;
   flex-direction: column;
   gap: 40px;
-  color: $grey-dark;
+  color: var(--grey-dark);
 }
 
 .resources-section {
@@ -100,7 +95,7 @@ $white: #ffffff;
   font-size: 22px;
   font-weight: 700;
   line-height: 28px;
-  color: $grey-dark;
+  color: var(--grey-dark);
 }
 
 .resources-grid {
@@ -114,16 +109,16 @@ $white: #ffffff;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: $white;
-  border: 1px solid $grey-background;
+  background: var(--white);
+  border: 1px solid var(--grey-background);
   border-radius: 12px;
-  color: $grey-dark;
+  color: var(--grey-dark);
   text-decoration: none;
 
   // Keyboard focus uses the browser's focus ring, which follows the 12px radius.
 
   &:hover .resource-card-body {
-    background: $grey-background; // 8.46:1 with grey dark text
+    background: var(--grey-background);
   }
 
   &:hover .resource-card-title {

@@ -50,7 +50,8 @@ $background: $grey-background;
 $link: $blue;
 $family-primary: $family-sans-serif;
 
-$placeholder-grey: #757575;
+$grey-text: #757575;
+$placeholder-grey: $grey-text;
 $yellow-text: #926c00;
 
 $input-border-color: $grey-standard;
@@ -70,12 +71,14 @@ $menu-label-letter-spacing: 0;
 	--white-ter: #fafafa;
 	--yellow-light: #{$yellow-light};
 	--blue-standard: #{$blue-standard};
+	--blue-dark: #{$blue-dark};
 	--red-standard: #{$red-standard};
 	--green-standard: #{$green-standard};
 	--purple-standard: #{$purple-standard};
 	--yellow-standard: #{$yellow-standard};
 	--grey-standard: #{$grey-standard};
 	--grey-dark: #{$grey-dark};
+	--grey-text: #{$grey-text};
 	--su-cyan: #{$su-cyan};
 	--white: #{$white};
 	--blue-background: #{$blue-background};
@@ -281,12 +284,72 @@ a.has-text-info:focus {
 	color: $yellow-text !important;
 }
 
+.has-text-grey {
+	color: $grey-text !important;
+}
+
 .menu-label {
 	font-weight: 600;
 	text-transform: none;
 }
 
 @import '~nprogress/nprogress.css';
+
+.flatpickr-calendar {
+	.flatpickr-day {
+		&:hover,
+		&:focus,
+		&.prevMonthDay:hover,
+		&.nextMonthDay:hover,
+		&.prevMonthDay:focus,
+		&.nextMonthDay:focus {
+			background: $grey-background;
+			border-color: $grey-background;
+		}
+
+		&.today {
+			border-color: $grey-standard;
+		}
+
+		&.today:hover,
+		&.today:focus {
+			background: $grey-dark;
+			border-color: $grey-dark;
+			color: $white;
+		}
+
+		&.selected,
+		&.selected:hover,
+		&.selected:focus,
+		&.selected.prevMonthDay,
+		&.selected.nextMonthDay {
+			background: $blue-standard;
+			border-color: $blue-standard;
+			color: $white;
+		}
+
+		&.flatpickr-disabled:hover {
+			background: transparent;
+			border-color: transparent;
+		}
+	}
+
+	.flatpickr-months .flatpickr-prev-month:hover,
+	.flatpickr-months .flatpickr-next-month:hover {
+		color: $blue-standard;
+
+		svg {
+			fill: $blue-standard;
+		}
+	}
+
+	.flatpickr-time input:hover,
+	.flatpickr-time input:focus,
+	.flatpickr-time .flatpickr-am-pm:hover,
+	.flatpickr-time .flatpickr-am-pm:focus {
+		background: $grey-background;
+	}
+}
 
 .has-text-pre-wrap {
 	white-space: pre-wrap;
