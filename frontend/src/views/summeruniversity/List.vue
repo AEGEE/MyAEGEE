@@ -83,7 +83,7 @@
               </div>
 
               <div class="content">
-                <span v-if="event.application_status === 'open'" style="color: #647A16; font-weight: bold">Applications are open!</span>
+                <span v-if="event.application_status === 'open'" class="has-text-success has-text-weight-bold">Applications are open!</span>
                 <span v-html="$options.filters.markdown(event.description)" />
                 <ul>
                   <li><strong>Type:</strong> {{ eventTypesNames[event.type] }} </li>

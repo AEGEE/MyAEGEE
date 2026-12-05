@@ -173,7 +173,7 @@ export default {
   position: fixed;
   min-width: 100%;
   box-shadow: 0 2px 3px rgba(17, 17, 17, 0.1), 0 0 0 1px rgba(17, 17, 17, 0.1);
-  background-color: #fff;
+  background-color: var(--white);
 
   .container {
     margin: auto 10px;
@@ -209,16 +209,6 @@ export default {
         top: calc(50% - 12px);
       }
     }
-  }
-}
-
-.hero-brand {
-  .vue {
-    margin-left: 10px;
-    color: #36ac70;
-  }
-  .admin {
-    color: #28374b;
   }
 }
 </style>

@@ -9,7 +9,7 @@
 
       <div class="field">
         <label class="label" for="board-elected-date">
-          Board election date <span style="color: red;">*</span>
+          Board election date <span class="has-text-danger">*</span>
         </label>
         <div class="control">
           <flat-pickr
@@ -25,7 +25,7 @@
       <b-field grouped>
         <b-field expanded label-for="board-start-date">
           <template slot="label">
-            Term start date <span style="color: red;">*</span>
+            Term start date <span class="has-text-danger">*</span>
           </template>
           <div class="control">
             <flat-pickr
@@ -59,7 +59,7 @@
       <b-field grouped v-for="(position, index) in board.positions" v-bind:key="index" style="height: 36px;" role="group" :aria-label="position.function || 'New position'">
         <b-field>
           <template v-if="position.required">
-            <strong>{{ position.function }} <span style="color: red;">*</span></strong>
+            <strong>{{ position.function }} <span class="has-text-danger">*</span></strong>
           </template>
 
           <template v-else>

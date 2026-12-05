@@ -17,6 +17,6 @@
 
 <style>
   .tooltip-inner > .markdown > p > strong {
-    color: white;
+    color: var(--white);
   }
 </style>
