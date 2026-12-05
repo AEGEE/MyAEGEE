@@ -18,7 +18,7 @@
     "color-contrast": 3
   },
   "oms.bodies.join_requests": {
-    "color-contrast": 2
+    "color-contrast": 1
   },
   "oms.bodies.list": {
     "color-contrast": 1
@@ -45,7 +45,7 @@
     "color-contrast": 1
   },
   "oms.circles.list": {
-    "color-contrast": 2
+    "color-contrast": 1
   },
   "oms.circles.members": {
     "color-contrast": 1
