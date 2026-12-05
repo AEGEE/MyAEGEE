@@ -2,16 +2,16 @@
   <div>
     <div class="content">
       <div class="tags">
-        <span class="tag" v-for="(type, key) in constants.EVENT_TYPES_NAMES" :key="key" :style="{ 'background-color': colors[key], color: '#FFFFFF' }">
+        <span class="tag" v-for="(type, key) in constants.EVENT_TYPES_NAMES" :key="key" :style="{ 'background-color': colors[key], color: tagTextColor }">
           {{ type }}
         </span>
-        <span class="tag" style="background-color: #1468C5; color: #FFFFFF">
+        <span class="tag" :style="{ 'background-color': calendarColors.statutory, color: tagTextColor }">
           Statutory
         </span>
-        <span class="tag" style="background-color: #00BBD8; color: #FFFFFF">
+        <span class="tag" :style="{ 'background-color': calendarColors.summeruniversity, color: tagTextColor }">
           Summer University
         </span>
-        <span class="tag" style="background-color: #898989; color: #FFFFFF">
+        <span class="tag" :style="{ 'background-color': calendarColors.online, color: tagTextColor }">
           Online event
         </span>
       </div>
@@ -36,6 +36,7 @@ import ical from 'ical/ical'
 import FullCalendar from '@fullcalendar/vue'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import constants from '../../constants'
+import { EVENT_TYPE_COLORS, CALENDAR_COLORS, EVENT_TAG_TEXT_COLOR } from '../../event-colors'
 import sanitizeHtml from '../../methods/sanitize-html'
 
 export default {
@@ -45,13 +46,9 @@ export default {
   },
   data () {
     return {
-      colors: {
-        training: '#A0C514',
-        conference: '#931991',
-        nwm: '#FBBA00',
-        cultural: '#C51C13',
-        thematic: 'var(--purple-light)'
-      },
+      colors: EVENT_TYPE_COLORS,
+      calendarColors: CALENDAR_COLORS,
+      tagTextColor: EVENT_TAG_TEXT_COLOR,
       constants,
       isLoading: false,
       currentMonthStart: null,
@@ -107,8 +104,8 @@ export default {
           start: new Date(event.starts),
           end: new Date(event.ends),
           backgroundColor: this.colors[event.type],
-          borderColor: '#FFFFFF',
-          textColor: '#FFFFFF',
+          borderColor: this.tagTextColor,
+          textColor: this.tagTextColor,
           url: '/events/' + (event.url || event.id),
           description: event.description
         }))
@@ -122,9 +119,9 @@ export default {
           title: event.name,
           start: new Date(event.starts),
           end: new Date(event.ends),
-          backgroundColor: '#00BBD8',
-          borderColor: '#FFFFFF',
-          textColor: '#FFFFFF',
+          backgroundColor: this.calendarColors.summeruniversity,
+          borderColor: this.tagTextColor,
+          textColor: this.tagTextColor,
           url: '/summeruniversity/' + (event.url || event.id),
           description: event.description
         }))
@@ -138,9 +135,9 @@ export default {
           title: event.name,
           start: new Date(event.starts),
           end: new Date(event.ends),
-          backgroundColor: '#1468C5',
-          borderColor: '#FFFFFF',
-          textColor: '#FFFFFF',
+          backgroundColor: this.calendarColors.statutory,
+          borderColor: this.tagTextColor,
+          textColor: this.tagTextColor,
           url: '/statutory/' + event.url,
           description: event.description
         }))
@@ -160,9 +157,9 @@ export default {
           title: event.summary,
           start: new Date(event.start),
           end: new Date(event.end),
-          backgroundColor: '#898989',
-          borderColor: '#FFFFFF',
-          textColor: '#FFFFFF',
+          backgroundColor: this.calendarColors.online,
+          borderColor: this.tagTextColor,
+          textColor: this.tagTextColor,
           description: event.description
         }))
       }).catch((err) => {

@@ -26,6 +26,7 @@ $yellow-background: #fff0b2;
 $grey-background: #ebecec;
 $black: #000000;
 $white: #FFFFFF;
+$su-cyan: #00bbd8;
 
 $blue: 				$blue-standard;
 $red: 				$red-standard;
@@ -68,6 +69,15 @@ $menu-label-letter-spacing: 0;
 	--purple-light: #{$purple-light};
 	--white-ter: #fafafa;
 	--yellow-light: #{$yellow-light};
+	--blue-standard: #{$blue-standard};
+	--red-standard: #{$red-standard};
+	--green-standard: #{$green-standard};
+	--purple-standard: #{$purple-standard};
+	--yellow-standard: #{$yellow-standard};
+	--grey-standard: #{$grey-standard};
+	--grey-dark: #{$grey-dark};
+	--su-cyan: #{$su-cyan};
+	--white: #{$white};
 	--blue-background: #{$blue-background};
 	--red-background: #{$red-background};
 	--green-background: #{$green-background};
@@ -226,6 +236,15 @@ h1, h2, h3, h4, h5, h6 {
 .switch input[type=checkbox]:focus-visible + .check {
 	outline: 2px solid $blue-dark;
 	outline-offset: 2px;
+}
+
+.b-checkbox.checkbox input[type=checkbox],
+.b-radio.radio input[type=radio] {
+	z-index: 1;
+	width: 1.25em;
+	height: 1.25em;
+	margin: 0;
+	cursor: inherit;
 }
 
 .switch {

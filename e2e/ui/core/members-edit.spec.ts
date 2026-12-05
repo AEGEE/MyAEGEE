@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import type { ApiMock } from '../support/api-mock.ts';
 import { forbidden, notFound, ok, validationError } from '../support/factories/base.ts';
 import { member, type Member } from '../support/factories/core.ts';
-import { permissionsFor, toast } from '../support/shell.ts';
+import { fillDate, permissionsFor, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -89,8 +89,7 @@ test.describe('editing a member', () => {
         await page.goto('/members/alex.member/edit');
         await expect(field(page, 'Birthday')).toHaveValue('1999-05-01');
 
-        await field(page, 'Birthday').fill('2000-02-29');
-        await field(page, 'Birthday').blur();
+        await fillDate(field(page, 'Birthday'), '2000-02-29');
         await save(page).click();
 
         await expect(toast(page, 'User is saved.')).toBeVisible();
@@ -104,8 +103,7 @@ test.describe('editing a member', () => {
         await page.goto('/members/alex.member/edit');
         await expect(field(page, 'Birthday')).toHaveValue('1999-05-01');
 
-        await field(page, 'Birthday').fill('');
-        await field(page, 'Birthday').blur();
+        await fillDate(field(page, 'Birthday'), '');
         await save(page).click();
 
         await expect(toast(page, 'User is saved.')).toBeVisible();

@@ -375,9 +375,9 @@ export default {
 
 <style>
 .table-wrapper .table .button:not(.is-primary) {
-  color: #000;
+  color: var(--grey-dark);
 }
 .table-wrapper .table .is-selected .button, .table-wrapper .table .is-selected .tag {
-  border: 1px solid white;
+  border: 1px solid var(--white);
 }
 </style>
