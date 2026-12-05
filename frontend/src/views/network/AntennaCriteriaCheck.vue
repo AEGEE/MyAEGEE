@@ -41,7 +41,7 @@
                 </b-table-column>
 
                 <b-table-column sortable field="status" label="Status" :custom-sort="sortByStatus" v-slot="props">
-                  <b-tag :type="statusType(props.row)" size="is-medium">{{ statusValue(props.row) }}</b-tag>
+                  <b-tag :type="statusType(props.row)">{{ statusValue(props.row) }}</b-tag>
                 </b-table-column>
 
                 <b-table-column field="communication" :label="criterionHeaderLabel('Communication', 'C')">
@@ -50,7 +50,7 @@
                     <span v-else>Communication (C)</span>
                   </template>
                   <template v-slot="props">
-                    <b-tag :type="criterionTagType('communication', props.row)" size="is-medium">{{ criterionTagValue("communication", props.row) }}</b-tag>
+                    <b-tag :type="criterionTagType('communication', props.row)">{{ criterionTagValue("communication", props.row) }}</b-tag>
                   </template>
                 </b-table-column>
 
@@ -60,7 +60,7 @@
                     <span v-else>Board election (BE)</span>
                   </template>
                   <template v-slot="props">
-                    <b-tag :type="criterionTagType('boardElection', props.row)" size="is-medium">{{ criterionTagValue("boardElection", props.row) }}</b-tag>
+                    <b-tag :type="criterionTagType('boardElection', props.row)">{{ criterionTagValue("boardElection", props.row) }}</b-tag>
                   </template>
                 </b-table-column>
 
@@ -70,7 +70,7 @@
                     <span v-else>Members list (ML)</span>
                   </template>
                   <template v-slot="props">
-                    <b-tag :type="criterionTagType('membersList', props.row)" size="is-medium">{{ criterionTagValue("membersList", props.row) }}</b-tag>
+                    <b-tag :type="criterionTagType('membersList', props.row)">{{ criterionTagValue("membersList", props.row) }}</b-tag>
                   </template>
                 </b-table-column>
 
@@ -80,7 +80,7 @@
                     <span v-else>Membership fee (F)</span>
                   </template>
                   <template v-slot="props">
-                    <b-tag :type="criterionTagType('membershipFee', props.row)" size="is-medium">{{ criterionTagValue("membershipFee", props.row) }}</b-tag>
+                    <b-tag :type="criterionTagType('membershipFee', props.row)">{{ criterionTagValue("membershipFee", props.row) }}</b-tag>
                   </template>
                 </b-table-column>
 
@@ -90,7 +90,7 @@
                     <span v-else>Events (E)</span>
                   </template>
                   <template v-slot="props">
-                    <b-tag :type="criterionTagType('events', props.row)" size="is-medium">{{ criterionTagValue("events", props.row) }}</b-tag>
+                    <b-tag :type="criterionTagType('events', props.row)">{{ criterionTagValue("events", props.row) }}</b-tag>
                   </template>
                 </b-table-column>
 
@@ -100,7 +100,7 @@
                     <span v-else>Agora attendance (AA)</span>
                   </template>
                   <template v-slot="props">
-                    <b-tag :type="criterionTagType('agoraAttendance', props.row)" size="is-medium">{{ criterionTagValue("agoraAttendance", props.row) }}</b-tag>
+                    <b-tag :type="criterionTagType('agoraAttendance', props.row)">{{ criterionTagValue("agoraAttendance", props.row) }}</b-tag>
                   </template>
                 </b-table-column>
 
@@ -110,7 +110,7 @@
                     <span v-else>Development plan (DP)</span>
                   </template>
                   <template v-slot="props">
-                    <b-tag :type="criterionTagType('developmentPlan', props.row)" size="is-medium">{{ criterionTagValue("developmentPlan", props.row) }}</b-tag>
+                    <b-tag :type="criterionTagType('developmentPlan', props.row)">{{ criterionTagValue("developmentPlan", props.row) }}</b-tag>
                   </template>
                 </b-table-column>
 
@@ -120,7 +120,7 @@
                     <span v-else>Fulfilment report (FR)</span>
                   </template>
                   <template v-slot="props">
-                    <b-tag :type="criterionTagType('fulfilmentReport', props.row)" size="is-medium">{{ criterionTagValue("fulfilmentReport", props.row) }}</b-tag>
+                    <b-tag :type="criterionTagType('fulfilmentReport', props.row)">{{ criterionTagValue("fulfilmentReport", props.row) }}</b-tag>
                   </template>
                 </b-table-column>
 
