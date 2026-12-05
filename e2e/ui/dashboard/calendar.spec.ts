@@ -73,6 +73,20 @@ test.describe('events calendar', () => {
         await expect(page.getByRole('main').getByText('Statutory', { exact: true })).toHaveCSS('box-shadow', 'rgb(20, 104, 197) 0px 0px 0px 1px inset');
     });
 
+    test('a block has no border of another colour, and dark text on the light colours', async ({ page, api }) => {
+        answerAll(api);
+
+        await page.goto('/calendar');
+
+        const block = (name: string) => calendar(page).getByRole('link', { name });
+        await expect(block('Spring Training')).toHaveCSS('border-color', 'rgb(160, 197, 20)');
+        await expect(block('Agora Utrecht')).toHaveCSS('border-color', 'rgb(20, 104, 197)');
+        await expect(block('Spring Training').getByText('Spring Training')).toHaveCSS('color', 'rgb(67, 66, 66)');
+        await expect(block('Network Meeting Utrecht').getByText('Network Meeting Utrecht')).toHaveCSS('color', 'rgb(67, 66, 66)');
+        await expect(block('Summer University Lisbon').getByText('Summer University Lisbon')).toHaveCSS('color', 'rgb(22, 62, 122)');
+        await expect(block('Agora Utrecht').getByText('Agora Utrecht')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    });
+
     test.describe('for a visitor', () => {
         test.use({ session: 'anonymous' });
 

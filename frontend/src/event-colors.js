@@ -17,4 +17,10 @@ export const CALENDAR_COLORS = {
   online: 'var(--grey-standard)'
 }
 
-export const EVENT_TAG_TEXT_COLOR = 'var(--white)'
+const DARK_TEXT_COLORS = {
+  'var(--green-standard)': 'var(--grey-dark)',
+  'var(--yellow-standard)': 'var(--grey-dark)',
+  'var(--su-cyan)': 'var(--blue-dark)'
+}
+
+export const eventTextColor = (color) => DARK_TEXT_COLORS[color] || 'var(--white)'

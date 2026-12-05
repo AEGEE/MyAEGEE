@@ -36,7 +36,7 @@ import ical from 'ical/ical'
 import FullCalendar from '@fullcalendar/vue'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import constants from '../../constants'
-import { EVENT_TYPE_COLORS, CALENDAR_COLORS, EVENT_TAG_TEXT_COLOR } from '../../event-colors'
+import { EVENT_TYPE_COLORS, CALENDAR_COLORS, eventTextColor } from '../../event-colors'
 import sanitizeHtml from '../../methods/sanitize-html'
 
 export default {
@@ -48,7 +48,6 @@ export default {
     return {
       colors: EVENT_TYPE_COLORS,
       calendarColors: CALENDAR_COLORS,
-      tagTextColor: EVENT_TAG_TEXT_COLOR,
       constants,
       isLoading: false,
       currentMonthStart: null,
@@ -103,9 +102,8 @@ export default {
           title: event.name,
           start: new Date(event.starts),
           end: new Date(event.ends),
-          backgroundColor: this.colors[event.type],
-          borderColor: this.tagTextColor,
-          textColor: this.tagTextColor,
+          color: this.colors[event.type],
+          textColor: eventTextColor(this.colors[event.type]),
           url: '/events/' + (event.url || event.id),
           description: event.description
         }))
@@ -119,9 +117,8 @@ export default {
           title: event.name,
           start: new Date(event.starts),
           end: new Date(event.ends),
-          backgroundColor: this.calendarColors.summeruniversity,
-          borderColor: this.tagTextColor,
-          textColor: this.tagTextColor,
+          color: this.calendarColors.summeruniversity,
+          textColor: eventTextColor(this.calendarColors.summeruniversity),
           url: '/summeruniversity/' + (event.url || event.id),
           description: event.description
         }))
@@ -135,9 +132,8 @@ export default {
           title: event.name,
           start: new Date(event.starts),
           end: new Date(event.ends),
-          backgroundColor: this.calendarColors.statutory,
-          borderColor: this.tagTextColor,
-          textColor: this.tagTextColor,
+          color: this.calendarColors.statutory,
+          textColor: eventTextColor(this.calendarColors.statutory),
           url: '/statutory/' + event.url,
           description: event.description
         }))
@@ -157,9 +153,8 @@ export default {
           title: event.summary,
           start: new Date(event.start),
           end: new Date(event.end),
-          backgroundColor: this.calendarColors.online,
-          borderColor: this.tagTextColor,
-          textColor: this.tagTextColor,
+          color: this.calendarColors.online,
+          textColor: eventTextColor(this.calendarColors.online),
           description: event.description
         }))
       }).catch((err) => {
