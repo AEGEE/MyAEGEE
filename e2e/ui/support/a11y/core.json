@@ -1,30 +1,12 @@
 {
-  "oms.bodies.boards": {
-    "color-contrast": 1
-  },
   "oms.bodies.bulk_import": {
-    "color-contrast": 3
-  },
-  "oms.bodies.campaigns": {
-    "color-contrast": 1
+    "color-contrast": 2
   },
   "oms.bodies.campaigns.edit": {
     "color-contrast": 2
   },
-  "oms.bodies.campaigns.members": {
-    "color-contrast": 1
-  },
   "oms.bodies.campaigns.new": {
     "color-contrast": 3
-  },
-  "oms.bodies.join_requests": {
-    "color-contrast": 1
-  },
-  "oms.bodies.list": {
-    "color-contrast": 1
-  },
-  "oms.bodies.members": {
-    "color-contrast": 1
   },
   "oms.bodies.new_member": {
     "color-contrast": 1
@@ -35,31 +17,7 @@
   "oms.campaigns.edit": {
     "color-contrast": 1
   },
-  "oms.campaigns.list": {
-    "color-contrast": 1
-  },
-  "oms.campaigns.members": {
-    "color-contrast": 1
-  },
   "oms.circles.edit": {
-    "color-contrast": 1
-  },
-  "oms.circles.list": {
-    "color-contrast": 1
-  },
-  "oms.circles.members": {
-    "color-contrast": 1
-  },
-  "oms.members.list": {
-    "color-contrast": 1
-  },
-  "oms.members.list.unconfirmed": {
-    "color-contrast": 1
-  },
-  "oms.permissions.list": {
-    "color-contrast": 1
-  },
-  "oms.permissions.members": {
     "color-contrast": 1
   }
 }
