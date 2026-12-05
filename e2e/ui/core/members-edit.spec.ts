@@ -110,6 +110,22 @@ test.describe('editing a member', () => {
         expect(sent(api).map(([, body]) => (body as Member).date_of_birth)).toEqual([null]);
     });
 
+    test('the date picker shows the chosen day in VI blue and a hovered day in VI grey', async ({ page, api, me }) => {
+        showMember(api, me, ALEX());
+        api.fallback(mockEverything);
+        await page.goto('/members/alex.member/edit');
+        await expect(field(page, 'Birthday')).toHaveValue('1999-05-01');
+
+        await field(page, 'Birthday').click();
+        const chosen = page.getByLabel('May 1, 1999', { exact: true });
+        await expect(chosen).toHaveCSS('background-color', 'rgb(20, 104, 197)');
+        await expect(chosen).toHaveCSS('color', 'rgb(255, 255, 255)');
+
+        const other = page.getByLabel('May 2, 1999', { exact: true });
+        await other.hover();
+        await expect(other).toHaveCSS('background-color', 'rgb(235, 236, 236)');
+    });
+
     test('a member without a birthday keeps an empty field', async ({ page, api, me }) => {
         showMember(api, me, member({ ...ALEX(), date_of_birth: null }));
         api.json('PUT core /members/:id', ok(ALEX()));
