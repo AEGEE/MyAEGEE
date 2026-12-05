@@ -1,6 +1,3 @@
-// Event colours for the events list, the Summer University list and the calendar.
-// Which type gets which colour is a PRC decision.
-
 export const EVENT_TYPE_COLORS = {
   training: 'var(--green-standard)',
   conference: 'var(--purple-standard)',
