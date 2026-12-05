@@ -61,6 +61,35 @@ updates:
         versions: [">=7"]
       - dependency-name: "@fortawesome/free-solid-svg-icons"
         versions: [">=7"]
+      # FullCalendar 7 splits the Vue wrapper into @fullcalendar/vue3; the Vue 2
+      # wrapper (@fullcalendar/vue) stays on 6.1.x and requires core ~6.1.
+      - dependency-name: "@fullcalendar/*"
+        update-types: ["version-update:semver-major"]
+      # The frontend builds with Vue CLI 5, which is tied to Babel 7. Babel 8 and
+      # @babel/eslint-parser 8 (which needs ESLint 9+ and Babel 8) have to move together.
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@babel/types"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@babel/eslint-parser"
+        update-types: ["version-update:semver-major"]
+      # @vue/eslint-config-airbnb 8 only supports ESLint 8 and eslint-plugin-vue 9, so
+      # ESLint 9+ (flat config only) and eslint-plugin-vue 10 can't be adopted until
+      # the Airbnb config does. These move as one migration.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-plugin-vue"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vue/eslint-config-airbnb"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 (the native compiler) is its own migration.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # The preset v10 needs conventional-changelog-writer 9+, but the latest stable
+      # @semantic-release/release-notes-generator (14) still uses writer 8, so
+      # release notes fail to render. Wait for release-notes-generator 15.
+      - dependency-name: "conventional-changelog-conventionalcommits"
+        update-types: ["version-update:semver-major"]
     schedule:
       interval: "weekly"
       day: "friday"
