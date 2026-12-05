@@ -18,7 +18,6 @@ $yellow-dark: #cf9800;
 $grey-light: #c5c6c6;
 $grey-standard: #898989;
 $grey-dark: #434242;
-// VIM p11 background tones, one per colour.
 $blue-background: #b2d6ff;
 $red-background: #ffb6b2;
 $green-background: #e5e6bb;
@@ -40,35 +39,25 @@ $family-sans-serif: 'Open Sans', sans-serif;
 $primary: $blue-standard;
 $link: $blue;
 $info: $cyan;
-// White text on green standard is 2.00:1. Green dark carries white text at 4.84:1.
-// Green standard stays for elements without text on them (stripes, icons, progress bars).
 $success: $green-dark;
-// Bulma derives the text colour of light success variants (is-light buttons
-// and tags, message bodies) from $success; derived from green dark it comes out
-// as a pale green (1.98:1). Pin it to green dark.
 $success-dark: $green-dark;
 $warning: $yellow;
 $danger: $red;
 $dark: $grey-dark;
 $text: $grey-dark;
-$background: $grey-background; // was grey light #C5C6C6: hovers, tags and disabled fields looked heavy
+$background: $grey-background;
 $link: $blue;
 $family-primary: $family-sans-serif;
 
-// Approved screen shades (not VIM values): placeholder grey (4.61:1 on white)
-// and the yellow text shade (4.81:1 on white).
 $placeholder-grey: #757575;
 $yellow-text: #926c00;
 
-// Field and default-button borders: #DBDBDB was 1.38:1 against white.
-// VIM grey standard is 3.50:1; hover goes darker, not lighter.
 $input-border-color: $grey-standard;
 $input-hover-border-color: $grey-dark;
 $button-border-color: $grey-standard;
 $button-hover-border-color: $grey-dark;
 $input-placeholder-color: $placeholder-grey;
 
-// Sidebar group labels: Bulma's #7A7A7A at 12px is 4.27:1; grey dark is 10.02:1.
 $menu-label-color: $grey-dark;
 $menu-label-letter-spacing: 0;
 
@@ -186,8 +175,6 @@ h1, h2, h3, h4, h5, h6 {
 	}
 }
 
-// Info (blue light) can't carry white text (2.70:1), so info buttons and tags
-// are outlined in blue standard (5.50:1 on white) instead of filled.
 .button.is-info,
 .button.is-info.is-outlined {
 	background-color: transparent;
@@ -229,14 +216,11 @@ h1, h2, h3, h4, h5, h6 {
 	color: $blue-standard;
 }
 
-// A visible keyboard focus ring: 2px VIM blue dark (10.48:1 on white) instead of
-// Bulma's 25% blue glow (1.44:1). :focus-visible keeps it away from mouse clicks.
 :focus-visible {
 	outline: 2px solid $blue-dark;
 	outline-offset: 2px;
 }
 
-// Buefy hides the real checkbox/radio/switch input, so draw the ring on its visual twin.
 .b-checkbox.checkbox input:focus-visible + .check,
 .b-radio.radio input:focus-visible + .check,
 .switch input[type=checkbox]:focus-visible + .check {
@@ -244,8 +228,6 @@ h1, h2, h3, h4, h5, h6 {
 	outline-offset: 2px;
 }
 
-// Buefy hardcodes the switch's off-track to $grey-light (1.71:1 against white),
-// with a knob in the same colour. Grey standard track, white knob (3.50:1).
 .switch {
 	input[type=checkbox] + .check {
 		background: $grey-standard;
@@ -260,8 +242,6 @@ h1, h2, h3, h4, h5, h6 {
 	}
 }
 
-// Status text uses the dark shade of each hue; the bright fills stay as they are.
-// (.has-text-success and .help.is-success already follow $success, green dark: 4.84:1.)
 .has-text-success,
 .help.is-success {
 	color: $green-dark !important;
@@ -269,7 +249,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .has-text-info,
 .help.is-info {
-	color: $blue-standard !important; // 5.50:1
+	color: $blue-standard !important;
 }
 
 a.has-text-info:hover,
@@ -279,10 +259,9 @@ a.has-text-info:focus {
 
 .has-text-warning,
 .help.is-warning {
-	color: $yellow-text !important; // 4.81:1
+	color: $yellow-text !important;
 }
 
-// Sentence case reads easier than spaced capitals (CG p10).
 .menu-label {
 	font-weight: 600;
 	text-transform: none;
@@ -294,8 +273,6 @@ a.has-text-info:focus {
 	white-space: pre-wrap;
 }
 
-// Links in running text are only 1.82:1 from the body text around them, so
-// underline them (WCAG 1.4.1). Buttons, tags, tables and navigation stay as they are.
 .content,
 .markdown,
 .footer {
@@ -304,12 +281,10 @@ a.has-text-info:focus {
 		text-underline-offset: 2px;
 	}
 
-	// Same :not() chain as above so these win on specificity.
 	:is(table, .tabs, .menu, .pagination, .breadcrumb) a:not(.button):not(.tag):not(.dropdown-item) {
 		text-decoration: none;
 	}
 
-	// ...except running text that sits in a table cell, e.g. an event description.
 	:is(td, th) :is(.content, .markdown) a:not(.button):not(.tag):not(.dropdown-item) {
 		text-decoration: underline;
 	}
@@ -500,8 +475,6 @@ a.has-text-info:focus {
   animation: rainbow-text 2s infinite;
 }
 
-// The easter egg stays, but stops moving (and keeps readable text) for people
-// who asked their device for less motion. Same for the page transition.
 @media (prefers-reduced-motion: reduce) {
   .rainbow-text {
     animation: none;
