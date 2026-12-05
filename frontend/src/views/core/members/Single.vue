@@ -47,7 +47,7 @@
 
           <div
             class="field is-grouped"
-            v-if="can.edit && this.user.gsuite_id != null && this.user.gsuite_id != ''"
+            v-if="can.edit && this.user.gsuite_id != null && this.user.gsuite_id !== ''"
           >
             <button type="button" class="button is-fullwidth is-warning" @click="editPrimaryEmail()">
               <span>Set primary email</span>

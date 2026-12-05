@@ -34,6 +34,8 @@ module.exports = {
     'max-len': 'off',
     'comma-dangle': ['error', 'never'],
     'prefer-template': 'off',
+    // @vue/eslint-config-airbnb 8 copies the script rules into templates; keep them in line.
+    'vue/prefer-template': 'off',
     'object-curly-newline': 'off',
     'arrow-parens': 'off',
     'space-before-function-paren': ['error', 'always'],
