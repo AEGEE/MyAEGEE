@@ -141,18 +141,18 @@
               <p class="help is-danger" v-if="errors.phone">{{ errors.phone.join(', ') }}</p>
             </div>
 
-            <b-field label="Birthday" label-for="register-birthday">
-              <b-datepicker
-                id="register-birthday"
-                editable
-                :mobile-native="false"
-                placeholder="YYYY-MM-DD"
-                :date-formatter="formatDate"
-                :date-parser="parseDate"
-                v-model="birthday"
-                @input="transformBirthday()"
-              />
-            </b-field>
+            <div class="field">
+              <label class="label" for="register-birthday">Birthday</label>
+              <div class="control">
+                <flat-pickr
+                  id="register-birthday"
+                  :config="dateConfig"
+                  placeholder="YYYY-MM-DD"
+                  class="input"
+                  v-model="birthday"
+                  @input="transformBirthday()" />
+              </div>
+            </div>
             <p class="help is-danger" v-if="errors.date_of_birth">
               {{ errors.date_of_birth.join(', ') }}
             </p>
@@ -204,9 +204,14 @@
 import { mapGetters } from 'vuex'
 import moment from 'moment'
 import pick from 'lodash/pick'
+import 'flatpickr/dist/flatpickr.css'
+import flatPickr from 'vue-flatpickr-component'
 
 export default {
   name: 'Register',
+  components: {
+    flatPickr
+  },
   data () {
     return {
       user: {
@@ -230,18 +235,13 @@ export default {
         active: null
       },
       birthday: null,
+      dateConfig: { allowInput: true, disableMobile: true },
       agreedToPrivacyPolicy: false,
       errors: {}
     }
   },
   computed: mapGetters(['services']),
   methods: {
-    parseDate (date) {
-      return moment(date, 'YYYY-MM-DD').toDate()
-    },
-    formatDate (date) {
-      return moment(date).format('YYYY-MM-DD')
-    },
     transformBirthday () {
       // A birthday that was removed again is none, not "Invalid date".
       this.user.date_of_birth = this.birthday ? moment(this.birthday).format('YYYY-MM-DD') : null
