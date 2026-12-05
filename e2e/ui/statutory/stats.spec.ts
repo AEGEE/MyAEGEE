@@ -111,7 +111,7 @@ test.describe('the application statistics of a statutory event', () => {
         await expect(tags.nth(24)).toHaveCSS('background-color', 'rgb(22, 62, 122)');
         await expect(tags.nth(24)).toHaveCSS('color', 'rgb(255, 255, 255)');
         await expect(tags.nth(25)).toHaveText('AEGEE-Body 26 (1)');
-        await expect(tags.nth(25)).toHaveCSS('background-color', 'rgb(197, 198, 198)');
+        await expect(tags.nth(25)).toHaveCSS('background-color', 'rgb(235, 236, 236)');
     });
 
     test('the quorum counts the antennae only', async ({ page, api }) => {

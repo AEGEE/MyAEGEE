@@ -18,6 +18,12 @@ $yellow-dark: #cf9800;
 $grey-light: #c5c6c6;
 $grey-standard: #898989;
 $grey-dark: #434242;
+$blue-background: #b2d6ff;
+$red-background: #ffb6b2;
+$green-background: #e5e6bb;
+$purple-background: #e6bde5;
+$yellow-background: #fff0b2;
+$grey-background: #ebecec;
 $black: #000000;
 $white: #FFFFFF;
 
@@ -33,14 +39,27 @@ $family-sans-serif: 'Open Sans', sans-serif;
 $primary: $blue-standard;
 $link: $blue;
 $info: $cyan;
-$success: $green;
+$success: $green-dark;
+$success-dark: $green-dark;
 $warning: $yellow;
 $danger: $red;
 $dark: $grey-dark;
 $text: $grey-dark;
-$background: $grey-light;
+$background: $grey-background;
 $link: $blue;
 $family-primary: $family-sans-serif;
+
+$placeholder-grey: #757575;
+$yellow-text: #926c00;
+
+$input-border-color: $grey-standard;
+$input-hover-border-color: $grey-dark;
+$button-border-color: $grey-standard;
+$button-hover-border-color: $grey-dark;
+$input-placeholder-color: $placeholder-grey;
+
+$menu-label-color: $grey-dark;
+$menu-label-letter-spacing: 0;
 
 :root {
 	--blue-light: #{$blue-light};
@@ -49,6 +68,12 @@ $family-primary: $family-sans-serif;
 	--purple-light: #{$purple-light};
 	--white-ter: #fafafa;
 	--yellow-light: #{$yellow-light};
+	--blue-background: #{$blue-background};
+	--red-background: #{$red-background};
+	--green-background: #{$green-background};
+	--purple-background: #{$purple-background};
+	--yellow-background: #{$yellow-background};
+	--grey-background: #{$grey-background};
 }
 
 $fa-font-path: "../fonts" !default;
@@ -150,10 +175,119 @@ h1, h2, h3, h4, h5, h6 {
 	}
 }
 
+.button.is-info,
+.button.is-info.is-outlined {
+	background-color: transparent;
+	border-color: $blue-standard;
+	color: $blue-standard;
+
+	&:hover,
+	&.is-hovered,
+	&:focus,
+	&.is-focused {
+		background-color: $blue-standard;
+		border-color: $blue-standard;
+		color: $white;
+	}
+
+	&:active,
+	&.is-active {
+		background-color: $blue-dark;
+		border-color: $blue-dark;
+		color: $white;
+	}
+
+	&[disabled],
+	fieldset[disabled] & {
+		background-color: transparent;
+		border-color: $blue-standard;
+		color: $blue-standard;
+		box-shadow: none;
+	}
+
+	&.is-loading::after {
+		border-color: transparent transparent $blue-standard $blue-standard !important;
+	}
+}
+
+.tag.is-info:not(.is-light) {
+	background-color: transparent;
+	box-shadow: inset 0 0 0 1px $blue-standard;
+	color: $blue-standard;
+}
+
+:focus-visible {
+	outline: 2px solid $blue-dark;
+	outline-offset: 2px;
+}
+
+.b-checkbox.checkbox input:focus-visible + .check,
+.b-radio.radio input:focus-visible + .check,
+.switch input[type=checkbox]:focus-visible + .check {
+	outline: 2px solid $blue-dark;
+	outline-offset: 2px;
+}
+
+.switch {
+	input[type=checkbox] + .check {
+		background: $grey-standard;
+
+		&::before {
+			background: $white;
+		}
+	}
+
+	&:hover input[type=checkbox]:not(:checked) + .check {
+		background: $grey-dark;
+	}
+}
+
+.has-text-success,
+.help.is-success {
+	color: $green-dark !important;
+}
+
+.has-text-info,
+.help.is-info {
+	color: $blue-standard !important;
+}
+
+a.has-text-info:hover,
+a.has-text-info:focus {
+	color: $blue-dark !important;
+}
+
+.has-text-warning,
+.help.is-warning {
+	color: $yellow-text !important;
+}
+
+.menu-label {
+	font-weight: 600;
+	text-transform: none;
+}
+
 @import '~nprogress/nprogress.css';
 
 .has-text-pre-wrap {
 	white-space: pre-wrap;
+}
+
+.content,
+.markdown,
+.footer {
+	a:not(.button):not(.tag):not(.dropdown-item) {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	:is(table, .tabs, .menu, .pagination, .breadcrumb) a:not(.button):not(.tag):not(.dropdown-item) {
+		text-decoration: none;
+	}
+
+	:is(td, th) :is(.content, .markdown) a:not(.button):not(.tag):not(.dropdown-item) {
+		text-decoration: underline;
+	}
 }
 
 /* for links breaking in markdown-formatted html */
@@ -339,6 +473,18 @@ h1, h2, h3, h4, h5, h6 {
 
 .rainbow-text {
   animation: rainbow-text 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rainbow-text {
+    animation: none;
+    color: $grey-dark;
+  }
+
+  .route-fade-enter-active,
+  .route-fade-leave-active {
+    transition: none;
+  }
 }
 
 /* for tooltips */
