@@ -1,7 +1,7 @@
 # nginx-static - A minimal static file server based on nginx
 # This image is used across MyAEGEE services to serve static files and media
 
-FROM nginx:1.30.8-alpine3.24@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+FROM nginx:1.31-alpine3.24@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
 
 LABEL maintainer="AEGEE <info@aegee.org>"
 
