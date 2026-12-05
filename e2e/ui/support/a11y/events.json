@@ -3,19 +3,19 @@
     "color-contrast": 1
   },
   "oms.events.create": {
-    "color-contrast": 61
+    "color-contrast": 53
   },
   "oms.events.edit": {
-    "color-contrast": 43
+    "color-contrast": 37
   },
   "oms.events.list.all": {
-    "color-contrast": 6
+    "color-contrast": 2
   },
   "oms.events.list.organizing": {
-    "color-contrast": 6
+    "color-contrast": 2
   },
   "oms.events.list.participating": {
-    "color-contrast": 6
+    "color-contrast": 2
   },
   "oms.events.participants": {
     "color-contrast": 1
