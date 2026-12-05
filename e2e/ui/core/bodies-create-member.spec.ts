@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 import { forbidden, ok, validationError } from '../support/factories/base.ts';
 import { bodyDetail } from '../support/factories/core-bodies.ts';
-import { permissionsFor, toast } from '../support/shell.ts';
+import { fillDate, permissionsFor, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const save = (page: Page) => page.getByRole('button', { name: 'Save user' });
@@ -45,8 +45,7 @@ test.describe('creating a member for a body', () => {
         await page.goto('/bodies/1/new_member');
         await fillRequired(page);
         await page.getByLabel('Phone').fill('+32 000 00 00 00');
-        await page.getByLabel('Birthday').fill('1990-05-14');
-        await page.getByLabel('Birthday').blur();
+        await fillDate(page.getByLabel('Birthday'), '1990-05-14');
         await page.getByLabel('Gender').fill('female');
         await page.getByLabel('Address').fill('Main street 1');
         await page.getByLabel('About me').fill('Joined at the fair');
@@ -73,10 +72,8 @@ test.describe('creating a member for a body', () => {
         await page.goto('/bodies/1/new_member');
         await fillRequired(page);
         // A birthday typed and removed again counts as none.
-        await page.getByLabel('Birthday').fill('1990-05-14');
-        await page.getByLabel('Birthday').blur();
-        await page.getByLabel('Birthday').fill('');
-        await page.getByLabel('Birthday').blur();
+        await fillDate(page.getByLabel('Birthday'), '1990-05-14');
+        await fillDate(page.getByLabel('Birthday'), '');
         await save(page).click();
 
         await expect(toast(page, 'Could not create user: Something went wrong on the server.')).toBeVisible();
