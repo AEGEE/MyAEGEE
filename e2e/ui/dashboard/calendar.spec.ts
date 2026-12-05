@@ -62,6 +62,17 @@ test.describe('events calendar', () => {
         expect(api.callsTo(`GET url ${ONLINE}`)).toHaveLength(1);
     });
 
+    test('the legend has grey dark text, outlined in each kind\'s calendar colour', async ({ page, api }) => {
+        answerAll(api);
+
+        await page.goto('/calendar');
+
+        const training = page.getByRole('main').getByText('Training Event', { exact: true });
+        await expect(training).toHaveCSS('color', 'rgb(67, 66, 66)');
+        await expect(training).toHaveCSS('box-shadow', 'rgb(160, 197, 20) 0px 0px 0px 1px inset');
+        await expect(page.getByRole('main').getByText('Statutory', { exact: true })).toHaveCSS('box-shadow', 'rgb(20, 104, 197) 0px 0px 0px 1px inset');
+    });
+
     test.describe('for a visitor', () => {
         test.use({ session: 'anonymous' });
 

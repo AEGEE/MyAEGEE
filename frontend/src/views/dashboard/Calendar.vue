@@ -2,17 +2,17 @@
   <div>
     <div class="content">
       <div class="tags">
-        <span class="tag" v-for="(type, key) in constants.EVENT_TYPES_NAMES" :key="key" :style="{ 'background-color': colors[key], color: tagTextColor }">
-          {{ type }}
+        <span class="tag is-event-type" v-for="(type, key) in constants.EVENT_TYPES_NAMES" :key="key" :style="{ '--event-type-color': colors[key] }">
+          <span class="event-type-swatch" aria-hidden="true" />{{ type }}
         </span>
-        <span class="tag" :style="{ 'background-color': calendarColors.statutory, color: tagTextColor }">
-          Statutory
+        <span class="tag is-event-type" :style="{ '--event-type-color': calendarColors.statutory }">
+          <span class="event-type-swatch" aria-hidden="true" />Statutory
         </span>
-        <span class="tag" :style="{ 'background-color': calendarColors.summeruniversity, color: tagTextColor }">
-          Summer University
+        <span class="tag is-event-type" :style="{ '--event-type-color': calendarColors.summeruniversity }">
+          <span class="event-type-swatch" aria-hidden="true" />Summer University
         </span>
-        <span class="tag" :style="{ 'background-color': calendarColors.online, color: tagTextColor }">
-          Online event
+        <span class="tag is-event-type" :style="{ '--event-type-color': calendarColors.online }">
+          <span class="event-type-swatch" aria-hidden="true" />Online event
         </span>
       </div>
     </div>
