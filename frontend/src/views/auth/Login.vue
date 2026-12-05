@@ -3,7 +3,7 @@
     <div class="columns is-vcentered">
       <div class="column is-6 is-offset-3">
         <div class="box">
-          <div v-show="error" role="alert" style="color:red; word-wrap:break-word;">{{ error }}</div>
+          <div v-show="error" role="alert" class="has-text-danger" style="word-wrap:break-word;">{{ error }}</div>
           <form v-on:submit.prevent="login">
             <label class="label" for="login-username">Email / Username</label>
             <p class="control">

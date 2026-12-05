@@ -21,7 +21,7 @@
           <li>Placing ** around a word makes it <strong>bold</strong></li>
           <li>A link can be made by typing it like "[text to display](url)"</li>
           <li>Enters can be inserted by typing "&lt;br&gt;"</li>
-          <li>Placing "&lt;r&gt;XXX&lt;/r&gt;" around a word makes it <span style="color: red">red</span></li>
+          <li>Placing "&lt;r&gt;XXX&lt;/r&gt;" around a word makes it <span class="has-text-danger">red</span></li>
         </ul>
       </div>
 
