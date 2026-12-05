@@ -119,7 +119,7 @@
                         </span>
                       </li>
                       <li style="display: flex; justify-content: space-between;">
-                        <span class="tag" :style="{ 'background-color': colors[event.type], color: '#FFFFFF' }">
+                        <span class="tag" :style="{ 'background-color': colors[event.type], color: tagTextColor }">
                           {{ eventTypesNames[event.type] }}
                         </span>
                         <template v-if="event.has_applications">
@@ -211,6 +211,7 @@
 import moment from 'moment'
 import { mapGetters } from 'vuex'
 import constants from '../../constants'
+import { EVENT_TYPE_COLORS, EVENT_TAG_TEXT_COLOR } from '../../event-colors'
 
 export default {
   name: 'EventsList',
@@ -234,13 +235,8 @@ export default {
       offset: 0,
       displayPast: false,
       displayListView: false,
-      colors: {
-        training: '#A0C514',
-        conference: '#931991',
-        nwm: '#FBBA00',
-        cultural: '#C51C13',
-        thematic: 'var(--purple-light)'
-      },
+      colors: EVENT_TYPE_COLORS,
+      tagTextColor: EVENT_TAG_TEXT_COLOR,
       today: moment(),
       canLoadMore: true,
       source: null,
