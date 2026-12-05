@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import { signedUpMember } from '../support/factories/auth.ts';
 import { forbidden, notFound, ok, validationError } from '../support/factories/base.ts';
 import { publicCampaign } from '../support/factories/core.ts';
-import { freezeTime, toast } from '../support/shell.ts';
+import { fillDate, freezeTime, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const DEFAULT_CAMPAIGN = publicCampaign({ id: 1, url: 'default', name: 'Default campaign', description_long: 'Join **AEGEE**', autojoin_body: null });
@@ -76,8 +76,7 @@ test.describe('signup page', () => {
 
         await fillRequired(page);
         await page.getByLabel('Phone').fill('+32 000 00 00 00');
-        await page.getByLabel('Birthday').fill('1999-05-01');
-        await page.getByLabel('Birthday').blur();
+        await fillDate(page.getByLabel('Birthday'), '1999-05-01');
         await page.getByLabel('Gender', { exact: true }).selectOption('Female');
         await page.getByLabel('Address').fill('Rue de la Loi 1, Brussels');
         await page.getByLabel('About me').fill('Likes travelling');
@@ -124,10 +123,8 @@ test.describe('signup page', () => {
         await page.goto('/signup/default');
 
         await fillRequired(page);
-        await page.getByLabel('Birthday').fill('1999-05-01');
-        await page.getByLabel('Birthday').blur();
-        await page.getByLabel('Birthday').fill('');
-        await page.getByLabel('Birthday').blur();
+        await fillDate(page.getByLabel('Birthday'), '1999-05-01');
+        await fillDate(page.getByLabel('Birthday'), '');
         await register(page);
 
         await expect(page).toHaveURL('/confirm_signup');

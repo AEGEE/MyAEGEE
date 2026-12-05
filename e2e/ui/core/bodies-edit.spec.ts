@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import { forbidden, notFound, ok, validationError } from '../support/factories/base.ts';
 import { body, circle, permission } from '../support/factories/core.ts';
 import { bodyDetail, type BodyDetail } from '../support/factories/core-bodies.ts';
-import { permissionsFor, toast } from '../support/shell.ts';
+import { fillDate, permissionsFor, toast } from '../support/shell.ts';
 import type { ApiMock } from '../support/api-mock.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -70,8 +70,7 @@ test.describe('creating a body', () => {
         await expect(page.getByRole('region', { name: 'Preview of the description' }).getByText('IT', { exact: true })).toHaveJSProperty('tagName', 'STRONG');
         await field(page, 'Body code').fill('ITW');
         await field(page, 'Email').fill('itwg@example.com');
-        await field(page, 'Founded at (if applicable)').fill('1985-04-15');
-        await field(page, 'Founded at (if applicable)').blur();
+        await fillDate(field(page, 'Founded at (if applicable)'), '1985-04-15');
         await field(page, 'Google Workspace account').fill('itwg-workspace@example.org');
         await field(page, 'Google Group').fill('itwg-group@example.org');
         await save(page).click();
@@ -282,8 +281,7 @@ test.describe('editing a body', () => {
         await page.goto('/bodies/1/edit');
         await expect(field(page, 'Name')).toHaveValue('AEGEE-Antenna');
         await field(page, 'Phone').fill('+32 000 00 00 01');
-        await field(page, 'Founded at').fill('1986-01-02');
-        await field(page, 'Founded at').blur();
+        await fillDate(field(page, 'Founded at'), '1986-01-02');
         await save(page).click();
 
         await expect(save(page)).toBeDisabled();
@@ -301,8 +299,7 @@ test.describe('editing a body', () => {
 
         await page.goto('/bodies/1/edit');
         await expect(field(page, 'Founded at (if applicable)')).toHaveValue('1999-05-01');
-        await field(page, 'Founded at (if applicable)').fill('');
-        await field(page, 'Founded at (if applicable)').blur();
+        await fillDate(field(page, 'Founded at (if applicable)'), '');
         await save(page).click();
 
         await expect(toast(page, 'Body is saved.')).toBeVisible();
