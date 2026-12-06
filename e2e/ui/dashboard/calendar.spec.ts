@@ -82,7 +82,9 @@ test.describe('events calendar', () => {
         await expect(block('Spring Training')).toHaveCSS('border-color', 'rgb(160, 197, 20)');
         await expect(block('Agora Utrecht')).toHaveCSS('border-color', 'rgb(20, 104, 197)');
         await expect(block('Spring Training').getByText('Spring Training')).toHaveCSS('color', 'rgb(67, 66, 66)');
-        await expect(block('Network Meeting Utrecht').getByText('Network Meeting Utrecht')).toHaveCSS('color', 'rgb(67, 66, 66)');
+        await expect(block('Network Meeting Utrecht')).toHaveCSS('border-color', 'rgb(22, 62, 122)');
+        await expect(block('Network Meeting Utrecht').getByText('Network Meeting Utrecht')).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await expect(calendar(page).getByText('Online Workshop')).toHaveCSS('color', 'rgb(67, 66, 66)');
         await expect(block('Summer University Lisbon').getByText('Summer University Lisbon')).toHaveCSS('color', 'rgb(22, 62, 122)');
         await expect(block('Agora Utrecht').getByText('Agora Utrecht')).toHaveCSS('color', 'rgb(255, 255, 255)');
     });
