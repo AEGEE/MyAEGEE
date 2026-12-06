@@ -140,7 +140,7 @@
                         <span class="title is-4" :id="'su-title-' + event.id">{{ event.name }}</span>
                       </li>
                       <li style="display: flex; justify-content: space-between; gap: 0.5rem; align-items: flex-start; flex-wrap: wrap;">
-                        <span class="tag" :style="{ 'background-color': colors[event.type], color: tagTextColor }">
+                        <span class="tag is-event-type" :style="{ '--event-type-color': colors[event.type] }">
                           {{ eventTypesNames[event.type] }}
                         </span>
                         <span v-if="event.open_call === true" class="tag is-info">Open call</span>
@@ -227,7 +227,7 @@
 import moment from 'moment'
 import { mapGetters } from 'vuex'
 import constants from '../../constants'
-import { SUMMERUNIVERSITY_TYPE_COLORS, EVENT_TAG_TEXT_COLOR } from '../../event-colors'
+import { SUMMERUNIVERSITY_TYPE_COLORS } from '../../event-colors'
 
 export default {
   name: 'EventsList',
@@ -261,7 +261,6 @@ export default {
       displayPast: false,
       displayListView: false,
       colors: SUMMERUNIVERSITY_TYPE_COLORS,
-      tagTextColor: EVENT_TAG_TEXT_COLOR,
       canLoadMore: true,
       source: null,
       // Set once the member left the page: what arrives after that is not shown.

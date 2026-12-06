@@ -1,10 +1,6 @@
 {
-  "oms.statutory.accepted": {
-    "color-contrast": 1
-  },
   "oms.statutory.applications": {
-    "aria-required-attr": 1,
-    "color-contrast": 1
+    "aria-required-attr": 1
   },
   "oms.statutory.applications.export": {
     "color-contrast": 1
@@ -14,7 +10,7 @@
   },
   "oms.statutory.boardview": {
     "aria-required-attr": 1,
-    "color-contrast": 2
+    "color-contrast": 1
   },
   "oms.statutory.candidates.edit": {
     "color-contrast": 2
@@ -27,38 +23,5 @@
   },
   "oms.statutory.edit": {
     "color-contrast": 7
-  },
-  "oms.statutory.incoming": {
-    "color-contrast": 1
-  },
-  "oms.statutory.juridical": {
-    "color-contrast": 1
-  },
-  "oms.statutory.memberslist.list": {
-    "color-contrast": 1
-  },
-  "oms.statutory.memberslist.list.missing": {
-    "color-contrast": 1
-  },
-  "oms.statutory.memberslist.list.without_fee": {
-    "color-contrast": 1
-  },
-  "oms.statutory.network": {
-    "color-contrast": 1
-  },
-  "oms.statutory.plenaries": {
-    "color-contrast": 1
-  },
-  "oms.statutory.plenaries.view": {
-    "color-contrast": 1
-  },
-  "oms.statutory.positions": {
-    "color-contrast": 1
-  },
-  "oms.statutory.question_lines": {
-    "color-contrast": 1
-  },
-  "oms.statutory.tasks": {
-    "color-contrast": 1
   }
 }

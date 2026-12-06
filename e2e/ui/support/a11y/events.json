@@ -1,23 +1,8 @@
 {
-  "oms.events.change_status": {
-    "color-contrast": 1
-  },
   "oms.events.create": {
     "color-contrast": 53
   },
   "oms.events.edit": {
     "color-contrast": 37
-  },
-  "oms.events.list.all": {
-    "color-contrast": 2
-  },
-  "oms.events.list.organizing": {
-    "color-contrast": 2
-  },
-  "oms.events.list.participating": {
-    "color-contrast": 2
-  },
-  "oms.events.participants": {
-    "color-contrast": 1
   }
 }

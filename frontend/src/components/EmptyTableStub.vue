@@ -11,6 +11,6 @@
 
 <style>
 .empty-table-stub {
-  color: var(--grey-standard);
+  color: var(--grey-text);
 }
 </style>
