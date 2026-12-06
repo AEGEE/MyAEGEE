@@ -3,6 +3,7 @@ const helpers = require('../lib/helpers');
 const constants = require('../lib/constants');
 const errors = require('../lib/errors');
 const { sequelize } = require('../lib/sequelize');
+const googleWorkspace = require('../lib/google-workspace');
 
 exports.listAllBodies = async (req, res) => {
     if (req.query.all) {
@@ -118,20 +119,27 @@ exports.createMember = async (req, res) => {
 
     // Confirming user by default
     const password = await helpers.getRandomBytes(constants.TOKEN_LENGTH.PASSWORD);
-    const user = await User.create({
-        ...req.body,
-        password,
-        mail_confirmed_at: new Date()
-    }, {
-        fields: [
-            ...constants.FIELDS_TO_UPDATE.USER.CREATE,
-            'mail_confirmed_at'
-        ]
-    });
+    let membership;
 
-    const membership = await BodyMembership.create({
-        user_id: user.id,
-        body_id: req.currentBody.id
+    await sequelize.transaction(async (t) => {
+        const user = await User.create({
+            ...req.body,
+            password,
+            mail_confirmed_at: new Date()
+        }, {
+            fields: [
+                ...constants.FIELDS_TO_UPDATE.USER.CREATE,
+                'mail_confirmed_at'
+            ],
+            transaction: t
+        });
+
+        membership = await BodyMembership.create({
+            user_id: user.id,
+            body_id: req.currentBody.id
+        }, { transaction: t });
+
+        await googleWorkspace.ensureAccount(user, req.currentBody, t);
     });
 
     return res.json({

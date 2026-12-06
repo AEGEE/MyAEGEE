@@ -4,6 +4,7 @@ const helpers = require('../lib/helpers');
 const constants = require('../lib/constants');
 const logger = require('../lib/logger');
 const mailer = require('../lib/mailer');
+const googleWorkspace = require('../lib/google-workspace');
 const { Sequelize, sequelize } = require('../lib/sequelize');
 const config = require('../config');
 
@@ -117,6 +118,7 @@ exports.changeRequestStatus = async (req, res) => {
 
             if (bodyCount === 0) {
                 const user = await User.findByPk(req.currentJoinRequest.user_id);
+                await googleWorkspace.ensureAccount(user, req.currentBody, t);
 
                 await mailer.sendMail({
                     to: user.notification_email,
