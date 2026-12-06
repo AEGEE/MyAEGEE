@@ -26,7 +26,6 @@ Both render the same contract (`mailer/contract/mail-templates.json`), and tests
 1. **Finish the dispatcher and retire the Elixir mailer.** Python stays as the one exception to ADR-0002, for this service. RabbitMQ runs in production.
 2. Services **publish mail messages through an outbox**: the message is written in the same database transaction as the change, then published to the queue. A crash or a queue outage can't lose a mail or send one for a change that was rolled back.
 3. **"The mail failed, so nothing was saved" goes away.** The mail is queued and retried. Flows that say otherwise change their wording ("we'll send you an email shortly"). A mail that really can't be delivered raises an alert for the maintainers, not an error in the user's browser.
-4. The contract (`mail-templates.json`) stays the one description of each mail's parameters.
 
 ## Benefits I see
 
@@ -56,3 +55,4 @@ Deciding factors (ADR interview, 2026-12-06):
 ## Open questions for the team
 
 - When to look again at a TypeScript mail service with a Postgres queue.
+- How mail parameters are described long-term: the JSON contract (`mail-templates.json`) as today, or Zod schemas like the APIs (ADR-0010).

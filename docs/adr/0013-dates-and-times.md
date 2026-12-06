@@ -11,7 +11,7 @@ The platform has no single rule for dates and times, and the gaps show up as bug
 - A birthday is saved a day early for users east of UTC: the form sends a local midnight, and core formats the date in the server's time zone.
 - Statutory date-only fields given with an offset move to another day. statutory also sets `moment.tz.setDefault('CET')` in its Event model.
 - network compares "elected today" in the server's time zone, so a user ahead of the server gets a 422 between their midnight and the server's.
-- The frontend shows everything in the browser's time zone, with a tooltip that says so. `Europe/Brussels` is hard-coded in some texts.
+- The frontend shows everything in the browser's time zone, with a tooltip that says so. Some texts say dates are not in CET, while others follow the browser.
 - The mocked frontend tests fix the browser to `Europe/Brussels`, which hides these bugs.
 
 AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their deadlines concern people across the whole network.
@@ -44,11 +44,10 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
 6. **Events get a time zone** (an IANA name such as `Europe/Istanbul`), **required on new events**. Online events default to `Europe/Brussels`. Old events stay empty and keep showing times in the viewer's zone, as today.
 7. **Whose clock:**
    - an event's own times (`starts`, `ends`, and later things that happen during the event, such as voting sessions) use **the event's time zone**;
-   - **application periods and deadlines for the whole network use `Europe/Brussels`**: event application periods, Summer University season-wide periods and fee deadlines, and statutory deadlines before the event;
+   - **application periods and deadlines for the whole network use `Europe/Brussels`**: event application periods, Summer University season-wide periods and deadlines, and statutory deadlines before the event;
    - each field's zone comes from **a fixed list per field**, not from where the date falls;
    - the page also shows the viewer's local time next to it.
 8. **Statutory:** every deadline that exists today falls before the event, as the CIA sets them (proposals, candidatures, members lists, booklet, applications). So all current statutory deadline fields are in `Europe/Brussels`. The event's zone applies to `starts` and `ends`, and to in-event items once they exist (the votings rework, #2300).
-9. Frontend tests that check dates run in at least two time zones, one east and one west of UTC.
 
 ## Benefits I see
 
@@ -60,7 +59,7 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
 
 - An audit of every date field per service (instant or calendar date, which zone) is needed before validators get stricter. What current forms and stored production data send must be checked first.
 - Mail templates that print dates need the same rule (ADR-0017).
-- Events, Summer University events and statutory events get a new required field.
+- Events, Summer University events and statutory events get a time zone field, required on new events.
 
 ## Decision
 
@@ -79,4 +78,4 @@ Deciding factors (ADR interview, 2026-12-06):
 
 ## Open questions for the team
 
-- None.
+- Should frontend tests that check dates run in at least two time zones, one east and one west of UTC? The mocked suite fixes the browser to `Europe/Brussels` today, which hides time zone bugs.

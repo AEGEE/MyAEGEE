@@ -11,7 +11,7 @@ How it works today:
 - **Login:** core issues random access and refresh tokens and stores them in its database. The refresh token is rotated, with a short grace period. The frontend keeps both tokens in `localStorage` and sends `X-Auth-Token`.
 - **Every request to another service** makes that service ask core who the user is and what they may do (`members/me`, `my_permissions`, and the approve permissions).
 - **Calls between services:** events, Summer University, statutory and network log in to core with one admin account (`CORE_LOGIN` / `CORE_PASSWORD`) and use that token, for example to look up organizers.
-- **Permissions:** the definitions (`scope:action:object`) and the grants of the general circles come from `core/scripts/seed-permissions.js`, which only runs on fresh databases. In production, admins edit grants in the UI, and production has drifted from the seed.
+- **Permissions:** the definitions (`scope:action:object`) and the grants of the general circles come from `core/scripts/seed-permissions.js`, which only runs on fresh databases. In production, admins edit grants in the UI, so the seed and production can differ.
 
 ## Options
 
