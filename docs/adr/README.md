@@ -32,18 +32,18 @@ I propose a **small, shared toolset** so contributing stays as simple as possibl
 | [0007](0007-biome-lint-format.md) | Lint and format tool | Accepted, amended |
 | [0008](0008-drizzle-and-db-ownership.md) | ORM and DB ownership | Accepted, amended |
 | [0009](0009-postgresql-standard.md) | Database standard | Accepted, amended |
-| [0010](0010-api-contract.md) | API contract (Zod as the source) | Accepted |
-| [0011](0011-backend-migration-path.md) | Backend migration path | Accepted |
-| [0012](0012-database-migrations.md) | Database migrations with Drizzle | Accepted (one point open) |
-| [0013](0013-dates-and-times.md) | Dates and times | Accepted |
-| [0014](0014-releases.md) | Releases with release-please | Accepted |
-| [0015](0015-authentication-and-service-accounts.md) | Authentication, service accounts and permission definitions | Accepted |
-| [0016](0016-react-frontend-stack.md) | React frontend stack | Accepted |
-| [0017](0017-mail-delivery.md) | Mail delivery through the dispatcher | Accepted |
-| [0018](0018-testing-strategy.md) | Testing strategy | Accepted |
-| [0019](0019-observability.md) | Observability in the apps | Accepted |
-| [0020](0020-media-storage.md) | Media storage | Accepted |
-| [0021](0021-api-and-dependency-policies.md) | API change and dependency policies | Accepted |
+| [0010](0010-api-contract.md) | API contract (Zod as the source) | Proposed |
+| [0011](0011-backend-migration-path.md) | Backend migration path | Proposed |
+| [0012](0012-database-migrations.md) | Database migrations with Drizzle | Proposed (one point open) |
+| [0013](0013-dates-and-times.md) | Dates and times | Proposed |
+| [0014](0014-releases.md) | Releases with release-please | Proposed |
+| [0015](0015-authentication-and-service-accounts.md) | Authentication, service accounts and permission definitions | Proposed |
+| [0016](0016-react-frontend-stack.md) | React frontend stack | Proposed |
+| [0017](0017-mail-delivery.md) | Mail delivery through the dispatcher | Proposed |
+| [0018](0018-testing-strategy.md) | Testing strategy | Proposed |
+| [0019](0019-observability.md) | Observability in the apps | Proposed |
+| [0020](0020-media-storage.md) | Media storage | Proposed |
+| [0021](0021-api-and-dependency-policies.md) | API change and dependency policies | Proposed |
 
 ## Template
 

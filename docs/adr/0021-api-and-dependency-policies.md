@@ -1,9 +1,8 @@
 # ADR-0021: API change and dependency policies
 
-- Status: **Accepted**
+- Status: **Proposed**
 - Date: 2026-12-06
 - Proposed by: WikiRik (ADR interview, 2026-12-06)
-- Accepted: 2026-12-06
 
 ## Context
 
@@ -48,7 +47,7 @@ Two policies kept coming up without being written down:
 
 ## Decision
 
-**Accepted.** The first proposal in the interview said "within about three months" for Node; WikiRik chose to move as soon as a new major becomes LTS.
+**Proposed.** WikiRik chose this in the ADR interview; it is open for team review before it is accepted. The first proposal in the interview said "within about three months" for Node; WikiRik chose to move as soon as a new major becomes LTS.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: no outside user worth warning right now; move to LTS when it comes out; agreed with the rest.

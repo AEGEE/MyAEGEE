@@ -1,9 +1,8 @@
 # ADR-0017: Mail delivery through the dispatcher
 
-- Status: **Accepted**
+- Status: **Proposed**
 - Date: 2026-12-06
 - Proposed by: WikiRik (ADR interview, 2026-12-06)
-- Accepted: 2026-12-06
 
 ## Context
 
@@ -41,7 +40,7 @@ Both render the same contract (`mailer/contract/mail-templates.json`), and tests
 
 ## Decision
 
-**Accepted** for now.
+**Proposed.** WikiRik chose this in the ADR interview; it is open for team review before it is accepted.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: go with finishing the dispatcher now, but **reconsider the TypeScript mail service with a Postgres queue later**, for example with the modular monolith (ADR-0004).

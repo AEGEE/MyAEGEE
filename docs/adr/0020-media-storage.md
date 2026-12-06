@@ -1,9 +1,8 @@
 # ADR-0020: Media storage
 
-- Status: **Accepted**
+- Status: **Proposed**
 - Date: 2026-12-06
 - Proposed by: WikiRik (ADR interview, 2026-12-06)
-- Accepted: 2026-12-06
 
 ## Context
 
@@ -36,7 +35,7 @@ ADR-0003 left open whether media should stay on disk or move to object storage.
 
 ## Decision
 
-**Accepted** as proposed.
+**Proposed.** WikiRik chose this in the ADR interview; it is open for team review before it is accepted.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: disk now, behind an interface.
