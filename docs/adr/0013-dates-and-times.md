@@ -47,6 +47,7 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
    - each field's zone comes from **a fixed list per field**, not from where the date falls;
    - the page also shows the viewer's local time next to it.
 8. **Statutory:** every deadline that exists today falls before the event, as the CIA sets them (proposals, candidatures, members lists, booklet, applications). So all current statutory deadline fields are in `Europe/Brussels`. The event's zone applies to `starts` and `ends`, and to in-event items once they exist (the votings rework, #2300).
+9. **Tests in more than one time zone.** The mocked suite fixes the browser to `Europe/Brussels`, which hides time zone bugs. The specs for pages that send or show dates (birthday, event and statutory editors, application periods, board election date) also run in one zone west of UTC and one east of it (for example `Atlantic/Azores` and `Asia/Yerevan`). The rest of the suite stays on Brussels. After the React move, date helpers and form components get the same treatment in Vitest.
 
 ## Benefits I see
 
@@ -69,6 +70,7 @@ Deciding factors (ADR interview, 2026-12-06):
 - Add a time zone to events and make it required.
 - Statutory deadlines before the event in `Europe/Brussels`, during the event in the event's local zone; a fixed list per field.
 - Event application periods and Summer University season-wide periods in `Europe/Brussels`.
+- Date specs also run in one zone west and one east of UTC.
 
 ## Related sources
 
@@ -77,4 +79,4 @@ Deciding factors (ADR interview, 2026-12-06):
 
 ## Open questions for the team
 
-- Should frontend tests that check dates run in at least two time zones, one east and one west of UTC? The mocked suite fixes the browser to `Europe/Brussels` today, which hides time zone bugs.
+- None.

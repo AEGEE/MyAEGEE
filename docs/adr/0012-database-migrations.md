@@ -64,7 +64,19 @@ Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: use Drizzle 1.0 RC, since it is almost final.
 - Baseline, separate migrate step and expand/contract accepted; two releases for some changes is acceptable.
 
-**Open: names in TypeScript.** Either snake_case property names in code (the same as the columns and the API's JSON, so no mapping layer, but unusual TypeScript and the lint config must allow it), or camelCase in code with one mapping layer at the API edge. To be discussed before the discounts pilot reaches the Drizzle step.
+**Open: names in TypeScript.** To be discussed before the discounts pilot reaches the Drizzle step.
+
+What is already fixed:
+- the API's JSON is snake_case (`first_name`, `body_id`), and the contract must not change (ADR-0010). So the Zod schemas, the generated OpenAPI types and the frontend's API types are snake_case either way;
+- the columns are snake_case;
+- today's JavaScript is already mixed: data is snake_case (`req.body.first_name`, `user.body_id`), variables and functions are camelCase (`fetchUser`, `makeError`).
+
+So the question is only about the property names of database rows inside the backend:
+
+| Option | Upside | Downside |
+| --- | --- | --- |
+| Keep today's mix: data properties (rows, requests, responses) in snake_case like the columns and the JSON; variables, functions and types in camelCase or PascalCase. Drizzle tables declare `first_name: text('first_name')` | No mapping anywhere; code reads like today's; the lint config has no naming rule for properties | Unusual for TypeScript; two naming styles in one file |
+| camelCase everywhere in the backend, with Drizzle's `casing: 'snake_case'` mapping the columns | Idiomatic TypeScript | Every response is converted back to snake_case and every request body forward, and the 422 error paths too. That conversion layer is a place for bugs, and the frontend still sees snake_case from the API |
 
 ## Related sources
 
