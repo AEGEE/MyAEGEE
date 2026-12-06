@@ -60,7 +60,7 @@
                 v-bind:key="index"
                 role="listitem"
                 class="tag"
-                :style="{ 'background-color': index >= colors.length ? '' : colors[index], color: index >= tagTextColors.length ? '' : tagTextColors[index] }">
+                :style="tagStyle(index)">
                 {{ body.body ? body.body.name : body.type }} ({{ body.value }})
               </span>
             </div>
@@ -113,6 +113,19 @@ import { Line, Pie } from 'vue-chartjs'
 // everything else they draw with has to be registered here.
 Chart.register(ArcElement, CategoryScale, Filler, Legend, LinearScale, LineElement, PointElement, Tooltip)
 
+const cssColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim()
+
+const BODY_COLORS = ['background', 'light', 'standard', 'dark']
+  .flatMap((shade) => ['red', 'green', 'purple', 'yellow', 'blue'].map((hue) => `${hue}-${shade}`))
+
+const WHITE_TEXT_COLORS = ['purple-standard', 'blue-standard', 'red-dark', 'green-dark', 'purple-dark', 'blue-dark']
+
+const MEAL_COLORS = {
+  'Meat-eater': 'red-light',
+  'Vegetarian': 'green-light',
+  'Vegan': 'green-standard'
+}
+
 // chart.js 4 starts the palette over after the last colour; past it, use
 // chart.js 2's grey so the slices match the uncoloured tags under the body chart.
 const sliceColors = (colors, items) => items.map((item, index) => colors[index] || 'rgba(0, 0, 0, 0.1)')
@@ -147,17 +160,17 @@ const lineData = (chart) => ({
     tension: 0,
     fill: true,
     label: chart.name,
-    borderColor: '#1468C5',
-    backgroundColor: '#B2D6FF',
+    borderColor: cssColor('blue-standard'),
+    backgroundColor: cssColor('blue-background'),
     data: chart.rows.map(row => row.value)
   }]
 })
 
-const pieData = (chart, colors) => ({
+const pieData = (chart) => ({
   labels: chart.rows.map(row => row.label),
   datasets: [{
     label: chart.name,
-    backgroundColor: chart.colors || sliceColors(colors, chart.rows),
+    backgroundColor: chart.colors ? chart.colors.map(cssColor) : sliceColors(BODY_COLORS.map(cssColor), chart.rows),
     data: chart.rows.map(row => row.value)
   }]
 })
@@ -195,24 +208,6 @@ export default {
           departed: 0,
           cancelled: 0
         }
-      },
-      // The colour of each slice and of the tag of its body, and the text colour of that tag.
-      colors: [
-        '#FFB6B2', '#E5E6BB', '#E6BDE5', '#FFF0B2', '#B2D6FF',
-        '#FF5543', '#C2DE5D', '#C44BC2', '#FFDB4C', '#4CA0FF',
-        '#C51C13', '#A0C514', '#931991', '#FBBA00', '#1468C5',
-        '#7A1E16', '#647A16', '#70086E', '#CF9800', '#163E7A'
-      ],
-      tagTextColors: [ // using black for all of them except for those when it's unreadable
-        '#000000', '#000000', '#000000', '#000000', '#000000',
-        '#000000', '#000000', '#000000', '#000000', '#000000',
-        '#000000', '#000000', '#FFFFFF', '#000000', '#FFFFFF',
-        '#FFFFFF', '#FFFFFF', '#FFFFFF', '#000000', '#FFFFFF'
-      ],
-      mealColorsMap: {
-        'Meat-eater': '#FF5543',
-        'Vegetarian': '#C2DE5D',
-        'Vegan': '#A0C514'
       }
     }
   },
@@ -296,7 +291,7 @@ export default {
           title: 'By meal preference',
           name: 'Applications by meal preference',
           column: 'Meal preference',
-          colors: this.stats.by_meal.map(s => this.mealColorsMap[s.type] || '#EBECEC'),
+          colors: this.stats.by_meal.map(s => MEAL_COLORS[s.type] || 'grey-background'),
           rows: counted(this.stats.by_meal)
         },
         {
@@ -312,7 +307,7 @@ export default {
           name: 'Quorum',
           column: 'Antennae',
           valueColumn: 'Antennae',
-          colors: ['#C2DE5D', '#FF5543'],
+          colors: ['green-light', 'red-light'],
           rows: [
             { label: `Represented (${percentage.toFixed(2)}%)`, value: present },
             { label: `Not represented (${(total > 0 ? 100 - percentage : 0).toFixed(2)}%)`, value: total - present }
@@ -321,12 +316,22 @@ export default {
       ].map((chart) => ({
         valueColumn: 'Applications',
         ...chart,
-        data: chart.line ? lineData(chart) : pieData(chart, this.colors),
+        data: chart.line ? lineData(chart) : pieData(chart),
         options: chart.line ? lineOptions() : pieOptions(chart)
       }))
     }
   },
   methods: {
+    tagStyle (index) {
+      const color = BODY_COLORS[index]
+      if (!color) {
+        return {}
+      }
+      return {
+        backgroundColor: `var(--${color})`,
+        color: WHITE_TEXT_COLORS.includes(color) ? 'var(--white)' : 'var(--black)'
+      }
+    },
     // The names of the bodies and which of them are antennae. Without them the statistics
     // still show, with the ids of the bodies.
     loadBodies () {

@@ -26,6 +26,33 @@ const mockPage = (api: ApiMock, { stats = statutoryStats(), bodies = [ANTENNA, U
 const dataOf = (page: Page, chart: string) => page.getByRole('table', { name: chart, exact: true });
 const rowsOf = (page: Page, chart: string) => dataOf(page, chart).getByRole('row').filter({ has: page.getByRole('cell') });
 
+const coloursOf = (page: Page, chart: string) => page.getByRole('img', { name: chart, exact: true }).evaluate((element) => {
+    const canvas = element.querySelector('canvas') as HTMLCanvasElement;
+    const { data } = (canvas.getContext('2d') as CanvasRenderingContext2D).getImageData(0, 0, canvas.width, canvas.height);
+    const counts = new Map<string, number>();
+    for (let index = 0; index < data.length; index += 4) {
+        const key = data[index + 3] === 255 ? `rgb(${data[index]}, ${data[index + 1]}, ${data[index + 2]})` : 'translucent';
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return [...counts].filter(([key, count]) => key !== 'translucent' && count * 2000 > data.length).map(([key]) => key);
+});
+
+const BLACK = 'rgb(0, 0, 0)';
+const WHITE = 'rgb(255, 255, 255)';
+const GREY_BACKGROUND = 'rgb(235, 236, 236)';
+const BLUE_BACKGROUND = 'rgb(178, 214, 255)';
+const BLUE_STANDARD = 'rgb(20, 104, 197)';
+const RED_LIGHT = 'rgb(255, 85, 67)';
+const GREEN_LIGHT = 'rgb(194, 222, 93)';
+const GREEN_STANDARD = 'rgb(160, 197, 20)';
+
+const BODY_COLOURS = [
+    ['rgb(255, 182, 178)', BLACK], ['rgb(229, 230, 187)', BLACK], ['rgb(230, 189, 229)', BLACK], ['rgb(255, 240, 178)', BLACK], [BLUE_BACKGROUND, BLACK],
+    [RED_LIGHT, BLACK], [GREEN_LIGHT, BLACK], ['rgb(196, 75, 194)', BLACK], ['rgb(255, 219, 76)', BLACK], ['rgb(76, 160, 255)', BLACK],
+    ['rgb(197, 28, 19)', BLACK], [GREEN_STANDARD, BLACK], ['rgb(147, 25, 145)', WHITE], ['rgb(251, 186, 0)', BLACK], [BLUE_STANDARD, WHITE],
+    ['rgb(122, 30, 22)', WHITE], ['rgb(100, 122, 22)', WHITE], ['rgb(112, 8, 110)', WHITE], ['rgb(207, 152, 0)', BLACK], ['rgb(22, 62, 122)', WHITE]
+] as const;
+
 test.describe('the application statistics of a statutory event', () => {
     test('show the numbers, a chart per breakdown and the quorum', async ({ page, api }) => {
         mockPage(api);
@@ -89,6 +116,7 @@ test.describe('the application statistics of a statutory event', () => {
         await page.goto('/statutory/agora-spring/applications/stats');
 
         await expect(rowsOf(page, 'Applications by meal preference')).toHaveText([/Pescatarian \(2\)\s*2/, /Vegan \(1\)\s*1/]);
+        await expect.poll(() => coloursOf(page, 'Applications by meal preference')).toEqual(expect.arrayContaining([GREY_BACKGROUND, GREEN_STANDARD]));
     });
 
     test('a body core doesn\'t list is shown by its id', async ({ page, api }) => {
@@ -107,11 +135,23 @@ test.describe('the application statistics of a statutory event', () => {
         const tags = page.getByRole('list', { name: 'Bodies' }).getByRole('listitem');
         await expect(tags).toHaveCount(26);
         await expect(rowsOf(page, 'Applications by body')).toHaveCount(26);
-        // The 20th colour, with white text on it.
-        await expect(tags.nth(19)).toHaveCSS('background-color', 'rgb(22, 62, 122)');
-        await expect(tags.nth(19)).toHaveCSS('color', 'rgb(255, 255, 255)');
+        for (const [index, [background, text]] of BODY_COLOURS.entries()) {
+            await expect(tags.nth(index)).toHaveCSS('background-color', background);
+            await expect(tags.nth(index)).toHaveCSS('color', text);
+        }
+        await expect.poll(() => coloursOf(page, 'Applications by body')).toEqual(expect.arrayContaining(BODY_COLOURS.map(([background]) => background)));
         await expect(tags.nth(20)).toHaveText('AEGEE-Body 21 (1)');
         await expect(tags.nth(20)).toHaveCSS('background-color', 'rgb(235, 236, 236)');
+    });
+
+    test('the charts are drawn in the VI colours', async ({ page, api }) => {
+        mockPage(api, { stats: statutoryStats({ quorum: { accepted_only: false, body_ids: [1] } }) });
+        await page.goto('/statutory/agora-spring/applications/stats');
+
+        await expect.poll(() => coloursOf(page, 'Applications by date')).toEqual(expect.arrayContaining([BLUE_BACKGROUND, BLUE_STANDARD]));
+        await expect.poll(() => coloursOf(page, 'Applications by participant type')).toEqual(expect.arrayContaining(BODY_COLOURS.slice(0, 3).map(([background]) => background)));
+        await expect.poll(() => coloursOf(page, 'Applications by meal preference')).toEqual(expect.arrayContaining([RED_LIGHT, GREEN_LIGHT, GREEN_STANDARD]));
+        await expect.poll(() => coloursOf(page, 'Quorum')).toEqual(expect.arrayContaining([GREEN_LIGHT, RED_LIGHT]));
     });
 
     test('the quorum counts the antennae only', async ({ page, api }) => {
