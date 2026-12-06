@@ -38,6 +38,7 @@ Today the services also validate requests in their own way: checks in the handle
 8. **The frontend uses the contract in two ways:**
    - API calls are typed from the generated OpenAPI types.
    - **A form and the API must give the same validation message for the same input.** So every form that submits to an endpoint uses that service's Zod request schema. A form may only add rules that exist just in the UI. To make that possible, each service keeps its request schemas in a contract module that imports nothing server-side, and publishes it as a workspace library the frontend can import.
+9. **Generator: [`zod-openapi`](https://github.com/samchungy/zod-openapi)** (built for Zod 4, OpenAPI details from `.meta()`, OpenAPI 3.1 output), confirmed in the discounts pilot (ADR-0011). Each route is declared once, so the route test ("documents exactly the routes Express registers") keeps working. The Redocly lint and the spec conventions in docs/testing may change along the way where the generated output is better than what they check today.
 
 ## Benefits I see
 
@@ -61,6 +62,7 @@ Deciding factors (ADR interview, 2026-12-06):
 - Runtime validation comes with the Zod conversion, not in a later step.
 - The split between Zod (request only) and handlers (database) works.
 - Same validation message in the form and the API is wanted, so forms must use the shared schemas.
+- `zod-openapi` is the preferred generator; the Redocly checks can improve along the way.
 
 ## Related sources
 
@@ -70,4 +72,4 @@ Deciding factors (ADR interview, 2026-12-06):
 
 ## Open questions for the team
 
-- Which Zod-to-OpenAPI generator: Zod 4's own JSON Schema output plus a small route registry, or a library? Decide in the discounts pilot (ADR-0011).
+- None. The generator choice is confirmed in the discounts pilot (point 9).

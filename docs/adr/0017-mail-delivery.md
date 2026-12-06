@@ -25,6 +25,7 @@ Both render the same contract (`mailer/contract/mail-templates.json`), and tests
 1. **Finish the dispatcher and retire the Elixir mailer.** Python stays as the one exception to ADR-0002, for this service. RabbitMQ runs in production.
 2. Services **publish mail messages through an outbox**: the message is written in the same database transaction as the change, then published to the queue. A crash or a queue outage can't lose a mail or send one for a change that was rolled back.
 3. **"The mail failed, so nothing was saved" goes away.** The mail is queued and retried. Flows that say otherwise change their wording ("we'll send you an email shortly"). A mail that really can't be delivered raises an alert for the maintainers, not an error in the user's browser.
+4. **Mail parameters get Zod schemas as their source**, the same pattern as the API contract (ADR-0010). A shared `mail-contract` library holds a Zod schema per template, next to its examples and `senders` list. `mailer/contract/mail-templates.json` is generated from it and committed with a drift check, so the dispatcher and its pytest keep reading JSON. The Python and Node validators handle whatever JSON Schema the generator emits, instead of today's deliberately small subset. Until a service is TypeScript, the hand-written manifest stays the source.
 
 ## Benefits I see
 
@@ -37,6 +38,7 @@ Both render the same contract (`mailer/contract/mail-templates.json`), and tests
 - RabbitMQ becomes a production service (set up in the private infrastructure repository).
 - Each service needs an outbox table and a publisher, which belongs in the shared libraries.
 - The Elixir mailer and its templates are removed once nothing calls it.
+- The contract checks in `mailer/contract/` move to the generated manifest; its README's rule "any other keyword is an error" changes.
 
 ## Decision
 
@@ -44,6 +46,7 @@ Both render the same contract (`mailer/contract/mail-templates.json`), and tests
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: go with finishing the dispatcher now, but **reconsider the TypeScript mail service with a Postgres queue later**, for example with the modular monolith (ADR-0004).
+- Zod as the source of the mail parameters, with the JSON manifest generated.
 
 ## Related sources
 
@@ -54,4 +57,3 @@ Deciding factors (ADR interview, 2026-12-06):
 ## Open questions for the team
 
 - When to look again at a TypeScript mail service with a Postgres queue.
-- How mail parameters are described long-term: the JSON contract (`mail-templates.json`) as today, or Zod schemas like the APIs (ADR-0010).

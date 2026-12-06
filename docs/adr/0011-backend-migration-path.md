@@ -74,9 +74,10 @@ Vitest comes first because `jest.mock` doesn't work on ESM code. Each service mo
 ### 4. TypeScript rules
 
 - **Node's built-in type stripping, no build step.** Images run `node src/….ts`. Type checking is a CI job (`tsc --noEmit`, later perhaps tsgo).
-- `tsconfig`: `erasableSyntaxOnly`, `verbatimModuleSyntax`, `.ts` in relative import paths. `strict` is turned on per directory once that directory is clean.
+- `tsconfig`: `erasableSyntaxOnly`, `verbatimModuleSyntax`, `.ts` in relative import paths. `strict` is turned on per directory, as soon as that directory can be made clean.
 - **ESM.** In CommonJS, TypeScript types every `require()` result as `any`, and the typed CommonJS form (`import x = require()`) needs a compiler. So typed code without a build step means ESM.
-- **Types only in step 3:** no refactors, no moved logic. No `any` just to silence an error without a comment that says why. Handlers use the generated request and response types.
+- **`any` is banned by lint** (Oxlint `no-explicit-any`). Code that doesn't know a type uses `unknown` and narrows it.
+- **Types only in step 3:** no refactors, no moved logic. Handlers use the generated request and response types.
 
 ### 5. Coverage through the Vitest switch
 
@@ -97,6 +98,7 @@ Zod comes first and Drizzle later. The Zod schemas are written by hand. The API 
 - The platform phase is large, and every open PR must rebase onto the new layout.
 - Until the last service is done, the repo has services on both stacks.
 - Some rules of the TypeScript migration (only erasable syntax) apply to every contributor.
+- With `any` banned, step 3 sometimes needs a small type guard where a value's type isn't known. That's allowed in a "types only" PR as long as behaviour stays the same.
 
 ## Decision
 
@@ -109,6 +111,7 @@ Deciding factors (ADR interview, 2026-12-06):
 - V8 coverage with the gate kept at 100 %; each service switches to Vitest in its own wave.
 - Zod first, Drizzle later.
 - Stay on CircleCI for now; a GitHub Actions move is to be discussed later.
+- `any` banned by lint; `strict` per directory as soon as possible.
 
 ## Related sources
 
@@ -118,4 +121,3 @@ Deciding factors (ADR interview, 2026-12-06):
 ## Open questions for the team
 
 - Move CI to GitHub Actions (#2262)? Not decided.
-- The detailed `tsconfig` rules above (`strict` per directory, the comment rule for `any`, `tsc --noEmit` or tsgo) are confirmed in the discounts pilot.

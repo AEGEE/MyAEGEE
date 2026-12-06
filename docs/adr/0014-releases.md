@@ -25,7 +25,7 @@ We want to release when we choose, in batches, not on every merge. Two other dec
 1. **release-please** replaces semantic-release. It keeps one release PR with the pending version bumps and changelog for each module. **Merging that PR is the release** for every module in it.
 2. It runs **from its CLI in CircleCI** (ADR-0011 keeps CI on CircleCI for now), as the AEGEE Release Bot GitHub App, not a person's account.
 3. Its workspace plugin bumps the services that depend on a changed shared library.
-4. **Versions stay per module**, with the `<module>@<version>` tag format, until a modular monolith (ADR-0004) makes one version more sensible.
+4. **Versions stay per module**, with the `<module>@<version>` tag format, until the modular monolith (ADR-0004). That move comes with a new versioning policy.
 5. **A release builds and pushes versioned Docker images to Docker Hub** (`aegee/<module>:<version>`), only for the modules it releases.
 6. A breaking change is marked with `!` in the commit (`feat(events)!: …`) and gets a major version bump (ADR-0021).
 7. **Deploying to production is out of scope** for this repository. How releases reach the server (pull or push, approval, pausing deploys during sensitive periods) is decided in the private infrastructure repository (ADR-0003). This repository's job ends at the images on Docker Hub.
@@ -49,6 +49,7 @@ We want to release when we choose, in batches, not on every merge. Two other dec
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: release-please is fine; changelog readers are mostly us.
 - Deploys are handled in the private repository; make sure the Docker images are pushed to Docker Hub.
+- Versions per module, and images only for the modules a release contains, until the modular monolith. Then a different versioning policy.
 
 ## Related sources
 
@@ -58,4 +59,4 @@ Deciding factors (ADR interview, 2026-12-06):
 
 ## Open questions for the team
 
-- Points 4 and 5 (versions per module, images pushed only for the modules a release contains) are written down as the default but were not explicitly confirmed. Confirm or change.
+- None in this repository.
