@@ -59,4 +59,4 @@ Deciding factors (ADR interview, 2026-12-06):
 
 ## Open questions for the team
 
-- None in this repository.
+- Points 4 and 5 (versions per module, images pushed only for the modules a release contains) are written down as the default but were not explicitly confirmed. Confirm or change.

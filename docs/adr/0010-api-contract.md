@@ -27,7 +27,7 @@ Today the services also validate requests in their own way: checks in the handle
 2. **After the migration, the Zod schemas are the source.** A contributor who adds a field edits the Zod schema. The service's `openapi.yaml` is generated from the schemas and the route definitions.
 3. **The generated `openapi.yaml` stays committed**, with a CI check that it is up to date, like the generated API types today. Reviewers keep seeing every contract change as a YAML diff, and the Redocly lint and type generation keep working.
 4. **The PR that converts a service to Zod proves the contract stayed the same**: the generated OpenAPI matches the old hand-written file, or the PR lists and explains every difference.
-5. **Zod validates requests at runtime from the conversion on.** It replaces the hand-written shape checks in the handlers and the Sequelize validators. Because this changes behaviour, the conversion PR lists which requests are now accepted or rejected differently.
+5. **Zod validates requests at runtime from the conversion on.** It replaces the hand-written shape checks in the handlers. The Sequelize model validators go away with the Drizzle step (ADR-0011). Because this changes behaviour, the conversion PR lists which requests are now accepted or rejected differently.
 6. **Zod checks the request's shape and every rule that can be decided from the request alone** (types, lengths, formats, required fields, rules across fields of the same request). **Rules that need the database stay in the handlers**: an email that is already taken, membership of an organizing body, the state of a related record. No asynchronous database checks inside Zod.
 7. **The 422 response stays as it is today:**
 

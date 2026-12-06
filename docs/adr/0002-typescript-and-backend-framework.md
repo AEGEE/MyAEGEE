@@ -1,6 +1,6 @@
 # ADR-0002: TypeScript and backend framework
 
-- Status: **Accepted**, partly superseded by ADR-0019 (when Bugsnag goes)
+- Status: **Accepted**, partly superseded by ADR-0010, ADR-0011 and ADR-0019
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
@@ -55,7 +55,7 @@ Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
 Consequences of this decision:
 - New libs and touched backends move to TypeScript on Express v5.
 - Shared validation and telemetry choices are fixed (Zod, OTel).
-- Amended 2026-12-06: "Bugsnag can go" now means once an OpenTelemetry backend alerts on errors (ADR-0019). The migration order is in ADR-0011, the API contract in ADR-0010 and the React stack in ADR-0016.
+- Amended 2026-12-06: "Bugsnag can go" now means once an OpenTelemetry backend alerts on errors (ADR-0019). The migration order is in ADR-0011, the API contract in ADR-0010 and the React stack in ADR-0016. TypeORM in the proposal is historical; the ORM is Drizzle (ADR-0008).
 - Vue 2 stays until the React redesign; Nest is not the near-term framework bet.
 
 ## Related sources

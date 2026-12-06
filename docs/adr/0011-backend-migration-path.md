@@ -76,7 +76,7 @@ Vitest comes first because `jest.mock` doesn't work on ESM code. Each service mo
 
 - **Node's built-in type stripping, no build step.** Images run `node src/….ts`. Type checking is a CI job (`tsc --noEmit`, later perhaps tsgo).
 - `tsconfig`: `erasableSyntaxOnly`, `verbatimModuleSyntax`, `.ts` in relative import paths. `strict` is turned on per directory once that directory is clean.
-- **ESM.** With type stripping, TypeScript gives every `require()` result the type `any`, so typed code without a build step means ESM.
+- **ESM.** In CommonJS, TypeScript types every `require()` result as `any`, and the typed CommonJS form (`import x = require()`) needs a compiler. So typed code without a build step means ESM.
 - **Types only in step 3:** no refactors, no moved logic. No `any` just to silence an error without a comment that says why. Handlers use the generated request and response types.
 
 ### 5. Coverage through the Vitest switch
@@ -119,3 +119,4 @@ Deciding factors (ADR interview, 2026-12-06):
 ## Open questions for the team
 
 - Move CI to GitHub Actions (#2262)? Not decided.
+- The detailed `tsconfig` rules above (`strict` per directory, the comment rule for `any`, `tsc --noEmit` or tsgo) are confirmed in the discounts pilot.

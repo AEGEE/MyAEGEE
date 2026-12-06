@@ -24,7 +24,7 @@ I propose a **small, shared toolset** so contributing stays as simple as possibl
 | ID | Title | Status |
 | --- | --- | --- |
 | [0001](0001-monorepo-tooling.md) | Monorepo tooling | Accepted, amended |
-| [0002](0002-typescript-and-backend-framework.md) | TypeScript and backend framework | Accepted, amended, partly superseded by 0019 |
+| [0002](0002-typescript-and-backend-framework.md) | TypeScript and backend framework | Accepted, amended, partly superseded by 0010, 0011, 0019 |
 | [0003](0003-deployment-architecture.md) | Deployment and runtime | Accepted, amended |
 | [0004](0004-application-topology.md) | Application topology | Accepted, amended |
 | [0005](0005-docker-only-local-dev.md) | Docker-only local development | Accepted, amended |

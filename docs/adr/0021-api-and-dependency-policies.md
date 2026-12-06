@@ -48,7 +48,7 @@ Two policies kept coming up without being written down:
 
 ## Decision
 
-**Accepted** as proposed, with one change: move to a new Node major as soon as it becomes LTS (the proposal said within about three months).
+**Accepted.** The first proposal in the interview said "within about three months" for Node; WikiRik chose to move as soon as a new major becomes LTS.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: no outside user worth warning right now; move to LTS when it comes out; agreed with the rest.

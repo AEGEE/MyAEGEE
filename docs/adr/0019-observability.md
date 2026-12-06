@@ -9,7 +9,7 @@
 
 ADR-0002 chose OpenTelemetry and said Bugsnag can go. Today:
 - every service reports errors to Bugsnag, and nothing else alerts on application errors;
-- the repo still has `monitor/` (an old Grafana, Prometheus and status page) and `monitor-agents/` (log shipping and host metrics), which nothing in production uses;
+- the repo still has `monitor/` (an old Grafana, Prometheus and status page) and `monitor-agents/` (log shipping and host metrics), which are not part of the planned production setup;
 - where telemetry is collected and stored, and which alerts exist, is decided in the private infrastructure repository (ADR-0003).
 
 ## Options
