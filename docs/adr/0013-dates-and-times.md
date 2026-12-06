@@ -1,0 +1,82 @@
+# ADR-0013: Dates and times
+
+- Status: **Accepted**
+- Date: 2026-12-06
+- Proposed by: WikiRik (ADR interview, 2026-12-06)
+- Accepted: 2026-12-06
+
+## Context
+
+The platform has no single rule for dates and times, and the gaps show up as bugs:
+- A birthday is saved a day early for users east of UTC: the form sends a local midnight, and core formats the date in the server's time zone.
+- Statutory date-only fields given with an offset move to another day. statutory also sets `moment.tz.setDefault('CET')` in its Event model.
+- network compares "elected today" in the server's time zone, so a user ahead of the server gets a 422 between their midnight and the server's.
+- The frontend shows everything in the browser's time zone, with a tooltip that says so. `Europe/Brussels` is hard-coded in some texts.
+- The mocked frontend tests fix the browser to `Europe/Brussels`, which hides these bugs.
+
+AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their deadlines concern people across the whole network.
+
+## Options
+
+**Whose "today" for calendar-date rules**
+
+| Option | Upside | Downside |
+| --- | --- | --- |
+| The client sends its date; the server accepts it within a day of UTC | Exact | Needs extra input in every request |
+| One organisation zone (`Europe/Brussels`) | Simple | Rejects honest users far east or west |
+| **Today anywhere in the network (up to today in UTC+4)** | Simple, never rejects an honest user | Allows a few hours early for users in the west |
+
+**Which zone a deadline is in**
+
+| Option | Upside | Downside |
+| --- | --- | --- |
+| **A fixed list per field** | Predictable; no guessing when someone types it | A deadline that moves keeps its zone |
+| By where it falls (during the event or not) | No list | Circular when typed in; can flip near the start |
+| A zone chosen per deadline by the organiser | Flexible | One more field each; easy to get wrong |
+
+## What I propose
+
+1. **Instants** (start and end times, deadlines, `created_at`) are stored as `timestamptz` and always returned with `Z`. The API **accepts any explicit offset** (`Z` or `+02:00`) and **rejects timestamps without one**, because those are ambiguous.
+2. **Calendar dates** (birthday, term start, election date) are only accepted as `YYYY-MM-DD`, stored as `date` and compared as days.
+3. **`TZ=UTC`** in every service image and database session.
+4. In Zod (ADR-0010): `z.iso.datetime({ offset: true })` for instants and `z.iso.date()` for calendar dates, so the generated OpenAPI says `date-time` or `date` for each field.
+5. **"Today" for calendar-date rules** means today anywhere in the network: a date is accepted up to today in UTC+4.
+6. **Events get a time zone** (an IANA name such as `Europe/Istanbul`), **required on new events**. Online events default to `Europe/Brussels`. Old events stay empty and keep showing times in the viewer's zone, as today.
+7. **Whose clock:**
+   - an event's own times (`starts`, `ends`, and later things that happen during the event, such as voting sessions) use **the event's time zone**;
+   - **application periods and deadlines for the whole network use `Europe/Brussels`**: event application periods, Summer University season-wide periods and fee deadlines, and statutory deadlines before the event;
+   - each field's zone comes from **a fixed list per field**, not from where the date falls;
+   - the page also shows the viewer's local time next to it.
+8. **Statutory:** every deadline that exists today falls before the event, as the CIA sets them (proposals, candidatures, members lists, booklet, applications). So all current statutory deadline fields are in `Europe/Brussels`. The event's zone applies to `starts` and `ends`, and to in-event items once they exist (the votings rework, #2300).
+9. Frontend tests that check dates run in at least two time zones, one east and one west of UTC.
+
+## Benefits I see
+
+- One rule that every service and form follows.
+- Deadlines mean the same moment for everyone, and say whose clock they use.
+- The known bugs get a clear fix instead of a local workaround each.
+
+## Consequences / tradeoffs
+
+- An audit of every date field per service (instant or calendar date, which zone) is needed before validators get stricter. What current forms and stored production data send must be checked first.
+- Mail templates that print dates need the same rule (ADR-0017).
+- Events, Summer University events and statutory events get a new required field.
+
+## Decision
+
+**Accepted** as proposed.
+
+Deciding factors (ADR interview, 2026-12-06):
+- WikiRik: "today anywhere in the network" for plain calendar dates.
+- Add a time zone to events and make it required.
+- Statutory deadlines before the event in `Europe/Brussels`, during the event in the event's local zone; a fixed list per field.
+- Event application periods and Summer University season-wide periods in `Europe/Brussels`.
+
+## Related sources
+
+- ADR-0010, ADR-0017
+- `frontend/src/components/notifications/TimezoneNotification.vue`
+
+## Open questions for the team
+
+- None.

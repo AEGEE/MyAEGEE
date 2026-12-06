@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, open questions marked as decided when the rewrite starts.
 
 ## Context
 
@@ -58,5 +59,5 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- Which OG service would move first into a modular API, if we go that way?
-- Shared DB vs schema-per-module during any collapse?
+- Which OG service would move first into a modular API, if we go that way? **Answered (2026-12-06):** decided when the rewrite starts.
+- Shared DB vs schema-per-module during any collapse? **Answered (2026-12-06):** decided when the rewrite starts.

@@ -1,0 +1,74 @@
+# ADR-0010: API contract (Zod as the source, OpenAPI generated)
+
+- Status: **Accepted**
+- Date: 2026-12-06
+- Proposed by: WikiRik (ADR interview, 2026-12-06)
+- Accepted: 2026-12-06
+
+## Context
+
+Each service has a hand-written OpenAPI file (`<service>/openapi.yaml`, about 13,000 lines over six services). The jest tests check every response, and every JSON request body that is accepted, against it. A route test checks that the file documents exactly the routes Express registers. The TypeScript types in `packages/api-types` are generated from these files, and CI fails when they are out of date. See [docs/testing/backend-openapi.md](../testing/backend-openapi.md).
+
+ADR-0002 picked **Zod** for validation. Once a service is TypeScript (ADR-0011), the same rules would otherwise be written twice: once in Zod for the code and once in YAML for the contract. One of them has to be the source.
+
+Today the services also validate requests in their own way: checks in the handlers and Sequelize model validators. All six Node services already answer a failed validation the same way, through a `makeError` helper copied into each `lib/errors.js`.
+
+## Options
+
+| Option | Upside | Downside |
+| --- | --- | --- |
+| Hand-written OpenAPI stays the source; types and validators generated from it | No change to how specs are written | Validators generated from OpenAPI are weaker than Zod; rules live in YAML, far from the code |
+| **Zod is the source; OpenAPI generated from it** | Rules live next to the code; one definition gives runtime validation, types and docs | 13,000 lines of YAML to convert, one service at a time |
+| Both hand-written, kept in sync by tests | No generator | Every change twice; drift only found by tests |
+
+## What I propose
+
+1. **Until a service is migrated to TypeScript, its hand-written `openapi.yaml` stays the source.** Nothing changes for that service.
+2. **After the migration, the Zod schemas are the source.** A contributor who adds a field edits the Zod schema. The service's `openapi.yaml` is generated from the schemas and the route definitions.
+3. **The generated `openapi.yaml` stays committed**, with a CI check that it is up to date, like the generated API types today. Reviewers keep seeing every contract change as a YAML diff, and the Redocly lint and type generation keep working.
+4. **The PR that converts a service to Zod proves the contract stayed the same**: the generated OpenAPI matches the old hand-written file, or the PR lists and explains every difference.
+5. **Zod validates requests at runtime from the conversion on.** It replaces the hand-written shape checks in the handlers and the Sequelize validators. Because this changes behaviour, the conversion PR lists which requests are now accepted or rejected differently.
+6. **Zod checks the request's shape and every rule that can be decided from the request alone** (types, lengths, formats, required fields, rules across fields of the same request). **Rules that need the database stay in the handlers**: an email that is already taken, membership of an organizing body, the state of a related record. No asynchronous database checks inside Zod.
+7. **The 422 response stays as it is today:**
+
+   ```json
+   { "success": false, "message": "…", "errors": { "field": ["message", "…"] } }
+   ```
+
+   A shared helper turns Zod's issues into `errors`, with nested paths written as `"address.city"` or `"organizers.0.user_id"`. Messages are readable English sentences. Where Zod's default message would reach a user ("Expected string, received number"), the schema sets its own. The helper and the Express middleware that runs the schemas live in the shared library (ADR-0006), not in each service.
+8. **The frontend uses the contract in two ways:**
+   - API calls are typed from the generated OpenAPI types.
+   - **A form and the API must give the same validation message for the same input.** So every form that submits to an endpoint uses that service's Zod request schema. A form may only add rules that exist just in the UI. To make that possible, each service keeps its request schemas in a contract module that imports nothing server-side, and publishes it as a workspace library the frontend can import.
+
+## Benefits I see
+
+- A rule is written once and is the same in the code, the docs, the types and the form.
+- The frontend and the React rewrite need no change for the switch, because the 422 shape stays.
+- The committed YAML keeps contract changes visible in review.
+
+## Consequences / tradeoffs
+
+- Each service's conversion is a real behaviour change and needs careful review of what is now accepted or rejected.
+- Contract modules must stay browser-safe: no imports of database code, Node-only modules or server configuration.
+- ADR-0008's rule "the app owns its schema" now covers a public contract library per service. Other services still don't import another service's contract module for their own logic. They call its API.
+- The mailer's contract (`mailer/contract/mail-templates.json`) is outside this ADR. See ADR-0017.
+
+## Decision
+
+**Accepted** as proposed.
+
+Deciding factors (ADR interview, 2026-12-06):
+- WikiRik: the Zod schema is the source once a service is migrated, and OpenAPI is generated from it.
+- Runtime validation comes with the Zod conversion, not in a later step.
+- The split between Zod (request only) and handlers (database) works.
+- Same validation message in the form and the API is wanted, so forms must use the shared schemas.
+
+## Related sources
+
+- [docs/testing/backend-openapi.md](../testing/backend-openapi.md)
+- `packages/api-types/README.md`
+- ADR-0002, ADR-0006, ADR-0008, ADR-0011, ADR-0016, ADR-0021
+
+## Open questions for the team
+
+- Which Zod-to-OpenAPI generator: Zod 4's own JSON Schema output plus a small route registry, or a library? Decide in the discounts pilot (ADR-0011).
