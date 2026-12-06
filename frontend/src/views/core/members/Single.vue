@@ -45,6 +45,17 @@
             </button>
           </div>
 
+          <div class="field is-grouped" v-if="can.edit && !user.gsuite_id">
+            <button
+              class="button is-fullwidth is-warning"
+              :class="{ 'is-loading': isRequestingWorkspaceAccount }"
+              @click="askRequestWorkspaceAccount()"
+            >
+              <span>Request @aegee.eu email</span>
+              <span class="icon"><font-awesome-icon icon="envelope" /></span>
+            </button>
+          </div>
+
           <div
             class="field is-grouped"
             v-if="can.edit && this.user.gsuite_id != null && this.user.gsuite_id != ''"
@@ -275,6 +286,7 @@ export default {
       isOwnProfile: false,
       isLoading: false,
       isSwitchingStatus: false,
+      isRequestingWorkspaceAccount: false,
       permissions: [],
       can: {
         edit: false,
@@ -394,6 +406,32 @@ export default {
         .catch((err) => {
           this.$root.showError('Error changing superadmin powers', err)
           this.isSwitchingSuperadmin = false
+        })
+    },
+    askRequestWorkspaceAccount () {
+      const owner = this.isOwnProfile ? 'you' : this.user.first_name + ' ' + this.user.last_name
+      this.$buefy.dialog.confirm({
+        title: 'Request @aegee.eu email',
+        message: 'This creates a Google Workspace (@aegee.eu) account for ' + owner + '. '
+          + 'It stays <b>suspended</b> until a Google Workspace admin activates it.',
+        confirmText: 'Create account',
+        type: 'is-info',
+        hasIcon: true,
+        onConfirm: () => this.requestWorkspaceAccount()
+      })
+    },
+    requestWorkspaceAccount () {
+      this.isRequestingWorkspaceAccount = true
+      this.axios
+        .post(this.services['core'] + '/members/' + this.user.id + '/workspace-account')
+        .then((response) => {
+          this.user.gsuite_id = response.data.data.gsuite_id
+          this.$root.showSuccess(response.data.message)
+          this.isRequestingWorkspaceAccount = false
+        })
+        .catch((err) => {
+          this.$root.showError('Could not create the @aegee.eu account', err)
+          this.isRequestingWorkspaceAccount = false
         })
     },
     askChangeEmail () {

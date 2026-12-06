@@ -1,0 +1,13 @@
+version: "3.4"
+
+### GOOGLE WORKSPACE   #####################################
+services:
+  google-workspace:
+    build:
+      context: ./${PATH_GOOGLE_WORKSPACE}/..
+      dockerfile: ./docker/Dockerfile
+    image: aegee/google-workspace:dev
+    entrypoint: []
+    command: node --watch lib/run.js
+    volumes:
+      - ./${PATH_GOOGLE_WORKSPACE}/../lib/:/usr/app/src/lib

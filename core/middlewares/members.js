@@ -8,6 +8,7 @@ const constants = require('../lib/constants');
 const helpers = require('../lib/helpers');
 const errors = require('../lib/errors');
 const mailer = require('../lib/mailer');
+const googleWorkspace = require('../lib/google-workspace');
 const { sequelize, Sequelize } = require('../lib/sequelize');
 
 exports.listAllUsers = async (req, res) => {
@@ -317,6 +318,56 @@ exports.confirmEmailChange = async (req, res) => {
     return res.json({
         success: true,
         message: 'Mail was changed successfully.'
+    });
+};
+
+exports.createWorkspaceAccount = async (req, res) => {
+    if (!req.permissions.hasPermission('update:member') && req.user.id !== req.currentUser.id) {
+        return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
+    }
+
+    if (!config.google_workspace.enabled) {
+        return errors.makeBadRequestError(res, 'Google Workspace accounts cannot be created at the moment.');
+    }
+
+    const user = await User.findByPk(req.currentUser.id, {
+        include: [
+            { model: Body, as: 'bodies' },
+            { model: Body, as: 'primary_body' }
+        ]
+    });
+
+    if (user.gsuite_id) {
+        return errors.makeBadRequestError(res, 'This member already has a Google Workspace account.');
+    }
+
+    const body = user.primary_body || user.bodies[0];
+    if (!body) {
+        return errors.makeValidationError(res, 'Only members of a body can get a Google Workspace account.');
+    }
+
+    try {
+        await googleWorkspace.ensureAccount(user, body);
+    } catch (err) {
+        return errors.makeError(res, err.statusCode >= 400 && err.statusCode < 500 ? err.statusCode : 500, err.message);
+    }
+
+    await mailer.sendMail({
+        to: config.google_workspace_notifications,
+        subject: constants.MAIL_SUBJECTS.WORKSPACE_NEW_MEMBER,
+        template: 'workspace_new_member.html',
+        parameters: {
+            member_firstname: user.first_name,
+            member_lastname: user.last_name,
+            user_id: user.id,
+            member_email: user.email
+        }
+    });
+
+    return res.json({
+        success: true,
+        message: `The Google Workspace account ${user.gsuite_id} was created. An admin needs to activate it before it can be used.`,
+        data: user
     });
 };
 

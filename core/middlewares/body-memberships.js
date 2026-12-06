@@ -8,6 +8,7 @@ const {
 const helpers = require('../lib/helpers');
 const { sequelize, Sequelize } = require('../lib/sequelize');
 const mailer = require('../lib/mailer');
+const googleWorkspace = require('../lib/google-workspace');
 const constants = require('../lib/constants');
 const errors = require('../lib/errors');
 const config = require('../config');
@@ -152,6 +153,8 @@ exports.createMembership = async (req, res) => {
         );
 
         if (bodyCount === 0) {
+            await googleWorkspace.ensureAccount(user, req.currentBody, t);
+
             await mailer.sendMail({
                 to: user.notification_email,
                 subject: constants.MAIL_SUBJECTS.NEW_MEMBER,

@@ -14,6 +14,13 @@ const config = {
             url: 'http://mailer',
             port: 4000
         },
+        google_workspace: {
+            // Off by default: when on, joining a first body fails if the
+            // google-workspace service cannot create the account.
+            enabled: process.env.GOOGLE_WORKSPACE_ENABLED === 'true',
+            url: 'http://google-workspace',
+            port: 8084
+        },
         listserv_email: process.env.LISTSERV_EMAIL || 'listserv@example.com',
         listserv_endpoint: process.env.LISTSERV_ENDPOINT || 'https://lists.example.com/subscribe',
         listserv_token: process.env.LISTSERV_TOKEN || 'CHANGEME',
@@ -58,7 +65,10 @@ const config = {
             silent: (typeof process.env.ENABLE_LOGGING !== 'undefined') ? (!process.env.ENABLE_LOGGING) : true
         },
         media_dir: './tmp_upload',
-        salt_rounds: 4
+        salt_rounds: 4,
+        google_workspace: {
+            enabled: true
+        }
     }
 };
 

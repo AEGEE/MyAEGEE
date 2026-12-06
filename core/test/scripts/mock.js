@@ -32,12 +32,37 @@ exports.mockMailer = (options) => {
         .reply(200, { success: true });
 };
 
+exports.mockGoogleWorkspace = (options) => {
+    const scope = nock(`${config.google_workspace.url}:${config.google_workspace.port}`).persist();
+
+    if (options.netError) {
+        return scope.post('/account').replyWithError('Some random error.');
+    }
+
+    if (options.conflict) {
+        return scope.post('/account').reply(409, { success: false, message: 'The address is already taken.' });
+    }
+
+    if (options.badResponse) {
+        return scope.post('/account').reply(500, { success: false, message: 'Some error' });
+    }
+
+    return scope
+        .post('/account')
+        .reply(201, (uri, body) => ({
+            success: true,
+            data: { primaryEmail: `user${body.userPK}@aegee.eu`, suspended: true }
+        }));
+};
+
 exports.mockAll = (options = {}) => {
     nock.cleanAll();
 
     const mailer = exports.mockMailer(options.mailer || {});
+    const googleWorkspace = exports.mockGoogleWorkspace(options.googleWorkspace || {});
 
     return {
-        mailer
+        mailer,
+        googleWorkspace
     };
 };

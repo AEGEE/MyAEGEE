@@ -1,0 +1,348 @@
+const nock = require('nock');
+
+const { startServer, stopServer } = require('../../lib/server');
+const { request } = require('../scripts/helpers');
+const generator = require('../scripts/generator');
+const mock = require('../scripts/mock');
+const { User, BodyMembership, JoinRequest } = require('../../models');
+const config = require('../../config');
+
+// The google-workspace service is mocked with nock (see test/scripts/mock.js):
+// by default POST /account answers 201 with primaryEmail `user<id>@aegee.eu`.
+describe('Google Workspace accounts', () => {
+    beforeAll(async () => {
+        await startServer();
+    });
+
+    afterAll(async () => {
+        await stopServer();
+    });
+
+    beforeEach(async () => {
+        await mock.mockAll();
+    });
+
+    afterEach(async () => {
+        await generator.clearAll();
+        await mock.cleanAll();
+    });
+
+    describe('when an admin adds a member to a body', () => {
+        const addToBody = async (admin, body, user) => {
+            const token = await generator.createAccessToken(admin);
+            await generator.createPermission({ scope: 'global', action: 'add_member', object: 'body' });
+
+            return request({
+                uri: '/bodies/' + body.id + '/members',
+                method: 'POST',
+                headers: { 'X-Auth-Token': token.value },
+                body: { user_id: user.id }
+            });
+        };
+
+        test('should create an account for the first body', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const user = await generator.createUser();
+            const body = await generator.createBody();
+
+            const res = await addToBody(admin, body, user);
+
+            expect(res.statusCode).toEqual(200);
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual(`user${user.id}@aegee.eu`);
+        });
+
+        test('should not call google-workspace for a second body', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const user = await generator.createUser();
+            const firstBody = await generator.createBody();
+            const secondBody = await generator.createBody();
+            await generator.createBodyMembership(firstBody, user);
+
+            // If google-workspace were called, this mock would make the request fail.
+            mock.mockAll({ googleWorkspace: { badResponse: true } });
+
+            const res = await addToBody(admin, secondBody, user);
+
+            expect(res.statusCode).toEqual(200);
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual(null);
+        });
+
+        test('should not call google-workspace if the user already has an account', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const user = await generator.createUser({ gsuite_id: 'already.here@aegee.eu' });
+            const body = await generator.createBody();
+
+            mock.mockAll({ googleWorkspace: { badResponse: true } });
+
+            const res = await addToBody(admin, body, user);
+
+            expect(res.statusCode).toEqual(200);
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual('already.here@aegee.eu');
+        });
+
+        test('should not add the member if the account cannot be created', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const user = await generator.createUser();
+            const body = await generator.createBody();
+
+            mock.mockAll({ googleWorkspace: { badResponse: true } });
+
+            const res = await addToBody(admin, body, user);
+
+            expect(res.statusCode).toEqual(500);
+            expect(await BodyMembership.count({ where: { user_id: user.id } })).toEqual(0);
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual(null);
+        });
+
+        test('should not add the member if google-workspace is unreachable', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const user = await generator.createUser();
+            const body = await generator.createBody();
+
+            mock.mockAll({ googleWorkspace: { netError: true } });
+
+            const res = await addToBody(admin, body, user);
+
+            expect(res.statusCode).toEqual(500);
+            expect(await BodyMembership.count({ where: { user_id: user.id } })).toEqual(0);
+        });
+    });
+
+    describe('when a join request is approved', () => {
+        const approve = async (admin, body, joinRequest) => {
+            const token = await generator.createAccessToken(admin);
+            await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+
+            return request({
+                uri: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: { status: 'approved' }
+            });
+        };
+
+        test('should create an account for the first body', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const user = await generator.createUser();
+            const body = await generator.createBody();
+            const joinRequest = await generator.createJoinRequest(body, user);
+
+            const res = await approve(admin, body, joinRequest);
+
+            expect(res.statusCode).toEqual(200);
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual(`user${user.id}@aegee.eu`);
+        });
+
+        test('should keep the join request pending if the account cannot be created', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const user = await generator.createUser();
+            const body = await generator.createBody();
+            const joinRequest = await generator.createJoinRequest(body, user);
+
+            mock.mockAll({ googleWorkspace: { badResponse: true } });
+
+            const res = await approve(admin, body, joinRequest);
+
+            expect(res.statusCode).toEqual(500);
+            const joinRequestFromDb = await JoinRequest.findByPk(joinRequest.id);
+            expect(joinRequestFromDb.status).toEqual('pending');
+            expect(await BodyMembership.count({ where: { user_id: user.id } })).toEqual(0);
+        });
+    });
+
+    describe('when an admin creates a member in a body', () => {
+        test('should create an account for the new member', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const token = await generator.createAccessToken(admin);
+            const body = await generator.createBody();
+            await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
+
+            const member = generator.generateUser();
+            const res = await request({
+                uri: '/bodies/' + body.id + '/create-member',
+                method: 'POST',
+                headers: { 'X-Auth-Token': token.value },
+                body: member
+            });
+
+            expect(res.statusCode).toEqual(200);
+            const userFromDb = await User.findByPk(res.body.data.user_id);
+            expect(userFromDb.gsuite_id).toEqual(`user${userFromDb.id}@aegee.eu`);
+        });
+
+        test('should not create the member if the account cannot be created', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const token = await generator.createAccessToken(admin);
+            const body = await generator.createBody();
+            await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
+
+            mock.mockAll({ googleWorkspace: { badResponse: true } });
+
+            const member = generator.generateUser();
+            const res = await request({
+                uri: '/bodies/' + body.id + '/create-member',
+                method: 'POST',
+                headers: { 'X-Auth-Token': token.value },
+                body: member
+            });
+
+            expect(res.statusCode).toEqual(500);
+            expect(await User.count({ where: { email: member.email } })).toEqual(0);
+        });
+    });
+
+    describe('POST /members/:user_id/workspace-account (self-service)', () => {
+        const requestAccount = (token, userId) => request({
+            uri: '/members/' + userId + '/workspace-account',
+            method: 'POST',
+            headers: { 'X-Auth-Token': token.value }
+        });
+
+        test('should create an account for yourself', async () => {
+            const user = await generator.createUser();
+            const token = await generator.createAccessToken(user);
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            const res = await requestAccount(token, user.id);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.success).toEqual(true);
+            expect(res.body.data.gsuite_id).toEqual(`user${user.id}@aegee.eu`);
+
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual(`user${user.id}@aegee.eu`);
+        });
+
+        test('should work with /members/me', async () => {
+            const user = await generator.createUser();
+            const token = await generator.createAccessToken(user);
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            const res = await requestAccount(token, 'me');
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.gsuite_id).toEqual(`user${user.id}@aegee.eu`);
+        });
+
+        test('should send the primary body as antenna', async () => {
+            const user = await generator.createUser();
+            const token = await generator.createAccessToken(user);
+            const otherBody = await generator.createBody();
+            const primaryBody = await generator.createBody();
+            await generator.createBodyMembership(otherBody, user);
+            await generator.createBodyMembership(primaryBody, user);
+            await user.update({ primary_body_id: primaryBody.id });
+
+            let sentBody;
+            mock.cleanAll();
+            mock.mockMailer({});
+            nock(`${config.google_workspace.url}:${config.google_workspace.port}`)
+                .post('/account', (requestBody) => {
+                    sentBody = requestBody;
+                    return true;
+                })
+                .reply(201, { success: true, data: { primaryEmail: 'primary@aegee.eu' } });
+
+            const res = await requestAccount(token, user.id);
+
+            expect(res.statusCode).toEqual(200);
+            expect(sentBody).toEqual({
+                userPK: user.id,
+                givenName: user.first_name,
+                familyName: user.last_name,
+                recoveryEmail: user.email,
+                antenna: primaryBody.name
+            });
+        });
+
+        test('should allow an admin with update:member to do it for someone else', async () => {
+            const admin = await generator.createUser({ superadmin: true });
+            const token = await generator.createAccessToken(admin);
+            await generator.createPermission({ scope: 'global', action: 'update', object: 'member' });
+
+            const user = await generator.createUser();
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            const res = await requestAccount(token, user.id);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.gsuite_id).toEqual(`user${user.id}@aegee.eu`);
+        });
+
+        test('should return 403 when doing it for someone else without permission', async () => {
+            const requester = await generator.createUser();
+            const token = await generator.createAccessToken(requester);
+
+            const user = await generator.createUser();
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            const res = await requestAccount(token, user.id);
+
+            expect(res.statusCode).toEqual(403);
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual(null);
+        });
+
+        test('should return 400 if the user already has an account', async () => {
+            const user = await generator.createUser({ gsuite_id: 'already.here@aegee.eu' });
+            const token = await generator.createAccessToken(user);
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            const res = await requestAccount(token, user.id);
+
+            expect(res.statusCode).toEqual(400);
+            expect(res.body.success).toEqual(false);
+        });
+
+        test('should return 422 if the user is not in any body', async () => {
+            const user = await generator.createUser();
+            const token = await generator.createAccessToken(user);
+
+            const res = await requestAccount(token, user.id);
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.success).toEqual(false);
+        });
+
+        test('should pass on a 409 when the address is taken', async () => {
+            const user = await generator.createUser();
+            const token = await generator.createAccessToken(user);
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            mock.mockAll({ googleWorkspace: { conflict: true } });
+
+            const res = await requestAccount(token, user.id);
+
+            expect(res.statusCode).toEqual(409);
+            expect(res.body.message).toContain('already taken');
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual(null);
+        });
+
+        test('should return 500 if google-workspace fails', async () => {
+            const user = await generator.createUser();
+            const token = await generator.createAccessToken(user);
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            mock.mockAll({ googleWorkspace: { badResponse: true } });
+
+            const res = await requestAccount(token, user.id);
+
+            expect(res.statusCode).toEqual(500);
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.gsuite_id).toEqual(null);
+        });
+    });
+});

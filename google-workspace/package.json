@@ -1,0 +1,28 @@
+{
+  "name": "google-workspace",
+  "version": "1.0.0",
+  "description": "Google Workspace account management microservice",
+  "main": "lib/run.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "start": "node lib/run.js",
+    "test": "NODE_ENV=test mocha 'test/unit/**/*.test.js' test/server/validation.test.js",
+    "test:google": "NODE_ENV=test mocha --timeout 20000"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "config": "^3.3.12",
+    "express": "^5.2.1",
+    "googleapis": "^171.4.0"
+  },
+  "devDependencies": {
+    "chai": "^4.5.0",
+    "mocha": "^11.8.0",
+    "request": "^2.88.2",
+    "request-promise-native": "^1.0.9"
+  }
+}
