@@ -11,20 +11,16 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+
 const { google } = require('googleapis');
-// const log = require('./util/logger');
 const config = require('./config/configFile');
 
-// JWT (JSON Web Token) is the authentication mechanism used by Google
-// service accounts. It lets our server prove its identity to Google
-// without a human user having to log in interactively.
-const { JWT } = require('google-auth-library');
-
 // ─── Authentication Setup ────────────────────────────────────────────────────
- 
-// Create a JWT authentication object using our service account credentials.
-// This object will be reused for every API call we make to Google.
-const jwt = new JWT({
+
+// The service account impersonates `delegatedUser` (domain-wide delegation).
+// Every scope listed here must also be authorised for the service account in
+// Google Admin > Security > API controls, otherwise authorize() fails.
+const jwt = new google.auth.JWT({
     email: config.GsuiteKeys.client_email,
     key: config.GsuiteKeys.private_key,
     scopes: [
@@ -36,153 +32,81 @@ const jwt = new JWT({
     subject: config.GsuiteKeys.delegatedUser,
 });
 
+const admin = google.admin('directory_v1');
+
+// ─── Errors ──────────────────────────────────────────────────────────────────
+
+class GsuiteError extends Error {
+    constructor(code, message, errors) {
+        super(message);
+        this.code = code;
+        this.errors = errors || [{ message }];
+    }
+}
+
+// googleapis throws GaxiosError: the HTTP status is in err.status (or
+// err.response.status), Google's own explanation in err.response.data.error.
+function toGsuiteError(err) {
+    const status = err.status || (err.response && err.response.status);
+    const googleError = err.response && err.response.data && err.response.data.error;
+    const message = (googleError && googleError.message) || err.message || 'Unknown Google API error';
+    return new GsuiteError(Number.isInteger(status) ? status : 500, message, googleError && googleError.errors);
+}
+
 // ─── Core Runner ─────────────────────────────────────────────────────────────
- 
+
 /**
- * runGsuiteOperation
- *
- * This is the central function that every GSuite API call goes through.
- * Think of it as a "wrapper" or "middleware" — it handles authentication
- * once, then delegates to whichever specific operation you want to run.
- *
- * Why is this useful? Because without it, every individual function
- * (addAccount, deleteAccount, etc.) would have to repeat the same
- * authentication logic. This way we keep the code DRY. 
+ * Every Google call goes through here: authenticate once, run the operation,
+ * and turn any failure into a GsuiteError with an HTTP-like `code`.
+ * @returns {Promise<{code: number, data: Object}>}
  */
 async function runGsuiteOperation(operation, payload) {
-    // Step 1: Authenticate with Google using our JWT credentials.
-    // jwt.authorize() exchanges our private key for an access token
-    // that Google will accept for the scopes we declared above.
     try {
-        const authRes = await jwt.authorize();
-        // console.log('Auth successful: \n' + JSON.stringify(authRes));
-        console.log('Auth successful');
-    } catch (AuthError) {
-        console.log('Authentication error to GSuite!' + AuthError.toString());
-        throw { errors: [{ message: 'Authentication error to GSuite' }], code: 500};
+        await jwt.authorize();
+    } catch (err) {
+        console.error(`[google-workspace] authentication failed: ${err.message}`);
+        throw new GsuiteError(500, 'Authentication to Google Workspace failed, check the service account configuration');
     }
 
-    // Step 2: Run the actual operation now that we are authenticated.
-    // We pass the jwt object so the operation can attach it to its API call.
-    const res = await operation(jwt, payload);
-    const operationResult = { success: true, code: res.status, data: res.data };
-
-    // --------- GOOD PRACTICES FOR MYAEGEE?? ---------
-    // code for 'created' is 201 but Google returns 200
-    if (operation.name.indexOf('add') > -1 && operationResult.code === 200 ){
-        operationResult.code = 201;
+    try {
+        const res = await operation(jwt, payload);
+        return { code: res.status, data: res.data };
+    } catch (err) {
+        const gsuiteError = toGsuiteError(err);
+        console.error(`[google-workspace] ${operation.name} failed (${gsuiteError.code}): ${gsuiteError.message}`);
+        throw gsuiteError;
     }
-
-    // by standard, 204 has no content body, but we always return content
-    if (operationResult.code === 204) { operationResult.code = 200; }
-
-    // -------------
-
-    // Step 3: Build a standardised result object so all callers get
-    // a consistent response shape regardless of which operation ran.
-    return operationResult;
 }
 
-// ─── GSuite Operations ────────────────────────────────────────────────────────
- 
-// gsuiteOperations is a plain object whose properties are async functions.
-// Each function performs exactly one Admin SDK action.
-//
-// Design note: none of these functions handle authentication themselves —
-// they all receive an already-authorised `jwt` object from runGsuiteOperation.
-// This keeps each function focused on a single responsibility.
-// We assume that the data provided is correct. Controls are done in the wrapper. 
+// ─── Operations ──────────────────────────────────────────────────────────────
+
+// Each operation performs exactly one Admin SDK call with an already
+// authorised `jwt`. Input validation happens in wrapper.js.
+// `userKey` can be the primary email or Google's numeric user id.
 const gsuiteOperations = {
-
-    // CRUD for accounts
-    addAccount: async function addAccount(jwt, data) {
-        const admin = google.admin('directory_v1');
-        const result = await admin.users.insert({
-            auth: jwt,
-            requestBody: data,
-        });
-        console.log('[MyAEGEE] gsuiteOperations.addAccount working...')
-
-        return result;
+    addAccount: async function addAccount(auth, data) {
+        return admin.users.insert({ auth, requestBody: data });
     },
 
-    getAccount: async function getAccount(jwt, data) {
-        const admin = google.admin('directory_v1');
-        const result = await admin.users.get({
-            auth: jwt,
-            userKey: data.primaryEmail,
-        });
-        console.log('[MyAEGEE] gsuiteOperations.getAccount working...')
-        
-        return result;
+    getAccount: async function getAccount(auth, { userKey }) {
+        return admin.users.get({ auth, userKey });
     },
 
-    // This is not needed. Use suspend instead.
-    deleteAccount: async function deleteAccount(jwt, data) {
-        const admin = google.admin('directory_v1');
-        const result = await admin.users.delete({
-            auth: jwt,
-            userKey: data.primaryEmail,
-        });
-        console.log('[MyAEGEE] gsuiteOperations.deleteAccount working...')
-
-        return result;
+    // Not exposed over HTTP: accounts are suspended, never deleted.
+    // Used by the tests to clean up the test organisational unit.
+    deleteAccount: async function deleteAccount(auth, { userKey }) {
+        return admin.users.delete({ auth, userKey });
     },
 
-
-    /**
-     * editAccount
-     * Generic account update — intentionally left unimplemented.
-     *
-     * A generic "edit everything" function is risky because it could
-     * accidentally overwrite fields you did not intend to change.
-     * Instead, use the focused helpers below (suspendAccount, activateAccount)
-     * or add new purpose-built functions for each specific update you need.
-     */
-    editAccount: async function editAccount(jwt, data) {
-        throw GsuiteError;
+    suspendAccount: async function suspendAccount(auth, { userKey }) {
+        return admin.users.update({ auth, userKey, requestBody: { suspended: true } });
     },
 
-    /**
-     * suspendAccount
-     * Suspends (disables) a Google Workspace user account.
-     *
-     * A suspended user cannot sign in, but their data and account are preserved.
-     * This is the recommended alternative to deleteAccount() when you want
-     * to revoke access without losing the user's data.
-     */
-    suspendAccount: async function suspendAccount(jwt, data) {
-        const admin = google.admin('directory_v1');
-        const result = await admin.users.update({
-            auth: jwt,
-            userKey: data.primaryEmail,
-            requestBody: { suspended: true },
-        });
-        console.log('[MyAEGEE] gsuiteOperations.suspendAccount working...')
-
-        return result;
+    activateAccount: async function activateAccount(auth, { userKey }) {
+        return admin.users.update({ auth, userKey, requestBody: { suspended: false } });
     },
+};
 
-    /**
-     * activateAccount
-     * Re-activates a previously suspended Google Workspace user account.
-     *
-     * This is the exact mirror of suspendAccount() — it flips the
-     * suspended flag back to false so the user can sign in again.
-     */
-    activateAccount: async function activateAccount(jwt, data) {
-        const admin = google.admin('directory_v1');
-        const result = await admin.users.update({
-            auth: jwt,
-            userKey: data.primaryEmail,
-            requestBody: { suspended: false },
-        });
-        console.log('[MyAEGEE] gsuiteOperations.activateAccount working...')
-
-        return result;
-    },
-}
-
-
+exports.GsuiteError = GsuiteError;
 exports.runGsuiteOperation = runGsuiteOperation;
 exports.gsuiteOperations = gsuiteOperations;

@@ -1,13 +1,15 @@
 {
-  "name": "csuite-wrapper",
+  "name": "google-workspace",
   "version": "1.0.0",
-  "description": "Winging it till it works. Vamonos!",
-  "main": "index.js",
+  "description": "Google Workspace account management microservice",
+  "main": "lib/run.js",
   "directories": {
     "lib": "lib"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node lib/run.js",
+    "test": "NODE_ENV=test mocha 'test/unit/**/*.test.js' test/server/validation.test.js",
+    "test:google": "NODE_ENV=test mocha --timeout 20000"
   },
   "keywords": [],
   "author": "",
@@ -15,11 +17,12 @@
   "dependencies": {
     "config": "^3.3.12",
     "express": "^5.2.1",
-    "express-promise-router": "^4.1.1",
-    "googleapis": "^171.4.0",
-    "request-promise-native": "^1.0.9"
+    "googleapis": "^171.4.0"
   },
   "devDependencies": {
-    "chai": "^4.5.0"
+    "chai": "^4.5.0",
+    "mocha": "^11.8.0",
+    "request": "^2.88.2",
+    "request-promise-native": "^1.0.9"
   }
 }

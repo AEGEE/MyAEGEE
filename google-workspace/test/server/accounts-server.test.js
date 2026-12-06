@@ -1,99 +1,81 @@
-/**
- * 
- * npx mocha test/server/accounts-server.test.js
- * npx mocha test/server/accounts-server.test.js --grep "Should add an account"
- * 
- * API Routing Integration Tests
- * This suite tests the actual HTTP endpoints of the microservice to ensure 
- * the Express router and server middleware are correctly configured.
- */
+// HTTP tests through the Express server, against the REAL Google Admin API.
+// Run one case at a time (Google propagates changes slowly):
+//   npx mocha test/server/accounts-server.test.js --grep "Should add an account"
+//   ...
+//   npx mocha test/server/accounts-server.test.js --grep "Should clean up"
 const chai = require('chai');
-const should = chai.should();
-const { createUserPayload } = require('../../lib/util/userPayload');
+
+chai.should();
+const config = require('../../lib/config/configFile');
 const { request } = require('./test-helper');
 const { startServer, stopServer } = require('../../lib/server');
+const { runGsuiteOperation, gsuiteOperations } = require('../../lib/google-workspace');
 
-describe('Accounts', () => {
-    const name = 'Router';
-    const surname = 'GimmeGimme';
-    const data = createUserPayload({ givenName: name, surname: surname });
+describe('Accounts (HTTP, real Google)', () => {
+    // The body core sends to POST /account
+    const user = {
+        userPK: 'test-router',
+        givenName: 'Router',
+        familyName: 'GimmeGimme',
+        recoveryEmail: 'recovery@example.com',
+        antenna: 'AEGEE-Timbuktu',
+    };
+    const primaryEmail = `router.test@${config.domain}`;
 
-    /**
-    * API Routing Integration Tests
-    * This suite tests the actual HTTP endpoints of the microservice to ensure 
-    * the Express router and server middleware are correctly configured.
-    */
-    before(async () => await startServer());
-    after(async () => await stopServer());
+    before(async () => startServer());
+    after(async () => stopServer());
 
-    describe('POST /account', function () {
-        // High timeout to accommodate external G-Suite API latency
-        this.timeout(15000);
-        it('Should add an account', async function() {
-            // const payload = JSON.parse(JSON.stringify(data));
-            // below should be the new version, faster and keeping extra details
-            // structuredClone creates a deep copy of 'data' to prevent mutating the original object
-            // need Node.js 17 or higher
-            payload = structuredClone(data);
-            // console.log(payload);
+    describe('/account', function accounts() {
+        this.timeout(20000);
 
-            const res = await request({
-                uri: '/account',
-                method: 'POST',
-                headers: { 'test-title': 'create account' },
-                body: payload,
-            });
-            
-            // The res object is huge... this is why we select the body. 
-            const body = res.body;
-            // console.log(body);
+        it('Should add an account', async () => {
+            const res = await request({ uri: '/account', method: 'POST', body: user });
+            // Expect a [google-workspace] 404 : it fails to find a user with same name
+            // Check lib/wrapper.js:74
 
-            // Test that operation is successful 
             res.statusCode.should.equal(201);
-            body.success.should.equal(true);
-            // Test that the primaryEmail is created as intended. 
-            body.data.primaryEmail.should.equal(data.primaryEmail);
+            res.body.success.should.equal(true);
+            res.body.data.primaryEmail.should.equal(primaryEmail);
+            res.body.data.suspended.should.equal(true);
         });
 
-        it('Should suspend an account', async function() {
-            payload = structuredClone(data);
+        it('Should return the existing account when the same user asks again', async () => {
+            const res = await request({ uri: '/account', method: 'POST', body: user });
 
-            const res = await request({
-                uri: '/account/' + payload.userPK + '/suspend',
-                method: 'PUT',
-                headers: { 'test-title': 'suspend account' },
-                body: payload,
-            });
-
-            const body = res.body;
-            // console.log(body);
-
-            // Test that operation is successful
             res.statusCode.should.equal(200);
-            body.success.should.equal(true);
-            // Test that the flag suspended is changed. 
-            body.data.suspended.should.equal(true);
+            res.body.data.primaryEmail.should.equal(primaryEmail);
         });
 
-        it('Should activate an account', async function() {
-            payload = structuredClone(data);
+        it('Should refuse the address if it belongs to another user', async () => {
+            const res = await request({ uri: '/account', method: 'POST', body: { ...user, userPK: 'someone-else' } });
 
-            const res = await request({
-                uri: '/account/' + payload.userPK + '/activate',
-                method: 'PUT',
-                headers: { 'test-title': 'activate account' },
-                body: payload,
-            });
+            res.statusCode.should.equal(409);
+            res.body.success.should.equal(false);
+        });
 
-            const body = res.body;
-            // console.log(body);
+        it('Should activate an account', async () => {
+            const res = await request({ uri: `/account/${primaryEmail}/activate`, method: 'PUT' });
 
-
-            // Test that operation is successful
             res.statusCode.should.equal(200);
-            body.success.should.equal(true);
-            // Test that the flag suspended is changed. 
-            body.data.suspended.should.equal(false);
+            res.body.data.suspended.should.equal(false);
+        });
+
+        it('Should suspend an account', async () => {
+            const res = await request({ uri: `/account/${primaryEmail}/suspend`, method: 'PUT' });
+
+            res.statusCode.should.equal(200);
+            res.body.data.suspended.should.equal(true);
+        });
+
+        it('Should answer 404 when suspending an unknown account', async () => {
+            const res = await request({ uri: `/account/does.not.exist@${config.domain}/suspend`, method: 'PUT' });
+
+            res.statusCode.should.equal(404);
+        });
+
+        it('Should clean up the test account', async () => {
+            const res = await runGsuiteOperation(gsuiteOperations.deleteAccount, { userKey: primaryEmail });
+            res.code.should.equal(204);
         });
     });
 });

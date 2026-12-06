@@ -1,114 +1,130 @@
-const { runGsuiteOperation, gsuiteOperations } = require('./google-workspace');
+const { runGsuiteOperation, gsuiteOperations, GsuiteError } = require('./google-workspace');
+const {
+    createUserPayload, isValidEmail, getUserPK,
+} = require('./util/userPayload');
 const config = require('./config/configFile');
 
-// ─── Controller Functions ─────────────────────────────────────────────────────
-//
-// Each function below is an Express route handler, meaning Express will call
-// it automatically when a matching HTTP request arrives.
-//
-// All three handlers share the same signature:
-//   req  — the incoming HTTP request (headers, body, params, etc.)
-//   res  — the outgoing HTTP response object (we use res.status().json() to reply)
-//   next — a callback to pass control to the next middleware (not used here,
-//           but required by Express's convention for async error handling)
-//
-// All three also follow the same structure:
-//   1. Read the request body into `data`
-//   2. Set safe default values for `response` and `statusCode`
-//   3. Optionally validate the input
-//   4. Call runGsuiteOperation() inside a try/catch
-//   5. On success — build a success response
-//   6. On failure — build an error response from the caught GsuiteError
-//   7. Return the JSON response with the appropriate HTTP status code
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 
-exports.createAccount = async function (req, res, next) {
-    const data = req.body;
+function sendError(res, code, message, errors) {
+    return res.status(code).json({ success: false, message, errors });
+}
 
-    let response = { success: false, message: 'Undefined error' };
-    let statusCode = 500;
+function sendGsuiteError(res, err) {
+    if (err instanceof GsuiteError) {
+        return sendError(res, err.code, err.message, err.errors);
+    }
+    console.error('[google-workspace] unexpected error', err);
+    return sendError(res, 500, 'Internal error');
+}
 
-    if( !data.userPK
-        || !data.primaryEmail
-        || !data.recoveryEmail
-        || !data.password
-        || !data.organizations[0].department
-        || !data.name.givenName
-        || !data.name.familyName) {
-        response.message = 'Validation error: a required property is absent or empty';
-        statusCode = 400;
+// Returns the Google account, or null if it does not exist.
+async function findAccount(userKey) {
+    try {
+        const result = await runGsuiteOperation(gsuiteOperations.getAccount, { userKey });
+        return result.data;
+    } catch (err) {
+        if (err instanceof GsuiteError && err.code === 404) {
+            return null;
+        }
+        throw err;
+    }
+}
+
+// Safety net: the service account can manage the whole aegee.eu domain, so
+// unless disabled we refuse to touch accounts outside our organisational unit.
+function isInManagedOrgUnit(account) {
+    if (!config.restrictToOrgUnit) {
+        return true;
+    }
+    const root = config.orgUnitPath;
+    return account.orgUnitPath === root || account.orgUnitPath.startsWith(root + '/');
+}
+
+// ─── Controllers ─────────────────────────────────────────────────────────────
+
+/**
+ * POST /account
+ * Body: { userPK, givenName, familyName, recoveryEmail, antenna, primaryEmail? }
+ *
+ * Creates a suspended account. Idempotent: if the address already belongs to
+ * the same userPK (e.g. a previous call succeeded at Google but the caller
+ * failed afterwards), the existing account is returned with 200.
+ */
+exports.createAccount = async function createAccount(req, res) {
+    const data = req.body || {};
+
+    const missing = ['userPK', 'givenName', 'familyName', 'recoveryEmail', 'antenna']
+        .filter((field) => !data[field] || String(data[field]).trim() === '');
+    if (missing.length > 0) {
+        return sendError(res, 400, `Validation error: missing ${missing.join(', ')}`);
+    }
+    if (!isValidEmail(data.recoveryEmail)) {
+        return sendError(res, 400, 'Validation error: recoveryEmail is not a valid email');
+    }
+
+    const payload = createUserPayload(data);
+    if (!isValidEmail(payload.primaryEmail)) {
+        return sendError(res, 422, 'Cannot build an email address from this name, please provide primaryEmail');
+    }
+    if (!payload.primaryEmail.endsWith('@' + config.domain)) {
+        return sendError(res, 422, `primaryEmail must belong to ${config.domain}`);
     }
 
     try {
-        const result = await runGsuiteOperation(gsuiteOperations.addAccount, data);
-        response = { 
-            success: result.success,
-            message: result.data.primaryEmail + ' account has been created',
-            data: result.data 
-        };
-        statusCode = result.code;
+        const existing = await findAccount(payload.primaryEmail);
+        if (existing) {
+            if (getUserPK(existing) === String(data.userPK)) {
+                return res.status(200).json({
+                    success: true,
+                    message: `${existing.primaryEmail} already exists for this user`,
+                    data: existing,
+                });
+            }
+            return sendError(res, 409, `${payload.primaryEmail} is already taken by another account`);
+        }
 
-        // Redis code TODO
-    } catch (GsuiteError) {
-        // console.log('GsuiteError:', GsuiteError);
-        response = { success: false, errors: GsuiteError.errors, message: GsuiteError };
-        statusCode = GsuiteError.code;
+        const result = await runGsuiteOperation(gsuiteOperations.addAccount, payload);
+        return res.status(201).json({
+            success: true,
+            message: `${result.data.primaryEmail} account has been created`,
+            data: result.data,
+        });
+    } catch (err) {
+        return sendGsuiteError(res, err);
     }
-
-    return res.status(statusCode).json(response);
 };
 
-exports.suspendAccount = async function (req, res, next) {
-    const data = req.body;
+async function setSuspended(req, res, suspended) {
+    const { userKey } = req.params;
+    const operation = suspended ? gsuiteOperations.suspendAccount : gsuiteOperations.activateAccount;
+    const verb = suspended ? 'suspended' : 'activated';
 
-    let response = { success: false, message: 'Undefined error' };
-    let statusCode = 500;
-
-    // Checks TODO on the req body. 
-    // if (...) {...}
-    
     try {
-        const result = await runGsuiteOperation(gsuiteOperations.suspendAccount, data);
-        response = { 
-            success: result.success,
-            message: result.data.primaryEmail + ' account has been suspended',
-            data: result.data 
-        };
-        statusCode = result.code;
+        const account = await findAccount(userKey);
+        if (!account) {
+            return sendError(res, 404, `Account ${userKey} not found`);
+        }
+        if (!isInManagedOrgUnit(account)) {
+            return sendError(res, 403, `Account ${userKey} is outside ${config.orgUnitPath}, refusing to modify it`);
+        }
 
-        // Redis code TODO
-    } catch (GsuiteError) {
-        // console.log('GsuiteError:', GsuiteError);
-        response = { success: false, errors: GsuiteError.errors, message: GsuiteError };
-        statusCode = GsuiteError.code;
+        const result = await runGsuiteOperation(operation, { userKey });
+        return res.status(200).json({
+            success: true,
+            message: `${result.data.primaryEmail} account has been ${verb}`,
+            data: result.data,
+        });
+    } catch (err) {
+        return sendGsuiteError(res, err);
     }
-
-    return res.status(statusCode).json(response);
 }
 
-exports.activateAccount = async function (req, res, next) {
-    const data = req.body;
+// PUT /account/:userKey/suspend   (userKey = primary email or Google user id)
+exports.suspendAccount = (req, res) => setSuspended(req, res, true);
 
-    let response = { success: false, message: 'Undefined error' };
-    let statusCode = 500;
+// PUT /account/:userKey/activate
+exports.activateAccount = (req, res) => setSuspended(req, res, false);
 
-    // Checks TODO on the req body. 
-    // if (...) {...}
-    
-    try {
-        const result = await runGsuiteOperation(gsuiteOperations.activateAccount, data);
-        response = { 
-            success: result.success,
-            message: result.data.primaryEmail + ' account has been activated',
-            data: result.data 
-        };
-        statusCode = result.code;
-
-        // Redis code TODO
-    } catch (GsuiteError) {
-        // console.log('GsuiteError:', GsuiteError);
-        response = { success: false, errors: GsuiteError.errors, message: GsuiteError };
-        statusCode = GsuiteError.code;
-    }
-
-    return res.status(statusCode).json(response);
-}
+// GET /healthcheck
+exports.healthcheck = (req, res) => res.json({ success: true, data: { name: 'google-workspace' } });
