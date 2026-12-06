@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, open questions answered.
 
 ## Context
 
@@ -70,6 +71,6 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- How strict on day one vs enable rules gradually?
-- Is a review convention enough for blank lines, or is the ESLint stylistic rule worth the extra tool?
-- Frontend/Vue special-case timeline?
+- How strict on day one vs enable rules gradually? **Answered (2026-12-06):** Oxlint's correctness rules are errors from day one; other rule groups are switched on one at a time, each in its own PR.
+- Is a review convention enough for blank lines, or is the ESLint stylistic rule worth the extra tool? **Answered (2026-12-06):** a review convention is enough.
+- Frontend/Vue special-case timeline? **Answered (2026-12-06):** the Vue app keeps its current ESLint until it is removed; Oxlint covers the backends and the React app (ADR-0016).

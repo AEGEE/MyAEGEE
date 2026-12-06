@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, open questions answered (ADR interview).
 
 ## Context
 
@@ -54,6 +55,7 @@ Consequences of this decision:
 - Public MyAEGEE stays app/runtime focused; ITC/prod wiring stays private for now.
 - Traefik leaves the default path; local and later prod edge align on Caddy.
 - Prod orchestrator (Compose vs k8s vs managed) remains an open follow-up.
+- Amended 2026-12-06: the orchestrator, secrets and the deploy flow are decided in the private infrastructure repository. This repository's release ends at versioned images on Docker Hub (ADR-0014).
 
 ## Related sources
 
@@ -62,6 +64,6 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- Prod: Compose on VM vs k3s/k8s vs managed containers?
-- Secrets approach going forward?
-- Media: disk volumes vs object storage?
+- Prod: Compose on VM vs k3s/k8s vs managed containers? **Answered (2026-12-06):** decided in the private infrastructure repository.
+- Secrets approach going forward? **Answered (2026-12-06):** decided in the private infrastructure repository.
+- Media: disk volumes vs object storage? **Answered (2026-12-06):** disk now, behind a storage interface (ADR-0020).
