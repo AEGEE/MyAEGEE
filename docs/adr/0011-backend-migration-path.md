@@ -1,9 +1,8 @@
 # ADR-0011: Backend migration path (platform first, then one service at a time)
 
-- Status: **Accepted**
+- Status: **Proposed**
 - Date: 2026-12-06
 - Proposed by: WikiRik (ADR interview, 2026-12-06)
-- Accepted: 2026-12-06
 
 ## Context
 
@@ -101,7 +100,7 @@ Zod comes first and Drizzle later. The Zod schemas are written by hand. The API 
 
 ## Decision
 
-**Accepted** as proposed.
+**Proposed.** WikiRik chose this in the ADR interview; it is open for team review before it is accepted.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: pilot then waves, and start with discounts.
