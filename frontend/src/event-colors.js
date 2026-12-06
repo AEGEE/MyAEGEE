@@ -1,9 +1,9 @@
 export const EVENT_TYPE_COLORS = {
   training: 'var(--green-standard)',
-  conference: 'var(--red-standard)',
-  nwm: 'var(--blue-dark)',
-  cultural: 'var(--purple-standard)',
-  thematic: 'var(--yellow-standard)'
+  conference: 'var(--purple-standard)',
+  nwm: 'var(--yellow-standard)',
+  cultural: 'var(--red-standard)',
+  thematic: 'var(--purple-light)'
 }
 
 export const SUMMERUNIVERSITY_TYPE_COLORS = {

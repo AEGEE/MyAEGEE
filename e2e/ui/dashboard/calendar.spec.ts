@@ -82,11 +82,24 @@ test.describe('events calendar', () => {
         await expect(block('Spring Training')).toHaveCSS('border-color', 'rgb(160, 197, 20)');
         await expect(block('Agora Utrecht')).toHaveCSS('border-color', 'rgb(20, 104, 197)');
         await expect(block('Spring Training').getByText('Spring Training')).toHaveCSS('color', 'rgb(67, 66, 66)');
-        await expect(block('Network Meeting Utrecht')).toHaveCSS('border-color', 'rgb(22, 62, 122)');
-        await expect(block('Network Meeting Utrecht').getByText('Network Meeting Utrecht')).toHaveCSS('color', 'rgb(255, 255, 255)');
-        await expect(calendar(page).getByText('Online Workshop')).toHaveCSS('color', 'rgb(67, 66, 66)');
+        await expect(block('Network Meeting Utrecht').getByText('Network Meeting Utrecht')).toHaveCSS('color', 'rgb(67, 66, 66)');
         await expect(block('Summer University Lisbon').getByText('Summer University Lisbon')).toHaveCSS('color', 'rgb(22, 62, 122)');
         await expect(block('Agora Utrecht').getByText('Agora Utrecht')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    });
+
+    test('a thematic block keeps white text, and an online event is grey light with grey dark text', async ({ page, api }) => {
+        answerAll(api);
+        api.json('GET events /', ok([
+            eventSummary({ id: 13, name: 'Thematic Weekend', url: 'thematic-weekend', type: 'thematic', starts: '2027-03-06T08:00:00Z', ends: '2027-03-07T16:00:00Z' })
+        ]));
+
+        await page.goto('/calendar');
+
+        const thematic = calendar(page).getByRole('link', { name: 'Thematic Weekend' });
+        await expect(thematic).toHaveCSS('background-color', 'rgb(196, 75, 194)');
+        await expect(thematic.getByText('Thematic Weekend')).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await expect(page.getByRole('main').getByText('Online event', { exact: true })).toHaveCSS('box-shadow', 'rgb(197, 198, 198) 0px 0px 0px 1px inset');
+        await expect(calendar(page).getByText('Online Workshop')).toHaveCSS('color', 'rgb(67, 66, 66)');
     });
 
     test.describe('for a visitor', () => {
