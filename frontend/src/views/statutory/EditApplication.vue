@@ -25,7 +25,7 @@
                 </div>
               </div>
 
-              <event-no-body-notification v-if="bodies.length == 0" />
+              <event-no-body-notification v-if="bodies.length === 0" />
 
               <div class="notification is-danger" v-if="errors.answers || errors.body_id || errors.gender || errors.date_of_birth || otherErrors.length > 0">
                 <div class="content">

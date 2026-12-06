@@ -33,7 +33,7 @@
                 </div>
               </div>
 
-              <event-no-body-notification v-show="bodies.length == 0" />
+              <event-no-body-notification v-show="bodies.length === 0" />
 
               <div class="notification is-danger" v-if="errors.answers || errors.body_id || errors.gender || errors.date_of_birth">
                 <div class="content">

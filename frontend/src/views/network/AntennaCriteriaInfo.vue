@@ -12,7 +12,7 @@
 
       <template v-else>
         <div v-for="(value, key) in this.local.comments" :key="key">
-          <span v-if="value != '' & value != null">
+          <span v-if="value !== '' && value != null">
             <strong>{{ key.charAt(0).toUpperCase() + key.slice(1).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase() }}: </strong>
             {{ value }}
           </span>
