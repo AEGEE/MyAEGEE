@@ -14,7 +14,14 @@ export const SUMMERUNIVERSITY_TYPE_COLORS = {
 export const CALENDAR_COLORS = {
   statutory: 'var(--blue-standard)',
   summeruniversity: 'var(--su-cyan)',
-  online: 'var(--grey-standard)'
+  online: 'var(--grey-light)'
 }
 
-export const EVENT_TAG_TEXT_COLOR = 'var(--white)'
+const DARK_TEXT_COLORS = {
+  'var(--green-standard)': 'var(--grey-dark)',
+  'var(--yellow-standard)': 'var(--grey-dark)',
+  'var(--grey-light)': 'var(--grey-dark)',
+  'var(--su-cyan)': 'var(--blue-dark)'
+}
+
+export const eventTextColor = (color) => DARK_TEXT_COLORS[color] || 'var(--white)'
