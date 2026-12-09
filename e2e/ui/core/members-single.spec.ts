@@ -137,6 +137,20 @@ test.describe('member page', () => {
         await expect.poll(() => api.callsTo('GET url /media/core/headimages/*').map((call) => new URL(call.path).pathname)).toEqual(['/media/core/headimages/alex.png']);
     });
 
+    test('shows the name and picture from the short answer for those who only see the members of a body', async ({ page, api, me }) => {
+        const short = { id: 42, first_name: 'Alex', last_name: 'Member', email: 'alex@example.org', notification_email: 'alex@example.org', image: 'alex.png' };
+        api.on('GET core /members/:id', ({ params }) => ({ json: ok(params.id === 'me' ? me : short) }));
+        permissionsFor(api, 'members', 42, []);
+        api.url('GET', '/media/core/headimages/*', { body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'), contentType: 'image/png' });
+
+        await page.goto('/members/42');
+
+        await expect(page.getByRole('heading', { name: 'Alex', level: 1 })).toBeVisible();
+        await expect(page.getByRole('img', { name: 'Profile picture of Alex Member' })).toHaveAttribute('src', '/media/core/headimages/alex.png');
+        await expect(page.getByRole('alert')).toHaveCount(0);
+        await expectActions(page, []);
+    });
+
     test('lists the bodies with the primary body first, and the circles', async ({ page, api, me }) => {
         showMember(api, me, ALEX({
             bodies: [ANTENNA, COMMISSION, OTHER],
