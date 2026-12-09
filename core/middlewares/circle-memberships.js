@@ -2,7 +2,6 @@ const { User, CircleMembership, BodyMembership } = require('../models');
 const errors = require('../lib/errors');
 const helpers = require('../lib/helpers');
 const constants = require('../lib/constants');
-const { hideImagesOutsideOwnBodies } = require('../lib/member-images');
 
 exports.listCircleMembers = async (req, res) => {
     if (!req.permissions.hasPermission('view_members:circle')) {
@@ -18,7 +17,6 @@ exports.listCircleMembers = async (req, res) => {
         order: helpers.getSorting(req.query, CircleMembership),
         include: [User]
     });
-    await hideImagesOutsideOwnBodies(req, result.rows.map((membership) => membership.user));
 
     return res.json({
         success: true,

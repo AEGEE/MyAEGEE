@@ -7,12 +7,18 @@ const config = require('../config');
 const constants = require('../lib/constants');
 const helpers = require('../lib/helpers');
 const errors = require('../lib/errors');
-const { hideImagesOutsideOwnBodies } = require('../lib/member-images');
 const logger = require('../lib/logger');
 const mailer = require('../lib/mailer');
 const { sequelize, Sequelize } = require('../lib/sequelize');
 
 const MAX_EVENT_APPLICATION_BAN_MONTHS = 3;
+
+function canViewImage(req, user) {
+    const ownBodyIds = req.user.bodies.map((body) => body.id);
+    return req.user.id === user.id
+        || req.permissions.hasPermission('global:view:member')
+        || user.bodies.some((body) => ownBodyIds.includes(body.id));
+}
 
 function canViewEventApplicationBan(req, user) {
     return req.user.id === user.id || req.permissions.hasPermission('global:update_application_ban:member');
@@ -187,7 +193,6 @@ exports.listAllUnconfirmedUsers = async (req, res) => {
 exports.getUser = async (req, res) => {
     if (!req.permissions.hasPermission('view:member') && req.user.id !== req.currentUser.id) {
         if (req.permissions.hasPermission('view_members:body')) {
-            await hideImagesOutsideOwnBodies(req, [req.currentUser]);
             return res.json({
                 success: true,
                 data: {
@@ -196,7 +201,7 @@ exports.getUser = async (req, res) => {
                     last_name: req.currentUser.last_name,
                     email: req.currentUser.email,
                     notification_email: req.currentUser.notification_email,
-                    image: req.currentUser.image
+                    image: canViewImage(req, req.currentUser) ? req.currentUser.image : null
                 }
             });
         }
@@ -204,7 +209,9 @@ exports.getUser = async (req, res) => {
     }
 
     await addActiveEventApplicationBan(req, req.currentUser);
-    await hideImagesOutsideOwnBodies(req, [req.currentUser]);
+    if (!canViewImage(req, req.currentUser)) {
+        req.currentUser.setDataValue('image', null);
+    }
 
     return res.json({
         success: true,

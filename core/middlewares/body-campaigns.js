@@ -2,7 +2,6 @@ const { Campaign, User } = require('../models');
 const helpers = require('../lib/helpers');
 const errors = require('../lib/errors');
 const constants = require('../lib/constants');
-const { hideImagesOutsideOwnBodies } = require('../lib/member-images');
 
 exports.listAllCampaigns = async (req, res) => {
     if (!req.permissions.hasPermission('view:campaign')) {
@@ -90,7 +89,6 @@ exports.listCampaignMembers = async (req, res) => {
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, User)
     });
-    await hideImagesOutsideOwnBodies(req, result.rows);
 
     return res.json({
         success: true,
