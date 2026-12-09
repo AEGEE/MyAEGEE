@@ -46,24 +46,6 @@ test.describe('members of a body', () => {
         await expect.poll(() => api.callsTo('GET core /bodies/:id/my_permissions')).toHaveLength(1);
     });
 
-    test('shows the picture of each member, and the initials of those without one', async ({ page, api }) => {
-        const ann = membership('Ann', 'Able', { user_id: 32 });
-        answer(api, [{ ...ann, user: { ...ann.user, image: 'ann.png' } }, membership('Bob', 'Bee', { user_id: 33 })], ['global:view:member']);
-        api.url('GET', '/media/core/headimages/*', { body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'), contentType: 'image/png' });
-
-        await page.goto('/bodies/1/members');
-
-        const table = membersTable(page);
-        await expect(tableRows(table)).toHaveCount(2);
-        await expect(tableRows(table).nth(0).getByRole('presentation')).toHaveAttribute('src', '/media/core/headimages/ann.png');
-        await expect(tableRows(table).nth(0)).not.toContainText('AA');
-        await expect(tableRows(table).nth(1).getByRole('presentation')).toHaveCount(0);
-        await expect(tableRows(table).nth(1)).toContainText('BB');
-        await expect(table.getByRole('link', { name: 'Ann Able', exact: true })).toHaveAttribute('href', '/members/32');
-        await expect(table.getByRole('link', { name: 'Bob Bee', exact: true })).toHaveAttribute('href', '/members/33');
-        await expect.poll(() => api.callsTo('GET url /media/core/headimages/*').map((call) => new URL(call.path).pathname)).toEqual(['/media/core/headimages/ann.png']);
-    });
-
     test('without rights the names are plain text and there is nothing to change', async ({ page, api }) => {
         answer(api, [membership('Ann', 'Able')]);
 

@@ -34,18 +34,12 @@
             default-sort="user.first_name"
             default-sort-direction="asc">
             <b-table-column field="user.first_name" label="First and last name" sortable v-slot="props">
-              <div class="member-name">
-                <figure class="image is-32x32 member-picture">
-                  <img v-if="props.row.user.image" class="is-rounded" :src="services['core-static'] + '/headimages/' + props.row.user.image" alt="" />
-                  <span v-else class="member-initials" aria-hidden="true">{{ getInitials(props.row.user) }}</span>
-                </figure>
-                <router-link :to="{ name: 'oms.members.view', params: { id: props.row.user_id } }" v-if="can.viewMember">
-                  {{ props.row.user.first_name }} {{ props.row.user.last_name }}
-                </router-link>
-                <span v-if="!can.viewMember">
-                  {{ props.row.user.first_name }} {{ props.row.user.last_name }}
-                </span>
-              </div>
+              <router-link :to="{ name: 'oms.members.view', params: { id: props.row.user_id } }" v-if="can.viewMember">
+                {{ props.row.user.first_name }} {{ props.row.user.last_name }}
+              </router-link>
+              <span v-if="!can.viewMember">
+                {{ props.row.user.first_name }} {{ props.row.user.last_name }}
+              </span>
             </b-table-column>
 
             <b-table-column field="comment" label="Comment" v-slot="props">
@@ -189,12 +183,6 @@ export default {
         }
       })
     },
-    getInitials (user) {
-      return [user.first_name, user.last_name]
-        .map((name) => (name || '').trim().charAt(0))
-        .join('')
-        .toUpperCase()
-    },
     getLastPaymentExpiration (member) {
       return member.payments[member.payments.length - 1].expires
     },
@@ -326,33 +314,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.member-name {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.member-picture {
-  flex-shrink: 0;
-}
-
-.member-picture img {
-  height: 100%;
-  object-fit: cover;
-}
-
-.member-initials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background-color: var(--blue-light);
-  color: var(--blue-dark);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-</style>

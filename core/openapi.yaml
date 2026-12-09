@@ -1170,9 +1170,9 @@ paths:
         With only `view_members:body` the answer has just the id, names, addresses and
         profile picture.
 
-        The profile picture, here and in every list of members, is only there for the member
-        themselves, for members who share a body with them and for holders of
-        `global:view:member`. For everybody else `image` is null.
+        In both shapes the profile picture is only there for the member themselves, for
+        members who share a body with them and for holders of `global:view:member`. For
+        everybody else `image` is null.
       tags: [members]
       x-permission: view:member, or the member themselves; view_members:body gives a short version
       responses:
@@ -2991,7 +2991,7 @@ components:
         gender: {type: [string, 'null']}
         phone: {type: [string, 'null']}
         address: {type: [string, 'null']}
-        image: {type: [string, 'null'], description: 'The file name of the profile picture. Null for callers who are not the member, share no body with them and do not hold global:view:member.'}
+        image: {type: [string, 'null'], description: The file name of the profile picture.}
         about_me: {type: [string, 'null']}
         primary_email: {$ref: '#/components/schemas/UserPrimaryEmail'}
         last_logged_in: {type: [string, 'null'], format: date-time}
@@ -3075,7 +3075,7 @@ components:
         last_name: {type: string}
         email: {type: string}
         notification_email: {type: [string, 'null']}
-        image: {type: [string, 'null'], description: 'The file name of the profile picture. Null for callers who are not the member, share no body with them and do not hold global:view:member.'}
+        image: {type: [string, 'null'], description: The file name of the profile picture.}
       additionalProperties: false
     UserLookup:
       type: object
