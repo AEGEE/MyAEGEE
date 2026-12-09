@@ -2,6 +2,7 @@ const { JoinRequest, BodyMembership, User, CircleMembership, Permission } = requ
 const errors = require('../lib/errors');
 const helpers = require('../lib/helpers');
 const constants = require('../lib/constants');
+const { hideImagesOutsideOwnBodies } = require('../lib/member-images');
 const logger = require('../lib/logger');
 const { reportMailFailure } = require('../lib/mail-failures');
 const mailer = require('../lib/mailer');
@@ -23,6 +24,7 @@ exports.listAllJoinRequests = async (req, res) => {
         order: helpers.getSorting(req.query, JoinRequest),
         include: [User]
     });
+    await hideImagesOutsideOwnBodies(req, result.rows.map((request) => request.user));
 
     return res.json({
         success: true,

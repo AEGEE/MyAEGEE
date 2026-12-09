@@ -597,7 +597,7 @@ export default {
       this.axios
         .get(this.services['core'] + '/members/' + this.$route.params.id)
         .then((response) => {
-          this.user = response.data.data
+          this.user = { bodies: [], circles: [], ...response.data.data }
           this.isOwnProfile = this.user.id === this.loginUser.id
 
           // Combining global permissions and local ones for bodies of this users.

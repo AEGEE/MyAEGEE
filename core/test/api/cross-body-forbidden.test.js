@@ -202,7 +202,7 @@ describe('Local permissions and other bodies', () => {
             const res = await getMember();
 
             expect(res.statusCode).toEqual(200);
-            expect(Object.keys(res.body.data).sort()).toEqual(['email', 'first_name', 'id', 'last_name', 'notification_email']);
+            expect(Object.keys(res.body.data).sort()).toEqual(['email', 'first_name', 'id', 'image', 'last_name', 'notification_email']);
         });
     });
 });

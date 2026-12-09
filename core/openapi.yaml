@@ -1167,7 +1167,12 @@ paths:
         is only there for the member themselves and for holders of
         `global:update_application_ban:member`; it is null without an active ban.
 
-        With only `view_members:body` the answer has just the id, names and addresses.
+        With only `view_members:body` the answer has just the id, names, addresses and
+        profile picture.
+
+        The profile picture, here and in every list of members, is only there for the member
+        themselves, for members who share a body with them and for holders of
+        `global:view:member`. For everybody else `image` is null.
       tags: [members]
       x-permission: view:member, or the member themselves; view_members:body gives a short version
       responses:
@@ -2986,7 +2991,7 @@ components:
         gender: {type: [string, 'null']}
         phone: {type: [string, 'null']}
         address: {type: [string, 'null']}
-        image: {type: [string, 'null'], description: The file name of the profile picture.}
+        image: {type: [string, 'null'], description: 'The file name of the profile picture. Null for callers who are not the member, share no body with them and do not hold global:view:member.'}
         about_me: {type: [string, 'null']}
         primary_email: {$ref: '#/components/schemas/UserPrimaryEmail'}
         last_logged_in: {type: [string, 'null'], format: date-time}
@@ -3063,13 +3068,14 @@ components:
     UserLimited:
       description: What holders of `view_members:body` see of a member they may not view in full.
       type: object
-      required: [id, first_name, last_name, email, notification_email]
+      required: [id, first_name, last_name, email, notification_email, image]
       properties:
         id: {type: integer}
         first_name: {type: string}
         last_name: {type: string}
         email: {type: string}
         notification_email: {type: [string, 'null']}
+        image: {type: [string, 'null'], description: 'The file name of the profile picture. Null for callers who are not the member, share no body with them and do not hold global:view:member.'}
       additionalProperties: false
     UserLookup:
       type: object

@@ -10,6 +10,7 @@ const { sequelize, Sequelize } = require('../lib/sequelize');
 const mailer = require('../lib/mailer');
 const constants = require('../lib/constants');
 const errors = require('../lib/errors');
+const { hideImagesOutsideOwnBodies } = require('../lib/member-images');
 const { reportMailFailure } = require('../lib/mail-failures');
 const config = require('../config');
 
@@ -37,6 +38,8 @@ exports.listAllMemberships = async (req, res) => {
         order: helpers.getSorting(req.query, BodyMembership),
         include: [User],
     });
+
+    await hideImagesOutsideOwnBodies(req, result.rows.map((membership) => membership.user));
 
     return res.json({
         success: true,
@@ -117,6 +120,8 @@ exports.listAllMembershipsWithPermission = async (req, res) => {
         ],
     });
 
+    await hideImagesOutsideOwnBodies(req, result.rows.map((membership) => membership.user));
+
     return res.json({
         success: true,
         data: result.rows,
@@ -131,6 +136,8 @@ exports.getMembership = async (req, res) => {
             'Permission view_members:body is required, but not present.'
         );
     }
+
+    await hideImagesOutsideOwnBodies(req, [req.currentBodyMembership.user]);
 
     return res.json({
         success: true,
@@ -217,6 +224,7 @@ exports.updateMembership = async (req, res) => {
     // Read again, so the answer shows what is stored. Not with reload(): that leaves out
     // the computed fields of the member that comes with the membership.
     const membership = await BodyMembership.findByPk(req.currentBodyMembership.id, { include: [User] });
+    await hideImagesOutsideOwnBodies(req, [membership.user]);
 
     return res.json({
         success: true,
