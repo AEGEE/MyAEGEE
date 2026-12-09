@@ -17,6 +17,7 @@ function hideImageIfNotAllowed(req, user) {
     const ownBodyIds = req.user.bodies.map((body) => body.id);
     const canViewImage = req.user.id === user.id
         || req.permissions.hasPermission('global:view:member')
+        || req.permissions.hasPermission('join_request:view:member')
         || user.bodies.some((body) => ownBodyIds.includes(body.id));
     if (!canViewImage) {
         user.setDataValue('image', null);

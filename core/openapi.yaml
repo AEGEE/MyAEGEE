@@ -1171,8 +1171,9 @@ paths:
         profile picture.
 
         In both shapes the profile picture is only there for the member themselves, for
-        members who share a body with them and for holders of `global:view:member`. For
-        everybody else `image` is null.
+        members who share a body with them, for the boards of the bodies they asked to join
+        (`join_request:view:member`) and for holders of `global:view:member`. For everybody
+        else `image` is null.
       tags: [members]
       x-permission: view:member, or the member themselves; view_members:body gives a short version
       responses:

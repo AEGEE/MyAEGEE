@@ -44,7 +44,7 @@ describe('User details picture', () => {
         expect(res.body.data.image).toEqual('other.jpg');
     });
 
-    test('should be hidden from a board that sees the member through a join request', async () => {
+    test('should be shown to the board of a body the member asked to join', async () => {
         const body = await generator.createBody();
         const { token } = await createViewer({ circleBody: body, memberOf: [body], permissions: [['join_request', 'view', 'member']] });
         const applicant = await generator.createUser({ image: 'applicant.jpg' });
@@ -54,7 +54,7 @@ describe('User details picture', () => {
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.username).toEqual(applicant.username);
-        expect(res.body.data.image).toBeNull();
+        expect(res.body.data.image).toEqual('applicant.jpg');
     });
 
     test('should be in the short answer only for someone who shares a body with the member', async () => {
