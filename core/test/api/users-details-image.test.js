@@ -96,4 +96,22 @@ describe('User details picture', () => {
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.image).toEqual('other.jpg');
     });
+
+    test('should be hidden in the answer to editing a member outside the bodies of the editor', async () => {
+        const body = await generator.createBody();
+        const { token } = await createViewer({ permissions: [['global', 'update', 'member']] });
+        const other = await generator.createUser({ image: 'other.jpg' });
+        await generator.createBodyMembership(body, other);
+
+        const res = await request({
+            path: '/members/' + other.id,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': token },
+            body: { about_me: 'Likes trains' }
+        });
+
+        expect(res.statusCode).toEqual(200);
+        expect(res.body.data.about_me).toEqual('Likes trains');
+        expect(res.body.data.image).toBeNull();
+    });
 });

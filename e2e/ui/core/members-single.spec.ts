@@ -147,6 +147,10 @@ test.describe('member page', () => {
 
         await expect(page.getByRole('heading', { name: 'Alex', level: 1 })).toBeVisible();
         await expect(page.getByRole('img', { name: 'Profile picture of Alex Member' })).toHaveAttribute('src', '/media/core/headimages/alex.png');
+        await expect(fact(page, 'Notification email').getByRole('link', { name: 'alex@example.org' })).toHaveAttribute('href', 'mailto:alex@example.org');
+        for (const label of ['Primary body', 'Phone', 'Date of birth', 'Gender', 'Address', 'About me', 'Is superadmin?', 'Google Workspace account', 'Login suspended?', 'Event application ban']) {
+            await expect(page.getByRole('rowheader', { name: label, exact: true }), label).toHaveCount(0);
+        }
         await expect(page.getByRole('alert')).toHaveCount(0);
         await expectActions(page, []);
     });

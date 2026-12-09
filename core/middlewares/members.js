@@ -13,11 +13,14 @@ const { sequelize, Sequelize } = require('../lib/sequelize');
 
 const MAX_EVENT_APPLICATION_BAN_MONTHS = 3;
 
-function canViewImage(req, user) {
+function hideImageIfNotAllowed(req, user) {
     const ownBodyIds = req.user.bodies.map((body) => body.id);
-    return req.user.id === user.id
+    const canViewImage = req.user.id === user.id
         || req.permissions.hasPermission('global:view:member')
         || user.bodies.some((body) => ownBodyIds.includes(body.id));
+    if (!canViewImage) {
+        user.setDataValue('image', null);
+    }
 }
 
 function canViewEventApplicationBan(req, user) {
@@ -193,6 +196,7 @@ exports.listAllUnconfirmedUsers = async (req, res) => {
 exports.getUser = async (req, res) => {
     if (!req.permissions.hasPermission('view:member') && req.user.id !== req.currentUser.id) {
         if (req.permissions.hasPermission('view_members:body')) {
+            hideImageIfNotAllowed(req, req.currentUser);
             return res.json({
                 success: true,
                 data: {
@@ -201,7 +205,7 @@ exports.getUser = async (req, res) => {
                     last_name: req.currentUser.last_name,
                     email: req.currentUser.email,
                     notification_email: req.currentUser.notification_email,
-                    image: canViewImage(req, req.currentUser) ? req.currentUser.image : null
+                    image: req.currentUser.image
                 }
             });
         }
@@ -209,9 +213,7 @@ exports.getUser = async (req, res) => {
     }
 
     await addActiveEventApplicationBan(req, req.currentUser);
-    if (!canViewImage(req, req.currentUser)) {
-        req.currentUser.setDataValue('image', null);
-    }
+    hideImageIfNotAllowed(req, req.currentUser);
 
     return res.json({
         success: true,
@@ -294,6 +296,7 @@ exports.updateUser = async (req, res) => {
 
     await req.currentUser.update(req.body, { fields });
     await req.currentUser.reload();
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
@@ -357,6 +360,7 @@ exports.setUserActive = async (req, res) => {
     }
 
     await req.currentUser.update({ active: req.body.active });
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
@@ -437,6 +441,7 @@ exports.setUserSuperadmin = async (req, res) => {
     }
 
     await req.currentUser.update({ superadmin: req.body.superadmin });
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
@@ -458,6 +463,7 @@ exports.confirmUser = async (req, res) => {
         await MailConfirmation.destroy({ where: { user_id: req.currentUser.id }, transaction: t });
     });
 
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
@@ -492,6 +498,7 @@ exports.setPrimaryBody = async (req, res) => {
     // The answer shows the primary body that is stored now, not the one that was loaded before the update.
     req.currentUser.setDataValue('primary_body', await req.currentUser.getPrimary_body());
 
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
