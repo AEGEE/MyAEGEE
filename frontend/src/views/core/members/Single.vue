@@ -172,64 +172,68 @@
                     >
                   </td>
                 </tr>
-                <tr>
-                  <th scope="row">Primary body</th>
-                  <td v-if="user.primary_body">
-                    <router-link
-                      :to="{ name: 'oms.bodies.view', params: { id: user.primary_body.id } }"
-                    >{{ user.primary_body.name }}</router-link
-                    >
-                  </td>
-                  <td v-if="!user.primary_body"><i>Not set.</i></td>
-                </tr>
-                <tr>
-                  <th scope="row">Phone</th>
-                  <td>{{ user.phone }}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Date of birth</th>
-                  <td>{{ user.date_of_birth }}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Gender</th>
-                  <td>{{ user.gender }}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Address</th>
-                  <td>{{ user.address }}</td>
-                </tr>
-                <tr>
-                  <th scope="row">About me</th>
-                  <td>{{ user.about_me }}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Is superadmin?</th>
-                  <td>{{ user.superadmin ? 'Yes' : 'No' }}</td>
-                </tr>
+                <template v-if="isFullProfile">
+                  <tr>
+                    <th scope="row">Primary body</th>
+                    <td v-if="user.primary_body">
+                      <router-link
+                        :to="{ name: 'oms.bodies.view', params: { id: user.primary_body.id } }"
+                      >{{ user.primary_body.name }}</router-link
+                      >
+                    </td>
+                    <td v-if="!user.primary_body"><i>Not set.</i></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Phone</th>
+                    <td>{{ user.phone }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Date of birth</th>
+                    <td>{{ user.date_of_birth }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Gender</th>
+                    <td>{{ user.gender }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Address</th>
+                    <td>{{ user.address }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">About me</th>
+                    <td>{{ user.about_me }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Is superadmin?</th>
+                    <td>{{ user.superadmin ? 'Yes' : 'No' }}</td>
+                  </tr>
+                </template>
                 <tr>
                   <th scope="row">Notification email</th>
                   <td>
                     <a :href="'mailto:' + user.notification_email">{{ user.notification_email }}</a>
                   </td>
                 </tr>
-                <tr>
-                  <th scope="row">Google Workspace account</th>
-                  <td v-if="user.gsuite_id">
-                    <a :href="'mailto:' + user.gsuite_id">{{ user.gsuite_id }}</a>
-                  </td>
-                  <td v-if="!user.gsuite_id"><i>Not set.</i></td>
-                </tr>
-                <tr>
-                  <th scope="row">Login suspended?</th>
-                  <td>{{ user.active ? 'No' : 'Yes' }}</td>
-                </tr>
-                <tr v-if="can.viewEventApplicationBan">
-                  <th scope="row">Event application ban</th>
-                  <td v-if="activeEventApplicationBan">
-                    Until {{ user.event_application_ban.ban_until | datetime }}
-                  </td>
-                  <td v-if="!activeEventApplicationBan">No active ban</td>
-                </tr>
+                <template v-if="isFullProfile">
+                  <tr>
+                    <th scope="row">Google Workspace account</th>
+                    <td v-if="user.gsuite_id">
+                      <a :href="'mailto:' + user.gsuite_id">{{ user.gsuite_id }}</a>
+                    </td>
+                    <td v-if="!user.gsuite_id"><i>Not set.</i></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Login suspended?</th>
+                    <td>{{ user.active ? 'No' : 'Yes' }}</td>
+                  </tr>
+                  <tr v-if="can.viewEventApplicationBan">
+                    <th scope="row">Event application ban</th>
+                    <td v-if="activeEventApplicationBan">
+                      Until {{ user.event_application_ban.ban_until | datetime }}
+                    </td>
+                    <td v-if="!activeEventApplicationBan">No active ban</td>
+                  </tr>
+                </template>
               </tbody>
             </table>
           </div>
@@ -327,6 +331,7 @@ export default {
         image: null
       },
       isOwnProfile: false,
+      isFullProfile: true,
       emailChangeNotice: '',
       isLoading: false,
       isSwitchingStatus: false,
@@ -597,7 +602,8 @@ export default {
       this.axios
         .get(this.services['core'] + '/members/' + this.$route.params.id)
         .then((response) => {
-          this.user = response.data.data
+          this.isFullProfile = 'bodies' in response.data.data
+          this.user = { bodies: [], circles: [], ...response.data.data }
           this.isOwnProfile = this.user.id === this.loginUser.id
 
           // Combining global permissions and local ones for bodies of this users.

@@ -333,7 +333,7 @@ describe('User details', () => {
     });
 
     describe('the short answer for holders of view_members:body', () => {
-        test('should have the id, the names and the addresses, and nothing else', async () => {
+        test('should have the id, the names, the addresses and the picture, and nothing else', async () => {
             const user = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(user);
 
@@ -343,9 +343,11 @@ describe('User details', () => {
             const otherUser = await generator.createUser({
                 first_name: 'Some',
                 last_name: 'One',
-                email: 'some.one@example.com'
+                email: 'some.one@example.com',
+                image: 'some-one.jpg'
             });
             await generator.createBodyMembership(body, otherUser);
+            await generator.createBodyMembership(body, user);
 
             const res = await request({
                 path: '/members/' + otherUser.id,
@@ -361,7 +363,8 @@ describe('User details', () => {
                     first_name: 'Some',
                     last_name: 'One',
                     email: 'some.one@example.com',
-                    notification_email: 'some.one@example.com'
+                    notification_email: 'some.one@example.com',
+                    image: 'some-one.jpg'
                 }
             });
         });
@@ -385,7 +388,7 @@ describe('User details', () => {
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(Object.keys(res.body.data).sort()).toEqual(['email', 'first_name', 'id', 'last_name', 'notification_email']);
+            expect(Object.keys(res.body.data).sort()).toEqual(['email', 'first_name', 'id', 'image', 'last_name', 'notification_email']);
             expect(res.body.data.email).toEqual('some.one@example.com');
             expect(res.body.data.notification_email).toEqual('example-some.one@aegee.eu');
         });
@@ -415,7 +418,8 @@ describe('User details', () => {
                 first_name: otherUser.first_name,
                 last_name: otherUser.last_name,
                 email: otherUser.email,
-                notification_email: otherUser.email
+                notification_email: otherUser.email,
+                image: null
             });
         });
 
@@ -436,7 +440,7 @@ describe('User details', () => {
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(Object.keys(res.body.data).sort()).toEqual(['email', 'first_name', 'id', 'last_name', 'notification_email']);
+            expect(Object.keys(res.body.data).sort()).toEqual(['email', 'first_name', 'id', 'image', 'last_name', 'notification_email']);
         });
 
         test('should give way to the whole member for a holder of view:member as well', async () => {

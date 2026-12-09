@@ -713,7 +713,13 @@ export interface paths {
          *     is only there for the member themselves and for holders of
          *     `global:update_application_ban:member`; it is null without an active ban.
          *
-         *     With only `view_members:body` the answer has just the id, names and addresses.
+         *     With only `view_members:body` the answer has just the id, names, addresses and
+         *     profile picture.
+         *
+         *     In both shapes the profile picture is only there for the member themselves, for
+         *     members who share a body with them, for the boards of the bodies they asked to join
+         *     (`join_request:view:member`) and for holders of `global:view:member`. For everybody
+         *     else `image` is null.
          */
         get: operations["getMember"];
         /**
@@ -1703,6 +1709,8 @@ export interface components {
             last_name: string;
             email: string;
             notification_email: string | null;
+            /** @description The file name of the profile picture. */
+            image: string | null;
         };
         UserLookup: {
             id: number;
