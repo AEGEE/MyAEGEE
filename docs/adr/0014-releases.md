@@ -22,13 +22,13 @@ We want to release when we choose, in batches, not on every merge. Two other dec
 
 ## What I propose
 
-1. **release-please** replaces semantic-release. It keeps one release PR with the pending version bumps and changelog for each module. **Merging that PR is the release** for every module in it.
+1. **release-please** replaces semantic-release. It keeps one release PR with the pending version bumps and changelog for each module. **Merging that PR is the release** for every module in it. Nothing is released before someone merges it, so it is the manual trigger, and it only holds the modules that changed or depend on a changed library.
 2. It runs **from its CLI in CircleCI** (ADR-0011 keeps CI on CircleCI for now), as the AEGEE Release Bot GitHub App, not a person's account.
 3. Its workspace plugin bumps the services that depend on a changed shared library.
 4. **Versions stay per module**, with the `<module>@<version>` tag format, until the modular monolith (ADR-0004). That move comes with a new versioning policy.
 5. **A release builds and pushes versioned Docker images to Docker Hub** (`aegee/<module>:<version>`), only for the modules it releases.
 6. A breaking change is marked with `!` in the commit (`feat(events)!: …`) and gets a major version bump (ADR-0021).
-7. **Deploying to production is out of scope** for this repository. How releases reach the server (pull or push, approval, pausing deploys during sensitive periods) is decided in the private infrastructure repository (ADR-0003). This repository's job ends at the images on Docker Hub.
+7. **Deploying to production is out of scope** for this repository. How releases reach the server (pull or push, approval, pausing deploys during sensitive periods) is decided in the private infrastructure repository (ADR-0003). This repository's job ends at the images on Docker Hub. Choosing which released images to deploy is part of that.
 
 ## Benefits I see
 
@@ -50,6 +50,9 @@ Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: release-please is fine; changelog readers are mostly us.
 - Deploys are handled in the private repository; make sure the Docker images are pushed to Docker Hub.
 - Versions per module, and images only for the modules a release contains, until the modular monolith. Then a different versioning policy.
+
+Deciding factors (review of #2485, 2026-12-10):
+- wisienek: Nx would find the affected apps; otherwise a manual release step that only builds and releases what changed. ADR-0001 keeps Nx out for now, and release-please already gives both: merging the release PR is the manual step, and it only releases affected modules. Which ones reach production is decided in the infrastructure repository.
 
 ## Related sources
 

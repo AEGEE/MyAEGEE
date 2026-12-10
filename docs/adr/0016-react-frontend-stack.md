@@ -37,7 +37,7 @@ Adopt the spike's target stack, with the four fixes above and **the TanStack lib
 | Routing | **TanStack Router** (typed paths; search parameters validated with Zod) |
 | Server data | **TanStack Query** |
 | Forms | **TanStack Form for every form that submits to the API.** It takes the services' Zod contract schemas directly (ADR-0010). |
-| Tables and lists | **TanStack Table** (headless, styled with our tokens) |
+| Tables and lists | **TanStack Table** for the state (sorting, filtering, pagination), rendered by **one shared `DataTable` component** built on React Aria Components' `Table` (keyboard navigation, selection, sort announcements) and styled with our tokens. Every table uses it |
 | Very long lists | **TanStack Virtual**, only where a list needs it |
 | Search-as-you-type, debouncing | **TanStack Pacer** |
 | App state | React context for the session; **TanStack Store** only if context stops being enough |
@@ -48,6 +48,7 @@ Adopt the spike's target stack, with the four fixes above and **the TanStack lib
 | Markdown | marked and DOMPurify |
 | Lint, format | Oxlint (including its jsx-a11y rules) and oxfmt (ADR-0007) |
 | Tests | ADR-0018 |
+| Component catalogue | Storybook for the shared components (ADR-0018) |
 
 Also:
 - **No server rendering and no TanStack Start.** The app stays a static single-page app.
@@ -75,7 +76,12 @@ Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: adopt the spike with the fixes; TanStack Router.
 - Use the TanStack ecosystem wherever useful instead of other dependencies; TanStack Start is not needed.
 - TanStack Form for every form that submits to the API.
-- The login fix goes before the first React route.
+- The cookie session (ADR-0015) goes before the first React route.
+
+Deciding factors (review of #2485, 2026-12-10):
+- lvugts asked what renders the tables. WikiRik: one shared `DataTable` on React Aria's `Table`, with TanStack Table for the state.
+- lvugts asked what "the login fix" is: the cookie session of ADR-0015, now named that way.
+- wisienek: agreed; the app sits behind a login, so server rendering brings little.
 
 ## Related sources
 

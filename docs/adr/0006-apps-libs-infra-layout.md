@@ -76,6 +76,7 @@ Consequences of this decision:
 - Reviewers can treat `apps` vs `libs` vs `infra` as different change surfaces.
 - Lint/ORM tool names in the proposal text may differ from ADR-0007/0008 decisions; those ADRs win.
 - Amended 2026-12-06: today's `packages/` (`api-types`, `backend-test-utils`) is renamed to `libs/`. The Playwright suites move from `e2e/` to `tests/e2e/`, not into `apps/`; the old `tests/LocalLoopbackTest` is removed. The url-shortener stack is removed (ADR-0009). Nx is not used (ADR-0001), so the Nx parts of the proposal don't apply, and `infra/gateways/` holds the Caddy configuration, not Traefik (ADR-0003). The move happens in the platform phase (ADR-0011).
+- Amended 2026-12-10: the `mailing/` library becomes `@myaegee/mail` (outbox, sender and templates, ADR-0017). `dispatcher` is deleted instead of moved, and `mailer` only lives until the last service sends through its outbox.
 
 ## Related sources
 

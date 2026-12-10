@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-These ADRs record how we harden and evolve MyAEGEE. They started as proposals; ADR-0001 to ADR-0009 close the round from [PR #2309](https://github.com/AEGEE/MyAEGEE/pull/2309) and follow-up chat. ADR-0010 to ADR-0021, and the amendments to the earlier ones, come from an interview with WikiRik on 2026-12-06.
+These ADRs record how we harden and evolve MyAEGEE. They started as proposals; ADR-0001 to ADR-0009 close the round from [PR #2309](https://github.com/AEGEE/MyAEGEE/pull/2309) and follow-up chat. ADR-0010 to ADR-0021, and the amendments to the earlier ones, come from an interview with WikiRik on 2026-12-06 and the team review of [PR #2485](https://github.com/AEGEE/MyAEGEE/pull/2485).
 
 ## Why this exists
 
@@ -37,9 +37,9 @@ I propose a **small, shared toolset** so contributing stays as simple as possibl
 | [0012](0012-database-migrations.md) | Database migrations with Drizzle | Proposed (one point open) |
 | [0013](0013-dates-and-times.md) | Dates and times | Proposed |
 | [0014](0014-releases.md) | Releases with release-please | Proposed |
-| [0015](0015-authentication-and-service-accounts.md) | Authentication, service accounts and permission definitions | Proposed |
+| [0015](0015-authentication-and-service-accounts.md) | Authentication, calls between services and permission definitions | Proposed |
 | [0016](0016-react-frontend-stack.md) | React frontend stack | Proposed |
-| [0017](0017-mail-delivery.md) | Mail delivery through the dispatcher | Proposed |
+| [0017](0017-mail-delivery.md) | Mail delivery from a Postgres outbox | Proposed |
 | [0018](0018-testing-strategy.md) | Testing strategy | Proposed |
 | [0019](0019-observability.md) | Observability in the apps | Proposed |
 | [0020](0020-media-storage.md) | Media storage | Proposed |

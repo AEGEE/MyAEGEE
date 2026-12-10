@@ -20,9 +20,10 @@ ADR-0003 left open whether media should stay on disk or move to object storage.
 
 ## What I propose
 
-1. The shared upload library writes through **a small storage interface** (save, delete, URL).
+1. The shared upload library writes through **a small storage interface** (save, delete, URL), shaped for object storage: services get back a key and a URL, never a file path, so the same calls work against S3-compatible storage or Azure Blob.
 2. **Its only implementation for now is the disk.** Volumes and serving stay as today.
 3. Moving to object storage later means writing one more implementation of the interface, not touching every service. Whether and when to do that is decided in the private infrastructure repository.
+4. **Reasons to move**, raised in review: the media outgrowing what the server's disk and backup handle comfortably, running more than one server, or processing uploads in the background (resizing, scanning) from storage events.
 
 ## Benefits I see
 
@@ -39,6 +40,10 @@ ADR-0003 left open whether media should stay on disk or move to object storage.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: disk now, behind an interface.
+
+Deciding factors (review of #2485, 2026-12-10):
+- wisienek: disk doesn't scale well on VMs as media grows, and object storage allows background processing; S3 or Azure Blob would be best.
+- WikiRik: keep disk for now, but make the interface fit object storage, and list these points as reasons to move.
 
 ## Related sources
 

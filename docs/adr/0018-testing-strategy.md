@@ -36,11 +36,12 @@ Two later decisions change parts of this: the services move from jest to Vitest 
 
 1. **Backend:** service tests as today, moving from jest to Vitest per service (ADR-0011), with the 100 % gate kept on V8 coverage.
 2. **React frontend: Vitest component tests wherever possible.** jsdom by default; **Vitest Browser Mode** where a test needs a real browser (focus, keyboard handling in React Aria widgets, layout, real accessibility checks).
-3. **Playwright only when needed:**
+3. **Storybook for the shared React components:** a catalogue of every component and its states, which also helps when designing pages. Its Vitest addon runs each story as a Vitest Browser Mode test, so a story is a test as well. No Storybook for the Vue app, and no visual regression tests (point 6).
+4. **Playwright only when needed:**
    - **The mocked-API suite stays as the parity check** between Vue and React until Vue is gone: the same specs run against both apps. After that, specs that component tests cover are deleted.
    - **The real-stack suite stays permanently**, for flows that cross services (sign-up and email confirmation, applying to an event and getting the mail, login and renewal), plus the contract checks.
-4. **The frontend coverage gate is rewritten for React** once the move is done. The 90 % / 85 % per-area gate is the Vue-era gate.
-5. Unchanged: the axe check per page that may only get better, desktop Chromium plus a phone smoke test, and no visual regression tests.
+5. **The frontend coverage gate is rewritten for React** once the move is done. The 90 % / 85 % per-area gate is the Vue-era gate.
+6. Unchanged: the axe check per page that may only get better, desktop Chromium plus a phone smoke test, and no visual regression tests.
 
 ## Benefits I see
 
@@ -53,6 +54,7 @@ Two later decisions change parts of this: the services move from jest to Vitest 
 - The rule "the frontend has no unit or component tests" in docs/testing changes for the React app.
 - A new coverage gate has to be designed for React.
 - Two Playwright suites run until Vue is gone.
+- Stories are kept up to date with the components they show.
 
 ## Decision
 
@@ -63,9 +65,13 @@ Deciding factors (ADR interview, 2026-12-06):
 - jsdom where possible, Browser Mode where needed.
 - Keep the mocked suite until Vue is gone.
 
+Deciding factors (review of #2485, 2026-12-10):
+- wisienek: agreed with both choices; suggested Storybook as a component catalogue that also tests. WikiRik: yes, for the shared component library, without visual regression.
+
 ## Related sources
 
 - [docs/testing](../testing/README.md)
+- [Storybook Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon)
 - ADR-0011, ADR-0016
 
 ## Open questions for the team
