@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, file renamed from `0008-typeorm-and-db-ownership.md`; open questions answered by ADR-0012; the pilot is discounts.
 
 ## Context
 
@@ -54,6 +55,7 @@ Consequences of this decision:
 - Sequelize → Drizzle migrations per owning app.
 - No shared `libs/entities` grab-bag.
 - Proposal text that names TypeORM is historical; Drizzle is what we implement.
+- Amended 2026-12-06: the pilot is discounts, not knowledge (ADR-0011). Baseline, migrate step and rollback rule are in ADR-0012.
 
 ## Related sources
 
@@ -62,5 +64,5 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- Which naming/soft-delete defaults belong in `@myaegee/db`?
-- Migration generator UX under Nx?
+- Which naming/soft-delete defaults belong in `@myaegee/db`? **Answered (2026-12-06):** a `timestamps()` helper and no generic soft delete (ADR-0012). snake_case or camelCase property names in TypeScript is still open there.
+- Migration generator UX under Nx? **Answered (2026-12-06):** moot, there is no Nx. Baseline, migrate step and rollback rule are in ADR-0012.

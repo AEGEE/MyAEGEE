@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, open questions answered (ADR interview).
 
 ## Context
 
@@ -68,5 +69,5 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- Nx Cloud remote cache now, or CircleCI cache only until we feel pain?
-- Keep semantic-release per package, or move toward one product version later?
+- Nx Cloud remote cache now, or CircleCI cache only until we feel pain? **Answered (2026-12-06):** moot, there is no Nx (see Decision). CI stays on CircleCI for now (ADR-0011).
+- Keep semantic-release per package, or move toward one product version later? **Answered (2026-12-06):** release-please replaces semantic-release; versions stay per module until a modular monolith (ADR-0014).

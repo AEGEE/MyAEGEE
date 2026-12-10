@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, Vagrant files are deleted; open questions answered.
 
 ## Context
 
@@ -50,6 +51,7 @@ Consequences of this decision:
 - Docs teach Compose + optional host apps, not `vagrant up`.
 - Contributors get a fast edit loop without giving up real Postgres/Caddy wiring.
 - Traefik leave / Caddy cutover pairs with ADR-0003.
+- Amended 2026-12-06: the Vagrant files and scripts are deleted, not kept as an unsupported option.
 
 ## Related sources
 
@@ -58,5 +60,5 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- How long do we keep Vagrant files in the tree as unsupported archaeology?
-- Traefik v3 migration timing vs file-provider workaround?
+- How long do we keep Vagrant files in the tree as unsupported archaeology? **Answered (2026-12-06):** not at all; they are deleted.
+- Traefik v3 migration timing vs file-provider workaround? **Answered (2026-12-06):** moot, the edge proxy is Caddy (ADR-0003).

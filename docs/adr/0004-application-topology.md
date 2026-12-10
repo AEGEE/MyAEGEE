@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, open questions stay open until the rewrite starts; Nx and TypeORM marked as historical.
 
 ## Context
 
@@ -50,6 +51,7 @@ Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
 Consequences of this decision:
 - Near-term work invests in shared libs and layout, not a big-bang topology collapse.
 - Rewrite planning targets a modular monolith, with an explicit strangler when that starts.
+- Amended 2026-12-06: Nx and TypeORM in the proposal are historical. There is no Nx (ADR-0001), and the ORM is Drizzle (ADR-0008).
 
 ## Related sources
 
@@ -58,5 +60,5 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- Which OG service would move first into a modular API, if we go that way?
-- Shared DB vs schema-per-module during any collapse?
+- Which OG service would move first into a modular API, if we go that way? Still open (2026-12-06): decided when the rewrite starts.
+- Shared DB vs schema-per-module during any collapse? Still open (2026-12-06): decided when the rewrite starts.
