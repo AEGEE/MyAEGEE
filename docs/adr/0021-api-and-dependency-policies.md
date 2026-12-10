@@ -29,7 +29,7 @@ Two policies kept coming up without being written down:
 ## What I propose
 
 1. **No URL versioning.** A breaking change is allowed when the frontend changes in the same release. The diff of the generated OpenAPI (ADR-0010) shows the break in review. The commit is marked with `!` (`feat(events)!: …`), so release-please (ADR-0014) bumps the major version and the changelog says so.
-2. **Node:** the images and CI use the newest **LTS** line, and **move to a new major as soon as it becomes LTS**.
+2. **Node:** the images and CI use the newest **LTS** line, and **move to a new major as soon as it becomes LTS**, unless a dependency we need doesn't support it yet. Then the move waits, and the reason is written down.
 3. **Dependencies:**
    - Dependabot updates come grouped;
    - a major version is adopted on purpose. One we can't adopt yet goes on the Dependabot ignore list, with the reason;
@@ -51,6 +51,9 @@ Two policies kept coming up without being written down:
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: no outside user worth warning right now; move to LTS when it comes out; agreed with the rest.
+
+Deciding factors (review of #2485, 2026-12-10):
+- wisienek: no URL versions for now, revisit when needed; move Node when the libraries allow it, and keep dependencies fresh.
 
 ## Related sources
 

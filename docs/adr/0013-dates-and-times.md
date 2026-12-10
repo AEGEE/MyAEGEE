@@ -15,9 +15,13 @@ The platform has no single rule for dates and times, and the gaps show up as bug
 
 AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their deadlines concern people across the whole network.
 
+**The base rule is simple: moments are stored in UTC, and the frontend shows them in the viewer's time zone.** The server still needs a time zone in two places, which the options below are about:
+- when it checks a rule about a calendar date, such as "the election date can't be in the future";
+- when someone types a deadline such as "15 March, 23:59", to know which moment that is.
+
 ## Options
 
-**Whose "today" for calendar-date rules**
+**Whose "today" when the server checks a calendar date**
 
 | Option | Upside | Downside |
 | --- | --- | --- |
@@ -25,7 +29,7 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
 | One organisation zone (`Europe/Brussels`) | Simple | Rejects honest users far east or west |
 | **Today anywhere in the network (up to today in UTC+4)** | Simple, never rejects an honest user | Allows a few hours early for users in the west |
 
-**Which zone a deadline is in**
+**Which zone a typed deadline is read in**
 
 | Option | Upside | Downside |
 | --- | --- | --- |
@@ -58,7 +62,7 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
 ## Consequences / tradeoffs
 
 - An audit of every date field per service (instant or calendar date, which zone) is needed before validators get stricter. What current forms and stored production data send must be checked first.
-- Mail templates that print dates need the same rule (ADR-0017).
+- Mail templates that print dates need the same rule (ADR-0017). A mail has no browser, so it prints a time in its field's zone (point 7) and names the zone. A time zone setting per user, for mails and notifications, can come later.
 - Events, Summer University events and statutory events get a time zone field, required on new events.
 
 ## Decision
@@ -71,6 +75,9 @@ Deciding factors (ADR interview, 2026-12-06):
 - Statutory deadlines before the event in `Europe/Brussels`, during the event in the event's local zone; a fixed list per field.
 - Event application periods and Summer University season-wide periods in `Europe/Brussels`.
 - Date specs also run in one zone west and one east of UTC.
+
+Deciding factors (review of #2485, 2026-12-10):
+- wisienek: store dates in UTC and let the frontend show them in the user's zone. That is the base rule (points 1 and 7); the context now says so first, and the options are named after the two places where the server still needs a zone.
 
 ## Related sources
 
