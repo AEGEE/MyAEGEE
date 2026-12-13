@@ -7,6 +7,8 @@ import { fillDate, permissionsFor, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const save = (page: Page) => page.getByRole('button', { name: 'Save user' });
+// eslint-disable-next-line no-restricted-syntax -- the icons are decorative and hidden from assistive tech, so they have no role or name
+const iconOf = (page: Page, label: string) => page.locator('.control', { has: page.getByLabel(label, { exact: true }) }).locator('svg');
 
 const fillRequired = async (page: Page): Promise<void> => {
     await page.getByLabel('First name').fill('Jane');
@@ -16,7 +18,7 @@ const fillRequired = async (page: Page): Promise<void> => {
 };
 
 test.describe('creating a member for a body', () => {
-    test('explains the form and sends nothing without the required fields', async ({ page, api, consoleErrors }) => {
+    test('explains the form and sends nothing without the required fields', async ({ page, api }) => {
         await page.goto('/bodies/1/new_member');
 
         await expect(page.getByRole('heading', { name: 'Create member' })).toBeVisible();
@@ -32,8 +34,13 @@ test.describe('creating a member for a body', () => {
         await save(page).click();
         await expect(page.getByLabel('Email')).toHaveJSProperty('validity.typeMismatch', true);
         expect(api.callsTo('POST core /bodies/:id/create-member')).toHaveLength(0);
-        // Every icon of the form exists.
-        expect(consoleErrors).toEqual([]);
+    });
+
+    test('shows an envelope next to Email and a user next to Username', async ({ page }) => {
+        await page.goto('/bodies/1/new_member');
+
+        await expect(iconOf(page, 'Email')).toHaveAttribute('data-icon', 'envelope');
+        await expect(iconOf(page, 'Username')).toHaveAttribute('data-icon', 'user');
     });
 
     test('creates the member with all fields and opens the members of the body', async ({ page, api }) => {

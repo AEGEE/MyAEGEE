@@ -85,7 +85,7 @@
         <div class="field">
           <label class="label" for="new-member-username">Username</label>
           <div class="control has-icons-left">
-            <span class="icon is-small is-left"><font-awesome-icon icon="fa envelope" /></span>
+            <span class="icon is-small is-left"><font-awesome-icon icon="user" /></span>
             <input id="new-member-username" class="input" type="text" required v-model="user.username" />
           </div>
           <p class="help is-danger" v-if="errors.username">{{ errors.username.join(', ')}}</p>
