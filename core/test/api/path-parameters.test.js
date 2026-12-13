@@ -82,7 +82,7 @@ describe('Path parameters', () => {
     });
 
     test('covers every parameter of every route', () => {
-        expect(rows.length).toEqual(89);
+        expect(rows.length).toEqual(90);
         expect([...new Set(rows.map((row) => row.name))].sort()).toEqual(Object.keys(PARAMETERS).sort());
     });
 
