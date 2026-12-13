@@ -21,6 +21,8 @@ export const toast = (page: Page, text: string | RegExp): Locator => page.getByR
 // text: `dialog(page).filter({ hasText: 'Are you sure' })`.
 export const dialog = (page: Page, name?: string | RegExp): Locator => page.getByRole('alertdialog', { name }).or(page.getByRole('dialog', { name }));
 
+export const iconOf = (scope: Locator): Locator => scope.getByRole('img', { includeHidden: true });
+
 // The first navigation is finished: the bar above the page shows the label of the route.
 // Until then the app is still fetching who is logged in, and on a phone it closes both menus
 // again once it knows.

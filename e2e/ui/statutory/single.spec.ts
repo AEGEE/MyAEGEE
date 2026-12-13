@@ -20,7 +20,7 @@ import {
     type StatutoryEventPermissions
 } from '../support/factories/statutory-events.ts';
 import { mockMap } from '../support/map.ts';
-import { dialog, freezeTime, toast } from '../support/shell.ts';
+import { dialog, freezeTime, iconOf, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const PICTURE = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/statutory/agora-logo.png'));
@@ -129,7 +129,9 @@ test.describe('statutory event page', () => {
 
         // What every member may do.
         await expect(page.getByRole('link', { name: 'Applications stats' })).toHaveAttribute('href', '/statutory/agora-spring/applications/stats');
+        await expect(iconOf(page.getByRole('link', { name: 'Applications stats' }))).toHaveAttribute('data-icon', 'chart-pie');
         await expect(page.getByRole('link', { name: 'My application' })).toHaveAttribute('href', '/statutory/agora-spring/applications/me');
+        await expect(iconOf(page.getByRole('link', { name: 'My application' }))).toHaveAttribute('data-icon', 'file-lines');
         await expect(page.getByRole('link', { name: 'View candidates' })).toHaveAttribute('href', '/statutory/agora-spring/positions/approved');
         for (const label of PERMISSION_LINKS) {
             await expect(page.getByRole('link', { name: label, exact: true })).toHaveCount(0);
@@ -168,6 +170,26 @@ test.describe('statutory event page', () => {
         });
     }
 
+    test('each page link shows the icon of what it opens', async ({ page, api }) => {
+        showEvent(api, agora({ permissions: allStatutoryPermissions() }));
+
+        await page.goto('/statutory/agora-spring');
+
+        for (const [label, icon] of [
+            ['Manage incoming info', 'person-walking-luggage'],
+            ['Manage members list status', 'user-check'],
+            ['Export participants info', 'download'],
+            ['Manage/view plenaries', 'calendar-check'],
+            ['Board view', 'city'],
+            ['Manage members list', 'address-book'],
+            ['See members lists', 'address-book'],
+            ['See missing members lists', 'file-circle-question'],
+            ['See members lists without fee', 'coins']
+        ]) {
+            await expect(iconOf(page.getByRole('link', { name: label, exact: true })), label).toHaveAttribute('data-icon', icon);
+        }
+    });
+
     test('only the export of delegates for the JC gives no export page', async ({ page, api }) => {
         showEvent(api, agora({ permissions: statutoryEventPermissions({ export: { all: false, incoming: false, openslides: false, delegates_jc: true } }) }));
 
@@ -185,6 +207,7 @@ test.describe('statutory event page', () => {
         await expect(page.getByRole('button', { name: 'Change picture' })).toBeVisible();
         await expect(page.getByRole('link', { name: 'Edit event' })).toHaveAttribute('href', '/statutory/agora-spring/edit');
         await expect(page.getByRole('button', { name: 'Unpublish' })).toBeVisible();
+        await expect(iconOf(page.getByRole('button', { name: 'Unpublish' }))).toHaveAttribute('data-icon', 'eye-slash');
         await expect(page.getByRole('button', { name: 'Publish', exact: true })).toHaveCount(0);
     });
 
@@ -322,6 +345,7 @@ test.describe('statutory event page', () => {
             api.json('PUT statutory /events/:id/status', statusChangeResult());
 
             await page.goto('/statutory/agora-spring');
+            await expect(iconOf(page.getByRole('button', { name: 'Publish', exact: true }))).toHaveAttribute('data-icon', 'eye');
             await page.getByRole('button', { name: 'Publish', exact: true }).click();
             const confirm = dialog(page, 'Switching status');
             await expect(confirm).toContainText('switch this event\'s status to "published"');

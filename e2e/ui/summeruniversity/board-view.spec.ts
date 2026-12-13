@@ -7,7 +7,7 @@ import { forbidden, ok } from '../support/factories/base.ts';
 import { body, circle, permission } from '../support/factories/core.ts';
 import { suApplication, suApplicationPermissions, suBoardviewApplication, type SuBoardviewApplication } from '../support/factories/summeruniversity.ts';
 import { mockEverything } from '../support/smoke/index.ts';
-import { dialog, expectEmptyTable, openMenu, tableRows, toast } from '../support/shell.ts';
+import { dialog, expectEmptyTable, iconOf, openMenu, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 // What a service answers when its database can't be reached.
@@ -116,6 +116,7 @@ test.describe('Summer University board view', () => {
         await expect(page.getByText('You haven\'t selected the antenna yet.')).toBeVisible();
         const bodies = page.getByRole('combobox', { name: 'Select the body to view application from:' });
         await expect(bodies.getByRole('option')).toHaveText(['AEGEE-Antenna', 'AEGEE-Other']);
+        await expect(iconOf(page.getByRole('main')).first()).toHaveAttribute('data-icon', 'city');
         expect(api.callsTo('GET summeruniversity /boardview/:body_id')).toEqual([]);
 
         await bodies.selectOption('AEGEE-Other');

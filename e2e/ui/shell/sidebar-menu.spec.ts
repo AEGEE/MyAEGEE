@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { ok } from '../support/factories/base.ts';
 import { permission } from '../support/factories/core.ts';
-import { openMenu } from '../support/shell.ts';
+import { iconOf, openMenu } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -114,6 +114,7 @@ test.describe('sidebar menu', () => {
             for (const [name, href] of [['Members', '/members'], ['Bodies', '/bodies'], ['Permissions', '/permissions'], ['Circles', '/circles'], ['Campaigns', '/campaigns']]) {
                 await expect(core.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
             }
+            await expect(iconOf(core.getByRole('link', { name: 'Bodies', exact: true }))).toHaveAttribute('data-icon', 'city');
 
             const groups: [string, string, [string, string][]][] = [
                 ['Events', 'Events admin', [['Change event status', '/events/change_status'], ['Board view', '/events/boardview']]],

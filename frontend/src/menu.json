@@ -57,7 +57,7 @@
       {
         "name": "oms.bodies.list",
         "label": "Bodies",
-        "icon": "flag"
+        "icon": "city"
       },
       {
         "name": "oms.permissions.list",

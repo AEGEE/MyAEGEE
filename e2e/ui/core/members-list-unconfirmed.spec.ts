@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import type { ApiMock } from '../support/api-mock.ts';
 import { forbidden, okList } from '../support/factories/base.ts';
 import { memberListItem } from '../support/factories/core-members.ts';
-import { cellOf, dialog, expectEmptyTable, sortBy, tableRows, toast } from '../support/shell.ts';
+import { cellOf, dialog, expectEmptyTable, iconOf, sortBy, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const table = (page: Page) => page.getByRole('table');
@@ -114,6 +114,7 @@ test.describe('unconfirmed members', () => {
         await page.goto('/members/unconfirmed');
 
         const otto = tableRows(table(page)).filter({ hasText: 'Otto Other' });
+        await expect(iconOf(otto.getByRole('button', { name: 'Confirm' }))).toHaveAttribute('data-icon', 'check');
         await otto.getByRole('button', { name: 'Confirm' }).click();
         const confirm = dialog(page, 'Confirm user');
         await expect(confirm).toContainText('Are you sure you want to confirm this user?');

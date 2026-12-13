@@ -6,7 +6,7 @@ import { forbidden, notFound, ok, validationError } from '../support/factories/b
 import { bodyMembership, memberSearchResult, type BodyMembership } from '../support/factories/core.ts';
 import { bodyDetail } from '../support/factories/core-bodies.ts';
 import type { ApiMock } from '../support/api-mock.ts';
-import { cellOf, dialog, expectEmptyTable, permissionsFor, tableRows, toast } from '../support/shell.ts';
+import { cellOf, dialog, expectEmptyTable, iconOf, permissionsFor, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 // A membership of body 1 for a person with this name.
@@ -158,6 +158,7 @@ test.describe('members of a body', () => {
         await page.goto('/bodies/1/members');
         const table = membersTable(page);
         const row = tableRows(table).filter({ hasText: 'Ann <b>Bold</b>' });
+        await expect(iconOf(row.getByRole('button', { name: 'Delete' }))).toHaveAttribute('data-icon', 'xmark');
         await row.getByRole('button', { name: 'Delete' }).click();
 
         const confirm = dialog(page, 'Deleting a member');

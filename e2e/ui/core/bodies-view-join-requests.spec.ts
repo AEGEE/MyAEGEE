@@ -7,7 +7,7 @@ import { permission } from '../support/factories/core.ts';
 import { joinRequest, type JoinRequest } from '../support/factories/core-campaigns.ts';
 import { memberListItem } from '../support/factories/core-members.ts';
 import type { ApiMock } from '../support/api-mock.ts';
-import { cellOf, dialog, expectEmptyTable, tableRows, toast } from '../support/shell.ts';
+import { cellOf, dialog, expectEmptyTable, iconOf, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const requestsTable = (page: Page) => page.getByRole('table');
@@ -51,6 +51,8 @@ test.describe('the join requests of a body', () => {
         await expect(await cellOf(table, jane, 'Date')).toHaveText('2027-02-10 10:30');
         await expect(jane.getByRole('button', { name: 'Approve' })).toBeVisible();
         await expect(jane.getByRole('button', { name: 'Reject' })).toBeVisible();
+        await expect(iconOf(jane.getByRole('button', { name: 'Approve' }))).toHaveAttribute('data-icon', 'check');
+        await expect(iconOf(jane.getByRole('button', { name: 'Reject' }))).toHaveAttribute('data-icon', 'xmark');
         const john = tableRows(table).filter({ hasText: 'John Roe' });
         await expect(john.getByRole('button')).toHaveCount(0);
         await expect(loadMore(page)).toBeHidden();
@@ -224,6 +226,7 @@ test.describe('the join requests of a body', () => {
 
         await expect.poll(() => api.callsTo('GET core /bodies/:id/join-requests').length).toBe(1);
         await expectEmptyTable(requestsTable(page));
+        await expect(iconOf(requestsTable(page).getByRole('row').filter({ hasText: 'Nothing here.' }))).toHaveAttribute('data-icon', 'inbox');
     });
 
     test('a failing list says why and can be tried again', async ({ page, api }) => {

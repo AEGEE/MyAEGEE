@@ -37,7 +37,7 @@
               class="button is-warning is-fullwidth"
             >
               <span>Manage my application</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
+              <span class="icon"><font-awesome-icon icon="file-lines" /></span>
             </router-link>
           </div>
 
@@ -65,7 +65,7 @@
           >
             <button type="button" class="button is-fullwidth is-warning" @click="askChangeStatus('submitted')">
               <span>Ask for approval</span>
-              <span class="icon"><font-awesome-icon icon="sign-in-alt" /></span>
+              <span class="icon"><font-awesome-icon icon="paper-plane" /></span>
             </button>
           </div>
 
@@ -76,7 +76,7 @@
           >
             <button type="button" class="button is-fullwidth is-danger" @click="askChangeStatus('submitted')">
               <span>Unpublish</span>
-              <span class="icon"><font-awesome-icon icon="times-circle" /></span>
+              <span class="icon"><font-awesome-icon icon="eye-slash" /></span>
             </button>
           </div>
 
@@ -98,7 +98,7 @@
           >
             <button type="button" class="button is-fullwidth is-danger" @click="askChangeStatus('draft')">
               <span>Request changes</span>
-              <span class="icon"><font-awesome-icon icon="times-circle" /></span>
+              <span class="icon"><font-awesome-icon icon="rotate-left" /></span>
             </button>
           </div>
 

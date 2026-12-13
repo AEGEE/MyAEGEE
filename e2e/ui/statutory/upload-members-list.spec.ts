@@ -8,7 +8,7 @@ import { date, FIXED_NOW, forbidden, iso, notFound, ok, validationError } from '
 import { body, bodyMembership, payment, type BodyMembership, type Payment } from '../support/factories/core.ts';
 import { statutoryEvent, statutoryEventPermissions, type StatutoryEvent, type StatutoryEventPermissions } from '../support/factories/statutory-events.ts';
 import { membersList, membersListMember, type MembersList } from '../support/factories/statutory-memberslists.ts';
-import { cellOf, dialog, freezeTime, openMenu, tableRows, toast } from '../support/shell.ts';
+import { cellOf, dialog, freezeTime, iconOf, openMenu, tableRows, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -127,6 +127,7 @@ test.describe('sending the members list of a local', () => {
         await expect(page).toHaveTitle('MyAEGEE | Upload members list');
         await expect(page.getByLabel('Select the body to manage members list for:')).toHaveValue('1');
         await expect(page.getByLabel('Select the body to manage members list for:').getByRole('option')).toHaveText(['AEGEE-Antenna']);
+        await expect(iconOf(page.getByRole('main')).first()).toHaveAttribute('data-icon', 'city');
         await expect(page.getByText('This local hasn\'t submitted a members list for this event yet.')).toBeVisible();
 
         // Without a list there is nothing to edit or save yet.

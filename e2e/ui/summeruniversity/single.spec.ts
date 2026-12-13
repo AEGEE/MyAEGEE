@@ -9,7 +9,7 @@ import {
     type SuEventMinimal, type SuPermissions, type SuStatus
 } from '../support/factories/summeruniversity.ts';
 import { delayMapLibrary, mockMap } from '../support/map.ts';
-import { dialog, openAccountMenu, openMenu, toast } from '../support/shell.ts';
+import { dialog, iconOf, openAccountMenu, openMenu, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -40,6 +40,13 @@ const STATUS_ACTIONS = [
 ];
 
 const SUCT_ACTIONS = ['Publish minimal event', 'Publish full event', 'Unpublish event', 'Delete event'];
+const STATUS_ICONS: Record<string, string> = {
+    'Submit first draft': 'paper-plane',
+    'Submit second draft': 'paper-plane',
+    'Submit event for second approval': 'paper-plane',
+    'Reject first submission': 'rotate-left',
+    'Reject second submission': 'rotate-left'
+};
 
 test.describe('Summer University page', () => {
     test('shows the facts of a fully published Summer University', async ({ page, api }) => {
@@ -154,6 +161,7 @@ test.describe('Summer University page', () => {
 
         await page.goto('/summeruniversity/applied');
         await expect(page.getByRole('link', { name: 'Manage application' })).toHaveAttribute('href', '/summeruniversity/applied/applications/me');
+        await expect(iconOf(page.getByRole('link', { name: 'Manage application' }))).toHaveAttribute('data-icon', 'file-lines');
         await expect(page.getByRole('link', { name: 'Apply' })).toHaveCount(0);
 
         // Members get none of the organisers' and SUCT's actions.
@@ -226,8 +234,12 @@ test.describe('Summer University page', () => {
             await expect(fact(page, 'Publication status')).toHaveText('None');
             await expect(page.getByRole('button', { name: 'Delete event' })).toBeVisible();
             await expect(page.getByRole('button', { name: 'Publish minimal event' })).toBeVisible();
+            await expect(iconOf(page.getByRole('button', { name: 'Publish minimal event' }))).toHaveAttribute('data-icon', 'eye');
             for (const action of STATUS_ACTIONS) {
                 await expect(page.getByRole('button', { name: action })).toHaveCount(shown.includes(action) ? 1 : 0);
+            }
+            for (const action of shown.filter((name) => name in STATUS_ICONS)) {
+                await expect(iconOf(page.getByRole('button', { name: action }))).toHaveAttribute('data-icon', STATUS_ICONS[action]);
             }
         });
     }
@@ -290,11 +302,12 @@ test.describe('Summer University page', () => {
         await page.goto('/summeruniversity/mountains');
         await expect(page.getByText('This event is visible to SUCT and organisers only because it\'s not published yet.')).toBeVisible();
 
-        for (const [action, value, next] of [
-            ['Publish minimal event', 'minimal', 'Publish full event'],
-            ['Publish full event', 'full', 'Unpublish event'],
-            ['Unpublish event', 'none', 'Publish minimal event']
+        for (const [action, value, next, icon] of [
+            ['Publish minimal event', 'minimal', 'Publish full event', 'eye'],
+            ['Publish full event', 'full', 'Unpublish event', 'eye'],
+            ['Unpublish event', 'none', 'Publish minimal event', 'eye-slash']
         ]) {
+            await expect(iconOf(page.getByRole('button', { name: action }))).toHaveAttribute('data-icon', icon);
             await page.getByRole('button', { name: action }).click();
             const confirm = dialog(page, 'Change status');
             await expect(confirm).toContainText(`Are you sure you want to change this event publication to "${value}"?`);

@@ -2,7 +2,7 @@
   <section class="section">
     <div class="content empty-table-stub has-text-centered">
       <p>
-        <b-icon icon="times-circle" size="is-large" />
+        <b-icon icon="inbox" size="is-large" />
       </p>
       <p>Nothing here.</p>
     </div>

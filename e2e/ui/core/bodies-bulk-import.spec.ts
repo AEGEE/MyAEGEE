@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { Page } from '@playwright/test';
 
 import { ok, validationError } from '../support/factories/base.ts';
-import { cellOf, expectEmptyTable, tableRows, toast } from '../support/shell.ts';
+import { cellOf, expectEmptyTable, iconOf, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const fixture = (name: string): string => path.join(import.meta.dirname, '../fixtures/core', name);
@@ -81,6 +81,7 @@ test.describe('bulk import of members', () => {
     test('a person can be left out before creating', async ({ page }) => {
         await page.goto('/bodies/1/bulk_import');
         await page.getByLabel('CSV file').setInputFiles(fixture('members.csv'));
+        await expect(iconOf(rowOf(page, 'john@example.com').getByRole('button', { name: 'Delete user' }))).toHaveAttribute('data-icon', 'xmark');
         await rowOf(page, 'john@example.com').getByRole('button', { name: 'Delete user' }).click();
 
         await expect(tableRows(membersTable(page))).toHaveCount(2);

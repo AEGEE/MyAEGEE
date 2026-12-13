@@ -35,7 +35,7 @@
               :to="{ name: 'oms.bodies.join_requests', params: { id: body.id } }"
               :class="['button', 'is-fullwidth']"
             >
-              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'users']" /></span>
+              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'user-clock']" /></span>
               <span class="field-label">Join requests</span>
             </router-link>
           </div>
@@ -45,7 +45,7 @@
               :to="{ name: 'oms.bodies.campaigns', params: { id: body.id } }"
               :class="['button', 'is-fullwidth']"
             >
-              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'users']" /></span>
+              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'bullhorn']" /></span>
               <span class="field-label">Recruitment campaigns</span>
             </router-link>
           </div>
@@ -80,7 +80,7 @@
 
           <div class="field is-grouped" v-if="can.createBoundCircles">
             <button type="button" @click="openAddCircleModal()" :class="['button', 'is-fullwidth', 'is-warning']">
-              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'edit']" /></span>
+              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'plus-circle']" /></span>
               <span class="field-label">Add bound circle</span>
             </button>
           </div>
@@ -97,7 +97,7 @@
 
           <div class="field is-grouped" v-if="can.manageBoards">
             <button type="button" @click="openChangeBoardModal()" :class="['button', 'is-fullwidth', 'is-primary']">
-              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'users']" /></span>
+              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'users-gear']" /></span>
               <span class="field-label">Change board</span>
             </button>
           </div>
@@ -128,7 +128,7 @@
               :class="['button', 'is-fullwidth', 'is-info']"
               v-else
             >
-              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'history']" /></span>
+              <span class="field-icon icon"><font-awesome-icon :icon="['fas', 'trash-arrow-up']" /></span>
               <span class="field-label">Restore body</span>
             </button>
           </div>

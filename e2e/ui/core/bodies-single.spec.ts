@@ -8,7 +8,7 @@ import { bodyMembership, circle, memberSearchResult, type BodyMembership } from 
 import { bodyDetail, type BodyDetail } from '../support/factories/core-bodies.ts';
 import { board, type Board } from '../support/factories/network.ts';
 import type { ApiMock } from '../support/api-mock.ts';
-import { cellOf, dialog, fillDate, permissionsFor, tableRows, toast } from '../support/shell.ts';
+import { cellOf, dialog, fillDate, iconOf, permissionsFor, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 interface Answers {
@@ -221,6 +221,12 @@ test.describe('the page of a body', () => {
         await expect(page.getByRole('link', { name: 'Edit body details', exact: true })).toHaveAttribute('href', '/bodies/1/edit');
         for (const name of ['Add member', 'Add bound circle', 'Change board', 'Leave body', 'Delete body']) {
             await expect(page.getByRole('button', { name }), name).toBeVisible();
+        }
+        for (const [name, icon] of [['Join requests', 'user-clock'], ['Recruitment campaigns', 'bullhorn']]) {
+            await expect(iconOf(page.getByRole('link', { name, exact: true })), name).toHaveAttribute('data-icon', icon);
+        }
+        for (const [name, icon] of [['Add bound circle', 'circle-plus'], ['Change board', 'users-gear']]) {
+            await expect(iconOf(page.getByRole('button', { name })), name).toHaveAttribute('data-icon', icon);
         }
         await expect(fact(page, 'Google Workspace account').getByRole('link', { name: 'antenna@example.org' })).toHaveAttribute('href', 'mailto:antenna@example.org');
         await expect(fact(page, 'Google Group')).toContainText('Not set.');
@@ -451,6 +457,7 @@ test.describe('deleting and restoring a body', () => {
         api.json('PUT core /bodies/:id/status', ok({}));
 
         await page.goto('/bodies/1');
+        await expect(iconOf(page.getByRole('button', { name: 'Restore body' }))).toHaveAttribute('data-icon', 'trash-arrow-up');
         await page.getByRole('button', { name: 'Restore body' }).click();
         const confirm = dialog(page, 'Restoring a body');
         await expect(confirm).toContainText('Are you sure you want to restore this body?');
@@ -621,6 +628,7 @@ test.describe('adding a board from the body page', () => {
         const modal = dialog(page, 'Add board');
         await modal.getByRole('button', { name: 'Add new position' }).click();
         await expect(modal.getByRole('group', { name: 'New position' })).toBeVisible();
+        await expect(iconOf(modal.getByRole('button', { name: 'Remove the position New position' }))).toHaveAttribute('data-icon', 'xmark');
         await modal.getByRole('button', { name: 'Remove the position New position' }).click();
         await expect(modal.getByRole('group', { name: 'New position' })).toHaveCount(0);
         await modal.getByRole('button', { name: 'Save changes' }).click();

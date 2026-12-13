@@ -36,7 +36,7 @@
 
         <b-table-column label="Delete" centered :visible="canDelete" v-slot="props">
           <button type="button" class="button is-small is-danger" @click="askDeleteMemberPaymentFee(props.row)">
-            <span class="icon"><font-awesome-icon icon="minus" /></span>
+            <span class="icon"><font-awesome-icon icon="times" /></span>
             <span>Delete</span>
           </button>
         </b-table-column>

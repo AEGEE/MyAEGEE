@@ -41,7 +41,7 @@
             <div class="field" v-if="props.row.status === 'pending'">
               <div class="control">
                 <button type="button" class="button is-small is-info" @click="askSetMemberApproved(props.row, true)">
-                  <span class="icon"><font-awesome-icon icon="plus" /></span>
+                  <span class="icon"><font-awesome-icon icon="check" /></span>
                   <span>Approve</span>
                 </button>
               </div>
@@ -52,7 +52,7 @@
             <div class="field" v-if="props.row.status === 'pending'">
               <div class="control">
                 <button type="button" class="button is-small is-danger" @click="askSetMemberApproved(props.row, false)">
-                  <span class="icon"><font-awesome-icon icon="minus" /></span>
+                  <span class="icon"><font-awesome-icon icon="times" /></span>
                   <span>Reject</span>
                 </button>
               </div>

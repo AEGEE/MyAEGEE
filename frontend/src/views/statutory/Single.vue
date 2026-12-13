@@ -31,7 +31,7 @@
               class="button is-fullwidth"
             >
               <span>Manage incoming info</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
+              <span class="icon"><font-awesome-icon icon="person-walking-luggage" /></span>
             </router-link>
           </div>
 
@@ -51,7 +51,7 @@
               class="button is-fullwidth"
             >
               <span>Manage members list status</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
+              <span class="icon"><font-awesome-icon icon="user-check" /></span>
             </router-link>
           </div>
 
@@ -67,7 +67,7 @@
               class="button is-fullwidth"
             >
               <span>Export participants info</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
+              <span class="icon"><font-awesome-icon icon="download" /></span>
             </router-link>
           </div>
 
@@ -77,7 +77,7 @@
               class="button is-fullwidth"
             >
               <span>Manage/view plenaries</span>
-              <span class="icon"><font-awesome-icon icon="check" /></span>
+              <span class="icon"><font-awesome-icon icon="calendar-check" /></span>
             </router-link>
           </div>
 
@@ -97,7 +97,7 @@
               class="button is-fullwidth"
             >
               <span>Board view</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
+              <span class="icon"><font-awesome-icon icon="city" /></span>
             </router-link>
           </div>
 
@@ -110,7 +110,7 @@
               class="button is-fullwidth"
             >
               <span>Manage members list</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
+              <span class="icon"><font-awesome-icon icon="address-book" /></span>
             </router-link>
           </div>
 
@@ -126,7 +126,7 @@
               class="button is-fullwidth"
             >
               <span>See members lists</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
+              <span class="icon"><font-awesome-icon icon="address-book" /></span>
             </router-link>
           </div>
 
@@ -142,7 +142,7 @@
               class="button is-fullwidth"
             >
               <span>See missing members lists</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
+              <span class="icon"><font-awesome-icon icon="file-circle-question" /></span>
             </router-link>
           </div>
 
@@ -158,7 +158,7 @@
               class="button is-fullwidth"
             >
               <span>See members lists without fee</span>
-              <span class="icon"><font-awesome-icon icon="users" /></span>
+              <span class="icon"><font-awesome-icon icon="coins" /></span>
             </router-link>
           </div>
 
@@ -217,7 +217,7 @@
               class="button is-fullwidth"
             >
               <span>Applications stats</span>
-              <span class="icon"><font-awesome-icon icon="table" /></span>
+              <span class="icon"><font-awesome-icon icon="chart-pie" /></span>
             </router-link>
           </div>
 
@@ -230,7 +230,7 @@
               class="button is-warning is-fullwidth"
             >
               <span>My application</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
+              <span class="icon"><font-awesome-icon icon="file-lines" /></span>
             </router-link>
           </div>
 
@@ -259,7 +259,7 @@
               class="button is-danger is-fullwidth"
             >
               <span>Unpublish</span>
-              <span class="icon"><font-awesome-icon icon="pen" /></span>
+              <span class="icon"><font-awesome-icon icon="eye-slash" /></span>
             </button>
 
             <button
@@ -269,7 +269,7 @@
               class="button is-info is-fullwidth"
             >
               <span>Publish</span>
-              <span class="icon"><font-awesome-icon icon="globe" /></span>
+              <span class="icon"><font-awesome-icon icon="eye" /></span>
             </button>
           </div>
         </article>

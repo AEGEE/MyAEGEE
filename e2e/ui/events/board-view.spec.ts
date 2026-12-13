@@ -6,7 +6,7 @@ import { forbidden, ok, validationError } from '../support/factories/base.ts';
 import { body, circle } from '../support/factories/core.ts';
 import { boardviewApplication } from '../support/factories/events.ts';
 import { mockEverything } from '../support/smoke/index.ts';
-import { cellOf, expectEmptyTable, openMenu, tableRows, toast } from '../support/shell.ts';
+import { cellOf, expectEmptyTable, iconOf, openMenu, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 // Lets the page handle an answer that has just come in (its handlers and the next render).
@@ -68,6 +68,7 @@ test.describe('events board view', () => {
         await expect(page.getByText('You haven\'t selected the antenna yet.')).toBeVisible();
         const select = page.getByRole('combobox', { name: 'Select the body to view application from:' });
         await expect(select.getByRole('option')).toHaveText(['AEGEE-Antenna', 'AEGEE-Second']);
+        await expect(iconOf(page.getByRole('main')).first()).toHaveAttribute('data-icon', 'city');
         expect(api.callsTo('GET events /boardview/:body_id')).toHaveLength(0);
 
         await select.selectOption({ label: 'AEGEE-Second' });

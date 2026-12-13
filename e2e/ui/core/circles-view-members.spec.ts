@@ -7,7 +7,7 @@ import { forbidden, ok, okList } from '../support/factories/base.ts';
 import { permission } from '../support/factories/core.ts';
 import { circleMembership, type CircleMembership } from '../support/factories/core-circles.ts';
 import { memberListItem } from '../support/factories/core-members.ts';
-import { cellOf, dialog, expectEmptyTable, sortBy, tableRows, toast } from '../support/shell.ts';
+import { cellOf, dialog, expectEmptyTable, iconOf, sortBy, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const ERROR = { success: false, message: 'Something went wrong on the server.' };
@@ -81,6 +81,7 @@ test.describe('circle members', () => {
 
         await expect(table(page).getByRole('button', { name: 'Edit Alex Member' })).toBeVisible();
         await expect(table(page).getByRole('button', { name: 'Delete Alex Member' })).toBeVisible();
+        await expect(iconOf(table(page).getByRole('button', { name: 'Delete Alex Member' }))).toHaveAttribute('data-icon', 'xmark');
     });
 
     test('others only see the members', async ({ page, api }) => {
