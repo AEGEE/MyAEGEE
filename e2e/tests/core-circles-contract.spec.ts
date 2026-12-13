@@ -92,8 +92,9 @@ test.describe('circle and permission page factories match the real API', () => {
             expect(members.body.data).toHaveLength(1);
             expectShape('circleMembership', circleMembership({
                 position: 'Treasurer',
-                user: memberListItem({ about_me: 'x', image: 'picture.png', gsuite_id: 'example-x@aegee.eu', campaign_id: 1 })
-            }), members.body.data[0]);
+                user: memberListItem({ about_me: 'x', image: null, gsuite_id: 'example-x@aegee.eu', campaign_id: 1 })
+            }), members.body.data[0], { gaps: { '$.user.image': 'circle member lists always hide pictures' } });
+            expect(members.body.data[0]).toHaveProperty('user.image', null);
             expect(members.body.meta).toEqual({ count: 1 });
         } finally {
             await cleanup();
@@ -110,12 +111,14 @@ test.describe('circle and permission page factories match the real API', () => {
             const holders = await api.call<Envelope<Row[]>>('admin', 'GET', `/api/core/permissions/${tree.permission.id}/members`);
             expectStatus(holders, 200);
             const member = holders.body.data.find((row) => row.id === otherAntenna.member.id);
-            const holder = permissionHolder({ about_me: 'x', image: 'picture.png', gsuite_id: 'example-x@aegee.eu', campaign_id: 1 });
+            const holder = permissionHolder({ about_me: 'x', image: null, gsuite_id: 'example-x@aegee.eu', campaign_id: 1 });
+            expect(member?.image).toBeNull();
             expectShape('permissionHolder', {
                 ...holder,
                 circle_memberships: [{ ...holder.circle_memberships[0], position: 'Treasurer' }],
                 circles: [FILLED_CIRCLE]
             }, member, {
+                gaps: { '$.image': 'permission holder lists always hide pictures' },
                 ignore: { '$.circles[0].gsuite_id': 'which of the member\'s circles comes first is up to the database; circleDetail compares a circle with a mailing list' }
             });
             // The member has it through the circle it is attached to.

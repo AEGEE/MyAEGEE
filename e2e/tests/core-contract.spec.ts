@@ -130,8 +130,9 @@ test.describe('core factories match the real API', () => {
         const { user } = bodyMembership();
         expectShape('bodyMembership', bodyMembership({
             comment: 'Joined at the fair',
-            user: { ...user, about_me: 'x', image: 'picture.png', gsuite_id: 'example-x@aegee.eu', campaign_id: 1 }
-        }), memberships[0]);
+            user: { ...user, about_me: 'x', image: null, gsuite_id: 'example-x@aegee.eu', campaign_id: 1 }
+        }), memberships[0], { gaps: { '$.user.image': 'body member lists always hide pictures' } });
+        expect(memberships[0]).toHaveProperty('user.image', null);
 
         const filled = payment({ comment: 'Paid in cash', invoice_name: 'A. Member', invoice_address: 'Somewhere in Europe' });
         const created = await asAdmin<Row>(api, 'POST', `/bodies/${antenna.id}/payments`, {

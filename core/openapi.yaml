@@ -1241,7 +1241,7 @@ paths:
     post:
       operationId: uploadMemberImage
       summary: Upload the profile picture of a member
-      description: A PNG or JPEG of at most 5 MB. Replaces the picture the member had.
+      description: A PNG or JPEG of at most 5 MB and 64 megapixels. Keeps the original privately and replaces both files.
       tags: [imageserv]
       x-permission: update:member, or the member themselves
       requestBody:
@@ -1255,7 +1255,7 @@ paths:
                 head_image: {type: string, contentMediaType: application/octet-stream}
       responses:
         '200':
-          description: The picture is stored. `data` is its file name.
+          description: The picture is stored. `data` is its file name if the caller may view it, otherwise null.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ImageResponse'}
@@ -1270,6 +1270,25 @@ paths:
   /members/{user_id}/image:
     parameters:
       - $ref: '#/components/parameters/UserId'
+    get:
+      operationId: getMemberImage
+      summary: Read the profile picture of a member
+      description: |
+        The same profile and picture visibility rules as getMember apply on every request.
+        The WebP fits within 512 by 512 pixels. Original uploads are private.
+      tags: [imageserv]
+      x-permission: Profile access and a shared body, self, join_request:view:member or global:view:member
+      responses:
+        '200':
+          description: The resized profile picture.
+          content:
+            image/webp:
+              schema: {type: string, contentMediaType: image/webp}
+        '304':
+          description: The viewer still has access and the cached picture has not changed.
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
     delete:
       operationId: deleteMemberImage
       summary: Remove the profile picture of a member
@@ -2967,7 +2986,7 @@ components:
       properties:
         success: {const: true}
         message: {type: string}
-        data: {type: [string, 'null'], description: 'The file name of the profile picture, null after removing it.'}
+        data: {type: [string, 'null'], description: 'The file name of the profile picture, null after removal or without viewing rights.'}
       additionalProperties: false
     UserPrimaryEmail:
       description: Which address `notification_email` is, the login email or the Google Workspace account.
@@ -2992,7 +3011,7 @@ components:
         gender: {type: [string, 'null']}
         phone: {type: [string, 'null']}
         address: {type: [string, 'null']}
-        image: {type: [string, 'null'], description: The file name of the profile picture.}
+        image: {type: [string, 'null'], description: The picture file name. Always null in member lists. Use getMemberImage to retrieve the picture.}
         about_me: {type: [string, 'null']}
         primary_email: {$ref: '#/components/schemas/UserPrimaryEmail'}
         last_logged_in: {type: [string, 'null'], format: date-time}
@@ -3076,7 +3095,7 @@ components:
         last_name: {type: string}
         email: {type: string}
         notification_email: {type: [string, 'null']}
-        image: {type: [string, 'null'], description: The file name of the profile picture.}
+        image: {type: [string, 'null'], description: The picture file name. Always null in member lists. Use getMemberImage to retrieve the picture.}
       additionalProperties: false
     UserLookup:
       type: object

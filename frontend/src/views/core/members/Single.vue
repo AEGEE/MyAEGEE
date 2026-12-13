@@ -4,13 +4,13 @@
       <div class="tile is-parent is-vertical">
         <article class="tile is-child is-primary">
           <figure class="image">
-            <img v-if="!user.image" src="/images/logo.png" alt="" />
-            <img v-if="user.image" :src="services['core-static'] + '/headimages/' + user.image" :alt="'Profile picture of ' + user.first_name + ' ' + user.last_name" />
+            <img v-if="!pictureUrl" src="/images/logo.png" alt="" />
+            <img v-else :src="pictureUrl" :alt="'Profile picture of ' + user.first_name + ' ' + user.last_name" />
           </figure>
         </article>
       </div>
       <div class="tile is-parent">
-        <article class="tile is-child is-info" v-if="can.edit || canChangeActive || can.setEventApplicationBan || can.setSuperadmin || can.delete">
+        <article class="tile is-child is-info" v-if="isFullProfile && !isLoading && (can.edit || canChangeActive || can.setEventApplicationBan || can.setSuperadmin || can.delete)">
           <div class="field is-grouped" v-if="can.edit">
             <button type="button" class="button is-fullwidth is-primary" @click="openPictureModal()">
               <span>Change picture</span>
@@ -337,7 +337,8 @@ export default {
       isSwitchingStatus: false,
       isSwitchingEventApplicationBan: false,
       isSwitchingSuperadmin: false,
-      permissions: [],
+      pictureUrl: null,
+      profileRequest: 0,
       can: {
         edit: false,
         setActive: false,
@@ -597,49 +598,55 @@ export default {
         }
       })
     },
-    fetchUser () {
+    clearPicture () {
+      if (this.pictureUrl) URL.revokeObjectURL(this.pictureUrl)
+      this.pictureUrl = null
+    },
+    async loadPicture (id, request) {
+      try {
+        const response = await this.axios.get(this.services['core'] + '/members/' + id + '/image', { responseType: 'blob' })
+        if (request === this.profileRequest) this.pictureUrl = URL.createObjectURL(response.data)
+      } catch {
+        // Keep the logo if the file is missing or access has changed.
+      }
+    },
+    async fetchUser () {
+      const request = ++this.profileRequest
+      this.clearPicture()
       this.isLoading = true
-      this.axios
-        .get(this.services['core'] + '/members/' + this.$route.params.id)
-        .then((response) => {
-          this.isFullProfile = 'bodies' in response.data.data
-          this.user = { bodies: [], circles: [], ...response.data.data }
-          this.isOwnProfile = this.user.id === this.loginUser.id
+      const path = this.services['core'] + '/members/' + this.$route.params.id
+      try {
+        const response = await this.axios.get(path)
+        if (request !== this.profileRequest) return
+        this.isFullProfile = 'bodies' in response.data.data
+        this.user = { bodies: [], circles: [], ...response.data.data }
+        this.isOwnProfile = this.user.id === this.loginUser.id
+        if (this.user.image) this.loadPicture(this.user.id, request)
 
-          // Combining global permissions and local ones for bodies of this users.
-          const links = [
-            this.services['core'] + '/members/' + this.$route.params.id + '/my_permissions',
-            ...this.user.bodies.map(
-              (body) => this.services['core'] + '/bodies/' + body.id + '/my_permissions'
-            )
-          ]
+        // A short profile lacks the state required by the management actions.
+        if (!this.isFullProfile) return
 
-          return Promise.all(links.map((link) => this.axios.get(link)))
-        })
-        .then((responses) => {
-          this.permissions = responses[0].data.data // global permissions
-
-          // for global and local permissions for users' bodies check the following:
-          // set the permission to true if at least one set of permissions have
-          // the required permission (either first for global, or others for local).
-          this.can.setActive = responses.some((list) => list.data.data.some((permission) => permission.combined === 'global:update_active:user'))
-          this.can.setEventApplicationBan = responses.some((list) => list.data.data.some((permission) => permission.combined === 'global:update_application_ban:member'))
-          this.can.viewEventApplicationBan = this.isOwnProfile || this.can.setEventApplicationBan
-          this.can.setSuperadmin = responses.some((list) => list.data.data.some((permission) => permission.combined.endsWith('update_superadmin:member')))
-          this.can.edit = responses.some((list) => list.data.data.some((permission) => permission.combined.endsWith('update:member'))) || this.isOwnProfile
-          this.can.delete = responses.some((list) => list.data.data.some((permission) => permission.combined.endsWith('delete:member')))
-
-          this.isLoading = false
-        })
-        .catch((err) => {
-          if (err.response && err.response.status === 404) {
-            this.$root.showError('User is not found')
-          } else {
-            this.$root.showError('Some error happened', err)
-          }
-
-          this.$router.push({ name: 'oms.members.list' })
-        })
+        // Core already combines global, local and join-request permissions for this member.
+        const result = await this.axios.get(path + '/my_permissions')
+        if (request !== this.profileRequest) return
+        const permissions = result.data.data.map(permission => permission.combined)
+        this.can.setActive = permissions.includes('global:update_active:user')
+        this.can.setEventApplicationBan = permissions.includes('global:update_application_ban:member')
+        this.can.viewEventApplicationBan = this.isOwnProfile || this.can.setEventApplicationBan
+        this.can.setSuperadmin = permissions.some(key => key.endsWith(':update_superadmin:member'))
+        this.can.edit = this.isOwnProfile || permissions.some(key => key.endsWith(':update:member'))
+        this.can.delete = permissions.some(key => key.endsWith(':delete:member'))
+      } catch (err) {
+        if (request !== this.profileRequest) return
+        if (err.response && err.response.status === 404) {
+          this.$root.showError('User is not found')
+        } else {
+          this.$root.showError('Some error happened', err)
+        }
+        this.$router.push({ name: 'oms.members.list' })
+      } finally {
+        if (request === this.profileRequest) this.isLoading = false
+      }
     }
   },
   watch: {
@@ -648,6 +655,10 @@ export default {
       this.emailChangeNotice = ''
       this.fetchUser()
     }
+  },
+  beforeDestroy () {
+    this.profileRequest++
+    this.clearPicture()
   },
   mounted () {
     this.fetchUser()

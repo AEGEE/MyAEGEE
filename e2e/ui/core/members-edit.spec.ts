@@ -45,7 +45,6 @@ test.describe('editing a member', () => {
         // The profile page that comes after, under the new username.
         api.on('GET core /members/:id', ({ params }) => ({ json: ok(params.id === 'me' ? me : member({ ...ALEX(), username: params.id })) }));
         permissionsFor(api, 'members', 'alex.new', []);
-        permissionsFor(api, 'bodies', 1, []);
 
         await page.goto('/members/alex.member/edit');
 

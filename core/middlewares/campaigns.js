@@ -187,7 +187,7 @@ exports.listCampaignMembers = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission global:view:member is required, but not present.');
     }
 
-    const result = await User.findAndCountAll({
+    const result = await User.scope('withoutImage').findAndCountAll({
         where: {
             ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER),
             campaign_id: req.currentCampaign.id

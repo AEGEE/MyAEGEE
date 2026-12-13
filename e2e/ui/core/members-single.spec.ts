@@ -15,24 +15,16 @@ const fact = (page: Page, label: string) => page.getByRole('row')
     .filter({ has: page.getByRole('rowheader', { name: label, exact: true }) })
     .getByRole('cell');
 
-interface Shown {
-    // What GET /members/:id/my_permissions answers.
-    global?: string[];
-    // What GET /bodies/:id/my_permissions answers, per body of the member.
-    perBody?: Record<number, string[]>;
-}
-
 // The member on the page, and what the viewer may do with them. `/members/me` is the route of
 // the logged-in member too: it stays theirs unless the page shows them.
-const showMember = (api: ApiMock, me: Member | null, data: Member, { global = [], perBody = {} }: Shown = {}, path = data.username || String(data.id)) => {
+const showMember = (api: ApiMock, me: Member | null, data: Member, permissions: string[] = [], path = data.username || String(data.id)) => {
     api.on('GET core /members/:id', ({ params }) => {
         if (params.id === 'me') return { json: ok(me) };
         return params.id === data.username || params.id === String(data.id)
             ? { json: ok(data) }
             : { status: 404, json: notFound('User is not found.') };
     });
-    permissionsFor(api, 'members', path, global);
-    for (const { id } of data.bodies) permissionsFor(api, 'bodies', id, perBody[id] ?? []);
+    permissionsFor(api, 'members', path, permissions);
 };
 
 const ANTENNA = body({ id: 1, name: 'AEGEE-Antenna', code: 'ANT', description: 'The local antenna' });
@@ -70,6 +62,8 @@ const expectActions = async (page: Page, shown: string[]) => {
 
 // The permission to suspend members, which the page and core both check.
 const SUSPEND = ['global:update_active:user'];
+
+const PICTURE = { body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'), contentType: 'image/png' };
 
 test.describe('member page', () => {
     test('shows the facts about the member', async ({ page, api, me }) => {
@@ -129,30 +123,30 @@ test.describe('member page', () => {
 
     test('shows the member\'s picture', async ({ page, api, me }) => {
         showMember(api, me, ALEX({ image: 'alex.png' }));
-        api.url('GET', '/media/core/headimages/*', { body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'), contentType: 'image/png' });
+        api.on('GET core /members/:id/image', PICTURE);
 
         await page.goto('/members/alex.member');
 
-        await expect(page.getByRole('img', { name: 'Profile picture of Alex Member' })).toHaveAttribute('src', '/media/core/headimages/alex.png');
-        await expect.poll(() => api.callsTo('GET url /media/core/headimages/*').map((call) => new URL(call.path).pathname)).toEqual(['/media/core/headimages/alex.png']);
+        await expect(page.getByRole('img', { name: 'Profile picture of Alex Member' })).toHaveAttribute('src', /^blob:/);
+        await expect.poll(() => api.callsTo('GET core /members/:id/image').map((call) => call.params.id)).toEqual(['42']);
     });
 
     test('shows the name and picture from the short answer for those who only see the members of a body', async ({ page, api, me }) => {
         const short = { id: 42, first_name: 'Alex', last_name: 'Member', email: 'alex@example.org', notification_email: 'alex@example.org', image: 'alex.png' };
         api.on('GET core /members/:id', ({ params }) => ({ json: ok(params.id === 'me' ? me : short) }));
-        permissionsFor(api, 'members', 42, []);
-        api.url('GET', '/media/core/headimages/*', { body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'), contentType: 'image/png' });
+        api.on('GET core /members/:id/image', PICTURE);
 
         await page.goto('/members/42');
 
         await expect(page.getByRole('heading', { name: 'Alex', level: 1 })).toBeVisible();
-        await expect(page.getByRole('img', { name: 'Profile picture of Alex Member' })).toHaveAttribute('src', '/media/core/headimages/alex.png');
+        await expect(page.getByRole('img', { name: 'Profile picture of Alex Member' })).toHaveAttribute('src', /^blob:/);
         await expect(fact(page, 'Notification email').getByRole('link', { name: 'alex@example.org' })).toHaveAttribute('href', 'mailto:alex@example.org');
         for (const label of ['Primary body', 'Phone', 'Date of birth', 'Gender', 'Address', 'About me', 'Is superadmin?', 'Google Workspace account', 'Login suspended?', 'Event application ban']) {
             await expect(page.getByRole('rowheader', { name: label, exact: true }), label).toHaveCount(0);
         }
         await expect(page.getByRole('alert')).toHaveCount(0);
         await expectActions(page, []);
+        expect(api.callsTo('GET core /members/:id/my_permissions')).toHaveLength(0);
     });
 
     test('lists the bodies with the primary body first, and the circles', async ({ page, api, me }) => {
@@ -175,6 +169,8 @@ test.describe('member page', () => {
         const circles = page.getByRole('table').filter({ has: page.getByRole('link', { name: 'Members AEGEE-Antenna' }) });
         await expect(circles.getByRole('link', { name: 'Members AEGEE-Antenna' })).toHaveAttribute('href', '/circles/12');
         await expect(circles.getByRole('row').nth(1)).toContainText('Everyone in the antenna');
+        expect(api.callsTo('GET core /bodies/:id/my_permissions')).toHaveLength(0);
+        expect(api.callsTo('GET core /members/:id/my_permissions')).toHaveLength(1);
     });
 
     test('a member without bodies and circles has neither section', async ({ page, api, me }) => {
@@ -214,7 +210,7 @@ test.describe('member page', () => {
 
     test('a member with a Workspace account can also choose their primary email', async ({ page, api, me }) => {
         me!.gsuite_id = 'example-alex@aegee.eu';
-        showMember(api, me, me!, {}, 'me');
+        showMember(api, me, me!, [], 'me');
 
         await page.goto('/members/me');
 
@@ -224,7 +220,7 @@ test.describe('member page', () => {
 
     test('members who may suspend others get no button to suspend themselves', async ({ page, api, me }) => {
         // Core refuses it: "You cannot suspend yourself."
-        showMember(api, me, me!, { global: [...SUSPEND] }, 'me');
+        showMember(api, me, me!, [...SUSPEND], 'me');
 
         await page.goto('/members/me');
 
@@ -234,7 +230,7 @@ test.describe('member page', () => {
 
     test('an empty Workspace account gives no primary email choice', async ({ page, api, me }) => {
         me!.gsuite_id = '';
-        showMember(api, me, me!, {}, 'me');
+        showMember(api, me, me!, [], 'me');
 
         await page.goto('/members/me');
 
@@ -243,7 +239,7 @@ test.describe('member page', () => {
     });
 
     test('a board member of one of the member\'s bodies may edit them', async ({ page, api, me }) => {
-        showMember(api, me, ALEX({ bodies: [ANTENNA, OTHER], gsuite_id: 'example-alex@aegee.eu' }), { perBody: { 7: ['local:update:member'] } });
+        showMember(api, me, ALEX({ bodies: [ANTENNA, OTHER], gsuite_id: 'example-alex@aegee.eu' }), ['local:update:member']);
 
         await page.goto('/members/alex.member');
 
@@ -258,7 +254,7 @@ test.describe('member page', () => {
         [['global:delete:member'], ['Delete profile']]
     ] as const) {
         test(`${permissions.join(' and ')} gives only "${actions.join('", "')}"`, async ({ page, api, me }) => {
-            showMember(api, me, ALEX({ active: true, superadmin: false }), { global: [...permissions] });
+            showMember(api, me, ALEX({ active: true, superadmin: false }), [...permissions]);
 
             await page.goto('/members/alex.member');
 
@@ -267,7 +263,7 @@ test.describe('member page', () => {
     }
 
     test('a local permission to ban gives no ban buttons', async ({ page, api, me }) => {
-        showMember(api, me, ALEX(), { perBody: { 1: ['local:update_application_ban:member'] } });
+        showMember(api, me, ALEX(), ['local:update_application_ban:member']);
 
         await page.goto('/members/alex.member');
 
@@ -276,7 +272,7 @@ test.describe('member page', () => {
     });
 
     test('the local scope and the old name of the suspend permission give no "Suspend user"', async ({ page, api, me }) => {
-        showMember(api, me, ALEX({ active: true }), { global: ['global:update_active:member'], perBody: { 1: ['local:update_active:user'] } });
+        showMember(api, me, ALEX({ active: true }), ['global:update_active:member', 'local:update_active:user']);
 
         await page.goto('/members/alex.member');
 
@@ -287,7 +283,7 @@ test.describe('member page', () => {
     test('the ban row shows until when a ban runs, and nothing for an expired one', async ({ page, api, me }) => {
         await freezeTime(page);
         const now = Date.parse(FIXED_NOW);
-        showMember(api, me, ALEX({ event_application_ban: eventApplicationBan({ ban_until: '2027-03-20T09:00:00.000Z' }) }), { global: ['global:update_application_ban:member'] });
+        showMember(api, me, ALEX({ event_application_ban: eventApplicationBan({ ban_until: '2027-03-20T09:00:00.000Z' }) }), ['global:update_application_ban:member']);
 
         await page.goto('/members/alex.member');
 
@@ -295,7 +291,7 @@ test.describe('member page', () => {
         await expect(page.getByRole('button', { name: 'Lift event application ban' })).toBeVisible();
         await expect(iconOf(page.getByRole('button', { name: 'Lift event application ban' }))).toHaveAttribute('data-icon', 'rotate-left');
 
-        showMember(api, me, ALEX({ event_application_ban: eventApplicationBan({ ban_until: iso(-1, now) }) }), { global: ['global:update_application_ban:member'] });
+        showMember(api, me, ALEX({ event_application_ban: eventApplicationBan({ ban_until: iso(-1, now) }) }), ['global:update_application_ban:member']);
         await page.reload();
 
         await expect(fact(page, 'Event application ban')).toHaveText('No active ban');
@@ -304,7 +300,7 @@ test.describe('member page', () => {
     });
 
     test('deleting asks first, then goes to the members list', async ({ page, api, me }) => {
-        showMember(api, me, ALEX(), { global: ['global:delete:member'] });
+        showMember(api, me, ALEX(), ['global:delete:member']);
         api.json('DELETE core /members/:id', { success: true, message: 'User is deleted.' });
         api.fallback(mockEverything);
         await page.goto('/members/alex.member');
@@ -325,7 +321,7 @@ test.describe('member page', () => {
     });
 
     test('a refused delete says why and stays', async ({ page, api, me }) => {
-        showMember(api, me, ALEX(), { global: ['global:delete:member'] });
+        showMember(api, me, ALEX(), ['global:delete:member']);
         api.on('DELETE core /members/:id', { status: 403, json: forbidden('Permission delete:member is required, but not present.') });
         await page.goto('/members/alex.member');
 
@@ -337,7 +333,7 @@ test.describe('member page', () => {
     });
 
     test('suspending and activating ask first and change the login state', async ({ page, api, me }) => {
-        showMember(api, me, ALEX({ active: true }), { global: SUSPEND });
+        showMember(api, me, ALEX({ active: true }), SUSPEND);
         api.on('PUT core /members/:id/active', ({ body: sent }) => ({ json: ok(ALEX({ active: (sent as { active: boolean }).active })), delayMs: 1000 }));
         await page.goto('/members/alex.member');
 
@@ -367,7 +363,7 @@ test.describe('member page', () => {
     });
 
     test('a regular administrator cannot suspend a superadmin', async ({ page, api, me }) => {
-        showMember(api, me, ALEX({ active: true, superadmin: true }), { global: SUSPEND });
+        showMember(api, me, ALEX({ active: true, superadmin: true }), SUSPEND);
         await page.goto('/members/alex.member');
 
         await expect(fact(page, 'Is superadmin?')).toHaveText('Yes');
@@ -375,7 +371,7 @@ test.describe('member page', () => {
     });
 
     test('a refused suspension says why and changes nothing', async ({ page, api, me }) => {
-        showMember(api, me, ALEX({ active: true, superadmin: false }), { global: SUSPEND });
+        showMember(api, me, ALEX({ active: true, superadmin: false }), SUSPEND);
         api.on('PUT core /members/:id/active', { status: 403, json: forbidden('Permission global:update_active:user is required, but not present.') });
         await page.goto('/members/alex.member');
 
@@ -389,7 +385,7 @@ test.describe('member page', () => {
     });
 
     test('superadmin status is added and removed after asking', async ({ page, api, me }) => {
-        showMember(api, me, ALEX({ superadmin: false }), { global: ['global:update_superadmin:member'] });
+        showMember(api, me, ALEX({ superadmin: false }), ['global:update_superadmin:member']);
         api.on('PUT core /members/:id/superadmin', ({ body: sent }) => ({ json: ok(ALEX({ superadmin: (sent as { superadmin: boolean }).superadmin })), delayMs: 1000 }));
         await page.goto('/members/alex.member');
 
@@ -418,7 +414,7 @@ test.describe('member page', () => {
     });
 
     test('a refused superadmin change says why', async ({ page, api, me }) => {
-        showMember(api, me, ALEX({ superadmin: true }), { global: ['global:update_superadmin:member'] });
+        showMember(api, me, ALEX({ superadmin: true }), ['global:update_superadmin:member']);
         api.on('PUT core /members/:id/superadmin', { status: 403, json: forbidden('Permission global:update_superadmin:member is required, but not present.') });
         await page.goto('/members/alex.member');
 
@@ -432,7 +428,7 @@ test.describe('member page', () => {
     });
 
     test.describe('banning from event applications', () => {
-        const BANNER = { global: ['global:update_application_ban:member'] };
+        const BANNER = ['global:update_application_ban:member'];
         const future = (api: ApiMock, events: ReturnType<typeof futureApplication>[], statutory: ReturnType<typeof futureApplication>[] = [], summeruniversity: ReturnType<typeof futureApplication>[] = []) => {
             api.json('GET events /applications/future/:user_id', ok(events));
             api.json('GET statutory /applications/future/:user_id', ok(statutory));
@@ -585,7 +581,7 @@ test.describe('member page', () => {
         };
 
         test('a global member manager is told the new address has to confirm', async ({ page, api, me }) => {
-            showMember(api, me, ALEX(), { global: ['global:update:member'] });
+            showMember(api, me, ALEX(), ['global:update:member']);
             api.json('PUT core /members/:id/email', {
                 success: true,
                 message: 'The email change was requested. It takes effect after it is confirmed from the new address.',
@@ -601,7 +597,7 @@ test.describe('member page', () => {
 
         test('a board member is told that the current address has to confirm too', async ({ page, api, me }) => {
             const message = 'The email change was requested. The member has to confirm it from both their current address and the new address; a mail was sent to each. If the member can no longer read their current address, ask the MyAEGEE Helpdesk (http://aegee.org/helpdesk) to change the email: it can do that without this confirmation.';
-            showMember(api, me, ALEX(), { perBody: { 1: ['local:update:member'] } });
+            showMember(api, me, ALEX(), ['local:update:member']);
             api.json('PUT core /members/:id/email', { success: true, message, data: { needs_old_address_confirmation: true } });
             await page.goto('/members/alex.member');
 
@@ -614,7 +610,7 @@ test.describe('member page', () => {
         });
 
         test('an email change whose mail could not be sent says so', async ({ page, api, me }) => {
-            showMember(api, me, ALEX(), { global: ['global:update:member'] });
+            showMember(api, me, ALEX(), ['global:update:member']);
             api.on('PUT core /members/:id/email', { status: 503, json: { success: false, message: 'The mail could not be sent, so nothing was saved. Please try again later.' } });
             await page.goto('/members/alex.member');
 
@@ -625,7 +621,7 @@ test.describe('member page', () => {
         });
 
         test('the own email change gets the general message when the server sends none', async ({ page, api, me }) => {
-            showMember(api, me, member({ ...me! }), {}, 'me');
+            showMember(api, me, member({ ...me! }), [], 'me');
             api.json('PUT core /members/:id/email', { success: true });
             await page.goto('/members/me');
 
@@ -636,7 +632,7 @@ test.describe('member page', () => {
         });
 
         test('a refused change says why; cancelling sends nothing', async ({ page, api, me }) => {
-            showMember(api, me, ALEX(), { global: ['global:update:member'] });
+            showMember(api, me, ALEX(), ['global:update:member']);
             api.on('PUT core /members/:id/email', { status: 422, json: { success: false, message: 'User with this email already exists.' } });
             await page.goto('/members/alex.member');
 
@@ -661,10 +657,9 @@ test.describe('member page', () => {
         await expect(page).toHaveURL('/members');
     });
 
-    test('goes back to the members list when the permissions in a body cannot be loaded', async ({ page, api, me }) => {
+    test('goes back to the members list when the member permissions cannot be loaded', async ({ page, api, me }) => {
         api.on('GET core /members/:id', ({ params }) => ({ json: ok(params.id === 'me' ? me : ALEX()) }));
-        permissionsFor(api, 'members', 'alex.member', []);
-        api.on('GET core /bodies/:id/my_permissions', { status: 500, json: { success: false, message: 'Something went wrong on the server.' } });
+        api.on('GET core /members/:id/my_permissions', { status: 500, json: { success: false, message: 'Something went wrong on the server.' } });
         api.fallback(mockEverything);
 
         await page.goto('/members/alex.member');
@@ -674,10 +669,12 @@ test.describe('member page', () => {
     });
 
     test('"See my account" on someone else\'s page shows the own profile', async ({ page, api, me, layout }) => {
-        showMember(api, me, ALEX());
+        showMember(api, me, ALEX({ image: 'alex.png' }));
+        api.on('GET core /members/:id/image', PICTURE);
         permissionsFor(api, 'members', 'me', []);
         await page.goto('/members/alex.member');
         await expect(page.getByRole('heading', { name: 'Alex', level: 1 })).toBeVisible();
+        await expect(page.getByRole('img', { name: 'Profile picture of Alex Member' })).toBeVisible();
         me!.first_name = 'Mia';
 
         const menu = await openAccountMenu(page, layout);
@@ -685,11 +682,12 @@ test.describe('member page', () => {
 
         await expect(page).toHaveURL('/members/me');
         await expect(page.getByRole('heading', { name: 'Mia', level: 1 })).toBeVisible();
+        await expect(page.getByRole('img', { name: /Profile picture of/ })).toHaveCount(0);
         await expect(page.getByRole('link', { name: 'Change password' })).toBeVisible();
     });
 
     test('links to the id of a member without a username', async ({ page, api, me }) => {
-        showMember(api, me, ALEX({ username: '' }), { global: ['global:update:member'] });
+        showMember(api, me, ALEX({ username: '' }), ['global:update:member']);
 
         await page.goto('/members/42');
 

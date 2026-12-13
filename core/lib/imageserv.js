@@ -1,12 +1,15 @@
 const path = require('path');
 const util = require('util');
 const fs = require('fs');
+const { randomUUID } = require('crypto');
+const sharp = require('sharp');
 const multer = require('multer');
 const { fileTypeFromFile } = require('file-type');
 
 const errors = require('./errors');
 const log = require('./logger');
 const config = require('../config');
+const { canViewImage } = require('./member-picture');
 
 const uploadFolderName = `${config.media_dir}/headimages`;
 const allowedExtensions = ['.png', '.jpg', '.jpeg'];
@@ -16,13 +19,8 @@ const storage = multer.diskStorage({ // multers disk storage settings
         cb(null, uploadFolderName);
     },
 
-    // Filename is 4 character random string and the current datetime to avoid collisions
     filename(req, file, cb) {
-        const prefix = Math.random().toString(36).replace(/[^a-z]+/g, '').substr(0, 4);
-        const date = (new Date()).getTime();
-        const extension = path.extname(file.originalname);
-
-        cb(null, `${prefix}-${date}${extension}`);
+        cb(null, randomUUID() + path.extname(file.originalname));
     },
 });
 // Profile and event pictures; a photo from a phone fits well within this.
@@ -56,6 +54,57 @@ const removeFile = async (filePath) => {
     }
 };
 
+exports.removePicture = async (name) => {
+    const original = path.join(uploadFolderName, name);
+    await Promise.all([removeFile(original), removeFile(original + '.webp')]);
+};
+
+// Retain the original for future conversions. Sharp strips metadata by default.
+const makePreview = async (original) => {
+    const bytes = await sharp(original, { limitInputPixels: 64000000 })
+        .autoOrient()
+        .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toBuffer();
+    // Concurrent first reads of an older upload must never see a partial file.
+    const temporary = original + '.' + randomUUID();
+    try {
+        await fs.promises.writeFile(temporary, bytes);
+        await fs.promises.rename(temporary, original + '.webp');
+    } catch (err) {
+        await removeFile(temporary);
+        throw err;
+    }
+    return bytes;
+};
+
+exports.getImage = async (req, res) => {
+    if (!canViewImage(req, req.currentUser)) {
+        return errors.makeForbiddenError(res, 'You cannot view this picture.');
+    }
+    const { image } = req.currentUser;
+    if (!image) {
+        return errors.makeNotFoundError(res, 'No picture available.');
+    }
+
+    const original = path.join(uploadFolderName, image);
+    let bytes;
+    try {
+        bytes = await fs.promises.readFile(original + '.webp');
+    } catch (err) {
+        // Older uploads only have the original. Never send that file as a fallback.
+        try {
+            bytes = await makePreview(original);
+        } catch (conversionError) {
+            log.warn({ err: conversionError }, 'Could not load member picture');
+            return errors.makeNotFoundError(res, 'No picture available.');
+        }
+    }
+
+    // Recheck permissions before Express can answer a conditional request with 304.
+    return res.set('Cache-Control', 'private, no-cache').type('image/webp').send(bytes);
+};
+
 // Same rule as for editing the profile: yourself, or with the update:member permission.
 const canChangeImage = (req) => req.user.id === req.currentUser.id || req.permissions.hasPermission('update:member');
 
@@ -66,12 +115,8 @@ exports.uploadImage = async (req, res) => {
 
     const oldimg = req.currentUser.image;
 
-    // If upload folder doesn't exists, create it.
-    if (!fs.existsSync(uploadFolderName)) {
-        await fs.promises.mkdir(uploadFolderName, { recursive: true });
-    }
-
     try {
+        await fs.promises.mkdir(uploadFolderName, { recursive: true });
         await uploadAsync(req, res);
     } catch (err) {
         log.error({ err }, 'Could not store image');
@@ -110,19 +155,33 @@ exports.uploadImage = async (req, res) => {
         return errors.makeValidationError(res, 'Malformed file content.');
     }
 
-    await req.currentUser.update({
-        image: req.file.filename
-    });
+    try {
+        await makePreview(req.file.path);
+    } catch (err) {
+        await removeFile(req.file.path);
+        log.warn({ err }, 'Could not convert uploaded picture');
+        if (err.code) {
+            return errors.makeInternalError(res);
+        }
+        return errors.makeValidationError(res, 'Cannot process this picture. Use a valid PNG or JPEG up to 64 megapixels.');
+    }
+
+    try {
+        await req.currentUser.update({ image: req.file.filename });
+    } catch (err) {
+        await exports.removePicture(req.file.filename);
+        throw err;
+    }
 
     // Remove old file
     if (oldimg) {
-        await removeFile(path.join(uploadFolderName, oldimg));
+        await exports.removePicture(oldimg);
     }
 
     return res.json({
         success: true,
         message: 'File uploaded successfully',
-        data: req.currentUser.image,
+        data: canViewImage(req, req.currentUser) ? req.currentUser.image : null,
     });
 };
 
@@ -140,7 +199,7 @@ exports.removeImage = async (req, res) => {
         image: null
     });
 
-    await removeFile(path.join(uploadFolderName, oldimg));
+    await exports.removePicture(oldimg);
 
     return res.json({
         success: true,

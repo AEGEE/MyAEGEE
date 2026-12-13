@@ -198,6 +198,13 @@ const User = sequelize.define('user', {
         attributes: { exclude: ['password'] }
     },
     scopes: {
+        // Member lists and nested membership records never need the picture.
+        withoutImage: {
+            attributes: {
+                exclude: ['password', 'image'],
+                include: [[Sequelize.literal('NULL'), 'image']]
+            }
+        },
         withPassword: {
             attributes: { exclude: [] }
         },

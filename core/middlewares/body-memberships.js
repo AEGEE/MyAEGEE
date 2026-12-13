@@ -35,7 +35,7 @@ exports.listAllMemberships = async (req, res) => {
         },
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, BodyMembership),
-        include: [User],
+        include: [User.scope('withoutImage')],
     });
 
     return res.json({
@@ -102,7 +102,7 @@ exports.listAllMembershipsWithPermission = async (req, res) => {
         order: helpers.getSorting(req.query, BodyMembership),
         include: [
             {
-                model: User,
+                model: User.scope('withoutImage'),
                 include: [
                     // Only the memberships that give the permission.
                     {
@@ -216,7 +216,7 @@ exports.updateMembership = async (req, res) => {
 
     // Read again, so the answer shows what is stored. Not with reload(): that leaves out
     // the computed fields of the member that comes with the membership.
-    const membership = await BodyMembership.findByPk(req.currentBodyMembership.id, { include: [User] });
+    const membership = await BodyMembership.findByPk(req.currentBodyMembership.id, { include: [User.scope('withoutImage')] });
 
     return res.json({
         success: true,

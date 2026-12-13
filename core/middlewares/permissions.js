@@ -80,7 +80,7 @@ exports.getPermissionMembers = async (req, res) => {
     });
     const holderIds = [...new Set(holders.map((membership) => membership.user_id))];
 
-    const result = await User.findAndCountAll({
+    const result = await User.scope('withoutImage').findAndCountAll({
         where: {
             [Sequelize.Op.or]: [
                 { id: { [Sequelize.Op.in]: holderIds } },

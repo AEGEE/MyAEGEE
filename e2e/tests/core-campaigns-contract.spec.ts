@@ -69,13 +69,15 @@ test.describe('core factories of the campaign and join request pages match the r
         const list = await api.call<Envelope<Row[]>>('admin', 'GET', `/api/core/campaigns/${String(found.id)}/members?limit=30&offset=0`);
         expectStatus(list, 200);
         expect(list.body.data).toHaveLength(1);
-        const filled = memberListItem({ about_me: 'x', image: 'picture.png', gsuite_id: 'example-x@aegee.eu', campaign_id: 1 });
-        expectShape('memberListItem', filled, list.body.data[0]);
-        expectShape('okList', okList([filled]), list.body);
+        const filled = memberListItem({ about_me: 'x', image: null, gsuite_id: 'example-x@aegee.eu', campaign_id: 1 });
+        expect(list.body.data[0].image).toBeNull();
+        expectShape('memberListItem', filled, list.body.data[0], { gaps: { '$.image': 'member lists always hide pictures' } });
+        expectShape('okList', okList([filled]), list.body, { gaps: { '$.data[0].image': 'member lists always hide pictures' } });
 
         const ofBody = await api.call<Envelope<Row[]>>('admin', 'GET', `/api/core/bodies/${otherAntenna.body.id}/campaigns/${String(found.id)}/members?limit=30&offset=0`);
         expectStatus(ofBody, 200);
         expect(ofBody.body.data).toHaveLength(1);
+        expect(ofBody.body.data[0].image).toBeNull();
         expectShape('memberListItem', filled, ofBody.body.data[0]);
     });
 
@@ -90,9 +92,10 @@ test.describe('core factories of the campaign and join request pages match the r
         const mine = list.body.data.filter((row) => row.user_id === member.id);
         expect(mine).toHaveLength(1);
         const filled = joinRequest({
-            user: memberListItem({ about_me: 'x', image: 'picture.png', gsuite_id: 'example-x@aegee.eu', campaign_id: 1 })
+            user: memberListItem({ about_me: 'x', image: null, gsuite_id: 'example-x@aegee.eu', campaign_id: 1 })
         });
-        expectShape('joinRequest', filled, mine[0]);
+        expect(mine[0]).toHaveProperty('user.image', null);
+        expectShape('joinRequest', filled, mine[0], { gaps: { '$.user.image': 'join request lists always hide pictures' } });
         expectShape('okList', okList([filled]), list.body, { ignore: { '$.data': 'the row of this test is compared just above' } });
     });
 });

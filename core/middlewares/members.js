@@ -10,19 +10,10 @@ const errors = require('../lib/errors');
 const logger = require('../lib/logger');
 const mailer = require('../lib/mailer');
 const { sequelize, Sequelize } = require('../lib/sequelize');
+const { removePicture } = require('../lib/imageserv');
+const { hideImageIfNotAllowed } = require('../lib/member-picture');
 
 const MAX_EVENT_APPLICATION_BAN_MONTHS = 3;
-
-function hideImageIfNotAllowed(req, user) {
-    const ownBodyIds = req.user.bodies.map((body) => body.id);
-    const canViewImage = req.user.id === user.id
-        || req.permissions.hasPermission('global:view:member')
-        || req.permissions.hasPermission('join_request:view:member')
-        || user.bodies.some((body) => ownBodyIds.includes(body.id));
-    if (!canViewImage) {
-        user.setDataValue('image', null);
-    }
-}
 
 function canViewEventApplicationBan(req, user) {
     return req.user.id === user.id || req.permissions.hasPermission('global:update_application_ban:member');
@@ -43,7 +34,7 @@ exports.listAllUsers = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission global:view:member is required, but not present.');
     }
 
-    const result = await User.findAndCountAll({
+    const result = await User.scope('withoutImage').findAndCountAll({
         where: helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER),
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, User)
@@ -178,7 +169,7 @@ exports.listAllUnconfirmedUsers = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission global:view_unconfirmed:member is required, but not present.');
     }
 
-    const result = await User.findAndCountAll({
+    const result = await User.scope('withoutImage').findAndCountAll({
         where: {
             ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER),
             mail_confirmed_at: null
@@ -310,6 +301,9 @@ exports.deleteUser = async (req, res) => {
     }
 
     await req.currentUser.destroy();
+    if (req.currentUser.image) {
+        await removePicture(req.currentUser.image);
+    }
     return res.json({
         success: true,
         message: 'User is deleted.'

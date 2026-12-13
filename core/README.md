@@ -26,6 +26,21 @@ Another implementation of oms-core, the main part of MyAEGEE, this time in JS.
 - `lib/cron.js` - background tasks and a wrapper to run them
 - `lib/permission-manager.js` - a class which is used to calculate permissions-related things
 
+## Member pictures
+
+Deploy Core, the frontend and the updated `core-static` configuration together. Recreate
+`core-static` so it no longer mounts `core-media`. Only Core needs access to this volume.
+After deployment, check that `/media/core/healthcheck` still works and that a previously
+valid `/media/core/headimages/` URL returns 404. Remove any cached public copies from
+external media proxies.
+
+The profile page loads `GET /members/:user_id/image` with the usual Core credentials.
+Core checks access on every request, including cache revalidation. It keeps the original
+in `headimages` and serves a metadata-free WebP stored alongside it with an extra
+`.webp` suffix. Existing uploads get this copy on the first authorised read. No bulk
+conversion or database migration is needed. A missing or unreadable image leaves the
+logo in place.
+
 ## How do I...
 
 - **...run tests?**  

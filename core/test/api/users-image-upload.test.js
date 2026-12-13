@@ -261,6 +261,7 @@ describe('Users image upload', () => {
 
         const oldImgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
         expect(fs.existsSync(oldImgPath)).toEqual(false);
+        expect(fs.existsSync(oldImgPath + '.webp')).toEqual(false);
     });
 
     it('should update a valid image to only another user if other user is selected', async () => {
@@ -332,6 +333,45 @@ describe('Users image upload', () => {
         expect(userFromDb.image).toEqual(res.body.data);
     });
 
+    it('cleans up a preview that could not be stored', async () => {
+        const user = await generator.createUser();
+        const token = await generator.createAccessToken(user);
+        const rename = jest.spyOn(fs.promises, 'rename').mockRejectedValueOnce(Object.assign(new Error('Disk full'), { code: 'ENOSPC' }));
+        try {
+            const res = await upload(user.id, token);
+            expect(res.statusCode).toEqual(500);
+            expect(fs.readdirSync(uploadFolder)).toEqual([]);
+        } finally {
+            rename.mockRestore();
+        }
+    });
+
+    it('removes both files if saving the new name fails', async () => {
+        const user = await generator.createUser();
+        const token = await generator.createAccessToken(user);
+        const hook = (member) => {
+            if (member.changed('image')) throw new Error('Failed to store picture');
+        };
+        User.addHook('beforeUpdate', 'rejectPicture', hook);
+        try {
+            const res = await upload(user.id, token);
+            expect(res.statusCode).toEqual(500);
+            expect(fs.readdirSync(uploadFolder)).toEqual([]);
+        } finally {
+            User.removeHook('beforeUpdate', 'rejectPicture');
+        }
+    });
+
+    it('removes both files when the profile is deleted', async () => {
+        const user = await generator.createUser({ superadmin: true });
+        const token = await generator.createAccessToken(user);
+        await generator.createPermission({ scope: 'global', action: 'delete', object: 'member' });
+        expect((await upload(user.id, token)).statusCode).toEqual(200);
+        const res = await request({ path: '/members/me', method: 'DELETE', headers: { 'X-Auth-Token': token.value } });
+        expect(res.statusCode).toEqual(200);
+        expect(fs.readdirSync(uploadFolder)).toEqual([]);
+    });
+
     it('should return 403 when uploading an image for another user without update:member', async () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
@@ -361,7 +401,8 @@ describe('Users image upload', () => {
 
         expect(res.statusCode).toEqual(200);
         const otherUserFromDb = await User.findByPk(otherUser.id);
-        expect(otherUserFromDb.image).toEqual(res.body.data);
+        expect(otherUserFromDb.image).toBeTruthy();
+        expect(res.body.data).toBeNull();
     });
 
     it('should let a user with local update:member upload an image for a member of that body', async () => {

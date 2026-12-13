@@ -6,6 +6,11 @@
     </header>
 
     <section class="modal-card-body">
+      <p class="mb-4">
+        People who can open this profile and share a body with the member can see the picture.
+        So can board members reviewing the member’s join requests and people with global permission to view members.
+        We keep the original and display a smaller copy.
+      </p>
       <div class="field is-grouped">
         <div class="control">
           <div class="file has-name">

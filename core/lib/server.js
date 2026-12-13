@@ -138,6 +138,7 @@ MemberRouter.get('/', members.getUser);
 MemberRouter.put('/', members.updateUser);
 MemberRouter.delete('/', members.deleteUser);
 MemberRouter.post('/upload', imageserv.uploadImage);
+MemberRouter.get('/image', imageserv.getImage);
 MemberRouter.delete('/image', imageserv.removeImage);
 
 // Everything related to a specific body. Auth only (except for body details).
