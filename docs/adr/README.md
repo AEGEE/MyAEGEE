@@ -31,6 +31,7 @@ I propose a **small, shared toolset** so contributing stays as simple as possibl
 | [0007](0007-biome-lint-format.md) | Lint and format tool | Accepted |
 | [0008](0008-typeorm-and-db-ownership.md) | ORM and DB ownership | Accepted |
 | [0009](0009-postgresql-standard.md) | Database standard | Accepted |
+| [0022](0022-design-system-and-component-library.md) | Design system and component library | Working draft |
 
 ## Template
 
