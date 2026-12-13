@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 // imporing icons this way because I cannot make tree-shaking working.
 import { faTimesCircle } from '@fortawesome/free-solid-svg-icons/faTimesCircle'
-import { faHeart } from '@fortawesome/free-solid-svg-icons/faHeart'
 import { faBars } from '@fortawesome/free-solid-svg-icons/faBars'
 import { faUser } from '@fortawesome/free-solid-svg-icons/faUser'
 import { faAngleDown } from '@fortawesome/free-solid-svg-icons/faAngleDown'
@@ -20,13 +19,10 @@ import { faTasks } from '@fortawesome/free-solid-svg-icons/faTasks'
 import { faPercent } from '@fortawesome/free-solid-svg-icons/faPercent'
 import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons/faExternalLinkAlt'
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck'
-import { faIdBadge } from '@fortawesome/free-solid-svg-icons/faIdBadge'
 import { faUtensils } from '@fortawesome/free-solid-svg-icons/faUtensils'
-import { faShoppingCart } from '@fortawesome/free-solid-svg-icons/faShoppingCart'
 import { faSpinner } from '@fortawesome/free-solid-svg-icons/faSpinner'
 import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus'
 import { faPencilAlt } from '@fortawesome/free-solid-svg-icons/faPencilAlt'
-import { faHourglass } from '@fortawesome/free-solid-svg-icons/faHourglass'
 import { faCheckCircle } from '@fortawesome/free-solid-svg-icons/faCheckCircle'
 import { faPhone } from '@fortawesome/free-solid-svg-icons/faPhone'
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons/faEnvelope'
@@ -51,16 +47,12 @@ import { faBus } from '@fortawesome/free-solid-svg-icons/faBus'
 import { faTruck } from '@fortawesome/free-solid-svg-icons/faTruck'
 import { faBed } from '@fortawesome/free-solid-svg-icons/faBed'
 import { faHotel } from '@fortawesome/free-solid-svg-icons/faHotel'
-import { faDoorClosed } from '@fortawesome/free-solid-svg-icons/faDoorClosed'
 import { faGraduationCap } from '@fortawesome/free-solid-svg-icons/faGraduationCap'
-import { faUniversity } from '@fortawesome/free-solid-svg-icons/faUniversity'
-import { faCommentAlt } from '@fortawesome/free-solid-svg-icons/faCommentAlt'
 import { faInfoCircle } from '@fortawesome/free-solid-svg-icons/faInfoCircle'
 import { faTrashAlt } from '@fortawesome/free-solid-svg-icons/faTrashAlt'
 import { faCoins } from '@fortawesome/free-solid-svg-icons/faCoins'
 import { faExclamationCircle } from '@fortawesome/free-solid-svg-icons/faExclamationCircle'
 import { faHistory } from '@fortawesome/free-solid-svg-icons/faHistory'
-import { faUmbrellaBeach } from '@fortawesome/free-solid-svg-icons/faUmbrellaBeach'
 import { faPlay } from '@fortawesome/free-solid-svg-icons/faPlay'
 import { faStop } from '@fortawesome/free-solid-svg-icons/faStop'
 import { faBookReader } from '@fortawesome/free-solid-svg-icons/faBookReader'
@@ -77,7 +69,6 @@ import { faExclamationTriangle } from '@fortawesome/free-solid-svg-icons/faExcla
 import { faPlusCircle } from '@fortawesome/free-solid-svg-icons/faPlusCircle'
 
 library.add(faTimesCircle)
-library.add(faHeart)
 library.add(faBars)
 library.add(faUser)
 library.add(faAngleDown)
@@ -94,13 +85,10 @@ library.add(faTasks)
 library.add(faPercent)
 library.add(faExternalLinkAlt)
 library.add(faCheck)
-library.add(faIdBadge)
 library.add(faUtensils)
-library.add(faShoppingCart)
 library.add(faSpinner)
 library.add(faMinus)
 library.add(faPencilAlt)
-library.add(faHourglass)
 library.add(faCheckCircle)
 library.add(faPhone)
 library.add(faEnvelope)
@@ -125,16 +113,12 @@ library.add(faBus)
 library.add(faTruck)
 library.add(faBed)
 library.add(faHotel)
-library.add(faDoorClosed)
 library.add(faGraduationCap)
-library.add(faUniversity)
-library.add(faCommentAlt)
 library.add(faInfoCircle)
 library.add(faTrashAlt)
 library.add(faCoins)
 library.add(faExclamationCircle)
 library.add(faHistory)
-library.add(faUmbrellaBeach)
 library.add(faPlay)
 library.add(faStop)
 library.add(faBookReader)
