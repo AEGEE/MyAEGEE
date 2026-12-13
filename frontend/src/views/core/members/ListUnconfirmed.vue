@@ -62,7 +62,7 @@
 
           <b-table-column label="Confirm" v-slot="props">
             <button type="button" class="button is-small is-info" @click="askConfirm(props.row, props.index)">
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
+              <span class="icon"><font-awesome-icon icon="check" /></span>
               <span>Confirm</span>
             </button>
           </b-table-column>

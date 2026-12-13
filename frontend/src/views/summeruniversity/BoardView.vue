@@ -19,7 +19,7 @@
                 </select>
               </div>
               <div class="icon is-small is-left">
-                <font-awesome-icon icon="globe" />
+                <font-awesome-icon icon="city" />
               </div>
             </div>
           </div>

@@ -87,7 +87,7 @@
 
             <b-table-column label="" centered :visible="!!can.manage_candidates" v-slot="props">
               <button type="button" class="button is-danger is-small" :aria-label="'Delete position ' + props.row.name" @click="askDeletePosition(props.row)">
-                <span class="white"><font-awesome-icon :icon="['fa', 'trash-alt']" /></span>
+                <span class="white"><font-awesome-icon :icon="['fa', 'times']" /></span>
               </button>
             </b-table-column>
 

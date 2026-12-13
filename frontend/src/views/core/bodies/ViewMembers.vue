@@ -52,14 +52,14 @@
 
             <b-table-column label="View payments" centered :visible="(can.viewPayment || can.createPayment) && body.pays_fees" v-slot="props">
               <button type="button" class="button is-small is-primary" @click="openListFeePaymentsModal(props.row)">
-                <span class="icon"><font-awesome-icon icon="dollar-sign" /></span>
+                <span class="icon"><font-awesome-icon icon="coins" /></span>
                 <span>View or manage payments</span>
               </button>
             </b-table-column>
 
             <b-table-column label="Add payment" centered :visible="can.createPayment && body.pays_fees" v-slot="props">
               <button type="button" class="button is-small is-primary" @click="openAddFeePaymentModal(props.row)">
-                <span class="icon"><font-awesome-icon icon="dollar-sign" /></span>
+                <span class="icon"><font-awesome-icon icon="coins" /></span>
                 <span>Add fee payment</span>
               </button>
             </b-table-column>
@@ -73,7 +73,7 @@
 
             <b-table-column label="Delete" centered :visible="can.delete" v-slot="props">
               <button type="button" class="button is-small is-danger" @click="askDeleteMember(props.row)">
-                <span class="icon"><font-awesome-icon icon="minus" /></span>
+                <span class="icon"><font-awesome-icon icon="times" /></span>
                 <span>Delete</span>
               </button>
             </b-table-column>

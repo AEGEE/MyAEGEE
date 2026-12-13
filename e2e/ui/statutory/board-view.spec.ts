@@ -10,7 +10,7 @@ import { listedApplication, type ListedApplication } from '../support/factories/
 import {
     defaultPaxLimit, statutoryEvent, statutoryEventPermissions, type PaxLimit, type StatutoryEvent, type StatutoryEventPermissions
 } from '../support/factories/statutory-events.ts';
-import { cellOf, expectEmptyTable, openMenu, tableRows, toast } from '../support/shell.ts';
+import { cellOf, expectEmptyTable, iconOf, openMenu, tableRows, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -98,6 +98,7 @@ test.describe('the board view of a statutory event', () => {
         await expect(page.getByRole('heading', { name: 'Board view', exact: true })).toBeVisible();
         await expect(page).toHaveTitle('MyAEGEE | Board view for statutory events.');
         await expect(page.getByRole('combobox', { name: 'Select the body to view application from:' })).toHaveValue('1');
+        await expect(iconOf(page.getByRole('main')).first()).toHaveAttribute('data-icon', 'city');
         await expect(page.getByRole('listitem').filter({ hasText: /^3 delegates$/ })).toBeVisible();
         await expect(page.getByRole('listitem').filter({ hasText: /^30 visitors$/ })).toBeVisible();
         await expect(page.getByText(/envoys|observers/)).toHaveCount(0);

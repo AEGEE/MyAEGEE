@@ -6,7 +6,7 @@ import type { ApiMock } from '../support/api-mock.ts';
 import { FIXED_NOW, forbidden, iso, notFound, ok, validationError } from '../support/factories/base.ts';
 import { body, circle, member, type Member } from '../support/factories/core.ts';
 import { eventApplicationBan, futureApplication } from '../support/factories/core-members.ts';
-import { dialog, freezeTime, openAccountMenu, permissionsFor, toast } from '../support/shell.ts';
+import { dialog, freezeTime, iconOf, openAccountMenu, permissionsFor, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -188,6 +188,8 @@ test.describe('member page', () => {
         await expectActions(page, ['Change picture', 'Edit profile', 'Change password', 'Change email', 'Set primary body']);
         await expect(page.getByRole('link', { name: 'Edit profile' })).toHaveAttribute('href', '/members/alex.member/edit');
         await expect(page.getByRole('link', { name: 'Change password' })).toHaveAttribute('href', '/members/edituser');
+        await expect(iconOf(page.getByRole('link', { name: 'Change password' }))).toHaveAttribute('data-icon', 'key');
+        await expect(iconOf(page.getByRole('button', { name: 'Set primary body' }))).toHaveAttribute('data-icon', 'city');
         // Members see their own ban.
         await expect(fact(page, 'Event application ban')).toHaveText('No active ban');
     });
@@ -273,12 +275,14 @@ test.describe('member page', () => {
 
         await expect(fact(page, 'Event application ban')).toHaveText('Until 2027-03-20 10:00');
         await expect(page.getByRole('button', { name: 'Lift event application ban' })).toBeVisible();
+        await expect(iconOf(page.getByRole('button', { name: 'Lift event application ban' }))).toHaveAttribute('data-icon', 'rotate-left');
 
         showMember(api, me, ALEX({ event_application_ban: eventApplicationBan({ ban_until: iso(-1, now) }) }), { global: ['global:update_application_ban:member'] });
         await page.reload();
 
         await expect(fact(page, 'Event application ban')).toHaveText('No active ban');
         await expect(page.getByRole('button', { name: 'Ban event applications' })).toBeVisible();
+        await expect(iconOf(page.getByRole('button', { name: 'Ban event applications' }))).toHaveAttribute('data-icon', 'ban');
     });
 
     test('deleting asks first, then goes to the members list', async ({ page, api, me }) => {
@@ -319,6 +323,7 @@ test.describe('member page', () => {
         api.on('PUT core /members/:id/active', ({ body: sent }) => ({ json: ok(ALEX({ active: (sent as { active: boolean }).active })), delayMs: 1000 }));
         await page.goto('/members/alex.member');
 
+        await expect(iconOf(page.getByRole('button', { name: 'Suspend user' }))).toHaveAttribute('data-icon', 'user-slash');
         await page.getByRole('button', { name: 'Suspend user' }).click();
         const suspend = dialog(page, 'Suspend user');
         await expect(suspend).toContainText('Are you sure you want to suspend this user?');
@@ -330,6 +335,7 @@ test.describe('member page', () => {
         await expect(toast(page, 'User is suspended.')).toBeVisible();
         await expect(fact(page, 'Login suspended?')).toHaveText('Yes');
 
+        await expect(iconOf(page.getByRole('button', { name: 'Activate user' }))).toHaveAttribute('data-icon', 'user-check');
         await page.getByRole('button', { name: 'Activate user' }).click();
         const activate = dialog(page, 'Activate user');
         await expect(activate).toContainText('Are you sure you want to activate this user?');
@@ -369,6 +375,7 @@ test.describe('member page', () => {
         api.on('PUT core /members/:id/superadmin', ({ body: sent }) => ({ json: ok(ALEX({ superadmin: (sent as { superadmin: boolean }).superadmin })), delayMs: 1000 }));
         await page.goto('/members/alex.member');
 
+        await expect(iconOf(page.getByRole('button', { name: 'Add superadmin status' }))).toHaveAttribute('data-icon', 'user-shield');
         await page.getByRole('button', { name: 'Add superadmin status' }).click();
         const add = dialog(page, 'Add superadmin status');
         await expect(add).toContainText('Are you sure you want to add superadmin status for this user?');
@@ -380,6 +387,7 @@ test.describe('member page', () => {
         await expect(toast(page, 'User has superadmin powers')).toBeVisible();
         await expect(fact(page, 'Is superadmin?')).toHaveText('Yes');
 
+        await expect(iconOf(page.getByRole('button', { name: 'Remove superadmin status' }))).toHaveAttribute('data-icon', 'user-shield');
         await page.getByRole('button', { name: 'Remove superadmin status' }).click();
         const remove = dialog(page, 'Remove superadmin status');
         await expect(remove).toContainText('Are you sure you want to remove superadmin status for this user?');

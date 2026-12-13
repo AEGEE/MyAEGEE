@@ -34,7 +34,7 @@
               class="button is-fullwidth is-warning"
             >
               <span>Change password</span>
-              <span class="icon"><font-awesome-icon icon="edit" /></span>
+              <span class="icon"><font-awesome-icon icon="key" /></span>
             </router-link>
           </div>
 
@@ -58,7 +58,7 @@
           <div class="field is-grouped" v-if="can.edit">
             <button type="button" class="button is-fullwidth is-warning" @click="editPrimaryBodyModal()">
               <span>Set primary body</span>
-              <span class="icon"><font-awesome-icon icon="edit" /></span>
+              <span class="icon"><font-awesome-icon icon="city" /></span>
             </button>
           </div>
 
@@ -72,7 +72,7 @@
               @click="askToggleActive()"
             >
               <span>Suspend user</span>
-              <span class="icon"><font-awesome-icon icon="minus" /></span>
+              <span class="icon"><font-awesome-icon icon="user-slash" /></span>
             </button>
 
             <button
@@ -84,7 +84,7 @@
               @click="askToggleActive()"
             >
               <span>Activate user</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
+              <span class="icon"><font-awesome-icon icon="user-check" /></span>
             </button>
           </div>
 
@@ -97,7 +97,7 @@
               @click="askSetEventApplicationBan()"
             >
               <span>Ban event applications</span>
-              <span class="icon"><font-awesome-icon icon="minus" /></span>
+              <span class="icon"><font-awesome-icon icon="ban" /></span>
             </button>
           </div>
 
@@ -110,7 +110,7 @@
               @click="askLiftEventApplicationBan()"
             >
               <span>Lift event application ban</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
+              <span class="icon"><font-awesome-icon icon="rotate-left" /></span>
             </button>
           </div>
 
@@ -124,7 +124,7 @@
               @click="askToggleSuperadmin()"
             >
               <span>Add superadmin status</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
+              <span class="icon"><font-awesome-icon icon="user-shield" /></span>
             </button>
 
             <button
@@ -136,7 +136,7 @@
               @click="askToggleSuperadmin()"
             >
               <span>Remove superadmin status</span>
-              <span class="icon"><font-awesome-icon icon="minus" /></span>
+              <span class="icon"><font-awesome-icon icon="user-shield" /></span>
             </button>
           </div>
 

@@ -6,7 +6,7 @@ import {
     eqacPermissions, europeanStatusPermissions, event, eventOrganizerPermissions, eventPermissions, organizedEvent, organizerPermissions, type Event, type EventPermissions
 } from '../support/factories/events.ts';
 import { delayMapLibrary, mockMap } from '../support/map.ts';
-import { freezeTime, openAccountMenu, openMenu, toast } from '../support/shell.ts';
+import { freezeTime, iconOf, openAccountMenu, openMenu, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -78,6 +78,7 @@ test.describe('event page', () => {
         await page.goto('/events/spring-training');
 
         await expect(page.getByRole('link', { name: 'Manage my application' })).toHaveAttribute('href', '/events/spring-training/applications/me');
+        await expect(iconOf(page.getByRole('link', { name: 'Manage my application' }))).toHaveAttribute('data-icon', 'file-lines');
         // and doesn't see the organiser actions.
         for (const action of ['View applications', 'Edit event']) {
             await expect(page.getByRole('link', { name: action })).toHaveCount(0);
@@ -140,6 +141,7 @@ test.describe('event page', () => {
         await expect(page.getByRole('link', { name: 'View applications' })).toHaveAttribute('href', '/events/org-1/participants');
         await expect(page.getByRole('link', { name: 'Edit event' })).toHaveAttribute('href', '/events/org-1/edit');
         await expect(page.getByRole('button', { name: 'Unpublish' })).toBeVisible();
+        await expect(iconOf(page.getByRole('button', { name: 'Unpublish' }))).toHaveAttribute('data-icon', 'eye-slash');
         await expect(page.getByRole('button', { name: 'Delete event' })).toBeVisible();
         // Approving only makes sense for submitted events.
         await expect(page.getByRole('button', { name: 'Approve event' })).toHaveCount(0);
@@ -172,6 +174,7 @@ test.describe('event page', () => {
         showEvent(api, event({ id: 9, url: 'draft-1', status: 'draft', budget: null, programme: null }), organizerPermissions());
         await page.goto('/events/draft-1');
 
+        await expect(iconOf(page.getByRole('button', { name: 'Ask for approval' }))).toHaveAttribute('data-icon', 'paper-plane');
         await page.getByRole('button', { name: 'Ask for approval' }).click();
 
         await expect(toast(page, 'Please set the budget for the event in the event settings.')).toBeVisible();
@@ -190,6 +193,7 @@ test.describe('event page', () => {
         });
         await page.goto('/events/draft-1');
 
+        await expect(iconOf(page.getByRole('button', { name: 'Ask for approval' }))).toHaveAttribute('data-icon', 'paper-plane');
         await page.getByRole('button', { name: 'Ask for approval' }).click();
         await page.getByRole('alertdialog').getByRole('button', { name: 'Change status' }).click();
 
@@ -261,6 +265,7 @@ test.describe('event page', () => {
         });
         await page.goto('/events/nwm-1');
 
+        await expect(iconOf(page.getByRole('button', { name: 'Request changes' }))).toHaveAttribute('data-icon', 'rotate-left');
         await page.getByRole('button', { name: 'Request changes' }).click();
         await page.getByRole('alertdialog', { name: 'Change status' }).getByRole('button', { name: 'Change status' }).click();
 

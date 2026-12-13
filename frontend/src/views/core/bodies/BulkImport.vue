@@ -34,7 +34,7 @@
 
           <b-table-column label="Delete user" v-slot="props">
             <button type="button" v-if="!props.row.status" @click="members.splice(props.index, 1)" class="button is-danger is-small">
-              <span class="icon"><font-awesome-icon icon="minus" /></span>
+              <span class="icon"><font-awesome-icon icon="times" /></span>
               <span>Delete user</span>
             </button>
           </b-table-column>

@@ -12,7 +12,7 @@ import {
     type MyCandidature, type PositionWithCandidates
 } from '../support/factories/statutory-candidates.ts';
 import { statutoryEvent, statutoryEventPermissions, type StatutoryEvent } from '../support/factories/statutory-events.ts';
-import { cellOf, dialog, expectEmptyTable, tableRows, toast } from '../support/shell.ts';
+import { cellOf, dialog, expectEmptyTable, iconOf, tableRows, toast } from '../support/shell.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -277,6 +277,7 @@ test.describe('the positions of an Agora', () => {
             await expect(page.getByRole('combobox', { name: 'Status of Juridical Commission' })).toHaveValue('closed');
             await expect(positionRow(page, 'Comité Directeur').getByRole('button', { name: 'Edit position Comité Directeur' })).toBeVisible();
             await expect(positionRow(page, 'Comité Directeur').getByRole('button', { name: 'Delete position Comité Directeur' })).toBeVisible();
+            await expect(iconOf(positionRow(page, 'Comité Directeur').getByRole('button', { name: 'Delete position Comité Directeur' }))).toHaveAttribute('data-icon', 'xmark');
 
             await selectPosition(page, 'Comité Directeur');
             const table = candidatesTable(page);

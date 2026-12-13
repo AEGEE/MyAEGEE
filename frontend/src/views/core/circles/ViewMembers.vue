@@ -42,7 +42,7 @@
               class="button is-small is-danger"
               :aria-label="'Delete ' + props.row.user.first_name + ' ' + props.row.user.last_name"
               @click="askDeleteMember(props.row)">
-              <span class="icon"><font-awesome-icon icon="minus" /></span>
+              <span class="icon"><font-awesome-icon icon="times" /></span>
               <span>Delete</span>
             </button>
           </b-table-column>

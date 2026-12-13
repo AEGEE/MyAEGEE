@@ -57,7 +57,7 @@
               class="button is-fullwidth"
             >
               <span>Manage application</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
+              <span class="icon"><font-awesome-icon icon="file-lines" /></span>
             </router-link>
           </div>
 
@@ -117,7 +117,7 @@
           >
             <button type="button" class="button is-fullwidth is-warning" @click="askChangeStatus('first submission')">
               <span>Submit first draft</span>
-              <span class="icon"><font-awesome-icon icon="sign-in-alt" /></span>
+              <span class="icon"><font-awesome-icon icon="paper-plane" /></span>
             </button>
           </div>
 
@@ -128,7 +128,7 @@
           >
             <button type="button" class="button is-fullwidth is-warning" @click="askChangeStatus('second submission')">
               <span>Submit second draft</span>
-              <span class="icon"><font-awesome-icon icon="sign-in-alt" /></span>
+              <span class="icon"><font-awesome-icon icon="paper-plane" /></span>
             </button>
           </div>
 
@@ -139,7 +139,7 @@
           >
             <button type="button" class="button is-fullwidth is-warning" @click="askChangeStatus('second submission')">
               <span>Submit event for second approval</span>
-              <span class="icon"><font-awesome-icon icon="sign-in-alt" /></span>
+              <span class="icon"><font-awesome-icon icon="paper-plane" /></span>
             </button>
           </div>
 
@@ -172,7 +172,7 @@
           >
             <button type="button" class="button is-fullwidth is-danger" @click="askChangeStatus('first draft')">
               <span>Reject first submission</span>
-              <span class="icon"><font-awesome-icon icon="times-circle" /></span>
+              <span class="icon"><font-awesome-icon icon="rotate-left" /></span>
             </button>
           </div>
 
@@ -183,7 +183,7 @@
           >
             <button type="button" class="button is-fullwidth is-danger" @click="askChangeStatus('second draft')">
               <span>Reject second submission</span>
-              <span class="icon"><font-awesome-icon icon="times-circle" /></span>
+              <span class="icon"><font-awesome-icon icon="rotate-left" /></span>
             </button>
           </div>
 
@@ -194,7 +194,7 @@
           >
             <button type="button" class="button is-fullwidth is-info" @click="askChangePublication('minimal')">
               <span>Publish minimal event</span>
-              <span class="icon"><font-awesome-icon icon="globe" /></span>
+              <span class="icon"><font-awesome-icon icon="eye" /></span>
             </button>
           </div>
 
@@ -205,7 +205,7 @@
           >
             <button type="button" class="button is-fullwidth is-info" @click="askChangePublication('full')">
               <span>Publish full event</span>
-              <span class="icon"><font-awesome-icon icon="globe" /></span>
+              <span class="icon"><font-awesome-icon icon="eye" /></span>
             </button>
           </div>
 
@@ -216,7 +216,7 @@
           >
             <button type="button" class="button is-fullwidth is-danger" @click="askChangePublication('none')">
               <span>Unpublish event</span>
-              <span class="icon"><font-awesome-icon icon="pen" /></span>
+              <span class="icon"><font-awesome-icon icon="eye-slash" /></span>
             </button>
           </div>
 

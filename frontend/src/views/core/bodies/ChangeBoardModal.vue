@@ -84,7 +84,7 @@
         </b-autocomplete>
 
         <b-button v-if="!position.required" class="button is-danger" :aria-label="'Remove the position ' + (position.function || 'New position')" @click="deletePosition(index)">
-          <span class="white"><font-awesome-icon :icon="['fa', 'trash-alt']" /></span>
+          <span class="white"><font-awesome-icon :icon="['fa', 'times']" /></span>
         </b-button>
       </b-field>
 

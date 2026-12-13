@@ -6,7 +6,7 @@ import { FIXED_NOW, iso, ok, validationError } from '../support/factories/base.t
 import { bodyMembership, payment, type BodyMembership, type Payment } from '../support/factories/core.ts';
 import { bodyDetail } from '../support/factories/core-bodies.ts';
 import type { ApiMock } from '../support/api-mock.ts';
-import { cellOf, dialog, fillDate, freezeTime, permissionsFor, sortBy, tableRows, toast } from '../support/shell.ts';
+import { cellOf, dialog, fillDate, freezeTime, iconOf, permissionsFor, sortBy, tableRows, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const membership = (first: string, last: string, overrides: Partial<BodyMembership> = {}): BodyMembership => {
@@ -46,6 +46,8 @@ test.describe('membership fees of a body', () => {
         await expect(await cellOf(table, rowOf(page, 'Bob Bee'), 'Last payment exp. date')).toHaveText('');
         await expect(rowOf(page, 'Ann Able').getByRole('button', { name: 'View or manage payments' })).toBeVisible();
         await expect(rowOf(page, 'Ann Able').getByRole('button', { name: 'Add fee payment' })).toBeVisible();
+        await expect(iconOf(rowOf(page, 'Ann Able').getByRole('button', { name: 'View or manage payments' }))).toHaveAttribute('data-icon', 'coins');
+        await expect(iconOf(rowOf(page, 'Ann Able').getByRole('button', { name: 'Add fee payment' }))).toHaveAttribute('data-icon', 'coins');
         await expect.poll(() => api.callsTo('GET core /bodies/:id/payments')[0].params).toEqual({ id: '1' });
     });
 
@@ -136,6 +138,7 @@ test.describe('membership fees of a body', () => {
         await memberRow.getByRole('button', { name: 'View or manage payments' }).click();
         const modal = dialog(page, 'Fee payments for Ann <b>Able</b>');
         const latest = tableRows(modal.getByRole('table')).filter({ hasText: '502' });
+        await expect(iconOf(latest.getByRole('button', { name: 'Delete' }))).toHaveAttribute('data-icon', 'xmark');
         await latest.getByRole('button', { name: 'Delete' }).click();
 
         const confirm = dialog(page, 'Deleting a fee');
