@@ -36,7 +36,6 @@ const ALEX = (overrides: Partial<Member> = {}) => member({
 const showMember = (api: ApiMock, me: Member | null, data: Member) => {
     api.on('GET core /members/:id', ({ params }) => ({ json: ok(params.id === 'me' ? me : data) }));
     permissionsFor(api, 'members', data.username, ['global:update:member']);
-    for (const { id } of data.bodies) permissionsFor(api, 'bodies', id, []);
 };
 
 const memberLoads = (api: ApiMock) => api.callsTo('GET core /members/:id').filter((call) => call.params.id !== 'me').length;
@@ -50,6 +49,7 @@ test.describe('changing the picture', () => {
         await page.getByRole('button', { name: 'Change picture' }).click();
         const modal = dialog(page, 'Change picture');
         await expect(modal).toContainText('Not set.');
+        await expect(modal).toContainText('We keep the original and display a smaller copy.');
         // Nothing to upload or delete yet.
         await expect(modal.getByRole('button', { name: 'Upload' })).toBeDisabled();
         await expect(modal.getByRole('button', { name: 'Delete' })).toBeDisabled();
@@ -82,7 +82,7 @@ test.describe('changing the picture', () => {
 
     test('deletes the picture and shows the page again', async ({ page, api, me }) => {
         showMember(api, me, ALEX({ image: 'alex.png' }));
-        api.url('GET', '/media/core/headimages/*', { status: 404, json: { success: false, message: 'Not found' } });
+        api.on('GET core /members/:id/image', { status: 404, json: { success: false, message: 'Not found' } });
         api.json('DELETE core /members/:id/image', { success: true, message: 'File removed successfully', data: null });
         await page.goto('/members/alex.member');
 
@@ -98,7 +98,7 @@ test.describe('changing the picture', () => {
 
     test('a picture that cannot be deleted stays, and the dialog closes with ×', async ({ page, api, me }) => {
         showMember(api, me, ALEX({ image: 'alex.png' }));
-        api.url('GET', '/media/core/headimages/*', { status: 404, json: { success: false, message: 'Not found' } });
+        api.on('GET core /members/:id/image', { status: 404, json: { success: false, message: 'Not found' } });
         api.on('DELETE core /members/:id/image', { status: 403, json: forbidden('Permission update:member is required, but not present.') });
         await page.goto('/members/alex.member');
 

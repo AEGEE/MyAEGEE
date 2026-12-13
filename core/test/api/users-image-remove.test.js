@@ -69,6 +69,7 @@ describe('Users image remove', () => {
 
         const oldImgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
         expect(fs.existsSync(oldImgPath)).toEqual(false);
+        expect(fs.existsSync(oldImgPath + '.webp')).toEqual(false);
 
         userFromDb = await User.findByPk(user.id);
         expect(userFromDb.image).toEqual(null);

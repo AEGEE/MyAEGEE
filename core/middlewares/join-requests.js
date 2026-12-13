@@ -21,7 +21,7 @@ exports.listAllJoinRequests = async (req, res) => {
         },
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, JoinRequest),
-        include: [User]
+        include: [User.scope('withoutImage')]
     });
 
     return res.json({

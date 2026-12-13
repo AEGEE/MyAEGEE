@@ -147,7 +147,7 @@ exports.fetchMembership = async (req, res, next) => {
             id,
             body_id: req.currentBody.id
         },
-        include: [User]
+        include: [User.scope('withoutImage')]
     });
     if (!membership) {
         return errors.makeNotFoundError(res, 'Membership is not found.');

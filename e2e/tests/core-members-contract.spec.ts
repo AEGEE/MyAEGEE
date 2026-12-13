@@ -21,10 +21,11 @@ test.describe('member page factories match the real API', () => {
         const list = await api.call<Envelope<Row[]>>('admin', 'GET', `/api/core/members?query=${encodeURIComponent(username)}&limit=30&offset=0&sort=id&direction=asc`);
         expectStatus(list, 200);
         expect(list.body.data).toHaveLength(1);
-        // Every optional field filled, as null isn't compared.
-        const filled = memberListItem({ about_me: 'x', image: 'picture.png', gsuite_id: 'example-x@aegee.eu', campaign_id: 1 });
-        expectShape('memberListItem', filled, list.body.data[0]);
-        expectShape('okList', okList([filled]), list.body);
+        // Pictures are always hidden, even though fillAntenna uploaded one.
+        const filled = memberListItem({ about_me: 'x', image: null, gsuite_id: 'example-x@aegee.eu', campaign_id: 1 });
+        expect(list.body.data[0].image).toBeNull();
+        expectShape('memberListItem', filled, list.body.data[0], { gaps: { '$.image': 'member lists always hide pictures' } });
+        expectShape('okList', okList([filled]), list.body, { gaps: { '$.data[0].image': 'member lists always hide pictures' } });
         // Bodies and circles are not part of a row.
         expect(Object.keys(list.body.data[0])).not.toContain('bodies');
         expect(Object.keys(list.body.data[0])).not.toContain('circles');

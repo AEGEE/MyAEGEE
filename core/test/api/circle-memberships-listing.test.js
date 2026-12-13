@@ -16,7 +16,7 @@ describe('Circle memberships list', () => {
     });
 
     test('should succeed when everything is okay', async () => {
-        const user = await generator.createUser({ superadmin: true });
+        const user = await generator.createUser({ superadmin: true, image: 'private.jpg' });
         const token = await generator.createAccessToken(user);
 
         const circle = await generator.createCircle();
@@ -36,6 +36,8 @@ describe('Circle memberships list', () => {
         expect(res.body).not.toHaveProperty('errors');
 
         expect(res.body.data.length).toEqual(1);
+        expect(res.body.data[0].user.image).toBeNull();
+        expect(res.body.data[0].user).not.toHaveProperty('password');
         expect(res.body.data[0].id).toEqual(membership.id);
     });
 

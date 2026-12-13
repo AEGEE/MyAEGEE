@@ -713,7 +713,13 @@ export interface paths {
          *     is only there for the member themselves and for holders of
          *     `global:update_application_ban:member`; it is null without an active ban.
          *
-         *     With only `view_members:body` the answer has just the id, names and addresses.
+         *     With only `view_members:body` the answer has just the id, names, addresses and
+         *     profile picture.
+         *
+         *     In both shapes the profile picture is only there for the member themselves, for
+         *     members who share a body with them, for the boards of the bodies they asked to join
+         *     (`join_request:view:member`) and for holders of `global:view:member`. For everybody
+         *     else `image` is null.
          */
         get: operations["getMember"];
         /**
@@ -745,7 +751,7 @@ export interface paths {
         put?: never;
         /**
          * Upload the profile picture of a member
-         * @description A PNG or JPEG of at most 5 MB. Replaces the picture the member had.
+         * @description A PNG or JPEG of at most 5 MB and 64 megapixels. Keeps the original privately and replaces both files.
          */
         post: operations["uploadMemberImage"];
         delete?: never;
@@ -764,7 +770,12 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Read the profile picture of a member
+         * @description The same profile and picture visibility rules as getMember apply on every request.
+         *     The WebP fits within 512 by 512 pixels. Original uploads are private.
+         */
+        get: operations["getMemberImage"];
         put?: never;
         post?: never;
         /** Remove the profile picture of a member */
@@ -1621,7 +1632,7 @@ export interface components {
             /** @constant */
             success: true;
             message: string;
-            /** @description The file name of the profile picture, null after removing it. */
+            /** @description The file name of the profile picture, null after removal or without viewing rights. */
             data: string | null;
         };
         /**
@@ -1651,7 +1662,7 @@ export interface components {
             gender: string | null;
             phone: string | null;
             address: string | null;
-            /** @description The file name of the profile picture. */
+            /** @description The picture file name. Always null in member lists. Use getMemberImage to retrieve the picture. */
             image: string | null;
             about_me: string | null;
             primary_email: components["schemas"]["UserPrimaryEmail"];
@@ -1703,6 +1714,8 @@ export interface components {
             last_name: string;
             email: string;
             notification_email: string | null;
+            /** @description The picture file name. Always null in member lists. Use getMemberImage to retrieve the picture. */
+            image: string | null;
         };
         UserLookup: {
             id: number;
@@ -4152,7 +4165,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The picture is stored. `data` is its file name. */
+            /** @description The picture is stored. `data` is its file name if the caller may view it, otherwise null. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4173,6 +4186,39 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+        };
+    };
+    getMemberImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A member id, a username (in any case), or `me` for the current member. Express routes all three through this path. */
+                user_id: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The resized profile picture. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": string;
+                };
+            };
+            /** @description The viewer still has access and the cached picture has not changed. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     deleteMemberImage: {

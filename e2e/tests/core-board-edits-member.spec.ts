@@ -1,5 +1,5 @@
 // What a board may do with its own antenna, against the real core: the permissions it holds in
-// the antenna (`GET /bodies/:id/my_permissions`) let it edit a member of the antenna, but not
+// the antenna (`GET /members/:id/my_permissions`) let it edit a member of the antenna, but not
 // delete them, and edit the antenna's description. How the pages behave in detail is in the
 // mocked-API suite (ui/core/).
 import { test, expect, loginInBrowser } from '../support/api.ts';

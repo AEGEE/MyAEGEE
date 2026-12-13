@@ -15,7 +15,7 @@ exports.listCircleMembers = async (req, res) => {
         },
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, CircleMembership),
-        include: [User]
+        include: [User.scope('withoutImage')]
     });
 
     return res.json({

@@ -10,6 +10,8 @@ const errors = require('../lib/errors');
 const logger = require('../lib/logger');
 const mailer = require('../lib/mailer');
 const { sequelize, Sequelize } = require('../lib/sequelize');
+const { removePicture } = require('../lib/imageserv');
+const { hideImageIfNotAllowed } = require('../lib/member-picture');
 
 const MAX_EVENT_APPLICATION_BAN_MONTHS = 3;
 
@@ -32,7 +34,7 @@ exports.listAllUsers = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission global:view:member is required, but not present.');
     }
 
-    const result = await User.findAndCountAll({
+    const result = await User.scope('withoutImage').findAndCountAll({
         where: helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER),
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, User)
@@ -167,7 +169,7 @@ exports.listAllUnconfirmedUsers = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission global:view_unconfirmed:member is required, but not present.');
     }
 
-    const result = await User.findAndCountAll({
+    const result = await User.scope('withoutImage').findAndCountAll({
         where: {
             ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER),
             mail_confirmed_at: null
@@ -186,6 +188,7 @@ exports.listAllUnconfirmedUsers = async (req, res) => {
 exports.getUser = async (req, res) => {
     if (!req.permissions.hasPermission('view:member') && req.user.id !== req.currentUser.id) {
         if (req.permissions.hasPermission('view_members:body')) {
+            hideImageIfNotAllowed(req, req.currentUser);
             return res.json({
                 success: true,
                 data: {
@@ -193,7 +196,8 @@ exports.getUser = async (req, res) => {
                     first_name: req.currentUser.first_name,
                     last_name: req.currentUser.last_name,
                     email: req.currentUser.email,
-                    notification_email: req.currentUser.notification_email
+                    notification_email: req.currentUser.notification_email,
+                    image: req.currentUser.image
                 }
             });
         }
@@ -201,6 +205,7 @@ exports.getUser = async (req, res) => {
     }
 
     await addActiveEventApplicationBan(req, req.currentUser);
+    hideImageIfNotAllowed(req, req.currentUser);
 
     return res.json({
         success: true,
@@ -283,6 +288,7 @@ exports.updateUser = async (req, res) => {
 
     await req.currentUser.update(req.body, { fields });
     await req.currentUser.reload();
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
@@ -295,6 +301,9 @@ exports.deleteUser = async (req, res) => {
     }
 
     await req.currentUser.destroy();
+    if (req.currentUser.image) {
+        await removePicture(req.currentUser.image);
+    }
     return res.json({
         success: true,
         message: 'User is deleted.'
@@ -346,6 +355,7 @@ exports.setUserActive = async (req, res) => {
     }
 
     await req.currentUser.update({ active: req.body.active });
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
@@ -426,6 +436,7 @@ exports.setUserSuperadmin = async (req, res) => {
     }
 
     await req.currentUser.update({ superadmin: req.body.superadmin });
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
@@ -447,6 +458,7 @@ exports.confirmUser = async (req, res) => {
         await MailConfirmation.destroy({ where: { user_id: req.currentUser.id }, transaction: t });
     });
 
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser
@@ -481,6 +493,7 @@ exports.setPrimaryBody = async (req, res) => {
     // The answer shows the primary body that is stored now, not the one that was loaded before the update.
     req.currentUser.setDataValue('primary_body', await req.currentUser.getPrimary_body());
 
+    hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
         data: req.currentUser

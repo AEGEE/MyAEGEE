@@ -38,7 +38,6 @@ test.describe('changing the password', () => {
         api.on('PUT core /members/:id/password', { json: { success: true, message: 'The password was changed.' }, delayMs: 500 });
         // The own profile that comes after.
         permissionsFor(api, 'members', 'me', []);
-        permissionsFor(api, 'bodies', 1, []);
         await page.goto('/members/edituser');
 
         await fillPasswords(page, 'the old one', 'a new password');

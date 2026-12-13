@@ -181,6 +181,15 @@ describe('Local permissions and other bodies', () => {
         });
     });
 
+    test.each(['view:member', 'view_members:body'])('the picture stays private with %s in another body', async (permission) => {
+        await grant(data.otherBody, permission);
+        const res = await request({
+            path: '/members/' + data.member.id + '/image',
+            headers: { 'X-Auth-Token': token.value }
+        });
+        expect(res.statusCode).toEqual(403);
+    });
+
     describe('the short profile of a member', () => {
         const getMember = () => request({
             path: '/members/' + data.member.id,
@@ -202,7 +211,7 @@ describe('Local permissions and other bodies', () => {
             const res = await getMember();
 
             expect(res.statusCode).toEqual(200);
-            expect(Object.keys(res.body.data).sort()).toEqual(['email', 'first_name', 'id', 'last_name', 'notification_email']);
+            expect(Object.keys(res.body.data).sort()).toEqual(['email', 'first_name', 'id', 'image', 'last_name', 'notification_email']);
         });
     });
 });
