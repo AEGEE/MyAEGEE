@@ -20,6 +20,7 @@ const VoteAuthorisation = require('./VoteAuthorisation');
 const VotingBodyAllotment = require('./VotingBodyAllotment');
 const VotingDelegateVote = require('./VotingDelegateVote');
 const VotingOption = require('./VotingOption');
+const Proposal = require('./Proposal');
 
 Event.hasMany(Application, { foreignKey: 'event_id' });
 Event.hasMany(MembersList, { foreignKey: 'event_id' });
@@ -82,6 +83,12 @@ VotingOption.belongsTo(Voting, { foreignKey: 'voting_id' });
 Candidate.hasMany(VotingOption, { foreignKey: 'candidate_id' });
 VotingOption.belongsTo(Candidate, { foreignKey: 'candidate_id' });
 
+Event.hasMany(Proposal, { foreignKey: 'event_id' });
+Proposal.belongsTo(Event, { foreignKey: 'event_id' });
+
+Proposal.hasMany(Voting, { foreignKey: 'proposal_id' });
+Voting.belongsTo(Proposal, { foreignKey: 'proposal_id' });
+
 const models = [
     Event,
     Application,
@@ -100,7 +107,8 @@ const models = [
     VoteAuthorisation,
     VotingBodyAllotment,
     VotingDelegateVote,
-    VotingOption
+    VotingOption,
+    Proposal
 ];
 
 // The length of a string column (255 unless the model says otherwise), also for the
@@ -266,4 +274,5 @@ module.exports = {
     VotingBodyAllotment,
     VotingDelegateVote,
     VotingOption,
+    Proposal,
 };

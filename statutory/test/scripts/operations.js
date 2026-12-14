@@ -96,7 +96,9 @@ const requests = {
     createVoting: (fixtures) => ({ body: generator.generateVoting({}, fixtures.event) }),
     updateVoting: () => ({ body: { title: 'A new title' } }),
     markVotingAmendment: () => ({ body: { amendment_submitted: true } }),
-    submitMyVote: () => ({ body: { in_favour: 1 } })
+    submitMyVote: () => ({ body: { in_favour: 1 } }),
+    submitProposal: () => ({ body: generator.generateProposal() }),
+    setProposalStatus: () => ({ body: { status: 'admissible' } })
 };
 
 // One of everything a path can name, around a published Agora that is open for
@@ -159,6 +161,7 @@ exports.createFixtures = async () => {
     }, event);
     const closedVoting = await generator.closeVoting(await generator.createOpenVoting({}, event));
 
+    const proposal = await generator.createProposal({}, event);
     const questionLine = await generator.createQuestionLine({}, event);
     const question = await generator.createQuestion({ application_id: application.id }, questionLine);
 
@@ -180,7 +183,8 @@ exports.createFixtures = async () => {
             plenary_id: plenary.id,
             question_line_id: questionLine.id,
             question_id: question.id,
-            voting_id: openVoting.id
+            voting_id: openVoting.id,
+            proposal_id: proposal.id
         },
         // Operations that need a voting in another state than the open one.
         operationPathValues: {

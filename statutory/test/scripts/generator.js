@@ -18,7 +18,8 @@ const {
     VoteAuthorisation,
     VotingBodyAllotment,
     VotingDelegateVote,
-    VotingOption
+    VotingOption,
+    Proposal
 } = require('../../models');
 const votingLifecycle = require('../../lib/voting_lifecycle');
 
@@ -285,6 +286,22 @@ exports.generateVoting = (options = {}, event = null) => {
     return options;
 };
 
+// A proposal as its proposer submits it: a title, the names of the proposers, the part of the CIA it
+// changes and a link to its text. By default a part other than the Statutes or a working format.
+exports.generateProposal = (options = {}, event = null) => {
+    if (notSet(options.title)) options.title = faker.lorem.sentence();
+    if (notSet(options.proposers)) options.proposers = faker.person.fullName() + ' on behalf of AEGEE-' + faker.location.city();
+    if (notSet(options.cia_part)) options.cia_part = 'other';
+    if (notSet(options.text_url)) options.text_url = faker.internet.url();
+    if (notSet(options.created_by)) options.created_by = faker.number.int({ min: 100, max: 999 });
+
+    if (event && event.id) {
+        options.event_id = event.id;
+    }
+
+    return options;
+};
+
 // An election: a voting of kind 'election' for a position, by default for 2 seats with the
 // threshold of a commission. There is no majority: the result is per candidate.
 exports.generateElection = (options = {}, event = null) => {
@@ -386,6 +403,16 @@ exports.createAgoraStartingIn = async (days, options = {}) => {
     return event.reload();
 };
 
+// A proposal starts as submitted; with status 'admissible' or 'inadmissible' (and jc_reason), the JC then decides on it.
+exports.createProposal = async (options = {}, event = null) => {
+    const { status, jc_reason: jcReason, ...fields } = options;
+    const proposal = await Proposal.create(exports.generateProposal(fields, event));
+    if (status && status !== 'submitted') {
+        await proposal.update({ status, jc_reason: jcReason });
+    }
+    return proposal;
+};
+
 exports.createVoting = (options = {}, event = null) => {
     return Voting.create(exports.generateVoting(options, event));
 };
@@ -446,6 +473,9 @@ exports.closeVoting = async (voting) => {
 
 exports.clearAll = async () => {
     await VoteAuthorisation.destroy({ where: {}, truncate: { cascade: true } });
+    // Proposals and votings point to each other (votings.proposal_id, proposals.decided_by_voting_id),
+    // so they go together, in one TRUNCATE that also takes everything that points to a voting.
+    await Proposal.destroy({ truncate: true, cascade: true });
     await VotingDelegateVote.destroy({ where: {}, truncate: { cascade: true } });
     await VotingBodyAllotment.destroy({ where: {}, truncate: { cascade: true } });
     await Voting.destroy({ where: {}, truncate: { cascade: true } });

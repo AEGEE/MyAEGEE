@@ -1540,6 +1540,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{event_id}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The proposals of an Agora that the caller may see
+         * @description Everybody sees the admissible proposals, also once withdrawn. A proposal that is not
+         *     (yet) admissible is only listed for its proposer and the JC, and only they see the reason of the JC.
+         */
+        get: operations["listProposals"];
+        put?: never;
+        /**
+         * Submit a proposal for the Agora
+         * @description The submitter is the proposer. Its status is `submitted` until the JC decides on it.
+         */
+        post: operations["submitProposal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a proposal of the event. Anything but a number answers 400. */
+                proposal_id: components["parameters"]["ProposalId"];
+            };
+            cookie?: never;
+        };
+        /** One proposal */
+        get: operations["getProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/proposals/{proposal_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a proposal of the event. Anything but a number answers 400. */
+                proposal_id: components["parameters"]["ProposalId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Make a proposal admissible or inadmissible, or withdraw it
+         * @description Only the JC makes a proposal admissible or inadmissible (with a reason for inadmissible);
+         *     the proposer or the JC withdraws it. The database refuses a step that is not allowed: 409 says why.
+         */
+        put: operations["setProposalStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{event_id}/votes-amounts/antenna": {
         parameters: {
             query?: never;
@@ -3666,6 +3754,8 @@ export interface components {
         VotingFields: {
             id: number;
             event_id: number;
+            /** @description The proposal a voting of kind proposal is about, if it points to one. */
+            proposal_id: number | null;
             /** @enum {string} */
             kind: "proposal" | "rollcall" | "election";
             title: string;
@@ -3729,6 +3819,8 @@ export interface components {
             options?: components["schemas"]["ElectionOption"][];
             /** @description Only for whoever manages votings, on a scheduled election that cannot open as it is. */
             ballot_problem?: string | null;
+            /** @description Only for whoever manages votings, on a scheduled voting on a proposal that cannot open as it is. */
+            proposal_problem?: string | null;
         } & components["schemas"]["VotingFields"];
         ElectionOption: {
             id: number;
@@ -3752,6 +3844,7 @@ export interface components {
             phase?: "agora" | "pre_agora";
             concerns_statutes?: boolean;
             follows_voting_id?: number | null;
+            proposal_id?: number | null;
             position_id?: number | null;
             seats?: number | null;
             /** @enum {string|null} */
@@ -3777,6 +3870,7 @@ export interface components {
             phase?: "agora" | "pre_agora";
             concerns_statutes?: boolean;
             follows_voting_id?: number | null;
+            proposal_id?: number | null;
             position_id?: number | null;
             seats?: number | null;
             /** @enum {string|null} */
@@ -4011,6 +4105,57 @@ export interface components {
             body_id: number;
             confirmed_by: number;
         } & components["schemas"]["Timestamps"];
+        Proposal: {
+            id: number;
+            event_id: number;
+            title: string;
+            /** @description The names of the proposers as free text. */
+            proposers: string;
+            /** @enum {string} */
+            cia_part: "statutes" | "working_format" | "other";
+            /** @description A link to the text and the motivation. */
+            text_url: string;
+            /** @description The user who submitted it. */
+            created_by: number;
+            /** @enum {string} */
+            status: "submitted" | "admissible" | "inadmissible" | "withdrawn";
+            /** @description The reason of the JC. Null for everybody but the proposer and the JC. */
+            jc_reason: string | null;
+            /** Format: date-time */
+            admissible_at: string | null;
+            /**
+             * @description What the Agora decided, copied from the voting that decided it.
+             * @enum {string|null}
+             */
+            decision: "accepted" | "rejected" | null;
+            decided_by_voting_id: number | null;
+            /** Format: date-time */
+            decided_at: string | null;
+        } & components["schemas"]["Timestamps"];
+        ProposalResponse: {
+            success: boolean;
+            data: components["schemas"]["Proposal"];
+        };
+        ProposalListResponse: {
+            success: boolean;
+            data: components["schemas"]["Proposal"][];
+        };
+        ProposalInput: {
+            title: string;
+            proposers: string;
+            /** @enum {string} */
+            cia_part: "statutes" | "working_format" | "other";
+            text_url: string;
+        } & {
+            [key: string]: unknown;
+        };
+        ProposalStatusInput: {
+            /** @enum {string} */
+            status: "admissible" | "inadmissible" | "withdrawn";
+            jc_reason?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
         VoteAuthorisationResponse: {
             /** @constant */
             success: true;
@@ -4180,6 +4325,8 @@ export interface components {
         CandidateId: number;
         /** @description The id of a voting of the event. Anything but a number answers 400. */
         VotingId: number;
+        /** @description The id of a proposal of the event. Anything but a number answers 400. */
+        ProposalId: number;
         /** @description The id of a plenary of the event. Anything but a number answers 400. */
         PlenaryId: number;
         /** @description The id of a question line of the event. Anything but a number answers 400. */
@@ -6123,6 +6270,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             413: components["responses"]["BodyTooLarge"];
             415: components["responses"]["BodyUnsupported"];
             422: components["responses"]["ValidationFailed"];
@@ -6546,6 +6694,146 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listProposals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposals in the order they came in. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalListResponse"];
+                };
+            };
+            400: components["responses"]["NotAgora"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    submitProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalInput"];
+            };
+        };
+        responses: {
+            /** @description The new proposal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalResponse"];
+                };
+            };
+            400: components["responses"]["NotAgora"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["BodyTooLarge"];
+            415: components["responses"]["BodyUnsupported"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    getProposal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a proposal of the event. Anything but a number answers 400. */
+                proposal_id: components["parameters"]["ProposalId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    setProposalStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a proposal of the event. Anything but a number answers 400. */
+                proposal_id: components["parameters"]["ProposalId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalStatusInput"];
+            };
+        };
+        responses: {
+            /** @description The proposal after the change. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["BodyTooLarge"];
+            415: components["responses"]["BodyUnsupported"];
+            422: components["responses"]["ValidationFailed"];
         };
     };
     listVotesPerAntenna: {

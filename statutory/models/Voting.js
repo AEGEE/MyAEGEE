@@ -18,6 +18,9 @@ const rules = require('../lib/voting_rules');
 // An election is a voting for a position (position_id): it elects up to seats candidates from the
 // ballot (voting_options), with secret ballots and the threshold of its election_rule instead of
 // a majority. An election is always on the Agora; see lib/elections.js.
+//
+// A voting of kind 'proposal' can point to its proposal on the agenda (proposal_id). The part of the CIA
+// of the proposal then decides the majority and the Statutes flag; see lib/proposals.js.
 
 const isSet = (val) => val !== null && typeof val !== 'undefined';
 
@@ -281,6 +284,12 @@ const Voting = sequelize.define('voting', {
     outcome_reason: {
         allowNull: true,
         type: Sequelize.STRING
+    },
+    // The proposal on the agenda that a voting of kind 'proposal' is about. Optional for now: without it, the
+    // voting works as before. With it, the database checks the rules of a proposal (trigger guard_proposal_voting).
+    proposal_id: {
+        allowNull: true,
+        type: Sequelize.INTEGER
     },
     // The new voting on the Agora of an item that Pre-Agora Voting sent to the Agora.
     follows_voting_id: {

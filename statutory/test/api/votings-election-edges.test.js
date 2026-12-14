@@ -101,6 +101,41 @@ describe('Votings: election edges', () => {
             expect(res.body.data.options.length).toEqual(1);
         });
 
+        test('should replace the ballot of an election with the candidates that the JC gives, in the same position', async () => {
+            const { position, candidate } = await createPosition();
+            const second = await generator.createCandidate({ first_name: 'Candidate', last_name: 'Beta', status: 'approved' }, position);
+            const created = await call('POST', '', electionFields({ position_id: position.id }));
+
+            const res = await call('PUT', '/' + created.body.data.id, { candidates: [second.id] });
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.options.map((option) => option.candidate_id)).toEqual([second.id]);
+            expect(candidate.id).not.toEqual(second.id);
+        });
+
+        test('should take the places of the new position as seats when the JC gives no seats', async () => {
+            const { position } = await createPosition();
+            const created = await call('POST', '', electionFields({ position_id: position.id }));
+            const other = await generator.createPosition({ places: 2 }, event);
+            await generator.createCandidate({ first_name: 'Candidate', last_name: 'Gamma', status: 'approved' }, other);
+
+            const res = await call('PUT', '/' + created.body.data.id, { position_id: other.id });
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data).toMatchObject({ position_id: other.id, seats: 2 });
+        });
+
+        test('should move an election to another position and keep the seats that the JC gives', async () => {
+            const { position } = await createPosition();
+            const created = await call('POST', '', electionFields({ position_id: position.id }));
+            const other = await createPosition();
+
+            const res = await call('PUT', '/' + created.body.data.id, { position_id: other.position.id, seats: 1 });
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data).toMatchObject({ position_id: other.position.id, seats: 1 });
+        });
+
         test('should refuse another position that is not of this Agora when editing', async () => {
             const { position } = await createPosition();
             const created = await call('POST', '', electionFields({ position_id: position.id }));
