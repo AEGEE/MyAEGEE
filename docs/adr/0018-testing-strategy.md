@@ -1,8 +1,9 @@
 # ADR-0018: Testing strategy
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-12-06
 - Proposed by: WikiRik (ADR interview, 2026-12-06)
+- Accepted: 2026-12-14
 
 ## Context
 
@@ -58,7 +59,7 @@ Two later decisions change parts of this: the services move from jest to Vitest 
 
 ## Decision
 
-**Proposed.** WikiRik chose this in the ADR interview; it is open for team review before it is accepted.
+**Accepted (2026-12-14).** WikiRik chose this in the ADR interview; the team reviewed it in #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: Vitest component tests where we can, Playwright only when needed; the coverage gate is rewritten once on React.

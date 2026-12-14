@@ -1,8 +1,9 @@
 # ADR-0016: React frontend stack
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-12-06
 - Proposed by: WikiRik (ADR interview, 2026-12-06)
+- Accepted: 2026-12-14
 
 ## Context
 
@@ -70,7 +71,7 @@ Also:
 
 ## Decision
 
-**Proposed.** WikiRik chose this in the ADR interview; it is open for team review before it is accepted.
+**Accepted (2026-12-14).** WikiRik chose this in the ADR interview; the team reviewed it in #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: adopt the spike with the fixes; TanStack Router.

@@ -1,8 +1,9 @@
 # ADR-0012: Database migrations with Drizzle
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-12-06
 - Proposed by: WikiRik (ADR interview, 2026-12-06)
+- Accepted: 2026-12-14
 
 ## Context
 
@@ -61,7 +62,7 @@ Today:
 
 ## Decision
 
-**Proposed.** WikiRik chose this in the ADR interview and after the review of #2485; it is open for team review before it is accepted.
+**Accepted (2026-12-14).** WikiRik chose this in the ADR interview and after the review of #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: use Drizzle 1.0 RC, since it is almost final.

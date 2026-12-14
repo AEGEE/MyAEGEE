@@ -1,8 +1,9 @@
 # ADR-0015: Authentication, calls between services and permission definitions
 
-- Status: **Proposed**
+- Status: **Accepted**
 - Date: 2026-12-06, changed after review on 2026-12-10
 - Proposed by: WikiRik (ADR interview, 2026-12-06; review of #2485, 2026-12-10)
+- Accepted: 2026-12-14
 
 ## Context
 
@@ -70,7 +71,7 @@ How it works today:
 
 ## Decision
 
-**Proposed.** WikiRik chose this in the ADR interview and changed the calls between services after the team review of #2485; it is open for team review before it is accepted.
+**Accepted (2026-12-14).** WikiRik chose this in the ADR interview and changed the calls between services after the team review of #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: fix core now, OpenID Connect provider in the future.
