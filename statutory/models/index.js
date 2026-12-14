@@ -20,7 +20,6 @@ const VoteAuthorisation = require('./VoteAuthorisation');
 const VotingBodyAllotment = require('./VotingBodyAllotment');
 const VotingDelegateVote = require('./VotingDelegateVote');
 const VotingOption = require('./VotingOption');
-const VotingOption = require('./VotingOption');
 
 Event.hasMany(Application, { foreignKey: 'event_id' });
 Event.hasMany(MembersList, { foreignKey: 'event_id' });
