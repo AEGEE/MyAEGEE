@@ -1363,6 +1363,36 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{event_id}/votings/{voting_id}/amendment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark that an amendment came in, so that the Agora votes on the item again
+         * @description For a Pre-Agora voting, before or after it closed. After closing the outcome changes with the mark.
+         *     Unmarking is refused when a voting on the Agora already follows the item.
+         */
+        put: operations["markVotingAmendment"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{event_id}/votings/{voting_id}/progress": {
         parameters: {
             query?: never;
@@ -2099,6 +2129,33 @@ export interface paths {
          * @description The attendances that are still open are closed when the plenary ends.
          */
         post: operations["createPlenary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/plenaries/local-attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * How long each Local was represented in the plenaries
+         * @description A moment counts when at least one delegate of the Local is in the hall. Locals below the threshold are marked.
+         */
+        get: operations["getLocalAttendance"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3610,11 +3667,19 @@ export interface components {
             id: number;
             event_id: number;
             /** @enum {string} */
-            kind: "proposal" | "rollcall";
+            kind: "proposal" | "rollcall" | "election";
             title: string;
             description: string | null;
-            /** @enum {string} */
-            majority: "simple" | "absolute" | "two_thirds";
+            /**
+             * @description Null for an election, which has no majority.
+             * @enum {string|null}
+             */
+            majority: "simple" | "absolute" | "two_thirds" | null;
+            /**
+             * @description A voting on the Agora itself, or a Pre-Agora voting online before the Agora.
+             * @enum {string}
+             */
+            phase: "agora" | "pre_agora";
             /** Format: date-time */
             opens_at: string;
             /** Format: date-time */
@@ -3634,15 +3699,65 @@ export interface components {
             /** Format: date-time */
             published_at: string | null;
             published_by: number | null;
+            /** @description The position an election elects for. */
+            position_id: number | null;
+            /** @description The people an election elects. */
+            seats: number | null;
+            /** @enum {string|null} */
+            election_rule: "absolute_majority" | "half_of_votes_cast" | "commission" | null;
+            /** @description Whether the item changes the statutes, so that it goes to the Agora after Pre-Agora voting. */
+            concerns_statutes: boolean;
+            /** @description The Pre-Agora voting of which this voting on the Agora is the new vote. */
+            follows_voting_id: number | null;
+            /** @description Whether an amendment came in in time, so that the Agora votes on the item again. */
+            amendment_submitted: boolean;
+            /** @description The Antennae of the network when a Pre-Agora voting opened. */
+            antennae_total: number | null;
+            quorum_required: number | null;
+            antennae_voted: number | null;
+            quorum_reached: boolean | null;
+            /**
+             * @description What a closed Pre-Agora voting means for the Agora.
+             * @enum {string|null}
+             */
+            outcome: "decided" | "to_agora" | null;
+            /** @enum {string|null} */
+            outcome_reason: "no_quorum" | "rejected" | "statutes" | "amendment" | null;
         } & components["schemas"]["Timestamps"];
-        Voting: components["schemas"]["VotingFields"];
+        Voting: {
+            /** @description The ballot of an election, with the outcome per candidate once it is known. */
+            options?: components["schemas"]["ElectionOption"][];
+            /** @description Only for whoever manages votings, on a scheduled election that cannot open as it is. */
+            ballot_problem?: string | null;
+        } & components["schemas"]["VotingFields"];
+        ElectionOption: {
+            id: number;
+            candidate_id: number | null;
+            label: string;
+            ballot_order: number;
+            /** @enum {string|null} */
+            outcome: "elected" | "not_elected" | "tie" | null;
+        };
         VotingInput: {
             /** @enum {string} */
-            kind: "proposal" | "rollcall";
+            kind: "proposal" | "rollcall" | "election";
             title: string;
             description?: string | null;
+            /**
+             * @description Not for an election. A Pre-Agora voting is always two thirds.
+             * @enum {string}
+             */
+            majority?: "simple" | "absolute" | "two_thirds";
             /** @enum {string} */
-            majority: "simple" | "absolute" | "two_thirds";
+            phase?: "agora" | "pre_agora";
+            concerns_statutes?: boolean;
+            follows_voting_id?: number | null;
+            position_id?: number | null;
+            seats?: number | null;
+            /** @enum {string|null} */
+            election_rule?: "absolute_majority" | "half_of_votes_cast" | "commission" | null;
+            /** @description The IDs of the candidatures on the ballot of an election. By default the approved ones of the position. */
+            candidates?: number[];
             opens_at: components["schemas"]["DateInput"];
             closes_at: components["schemas"]["DateInput"];
         } & {
@@ -3650,11 +3765,24 @@ export interface components {
         };
         VotingUpdateInput: {
             /** @enum {string} */
-            kind?: "proposal" | "rollcall";
+            kind?: "proposal" | "rollcall" | "election";
             title?: string;
             description?: string | null;
-            /** @enum {string} */
+            /**
+             * @description Not for an election. A Pre-Agora voting is always two thirds.
+             * @enum {string}
+             */
             majority?: "simple" | "absolute" | "two_thirds";
+            /** @enum {string} */
+            phase?: "agora" | "pre_agora";
+            concerns_statutes?: boolean;
+            follows_voting_id?: number | null;
+            position_id?: number | null;
+            seats?: number | null;
+            /** @enum {string|null} */
+            election_rule?: "absolute_majority" | "half_of_votes_cast" | "commission" | null;
+            /** @description The IDs of the candidatures on the ballot of an election. By default the approved ones of the position. */
+            candidates?: number[];
             opens_at?: components["schemas"]["DateInput"];
             closes_at?: components["schemas"]["DateInput"];
         } & {
@@ -3707,32 +3835,77 @@ export interface components {
         VotingResultResponse: {
             /** @constant */
             success: true;
-            data: {
-                voting: components["schemas"]["Voting"];
-                /** @enum {string} */
-                majority: "simple" | "absolute" | "two_thirds";
-                /** @enum {string|null} */
-                result: "accepted" | "rejected" | null;
-                published: boolean;
-                in_favour: number;
-                against: number;
-                abstention: number;
-                in_favour_percentage: number;
-                against_percentage: number;
-                abstention_percentage: number;
-                votes_total: number;
-                votes_cast: number;
-                bodies_available: number;
-                bodies_present: number;
-                votes_cast_percentage: number;
-                bodies_present_percentage: number;
-                bodies: components["schemas"]["VotingResultBody"][];
-            };
+            data: components["schemas"]["VotingResultData"] | components["schemas"]["ElectionResultData"];
+        };
+        VotingResultData: {
+            voting: components["schemas"]["Voting"];
+            /** @enum {string} */
+            phase: "agora" | "pre_agora";
+            /** @enum {string|null} */
+            outcome: "decided" | "to_agora" | null;
+            /** @enum {string|null} */
+            outcome_reason: "no_quorum" | "rejected" | "statutes" | "amendment" | null;
+            /** @description The quorum of a Pre-Agora voting. Null on the Agora. */
+            quorum: {
+                antennae_total: number | null;
+                quorum_required: number | null;
+                antennae_voted: number | null;
+                quorum_reached: boolean | null;
+            } | null;
+            /** @enum {string} */
+            majority: "simple" | "absolute" | "two_thirds";
+            /** @enum {string|null} */
+            result: "accepted" | "rejected" | null;
+            published: boolean;
+            in_favour: number;
+            against: number;
+            abstention: number;
+            in_favour_percentage: number;
+            against_percentage: number;
+            abstention_percentage: number;
+            votes_total: number;
+            votes_cast: number;
+            bodies_available: number;
+            bodies_present: number;
+            votes_cast_percentage: number;
+            bodies_present_percentage: number;
+            bodies: components["schemas"]["VotingResultBody"][];
+        };
+        ElectionResultCandidate: {
+            option_id: number;
+            candidate_id: number | null;
+            label: string;
+            ballot_order: number;
+            votes: number;
+            percentage: number;
+            reaches_threshold: boolean;
+            /** @enum {string|null} */
+            outcome: "elected" | "not_elected" | "tie" | null;
+        };
+        ElectionResultData: {
+            voting: components["schemas"]["Voting"];
+            /** @enum {string} */
+            phase: "agora";
+            /** @enum {string} */
+            election_rule: "absolute_majority" | "half_of_votes_cast" | "commission";
+            seats: number;
+            published: boolean;
+            ballots_cast: number;
+            blank_ballots: number;
+            candidates: components["schemas"]["ElectionResultCandidate"][];
+            votes_total: number;
+            votes_cast: number;
+            bodies_available: number;
+            bodies_present: number;
+            votes_cast_percentage: number;
+            bodies_present_percentage: number;
         };
         MyVoteInput: {
             in_favour?: number;
             against?: number;
             abstention?: number;
+            /** @description Only in an election, one ballot per vote. A ballot lists the IDs of the options it marks, at most as many as there are seats. An empty ballot is blank. */
+            ballots?: number[][];
         } & {
             [key: string]: unknown;
         };
@@ -3740,15 +3913,29 @@ export interface components {
             /** @constant */
             success: true;
             data: {
+                /** @description Only in an election, the ballot to fill in. */
+                options?: {
+                    id: number;
+                    label: string;
+                    ballot_order: number;
+                }[];
+                /** @description Only in an election, how many ballots the delegate cast. */
+                ballots_cast?: number;
                 voting: {
                     id: number;
                     event_id: number;
                     /** @enum {string} */
-                    kind: "proposal" | "rollcall";
+                    kind: "proposal" | "rollcall" | "election";
                     title: string;
                     description: string | null;
+                    /** @enum {string|null} */
+                    majority: "simple" | "absolute" | "two_thirds" | null;
                     /** @enum {string} */
-                    majority: "simple" | "absolute" | "two_thirds";
+                    phase: "agora" | "pre_agora";
+                    position_id?: number | null;
+                    seats?: number | null;
+                    /** @enum {string|null} */
+                    election_rule?: "absolute_majority" | "half_of_votes_cast" | "commission" | null;
                     /** Format: date-time */
                     opens_at: string;
                     /** Format: date-time */
@@ -3765,11 +3952,40 @@ export interface components {
                 body_id: number;
                 max_votes: number;
                 votes_available: number;
-                in_favour: number;
-                against: number;
-                abstention: number;
+                /** @description Not in an election. */
+                in_favour?: number;
+                /** @description Not in an election. */
+                against?: number;
+                /** @description Not in an election. */
+                abstention?: number;
                 /** Format: date-time */
                 submitted_at: string | null;
+            };
+        };
+        VotingAmendmentInput: {
+            amendment_submitted: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        LocalAttendanceResponse: {
+            /** @constant */
+            success: true;
+            data: {
+                /** @description The percentage of plenary time a Local must be represented. */
+                threshold: number;
+                locals: {
+                    body_id: number;
+                    code: string | null;
+                    name: string;
+                    delegates: number;
+                    plenaries: {
+                        plenary_id: number;
+                        seconds: number;
+                        percent: number;
+                    }[];
+                    average_percent: number;
+                    below_threshold: boolean;
+                }[];
             };
         };
         VoteAuthorisationState: {
@@ -5843,7 +6059,10 @@ export interface operations {
     };
     listVotings: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Only the votings of this phase. With `pre_agora` this is the overview of Pre-Agora voting. */
+                phase?: "agora" | "pre_agora";
+            };
             header?: never;
             path: {
                 /**
@@ -6048,6 +6267,47 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    markVotingAmendment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VotingAmendmentInput"];
+            };
+        };
+        responses: {
+            /** @description The voting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotingResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["BodyTooLarge"];
+            415: components["responses"]["BodyUnsupported"];
+            422: components["responses"]["ValidationFailed"];
         };
     };
     getVotingProgress: {
@@ -7311,6 +7571,37 @@ export interface operations {
             413: components["responses"]["BodyTooLarge"];
             415: components["responses"]["BodyUnsupported"];
             422: components["responses"]["ValidationFailed"];
+        };
+    };
+    getLocalAttendance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The attendance per Local. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalAttendanceResponse"];
+                };
+            };
+            400: components["responses"]["NotAgora"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     exportPlenaryStats: {

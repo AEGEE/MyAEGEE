@@ -1,4 +1,4 @@
-// Pre-Agora Voting (Working Format of the Agora, Art. 20): a voting can now happen online
+// Pre-Agora Voting: a voting can now happen online
 // before the Agora, by the delegates of the coming Agora. The phase of a voting decides
 // who can vote, the majority, whether a quorum counts and whether the result is published by itself.
 // A voting on the Agora (phase 'agora', the default) works as before.
@@ -96,11 +96,11 @@ module.exports = {
             ALTER TABLE votings
                 ADD COLUMN phase text NOT NULL DEFAULT 'agora' CHECK (phase IN ('agora', 'pre_agora')),
                 -- Set by the JC when creating the voting: a change of the Statutes or the
-                -- Convention d'Adhesion always gets a new voting on the Agora (Art. 20(5)).
+                -- Convention d'Adhesion always gets a new voting on the Agora.
                 ADD COLUMN concerns_statutes boolean NOT NULL DEFAULT false,
-                -- Set by the JC: an amendment came in at least five days before the Agora (Art. 20(5)).
+                -- Set by the JC: an amendment came in at least five days before the Agora.
                 ADD COLUMN amendment_submitted boolean NOT NULL DEFAULT false,
-                -- The quorum (Art. 20(3)): half of the Antennae of the network, counted when the voting opens,
+                -- The quorum: half of the Antennae of the network, counted when the voting opens,
                 -- and the Antennae that cast at least one vote, counted when it closes.
                 ADD COLUMN antennae_total integer CHECK (antennae_total >= 0),
                 ADD COLUMN quorum_required integer,
@@ -126,7 +126,7 @@ module.exports = {
                     OR (antennae_total IS NOT NULL AND quorum_required = (antennae_total + 1) / 2)),
                 ADD CONSTRAINT quorum_reached_matches CHECK (quorum_reached IS NULL
                     OR (antennae_voted IS NOT NULL AND quorum_required IS NOT NULL AND quorum_reached = (antennae_voted >= quorum_required))),
-                -- Art. 20(4): the result is published immediately upon the end of the voting period.
+                -- The result is published immediately upon the end of the voting period.
                 ADD CONSTRAINT pre_agora_closed CHECK (phase <> 'pre_agora' OR status <> 'closed'
                     OR (published AND quorum_reached IS NOT NULL AND outcome IS NOT NULL)),
                 ADD CONSTRAINT outcome_reason_matches CHECK (

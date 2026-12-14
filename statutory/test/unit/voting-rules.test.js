@@ -152,19 +152,19 @@ describe('Voting rules', () => {
     describe('reachesThreshold', () => {
         const numbers = (fields) => ({ ballots: 150, possible: 200, seats: 2, candidates: 3, ...fields });
 
-        // Statutes art. 17(2): more than half of the votes cast.
+        // More than half of the votes cast.
         test('absolute_majority needs more than half of the votes cast', () => {
             expect(rules.reachesThreshold('absolute_majority', 76, numbers())).toEqual(true);
             expect(rules.reachesThreshold('absolute_majority', 75, numbers())).toEqual(false);
         });
 
-        // WF Agora art. 12(1): at least half of the votes cast.
+        // At least half of the votes cast.
         test('half_of_votes_cast needs at least half of the votes cast', () => {
             expect(rules.reachesThreshold('half_of_votes_cast', 75, numbers())).toEqual(true);
             expect(rules.reachesThreshold('half_of_votes_cast', 74, numbers())).toEqual(false);
         });
 
-        // WF Agora art. 14(1), the three cases by the number of candidates.
+        // The three cases by the number of candidates.
         test('commission with no more candidates than seats needs at least half of the votes cast', () => {
             expect(rules.reachesThreshold('commission', 75, numbers({ seats: 3, candidates: 3 }))).toEqual(true);
             expect(rules.reachesThreshold('commission', 74, numbers({ seats: 3, candidates: 3 }))).toEqual(false);
@@ -224,5 +224,13 @@ describe('Voting rules', () => {
             expect(rules.electionOutcomes('half_of_votes_cast', { 1: 0, 2: 0 }, { ballots: 0, possible: 10, seats: 1 }))
                 .toEqual({ 1: 'not_elected', 2: 'not_elected' });
         });
+    });
+});
+
+describe('Voting rules: elections with a candidate at the last seat alone', () => {
+    // Half of the 10 ballots needs 5 votes. A has 9, B 6 and C 5: with 2 seats, A and B are elected and C is not.
+    test('elects the single candidate with the votes of the last seat and not the ones below', () => {
+        expect(rules.electionOutcomes('half_of_votes_cast', { 1: 9, 2: 6, 3: 5 }, { ballots: 10, possible: 10, seats: 2 }))
+            .toEqual({ 1: 'elected', 2: 'elected', 3: 'not_elected' });
     });
 });

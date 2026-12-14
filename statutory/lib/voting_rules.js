@@ -77,11 +77,11 @@ exports.isAccepted = (majority, { in_favour: inFavour, against, abstention }) =>
     }
 };
 
-// The quorum of a Pre-Agora voting (Working Format of the Agora, Art. 20(3)): 50% of the Antennae,
+// The quorum of a Pre-Agora voting: 50% of the Antennae,
 // rounded up. The database checks the same number (constraint quorum_is_half).
 exports.quorumRequired = (antennaeTotal) => Math.ceil(antennaeTotal / 2);
 
-// Pre-Agora Voting happens "between the days 14 and 9 before the Agora" (Art. 20(3)),
+// Pre-Agora Voting happens "between the days 14 and 9 before the Agora",
 // counted from the moment the Agora starts.
 exports.PRE_AGORA_OPENS_DAYS_BEFORE = 14;
 exports.PRE_AGORA_CLOSES_DAYS_BEFORE = 9;
@@ -96,7 +96,7 @@ exports.preAgoraWindow = (agoraStarts) => {
     };
 };
 
-// What a closed Pre-Agora voting means for the Agora (Art. 20(3) to 20(5)):
+// What a closed Pre-Agora voting means for the Agora:
 // - decided: accepted with quorum; the result is binding and the Agora does not vote again;
 // - to_agora: the Agora votes again, for the first reason that applies, in this order:
 //   no_quorum, rejected, statutes (a change of the Statutes or the Convention d'Adhesion),
@@ -125,9 +125,9 @@ exports.preAgoraOutcome = ({
 // of all bodies in the snapshot; candidates: the candidates on the ballot. Whole numbers only, so there
 // is no rounding question at the boundary. A candidate without votes never reaches a threshold,
 // also when nobody voted.
-// - absolute_majority: more than half of the votes cast (Statutes, Art. 17(2), for the Comite Directeur);
-// - half_of_votes_cast: at least half of the votes cast (Working Format of the Agora, Art. 12(1), Chair Team);
-// - commission (Art. 14(1)): with no more candidates than seats, at least half of the votes cast;
+// - absolute_majority: more than half of the votes cast (for the Comite Directeur);
+// - half_of_votes_cast: at least half of the votes cast (for the Chair Team);
+// - commission: with no more candidates than seats, at least half of the votes cast;
 //   with at least twice as many candidates as seats, at least 25% of the possible votes;
 //   in between, at least (seats / 2) / candidates of the possible votes.
 exports.ELECTION_RULES = ['absolute_majority', 'half_of_votes_cast', 'commission'];

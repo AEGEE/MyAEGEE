@@ -16,7 +16,7 @@ const {
 //   candidatures of the position, by last name; or the candidates the JC chooses, in that order.
 // - It opens like every voting, with the snapshot of who can vote and how much, if the ballot is
 //   still valid; the names of the candidates are copied to the ballot and the ballot is fixed.
-// - A delegate casts one secret ballot per vote (Working Format of the Agora, Art. 11(3)), see lib/ballot_box.js.
+// - A delegate casts one secret ballot per vote, see lib/ballot_box.js.
 // - At closing the system counts the votes per candidate and gives each candidate an outcome by the
 //   election rule (lib/voting_rules.js); the JC checks it (nationality rules, a tie) and publishes it.
 
@@ -124,7 +124,7 @@ exports.copyNamesToBallot = async (voting, transaction) => {
 };
 
 // The count of an election: the ballot box, and the votes of all bodies in the snapshot (the possible
-// votes of Art. 14(1)). votes_total of each body is its whole number of votes, not only the votes cast.
+// votes). votes_total of each body is its whole number of votes, not only the votes cast.
 const countElection = async (voting, transaction) => {
     const box = await ballotBox.count(voting.id, transaction);
     const bodies = await VotingBodyAllotment.findAll({ where: { voting_id: voting.id }, transaction });

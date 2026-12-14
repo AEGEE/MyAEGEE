@@ -193,7 +193,7 @@ const openIfDue = async (votingId, antennaeTotal) => sequelize.transaction(async
 
 // What closing adds to a Pre-Agora voting: the quorum (the Antennae that cast at least one vote;
 // only Antennae have votes), the outcome for the Agora, and the publication of the result,
-// because the result is "published immediately upon the end of the voting period" (Art. 20(4)).
+// because the result is "published immediately upon the end of the voting period".
 const closePreAgora = (voting, result, progress, closedAt) => {
     const antennaeVoted = progress.bodies_present;
     const quorumReached = antennaeVoted >= voting.quorum_required;

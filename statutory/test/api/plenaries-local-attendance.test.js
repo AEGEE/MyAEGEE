@@ -77,10 +77,10 @@ describe('Plenaries attendance per Local', () => {
 
         // Anna is in the hall for the full plenary, Bram is in a workshop.
         const anna = await generator.createApplication({
-            participant_type: 'delegate', participant_order: 1, user_id: regularUser.id, body_id: bodyId
+            participant_type: 'delegate', status: 'accepted', participant_order: 1, user_id: regularUser.id, body_id: bodyId
         }, event);
         await generator.createApplication({
-            participant_type: 'delegate', participant_order: 2, user_id: 1337, body_id: bodyId
+            participant_type: 'delegate', status: 'accepted', participant_order: 2, user_id: 1337, body_id: bodyId
         }, event);
         await generator.createAttendance({
             application_id: anna.id,
@@ -103,10 +103,10 @@ describe('Plenaries attendance per Local', () => {
         const plenary = await createHourPlenary(event, 'Test plenary', 1);
 
         const first = await generator.createApplication({
-            participant_type: 'delegate', participant_order: 1, user_id: regularUser.id, body_id: bodyId
+            participant_type: 'delegate', status: 'accepted', participant_order: 1, user_id: regularUser.id, body_id: bodyId
         }, event);
         const second = await generator.createApplication({
-            participant_type: 'delegate', participant_order: 2, user_id: 1337, body_id: bodyId
+            participant_type: 'delegate', status: 'accepted', participant_order: 2, user_id: 1337, body_id: bodyId
         }, event);
 
         // Minutes 0-30 and 20-40 together cover 40 minutes, the open visit from minute 50 adds the last 10 minutes.
@@ -144,7 +144,7 @@ describe('Plenaries attendance per Local', () => {
         }, event);
 
         const delegate = await generator.createApplication({
-            participant_type: 'delegate', participant_order: 1, user_id: regularUser.id, body_id: bodyId
+            participant_type: 'delegate', status: 'accepted', participant_order: 1, user_id: regularUser.id, body_id: bodyId
         }, event);
         await generator.createAttendance({ application_id: delegate.id, starts: past.starts, ends: past.ends }, past);
 
@@ -163,7 +163,7 @@ describe('Plenaries attendance per Local', () => {
         await createHourPlenary(event, 'Third', 3);
 
         const delegate = await generator.createApplication({
-            participant_type: 'delegate', participant_order: 1, user_id: regularUser.id, body_id: bodyId
+            participant_type: 'delegate', status: 'accepted', participant_order: 1, user_id: regularUser.id, body_id: bodyId
         }, event);
         await generator.createAttendance({ application_id: delegate.id, starts: first.starts, ends: first.ends }, first);
         await generator.createAttendance({ application_id: delegate.id, starts: second.starts, ends: second.ends }, second);

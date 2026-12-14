@@ -10,14 +10,14 @@ const rules = require('../lib/voting_rules');
 //
 // The phase says when the voting happens:
 // - agora: on the Agora itself, by the delegates who are checked in;
-// - pre_agora: online before the Agora (Working Format of the Agora, Art. 20), by the delegates
+// - pre_agora: online before the Agora, by the delegates
 //   of the coming Agora, between days 14 and 9 before it, always with a two-thirds majority
 //   and a quorum of half of the Antennae. Its result is published at closing, and its outcome
 //   says whether it is binding or whether the Agora votes again.
 //
 // An election is a voting for a position (position_id): it elects up to seats candidates from the
 // ballot (voting_options), with secret ballots and the threshold of its election_rule instead of
-// a majority. An election is always on the Agora (Art. 20(6)); see lib/elections.js.
+// a majority. An election is always on the Agora; see lib/elections.js.
 
 const isSet = (val) => val !== null && typeof val !== 'undefined';
 
@@ -85,7 +85,7 @@ const Voting = sequelize.define('voting', {
                     throw new Error('Voting majority should be one of these: "simple", "absolute", "two_thirds".');
                 }
             },
-            // Art. 20(3): "All decisions are to be taken by a qualified majority."
+            // All decisions of Pre-Agora Voting need a qualified majority.
             twoThirdsBeforeTheAgora(val) {
                 if (this.phase === 'pre_agora' && this.kind !== 'election' && val !== 'two_thirds') {
                     throw new Error('A Pre-Agora voting needs a two-thirds majority.');
@@ -107,7 +107,7 @@ const Voting = sequelize.define('voting', {
                     throw new Error('A voting with an amendment mark stays a Pre-Agora voting; unmark the amendment first.');
                 }
             },
-            // "Secret ballots and elections are excluded from pre-Agora voting" (Art. 20(6)).
+            // "Secret ballots and elections are excluded from pre-Agora voting".
             electionsOnTheAgora(val) {
                 if (this.kind === 'election' && val !== 'agora') {
                     throw new Error('An election is always on the Agora: elections are excluded from Pre-Agora Voting.');
@@ -207,7 +207,7 @@ const Voting = sequelize.define('voting', {
             }
         }
     },
-    // The people that an election elects, and so the most candidates marked on one ballot (Art. 13).
+    // The people that an election elects, and so the most candidates marked on one ballot.
     seats: {
         allowNull: true,
         type: Sequelize.INTEGER,

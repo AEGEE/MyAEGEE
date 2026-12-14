@@ -67,7 +67,7 @@ const LATE_ELECTION_MESSAGE = 'This election did not open on time: set a new ope
 
 const isInFuture = (time) => new Date(time).getTime() > Date.now();
 
-// A Pre-Agora voting always has a two-thirds majority (Art. 20(3)), so the JC does not have to give it.
+// A Pre-Agora voting always has a two-thirds majority, so the JC does not have to give it.
 // An election has no majority and cannot be in Pre-Agora Voting, so it gets none.
 // currentPhase and currentKind are the phase and the kind of the voting before this change.
 const withPreAgoraMajority = (fields, currentPhase, currentKind) => {
@@ -187,9 +187,16 @@ const prepareElection = async (eventId, fields, candidateIds, transaction) => {
     return { fields: { seats: position.places, ...fields }, candidates: chosen.candidates };
 };
 
+const isListOfIds = (value) => Array.isArray(value) && value.every(Number.isInteger);
+const CANDIDATES_MESSAGE = 'The field "candidates" should be a list of different candidate IDs.';
+
 exports.createVoting = async (req, res) => {
     if (!req.permissions.manage_votings) {
         return errors.makeForbiddenError(res, 'You cannot manage votings.');
+    }
+
+    if (helpers.isDefined(req.body.candidates) && !isListOfIds(req.body.candidates)) {
+        return errors.makeValidationError(res, CANDIDATES_MESSAGE);
     }
 
     let fields = withPreAgoraMajority(lodash.pick(req.body, EDITABLE_FIELDS), 'agora', null);
@@ -258,6 +265,10 @@ const editElection = async (election, fields, candidateIds, eventId, transaction
 exports.editVoting = async (req, res) => {
     if (!req.permissions.manage_votings) {
         return errors.makeForbiddenError(res, 'You cannot manage votings.');
+    }
+
+    if (helpers.isDefined(req.body.candidates) && !isListOfIds(req.body.candidates)) {
+        return errors.makeValidationError(res, CANDIDATES_MESSAGE);
     }
 
     const edit = await sequelize.transaction(async (transaction) => {
@@ -339,7 +350,7 @@ exports.publishVoting = async (req, res) => {
 };
 
 // The JC marks that an amendment to the item came in at least five days before the Agora,
-// so the Agora votes on the item again (Art. 20(5)). This can happen before or after the
+// so the Agora votes on the item again. This can happen before or after the
 // Pre-Agora voting closed; after closing, the outcome changes with it. Unmarking it is refused
 // when a voting on the Agora already follows the item, because then the item would be both
 // decided and voted on again.

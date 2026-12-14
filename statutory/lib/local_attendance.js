@@ -1,6 +1,6 @@
 // How long a Local was represented in the plenaries.
 //
-// General Rules, art. 6(1)(d): to remain an Antenna, a Local must be represented by its delegates
+// To remain an Antenna, a Local must be represented by its delegates
 // in at least 80% of plenary time. The rule is about the Local, not about each delegate:
 // a moment counts when at least one delegate of the Local is in the hall.
 // Contact Antennae have no attendance criterion, so only Antennae are calculated.

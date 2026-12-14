@@ -8,7 +8,7 @@ const cron = require('../../lib/cron');
 const { sequelize } = require('../../lib/sequelize');
 const { VotesPerAntenna, Voting, VotingDelegateVote } = require('../../models');
 
-// Pre-Agora Voting (Working Format of the Agora, Art. 20): online between days 14 and 9
+// Pre-Agora Voting: online between days 14 and 9
 // before the Agora, by the delegates of the coming Agora, with a quorum of 50% of the Antennae
 // and a two-thirds majority. The result is published at once and is binding, unless the item
 // goes to the Agora for a new voting (rejected, no quorum, an amendment, or a change of the Statutes).

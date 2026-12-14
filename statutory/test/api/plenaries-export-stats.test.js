@@ -510,10 +510,10 @@ describe('Plenaries exports', () => {
         }, event);
 
         const first = await generator.createApplication({
-            participant_type: 'delegate', participant_order: 1, user_id: regularUser.id, body_id: regularUser.bodies[0].id
+            participant_type: 'delegate', status: 'accepted', participant_order: 1, user_id: regularUser.id, body_id: regularUser.bodies[0].id
         }, event);
         const second = await generator.createApplication({
-            participant_type: 'delegate', participant_order: 2, user_id: 1337, body_id: regularUser.bodies[0].id
+            participant_type: 'delegate', status: 'accepted', participant_order: 2, user_id: 1337, body_id: regularUser.bodies[0].id
         }, event);
 
         // The first delegate is there for the first 30 minutes, the second one from minute 20 to minute 40.
@@ -551,7 +551,7 @@ describe('Plenaries exports', () => {
             ends: moment().subtract(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
         }, event);
         const application = await generator.createApplication({
-            participant_type: 'delegate', participant_order: 1, user_id: regularUser.id, body_id: regularUser.bodies[0].id
+            participant_type: 'delegate', status: 'accepted', participant_order: 1, user_id: regularUser.id, body_id: regularUser.bodies[0].id
         }, event);
 
         await generator.createAttendance({
@@ -638,12 +638,12 @@ describe('Plenaries exports', () => {
         expect(bodyRow[5]).toEqual('0.00%');
     });
 
-    test('should count unfinished attendances as 0 for bodies', async () => {
+    test('should count an unfinished attendance of a delegate until the end of the plenary for bodies', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const plenary = await generator.createPlenary({
             name: 'First',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(),
+            starts: moment().subtract(2, 'week').toDate(),
+            ends: moment().subtract(2, 'week').add(1, 'hour').toDate(),
         }, event);
 
         const application = await createApplication({
@@ -673,8 +673,8 @@ describe('Plenaries exports', () => {
         const data = xlsx.parse(res.body);
         const row = data[1].data.find((r) => r[2] === regularUser.bodies[0].name);
         expect(row).toBeTruthy();
-        expect(row[5]).toEqual(0.0.toFixed(2) + '%'); // avg% for all
-        expect(row[6]).toEqual(0.0.toFixed(2) + '%'); // avg% for the delegate
+        expect(row[5]).toEqual(((59 / 60) * 100).toFixed(2) + '%'); // from minute 1 to the end of the plenary
+        expect(row[6]).toEqual('No'); // below 80%
     });
 
     test('should not display non A/CAs on bodies stats', async () => {
@@ -776,9 +776,10 @@ describe('Plenaries exports', () => {
             expect(general.data[1][5]).toEqual('100.00%');
 
             const bodyRow = bodies.data.find((row) => row[0] === regularUser.bodies[0].id);
-            expect(bodyRow[4]).toEqual(1); // 1 envoy
-            expect(bodyRow[5]).toEqual('100.00%');
-            expect(bodyRow[6]).toEqual('100.00%');
+            // A Local is represented by its delegates, so an envoy does not count for the Local.
+            expect(bodyRow[4]).toEqual(0);
+            expect(bodyRow[5]).toEqual('0.00%');
+            expect(bodyRow[6]).toEqual('No');
 
             // 5 lines of plenary details, the header and the attendance
             expect(plenarySheet.data.length).toEqual(7);
@@ -836,7 +837,7 @@ describe('Plenaries exports', () => {
             const bodyRow = bodies.data.find((row) => row[0] === regularUser.bodies[0].id);
             expect(bodyRow[4]).toEqual(1);
             expect(bodyRow[5]).toEqual('0.00%');
-            expect(bodyRow[6]).toEqual('0.00%');
+            expect(bodyRow[6]).toEqual('No');
         });
     });
 
@@ -974,8 +975,8 @@ describe('Plenaries exports', () => {
                 'Application ID', 'First and last name', 'Body name', 'Opening (seconds)', 'Opening (%)', 'Total percent'
             ]);
             expect(bodies.data[0]).toEqual([
-                'Body ID', 'Body code', 'Body name', 'Body type', 'Amount of delegates/envoys', 'Average attendance %',
-                'Delegate/envoy 1 %', 'Delegate/envoy 2 %', 'Delegate/envoy 3 %'
+                'Body ID', 'Body code', 'Body name', 'Body type', 'Amount of delegates', 'Average attendance %', 'Below 80%',
+                'Opening (%)'
             ]);
             expect(plenarySheet.name).toEqual('1 - Opening');
             expect(plenarySheet.data).toEqual([
@@ -1034,34 +1035,39 @@ describe('Plenaries exports', () => {
             ]);
         });
 
-        test('gives a body the average of its delegates and envoys over all plenaries', async () => {
-            const first = await generator.createPlenary({ name: 'Opening', starts: STARTS, ends: ENDS }, event);
+        // The sheet of the bodies is about Locals: a moment counts when a delegate of the Local is there,
+        // and envoys and observers do not count. The plenaries are in the past, so that they are judged.
+        test('gives a body the share of the plenary time that one of its delegates was there, per plenary and on average', async () => {
+            const first = await generator.createPlenary({
+                name: 'Opening',
+                starts: new Date('2020-03-01T10:00:00.000Z'),
+                ends: new Date('2020-03-01T12:00:00.000Z')
+            }, event);
             const second = await generator.createPlenary({
                 name: 'Closing',
-                starts: new Date('2030-03-02T10:00:00.000Z'),
-                ends: new Date('2030-03-02T12:00:00.000Z')
+                starts: new Date('2020-03-02T10:00:00.000Z'),
+                ends: new Date('2020-03-02T12:00:00.000Z')
             }, event);
-            // The delegate was at both plenaries from start to end, the envoy at half of the first.
-            const delegate = await createApplication({ participant_type: 'delegate', participant_order: 1, body_id: body.id }, event);
-            const envoy = await createApplication({ participant_type: 'envoy', participant_order: 1, body_id: body.id }, event);
-            // An observer of the body does not count.
+            const delegate = await createApplication({
+                participant_type: 'delegate', status: 'accepted', participant_order: 1, body_id: body.id
+            }, event);
+            const envoy = await createApplication({
+                participant_type: 'envoy', status: 'accepted', participant_order: 1, body_id: body.id
+            }, event);
             await createApplication({ participant_type: 'observer', participant_order: 1, body_id: body.id }, event);
-            await generator.createAttendance({ application_id: delegate.id, starts: first.starts, ends: first.ends }, first);
-            await generator.createAttendance({ application_id: delegate.id, starts: second.starts, ends: second.ends }, second);
+            // The delegate was there for the first half of the first plenary and not at the second one, the envoy all the time.
             await generator.createAttendance({
-                application_id: envoy.id,
-                starts: new Date('2030-03-01T10:00:00.000Z'),
-                ends: new Date('2030-03-01T11:00:00.000Z')
+                application_id: delegate.id,
+                starts: first.starts,
+                ends: new Date('2020-03-01T11:00:00.000Z')
             }, first);
+            await generator.createAttendance({ application_id: envoy.id, starts: first.starts, ends: first.ends }, first);
+            await generator.createAttendance({ application_id: envoy.id, starts: second.starts, ends: second.ends }, second);
 
-            const [general, bodies] = await getSheets();
+            const [, bodies] = await getSheets();
 
-            expect(general.data.slice(1).map((row) => [row[0], ...row.slice(3)])).toEqual([
-                [delegate.id, '7200.00', '7200.00', '100.00%', '100.00%', '100.00%'],
-                [envoy.id, '3600.00', '0.00', '50.00%', '0.00%', '25.00%']
-            ]);
             expect(bodies.data.find((row) => row[0] === body.id)).toEqual([
-                body.id, body.code, body.name, body.type, 2, '62.50%', '100.00%', '25.00%'
+                body.id, body.code, body.name, body.type, 1, '25.00%', 'Yes', '50.00%', '0.00%'
             ]);
         });
 
@@ -1096,14 +1102,18 @@ describe('Plenaries exports', () => {
 
         // Only the applications that take part: accepted and not cancelled.
         test('leaves out a delegate whose application is rejected and cancelled', async () => {
-            const plenary = await generator.createPlenary({ name: 'Opening', starts: STARTS, ends: ENDS }, event);
+            const plenary = await generator.createPlenary({
+                name: 'Opening',
+                starts: new Date('2020-03-01T10:00:00.000Z'),
+                ends: new Date('2020-03-01T12:00:00.000Z')
+            }, event);
             const delegate = await createApplication({
                 participant_type: 'delegate', participant_order: 1, body_id: body.id, status: 'accepted'
             }, event);
             const cancelled = await createApplication({
                 participant_type: 'delegate', participant_order: 2, body_id: body.id, status: 'rejected', cancelled: true
             }, event);
-            await generator.createAttendance({ application_id: delegate.id, starts: STARTS, ends: ENDS }, plenary);
+            await generator.createAttendance({ application_id: delegate.id, starts: plenary.starts, ends: plenary.ends }, plenary);
 
             const [general, bodies] = await getSheets();
 
@@ -1111,7 +1121,7 @@ describe('Plenaries exports', () => {
                 [delegate.id, '100.00%']
             ]);
             expect(general.data.slice(1).map((row) => row[0])).not.toContain(cancelled.id);
-            expect(bodies.data.find((row) => row[0] === body.id).slice(4)).toEqual([1, '100.00%', '100.00%']);
+            expect(bodies.data.find((row) => row[0] === body.id).slice(4)).toEqual([1, '100.00%', 'No', '100.00%']);
         });
     });
 });

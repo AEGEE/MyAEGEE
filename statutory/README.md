@@ -42,7 +42,7 @@ A second trigger, `guard_body_vote_counters`, refuses every other write to the c
 
 ### Pre-Agora Voting
 
-A voting has a `phase`: `agora` (the default, on the Agora itself) or `pre_agora` (online before the Agora, Working Format of the Agora, Art. 20).
+A voting has a `phase`: `agora` (the default, on the Agora itself) or `pre_agora` (online before the Agora).
 The phase decides four things, plus the limits of the time window below; everything else (opening and closing on time, snapshot, division rule, count) is the same.
 
 - **Electorate**: a Pre-Agora voting takes the delegates of the coming Agora (delegate, accepted, confirmed, not cancelled), not only the delegates who are checked in.
@@ -80,11 +80,11 @@ If not, the election stays scheduled, `GET .../:voting_id` shows the JC why (`ba
 An election whose `closes_at` has passed does not open either, because it would close at once without ballots (unlike other votings, which then open and close at once); `ballot_problem` also tells this.
 To edit an election that did not open on time, the JC must give a new time window: after the edit, `opens_at` and `closes_at` must both be in the future, or the edit is refused (422) and nothing changes.
 At opening, the names of the candidatures are copied to the ballot (`label`), and from then on the ballot is fixed.
-- **Voting**: each vote is one ballot (Working Format of the Agora, Art. 11(3)).
+- **Voting**: each vote is one ballot.
 A delegate sends all ballots at once with `PUT .../my-vote` and `{ "ballots": [[option_id, ...], [], ...] }`: one list per ballot, with the IDs of the options from `GET .../my-vote`, at most `seats` per ballot and each candidate at most once.
 An empty list is a blank ballot.
 The answer, and every later `GET .../my-vote`, shows how many ballots the delegate cast (`ballots_cast`), never what is on them.
-- **Secrecy**: "Secret votes are carried out for elections" (Statutes, Art. 14(12)).
+- **Secrecy**: "Secret votes are carried out for elections".
 A ballot (`voting_ballots`, with its marks in `voting_ballot_marks`) has no person, no body, no time and no sequence number, only a random ID.
 The row of the delegate only counts the ballots (`voting_delegate_votes.ballots_cast`).
 At closing, the trigger `shuffle_ballot_box` writes all ballots again in random order, so that neither the physical order of the table (as in a backup) nor the transaction ID of a ballot tells which delegate cast it.
@@ -92,11 +92,11 @@ While the election is open, someone who can read the database can still link the
 Statutory logs a request without its body and with only the ID of the user (`lib/morgan.js`), and the ballot box does not log its queries or the details of a database error (`lib/ballot_box.js`), so the log never holds what is on a ballot.
 - **Count and outcome**: at closing the system counts, per candidate, the ballots that mark the candidate, and gives each candidate an `outcome`: `elected`, `not_elected`, or `tie` for the last seat.
 The votes cast are all ballots, blank ones included; the possible votes are all votes of the bodies in the snapshot (`votes_total`).
-The rules (`rules.reachesThreshold` in `lib/voting_rules.js`): `absolute_majority`, more than half of the votes cast (Statutes, Art. 17(2), Comite Directeur); `half_of_votes_cast`, at least half of the votes cast (Working Format of the Agora, Art. 12(1), Chair Team); `commission`, the three cases of Art. 14(1) by the number of candidates.
+The rules (`rules.reachesThreshold` in `lib/voting_rules.js`): `absolute_majority`, more than half of the votes cast (for the Comite Directeur); `half_of_votes_cast`, at least half of the votes cast (for the Chair Team); `commission`, the three cases by the number of candidates.
 Among the candidates who reach the threshold, the most votes win until the seats are full.
 The JC checks the outcome (for example the rules on nationalities, and a tie, which the system does not decide) and publishes it.
 `GET .../result` shows per candidate the votes, the share of the ballots cast, whether the threshold is reached and the outcome; it has no table per body, because a body with one delegate would show the choice of that delegate.
-- **Phase**: "Secret ballots and elections are excluded from pre-Agora voting" (Art. 20(6)), so an election is always in phase `agora` (constraint `elections_on_the_agora`).
+- **Phase**: "Secret ballots and elections are excluded from pre-Agora voting", so an election is always in phase `agora` (constraint `elections_on_the_agora`).
 
 The database enforces the ballot box, not only the application:
 

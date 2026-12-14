@@ -1,7 +1,7 @@
 // Elections: an election is a voting of kind 'election' for a position. The snapshot, the division
 // rule and the lifecycle of a voting stay as they are. What is new is the secret ballot:
-// "Secret votes are carried out for elections" (Statutes Art. 14(12)), and each Antenna receives
-// "as many ballots as they have votes" (Working Format of the Agora, Art. 11(3)).
+// "Secret votes are carried out for elections", and each Antenna receives
+// "as many ballots as they have votes".
 //
 // - voting_options: the candidates on the ballot of one election, fixed when it opens.
 // - voting_ballots: one row per ballot (one vote). No person, no body, no time, no sequence number.
@@ -111,10 +111,10 @@ module.exports = {
             ALTER TABLE votings
                 ADD COLUMN position_id   integer REFERENCES positions(id),
                 -- The people that this election elects, and so the most candidates marked on one ballot
-                -- (Working Format of the Agora, Art. 13). By default the places of the position.
+                -- By default the places of the position.
                 ADD COLUMN seats         integer CHECK (seats >= 1),
-                -- The threshold: absolute_majority (Statutes Art. 17(2)), half_of_votes_cast
-                -- (Working Format of the Agora, Art. 12(1)), commission (Art. 14(1)).
+                -- The threshold: absolute_majority, half_of_votes_cast,
+                -- commission.
                 ADD COLUMN election_rule text CHECK (election_rule IN ('absolute_majority', 'half_of_votes_cast', 'commission')),
                 -- An election has a position, seats and an election rule, and no majority; other votings the other way round.
                 ADD CONSTRAINT election_fields CHECK (
@@ -125,7 +125,7 @@ module.exports = {
                 ),
                 -- The result of an election is per candidate (voting_options.outcome), not accepted or rejected.
                 ADD CONSTRAINT election_has_no_result CHECK (kind <> 'election' OR result IS NULL),
-                -- "Secret ballots and elections are excluded from pre-Agora voting" (Art. 20(6)).
+                -- "Secret ballots and elections are excluded from pre-Agora voting".
                 ADD CONSTRAINT elections_on_the_agora CHECK (kind <> 'election' OR phase = 'agora');
 
             CREATE INDEX votings_position_id ON votings (position_id);
@@ -222,7 +222,7 @@ module.exports = {
                 voting_id integer NOT NULL,
                 ballot_id uuid NOT NULL,
                 option_id integer NOT NULL,
-                -- "A candidate cannot receive more than one vote on the same ballot" (Art. 11(3)).
+                -- "A candidate cannot receive more than one vote on the same ballot".
                 CONSTRAINT one_mark_per_candidate PRIMARY KEY (ballot_id, option_id),
                 CONSTRAINT mark_on_ballot_of_voting FOREIGN KEY (voting_id, ballot_id)
                     REFERENCES voting_ballots (voting_id, id) ON DELETE CASCADE,
@@ -267,7 +267,7 @@ module.exports = {
             CREATE TRIGGER guard_ballot_box BEFORE INSERT OR UPDATE OR DELETE ON voting_ballot_marks
                 FOR EACH ROW EXECUTE PROCEDURE guard_ballot_box();
 
-            -- No more candidates marked than there are seats (Art. 13(2); Voting Ballots Art. 2).
+            -- No more candidates marked than there are seats.
             CREATE FUNCTION check_marks_within_seats() RETURNS trigger AS $$
             DECLARE
                 marks        integer;

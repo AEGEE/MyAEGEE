@@ -17,7 +17,7 @@ export function attendanceTag (local, threshold) {
 // The rule behind the numbers, for the line above the table.
 export function explainAttendance (threshold) {
   return [
-    `An Antenna must be represented by its delegates in at least ${threshold}% of plenary time (General Rules, art. 6(1)(d)).`,
+    `An Antenna must be represented by its delegates in at least ${threshold}% of plenary time.`,
     'A moment counts when at least one delegate of the Local is in the hall.',
     'The attendance of a Local is the average over the plenaries that have started, and every plenary has the same weight.',
     'A running plenary counts until now.'

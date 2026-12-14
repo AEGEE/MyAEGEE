@@ -191,6 +191,25 @@ describe('Votings: elections', () => {
         });
     });
 
+    describe('candidates that are not a list', () => {
+        // The sweep of request values found that a proposal took any value in the field "candidates".
+        test('should refuse them when a voting is created', async () => {
+            const res = await call('POST', '', { ...generator.generateVoting({}, event), candidates: 'Alpha' });
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.message).toEqual('The field "candidates" should be a list of different candidate IDs.');
+        });
+
+        test('should refuse them when a voting is edited', async () => {
+            const voting = await generator.createVoting({}, event);
+
+            const res = await call('PUT', '/' + voting.id, { candidates: 'Alpha' });
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.message).toEqual('The field "candidates" should be a list of different candidate IDs.');
+        });
+    });
+
     describe('editing', () => {
         test('should replace the ballot when the JC gives other candidates', async () => {
             const { position, candidates } = await createPosition([['Alpha', 'approved'], ['Beta', 'approved']]);
@@ -445,7 +464,7 @@ describe('Votings: elections', () => {
             expect(row.submitted_at).toEqual(null);
         });
 
-        // Statutory logs a request with only the ID of the user and without the body (lib/morgan.js),
+        // The request log holds the route pattern and the ID of the user, never the body (lib/morgan.js),
         // and the ballot box does not log its queries, so the log never holds what a delegate voted.
         test('should log the vote route without the ballots and without the name of the delegate', async () => {
             const election = await openElection();
@@ -456,10 +475,10 @@ describe('Votings: elections', () => {
             expect(res.statusCode).toEqual(200);
             await myVote('GET', election.voting, 10);
 
-            const lines = info.mock.calls.filter(([fields]) => fields && typeof fields.url === 'string' && fields.url.includes('/my-vote'));
+            const lines = info.mock.calls.filter(([fields]) => fields && typeof fields.path === 'string' && fields.path.endsWith('/my-vote'));
             expect(lines.map(([fields]) => fields.method)).toEqual(['PUT', 'GET']);
             for (const [fields] of lines) {
-                expect(Object.keys(fields.user)).toEqual(['id']);
+                expect(fields.path).toEqual('/events/:event_id/votings/:voting_id/my-vote');
                 expect(fields.body).toEqual(undefined);
                 expect(JSON.stringify(fields)).not.toContain('"ballots"');
             }
