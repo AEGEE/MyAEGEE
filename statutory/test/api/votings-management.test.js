@@ -147,6 +147,24 @@ describe('Votings management', () => {
             expect(res.body.success).toEqual(false);
         });
 
+        test('should fail with the permission to manage the JC list alone', async () => {
+            mock.mockAll({ mainPermissions: { permissions: ['global:manage_juridical:agora'] } });
+            const event = await generator.createEvent({ type: 'agora', applications: [] });
+
+            const res = await call('POST', '/events/' + event.id + '/votings', generator.generateVoting());
+
+            expect(res.statusCode).toEqual(403);
+        });
+
+        test('should create it for the permission to manage votings alone', async () => {
+            mock.mockAll({ mainPermissions: { permissions: ['global:manage_votings:agora'] } });
+            const event = await generator.createEvent({ type: 'agora', applications: [] });
+
+            const res = await call('POST', '/events/' + event.id + '/votings', generator.generateVoting());
+
+            expect(res.statusCode).toEqual(200);
+        });
+
         test('should fail for an event that is not an Agora', async () => {
             const event = await generator.createEvent({ type: 'epm', applications: [] });
 

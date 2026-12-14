@@ -17,6 +17,26 @@ exports.splitVotes = (votesTotal, delegatesCount) => {
     };
 };
 
+// The votes that the present delegates of a body can cast, given how many delegates it has in all.
+// With the authorisation of the Antenna the present delegates share all votes.
+// Without it the votes are divided over all delegates, and the share of every delegate who is
+// not present is not cast; the extra votes stay for the present delegates.
+exports.splitVotesOverPresent = (votesTotal, delegatesCount, presentCount, authorised) => {
+    if (authorised || presentCount >= delegatesCount) {
+        return { ...exports.splitVotes(votesTotal, presentCount), votes_total: votesTotal };
+    }
+
+    const split = exports.splitVotes(votesTotal, delegatesCount);
+    const extraVotes = Math.min(split.extra_votes, presentCount);
+
+    return {
+        min_votes: split.min_votes,
+        extra_votes: extraVotes,
+        max_votes: extraVotes > 0 ? split.min_votes + 1 : split.min_votes,
+        votes_total: split.min_votes * presentCount + extraVotes
+    };
+};
+
 // How many votes a delegate who did not vote yet can cast now, given the counters of the body.
 exports.votesAvailable = (bodyAllotment, delegateVote) => {
     if (delegateVote.submitted_at) {

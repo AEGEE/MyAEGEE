@@ -20,6 +20,25 @@ describe('Voting rules', () => {
         });
     });
 
+    describe('splitVotesOverPresent', () => {
+        test('keeps the whole total for the present delegates when the body is authorised', () => {
+            expect(rules.splitVotesOverPresent(6, 3, 2, true)).toEqual({ min_votes: 3, extra_votes: 0, max_votes: 3, votes_total: 6 });
+        });
+
+        test('keeps the whole total when every delegate is present', () => {
+            expect(rules.splitVotesOverPresent(5, 3, 3, false)).toEqual({ min_votes: 1, extra_votes: 2, max_votes: 2, votes_total: 5 });
+        });
+
+        test('drops the votes of absent delegates without an authorisation', () => {
+            // 7 votes over 3 delegates: 2 each plus 1 extra; with 2 present the extra stays and the total is 5.
+            expect(rules.splitVotesOverPresent(7, 3, 2, false)).toEqual({ min_votes: 2, extra_votes: 1, max_votes: 3, votes_total: 5 });
+        });
+
+        test('cannot hand out more extra votes than there are present delegates', () => {
+            expect(rules.splitVotesOverPresent(5, 3, 1, false)).toEqual({ min_votes: 1, extra_votes: 1, max_votes: 2, votes_total: 2 });
+        });
+    });
+
     describe('votesAvailable', () => {
         // A body with 5 votes and 3 delegates: minimum 1, 2 extra votes.
         const body = (counters) => ({ votes_total: 5, min_votes: 1, extra_votes: 2, votes_cast: 0, delegates_above_min: 0, ...counters });

@@ -46,8 +46,9 @@ describe('Votings lifecycle', () => {
     const statusInDatabase = async (voting) => (await Voting.findByPk(voting.id)).status;
 
     describe('opening', () => {
-        test('should take a snapshot of the present delegates and the votes of their bodies', async () => {
+        test('should take a snapshot of the present delegates and the votes of their bodies, with the authorisation of the body', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
+            await generator.createVoteAuthorisation({ body_id: 34 }, event);
             await VotesPerAntenna.create({ event_id: event.id, body_id: 34, votes: 5 });
             await VotesPerAntenna.create({ event_id: event.id, body_id: 50, votes: 3 }); // no delegates, so no row
 
@@ -84,6 +85,62 @@ describe('Votings lifecycle', () => {
                 [30, withoutVotes.id, 9, 0]
             ]);
             expect(delegateVotes.every((row) => row.submitted_at === null)).toEqual(true);
+        });
+
+        // Body 34 has 5 votes and 5 confirmed delegates, of whom 2 are not present: every delegate has 1 vote,
+        // so the 2 votes of the absent delegates are not cast without the written authorisation of the body.
+        test('should not move the votes of absent delegates to the present ones without the authorisation of the body', async () => {
+            const event = await generator.createEvent({ type: 'agora', applications: [] });
+            await VotesPerAntenna.create({ event_id: event.id, body_id: 34, votes: 5 });
+            for (let index = 0; index < 3; index++) {
+                await generator.createPresentDelegate({ user_id: 10 + index, body_id: 34, participant_order: index + 1 }, event);
+            }
+            await generator.createPresentDelegate({ user_id: 20, body_id: 34, departed: true }, event);
+            await generator.createPresentDelegate({ user_id: 21, body_id: 34, registered: false }, event);
+
+            const voting = await generator.createVoting({ opens_at: fromNow(-1000), closes_at: fromNow(3600 * 1000) }, event);
+            await call('GET', '/events/' + event.id + '/votings/' + voting.id);
+
+            const bodies = await VotingBodyAllotment.findAll({ where: { voting_id: voting.id }, raw: true });
+            expect(bodies).toEqual([
+                { voting_id: voting.id, body_id: 34, votes_total: 3, min_votes: 1, extra_votes: 0, votes_cast: 0, delegates_above_min: 0 }
+            ]);
+            const delegateVotes = await VotingDelegateVote.findAll({ where: { voting_id: voting.id } });
+            expect(delegateVotes.map((row) => row.max_votes)).toEqual([1, 1, 1]);
+        });
+
+        // Body 34 has 7 votes and 3 confirmed delegates, of whom 1 is not present: the 2 delegates who are
+        // present have 2 votes each and the 1 extra vote, without authorisation 5 votes in all, not 7.
+        test('should keep the extra votes for the present delegates when the body has no authorisation', async () => {
+            const event = await generator.createEvent({ type: 'agora', applications: [] });
+            await VotesPerAntenna.create({ event_id: event.id, body_id: 34, votes: 7 });
+            await generator.createPresentDelegate({ user_id: 10, body_id: 34, participant_order: 1 }, event);
+            await generator.createPresentDelegate({ user_id: 11, body_id: 34, participant_order: 2 }, event);
+            await generator.createPresentDelegate({ user_id: 20, body_id: 34, participant_order: 3, registered: false }, event);
+
+            const voting = await generator.createVoting({ opens_at: fromNow(-1000), closes_at: fromNow(3600 * 1000) }, event);
+            await call('GET', '/events/' + event.id + '/votings/' + voting.id);
+
+            const bodies = await VotingBodyAllotment.findAll({ where: { voting_id: voting.id }, raw: true });
+            expect(bodies).toEqual([
+                { voting_id: voting.id, body_id: 34, votes_total: 5, min_votes: 2, extra_votes: 1, votes_cast: 0, delegates_above_min: 0 }
+            ]);
+            const delegateVotes = await VotingDelegateVote.findAll({ where: { voting_id: voting.id } });
+            expect(delegateVotes.map((row) => row.max_votes)).toEqual([3, 3]);
+        });
+
+        test('should not use an authorisation that was recorded after the voting opened', async () => {
+            const event = await generator.createEvent({ type: 'agora', applications: [] });
+            await VotesPerAntenna.create({ event_id: event.id, body_id: 34, votes: 4 });
+            await generator.createPresentDelegate({ user_id: 10, body_id: 34, participant_order: 1 }, event);
+            await generator.createPresentDelegate({ user_id: 20, body_id: 34, participant_order: 2, registered: false }, event);
+
+            const voting = await generator.createVoting({ opens_at: fromNow(-1000), closes_at: fromNow(3600 * 1000) }, event);
+            await call('GET', '/events/' + event.id + '/votings/' + voting.id);
+            await generator.createVoteAuthorisation({ body_id: 34 }, event);
+
+            const bodies = await VotingBodyAllotment.findAll({ where: { voting_id: voting.id }, raw: true });
+            expect(bodies.map((row) => row.votes_total)).toEqual([2]);
         });
 
         test('should stay scheduled and take no snapshot before opens_at', async () => {
@@ -196,7 +253,9 @@ describe('Votings lifecycle', () => {
             expect(body.min_votes).toEqual(2);
             expect(await VotingDelegateVote.count({ where: { voting_id: voting.id } })).toEqual(2);
 
-            // The next voting takes a new snapshot.
+            // The next voting takes a new snapshot. The departed delegate no longer counts as present,
+            // so the Antenna needs its authorisation for the whole 10 votes.
+            await generator.createVoteAuthorisation({ body_id: 34 }, event);
             const nextVoting = await generator.createOpenVoting({}, event);
             const nextBody = await VotingBodyAllotment.findOne({ where: { voting_id: nextVoting.id, body_id: 34 } });
             expect(nextBody.votes_total).toEqual(10);
@@ -214,6 +273,19 @@ describe('Votings lifecycle', () => {
 
             const progress = await call('GET', '/events/' + event.id + '/votings/' + voting.id + '/progress');
             expect(progress.body.data).toMatchObject({ votes_total: 0, votes_cast: 0, votes_cast_percentage: 0 });
+        });
+    });
+
+    describe('start of the server', () => {
+        test('should move on the votings that are due and keep the other jobs', async () => {
+            const event = await generator.createEvent({ type: 'agora', applications: [] });
+            const due = await generator.createVoting({ opens_at: fromNow(-3600 * 1000), closes_at: fromNow(-1000) }, event);
+            const later = await generator.createVoting({ opens_at: fromNow(3600 * 1000), closes_at: fromNow(7200 * 1000) }, event);
+
+            await votingLifecycle.registerAllVotings();
+
+            expect((await Voting.findByPk(due.id)).status).toEqual('closed');
+            expect((await Voting.findByPk(later.id)).status).toEqual('scheduled');
         });
     });
 

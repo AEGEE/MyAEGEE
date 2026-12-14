@@ -239,6 +239,8 @@ exports.findVotingForMember = async (req, res, next) => {
         return errors.makeBadRequestError(res, 'The voting ID is invalid.');
     }
 
+    // The event is looked up by its URL only when the path does not hold its ID, and otherwise only to
+    // tell a voting that does not exist from an event that does not exist.
     let eventId = Number(req.params.event_id);
     if (!helpers.isNumber(req.params.event_id)) {
         const event = await Event.findOne(middlewares.getEventQuery(req.params.event_id));
@@ -255,7 +257,8 @@ exports.findVotingForMember = async (req, res, next) => {
         voting = await lifecycle.syncVoting(voting);
     }
     if (!voting || voting.status === 'scheduled') {
-        return errors.makeNotFoundError(res, 'Voting is not found.');
+        const eventExists = await Event.count({ where: { id: eventId } });
+        return errors.makeNotFoundError(res, eventExists ? 'Voting is not found.' : 'Event with such url or ID is not found.');
     }
 
     const delegateVote = await VotingDelegateVote.findOne({

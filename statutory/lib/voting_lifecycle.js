@@ -1,8 +1,10 @@
 const logger = require('./logger');
 const rules = require('./voting_rules');
 const { sequelize } = require('./sequelize');
+const { PRESENT_DELEGATE_FILTER, getDelegatesPerBody } = require('./vote_authorisations');
 const {
     Application,
+    VoteAuthorisation,
     VotesPerAntenna,
     Voting,
     VotingBodyAllotment,
@@ -16,20 +18,13 @@ const {
 // a job per voting in lib/cron.js, and syncVoting() on every request that reads a voting.
 // The database itself refuses votes after closes_at (trigger count_delegate_votes).
 
-// A delegate can vote in a voting if, when the voting opens, the delegate is confirmed,
-// registered on the event, not departed and not cancelled (the "on-event" delegates).
-const PRESENT_DELEGATE_FILTER = {
-    participant_type: 'delegate',
-    confirmed: true,
-    registered: true,
-    departed: false,
-    cancelled: false
-};
-
 const isDue = (time) => new Date(time).getTime() <= Date.now();
 
 // The snapshot: one row per body with the votes of the body (copied from votes_per_antenna)
 // and one row per present delegate with the most votes this delegate can cast.
+// The votes of a delegate who is not present move to the present delegates of the body only
+// when the JC recorded the written authorisation of the Antenna before the voting opens.
+// Without it the votes are divided over all confirmed delegates, and those of absent delegates are not cast.
 // The open voting keeps this copy; later changes to members lists or delegates
 // only count for votings that open later.
 const takeSnapshot = async (voting, transaction) => {
@@ -44,6 +39,10 @@ const takeSnapshot = async (voting, transaction) => {
         transaction
     });
 
+    const confirmedPerBody = await getDelegatesPerBody(voting.event_id, transaction);
+    const authorisations = await VoteAuthorisation.findAll({ where: { event_id: voting.event_id }, transaction });
+    const authorisedBodies = new Set(authorisations.map((authorisation) => authorisation.body_id));
+
     const delegatesPerBody = new Map();
     for (const delegate of delegates) {
         if (!delegatesPerBody.has(delegate.body_id)) delegatesPerBody.set(delegate.body_id, []);
@@ -55,12 +54,13 @@ const takeSnapshot = async (voting, transaction) => {
     for (const [bodyId, bodyDelegates] of delegatesPerBody) {
         const bodyVotes = votesPerBody.find((votes) => votes.body_id === bodyId);
         const votesTotal = bodyVotes ? bodyVotes.votes : 0;
-        const split = rules.splitVotes(votesTotal, bodyDelegates.length);
+        const authorised = authorisedBodies.has(bodyId);
+        const split = rules.splitVotesOverPresent(votesTotal, confirmedPerBody.get(bodyId).delegates, bodyDelegates.length, authorised);
 
         bodyAllotments.push({
             voting_id: voting.id,
             body_id: bodyId,
-            votes_total: votesTotal,
+            votes_total: split.votes_total,
             min_votes: split.min_votes,
             extra_votes: split.extra_votes
         });

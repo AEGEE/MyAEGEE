@@ -283,6 +283,18 @@ describe('Votings: my vote', () => {
         });
     });
 
+    describe('database failures', () => {
+        test('should answer 500 when the database fails for another reason than a refusal', async () => {
+            const voting = await openVoting();
+            const update = jest.spyOn(VotingDelegateVote, 'update').mockRejectedValueOnce(new Error('Connection lost'));
+
+            const res = await myVote('PUT', voting, 10, { in_favour: 1, against: 0, abstention: 0 });
+            update.mockRestore();
+
+            expect(res.statusCode).toEqual(500);
+        });
+    });
+
     describe('calls to core', () => {
         const countRequests = (scope) => {
             const counter = { count: 0 };

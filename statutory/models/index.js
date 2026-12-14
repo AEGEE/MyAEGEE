@@ -16,6 +16,7 @@ const Image = require('./Image');
 const QuestionLine = require('./QuestionLine');
 const Question = require('./Question');
 const Voting = require('./Voting');
+const VoteAuthorisation = require('./VoteAuthorisation');
 const VotingBodyAllotment = require('./VotingBodyAllotment');
 const VotingDelegateVote = require('./VotingDelegateVote');
 
@@ -59,6 +60,9 @@ Question.belongsTo(Application, { foreignKey: 'application_id' });
 Event.hasMany(Voting, { foreignKey: 'event_id' });
 Voting.belongsTo(Event, { foreignKey: 'event_id' });
 
+Event.hasMany(VoteAuthorisation, { foreignKey: 'event_id' });
+VoteAuthorisation.belongsTo(Event, { foreignKey: 'event_id' });
+
 Voting.hasMany(VotingBodyAllotment, { foreignKey: 'voting_id' });
 VotingBodyAllotment.belongsTo(Voting, { foreignKey: 'voting_id' });
 
@@ -83,6 +87,7 @@ const models = [
     QuestionLine,
     Question,
     Voting,
+    VoteAuthorisation,
     VotingBodyAllotment,
     VotingDelegateVote
 ];
@@ -246,6 +251,7 @@ module.exports = {
     QuestionLine,
     Question,
     Voting,
+    VoteAuthorisation,
     VotingBodyAllotment,
     VotingDelegateVote,
 };

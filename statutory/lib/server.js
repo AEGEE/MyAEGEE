@@ -21,6 +21,7 @@ const questions = require('./questions');
 const candidates = require('./candidates');
 const plenaries = require('./plenaries');
 const votings = require('./votings');
+const voteAuthorisations = require('./vote_authorisations');
 const Bugsnag = require('./bugsnag');
 const cron = require('./cron');
 const imageserv = require('./imageserv');
@@ -39,6 +40,7 @@ const PositionsRouter = express.Router({ mergeParams: true });
 const CandidatesRouter = express.Router({ mergeParams: true });
 const VotingsRouter = express.Router({ mergeParams: true });
 const MyVoteRouter = express.Router({ mergeParams: true });
+const VoteAuthorisationsRouter = express.Router({ mergeParams: true });
 const PlenariesRouter = express.Router({ mergeParams: true });
 const QuestionLinesRouter = express.Router({ mergeParams: true });
 const QuestionsRouter = express.Router({ mergeParams: true });
@@ -203,6 +205,11 @@ VotingsRouter.put('/:voting_id/publish', votings.findVoting, votings.publishVoti
 VotingsRouter.get('/:voting_id/progress', votings.findVoting, votings.getProgress);
 VotingsRouter.get('/:voting_id/result', votings.findVoting, votings.getResult);
 
+VoteAuthorisationsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, votings.checkIfAgora);
+VoteAuthorisationsRouter.get('/', voteAuthorisations.listAuthorisations);
+VoteAuthorisationsRouter.put('/:body_id', voteAuthorisations.findBody, voteAuthorisations.confirmAuthorisation);
+VoteAuthorisationsRouter.delete('/:body_id', voteAuthorisations.findBody, voteAuthorisations.withdrawAuthorisation);
+
 server.use(endpointsMetrics.addEndpointMetrics);
 server.use('/events/:event_id/massmailer', endpointsMetrics.recordMountPath('/events/:event_id/massmailer'), MassMailerRouter);
 server.use('/events/:event_id/memberslists', endpointsMetrics.recordMountPath('/events/:event_id/memberslists'), MembersListsRouter);
@@ -213,6 +220,7 @@ server.use('/events/:event_id/applications/:application_id', endpointsMetrics.re
 // Mounted before EventsRouter: its middlewares run for every path under /events/:event_id.
 server.use('/events/:event_id/votings/:voting_id/my-vote', endpointsMetrics.recordMountPath('/events/:event_id/votings/:voting_id/my-vote'), MyVoteRouter);
 server.use('/events/:event_id/votings', endpointsMetrics.recordMountPath('/events/:event_id/votings'), VotingsRouter);
+server.use('/events/:event_id/vote-authorisations', endpointsMetrics.recordMountPath('/events/:event_id/vote-authorisations'), VoteAuthorisationsRouter);
 server.use('/events/:event_id', endpointsMetrics.recordMountPath('/events/:event_id'), EventsRouter);
 server.use('/events/:event_id/votes-amounts', endpointsMetrics.recordMountPath('/events/:event_id/votes-amounts'), VotesAmountRouter);
 server.use('/events/:event_id/plenaries', endpointsMetrics.recordMountPath('/events/:event_id/plenaries'), PlenariesRouter);

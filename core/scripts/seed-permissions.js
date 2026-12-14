@@ -13,6 +13,7 @@ const PERMISSIONS = [
     { scope: 'global', action: 'manage_incoming', object: 'agora', description: 'Manage incoming info for Agora applications' },
     { scope: 'global', action: 'manage_juridical', object: 'agora', description: 'See JC list and change \'registered\' and \'departed\' attributes only.' },
     { scope: 'global', action: 'manage_memberslist', object: 'agora', description: 'Upload, edit and view memberslists for Agora for all bodies.' },
+    { scope: 'global', action: 'manage_votings', object: 'agora', description: 'Create and run votings of an Agora, see their progress and publish their results. Should be assigned to the JC and the Chairs.' },
     { scope: 'local', action: 'manage_memberslist', object: 'agora', description: 'Upload, edit and view memberslists for Agora for your local.' },
     { scope: 'global', action: 'manage_plenaries', object: 'agora', description: 'Create, edit and see plenaries for Agora' },
     { scope: 'global', action: 'manage_question_lines', object: 'agora', description: 'Manage question lines and edit/delete questions for Agora' },
@@ -265,6 +266,7 @@ const CIRCLE_PERMISSIONS = {
         'global:manage_juridical:agora',
         'global:manage_memberslist:agora',
         'global:manage_question_lines:agora',
+        'global:manage_votings:agora',
         'global:see_memberslists:agora',
         'global:see_memberslists_without_fee:agora',
         'global:see_missing_memberslists:agora',
@@ -448,6 +450,7 @@ const CIRCLE_PERMISSIONS = {
     ],
     // Chairs: matches production.
     chairsCircle: [
+        'global:manage_votings:agora',
         'global:use_massmailer:agora',
         'global:add_member:circle',
         'global:delete_members:circle',
@@ -471,6 +474,7 @@ const CIRCLE_PERMISSIONS = {
     jcCircle: [
         'global:manage_candidates:agora',
         'global:manage_juridical:agora',
+        'global:manage_votings:agora',
         'global:see_memberslists:agora',
         'global:use_massmailer:agora',
         'global:mail:member',

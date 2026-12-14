@@ -73,8 +73,10 @@ exports.mockCore = (options) => {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get('/members/me')
-            .reply(function replyWithUserFromToken() {
-                const match = /^user-(\d+)$/.exec(this.req.headers['x-auth-token']);
+            // Nock 15 hands the reply function the fetch Request.
+            .reply((request) => {
+                const token = request.headers.get('x-auth-token');
+                const match = /^user-(\d+)$/.exec(token);
                 const id = match ? Number(match[1]) : regularUser.id;
                 return [200, { success: true, data: { ...regularUser, id } }];
             });

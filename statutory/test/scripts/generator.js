@@ -15,6 +15,7 @@ const {
     QuestionLine,
     Question,
     Voting,
+    VoteAuthorisation,
     VotingBodyAllotment,
     VotingDelegateVote
 } = require('../../models');
@@ -334,6 +335,19 @@ exports.createPresentDelegate = (options = {}, event = null) => {
     }, event);
 };
 
+exports.createVotesPerAntenna = (options = {}, event = null) => {
+    return VotesPerAntenna.create({ ...options, event_id: event ? event.id : options.event_id });
+};
+
+// The JC confirmed that the body gave a written authorisation to cast the votes of its absent delegates.
+exports.createVoteAuthorisation = (options = {}, event = null) => {
+    return VoteAuthorisation.create({
+        confirmed_by: 1,
+        ...options,
+        event_id: event ? event.id : options.event_id
+    });
+};
+
 exports.createVoting = (options = {}, event = null) => {
     return Voting.create(exports.generateVoting(options, event));
 };
@@ -366,6 +380,7 @@ exports.closeVoting = async (voting) => {
 };
 
 exports.clearAll = async () => {
+    await VoteAuthorisation.destroy({ where: {}, truncate: { cascade: true } });
     await VotingDelegateVote.destroy({ where: {}, truncate: { cascade: true } });
     await VotingBodyAllotment.destroy({ where: {}, truncate: { cascade: true } });
     await Voting.destroy({ where: {}, truncate: { cascade: true } });

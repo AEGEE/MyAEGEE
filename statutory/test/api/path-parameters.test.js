@@ -33,7 +33,8 @@ const lookedUp = {
     candidate_id: { invalid: 'The candidate ID is invalid.', notFound: 'Candidate is not found.' },
     plenary_id: { invalid: 'The plenary ID is invalid.', notFound: 'Plenary is not found.' },
     question_line_id: { invalid: 'The question line ID is invalid.', notFound: 'Question line is not found.' },
-    question_id: { invalid: 'The question ID is invalid.', notFound: 'Question is not found.' }
+    question_id: { invalid: 'The question ID is invalid.', notFound: 'Question is not found.' },
+    voting_id: { invalid: 'The voting ID is invalid.', notFound: 'Voting is not found.' }
 };
 
 // body_id is checked by each route itself, each with its own message. getPaxLimit does
@@ -45,14 +46,18 @@ const invalidBodyId = {
     getMemberslist: 'The body_id parameter is invalid.',
     uploadMemberslist: 'The body_id parameter is invalid.',
     setMemberslistFeePaid: 'The body_id parameter is invalid.',
-    getVotesForBody: 'The body ID is malformed.'
+    getVotesForBody: 'The body ID is malformed.',
+    confirmVoteAuthorisation: 'The body ID is invalid.',
+    withdrawVoteAuthorisation: 'The body ID is invalid.'
 };
 
 // The routes that answer 404 for a body without a row of theirs; the others take any body.
 const unknownBodyId = {
     deletePaxLimit: (value) => `There's no limit for body with the ID ${value}.`,
     getMemberslist: () => 'Members list is not found.',
-    setMemberslistFeePaid: () => 'Members list is not found.'
+    setMemberslistFeePaid: () => 'Members list is not found.',
+    confirmVoteAuthorisation: () => 'This body has no confirmed delegates at this event.',
+    withdrawVoteAuthorisation: () => 'There is no authorisation recorded for this body.'
 };
 
 describe('Path parameters', () => {
