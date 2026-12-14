@@ -68,6 +68,7 @@ import { faHome } from '@fortawesome/free-solid-svg-icons/faHome'
 import { faHandHoldingMedical } from '@fortawesome/free-solid-svg-icons/faHandHoldingMedical'
 import { faLanguage } from '@fortawesome/free-solid-svg-icons/faLanguage'
 import { faGlobeEurope } from '@fortawesome/free-solid-svg-icons/faGlobeEurope'
+import { faWifi } from '@fortawesome/free-solid-svg-icons/faWifi'
 import { faClipboardList } from '@fortawesome/free-solid-svg-icons/faClipboardList'
 import { faAngleLeft } from '@fortawesome/free-solid-svg-icons/faAngleLeft'
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons/faAngleRight'
@@ -189,5 +190,6 @@ library.add(faFileLines)
 library.add(faUserSlash)
 library.add(faBan)
 library.add(faUserShield)
+library.add(faWifi)
 
 export default FontAwesomeIcon

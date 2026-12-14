@@ -35,6 +35,7 @@ const permissionsOf = (changes = {}, bodies = [LOCAL, OTHER_BODY]) => {
         manage_applications: false,
         manage_incoming: false,
         manage_juridical: false,
+        manage_votings: false,
         see_applications: false,
         see_applications_juridical: false,
         see_applications_incoming: false,
@@ -724,6 +725,8 @@ describe('Events listing for single', () => {
                 see_applications_juridical: true,
                 export: { delegates_jc: true }
             }],
+            // The JC permission above does not give this one: the Chairs run votings without the JC list.
+            ['global:manage_votings:agora', { manage_votings: true }],
             ['global:update_memberslist_status:agora', { see_applications_network: true }],
             ['global:approve_members:agora', {
                 set_board_comment_and_participant_type: { global: true },

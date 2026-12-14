@@ -231,5 +231,14 @@
         "combined": "global:manage_juridical:agora",
         "circles": null,
         "action": "manage_juridical"
+      }, {
+        "scope": "global",
+        "object": "agora",
+        "id": 72,
+        "filters": [],
+        "description": "Create and run votings of an Agora, see their progress and publish their results.",
+        "combined": "global:manage_votings:agora",
+        "circles": null,
+        "action": "manage_votings"
       }]
 }

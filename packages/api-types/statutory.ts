@@ -1270,6 +1270,246 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/{event_id}/votings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * List the votings of an Agora
+         * @description The votings in the order they open. A voting that is still scheduled is only listed
+         *     for whoever manages votings. The `result` of a voting that is not published is null
+         *     for everybody else.
+         */
+        get: operations["listVotings"];
+        put?: never;
+        /**
+         * Create a voting
+         * @description The voting opens and closes by itself at the given times. Status, result and publication cannot be set.
+         */
+        post: operations["createVoting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/votings/{voting_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * One voting
+         * @description A voting that is still scheduled answers 404 to whoever does not manage votings.
+         */
+        get: operations["getVoting"];
+        /** Edit a voting that did not open yet */
+        put: operations["updateVoting"];
+        post?: never;
+        /** Delete a voting that did not open yet */
+        delete: operations["deleteVoting"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/votings/{voting_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Publish the result of a closed voting
+         * @description From then on every logged-in user sees the result. Publishing a published voting changes nothing.
+         */
+        put: operations["publishVoting"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/votings/{voting_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        /** Who voted so far, not what they voted */
+        get: operations["getVotingProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/votings/{voting_id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The result of a closed voting
+         * @description Whoever manages votings sees it once the voting is closed; every other logged-in user once it is published.
+         */
+        get: operations["getVotingResult"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/votings/{voting_id}/my-vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * The own vote in a voting, with the votes of the own body
+         * @description Only for a delegate who was present when the voting opened. Asks core only who the caller is.
+         */
+        get: operations["getMyVote"];
+        /**
+         * Cast the votes of the caller, once
+         * @description The amounts are whole numbers, 0 or more, with at least one vote in all and no more
+         *     than the delegate may cast. The database refuses a vote that breaks the limit of the
+         *     body: 409 says why.
+         */
+        put: operations["submitMyVote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/vote-authorisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        /** The bodies with a delegate who is not present, and whether their votes may move */
+        get: operations["listVoteAuthorisations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/vote-authorisations/{body_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a body in core. */
+                body_id: components["parameters"]["BodyIdPath"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Record that the body gave a written authorisation to cast the votes of its absent delegates
+         * @description Counts for the votings that open after this. Confirming it again changes nothing.
+         */
+        put: operations["confirmVoteAuthorisation"];
+        post?: never;
+        /**
+         * Withdraw the recorded authorisation of a body
+         * @description Votings that already opened keep their snapshot.
+         */
+        delete: operations["withdrawVoteAuthorisation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/{event_id}/votes-amounts/antenna": {
         parameters: {
             query?: never;
@@ -2030,7 +2270,7 @@ export interface components {
         };
         Task: {
             /** @enum {string} */
-            key: "CLOSE_ATTENDANCES" | "OPEN_POSITION_APPLICATIONS" | "CLOSE_POSITION_APPLICATIONS";
+            key: "CLOSE_ATTENDANCES" | "OPEN_POSITION_APPLICATIONS" | "CLOSE_POSITION_APPLICATIONS" | "OPEN_VOTING" | "CLOSE_VOTING";
             description: string;
             /**
              * Format: date-time
@@ -2198,6 +2438,7 @@ export interface components {
             manage_applications: boolean;
             manage_incoming: boolean;
             manage_juridical: boolean;
+            manage_votings: boolean;
             see_applications: boolean;
             see_applications_juridical: boolean;
             see_applications_incoming: boolean;
@@ -3365,6 +3606,200 @@ export interface components {
             success: true;
             data: components["schemas"]["AttendanceWithApplication"];
         };
+        VotingFields: {
+            id: number;
+            event_id: number;
+            /** @enum {string} */
+            kind: "proposal" | "rollcall";
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            majority: "simple" | "absolute" | "two_thirds";
+            /** Format: date-time */
+            opens_at: string;
+            /** Format: date-time */
+            closes_at: string;
+            /** @enum {string} */
+            status: "scheduled" | "open" | "closed";
+            /**
+             * @description Null until the voting is closed, and for everybody but whoever manages votings until it is published.
+             * @enum {string|null}
+             */
+            result: "accepted" | "rejected" | null;
+            /** Format: date-time */
+            opened_at: string | null;
+            /** Format: date-time */
+            closed_at: string | null;
+            published: boolean;
+            /** Format: date-time */
+            published_at: string | null;
+            published_by: number | null;
+        } & components["schemas"]["Timestamps"];
+        Voting: components["schemas"]["VotingFields"];
+        VotingInput: {
+            /** @enum {string} */
+            kind: "proposal" | "rollcall";
+            title: string;
+            description?: string | null;
+            /** @enum {string} */
+            majority: "simple" | "absolute" | "two_thirds";
+            opens_at: components["schemas"]["DateInput"];
+            closes_at: components["schemas"]["DateInput"];
+        } & {
+            [key: string]: unknown;
+        };
+        VotingUpdateInput: {
+            /** @enum {string} */
+            kind?: "proposal" | "rollcall";
+            title?: string;
+            description?: string | null;
+            /** @enum {string} */
+            majority?: "simple" | "absolute" | "two_thirds";
+            opens_at?: components["schemas"]["DateInput"];
+            closes_at?: components["schemas"]["DateInput"];
+        } & {
+            [key: string]: unknown;
+        };
+        VotingResponse: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["Voting"];
+        };
+        VotingListResponse: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["Voting"][];
+        };
+        VotingProgressDelegate: {
+            application_id: number;
+            user_id: number;
+            voted: boolean;
+        };
+        VotingProgressBody: {
+            body_id: number;
+            votes_total: number;
+            votes_cast: number;
+            delegates_count: number;
+            delegates_voted: number;
+            delegates: components["schemas"]["VotingProgressDelegate"][];
+        };
+        VotingProgressResponse: {
+            /** @constant */
+            success: true;
+            data: {
+                voting: components["schemas"]["Voting"];
+                votes_total: number;
+                votes_cast: number;
+                bodies_available: number;
+                bodies_present: number;
+                votes_cast_percentage: number;
+                bodies: components["schemas"]["VotingProgressBody"][];
+            };
+        };
+        VotingResultBody: {
+            body_id: number;
+            votes_total: number;
+            votes_cast: number;
+            in_favour: number;
+            against: number;
+            abstention: number;
+        };
+        VotingResultResponse: {
+            /** @constant */
+            success: true;
+            data: {
+                voting: components["schemas"]["Voting"];
+                /** @enum {string} */
+                majority: "simple" | "absolute" | "two_thirds";
+                /** @enum {string|null} */
+                result: "accepted" | "rejected" | null;
+                published: boolean;
+                in_favour: number;
+                against: number;
+                abstention: number;
+                in_favour_percentage: number;
+                against_percentage: number;
+                abstention_percentage: number;
+                votes_total: number;
+                votes_cast: number;
+                bodies_available: number;
+                bodies_present: number;
+                votes_cast_percentage: number;
+                bodies_present_percentage: number;
+                bodies: components["schemas"]["VotingResultBody"][];
+            };
+        };
+        MyVoteInput: {
+            in_favour?: number;
+            against?: number;
+            abstention?: number;
+        } & {
+            [key: string]: unknown;
+        };
+        MyVoteResponse: {
+            /** @constant */
+            success: true;
+            data: {
+                voting: {
+                    id: number;
+                    event_id: number;
+                    /** @enum {string} */
+                    kind: "proposal" | "rollcall";
+                    title: string;
+                    description: string | null;
+                    /** @enum {string} */
+                    majority: "simple" | "absolute" | "two_thirds";
+                    /** Format: date-time */
+                    opens_at: string;
+                    /** Format: date-time */
+                    closes_at: string;
+                    /** @enum {string} */
+                    status: "open" | "closed";
+                };
+                body: {
+                    body_id: number;
+                    votes_total: number;
+                    delegates_count: number;
+                    votes_cast: number;
+                };
+                body_id: number;
+                max_votes: number;
+                votes_available: number;
+                in_favour: number;
+                against: number;
+                abstention: number;
+                /** Format: date-time */
+                submitted_at: string | null;
+            };
+        };
+        VoteAuthorisationState: {
+            body_id: number;
+            body_name: string;
+            /** @description The confirmed delegates of the body. */
+            delegates: number;
+            /** @description Those of them who are registered and did not depart. */
+            present: number;
+            authorised: boolean;
+            confirmed_by: number | null;
+            /** Format: date-time */
+            confirmed_at: string | null;
+        };
+        VoteAuthorisationListResponse: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["VoteAuthorisationState"][];
+        };
+        VoteAuthorisation: {
+            id: number;
+            event_id: number;
+            body_id: number;
+            confirmed_by: number;
+        } & components["schemas"]["Timestamps"];
+        VoteAuthorisationResponse: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["VoteAuthorisation"];
+        };
     };
     responses: {
         /** @description Malformed request, for example a non-numeric ID. */
@@ -3475,6 +3910,15 @@ export interface components {
                 "application/json": components["schemas"]["ErrorResponse"];
             };
         };
+        /** @description The request does not fit the state of the resource, for example a voting that is already open or a vote that breaks the limit of the body. */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
         /** @description Validation failed. */
         ValidationFailed: {
             headers: {
@@ -3518,6 +3962,8 @@ export interface components {
         PositionId: number;
         /** @description The id of a candidature for the position. Anything but a number answers 400. */
         CandidateId: number;
+        /** @description The id of a voting of the event. Anything but a number answers 400. */
+        VotingId: number;
         /** @description The id of a plenary of the event. Anything but a number answers 400. */
         PlenaryId: number;
         /** @description The id of a question line of the event. Anything but a number answers 400. */
@@ -5393,6 +5839,453 @@ export interface operations {
             404: components["responses"]["NotFound"];
             413: components["responses"]["BodyTooLarge"];
             415: components["responses"]["BodyUnsupported"];
+        };
+    };
+    listVotings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The votings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotingListResponse"];
+                };
+            };
+            400: components["responses"]["NotAgora"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    createVoting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VotingInput"];
+            };
+        };
+        responses: {
+            /** @description The created voting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotingResponse"];
+                };
+            };
+            400: components["responses"]["NotAgora"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["BodyTooLarge"];
+            415: components["responses"]["BodyUnsupported"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    getVoting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The voting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotingResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateVoting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VotingUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description The edited voting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotingResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["BodyTooLarge"];
+            415: components["responses"]["BodyUnsupported"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    deleteVoting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The voting is deleted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    publishVoting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The published voting. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotingResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getVotingProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The progress per body and delegate. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotingProgressResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getVotingResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The totals with percentages and the votes of each body that voted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VotingResultResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getMyVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The own vote. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyVoteResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    submitMyVote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a voting of the event. Anything but a number answers 400. */
+                voting_id: components["parameters"]["VotingId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MyVoteInput"];
+            };
+        };
+        responses: {
+            /** @description The own vote after it was stored. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyVoteResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["BodyTooLarge"];
+            415: components["responses"]["BodyUnsupported"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    listVoteAuthorisations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One entry per body that has a confirmed delegate who is not present. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteAuthorisationListResponse"];
+                };
+            };
+            400: components["responses"]["NotAgora"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    confirmVoteAuthorisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a body in core. */
+                body_id: components["parameters"]["BodyIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recorded authorisation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoteAuthorisationResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    withdrawVoteAuthorisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The id of the event when the value is a number, otherwise its `url`
+                 *     (case-insensitive). Four values pick the latest published event by start date:
+                 *     `latest`, `latest-agora`, `latest-epm` and `latest-spm`.
+                 */
+                event_id: components["parameters"]["EventId"];
+                /** @description The id of a body in core. */
+                body_id: components["parameters"]["BodyIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The authorisation is withdrawn. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
+                };
+            };
+            400: components["responses"]["NotAgoraOrBadId"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listVotesPerAntenna: {

@@ -31,6 +31,7 @@ exports.ALL_PERMISSIONS = [
     'global:manage_applications:agora',
     'global:manage_incoming:agora',
     'global:manage_juridical:agora',
+    'global:manage_votings:agora',
     'global:update_memberslist_status:agora',
     'global:approve_members:agora',
     'global:use_massmailer:agora',
@@ -91,7 +92,10 @@ const requests = {
     setCandidatureStatus: () => ({ body: { status: 'approved' } }),
     createPlenary: () => ({ body: generator.generatePlenary() }),
     updatePlenary: () => ({ body: { name: 'A new name' } }),
-    markPlenaryAttendance: (fixtures) => ({ body: { application_id: fixtures.application.id } })
+    markPlenaryAttendance: (fixtures) => ({ body: { application_id: fixtures.application.id } }),
+    createVoting: (fixtures) => ({ body: generator.generateVoting({}, fixtures.event) }),
+    updateVoting: () => ({ body: { title: 'A new title' } }),
+    submitMyVote: () => ({ body: { in_favour: 1 } })
 };
 
 // One of everything a path can name, around a published Agora that is open for
@@ -120,6 +124,7 @@ exports.createFixtures = async () => {
         body_id: body.id,
         status: 'accepted',
         confirmed: true,
+        registered: true,
         participant_type: 'delegate',
         participant_order: 1
     }, event);
@@ -138,6 +143,13 @@ exports.createFixtures = async () => {
         starts: moment().subtract(1, 'hour').toDate(),
         ends: moment().add(1, 'hour').toDate()
     }, event);
+
+    // Three votings: the open one, where the caller is a present delegate with votes to cast,
+    // one that is scheduled and so can be edited and deleted, and a closed one with a result.
+    await generator.createVotesPerAntenna({ body_id: body.id, votes: 3 }, event);
+    const openVoting = await generator.createOpenVoting({}, event);
+    const scheduledVoting = await generator.createVoting({}, event);
+    const closedVoting = await generator.closeVoting(await generator.createOpenVoting({}, event));
 
     const questionLine = await generator.createQuestionLine({}, event);
     const question = await generator.createQuestion({ application_id: application.id }, questionLine);
@@ -159,14 +171,22 @@ exports.createFixtures = async () => {
             image: 'image',
             plenary_id: plenary.id,
             question_line_id: questionLine.id,
-            question_id: question.id
+            question_id: question.id,
+            voting_id: openVoting.id
+        },
+        // Operations that need a voting in another state than the open one.
+        operationPathValues: {
+            updateVoting: { voting_id: scheduledVoting.id },
+            deleteVoting: { voting_id: scheduledVoting.id },
+            publishVoting: { voting_id: closedVoting.id },
+            getVotingResult: { voting_id: closedVoting.id }
         }
     };
 };
 
 // The path of an operation with the values of the fixtures, some of them replaced.
 exports.pathFor = (operation, fixtures, pathValues = {}) => {
-    const values = { ...fixtures.pathValues, ...pathValues };
+    const values = { ...fixtures.pathValues, ...fixtures.operationPathValues[operation.operationId], ...pathValues };
     return operation.template.replace(/\{(\w+)\}/g, (_, name) => encodeURIComponent(values[name]));
 };
 
@@ -178,7 +198,7 @@ exports.validRequestOf = (operation, fixtures) => {
 
 // Sends the valid request of an operation, with some path values replaced.
 exports.requestFor = (operation, fixtures, { pathValues = {}, headers = { 'X-Auth-Token': 'blablabla' } } = {}) => {
-    const values = { ...fixtures.pathValues, ...pathValues };
+    const values = { ...fixtures.pathValues, ...fixtures.operationPathValues[operation.operationId], ...pathValues };
     const build = requests[operation.operationId];
 
     return request({
