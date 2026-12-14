@@ -3,7 +3,7 @@ const { Sequelize, sequelize } = require('../lib/sequelize');
 // A proposal is an item on the agenda of an Agora. Its proposer submits it with a title, the names of
 // the proposers (free text, as in OMS), the part of the CIA it changes and a link to its text and
 // motivation; the text itself stays outside MyAEGEE. The JC puts it on the agenda or does not admit it
-// with a reason (Working Format of the Agora, Art. 8(2)); the proposer can withdraw it.
+// with a reason; the proposer can withdraw it.
 // A voting of kind 'proposal' points to it (votings.proposal_id), and the decision of the Agora is a
 // checked copy of the voting that decided it. The database keeps these rules (trigger proposal_guard),
 // see migrations/20261102120000-add-proposals.js and lib/proposals.js.
@@ -61,8 +61,8 @@ const Proposal = sequelize.define('proposal', {
         defaultValue: 'submitted',
         validate: {
             isIn: {
-                args: [['submitted', 'on_agenda', 'not_admitted', 'withdrawn']],
-                msg: 'The status should be one of these: "submitted", "on_agenda", "not_admitted", "withdrawn".'
+                args: [['submitted', 'admissible', 'inadmissible', 'withdrawn']],
+                msg: 'The status should be one of these: "submitted", "admissible", "inadmissible", "withdrawn".'
             }
         }
     },
@@ -71,7 +71,7 @@ const Proposal = sequelize.define('proposal', {
         type: Sequelize.TEXT
     },
     // When the JC put it on the agenda, set by the database. A withdrawn proposal with it stays visible to everyone.
-    on_agenda_at: {
+    admissible_at: {
         allowNull: true,
         type: Sequelize.DATE
     },

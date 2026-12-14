@@ -94,9 +94,9 @@ const PROPOSAL_REFUSALS = {
     proposal_only_for_proposals: (res) => errors.makeValidationError(res, 'Only a voting of kind "proposal" points to a proposal.'),
     majority_matches_proposal: (res, message) => errors.makeValidationError(res, message),
     statutes_flag_matches_proposal: (res, message) => errors.makeValidationError(res, message),
-    proposal_not_on_agenda: (res, message) => errors.makeConflictError(res, message),
+    proposal_not_admissible: (res, message) => errors.makeConflictError(res, message),
     proposal_already_decided: (res, message) => errors.makeConflictError(res, message),
-    decision_when_on_agenda: (res) => errors.makeConflictError(res, 'The proposal of this voting was withdrawn, so this voting cannot decide it.')
+    decision_when_admissible: (res) => errors.makeConflictError(res, 'The proposal of this voting was withdrawn, so this voting cannot decide it.')
 };
 
 // The JC can only change a voting that did not open yet. Locking the voting waits for an opening

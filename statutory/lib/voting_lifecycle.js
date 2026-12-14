@@ -253,7 +253,7 @@ const closeIfDue = async (votingId) => sequelize.transaction(async (transaction)
         closed_at: closedAt,
         ...(voting.phase === 'pre_agora' ? closePreAgora(voting, result, progress, closedAt) : {})
     }, { transaction });
-    // A Pre-Agora voting is published at closing, so a decided item is decided now (Art. 20(4)).
+    // A Pre-Agora voting is published at closing, so a decided item is decided now.
     if (voting.phase === 'pre_agora') {
         await proposals.copyDecision(voting, transaction);
     }

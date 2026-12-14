@@ -55,7 +55,7 @@ describe('Votings on proposals', () => {
         ...fields
     });
 
-    const onAgenda = (fields = {}) => generator.createProposal({ status: 'on_agenda', title: 'Longer draft period', ...fields }, event);
+    const onAgenda = (fields = {}) => generator.createProposal({ status: 'admissible', title: 'Longer draft period', ...fields }, event);
 
     const readProposal = async (proposal) => {
         const res = await call('GET', '/proposals/' + proposal.id);
@@ -120,7 +120,7 @@ describe('Votings on proposals', () => {
         });
 
         test('should refuse a proposal of another Agora, or one that does not exist', async () => {
-            const elsewhere = await generator.createProposal({ status: 'on_agenda' }, await generator.createEvent({ type: 'agora', applications: [] }));
+            const elsewhere = await generator.createProposal({ status: 'admissible' }, await generator.createEvent({ type: 'agora', applications: [] }));
 
             for (const proposalId of [elsewhere.id, elsewhere.id + 1000]) {
                 const res = await createVoting({ proposal_id: proposalId });
@@ -131,7 +131,7 @@ describe('Votings on proposals', () => {
 
         test.each([
             ['submitted', {}],
-            ['not_admitted', { jc_reason: 'Not a change of the CIA.' }],
+            ['inadmissible', { jc_reason: 'Not a change of the CIA.' }],
             ['withdrawn', {}]
         ])('should refuse a proposal that is %s', async (status, fields) => {
             const proposal = await generator.createProposal({ status, ...fields }, event);
@@ -220,7 +220,7 @@ describe('Votings on proposals', () => {
             expect(published.statusCode).toEqual(200);
 
             const decided = await readProposal(proposal);
-            expect(decided).toMatchObject({ status: 'on_agenda', decision: 'accepted', decided_by_voting_id: voting.id });
+            expect(decided).toMatchObject({ status: 'admissible', decision: 'accepted', decided_by_voting_id: voting.id });
             expect(decided.decided_at).not.toEqual(null);
         });
 
@@ -384,7 +384,7 @@ describe('Votings on proposals', () => {
             expect(following.body.data).toMatchObject({ majority: 'two_thirds', follows_voting_id: voting.id });
         });
 
-        // WF Agora Art. 20(5): an amendment submitted at least five days before the Agora sends the item to the Agora.
+        // an amendment submitted at least five days before the Agora sends the item to the Agora.
         test('should take the decision away when the JC marks an amendment, and give it back when the JC unmarks it', async () => {
             const proposal = await onAgenda();
             const { voting } = await preAgoraAccepted(proposal);

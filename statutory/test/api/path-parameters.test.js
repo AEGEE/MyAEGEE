@@ -34,7 +34,8 @@ const lookedUp = {
     plenary_id: { invalid: 'The plenary ID is invalid.', notFound: 'Plenary is not found.' },
     question_line_id: { invalid: 'The question line ID is invalid.', notFound: 'Question line is not found.' },
     question_id: { invalid: 'The question ID is invalid.', notFound: 'Question is not found.' },
-    voting_id: { invalid: 'The voting ID is invalid.', notFound: 'Voting is not found.' }
+    voting_id: { invalid: 'The voting ID is invalid.', notFound: 'Voting is not found.' },
+    proposal_id: { invalid: 'The proposal ID is invalid.', notFound: 'Proposal is not found.' }
 };
 
 // body_id is checked by each route itself, each with its own message. getPaxLimit does

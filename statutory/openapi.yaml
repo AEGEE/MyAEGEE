@@ -37,6 +37,7 @@ tags:
   - name: questions
   - name: plenaries
   - name: votings
+  - name: proposals
 paths:
   /healthcheck:
     get:
@@ -1399,6 +1400,7 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '413': {$ref: '#/components/responses/BodyTooLarge'}
         '415': {$ref: '#/components/responses/BodyUnsupported'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
@@ -1655,6 +1657,98 @@ paths:
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
+  /events/{event_id}/proposals:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    get:
+      operationId: listProposals
+      summary: The proposals of an Agora that the caller may see
+      description: |
+        Everybody sees the admissible proposals, also once withdrawn. A proposal that is not
+        (yet) admissible is only listed for its proposer and the JC, and only they see the reason of the JC.
+      tags: [proposals]
+      x-permission: authenticated
+      responses:
+        '200':
+          description: The proposals in the order they came in.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProposalListResponse'}
+        '400': {$ref: '#/components/responses/NotAgora'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      operationId: submitProposal
+      summary: Submit a proposal for the Agora
+      description: The submitter is the proposer. Its status is `submitted` until the JC decides on it.
+      tags: [proposals]
+      x-permission: authenticated
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProposalInput'}
+      responses:
+        '200':
+          description: The new proposal.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProposalResponse'}
+        '400': {$ref: '#/components/responses/NotAgora'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413': {$ref: '#/components/responses/BodyTooLarge'}
+        '415': {$ref: '#/components/responses/BodyUnsupported'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /events/{event_id}/proposals/{proposal_id}:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+      - $ref: '#/components/parameters/ProposalId'
+    get:
+      operationId: getProposal
+      summary: One proposal
+      tags: [proposals]
+      x-permission: authenticated
+      responses:
+        '200':
+          description: The proposal.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProposalResponse'}
+        '400': {$ref: '#/components/responses/NotAgoraOrBadId'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /events/{event_id}/proposals/{proposal_id}/status:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+      - $ref: '#/components/parameters/ProposalId'
+    put:
+      operationId: setProposalStatus
+      summary: Make a proposal admissible or inadmissible, or withdraw it
+      description: |
+        Only the JC makes a proposal admissible or inadmissible (with a reason for inadmissible);
+        the proposer or the JC withdraws it. The database refuses a step that is not allowed: 409 says why.
+      tags: [proposals]
+      x-permission: 'global:manage_juridical:agora to decide, the proposer to withdraw'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ProposalStatusInput'}
+      responses:
+        '200':
+          description: The proposal after the change.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ProposalResponse'}
+        '400': {$ref: '#/components/responses/NotAgoraOrBadId'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/BodyTooLarge'}
+        '415': {$ref: '#/components/responses/BodyUnsupported'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /events/{event_id}/votes-amounts/antenna:
     parameters:
       - $ref: '#/components/parameters/EventId'
@@ -2505,6 +2599,12 @@ components:
       in: path
       required: true
       description: The id of a voting of the event. Anything but a number answers 400.
+      schema: {type: integer}
+    ProposalId:
+      name: proposal_id
+      in: path
+      required: true
+      description: The id of a proposal of the event. Anything but a number answers 400.
       schema: {type: integer}
     PlenaryId:
       name: plenary_id
@@ -4779,10 +4879,11 @@ components:
       type: object
       allOf:
         - $ref: '#/components/schemas/Timestamps'
-      required: [id, event_id, kind, title, description, majority, phase, opens_at, closes_at, status, result, opened_at, closed_at, published, published_at, published_by, position_id, seats, election_rule, concerns_statutes, follows_voting_id, amendment_submitted, antennae_total, quorum_required, antennae_voted, quorum_reached, outcome, outcome_reason]
+      required: [id, event_id, kind, title, description, majority, phase, opens_at, closes_at, status, result, opened_at, closed_at, published, published_at, published_by, position_id, seats, election_rule, concerns_statutes, follows_voting_id, amendment_submitted, antennae_total, quorum_required, antennae_voted, quorum_reached, outcome, outcome_reason, proposal_id]
       properties:
         id: {type: integer}
         event_id: {type: integer}
+        proposal_id: {description: 'The proposal a voting of kind proposal is about, if it points to one.', type: [integer, 'null']}
         kind: {type: string, enum: [proposal, rollcall, election]}
         title: {type: string}
         description: {type: [string, 'null']}
@@ -4835,6 +4936,9 @@ components:
         ballot_problem:
           description: Only for whoever manages votings, on a scheduled election that cannot open as it is.
           type: [string, 'null']
+        proposal_problem:
+          description: Only for whoever manages votings, on a scheduled voting on a proposal that cannot open as it is.
+          type: [string, 'null']
       unevaluatedProperties: false
     ElectionOption:
       type: object
@@ -4857,6 +4961,7 @@ components:
         phase: {type: string, enum: [agora, pre_agora]}
         concerns_statutes: {type: boolean}
         follows_voting_id: {type: [integer, 'null']}
+        proposal_id: {type: [integer, 'null']}
         position_id: {type: [integer, 'null']}
         seats: {type: [integer, 'null']}
         election_rule: {type: [string, 'null'], enum: [absolute_majority, half_of_votes_cast, commission, null]}
@@ -4874,6 +4979,7 @@ components:
         phase: {type: string, enum: [agora, pre_agora]}
         concerns_statutes: {type: boolean}
         follows_voting_id: {type: [integer, 'null']}
+        proposal_id: {type: [integer, 'null']}
         position_id: {type: [integer, 'null']}
         seats: {type: [integer, 'null']}
         election_rule: {type: [string, 'null'], enum: [absolute_majority, half_of_votes_cast, commission, null]}
@@ -5159,6 +5265,58 @@ components:
         body_id: {type: integer}
         confirmed_by: {type: integer}
       unevaluatedProperties: false
+    Proposal:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Timestamps'
+      required: [id, event_id, title, proposers, cia_part, text_url, created_by, status, jc_reason, admissible_at, decision, decided_by_voting_id, decided_at]
+      properties:
+        id: {type: integer}
+        event_id: {type: integer}
+        title: {type: string}
+        proposers: {description: 'The names of the proposers as free text.', type: string}
+        cia_part: {type: string, enum: [statutes, working_format, other]}
+        text_url: {description: 'A link to the text and the motivation.', type: string}
+        created_by: {description: 'The user who submitted it.', type: integer}
+        status: {type: string, enum: [submitted, admissible, inadmissible, withdrawn]}
+        jc_reason: {description: 'The reason of the JC. Null for everybody but the proposer and the JC.', type: [string, 'null']}
+        admissible_at: {type: [string, 'null'], format: date-time}
+        decision: {description: 'What the Agora decided, copied from the voting that decided it.', type: [string, 'null'], enum: [accepted, rejected, null]}
+        decided_by_voting_id: {type: [integer, 'null']}
+        decided_at: {type: [string, 'null'], format: date-time}
+      unevaluatedProperties: false
+    ProposalResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: {type: boolean}
+        data: {$ref: '#/components/schemas/Proposal'}
+      additionalProperties: false
+    ProposalListResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: {type: boolean}
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Proposal'}
+      additionalProperties: false
+    ProposalInput:
+      type: object
+      required: [title, proposers, cia_part, text_url]
+      properties:
+        title: {type: string, minLength: 1}
+        proposers: {type: string, minLength: 1}
+        cia_part: {type: string, enum: [statutes, working_format, other]}
+        text_url: {type: string, minLength: 1}
+      additionalProperties: true
+    ProposalStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [admissible, inadmissible, withdrawn]}
+        jc_reason: {type: [string, 'null']}
+      additionalProperties: true
     VoteAuthorisationResponse:
       type: object
       required: [success, data]

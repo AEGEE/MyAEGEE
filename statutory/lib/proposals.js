@@ -4,14 +4,14 @@ const errors = require('./errors');
 const helpers = require('./helpers');
 const { Proposal } = require('../models');
 
-// A proposal is an item on the agenda of an Agora (Statutes Art. 14(13); Working Format of the Agora, Art. 8).
+// A proposal is an item on the agenda of an Agora.
 // - Any logged-in user submits a proposal and is its proposer (created_by): a title, the names of the
 //   proposers, the part of the CIA it changes and a link to its text and motivation. The text stays
 //   outside MyAEGEE.
-// - The JC puts it on the agenda (on_agenda) or does not admit it, with a reason (not_admitted).
+// - The JC puts it on the agenda (admissible) or does not admit it, with a reason (inadmissible).
 //   Its text never changes (proposal_text_is_fixed holds once it is not submitted any more).
 // - The proposer or the JC can withdraw it, but not once the Agora votes on it.
-// - Every logged-in user sees a proposal that was on the agenda (on_agenda_at), also once it is withdrawn.
+// - Every logged-in user sees a proposal that was on the agenda (admissible_at), also once it is withdrawn.
 //   A proposal that is submitted, not admitted or withdrawn before it was on the agenda only its proposer
 //   and the JC see. The reason of the JC only its proposer and the JC see.
 // - A voting of kind 'proposal' points to a proposal on the agenda; the decision of the Agora is copied
@@ -26,8 +26,8 @@ const SUBMITTED_FIELDS = ['title', 'proposers', 'cia_part', 'text_url'];
 const REFUSALS = {
     proposal_status_flow: (res, message) => errors.makeConflictError(res, message),
     proposal_in_voting: (res, message) => errors.makeConflictError(res, message),
-    decision_when_on_agenda: (res) => errors.makeConflictError(res, 'The Agora already decided on this proposal, so it cannot be withdrawn.'),
-    not_admitted_needs_reason: (res) => errors.makeValidationError(res, 'The JC should give a reason (jc_reason) when it does not admit a proposal.')
+    decision_when_admissible: (res) => errors.makeConflictError(res, 'The Agora already decided on this proposal, so it cannot be withdrawn.'),
+    inadmissible_needs_reason: (res) => errors.makeValidationError(res, 'The JC should give a reason (jc_reason) when it does not admit a proposal.')
 };
 
 // Runs a write of the route. Returns the response when the database refused it with one of the
@@ -54,14 +54,14 @@ exports.checkIfAgora = async (req, res, next) => {
 };
 
 // Whether the user of the request sees this proposal, and so also the reason of the JC on it.
-const canSee = (req, proposal) => proposal.on_agenda_at !== null
+const canSee = (req, proposal) => proposal.admissible_at !== null
     || proposal.created_by === req.user.id
-    || req.permissions.manage_proposals;
+    || req.permissions.manage_juridical;
 
 // A proposal as this user sees it: on the agenda without the reason of the JC, unless the user is its proposer or the JC.
 const formatProposal = (req, proposal) => {
     const json = proposal.toJSON();
-    if (proposal.created_by !== req.user.id && !req.permissions.manage_proposals) {
+    if (proposal.created_by !== req.user.id && !req.permissions.manage_juridical) {
         json.jc_reason = null;
     }
     return json;
@@ -103,7 +103,7 @@ exports.getProposal = async (req, res) => {
     });
 };
 
-// No deadline is checked here: the JC decides on a proposal that came in late (WF Agora Art. 21(3)).
+// No deadline is checked here: the JC decides on a proposal that came in late.
 exports.submitProposal = async (req, res) => {
     const proposal = await Proposal.create({
         ...lodash.pick(req.body, SUBMITTED_FIELDS),
@@ -123,15 +123,15 @@ const isProposer = (req) => req.proposal.created_by === req.user.id;
 // withdraws it. Which steps exist, the database decides (proposal_status_flow).
 exports.setProposalStatus = async (req, res) => {
     const { status } = req.body;
-    const mayWithdraw = isProposer(req) || req.permissions.manage_proposals;
-    if (status === 'withdrawn' ? !mayWithdraw : !req.permissions.manage_proposals) {
+    const mayWithdraw = isProposer(req) || req.permissions.manage_juridical;
+    if (status === 'withdrawn' ? !mayWithdraw : !req.permissions.manage_juridical) {
         return errors.makeForbiddenError(res, status === 'withdrawn'
             ? 'Only the proposer or the JC can withdraw this proposal.'
             : 'Only the JC can put a proposal on the agenda or not admit it.');
     }
 
     const changes = { status };
-    if (req.permissions.manage_proposals && helpers.isDefined(req.body.jc_reason)) {
+    if (req.permissions.manage_juridical && helpers.isDefined(req.body.jc_reason)) {
         changes.jc_reason = req.body.jc_reason;
     }
 
@@ -160,7 +160,7 @@ exports.proposalProblem = async (voting, transaction) => {
         transaction,
         lock: transaction ? transaction.LOCK.SHARE : undefined
     });
-    if (proposal.status !== 'on_agenda') {
+    if (proposal.status !== 'admissible') {
         return `The proposal of this voting is not on the agenda (${proposal.status}).`;
     }
     if (proposal.decision !== null) {
@@ -184,7 +184,7 @@ const decisionOf = (voting) => {
 
 // Brings the decision on the proposal of a voting in line with the voting, in the transaction that
 // changed the voting: when the JC publishes a voting on the Agora, when a Pre-Agora voting closes, and
-// when the JC marks or unmarks an amendment on a closed Pre-Agora voting (Art. 20(5)).
+// when the JC marks or unmarks an amendment on a closed Pre-Agora voting.
 // A proposal that another voting already decided keeps that decision.
 exports.copyDecision = async (voting, transaction) => {
     if (voting.proposal_id === null) {

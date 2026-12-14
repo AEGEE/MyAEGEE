@@ -403,7 +403,7 @@ exports.createAgoraStartingIn = async (days, options = {}) => {
     return event.reload();
 };
 
-// A proposal starts as submitted; with status 'on_agenda' or 'not_admitted' (and jc_reason), the JC then decides on it.
+// A proposal starts as submitted; with status 'admissible' or 'inadmissible' (and jc_reason), the JC then decides on it.
 exports.createProposal = async (options = {}, event = null) => {
     const { status, jc_reason: jcReason, ...fields } = options;
     const proposal = await Proposal.create(exports.generateProposal(fields, event));

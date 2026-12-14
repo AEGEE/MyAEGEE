@@ -47,7 +47,7 @@ describe('Proposals database rules', () => {
         return row.id;
     };
     const setStatus = (id, status, reason = null) => query('UPDATE proposals SET status = $2, jc_reason = $3 WHERE id = $1', [id, status, reason]);
-    const putOnAgenda = (id) => setStatus(id, 'on_agenda');
+    const putOnAgenda = (id) => setStatus(id, 'admissible');
     const withdraw = (id) => setStatus(id, 'withdrawn');
     const onAgenda = async (eventId = agora.id, options = {}) => {
         const id = await submit(eventId, options);
@@ -101,30 +101,30 @@ describe('Proposals database rules', () => {
             const insert = (fields) => query(`INSERT INTO proposals (event_id, title, proposers, cia_part, text_url, created_by, status, decision)
                 VALUES ($1, 'A title', 'A. Example', 'other', 'https://example.org/x', $2, $3, $4)`, [agora.id, PROPOSER, fields.status, fields.decision]);
 
-            expect(await refusalOf(insert({ status: 'on_agenda', decision: null }))).toEqual('proposal_starts_submitted');
+            expect(await refusalOf(insert({ status: 'admissible', decision: null }))).toEqual('proposal_starts_submitted');
             expect(await refusalOf(insert({ status: 'submitted', decision: 'accepted' }))).toEqual('proposal_starts_submitted');
 
             const id = await submit();
             expect(await proposalRow(id)).toMatchObject({ status: 'submitted', decision: null, created_by: PROPOSER });
         });
 
-        test('records when it went on the agenda, set by the database and fixed (on_agenda_at_is_fixed)', async () => {
-            const insert = query(`INSERT INTO proposals (event_id, title, proposers, cia_part, text_url, created_by, on_agenda_at)
+        test('records when it went on the agenda, set by the database and fixed (admissible_at_is_fixed)', async () => {
+            const insert = query(`INSERT INTO proposals (event_id, title, proposers, cia_part, text_url, created_by, admissible_at)
                 VALUES ($1, 'A title', 'A. Example', 'other', 'https://example.org/x', $2, now())`, [agora.id, PROPOSER]);
             expect(await refusalOf(insert)).toEqual('proposal_starts_submitted');
 
             const submitted = await submit();
-            expect(await refusalOf(query('UPDATE proposals SET on_agenda_at = now() WHERE id = $1', [submitted]))).toEqual('on_agenda_at_is_fixed');
+            expect(await refusalOf(query('UPDATE proposals SET admissible_at = now() WHERE id = $1', [submitted]))).toEqual('admissible_at_is_fixed');
             const neverOnAgenda = await submit();
             await withdraw(neverOnAgenda);
-            expect((await proposalRow(neverOnAgenda)).on_agenda_at).toEqual(null);
+            expect((await proposalRow(neverOnAgenda)).admissible_at).toEqual(null);
 
             const id = await onAgenda();
-            const { on_agenda_at: onAgendaAt } = await proposalRow(id);
+            const { admissible_at: onAgendaAt } = await proposalRow(id);
             expect(onAgendaAt).not.toEqual(null);
-            expect(await refusalOf(query('UPDATE proposals SET on_agenda_at = NULL WHERE id = $1', [id]))).toEqual('on_agenda_at_is_fixed');
+            expect(await refusalOf(query('UPDATE proposals SET admissible_at = NULL WHERE id = $1', [id]))).toEqual('admissible_at_is_fixed');
             await withdraw(id);
-            expect(await proposalRow(id)).toMatchObject({ status: 'withdrawn', on_agenda_at: onAgendaAt });
+            expect(await proposalRow(id)).toMatchObject({ status: 'withdrawn', admissible_at: onAgendaAt });
         });
 
         test('changes while it is submitted', async () => {
@@ -143,7 +143,7 @@ describe('Proposals database rules', () => {
         ])('keeps its %s once it is not submitted any more (proposal_text_is_fixed)', async (field, change) => {
             const onTheAgenda = await onAgenda();
             const notAdmitted = await submit();
-            await setStatus(notAdmitted, 'not_admitted', 'Not a change of the CIA.');
+            await setStatus(notAdmitted, 'inadmissible', 'Not a change of the CIA.');
             const withdrawn = await submit();
             await withdraw(withdrawn);
 
@@ -172,36 +172,36 @@ describe('Proposals database rules', () => {
         });
 
         test.each([
-            ['submitted', 'on_agenda'],
-            ['submitted', 'not_admitted'],
+            ['submitted', 'admissible'],
+            ['submitted', 'inadmissible'],
             ['submitted', 'withdrawn'],
-            ['on_agenda', 'withdrawn']
+            ['admissible', 'withdrawn']
         ])('goes from %s to %s', async (from, to) => {
             const id = await submit();
             if (from !== 'submitted') await setStatus(id, from);
-            await setStatus(id, to, to === 'not_admitted' ? 'Not a change of the CIA.' : null);
+            await setStatus(id, to, to === 'inadmissible' ? 'Not a change of the CIA.' : null);
             expect((await proposalRow(id)).status).toEqual(to);
         });
 
         test.each([
-            ['on_agenda', 'submitted'],
-            ['on_agenda', 'not_admitted'],
-            ['not_admitted', 'on_agenda'],
-            ['not_admitted', 'withdrawn'],
+            ['admissible', 'submitted'],
+            ['admissible', 'inadmissible'],
+            ['inadmissible', 'admissible'],
+            ['inadmissible', 'withdrawn'],
             ['withdrawn', 'submitted'],
-            ['withdrawn', 'on_agenda']
+            ['withdrawn', 'admissible']
         ])('does not go from %s to %s (proposal_status_flow)', async (from, to) => {
             const id = await submit();
-            await setStatus(id, from, from === 'not_admitted' ? 'Not a change of the CIA.' : null);
+            await setStatus(id, from, from === 'inadmissible' ? 'Not a change of the CIA.' : null);
             expect(await refusalOf(setStatus(id, to, 'A reason.'))).toEqual('proposal_status_flow');
         });
 
-        test('is not admitted only with a reason of the JC (not_admitted_needs_reason)', async () => {
+        test('is not admitted only with a reason of the JC (inadmissible_needs_reason)', async () => {
             const id = await submit();
-            expect(await refusalOf(setStatus(id, 'not_admitted'))).toEqual('not_admitted_needs_reason');
-            expect(await refusalOf(setStatus(id, 'not_admitted', ''))).toEqual('not_admitted_needs_reason');
-            await setStatus(id, 'not_admitted', 'Not a change of the CIA.');
-            expect(await proposalRow(id)).toMatchObject({ status: 'not_admitted', jc_reason: 'Not a change of the CIA.' });
+            expect(await refusalOf(setStatus(id, 'inadmissible'))).toEqual('inadmissible_needs_reason');
+            expect(await refusalOf(setStatus(id, 'inadmissible', ''))).toEqual('inadmissible_needs_reason');
+            await setStatus(id, 'inadmissible', 'Not a change of the CIA.');
+            expect(await proposalRow(id)).toMatchObject({ status: 'inadmissible', jc_reason: 'Not a change of the CIA.' });
         });
     });
 
@@ -233,20 +233,20 @@ describe('Proposals database rules', () => {
 
         test.each([
             ['submitted', null],
-            ['not_admitted', 'Not a change of the CIA.'],
+            ['inadmissible', 'Not a change of the CIA.'],
             ['withdrawn', null]
-        ])('is not about a proposal that is %s (proposal_not_on_agenda)', async (status, reason) => {
+        ])('is not about a proposal that is %s (proposal_not_admissible)', async (status, reason) => {
             const id = await submit();
             await setStatus(id, status, reason);
-            expect(await refusalOf(newVoting(agora.id, { proposalId: id }))).toEqual('proposal_not_on_agenda');
+            expect(await refusalOf(newVoting(agora.id, { proposalId: id }))).toEqual('proposal_not_admissible');
         });
 
-        test('does not open when its proposal was withdrawn after it was planned (proposal_not_on_agenda)', async () => {
+        test('does not open when its proposal was withdrawn after it was planned (proposal_not_admissible)', async () => {
             const id = await onAgenda();
             const votingId = await newVoting(agora.id, { proposalId: id });
             await withdraw(id);
 
-            expect(await refusalOf(openVoting(votingId))).toEqual('proposal_not_on_agenda');
+            expect(await refusalOf(openVoting(votingId))).toEqual('proposal_not_admissible');
             expect((await query('SELECT status FROM votings WHERE id = $1', [votingId]))[0].status).toEqual('scheduled');
         });
 
@@ -338,13 +338,13 @@ describe('Proposals database rules', () => {
             expect((await proposalRow(id)).status).toEqual('withdrawn');
         });
 
-        test('is refused once the proposal is decided (decision_when_on_agenda)', async () => {
+        test('is refused once the proposal is decided (decision_when_admissible)', async () => {
             const id = await onAgenda();
             const preAgora = await newVoting(agora.id, { proposalId: id, majority: 'two_thirds', phase: 'pre_agora' });
             await closePreAgora(preAgora, 'decided');
             await decide(id, 'accepted', preAgora);
 
-            expect(await refusalOf(withdraw(id))).toEqual('decision_when_on_agenda');
+            expect(await refusalOf(withdraw(id))).toEqual('decision_when_admissible');
         });
     });
 
@@ -367,7 +367,7 @@ describe('Proposals database rules', () => {
             await decide(id, 'rejected', votingId);
 
             const row = await proposalRow(id);
-            expect(row).toMatchObject({ status: 'on_agenda', decision: 'rejected', decided_by_voting_id: votingId });
+            expect(row).toMatchObject({ status: 'admissible', decision: 'rejected', decided_by_voting_id: votingId });
             expect(row.decided_at).not.toEqual(null);
         });
 
@@ -413,7 +413,7 @@ describe('Proposals database rules', () => {
         });
 
         // An amendment submitted at least five days before the Agora sends an item that Pre-Agora Voting
-        // decided to the Agora after all (WF Agora Art. 20(5)). The JC marks it on the voting; in the same
+        // decided to the Agora after all. The JC marks it on the voting; in the same
         // transaction the decision goes away. That is the only way a decision goes away.
         test('from Pre-Agora Voting goes away when an amendment sends the item to the Agora', async () => {
             const id = await onAgenda();
@@ -437,7 +437,7 @@ describe('Proposals database rules', () => {
                 await markAmendment(transaction);
                 await clear(transaction);
             });
-            expect(await proposalRow(id)).toMatchObject({ decision: null, decided_by_voting_id: null, decided_at: null, status: 'on_agenda' });
+            expect(await proposalRow(id)).toMatchObject({ decision: null, decided_by_voting_id: null, decided_at: null, status: 'admissible' });
         });
     });
 
@@ -498,7 +498,7 @@ describe('Proposals database rules', () => {
 
             // Every round, exactly one of the two went through.
             expect(counts.stored).toEqual(ROUNDS);
-            expect((counts['refused:proposal_in_voting'] || 0) + (counts['refused:proposal_not_on_agenda'] || 0)).toEqual(ROUNDS);
+            expect((counts['refused:proposal_in_voting'] || 0) + (counts['refused:proposal_not_admissible'] || 0)).toEqual(ROUNDS);
         });
     });
 });

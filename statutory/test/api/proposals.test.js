@@ -6,9 +6,8 @@ const cron = require('../../lib/cron');
 
 // A proposal is an item on the agenda of an Agora. Its proposer submits it in MyAEGEE: a title, the
 // names of the proposers, the part of the CIA it changes and a link to its text and motivation; the
-// text itself stays outside MyAEGEE. The JC puts it on the agenda, or does not admit it with a reason
-// (WF Agora Art. 8(2)). The proposer can withdraw it. Every logged-in user sees a proposal that was on
-// the agenda, also once withdrawn; a submitted, not admitted or never admitted withdrawn one only its
+// text itself stays outside MyAEGEE. The JC puts it on the agenda, or does not admit it with a reason.
+// The proposer can withdraw it. Every logged-in user sees a proposal that was on the agenda, also once withdrawn; a submitted, not admitted or never admitted withdrawn one only its
 // proposer and the JC see.
 // All people, bodies and texts are made up.
 describe('Proposals', () => {
@@ -64,7 +63,7 @@ describe('Proposals', () => {
 
     describe('submitting', () => {
         test('should let every logged-in user submit a proposal, as its proposer', async () => {
-            const res = await call('POST', '', submission({ status: 'on_agenda', created_by: 7, decision: 'accepted' }));
+            const res = await call('POST', '', submission({ status: 'admissible', created_by: 7, decision: 'accepted' }));
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data).toMatchObject({
@@ -105,14 +104,14 @@ describe('Proposals', () => {
         // Anna submitted one proposal, Ben one that the JC put on the agenda and one that it did not admit.
         const setUpProposals = async () => {
             const annas = await submit({ title: 'Submitted by Anna' });
-            const onAgenda = await generator.createProposal({ title: 'On the agenda', created_by: 102, status: 'on_agenda' }, event);
+            const onAgenda = await generator.createProposal({ title: 'On the agenda', created_by: 102, status: 'admissible' }, event);
             const notAdmitted = await generator.createProposal({
                 title: 'Not admitted',
                 created_by: 102,
-                status: 'not_admitted',
+                status: 'inadmissible',
                 jc_reason: 'This does not change the CIA.'
             }, event);
-            await generator.createProposal({ title: 'Of another Agora', status: 'on_agenda' }, await generator.createEvent({ type: 'agora', applications: [] }));
+            await generator.createProposal({ title: 'Of another Agora', status: 'admissible' }, await generator.createEvent({ type: 'agora', applications: [] }));
             return { annas, onAgenda, notAdmitted };
         };
 
@@ -158,7 +157,7 @@ describe('Proposals', () => {
         });
 
         test('should not find a proposal of another Agora, or an invalid ID', async () => {
-            const other = await generator.createProposal({ status: 'on_agenda' }, await generator.createEvent({ type: 'agora', applications: [] }));
+            const other = await generator.createProposal({ status: 'admissible' }, await generator.createEvent({ type: 'agora', applications: [] }));
 
             expect((await call('GET', '/' + other.id)).statusCode).toEqual(404);
             expect((await call('GET', '/abc')).statusCode).toEqual(400);
@@ -169,38 +168,38 @@ describe('Proposals', () => {
         test('should put a proposal on the agenda', async () => {
             const proposal = await submit();
             asJC();
-            const res = await setStatus(proposal, { status: 'on_agenda' }, BEN);
+            const res = await setStatus(proposal, { status: 'admissible' }, BEN);
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data.status).toEqual('on_agenda');
+            expect(res.body.data.status).toEqual('admissible');
         });
 
         test('should not admit a proposal, with a reason', async () => {
             const proposal = await submit();
             asJC();
-            const withoutReason = await setStatus(proposal, { status: 'not_admitted' }, BEN);
+            const withoutReason = await setStatus(proposal, { status: 'inadmissible' }, BEN);
             expect(withoutReason.statusCode).toEqual(422);
 
-            const res = await setStatus(proposal, { status: 'not_admitted', jc_reason: 'This does not change the CIA.' }, BEN);
+            const res = await setStatus(proposal, { status: 'inadmissible', jc_reason: 'This does not change the CIA.' }, BEN);
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toMatchObject({ status: 'not_admitted', jc_reason: 'This does not change the CIA.' });
+            expect(res.body.data).toMatchObject({ status: 'inadmissible', jc_reason: 'This does not change the CIA.' });
         });
 
         test('should refuse a user who is not in the JC, also the proposer', async () => {
             const proposal = await submit();
 
-            expect((await setStatus(proposal, { status: 'on_agenda' })).statusCode).toEqual(403);
-            expect((await setStatus(proposal, { status: 'not_admitted', jc_reason: 'No.' })).statusCode).toEqual(403);
+            expect((await setStatus(proposal, { status: 'admissible' })).statusCode).toEqual(403);
+            expect((await setStatus(proposal, { status: 'inadmissible', jc_reason: 'No.' })).statusCode).toEqual(403);
         });
 
         test('should refuse a step that the flow does not have', async () => {
             const proposal = await submit();
             asJC();
-            await setStatus(proposal, { status: 'on_agenda' }, BEN);
+            await setStatus(proposal, { status: 'admissible' }, BEN);
 
             const back = await setStatus(proposal, { status: 'submitted' }, BEN);
             expect(back.statusCode).toEqual(409);
-            const notAdmitted = await setStatus(proposal, { status: 'not_admitted', jc_reason: 'Too late.' }, BEN);
+            const notAdmitted = await setStatus(proposal, { status: 'inadmissible', jc_reason: 'Too late.' }, BEN);
             expect(notAdmitted.statusCode).toEqual(409);
         });
 
@@ -220,7 +219,7 @@ describe('Proposals', () => {
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.status).toEqual('withdrawn');
 
-            const onAgenda = await generator.createProposal({ created_by: 101, status: 'on_agenda' }, event);
+            const onAgenda = await generator.createProposal({ created_by: 101, status: 'admissible' }, event);
             expect((await setStatus(onAgenda, { status: 'withdrawn' })).statusCode).toEqual(200);
         });
 
@@ -228,7 +227,7 @@ describe('Proposals', () => {
             // Another user does not even see a submitted proposal, and may not withdraw one on the agenda.
             const proposal = await submit();
             expect((await setStatus(proposal, { status: 'withdrawn' }, BEN)).statusCode).toEqual(404);
-            const onAgenda = await generator.createProposal({ created_by: 101, status: 'on_agenda' }, event);
+            const onAgenda = await generator.createProposal({ created_by: 101, status: 'admissible' }, event);
             expect((await setStatus(onAgenda, { status: 'withdrawn' }, BEN)).statusCode).toEqual(403);
 
             asJC();
@@ -238,14 +237,14 @@ describe('Proposals', () => {
         test('should keep a withdrawn proposal that was on the agenda visible to every logged-in user, without the reason of the JC', async () => {
             const proposal = await submit();
             asJC();
-            expect((await setStatus(proposal, { status: 'on_agenda', jc_reason: 'Admitted after a late check.' }, BEN)).statusCode).toEqual(200);
+            expect((await setStatus(proposal, { status: 'admissible', jc_reason: 'Admitted after a late check.' }, BEN)).statusCode).toEqual(200);
             asMember();
             expect((await setStatus(proposal, { status: 'withdrawn' })).statusCode).toEqual(200);
 
             const res = await call('GET', '/' + proposal.id, undefined, BEN);
             expect(res.statusCode).toEqual(200);
             expect(res.body.data).toMatchObject({ status: 'withdrawn', jc_reason: null });
-            expect(res.body.data.on_agenda_at).not.toEqual(null);
+            expect(res.body.data.admissible_at).not.toEqual(null);
 
             const list = await call('GET', '', undefined, BEN);
             expect(list.statusCode).toEqual(200);
@@ -266,7 +265,7 @@ describe('Proposals', () => {
         });
 
         test('should refuse to withdraw while the Agora votes on it', async () => {
-            const proposal = await generator.createProposal({ created_by: 101, status: 'on_agenda' }, event);
+            const proposal = await generator.createProposal({ created_by: 101, status: 'admissible' }, event);
             await generator.createOpenVoting({ kind: 'proposal', majority: 'simple', proposal_id: proposal.id }, event);
 
             const res = await setStatus(proposal, { status: 'withdrawn' });

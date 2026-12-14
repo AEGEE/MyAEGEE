@@ -1,6 +1,6 @@
 // Proposals: a proposal is an item on the agenda of an Agora. The proposer submits it in MyAEGEE
-// (Statutes Art. 14(13): members and organs "have the right to present proposals to the Agora"), and the
-// JC puts it on the agenda or does not admit it, with a reason (Working Format of the Agora, Art. 8(2)).
+// (members and organs have the right to present proposals to the Agora), and the
+// JC puts it on the agenda or does not admit it, with a reason.
 // A voting of kind 'proposal' points to the proposal it is about, and the decision of the Agora is stored
 // on the proposal, as a checked copy of the voting that decided it.
 //
@@ -25,21 +25,21 @@ module.exports = {
                 -- The names as they appear on the proposal, for example "A. Example on behalf of AEGEE-Atlantis".
                 proposers            text NOT NULL CHECK (proposers <> ''),
                 -- The part of the CIA it changes, the strictest one if several. It gives the majorities:
-                -- statutes (the Statutes or the Convention d'Adhesion): 2/3 (Statutes Art. 36), and always
-                -- again on the Agora (WF Agora Art. 20(5)); working_format and other: simple (Art. 17(1)).
+                -- statutes (the Statutes or the Convention d'Adhesion): 2/3, and always
+                -- again on the Agora; working_format and other: simple.
                 cia_part             text NOT NULL CHECK (cia_part IN ('statutes', 'working_format', 'other')),
                 -- Where the text and the motivation are: a link to a document of the proposer, later the booklet.
                 text_url             text NOT NULL CONSTRAINT text_url_is_link CHECK (text_url ~ '^https?://'),
                 -- The account that submitted it: the proposer, as in OMS.
                 created_by           integer NOT NULL,
-                -- submitted: the proposer can still change it; on_agenda: the JC admitted it, its text is fixed;
-                -- not_admitted: the JC did not admit it, with a reason; withdrawn.
+                -- submitted: the proposer can still change it; admissible: the JC admitted it, its text is fixed;
+                -- inadmissible: the JC did not admit it, with a reason; withdrawn.
                 status               text NOT NULL DEFAULT 'submitted'
-                                     CHECK (status IN ('submitted', 'on_agenda', 'not_admitted', 'withdrawn')),
+                                     CHECK (status IN ('submitted', 'admissible', 'inadmissible', 'withdrawn')),
                 jc_reason            text,
                 -- When the JC put it on the agenda, set by the database and fixed. A withdrawn proposal that was on
                 -- the agenda stays visible to every logged-in user.
-                on_agenda_at         timestamptz,
+                admissible_at         timestamptz,
                 -- What the Agora decided, copied from the voting that decided it, and checked against it.
                 decision             text CHECK (decision IN ('accepted', 'rejected')),
                 decided_by_voting_id integer,
@@ -47,10 +47,10 @@ module.exports = {
                 created_at           timestamptz NOT NULL DEFAULT now(),
                 updated_at           timestamptz NOT NULL DEFAULT now(),
                 UNIQUE (id, event_id),
-                CONSTRAINT not_admitted_needs_reason CHECK (status <> 'not_admitted' OR coalesce(jc_reason, '') <> ''),
+                CONSTRAINT inadmissible_needs_reason CHECK (status <> 'inadmissible' OR coalesce(jc_reason, '') <> ''),
                 CONSTRAINT decision_has_voting CHECK ((decision IS NULL) = (decided_by_voting_id IS NULL)
                     AND (decision IS NULL) = (decided_at IS NULL)),
-                CONSTRAINT decision_when_on_agenda CHECK (decision IS NULL OR status = 'on_agenda')
+                CONSTRAINT decision_when_admissible CHECK (decision IS NULL OR status = 'admissible')
             );
 
             -- 2. votings: a voting of kind 'proposal' points to its proposal, of the same Agora.
@@ -68,7 +68,7 @@ module.exports = {
 
             -- What a voting decided for its proposal, or NULL when it decided nothing: a closed and published
             -- voting of kind 'proposal'; on the Agora its result, before the Agora 'accepted' when the item
-            -- is decided there (WF Agora Art. 20(4)).
+            -- is decided there.
             CREATE FUNCTION decision_of_voting(checked_voting integer) RETURNS text AS $$
                 SELECT CASE
                     WHEN kind <> 'proposal' OR status <> 'closed' OR NOT published THEN NULL
@@ -86,7 +86,7 @@ module.exports = {
                 step text;
             BEGIN
                 IF TG_OP = 'INSERT' THEN
-                    IF NEW.status <> 'submitted' OR NEW.on_agenda_at IS NOT NULL
+                    IF NEW.status <> 'submitted' OR NEW.admissible_at IS NOT NULL
                         OR NEW.decision IS NOT NULL OR NEW.decided_by_voting_id IS NOT NULL THEN
                         RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = 'proposal_starts_submitted',
                             MESSAGE = 'A proposal starts as submitted, not on the agenda and without a decision.';
@@ -107,19 +107,19 @@ module.exports = {
                         MESSAGE = 'A proposal changes only while it is submitted.';
                 END IF;
 
-                IF NEW.on_agenda_at IS DISTINCT FROM OLD.on_agenda_at THEN
-                    RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = 'on_agenda_at_is_fixed',
+                IF NEW.admissible_at IS DISTINCT FROM OLD.admissible_at THEN
+                    RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = 'admissible_at_is_fixed',
                         MESSAGE = 'When a proposal was put on the agenda, only the database records.';
                 END IF;
 
                 IF NEW.status <> OLD.status THEN
                     step := OLD.status || '>' || NEW.status;
-                    IF step NOT IN ('submitted>on_agenda', 'submitted>not_admitted', 'submitted>withdrawn', 'on_agenda>withdrawn') THEN
+                    IF step NOT IN ('submitted>admissible', 'submitted>inadmissible', 'submitted>withdrawn', 'admissible>withdrawn') THEN
                         RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = 'proposal_status_flow',
                             MESSAGE = format('A proposal cannot go from %s to %s.', OLD.status, NEW.status);
                     END IF;
-                    IF NEW.status = 'on_agenda' THEN
-                        NEW.on_agenda_at := now();
+                    IF NEW.status = 'admissible' THEN
+                        NEW.admissible_at := now();
                     END IF;
                     -- Not while a voting on it is open, and not after the Agora voted on it.
                     IF NEW.status = 'withdrawn' THEN
@@ -136,7 +136,7 @@ module.exports = {
                 IF NEW.decision IS DISTINCT FROM OLD.decision OR NEW.decided_by_voting_id IS DISTINCT FROM OLD.decided_by_voting_id THEN
                     IF OLD.decision IS NOT NULL THEN
                         -- The only way back: an amendment submitted at least five days before the Agora sends an item
-                        -- that Pre-Agora Voting decided to the Agora after all (WF Agora Art. 20(5)). Once the JC marked
+                        -- that Pre-Agora Voting decided to the Agora after all. Once the JC marked
                         -- it on the voting, that voting decides nothing any more, and its decision goes away.
                         IF NEW.decision IS NULL AND NEW.decided_by_voting_id IS NULL AND decision_of_voting(OLD.decided_by_voting_id) IS NULL THEN
                             NEW.decided_at := NULL;
@@ -194,8 +194,8 @@ module.exports = {
                 SELECT status, decision, cia_part INTO p FROM proposals WHERE id = NEW.proposal_id FOR SHARE;
 
                 IF opening THEN
-                    IF p.status <> 'on_agenda' THEN
-                        RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = 'proposal_not_on_agenda',
+                    IF p.status <> 'admissible' THEN
+                        RAISE EXCEPTION USING ERRCODE = 'check_violation', CONSTRAINT = 'proposal_not_admissible',
                             MESSAGE = 'Only a proposal on the agenda can be voted on.';
                     END IF;
                     IF p.decision IS NOT NULL THEN
