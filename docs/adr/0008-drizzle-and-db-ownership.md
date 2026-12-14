@@ -64,5 +64,5 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- Which naming/soft-delete defaults belong in `@myaegee/db`? **Answered (2026-12-06):** a `timestamps()` helper and no generic soft delete (ADR-0012). snake_case or camelCase property names in TypeScript is still open there.
+- Which naming/soft-delete defaults belong in `@myaegee/db`? **Answered (2026-12-06):** a `timestamps()` helper and no generic soft delete (ADR-0012). **Decided (2026-12-14):** property names in TypeScript keep today's mix, snake_case data and camelCase code (ADR-0012).
 - Migration generator UX under Nx? **Answered (2026-12-06):** moot, there is no Nx. Baseline, migrate step and rollback rule are in ADR-0012.

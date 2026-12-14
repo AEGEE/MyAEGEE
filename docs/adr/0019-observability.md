@@ -47,6 +47,7 @@ Deciding factors (ADR interview, 2026-12-06):
 
 Deciding factors (review of #2485, 2026-12-10):
 - wisienek suggested Sentry. WikiRik: OpenTelemetry in the apps is already decided; which tools receive the data gets its own ADR in a later round.
+- wisienek: a tool's own SDK (such as Sentry's) needs little setup but ties us more to that tool; plain OpenTelemetry with our own adapters is the most flexible, but more work to build and test (for example checking that every propagated request is traced). Input for the backend ADR.
 
 ## Related sources
 
@@ -54,4 +55,4 @@ Deciding factors (review of #2485, 2026-12-10):
 
 ## Open questions for the team
 
-- Which backend and tools receive the telemetry and alert on errors (for example Sentry, GlitchTip or a Grafana stack): a separate ADR in a later round.
+- Which backend and tools receive the telemetry and alert on errors (for example Sentry, GlitchTip or a Grafana stack): a separate ADR in a later round. It also weighs a tool's own SDK against plain OpenTelemetry.

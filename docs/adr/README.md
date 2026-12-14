@@ -34,7 +34,7 @@ I propose a **small, shared toolset** so contributing stays as simple as possibl
 | [0009](0009-postgresql-standard.md) | Database standard | Accepted, amended |
 | [0010](0010-api-contract.md) | API contract (Zod as the source) | Proposed |
 | [0011](0011-backend-migration-path.md) | Backend migration path | Proposed |
-| [0012](0012-database-migrations.md) | Database migrations with Drizzle | Proposed (one point open) |
+| [0012](0012-database-migrations.md) | Database migrations with Drizzle | Proposed |
 | [0013](0013-dates-and-times.md) | Dates and times | Proposed |
 | [0014](0014-releases.md) | Releases with release-please | Proposed |
 | [0015](0015-authentication-and-service-accounts.md) | Authentication, calls between services and permission definitions | Proposed |

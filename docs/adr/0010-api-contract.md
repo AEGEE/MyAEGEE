@@ -83,6 +83,7 @@ Deciding factors (ADR interview, 2026-12-06):
 Deciding factors (review of #2485, 2026-12-10):
 - wisienek: there should be only one source, so the generated OpenAPI is always valid; suggested oRPC for contract-first communication.
 - WikiRik: compare oRPC (and ts-rest) with `zod-openapi` in the discounts pilot, with the constraints of point 9.
+- wisienek: prefers ts-rest, as the nicest of the three. WikiRik (2026-12-14): noted for the pilot, which still decides (point 9).
 
 ## Related sources
 
@@ -92,4 +93,4 @@ Deciding factors (review of #2485, 2026-12-10):
 
 ## Open questions for the team
 
-- `zod-openapi`, oRPC or ts-rest: chosen in the discounts pilot (point 9).
+- `zod-openapi`, oRPC or ts-rest: chosen in the discounts pilot (point 9). `zod-openapi` is the starting point; wisienek prefers ts-rest.

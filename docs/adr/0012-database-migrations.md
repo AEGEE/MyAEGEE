@@ -1,6 +1,6 @@
 # ADR-0012: Database migrations with Drizzle
 
-- Status: **Proposed** (one point open, see below)
+- Status: **Proposed**
 - Date: 2026-12-06
 - Proposed by: WikiRik (ADR interview, 2026-12-06)
 
@@ -41,9 +41,10 @@ Today:
 3. **Migrations are a separate step in the deploy** (for example `docker compose run --rm <service> migrate` before `up`), under a migration user. **The running app's database user can read and write data, but not change the schema.** That limits what an SQL injection or a compromised service can do. Locally, `compose.yaml` runs the same step as a one-off service before the app starts, so contributors notice no difference.
 4. **Expand/contract.** Every migration must work with the previous release of the service. Add a column first, use it in the next release, drop the old one a release later. Rolling back is then always "deploy the previous tag". **Some changes, like renaming a column, take two releases. That is accepted.**
 5. **Shared helper defaults** (`@myaegee/db`, ADR-0006). Every service migrates the same way:
-   - the Drizzle configuration (migrations folder, file naming, and the casing setting once the open point below is decided) and the `migrate` command come from the library, not from each service;
+   - the Drizzle configuration (migrations folder and file naming) and the `migrate` command come from the library, not from each service;
    - a `timestamps()` helper for `created_at` and `updated_at` as `timestamptz`, with `updated_at` set by the app on each update;
    - **no generic soft delete.** A table that needs one keeps its own flag with a name that says what it means (`deleted`, `cancelled`).
+6. **Names in TypeScript keep today's mix.** Data properties (database rows, request and response bodies) are snake_case, like the columns and the JSON. Variables, functions and types are camelCase or PascalCase. Drizzle tables declare `first_name: text('first_name')`, so there is no `casing` setting and no conversion layer at the API edge.
 
 ## Benefits I see
 
@@ -60,23 +61,22 @@ Today:
 
 ## Decision
 
-**Proposed**, with one point left open. WikiRik chose the rest in the ADR interview; it is open for team review before it is accepted.
+**Proposed.** WikiRik chose this in the ADR interview and after the review of #2485; it is open for team review before it is accepted.
 
 Deciding factors (ADR interview, 2026-12-06):
 - WikiRik: use Drizzle 1.0 RC, since it is almost final.
 - Baseline, separate migrate step and expand/contract accepted; two releases for some changes is acceptable.
 
 Deciding factors (review of #2485, 2026-12-10):
-- wisienek: agreed; the migration setup and the casing setting should be shared so every service follows the same rules, and the old migrations should be collapsed. Both are now spelled out (points 2 and 5).
+- wisienek: agreed; the migration setup and the casing setting should be shared so every service follows the same rules, and the old migrations should be collapsed. The shared setup and the baseline are spelled out (points 2 and 5); with today's mix of names there is no casing setting to share (point 6).
+- WikiRik (2026-12-14): keep today's mix of names in TypeScript (point 6). No conversion layer means no conversion bugs, which outweighs the unusual style.
 
-**Open: names in TypeScript.** To be discussed before the discounts pilot reaches the Drizzle step.
-
-What is already fixed:
+**Background to point 6.** What was already fixed:
 - the API's JSON is snake_case (`first_name`, `body_id`), and the contract must not change (ADR-0010). So the Zod schemas, the generated OpenAPI types and the frontend's API types are snake_case either way;
 - the columns are snake_case;
 - today's JavaScript is already mixed: data is snake_case (`req.body.first_name`, `user.body_id`), variables and functions are camelCase (`fetchUser`, `makeError`).
 
-So the question is only about the property names of database rows inside the backend:
+So the question was only about the property names of database rows inside the backend:
 
 | Option | Upside | Downside |
 | --- | --- | --- |
@@ -90,4 +90,4 @@ So the question is only about the property names of database rows inside the bac
 
 ## Open questions for the team
 
-- snake_case or camelCase property names in TypeScript (see Decision).
+- None.

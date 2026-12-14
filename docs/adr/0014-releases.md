@@ -53,6 +53,7 @@ Deciding factors (ADR interview, 2026-12-06):
 
 Deciding factors (review of #2485, 2026-12-10):
 - wisienek: Nx would find the affected apps; otherwise a manual release step that only builds and releases what changed. ADR-0001 keeps Nx out for now, and release-please already gives both: merging the release PR is the manual step, and it only releases affected modules. Which ones reach production is decided in the infrastructure repository.
+- wisienek: fine to try release-please.
 
 ## Related sources
 
