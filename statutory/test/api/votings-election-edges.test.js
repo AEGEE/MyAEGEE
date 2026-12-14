@@ -101,6 +101,18 @@ describe('Votings: election edges', () => {
             expect(res.body.data.options.length).toEqual(1);
         });
 
+        test('should replace the ballot of an election with the candidates that the JC gives, in the same position', async () => {
+            const { position, candidate } = await createPosition();
+            const second = await generator.createCandidate({ first_name: 'Candidate', last_name: 'Beta', status: 'approved' }, position);
+            const created = await call('POST', '', electionFields({ position_id: position.id }));
+
+            const res = await call('PUT', '/' + created.body.data.id, { candidates: [second.id] });
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.options.map((option) => option.candidate_id)).toEqual([second.id]);
+            expect(candidate.id).not.toEqual(second.id);
+        });
+
         test('should move an election to another position and keep the seats that the JC gives', async () => {
             const { position } = await createPosition();
             const created = await call('POST', '', electionFields({ position_id: position.id }));

@@ -83,4 +83,11 @@ describe('Proposals: edges', () => {
 
         await expect(voting.validate()).rejects.toThrow('An election cannot follow a Pre-Agora voting.');
     });
+
+    test('should not check the window of a Pre-Agora voting of an event that is gone', async () => {
+        const voting = Voting.build(generator.generateVoting({ phase: 'pre_agora', majority: 'two_thirds' }, event));
+        voting.event_id = 2147483647;
+
+        await expect(voting.validate()).resolves.toBeDefined();
+    });
 });
