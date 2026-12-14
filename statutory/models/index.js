@@ -245,4 +245,7 @@ module.exports = {
     Attendance,
     QuestionLine,
     Question,
+    Voting,
+    VotingBodyAllotment,
+    VotingDelegateVote,
 };
