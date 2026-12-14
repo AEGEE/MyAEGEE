@@ -4,6 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, pin the exact patch; YOURLS removed; "TypeORM" corrected to Drizzle.
 
 ## Context
 
@@ -34,7 +35,7 @@ For a volunteer org, **one relational database product** (with a current major) 
 - Stronger transactional story for membership and events.
 - Room for extensions later (PostGIS, `pgvector`, etc.) without a second database product.
 - Simpler backups, monitoring, and onboarding (“we use Postgres”).
-- Aligns with TypeORM + `pg` (ADR-0008).
+- Aligns with Drizzle + `pg` (ADR-0008).
 
 ## Consequences / tradeoffs
 
@@ -53,6 +54,7 @@ Consequences of this decision:
 - Compose/CI images move to Postgres 18 as stacks are touched (local volume recreate when majors jump).
 - No new MySQL/MariaDB under `infra/`.
 - YOURLS can stay a temporary non-default exception until replaced.
+- Amended 2026-12-06: the url-shortener (YOURLS) stack is removed from the repo instead. Images pin the exact patch version, bumped by Dependabot.
 
 ## Related sources
 
@@ -63,5 +65,5 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- Pin the exact patch (`18.7`) or only the major (`18`) in compose files?
-- YOURLS: replace with what, and on what timeline?
+- Pin the exact patch (`18.7`) or only the major (`18`) in compose files? **Answered (2026-12-06):** the exact patch, bumped by Dependabot, so local, CI and production run the same version.
+- YOURLS: replace with what, and on what timeline? **Answered (2026-12-06):** not replaced; the stack is removed.

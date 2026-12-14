@@ -1,9 +1,10 @@
 # ADR-0002: TypeScript and backend framework
 
-- Status: **Accepted**
+- Status: **Accepted**, partly superseded by ADR-0010, ADR-0011 and ADR-0019
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
+- Amended: 2026-12-06, open questions answered; detail in ADR-0010, ADR-0011, ADR-0016; Bugsnag timing changed by ADR-0019.
 
 ## Context
 
@@ -54,6 +55,7 @@ Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
 Consequences of this decision:
 - New libs and touched backends move to TypeScript on Express v5.
 - Shared validation and telemetry choices are fixed (Zod, OTel).
+- Amended 2026-12-06: "Bugsnag can go" now means once an OpenTelemetry backend alerts on errors (ADR-0019). The migration order is in ADR-0011, the API contract in ADR-0010 and the React stack in ADR-0016. TypeORM in the proposal is historical; the ORM is Drizzle (ADR-0008).
 - Vue 2 stays until the React redesign; Nest is not the near-term framework bet.
 
 ## Related sources
@@ -64,6 +66,6 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- Validation library when/if Nest lands (Zod vs class-validator)?
-- Bugsnag vs OpenTelemetry-first errors?
-- Comfort level with gradual TS vs waiting for a Nest-shaped rewrite?
+- Validation library when/if Nest lands (Zod vs class-validator)? **Answered (2026-12-06):** moot, Nest is out. Zod is the API contract source (ADR-0010).
+- Bugsnag vs OpenTelemetry-first errors? **Answered (2026-12-06):** OpenTelemetry-first, but Bugsnag stays until an OpenTelemetry backend alerts on errors (ADR-0019).
+- Comfort level with gradual TS vs waiting for a Nest-shaped rewrite? **Answered (2026-12-06):** gradual, one service at a time after a platform phase (ADR-0011).
