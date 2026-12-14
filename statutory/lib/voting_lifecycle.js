@@ -1,3 +1,5 @@
+const core = require('./core');
+const elections = require('./elections');
 const logger = require('./logger');
 const rules = require('./voting_rules');
 const { sequelize } = require('./sequelize');
@@ -17,6 +19,23 @@ const {
 // Two things move a voting on, so that a missed job breaks nothing:
 // a job per voting in lib/cron.js, and syncVoting() on every request that reads a voting.
 // The database itself refuses votes after closes_at (trigger count_delegate_votes).
+// An election opens and closes the same way; lib/elections.js gives what it adds.
+
+// Who can vote is fixed when the voting opens, and depends on its phase:
+// - agora: the present delegates (see PRESENT_DELEGATE_FILTER);
+// - pre_agora: the delegates of the coming Agora, accepted, confirmed and not cancelled
+//   (the "off-event" delegates). Nobody is checked in before the Agora, so check-in and
+//   departure do not count, and neither do vote authorisations. The trigger count_delegate_votes
+//   checks the same on every vote.
+const ELECTORATE = {
+    agora: PRESENT_DELEGATE_FILTER,
+    pre_agora: {
+        participant_type: 'delegate',
+        status: 'accepted',
+        confirmed: true,
+        cancelled: false
+    }
+};
 
 const isDue = (time) => new Date(time).getTime() <= Date.now();
 
@@ -29,7 +48,7 @@ const isDue = (time) => new Date(time).getTime() <= Date.now();
 // only count for votings that open later.
 const takeSnapshot = async (voting, transaction) => {
     const delegates = await Application.findAll({
-        where: { event_id: voting.event_id, ...PRESENT_DELEGATE_FILTER },
+        where: { event_id: voting.event_id, ...ELECTORATE[voting.phase] },
         order: [['body_id', 'ASC'], ['participant_order', 'ASC'], ['id', 'ASC']],
         transaction
     });
@@ -39,8 +58,9 @@ const takeSnapshot = async (voting, transaction) => {
         transaction
     });
 
-    const confirmedPerBody = await getDelegatesPerBody(voting.event_id, transaction);
-    const authorisations = await VoteAuthorisation.findAll({ where: { event_id: voting.event_id }, transaction });
+    const isPreAgora = voting.phase === 'pre_agora';
+    const confirmedPerBody = isPreAgora ? null : await getDelegatesPerBody(voting.event_id, transaction);
+    const authorisations = isPreAgora ? [] : await VoteAuthorisation.findAll({ where: { event_id: voting.event_id }, transaction });
     const authorisedBodies = new Set(authorisations.map((authorisation) => authorisation.body_id));
 
     const delegatesPerBody = new Map();
@@ -55,7 +75,8 @@ const takeSnapshot = async (voting, transaction) => {
         const bodyVotes = votesPerBody.find((votes) => votes.body_id === bodyId);
         const votesTotal = bodyVotes ? bodyVotes.votes : 0;
         const authorised = authorisedBodies.has(bodyId);
-        const split = rules.splitVotesOverPresent(votesTotal, confirmedPerBody.get(bodyId).delegates, bodyDelegates.length, authorised);
+        const confirmedDelegates = isPreAgora ? bodyDelegates.length : confirmedPerBody.get(bodyId).delegates;
+        const split = rules.splitVotesOverPresent(votesTotal, confirmedDelegates, bodyDelegates.length, authorised);
 
         bodyAllotments.push({
             voting_id: voting.id,
@@ -135,16 +156,69 @@ exports.countVotes = async (voting, transaction) => {
 
 // Opens the voting if it is scheduled and opens_at has come. Locking the voting makes sure
 // that only one snapshot is taken, also when a job and requests come at the same moment.
-const openIfDue = async (votingId) => sequelize.transaction(async (transaction) => {
+// A Pre-Agora voting also stores the base of its quorum: antennaeTotal, counted in core
+// before this transaction, so that no lock waits for core.
+const openIfDue = async (votingId, antennaeTotal) => sequelize.transaction(async (transaction) => {
     const voting = await Voting.findByPk(votingId, { transaction, lock: transaction.LOCK.UPDATE });
     if (!voting || voting.status !== 'scheduled' || !isDue(voting.opens_at)) {
         return;
     }
 
+    const quorum = {};
+    if (voting.phase === 'pre_agora') {
+        // The phase changed after the Antennae were counted: the next sync tries again.
+        if (antennaeTotal === null) {
+            logger.warn({ voting: voting.id }, 'Opening voting: the Antennae are not counted, not opening yet.');
+            return;
+        }
+        quorum.antennae_total = antennaeTotal;
+        quorum.quorum_required = rules.quorumRequired(antennaeTotal);
+    }
+
+    // An election opens only with a valid ballot and while its time window is still running. If not,
+    // the election stays scheduled, the JC sees why (ballot_problem) and can fix it; the next sync tries again.
+    if (voting.kind === 'election') {
+        const problem = await elections.ballotProblem(voting, transaction);
+        if (problem) {
+            logger.warn({ voting: voting.id, problem }, 'Opening election: the ballot is not valid, not opening yet.');
+            return;
+        }
+        await elections.copyNamesToBallot(voting, transaction);
+    }
+
     await takeSnapshot(voting, transaction);
-    await voting.update({ status: 'open', opened_at: new Date() }, { transaction });
+    await voting.update({ status: 'open', opened_at: new Date(), ...quorum }, { transaction });
     logger.info({ voting: voting.id }, 'Opened voting');
 });
+
+// What closing adds to a Pre-Agora voting: the quorum (the Antennae that cast at least one vote;
+// only Antennae have votes), the outcome for the Agora, and the publication of the result,
+// because the result is "published immediately upon the end of the voting period".
+const closePreAgora = (voting, result, progress, closedAt) => {
+    const antennaeVoted = progress.bodies_present;
+    const quorumReached = antennaeVoted >= voting.quorum_required;
+
+    return {
+        antennae_voted: antennaeVoted,
+        quorum_reached: quorumReached,
+        ...rules.preAgoraOutcome({
+            result,
+            quorum_reached: quorumReached,
+            concerns_statutes: voting.concerns_statutes,
+            amendment_submitted: voting.amendment_submitted
+        }),
+        published: true,
+        published_at: closedAt,
+        published_by: null
+    };
+};
+
+// An election has no accepted or rejected result: setting the status shuffles the ballot box
+// (trigger shuffle_ballot_box), and then each candidate gets an outcome.
+const closeElection = async (voting, transaction) => {
+    await voting.update({ status: 'closed', closed_at: new Date() }, { transaction });
+    await elections.storeOutcomes(voting, transaction);
+};
 
 // Closes the voting if it is open and closes_at has come. Locking the voting waits for votes
 // that are being stored right now (each vote holds a share lock on the voting), so the count is final.
@@ -154,26 +228,46 @@ const closeIfDue = async (votingId) => sequelize.transaction(async (transaction)
         return;
     }
 
-    const { tally } = await exports.countVotes(voting, transaction);
+    if (voting.kind === 'election') {
+        await closeElection(voting, transaction);
+        logger.info({ voting: voting.id }, 'Closed voting');
+        return;
+    }
+
+    const { tally, progress } = await exports.countVotes(voting, transaction);
+    const result = rules.isAccepted(voting.majority, tally) ? 'accepted' : 'rejected';
+    const closedAt = new Date();
     await voting.update({
         status: 'closed',
-        result: rules.isAccepted(voting.majority, tally) ? 'accepted' : 'rejected',
-        closed_at: new Date()
+        result,
+        closed_at: closedAt,
+        ...(voting.phase === 'pre_agora' ? closePreAgora(voting, result, progress, closedAt) : {})
     }, { transaction });
     logger.info({ voting: voting.id }, 'Closed voting');
 });
 
 // Moves the voting on to the status that its time window asks for, and returns it fresh.
 // Does nothing (and no query) when the voting is already in the right status.
-// A voting whose whole window passed while nothing ran is opened and closed at once.
+// A voting whose whole window passed while nothing ran is opened and closed at once;
+// an election then stays scheduled (see openIfDue).
 exports.syncVoting = async (voting) => {
+    // An election that did not open in its time window stays scheduled until the JC sets a new window
+    // (see openIfDue), so reading it does not try to open it again.
+    if (voting.kind === 'election' && voting.status === 'scheduled' && isDue(voting.closes_at)) {
+        return voting;
+    }
+
     const opening = voting.status === 'scheduled' && isDue(voting.opens_at);
     const closing = voting.status !== 'closed' && isDue(voting.closes_at);
     if (!opening && !closing) {
         return voting;
     }
 
-    await openIfDue(voting.id);
+    // Only a Pre-Agora voting that opens now asks core, so a voting on the Agora never waits for core.
+    // If core cannot be reached, this throws and the voting stays scheduled until the next sync.
+    const antennaeTotal = opening && voting.phase === 'pre_agora' ? await core.countAntennae() : null;
+
+    await openIfDue(voting.id, antennaeTotal);
     await closeIfDue(voting.id);
     return voting.reload();
 };
@@ -211,7 +305,15 @@ exports.registerAllVotings = async () => {
     const votings = await Voting.findAll({ where: { status: ['scheduled', 'open'] } });
     logger.info({ count: votings.length }, 'Registering deadlines for votings...');
     for (const voting of votings) {
-        const synced = await exports.syncVoting(voting);
+        // A voting that cannot move on now (a Pre-Agora voting while core is down) does not stop
+        // the server from starting: it keeps its jobs, and the next request moves it on.
+        let synced = voting;
+        try {
+            synced = await exports.syncVoting(voting);
+        } catch (err) {
+            logger.error({ err, voting: voting.id }, 'Registering deadlines for votings: could not move on the voting.');
+        }
+
         if (synced.status !== 'closed') {
             // Triggering model update to run hooks to set deadlines.
             synced.changed('id', true);

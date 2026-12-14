@@ -95,6 +95,7 @@ const requests = {
     markPlenaryAttendance: (fixtures) => ({ body: { application_id: fixtures.application.id } }),
     createVoting: (fixtures) => ({ body: generator.generateVoting({}, fixtures.event) }),
     updateVoting: () => ({ body: { title: 'A new title' } }),
+    markVotingAmendment: () => ({ body: { amendment_submitted: true } }),
     submitMyVote: () => ({ body: { in_favour: 1 } })
 };
 
@@ -149,6 +150,13 @@ exports.createFixtures = async () => {
     await generator.createVotesPerAntenna({ body_id: body.id, votes: 3 }, event);
     const openVoting = await generator.createOpenVoting({}, event);
     const scheduledVoting = await generator.createVoting({}, event);
+    // Pre-Agora voting happens in days 14 to 9 before the Agora.
+    const preAgoraVoting = await generator.createVoting({
+        phase: 'pre_agora',
+        majority: 'two_thirds',
+        opens_at: moment(event.starts).subtract(13, 'days').toDate(),
+        closes_at: moment(event.starts).subtract(10, 'days').toDate()
+    }, event);
     const closedVoting = await generator.closeVoting(await generator.createOpenVoting({}, event));
 
     const questionLine = await generator.createQuestionLine({}, event);
@@ -177,6 +185,7 @@ exports.createFixtures = async () => {
         // Operations that need a voting in another state than the open one.
         operationPathValues: {
             updateVoting: { voting_id: scheduledVoting.id },
+            markVotingAmendment: { voting_id: preAgoraVoting.id },
             deleteVoting: { voting_id: scheduledVoting.id },
             publishVoting: { voting_id: closedVoting.id },
             getVotingResult: { voting_id: closedVoting.id }

@@ -185,6 +185,7 @@ PlenariesRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, 
 PlenariesRouter.get('/', plenaries.listAllPlenaries);
 PlenariesRouter.post('/', plenaries.createPlenary);
 PlenariesRouter.get('/stats', plenaries.listPlenariesStats);
+PlenariesRouter.get('/local-attendance', plenaries.listLocalAttendance);
 PlenariesRouter.put('/:plenary_id', plenaries.findPlenary, plenaries.editPlenary);
 PlenariesRouter.get('/:plenary_id', plenaries.findPlenaryWithAttendances);
 PlenariesRouter.post('/:plenary_id/attendance/mark', plenaries.findPlenary, plenaries.markPlenaryAttendance);
@@ -202,6 +203,7 @@ VotingsRouter.get('/:voting_id', votings.findVoting, votings.getVoting);
 VotingsRouter.put('/:voting_id', votings.findVoting, votings.editVoting);
 VotingsRouter.delete('/:voting_id', votings.findVoting, votings.deleteVoting);
 VotingsRouter.put('/:voting_id/publish', votings.findVoting, votings.publishVoting);
+VotingsRouter.put('/:voting_id/amendment', votings.findVoting, votings.markAmendment);
 VotingsRouter.get('/:voting_id/progress', votings.findVoting, votings.getProgress);
 VotingsRouter.get('/:voting_id/result', votings.findVoting, votings.getResult);
 

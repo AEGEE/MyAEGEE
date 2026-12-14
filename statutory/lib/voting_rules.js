@@ -76,3 +76,116 @@ exports.isAccepted = (majority, { in_favour: inFavour, against, abstention }) =>
         throw new Error('Unknown majority: ' + majority);
     }
 };
+
+// The quorum of a Pre-Agora voting: 50% of the Antennae,
+// rounded up. The database checks the same number (constraint quorum_is_half).
+exports.quorumRequired = (antennaeTotal) => Math.ceil(antennaeTotal / 2);
+
+// Pre-Agora Voting happens "between the days 14 and 9 before the Agora",
+// counted from the moment the Agora starts.
+exports.PRE_AGORA_OPENS_DAYS_BEFORE = 14;
+exports.PRE_AGORA_CLOSES_DAYS_BEFORE = 9;
+
+exports.preAgoraWindow = (agoraStarts) => {
+    const starts = new Date(agoraStarts).getTime();
+    const day = 24 * 60 * 60 * 1000;
+
+    return {
+        earliest_opening: new Date(starts - exports.PRE_AGORA_OPENS_DAYS_BEFORE * day),
+        latest_closing: new Date(starts - exports.PRE_AGORA_CLOSES_DAYS_BEFORE * day)
+    };
+};
+
+// What a closed Pre-Agora voting means for the Agora:
+// - decided: accepted with quorum; the result is binding and the Agora does not vote again;
+// - to_agora: the Agora votes again, for the first reason that applies, in this order:
+//   no_quorum, rejected, statutes (a change of the Statutes or the Convention d'Adhesion),
+//   amendment (submitted at least five days before the Agora).
+exports.preAgoraOutcome = ({
+    result,
+    quorum_reached: quorumReached,
+    concerns_statutes: concernsStatutes,
+    amendment_submitted: amendmentSubmitted
+}) => {
+    let reason = null;
+    if (!quorumReached) {
+        reason = 'no_quorum';
+    } else if (result !== 'accepted') {
+        reason = 'rejected';
+    } else if (concernsStatutes) {
+        reason = 'statutes';
+    } else if (amendmentSubmitted) {
+        reason = 'amendment';
+    }
+
+    return reason ? { outcome: 'to_agora', outcome_reason: reason } : { outcome: 'decided', outcome_reason: null };
+};
+
+// The thresholds of an election. ballots: all ballots cast, blank ones included; possible: the votes
+// of all bodies in the snapshot; candidates: the candidates on the ballot. Whole numbers only, so there
+// is no rounding question at the boundary. A candidate without votes never reaches a threshold,
+// also when nobody voted.
+// - absolute_majority: more than half of the votes cast (for the Comite Directeur);
+// - half_of_votes_cast: at least half of the votes cast (for the Chair Team);
+// - commission: with no more candidates than seats, at least half of the votes cast;
+//   with at least twice as many candidates as seats, at least 25% of the possible votes;
+//   in between, at least (seats / 2) / candidates of the possible votes.
+exports.ELECTION_RULES = ['absolute_majority', 'half_of_votes_cast', 'commission'];
+
+exports.reachesThreshold = (rule, votes, {
+    ballots,
+    possible,
+    seats,
+    candidates
+}) => {
+    if (!exports.ELECTION_RULES.includes(rule)) {
+        throw new Error('Unknown election rule: ' + rule);
+    }
+    if (votes <= 0) {
+        return false;
+    }
+
+    switch (rule) {
+    case 'absolute_majority':
+        return 2 * votes > ballots;
+    case 'half_of_votes_cast':
+        return 2 * votes >= ballots;
+    default:
+        if (candidates <= seats) {
+            return 2 * votes >= ballots;
+        }
+        if (candidates >= 2 * seats) {
+            return 4 * votes >= possible;
+        }
+        return 2 * candidates * votes >= seats * possible;
+    }
+};
+
+// Who is elected, per option on the ballot: among the candidates who reach the threshold, the most
+// votes win until the seats are full. Candidates who tie for the last seat get 'tie': the system does
+// not decide it, the JC does (for example with a new round). votesPerOption maps option ID to votes.
+exports.electionOutcomes = (rule, votesPerOption, { ballots, possible, seats }) => {
+    const numbers = {
+        ballots,
+        possible,
+        seats,
+        candidates: Object.keys(votesPerOption).length
+    };
+    const passing = Object.entries(votesPerOption)
+        .filter(([, votes]) => exports.reachesThreshold(rule, votes, numbers))
+        .sort((a, b) => b[1] - a[1]);
+
+    const outcomes = Object.fromEntries(Object.keys(votesPerOption).map((option) => [option, 'not_elected']));
+    if (passing.length <= seats) {
+        for (const [option] of passing) outcomes[option] = 'elected';
+        return outcomes;
+    }
+
+    const lastSeatVotes = passing[seats - 1][1];
+    const above = passing.filter(([, votes]) => votes > lastSeatVotes);
+    const atLastSeat = passing.filter(([, votes]) => votes === lastSeatVotes);
+    const seatsLeft = seats - above.length;
+    for (const [option] of above) outcomes[option] = 'elected';
+    for (const [option] of atLastSeat) outcomes[option] = atLastSeat.length > seatsLeft ? 'tie' : 'elected';
+    return outcomes;
+};

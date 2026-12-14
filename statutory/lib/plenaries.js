@@ -8,6 +8,7 @@ const core = require('./core');
 const errors = require('./errors');
 const constants = require('./constants');
 const helpers = require('./helpers');
+const { calculateLocalAttendance } = require('./local_attendance');
 const { Plenary, Attendance, Application } = require('../models');
 const { Sequelize } = require('./sequelize');
 
@@ -120,13 +121,11 @@ exports.findPlenaryWithAttendances = async (req, res) => {
     });
 };
 
-exports.listPlenariesStats = async (req, res) => {
-    if (!req.permissions.see_plenaries) {
-        return errors.makeForbiddenError(res, 'You cannot see stats.');
-    }
-
+// The plenaries of the event with their attendances, the delegates and envoys who can have attended them
+// and everybody who was marked at a plenary.
+const loadPlenariesWithAttendees = async (event) => {
     const plenaries = await Plenary.findAll({
-        where: { event_id: req.event.id },
+        where: { event_id: event.id },
         order: [
             ['starts', 'ASC'],
             [Attendance, 'starts', 'ASC']
@@ -138,7 +137,7 @@ exports.listPlenariesStats = async (req, res) => {
     // whose application is accepted and not cancelled.
     const applications = await Application.findAll({
         where: {
-            event_id: req.event.id,
+            event_id: event.id,
             participant_type: { [Sequelize.Op.in]: ['delegate', 'envoy'] },
             status: 'accepted',
             cancelled: false
@@ -150,10 +149,33 @@ exports.listPlenariesStats = async (req, res) => {
     // Everybody who was marked at a plenary, also if their participant type has changed since.
     const attendeeIds = plenaries.flatMap((plenary) => plenary.attendances.map((attendance) => attendance.application_id));
     const attendees = await Application.findAll({
-        where: { event_id: req.event.id, id: { [Sequelize.Op.in]: attendeeIds } },
+        where: { event_id: event.id, id: { [Sequelize.Op.in]: attendeeIds } },
         attributes: constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS
     });
 
+    return { plenaries, applications, attendees };
+};
+
+exports.listLocalAttendance = async (req, res) => {
+    if (!req.permissions.see_plenaries) {
+        return errors.makeForbiddenError(res, 'You cannot see stats.');
+    }
+
+    const { plenaries, applications } = await loadPlenariesWithAttendees(req.event);
+    const bodies = await core.getBodies(req);
+
+    return res.json({
+        success: true,
+        data: calculateLocalAttendance({ plenaries, applications, bodies, now: new Date() })
+    });
+};
+
+exports.listPlenariesStats = async (req, res) => {
+    if (!req.permissions.see_plenaries) {
+        return errors.makeForbiddenError(res, 'You cannot see stats.');
+    }
+
+    const { plenaries, applications, attendees } = await loadPlenariesWithAttendees(req.event);
     const bodies = await core.getBodies(req);
 
     // First sheet with general status with all the info.
@@ -206,7 +228,9 @@ exports.listPlenariesStats = async (req, res) => {
         ]
     };
 
-    // Second sheet with all the locals and their stats
+    // Second sheet with the Antennae and their stats. A Local is represented in a moment
+    // when at least one of its delegates is in the hall.
+    const localAttendance = calculateLocalAttendance({ plenaries, applications, bodies, now: new Date() });
     const bodiesSheet = {
         name: 'Stats (bodies)',
         data: [
@@ -216,47 +240,25 @@ exports.listPlenariesStats = async (req, res) => {
                 'Body code',
                 'Body name',
                 'Body type',
-                'Amount of delegates/envoys',
+                'Amount of delegates',
                 'Average attendance %',
-                'Delegate/envoy 1 %',
-                'Delegate/envoy 2 %',
-                'Delegate/envoy 3 %',
+                `Below ${localAttendance.threshold}%`,
+                ...plenaries.map((plenary) => `${plenary.name} (%)`)
             ],
             // the actual data
-            ...bodies
-                .filter((body) => ['antenna', 'contact antenna'].includes(body.type))
-                .map((body) => {
-                    // Getting applications for body.
-                    const applicationsForBody = applications.filter((a) => a.body_id === body.id);
-
-                    // Calculating avg% of visiting for each local.
-                    const applicationsAttendances = applicationsForBody
-                        .map((application) => {
-                            // Calculate avg% per each plenary per each delegate/envoy,
-                            // then calculating avg% for all of them to display the avg% per local.
-                            return average(plenaries.map((plenary) => {
-                                const plenaryAttendancesForBody = plenary.attendances.filter((a) => a.application_id === application.id);
-
-                                // Return array of avg% per each plenary.
-                                return (plenaryAttendancesForBody
-                                    .map((attendance) => helpers.calculateTimeForPlenary(attendance, plenary))
-                                    .reduce((acc, val) => acc + val, 0) * 100) / plenary.duration;
-                            }));
-                        });
-
-                    // Calculating avg% of the whole body.
-                    const totalAverageAttendance = average(applicationsAttendances);
-
-                    return [
-                        body.id,
-                        body.code,
-                        body.name,
-                        body.type,
-                        applicationsForBody.length,
-                        totalAverageAttendance.toFixed(2) + '%',
-                        ...applicationsAttendances.map((attendance) => attendance.toFixed(2) + '%')
-                    ];
+            ...localAttendance.locals.map((local) => [
+                local.body_id,
+                local.code,
+                local.name,
+                'antenna',
+                local.delegates,
+                local.average_percent.toFixed(2) + '%',
+                local.below_threshold ? 'Yes' : 'No',
+                ...plenaries.map((plenary) => {
+                    const entry = local.plenaries.find((e) => e.plenary_id === plenary.id);
+                    return entry ? entry.percent.toFixed(2) + '%' : '';
                 })
+            ])
         ]
     };
 

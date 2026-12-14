@@ -1364,6 +1364,11 @@ paths:
         for everybody else.
       tags: [votings]
       x-permission: authenticated
+      parameters:
+        - name: phase
+          in: query
+          description: Only the votings of this phase. With `pre_agora` this is the overview of Pre-Agora voting.
+          schema: {type: string, enum: [agora, pre_agora]}
       responses:
         '200':
           description: The votings.
@@ -1477,6 +1482,37 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /events/{event_id}/votings/{voting_id}/amendment:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+      - $ref: '#/components/parameters/VotingId'
+    put:
+      operationId: markVotingAmendment
+      summary: Mark that an amendment came in, so that the Agora votes on the item again
+      description: |
+        For a Pre-Agora voting, before or after it closed. After closing the outcome changes with the mark.
+        Unmarking is refused when a voting on the Agora already follows the item.
+      tags: [votings]
+      x-permission: global:manage_votings:agora
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VotingAmendmentInput'}
+      responses:
+        '200':
+          description: The voting.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VotingResponse'}
+        '400': {$ref: '#/components/responses/NotAgoraOrBadId'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '413': {$ref: '#/components/responses/BodyTooLarge'}
+        '415': {$ref: '#/components/responses/BodyUnsupported'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /events/{event_id}/votings/{voting_id}/progress:
     parameters:
       - $ref: '#/components/parameters/EventId'
@@ -2272,6 +2308,25 @@ paths:
         '413': {$ref: '#/components/responses/BodyTooLarge'}
         '415': {$ref: '#/components/responses/BodyUnsupported'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
+  /events/{event_id}/plenaries/local-attendance:
+    parameters:
+      - $ref: '#/components/parameters/EventId'
+    get:
+      operationId: getLocalAttendance
+      summary: How long each Local was represented in the plenaries
+      description: A moment counts when at least one delegate of the Local is in the hall. Locals below the threshold are marked.
+      tags: [plenaries]
+      x-permission: global:see_plenaries:agora or global:manage_plenaries:agora
+      responses:
+        '200':
+          description: The attendance per Local.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LocalAttendanceResponse'}
+        '400': {$ref: '#/components/responses/NotAgora'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /events/{event_id}/plenaries/stats:
     parameters:
       - $ref: '#/components/parameters/EventId'
@@ -4724,14 +4779,21 @@ components:
       type: object
       allOf:
         - $ref: '#/components/schemas/Timestamps'
-      required: [id, event_id, kind, title, description, majority, opens_at, closes_at, status, result, opened_at, closed_at, published, published_at, published_by]
+      required: [id, event_id, kind, title, description, majority, phase, opens_at, closes_at, status, result, opened_at, closed_at, published, published_at, published_by, position_id, seats, election_rule, concerns_statutes, follows_voting_id, amendment_submitted, antennae_total, quorum_required, antennae_voted, quorum_reached, outcome, outcome_reason]
       properties:
         id: {type: integer}
         event_id: {type: integer}
-        kind: {type: string, enum: [proposal, rollcall]}
+        kind: {type: string, enum: [proposal, rollcall, election]}
         title: {type: string}
         description: {type: [string, 'null']}
-        majority: {type: string, enum: [simple, absolute, two_thirds]}
+        majority:
+          description: Null for an election, which has no majority.
+          type: [string, 'null']
+          enum: [simple, absolute, two_thirds, null]
+        phase:
+          description: A voting on the Agora itself, or a Pre-Agora voting online before the Agora.
+          type: string
+          enum: [agora, pre_agora]
         opens_at: {type: string, format: date-time}
         closes_at: {type: string, format: date-time}
         status: {type: string, enum: [scheduled, open, closed]}
@@ -4744,29 +4806,78 @@ components:
         published: {type: boolean}
         published_at: {type: [string, 'null'], format: date-time}
         published_by: {type: [integer, 'null']}
+        position_id: {description: 'The position an election elects for.', type: [integer, 'null']}
+        seats: {description: 'The people an election elects.', type: [integer, 'null']}
+        election_rule: {type: [string, 'null'], enum: [absolute_majority, half_of_votes_cast, commission, null]}
+        concerns_statutes: {description: 'Whether the item changes the statutes, so that it goes to the Agora after Pre-Agora voting.', type: boolean}
+        follows_voting_id: {description: 'The Pre-Agora voting of which this voting on the Agora is the new vote.', type: [integer, 'null']}
+        amendment_submitted: {description: 'Whether an amendment came in in time, so that the Agora votes on the item again.', type: boolean}
+        antennae_total: {description: 'The Antennae of the network when a Pre-Agora voting opened.', type: [integer, 'null']}
+        quorum_required: {type: [integer, 'null']}
+        antennae_voted: {type: [integer, 'null']}
+        quorum_reached: {type: [boolean, 'null']}
+        outcome:
+          description: What a closed Pre-Agora voting means for the Agora.
+          type: [string, 'null']
+          enum: [decided, to_agora, null]
+        outcome_reason:
+          type: [string, 'null']
+          enum: [no_quorum, rejected, statutes, amendment, null]
     Voting:
       type: object
       allOf:
         - $ref: '#/components/schemas/VotingFields'
+      properties:
+        options:
+          description: The ballot of an election, with the outcome per candidate once it is known.
+          type: array
+          items: {$ref: '#/components/schemas/ElectionOption'}
+        ballot_problem:
+          description: Only for whoever manages votings, on a scheduled election that cannot open as it is.
+          type: [string, 'null']
       unevaluatedProperties: false
+    ElectionOption:
+      type: object
+      required: [id, candidate_id, label, ballot_order, outcome]
+      properties:
+        id: {type: integer}
+        candidate_id: {type: [integer, 'null']}
+        label: {type: string}
+        ballot_order: {type: integer}
+        outcome: {type: [string, 'null'], enum: [elected, not_elected, tie, null]}
+      additionalProperties: false
     VotingInput:
       type: object
-      required: [kind, title, majority, opens_at, closes_at]
+      required: [kind, title, opens_at, closes_at]
       properties:
-        kind: {type: string, enum: [proposal, rollcall]}
+        kind: {type: string, enum: [proposal, rollcall, election]}
         title: {type: string, minLength: 1}
         description: {type: [string, 'null']}
-        majority: {type: string, enum: [simple, absolute, two_thirds]}
+        majority: {description: 'Not for an election. A Pre-Agora voting is always two thirds.', type: string, enum: [simple, absolute, two_thirds]}
+        phase: {type: string, enum: [agora, pre_agora]}
+        concerns_statutes: {type: boolean}
+        follows_voting_id: {type: [integer, 'null']}
+        position_id: {type: [integer, 'null']}
+        seats: {type: [integer, 'null']}
+        election_rule: {type: [string, 'null'], enum: [absolute_majority, half_of_votes_cast, commission, null]}
+        candidates: {description: 'The IDs of the candidatures on the ballot of an election. By default the approved ones of the position.', type: array, items: {type: integer}}
         opens_at: {$ref: '#/components/schemas/DateInput'}
         closes_at: {$ref: '#/components/schemas/DateInput'}
       additionalProperties: true
     VotingUpdateInput:
       type: object
       properties:
-        kind: {type: string, enum: [proposal, rollcall]}
+        kind: {type: string, enum: [proposal, rollcall, election]}
         title: {type: string, minLength: 1}
         description: {type: [string, 'null']}
-        majority: {type: string, enum: [simple, absolute, two_thirds]}
+        majority: {description: 'Not for an election. A Pre-Agora voting is always two thirds.', type: string, enum: [simple, absolute, two_thirds]}
+        phase: {type: string, enum: [agora, pre_agora]}
+        concerns_statutes: {type: boolean}
+        follows_voting_id: {type: [integer, 'null']}
+        position_id: {type: [integer, 'null']}
+        seats: {type: [integer, 'null']}
+        election_rule: {type: [string, 'null'], enum: [absolute_majority, half_of_votes_cast, commission, null]}
+        candidates: {description: 'The IDs of the candidatures on the ballot of an election. By default the approved ones of the position.', type: array, items: {type: integer}}
         opens_at: {$ref: '#/components/schemas/DateInput'}
         closes_at: {$ref: '#/components/schemas/DateInput'}
       additionalProperties: true
@@ -4838,27 +4949,76 @@ components:
       properties:
         success: {const: true}
         data:
-          type: object
-          required: [voting, majority, result, published, in_favour, against, abstention, in_favour_percentage, against_percentage, abstention_percentage, votes_total, votes_cast, bodies_available, bodies_present, votes_cast_percentage, bodies_present_percentage, bodies]
+          oneOf:
+            - $ref: '#/components/schemas/VotingResultData'
+            - $ref: '#/components/schemas/ElectionResultData'
+      additionalProperties: false
+    VotingResultData:
+      type: object
+      required: [voting, phase, outcome, outcome_reason, quorum, majority, result, published, in_favour, against, abstention, in_favour_percentage, against_percentage, abstention_percentage, votes_total, votes_cast, bodies_available, bodies_present, votes_cast_percentage, bodies_present_percentage, bodies]
+      properties:
+        voting: {$ref: '#/components/schemas/Voting'}
+        phase: {type: string, enum: [agora, pre_agora]}
+        outcome: {type: [string, 'null'], enum: [decided, to_agora, null]}
+        outcome_reason: {type: [string, 'null'], enum: [no_quorum, rejected, statutes, amendment, null]}
+        quorum:
+          description: The quorum of a Pre-Agora voting. Null on the Agora.
+          type: [object, 'null']
+          required: [antennae_total, quorum_required, antennae_voted, quorum_reached]
           properties:
-            voting: {$ref: '#/components/schemas/Voting'}
-            majority: {type: string, enum: [simple, absolute, two_thirds]}
-            result: {type: [string, 'null'], enum: [accepted, rejected, null]}
-            published: {type: boolean}
-            in_favour: {type: integer}
-            against: {type: integer}
-            abstention: {type: integer}
-            in_favour_percentage: {type: number}
-            against_percentage: {type: number}
-            abstention_percentage: {type: number}
-            votes_total: {type: integer}
-            votes_cast: {type: integer}
-            bodies_available: {type: integer}
-            bodies_present: {type: integer}
-            votes_cast_percentage: {type: number}
-            bodies_present_percentage: {type: number}
-            bodies: {type: array, items: {$ref: '#/components/schemas/VotingResultBody'}}
+            antennae_total: {type: [integer, 'null']}
+            quorum_required: {type: [integer, 'null']}
+            antennae_voted: {type: [integer, 'null']}
+            quorum_reached: {type: [boolean, 'null']}
           additionalProperties: false
+        majority: {type: string, enum: [simple, absolute, two_thirds]}
+        result: {type: [string, 'null'], enum: [accepted, rejected, null]}
+        published: {type: boolean}
+        in_favour: {type: integer}
+        against: {type: integer}
+        abstention: {type: integer}
+        in_favour_percentage: {type: number}
+        against_percentage: {type: number}
+        abstention_percentage: {type: number}
+        votes_total: {type: integer}
+        votes_cast: {type: integer}
+        bodies_available: {type: integer}
+        bodies_present: {type: integer}
+        votes_cast_percentage: {type: number}
+        bodies_present_percentage: {type: number}
+        bodies: {type: array, items: {$ref: '#/components/schemas/VotingResultBody'}}
+      additionalProperties: false
+    ElectionResultCandidate:
+      type: object
+      required: [option_id, candidate_id, label, ballot_order, votes, percentage, reaches_threshold, outcome]
+      properties:
+        option_id: {type: integer}
+        candidate_id: {type: [integer, 'null']}
+        label: {type: string}
+        ballot_order: {type: integer}
+        votes: {type: integer}
+        percentage: {type: number}
+        reaches_threshold: {type: boolean}
+        outcome: {type: [string, 'null'], enum: [elected, not_elected, tie, null]}
+      additionalProperties: false
+    ElectionResultData:
+      type: object
+      required: [voting, phase, election_rule, seats, published, ballots_cast, blank_ballots, candidates, votes_total, votes_cast, bodies_available, bodies_present, votes_cast_percentage, bodies_present_percentage]
+      properties:
+        voting: {$ref: '#/components/schemas/Voting'}
+        phase: {type: string, enum: [agora]}
+        election_rule: {type: string, enum: [absolute_majority, half_of_votes_cast, commission]}
+        seats: {type: integer}
+        published: {type: boolean}
+        ballots_cast: {type: integer}
+        blank_ballots: {type: integer}
+        candidates: {type: array, items: {$ref: '#/components/schemas/ElectionResultCandidate'}}
+        votes_total: {type: integer}
+        votes_cast: {type: integer}
+        bodies_available: {type: integer}
+        bodies_present: {type: integer}
+        votes_cast_percentage: {type: number}
+        bodies_present_percentage: {type: number}
       additionalProperties: false
     MyVoteInput:
       type: object
@@ -4866,6 +5026,10 @@ components:
         in_favour: {type: integer, minimum: 0}
         against: {type: integer, minimum: 0}
         abstention: {type: integer, minimum: 0}
+        ballots:
+          description: Only in an election, one ballot per vote. A ballot lists the IDs of the options it marks, at most as many as there are seats. An empty ballot is blank.
+          type: array
+          items: {type: array, items: {type: integer}}
       additionalProperties: true
     MyVoteResponse:
       type: object
@@ -4874,18 +5038,34 @@ components:
         success: {const: true}
         data:
           type: object
-          required: [voting, body, body_id, max_votes, votes_available, in_favour, against, abstention, submitted_at]
+          required: [voting, body, body_id, max_votes, votes_available, submitted_at]
           properties:
+            options:
+              description: Only in an election, the ballot to fill in.
+              type: array
+              items:
+                type: object
+                required: [id, label, ballot_order]
+                properties:
+                  id: {type: integer}
+                  label: {type: string}
+                  ballot_order: {type: integer}
+                additionalProperties: false
+            ballots_cast: {description: 'Only in an election, how many ballots the delegate cast.', type: integer}
             voting:
               type: object
-              required: [id, event_id, kind, title, description, majority, opens_at, closes_at, status]
+              required: [id, event_id, kind, title, description, majority, phase, opens_at, closes_at, status]
               properties:
                 id: {type: integer}
                 event_id: {type: integer}
-                kind: {type: string, enum: [proposal, rollcall]}
+                kind: {type: string, enum: [proposal, rollcall, election]}
                 title: {type: string}
                 description: {type: [string, 'null']}
-                majority: {type: string, enum: [simple, absolute, two_thirds]}
+                majority: {type: [string, 'null'], enum: [simple, absolute, two_thirds, null]}
+                phase: {type: string, enum: [agora, pre_agora]}
+                position_id: {type: [integer, 'null']}
+                seats: {type: [integer, 'null']}
+                election_rule: {type: [string, 'null'], enum: [absolute_majority, half_of_votes_cast, commission, null]}
                 opens_at: {type: string, format: date-time}
                 closes_at: {type: string, format: date-time}
                 status: {type: string, enum: [open, closed]}
@@ -4902,10 +5082,51 @@ components:
             body_id: {type: integer}
             max_votes: {type: integer}
             votes_available: {type: integer}
-            in_favour: {type: integer}
-            against: {type: integer}
-            abstention: {type: integer}
+            in_favour: {description: 'Not in an election.', type: integer}
+            against: {description: 'Not in an election.', type: integer}
+            abstention: {description: 'Not in an election.', type: integer}
             submitted_at: {type: [string, 'null'], format: date-time}
+          additionalProperties: false
+      additionalProperties: false
+    VotingAmendmentInput:
+      type: object
+      required: [amendment_submitted]
+      properties:
+        amendment_submitted: {type: boolean}
+      additionalProperties: true
+    LocalAttendanceResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: {const: true}
+        data:
+          type: object
+          required: [threshold, locals]
+          properties:
+            threshold: {description: 'The percentage of plenary time a Local must be represented.', type: number}
+            locals:
+              type: array
+              items:
+                type: object
+                required: [body_id, code, name, delegates, plenaries, average_percent, below_threshold]
+                properties:
+                  body_id: {type: integer}
+                  code: {type: [string, 'null']}
+                  name: {type: string}
+                  delegates: {type: integer}
+                  plenaries:
+                    type: array
+                    items:
+                      type: object
+                      required: [plenary_id, seconds, percent]
+                      properties:
+                        plenary_id: {type: integer}
+                        seconds: {type: number}
+                        percent: {type: number}
+                      additionalProperties: false
+                  average_percent: {type: number}
+                  below_threshold: {type: boolean}
+                additionalProperties: false
           additionalProperties: false
       additionalProperties: false
     VoteAuthorisationState:
@@ -4914,8 +5135,8 @@ components:
       properties:
         body_id: {type: integer}
         body_name: {type: string}
-        delegates: {description: The confirmed delegates of the body., type: integer}
-        present: {description: Those of them who are registered and did not depart., type: integer}
+        delegates: {description: 'The confirmed delegates of the body.', type: integer}
+        present: {description: 'Those of them who are registered and did not depart.', type: integer}
         authorised: {type: boolean}
         confirmed_by: {type: [integer, 'null']}
         confirmed_at: {type: [string, 'null'], format: date-time}
