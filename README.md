@@ -34,6 +34,10 @@ Open http://my.localhost (login: `admin@example.com` / `5ecr3t5ecr3t`).
 
 Caddy is the HTTP edge: path routing for `/api/*` and `/media/*`, plus tool hosts like `pgadmin.localhost`. No Traefik, no Vagrant, and no `/etc/hosts` edits for `*.localhost`.
 
+The Docker-only Compose file uses published `aegee/*:latest` application images. `--build` builds the portal, but does not build application changes from this checkout. For hot reload and local source changes, use the development setup below.
+
+For production migration requirements, see the [Caddy deployment notes](docs/caddy-rollout.md).
+
 ## Pre-requisites: installations required (Vagrant path)
 
 Install

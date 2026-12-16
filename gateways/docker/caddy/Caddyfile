@@ -65,15 +65,38 @@
 		reverse_proxy discounts:8084
 	}
 
-	handle /api/knowledge/metrics* {
-		basic_auth {
-			admin {env.METRICS_CREDENTIALS}
-		}
-		uri strip_prefix /api/knowledge
-		reverse_proxy knowledge:8084
+	# Keep historical monitoring URLs working while checks are migrated.
+	handle /services/oms-core-elixir/api/healthcheck {
+		rewrite * /healthcheck
+		reverse_proxy core:8084
 	}
-	handle_path /api/knowledge/* {
-		reverse_proxy knowledge:8084
+	handle /services/oms-core/api/healthcheck {
+		rewrite * /healthcheck
+		reverse_proxy core:8084
+	}
+	handle /services/oms-events/api/healthcheck {
+		rewrite * /healthcheck
+		reverse_proxy events:8084
+	}
+	handle /services/oms-statutory/api/healthcheck {
+		rewrite * /healthcheck
+		reverse_proxy statutory:8084
+	}
+	handle /services/oms-network/api/healthcheck {
+		rewrite * /healthcheck
+		reverse_proxy network:8084
+	}
+	handle /services/oms-summeruniversity/api/healthcheck {
+		rewrite * /healthcheck
+		reverse_proxy summeruniversity:8084
+	}
+	handle /services/oms-discounts/api/healthcheck {
+		rewrite * /healthcheck
+		reverse_proxy discounts:8084
+	}
+	handle /services/oms-mailer/api/healthcheck {
+		rewrite * /healthcheck
+		reverse_proxy mailer:4000
 	}
 
 	@mailer_health {
@@ -184,4 +207,8 @@
 		uri strip_prefix /ext-metrics/node-exporter
 		reverse_proxy node-exporter-tunnel:5001
 	}
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_SHORTENER}{$SHORTENER_DOMAIN} {
+	reverse_proxy yourls:80
 }

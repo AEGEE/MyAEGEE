@@ -52,8 +52,6 @@ init_boot ()
     #always check if the repo is "complete"
     git submodule update --init
 
-    docker network inspect OMS &>/dev/null || (echo -e "[MyAEGEE] Creating 'OMS' docker network" && docker network create OMS)
-
     echo -e "\n[Deployment] Setting secrets\n"
     bash "${DIR}"/scripts-vagrant_provision/generate_secrets.sh
 
