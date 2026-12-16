@@ -1,7 +1,7 @@
 services:
     postgres-core:
         restart: always
-        image: postgres:10.21
+        image: postgres:19
         volumes:
             - postgres-core:/var/lib/postgresql/data
         expose:
