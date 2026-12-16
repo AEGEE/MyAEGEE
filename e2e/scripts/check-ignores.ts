@@ -7,7 +7,7 @@
 // A template can't take such a comment: its exceptions are listed in the area's file in
 // ui/support/coverage/.
 //
-// Usage: node scripts/check-ignores.ts   (part of `npm run lint`)
+// Usage: node scripts/check-ignores.ts   (part of `pnpm run lint`)
 // Prints every ignore comment with its place, and fails when one of them breaks the rules.
 import fs from 'node:fs';
 import path from 'node:path';

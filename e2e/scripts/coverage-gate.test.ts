@@ -1,5 +1,5 @@
 // What counts as weakening the coverage gate, what accepts it, and which reasons are refused.
-// Run: node --test scripts/   (part of `npm run lint`)
+// Run: node --test scripts/   (part of `pnpm run lint`)
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 

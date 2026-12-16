@@ -1,6 +1,6 @@
 // The comparison of a factory with a real answer: what counts as compared, and that a field
 // nobody could compare is reported unless it is listed as a gap.
-// Run: node --test scripts/   (part of `npm run lint`)
+// Run: node --test scripts/   (part of `pnpm run lint`)
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 

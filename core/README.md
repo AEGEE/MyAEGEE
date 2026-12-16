@@ -44,15 +44,15 @@ logo in place.
 ## How do I...
 
 - **...run tests?**  
-- Just run `npm test` in the local folder. Do not forget to have a working Node.js installation and run `npm install` before running tests. Also you need to have Postgres DB working on localhost (either use Docker image and expose it, or on Mac use Postgres.app)
+- Just run `pnpm test` in the local folder. Do not forget to have a working Node.js installation and run `pnpm install` from the repository root before running tests. Also you need to have Postgres DB working on localhost (either use Docker image and expose it, or on Mac use Postgres.app)
 - **...debug a test that is not working?**
-- You can enable logging and run only a single file using a command like this: `NODE_ENV=test npm run db:setup && ENABLE_LOGGING=1 npx jest <file-name.test.js> --runInBand --forceExit --no-cache`. The `ENABLE_LOGGING` variable displays all the app logs (disabled by default to not spam).
+- You can enable logging and run only a single file using a command like this: `NODE_ENV=test pnpm run db:setup && ENABLE_LOGGING=1 pnpm exec jest <file-name.test.js> --runInBand --forceExit --no-cache`. The `ENABLE_LOGGING` variable displays all the app logs (disabled by default to not spam).
 - **...check if my code style is compliant?**
-- Use ESLint by running `npm run lint`. You can automatically fix some errors by running `npm run lint:fix`.
+- Use ESLint by running `pnpm run lint`. You can automatically fix some errors by running `pnpm run lint:fix`.
 - **...check if my deps are vulnerable?**
-- Run `npm audit`.
+- Run `pnpm audit`.
 - **...have a CLI for playing with models/objects?**
-- Run `npm run cli`. You probably want to do it inside a container, with oms-docker you can do it this way: `./helper.sh --execute core bash`, then run `npm run cli` there.
+- Run `pnpm run cli`. You probably want to do it inside a container, with oms-docker you can do it this way: `./helper.sh --execute core bash`, then run `npm run cli` there (the runtime image has no pnpm).
 - **...contribute to this repo?**
 - Contributions are always welcome! Just contact somebody from maintainers, we'll help you figuring things out.
 

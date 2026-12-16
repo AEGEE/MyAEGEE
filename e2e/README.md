@@ -34,7 +34,7 @@ are tagged `@move-to-module`, with a `move-to-module` annotation naming the modu
 module test needs (`moveToModule()` in `support/api.ts`). List them with:
 
 ```sh
-npx playwright test --list --grep @move-to-module
+pnpm exec playwright test --list --grep @move-to-module
 ```
 
 When a module gets the test, delete the e2e one. Don't add new tests with this tag unless the module
@@ -76,7 +76,7 @@ A port that is already taken stops the run instead of reusing whatever listens t
 
 ## Data
 
-`npm run setup` recreates the databases, runs the core seed and builds the frontend. The core seed
+`pnpm run setup` recreates the databases, runs the core seed and builds the frontend. The core seed
 models the production circles and their permissions (`core/scripts/seed-permissions.js`), and its users
 all use the password `5ecr3t5ecr3t`.
 
@@ -109,22 +109,22 @@ You need Node 26 or newer (the version CI uses; it runs the TypeScript scripts d
 For example, a throwaway container:
 
 ```sh
-docker run -d --rm --name myaegee-e2e-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:18
+docker run -d --rm --name myaegee-e2e-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:19
 ```
 
 Then, from the repository root:
 
 ```sh
-npm install
+pnpm install
 cd e2e
-npx playwright install chromium
-DB_PORT=55432 npm run setup        # databases, fixtures and frontend build
-DB_PORT=55432 npm test             # or: npm run test:ui
-npm run test:mocked                # the mocked-API suite (needs no database)
+pnpm exec playwright install chromium
+DB_PORT=55432 pnpm run setup        # databases, fixtures and frontend build
+DB_PORT=55432 pnpm test             # or: pnpm run test:ui
+pnpm run test:mocked                # the mocked-API suite (needs no database)
 ```
 
 `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD` point the services at another Postgres.
-Run `npm run setup:no-frontend` to skip the frontend build when only the backend changed.
+Run `pnpm run setup:no-frontend` to skip the frontend build when only the backend changed.
 Tests create their own events with unique names, so you can rerun them without running setup again.
 
 ## TypeScript
@@ -132,7 +132,7 @@ Tests create their own events with unique names, so you can rerun them without r
 The workspace is written in TypeScript and isn't compiled: Playwright runs the tests and the config,
 and Node runs the scripts and support servers with its built-in type stripping. That's why the code
 only uses syntax that can be erased (no enums, namespaces or parameter properties) and imports
-local files with their `.ts` extension. `npm run lint` runs eslint and `tsc --noEmit` for type checking.
+local files with their `.ts` extension. `pnpm run lint` runs eslint and `tsc --noEmit` for type checking.
 
 Core's seed permissions are CommonJS without types; `support/core.ts` loads them.
 

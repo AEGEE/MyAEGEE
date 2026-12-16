@@ -8,15 +8,15 @@ real-stack suite also needs a Postgres. See [README.md](README.md) for what each
 Node 26 or newer (the scripts and tests are TypeScript that Node runs directly).
 
 ```sh
-npm ci --legacy-peer-deps            # at the repository root
+pnpm install --frozen-lockfile       # at the repository root
 cd e2e
-npx playwright install chromium
+pnpm exec playwright install chromium
 ```
 
 For the real stack, a Postgres with user `postgres` and password `5ecr3t`, for example:
 
 ```sh
-docker run -d --rm --name myaegee-e2e-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:18
+docker run -d --rm --name myaegee-e2e-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:19
 export DB_PORT=55432
 ```
 
@@ -25,35 +25,35 @@ export DB_PORT=55432
 ## Running
 
 ```sh
-npm run setup:frontend       # builds the frontend into e2e/.frontend-dist (all the mocked suite needs)
-npm run test:mocked          # the mocked-API suite, both projects
+pnpm run setup:frontend      # builds the frontend into e2e/.frontend-dist (all the mocked suite needs)
+pnpm run test:mocked         # the mocked-API suite, both projects
 
-npm run setup                # databases, core's seed and the frontend build
-npm test                     # the real-stack suite
-npm run lint                 # eslint (with the suite's own rules), tsc, and the suite's own checks
-npm run teardown             # drops the databases and the media folder of this E2E_SLOT
+pnpm run setup               # databases, core's seed and the frontend build
+pnpm test                    # the real-stack suite
+pnpm run lint                # eslint (with the suite's own rules), tsc, and the suite's own checks
+pnpm run teardown            # drops the databases and the media folder of this E2E_SLOT
 ```
 
-`npm run lint` also runs the tests of the lint rules (`lint/rules.test.js`) and of the tools
-(`npm run test:tools`: the coverage loader, the gate, the contract comparison), and checks the
-coverage gate's own files against `origin/stable` (`npm run coverage:gate-config`).
+`pnpm run lint` also runs the tests of the lint rules (`lint/rules.test.js`) and of the tools
+(`pnpm run test:tools`: the coverage loader, the gate, the contract comparison), and checks the
+coverage gate's own files against `origin/stable` (`pnpm run coverage:gate-config`).
 
-Rebuild (`npm run setup:frontend`) after changing anything in `frontend/`: the suites test the
-build, not the source. `npm run setup:no-frontend` only does the databases.
+Rebuild (`pnpm run setup:frontend`) after changing anything in `frontend/`: the suites test the
+build, not the source. `pnpm run setup:no-frontend` only does the databases.
 
 The build the suites test is instrumented for coverage and not minified
-([coverage.md](coverage.md)). `E2E_FRONTEND_BUILD=production npm run setup:frontend` makes the
+([coverage.md](coverage.md)). `E2E_FRONTEND_BUILD=production pnpm run setup:frontend` makes the
 production build instead, to look for a problem that only minified code has.
 
 Parts of the mocked suite:
 
 ```sh
-npx playwright test -c playwright.ui.config.ts ui/events/apply.spec.ts      # one file
-npx playwright test -c playwright.ui.config.ts ui/events --project=vue      # one area, desktop only
-npx playwright test -c playwright.ui.config.ts --project=vue-mobile         # the phone project (npm run test:mobile)
-npx playwright test -c playwright.ui.config.ts --grep @smoke                # every route loads
-npx playwright test -c playwright.ui.config.ts --grep @a11y                 # the axe run
-npx playwright test -c playwright.ui.config.ts --grep-invert "@smoke|@a11y" # the behavioural specs only
+pnpm exec playwright test -c playwright.ui.config.ts ui/events/apply.spec.ts      # one file
+pnpm exec playwright test -c playwright.ui.config.ts ui/events --project=vue      # one area, desktop only
+pnpm exec playwright test -c playwright.ui.config.ts --project=vue-mobile         # the phone project (pnpm run test:mobile)
+pnpm exec playwright test -c playwright.ui.config.ts --grep @smoke                # every route loads
+pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y                 # the axe run
+pnpm exec playwright test -c playwright.ui.config.ts --grep-invert "@smoke|@a11y" # the behavioural specs only
 ```
 
 While writing specs for an area, run its folder with `--project=vue`, then once on both projects
@@ -61,10 +61,10 @@ before pushing. Leave the full run to CI.
 
 ## Debugging
 
-- `npx playwright test -c playwright.ui.config.ts --ui` runs tests in Playwright's UI, with the
+- `pnpm exec playwright test -c playwright.ui.config.ts --ui` runs tests in Playwright's UI, with the
   page, the requests and the locator picker.
-- A failed test keeps a trace: `npx playwright show-trace test-results-ui/<test>/trace.zip`.
-  The HTML report (`npx playwright show-report playwright-report-ui`) links them.
+- A failed test keeps a trace: `pnpm exec playwright show-trace test-results-ui/<test>/trace.zip`.
+  The HTML report (`pnpm exec playwright show-report playwright-report-ui`) links them.
 - "requests nobody mocked" lists what the page asked for that the test didn't answer. It is
   shown for every failed test too, next to the assertion that failed, and attached to the test
   in the report: look there first when an assertion timed out.
@@ -74,8 +74,8 @@ before pushing. Leave the full run to CI.
 - A `GET http://127.0.0.1:…/apii/events` among the "requests nobody mocked" is a request with a
   wrong address: neither `/api/<service>/…`, a file of the build nor a page.
 - CI sets `CI=true`, which changes the run: one retry, four workers, and ESLint reading files
-  from disk in one go. Run a failing command the same way (`CI=true npm run lint`,
-  `CI=true npx playwright test -c playwright.ui.config.ts`) before looking further.
+  from disk in one go. Run a failing command the same way (`CI=true pnpm run lint`,
+  `CI=true pnpm exec playwright test -c playwright.ui.config.ts`) before looking further.
 - A run that is red although every test is green: the reporter's lines at the end name the test
   that was skipped, or passed only on its retry (`flaky`).
 - A test that passes on `vue` and fails on `vue-mobile` usually used the menu, a table header
@@ -89,7 +89,7 @@ Give every checkout (or agent) its own slot:
 
 ```sh
 export E2E_SLOT=2
-npm run setup && npm test && npm run test:mocked
+pnpm run setup && pnpm test && pnpm run test:mocked
 ```
 
 | Slot 0 port | What |
@@ -101,7 +101,7 @@ npm run setup && npm test && npm run test:mocked
 | 18180 | static server of the mocked suite |
 
 One Postgres is enough for all slots. A checkout that is done with its slot runs
-`E2E_SLOT=2 npm run teardown`, which drops the slot's six databases and its media folder. A port that is already in use stops the run with "already
+`E2E_SLOT=2 pnpm run teardown`, which drops the slot's six databases and its media folder. A port that is already in use stops the run with "already
 used": that is the guard against two checkouts on one slot, where one would silently test the
 other's services and build. `E2E_REUSE=1` reuses running servers on purpose (to keep a stack up
 between runs of one checkout).
@@ -124,7 +124,7 @@ CircleCI runs the workflow `frontend-tests` on every push:
 | Job | What |
 |---|---|
 | `frontend-mocked-test` | The mocked-API suite, both projects, split over its containers with `--shard`. Each container builds the frontend itself |
-| `e2e-test` | `npm run lint` for `e2e/`, then the real-stack suite with a Postgres next to it, also split with `--shard` |
+| `e2e-test` | `pnpm run lint` for `e2e/`, then the real-stack suite with a Postgres next to it, also split with `--shard` |
 | `frontend-coverage` | Runs after both. Merges the coverage of all containers, uploads it to Codecov (component `frontend`), checks the coverage gate per area and that the axe baseline is up to date |
 
 Artifacts: the HTML reports (`playwright-report-ui`, `playwright-report`), traces of failed
