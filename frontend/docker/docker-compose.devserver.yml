@@ -12,11 +12,13 @@ services:
             # which can happen with some Docker Desktop file sharing setups.
             WATCHPACK_POLLING: "${FRONTEND_POLLING:-false}"
         volumes: !override
-            - ./${PATH_FRONTEND}/..:/usr/app/src
-            - frontend-node-modules:/usr/app/src/node_modules
+            - ./${PATH_FRONTEND}/../..:/usr/app
+            - frontend-root-node-modules:/usr/app/node_modules
+            - frontend-node-modules:/usr/app/frontend/node_modules
         ports:
             - "127.0.0.1:${FRONTEND_PORT:-8083}:8080"
         labels: !reset []
 
 volumes:
+    frontend-root-node-modules:
     frontend-node-modules:

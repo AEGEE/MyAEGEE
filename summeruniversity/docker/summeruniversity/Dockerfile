@@ -1,32 +1,45 @@
 # Multi-platform support (linux/amd64, linux/arm64)
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
+
+# pnpm is pinned by packageManager in the root package.json. Node 26 does not
+# ship Corepack, so install it explicitly in the build stage.
+RUN npm install -g pnpm@12.28.0
+
+WORKDIR /workspace
+
+# Resolve from the single root lockfile. Only the manifests are copied first so
+# a source-only change reuses this layer.
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY summeruniversity/package.json ./summeruniversity/package.json
+RUN pnpm install --frozen-lockfile --filter summeruniversity --prod
+
+# Copy the app and turn it into a self-contained directory with production
+# dependencies only. The pnpm store stays in this builder stage.
+COPY summeruniversity/ ./summeruniversity/
+RUN pnpm --filter summeruniversity deploy --prod --offline /out
+
 FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 
 RUN mkdir -p /usr/app/src /usr/app/media/headimages /usr/app/scripts \
  && chown -R node:node /usr/app
 
-WORKDIR /usr/app/src
-
 # Copy bootstrap script first (rarely changes)
-COPY --chown=node:node ./docker/summeruniversity/bootstrap.sh /usr/app/scripts/bootstrap.sh
+COPY --chown=node:node summeruniversity/docker/summeruniversity/bootstrap.sh /usr/app/scripts/bootstrap.sh
 
-# Copy only dependency manifests first to maximise layer caching.
-# Rebuilds that only change source code will skip the npm ci step.
-COPY --chown=node:node package.json package-lock.json ./
+COPY --from=builder --chown=node:node /out /usr/app/src
 
 USER 1000
 
-RUN npm ci --legacy-peer-deps --omit=dev
-
-# Now copy the rest of the source
-COPY --chown=node:node . .
-
 # Inject version from CI if provided (defaults to whatever is in package.json).
-# This has to come after `COPY . .`, which would otherwise overwrite package.json again.
+# This has to come after the deploy output is copied, which would otherwise
+# overwrite package.json again.
 ARG PACKAGE_VERSION
-RUN if [ -n "$PACKAGE_VERSION" ]; then npm pkg set version="$PACKAGE_VERSION"; fi
+RUN if [ -n "$PACKAGE_VERSION" ]; then cd /usr/app/src && npm pkg set version="$PACKAGE_VERSION"; fi
 
 ENV NPM_CONFIG_PREFIX=/home/node/.npm-global
 ENV PATH="/home/node/.npm-global/bin:${PATH}"
+
+WORKDIR /usr/app/src
 
 # FIXME remove nodemon for production
 RUN npm install -g nodemon@3.1.4 \

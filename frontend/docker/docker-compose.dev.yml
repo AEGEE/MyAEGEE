@@ -4,8 +4,8 @@ services:
     frontend:
         restart: "no"
         build:
-            context: ./${PATH_FRONTEND}/..
-            dockerfile: ./docker/Dockerfile
+            context: ./${PATH_FRONTEND}/../..
+            dockerfile: ./frontend/docker/Dockerfile
         image: aegee/frontend:dev
         volumes:
             - ./${PATH_FRONTEND}/../dist:/usr/app/src/dist
