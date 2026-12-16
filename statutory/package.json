@@ -6,12 +6,12 @@
   "scripts": {
     "nodemon-start": "nodemon -L -e 'js,json' lib/run.js",
     "lint": "eslint .",
-    "lint:fix": "npm run lint -- --fix",
+    "lint:fix": "pnpm run lint -- --fix",
     "db:create": "sequelize db:create",
     "db:setup": "sequelize db:drop; sequelize db:create; sequelize db:migrate",
     "db:migrate": "sequelize db:migrate",
-    "test": "npm run test:ci --",
-    "test:ci": "NODE_ENV=test npm run db:setup && NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --maxWorkers=1 --workerIdleMemoryLimit=1G --forceExit",
+    "test": "pnpm run test:ci --",
+    "test:ci": "NODE_ENV=test pnpm run db:setup && NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --maxWorkers=1 --workerIdleMemoryLimit=1G --forceExit",
     "semantic-release": "semantic-release"
   },
   "jest": {

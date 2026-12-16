@@ -1,4 +1,4 @@
-# OpenAPI lint (npx redocly lint) and type generation (npx openapi-typescript) for the
+# OpenAPI lint (pnpm exec redocly lint) and type generation (pnpm exec openapi-typescript) for the
 # services' specs. Each service's audit PR adds its entry:
 #   <service>:
 #     root: ./<service>/openapi.yaml

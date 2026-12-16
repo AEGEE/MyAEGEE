@@ -8,8 +8,8 @@
   },
   "scripts": {
     "nodemon-start": "nodemon -L -e 'js,json' lib/run.js",
-    "test": "npm run test:ci --",
-    "test:ci": "NODE_ENV=test npm run db:setup && NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --runInBand",
+    "test": "pnpm run test:ci --",
+    "test:ci": "NODE_ENV=test pnpm run db:setup && NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --runInBand",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "db:create": "sequelize db:create",

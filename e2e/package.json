@@ -8,7 +8,7 @@
     "node": ">=26.0.0"
   },
   "scripts": {
-    "lint": "eslint --rulesdir lint/rules --report-unused-disable-directives --ext .ts,.js . && node --test lint/rules.test.js && tsc --noEmit && node scripts/check-ignores.ts && node scripts/check-factory-contracts.ts && npm run test:tools && node scripts/coverage.ts gate-config",
+    "lint": "eslint --rulesdir lint/rules --report-unused-disable-directives --ext .ts,.js . && node --test lint/rules.test.js && tsc --noEmit && node scripts/check-ignores.ts && node scripts/check-factory-contracts.ts && pnpm run test:tools && node scripts/coverage.ts gate-config",
     "setup": "node scripts/prepare.ts",
     "setup:no-frontend": "node scripts/prepare.ts --skip-frontend",
     "setup:frontend": "node scripts/prepare.ts --frontend-only",

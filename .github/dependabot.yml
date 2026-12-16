@@ -9,18 +9,11 @@ updates:
     reviewers:
       - "WikiRik"
 
-  # NPM dependencies across all workspaces
+  # NPM dependencies across all workspaces. Dependabot reads the pnpm workspace
+  # and its single root lockfile; per-app directories would each need their own
+  # lockfile, which the workspace no longer has.
   - package-ecosystem: "npm"
-    directories:
-      - "/"
-      - "/core"
-      - "/events"
-      - "/frontend"
-      - "/discounts"
-      - "/network"
-      - "/statutory"
-      - "/summeruniversity"
-      - "/mailer"
+    directory: "/"
     # Every PR runs the full CI, so keep the number of PRs down:
     # - minor and patch updates: one PR per workspace
     # - major updates: one PR per package across all workspaces (e.g. express 4 -> 5)
