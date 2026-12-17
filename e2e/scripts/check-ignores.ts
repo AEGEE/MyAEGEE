@@ -119,11 +119,14 @@ const check = (source: string, index: number, isVue: boolean): { text: string; e
     return { text };
 };
 
+// Git uses forward slashes even when the working tree is on Windows.
+export const repositoryPath = (file: string): string => file.replace(/\\/g, '/');
+
 // Every ignore comment in frontend/src, valid or not.
 export const findIgnoreComments = (): IgnoreComment[] => sourceFiles(SRC).flatMap((file) => {
     const source = fs.readFileSync(file, 'utf8');
     return [...source.matchAll(MENTION)].map((match) => ({
-        file: path.relative(root, file),
+        file: repositoryPath(path.relative(root, file)),
         line: source.slice(0, match.index).split('\n').length,
         ...check(source, match.index, file.endsWith('.vue'))
     }));

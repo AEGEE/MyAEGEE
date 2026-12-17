@@ -1,0 +1,50 @@
+name: Windows workspace
+
+on:
+  pull_request:
+  push:
+    branches: [stable, feature/monorepo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workspace:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@12.28.0
+      # Deliberately uncached: exercise installation on a fresh Windows checkout.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run openapi:check
+      - name: Parse the launcher with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $tokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "$PWD/scripts/windows-dev.ps1", [ref]$tokens, [ref]$parseErrors) | Out-Null
+          if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+      - run: pnpm --filter frontend run build
+      - run: pnpm --filter myaegee-e2e exec playwright install chromium
+      - run: pnpm --filter myaegee-e2e run setup:frontend
+      - name: Browser smoke tests on native Windows
+        run: pnpm --filter myaegee-e2e run test:mocked ui/resources/category-edit.spec.ts --workers=2

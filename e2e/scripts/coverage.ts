@@ -37,7 +37,7 @@ import ts from 'typescript';
 import {
     addHits, APP_ROUTES, COVERAGE_DIR, RAW_DIR, ROUTES_DIR, type RawCoverage, type RouteVisits
 } from '../support/coverage.ts';
-import { findIgnoreComments } from './check-ignores.ts';
+import { findIgnoreComments, repositoryPath } from './check-ignores.ts';
 import {
     AREA_CONFIG_PATH, GATED_METRICS, NOT_AREA_FILES, THRESHOLDS_FILE, areaOfFile, commitTree, compareWithBase, gitIn, resolveBase, squash, workingTree,
     type Thresholds
@@ -276,7 +276,7 @@ interface Source {
 
 const sourcesOf = (map: CoverageMap): Source[] => map.files().sort().map((file) => {
     const template = file.startsWith(RENDER_DIR + path.sep);
-    const name = template ? path.relative(RENDER_DIR, file).slice(0, -TEMPLATE_SUFFIX.length) : path.relative(SRC, file);
+    const name = repositoryPath(template ? path.relative(RENDER_DIR, file).slice(0, -TEMPLATE_SUFFIX.length) : path.relative(SRC, file));
     if (name.startsWith('..')) throw new UsageError(`${file} in ${fromRoot(MERGED_FILE)} is not a file of frontend/src: merge again.`);
     return { name, template, area: areaOfFile(name), coverage: map.fileCoverageFor(file) };
 });
