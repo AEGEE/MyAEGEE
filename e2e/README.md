@@ -42,7 +42,7 @@ can't be tested yet.
 
 ## How the stack runs
 
-No Docker images or traefik are involved:
+No Docker images or Caddy are involved:
 
 - One Postgres, with a database per service (`core-e2e`, `events-e2e`, `summeruniversity-e2e`,
   `statutory-e2e`, `network-e2e`, `discounts-e2e`).
