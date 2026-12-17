@@ -11,9 +11,11 @@ const config = require('../config');
 
 // Fields that can't be set through the generic event create and edit.
 // The application period and the open call have their own endpoints,
-// and the participant counters are maintained by the system.
+// and the participant counters and the timestamps are maintained by the system.
 const BLOCKED_EVENT_FIELDS = [
     'id',
+    'created_at',
+    'updated_at',
     'image',
     'status',
     'deleted',
@@ -32,6 +34,11 @@ const removeBlockedFields = (data) => {
 };
 
 exports.listEvents = async (req, res) => {
+    const queryError = helpers.validateListQuery(req.query);
+    if (queryError) {
+        return errors.makeValidationError(res, queryError);
+    }
+
     // Get default query obj.
     const defaultQueryObj = helpers.getDefaultQuery(req);
 
@@ -47,7 +54,7 @@ exports.listEvents = async (req, res) => {
     const whitelistEvents = [];
 
     for (let event of events) {
-        if (!req.query.application_status || req.query.application_status.includes(event.application_status)) {
+        if (!req.query.application_status || [].concat(req.query.application_status).includes(event.application_status)) {
             if (event.published === 'full') {
                 event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
             } else {
@@ -68,6 +75,11 @@ exports.listEvents = async (req, res) => {
 };
 
 exports.listMostRecentEvents = async (req, res) => {
+    const queryError = helpers.validateListQuery(req.query);
+    if (queryError) {
+        return errors.makeValidationError(res, queryError);
+    }
+
     const queryObj = {
         where: {
             deleted: false,
@@ -90,6 +102,11 @@ exports.listMostRecentEvents = async (req, res) => {
     });
 };
 
+const BOARDVIEW_EVENT_FIELDS = [
+    ...constants.EVENT_MINIMAL_FIELDS.filter((field) => field !== 'application_status'),
+    'questions'
+];
+
 // All applications for bodies, including events.
 exports.listBodyApplications = async (req, res) => {
     const bodyId = Number(req.params.body_id);
@@ -102,9 +119,12 @@ exports.listBodyApplications = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to see this');
     }
 
+    // A board needs to know which event an application is for and its questions (to read
+    // the answers), not its internal fields. application_status is left out: it is
+    // computed from the application period, which this list does not load.
     const applications = await Application.findAll({
         where: { body_id: bodyId },
-        include: [Event]
+        include: [{ model: Event, attributes: BOARDVIEW_EVENT_FIELDS }]
     });
 
     return res.json({
@@ -115,6 +135,11 @@ exports.listBodyApplications = async (req, res) => {
 
 // Returns all events the user is organizer on
 exports.listUserOrganizedEvents = async (req, res) => {
+    const queryError = helpers.validateListQuery(req.query);
+    if (queryError) {
+        return errors.makeValidationError(res, queryError);
+    }
+
     const defaultQueryObj = helpers.getDefaultQuery(req);
     const queryObj = merge(defaultQueryObj, {
         where: {
@@ -133,6 +158,11 @@ exports.listUserOrganizedEvents = async (req, res) => {
 
 // List all the event where the user is participant at.
 exports.listUserAppliedEvents = async (req, res) => {
+    const queryError = helpers.validateListQuery(req.query);
+    if (queryError) {
+        return errors.makeValidationError(res, queryError);
+    }
+
     const defaultQueryObj = helpers.getDefaultQuery(req);
     const queryObj = merge(defaultQueryObj, {
         where: {
@@ -238,10 +268,55 @@ async function checkOrganizers({ organizers, bodies, existingOrganizers = [], ca
     return `Organizers should be members of one of the organizing or cooperation bodies (user ID ${ids}).`;
 }
 
-const makeOrganizersError = (res, message) => res.status(422).json({
-    success: false,
-    errors: { organizers: [message] }
-});
+// The type can only be chosen by holders of edit:su_type: on create, anything but the
+// default type, and on edit, any value other than the stored type.
+const DEFAULT_TYPE = 'regular';
+const changesType = (newType, currentType) => typeof newType !== 'undefined' && newType !== currentType;
+
+// The fee is free for the organizers until the Summer University is submitted. After that,
+// changing it needs edit:su_fee. The stored fee is a DECIMAL string, so compare as numbers.
+const changesFee = (newFee, currentFee) => typeof newFee !== 'undefined' && Number(newFee) !== Number(currentFee);
+
+// The type and the fee are validated before their permissions are checked, so a value that
+// is not valid answers 422 (as the model would) whoever sends it.
+const validateTypeAndFee = async (data) => {
+    const fields = ['type', 'fee'].filter((field) => typeof data[field] !== 'undefined');
+    if (fields.length > 0) {
+        await Event.build(Object.fromEntries(fields.map((field) => [field, data[field]]))).validate({ fields });
+    }
+};
+
+// Fetches the names of the bodies in `bodies` from core. Bodies core does not know or does
+// not show (deleted ones) are listed in `missing` instead of failing the request. Malformed
+// entries (null among them) are kept as they are, for the Event model to refuse.
+async function fetchBodies(bodies, token) {
+    const fetched = await Promise.all(bodies.map((body) => core.fetchBody(body, token)));
+    const missing = bodies.filter((body, index) => body !== null && fetched[index] === null).map((body) => body.body_id);
+    return { bodies: fetched, missing };
+}
+
+const missingBodiesMessage = (ids) => `These bodies do not exist: ${ids.join(', ')}.`;
+
+// Replaces the bodies in the given fields of `target` (the new event or the edit) with the
+// ones fetched from core. Returns the validation errors for bodies that do not exist, or null.
+async function resolveBodies(target, fields, token) {
+    const bodyErrors = {};
+    for (const field of fields) {
+        if (Array.isArray(target[field])) {
+            const { bodies, missing } = await fetchBodies(target[field], token);
+            target[field] = bodies;
+            if (missing.length > 0) {
+                bodyErrors[field] = [missingBodiesMessage(missing)];
+            }
+        }
+    }
+
+    return Object.keys(bodyErrors).length > 0 ? bodyErrors : null;
+}
+
+const BODY_FIELDS = ['organizing_bodies', 'cooperation'];
+
+const makeOrganizersError = (res, message) => helpers.makeFieldError(res, 'organizers', message);
 
 exports.addEvent = async (req, res) => {
     if (!req.permissions.create_summeruniversity) {
@@ -254,6 +329,11 @@ exports.addEvent = async (req, res) => {
 
     data.status = 'first submission';
 
+    await validateTypeAndFee(data);
+    if (changesType(data.type, DEFAULT_TYPE) && !req.permissions.edit_su_type) {
+        return errors.makeForbiddenError(res, 'You are not allowed to set the type of this Summer University.');
+    }
+
     const event = new Event(data);
 
     // Only managers can choose the season, other events get the active one.
@@ -263,19 +343,15 @@ exports.addEvent = async (req, res) => {
 
     // we'll catch these on validation inside the Event model.
     if (Array.isArray(event.organizers)) {
-        if (!event.organizers.some((org) => org.user_id === req.user.id)) {
+        if (!event.organizers.some((org) => org && org.user_id === req.user.id)) {
             return errors.makeForbiddenError(res, 'User creating the event should be one of the organizers.');
         }
     }
 
-    if (Array.isArray(event.organizing_bodies)) {
-        event.organizing_bodies = await Promise.all(event.organizing_bodies.map((body) =>
-            core.fetchBody(body, req.headers['x-auth-token'])));
-    }
-
-    if (Array.isArray(event.cooperation)) {
-        event.cooperation = await Promise.all(event.cooperation.map((body) =>
-            core.fetchBody(body, req.headers['x-auth-token'])));
+    // Malformed bodies are caught by the Event model validation; unknown ones here.
+    const bodyErrors = await resolveBodies(event, BODY_FIELDS, req.headers['x-auth-token']);
+    if (bodyErrors) {
+        return helpers.makeFieldErrors(res, bodyErrors);
     }
 
     if (Array.isArray(event.organizers)) {
@@ -370,14 +446,19 @@ exports.editEvent = async (req, res) => {
         return errors.makeValidationError(res, 'No valid field changes requested');
     }
 
-    if (Array.isArray(data.organizing_bodies)) {
-        data.organizing_bodies = await Promise.all(data.organizing_bodies.map((body) =>
-            core.fetchBody(body, req.headers['x-auth-token'])));
+    await validateTypeAndFee(data);
+    if (changesType(data.type, event.type) && !req.permissions.edit_su_type) {
+        return errors.makeForbiddenError(res, 'You are not allowed to change the type of this Summer University.');
     }
 
-    if (Array.isArray(data.cooperation)) {
-        data.cooperation = await Promise.all(data.cooperation.map((body) =>
-            core.fetchBody(body, req.headers['x-auth-token'])));
+    if (event.status !== 'first draft' && changesFee(data.fee, event.fee) && !req.permissions.edit_su_fee) {
+        return errors.makeForbiddenError(res, 'You are not allowed to change the fee of this Summer University.');
+    }
+
+    // Malformed bodies are caught by the Event model validation; unknown ones here.
+    const bodyErrors = await resolveBodies(data, BODY_FIELDS, req.headers['x-auth-token']);
+    if (bodyErrors) {
+        return helpers.makeFieldErrors(res, bodyErrors);
     }
 
     if (Array.isArray(data.organizers)) {
@@ -442,6 +523,9 @@ exports.editEvent = async (req, res) => {
         }
     });
 
+    // Answer with what was stored: a value sent as a string ("25") is an integer in the database.
+    await event.reload();
+
     return res.json({
         success: true,
         data: event.toJSON()
@@ -462,7 +546,13 @@ exports.deleteEvent = async (req, res) => {
     });
 };
 
+const EVENT_STATUSES = ['first draft', 'first submission', 'first approval', 'second draft', 'second submission', 'second approval'];
+
 exports.setApprovalStatus = async (req, res) => {
+    if (!EVENT_STATUSES.includes(req.body.status)) {
+        return errors.makeValidationError(res, `The status should be one of: ${EVENT_STATUSES.join(', ')}.`);
+    }
+
     if (!req.permissions.change_status[req.body.status.replace(' ', '_')]) {
         return errors.makeForbiddenError(res, 'You are not allowed to change status.');
     }
@@ -475,7 +565,14 @@ exports.setApprovalStatus = async (req, res) => {
         event.organizers = await Promise.all(event.organizers.map((organizer) =>
             core.fetchUser(organizer, adminToken)));
 
-        await req.event.update({ status: req.body.status }, { transaction: t });
+        // Moving back from an approval to the submission stage also unpublishes the event.
+        const isRegression = (oldStatus === 'first approval' && req.body.status === 'first submission')
+            || (oldStatus === 'second approval' && req.body.status === 'second submission');
+        const changes = isRegression
+            ? { status: req.body.status, published: 'none' }
+            : { status: req.body.status };
+
+        await req.event.update(changes, { transaction: t });
 
         // Send the mail to all organizers.
         await mailer.sendMail({
@@ -565,23 +662,35 @@ exports.setOpenCallPeriod = async (req, res) => {
         return errors.makeForbiddenError(res, 'This event publication does not allow changing the open call period');
     }
 
-    const acceptedParticipants = await Application.count({ where: {
-        event_id: req.event.id,
-        status: 'accepted',
-        cancelled: false
-    } });
-
-    if (req.body.max_participants) {
-        req.body = {
-            max_participants: req.body.max_participants,
-            open_call: req.body.open_call,
-            accepted_participants: acceptedParticipants
-        };
-    } else {
-        req.body = { open_call: req.body.open_call };
+    // Sequelize would read "true" or 1 as true, past the free-spot check below.
+    if (typeof req.body.open_call !== 'boolean') {
+        return helpers.makeFieldError(res, 'open_call', 'The value should be true or false.');
     }
 
-    await req.event.update(req.body);
+    // Locked like the application changes that take a spot, so that the call is not opened
+    // while an acceptance fills the last spot.
+    const answered = await helpers.changeWithLockedEvent(req, res, async (event, t) => {
+        const acceptedParticipants = await Application.count({
+            where: { event_id: event.id, status: 'accepted', cancelled: false },
+            transaction: t
+        });
+
+        // Opening the call needs a free spot; without one the call would close again at once.
+        // A maximum that is not a number of at least 0 is left to the model validation.
+        const maxParticipants = req.body.max_participants || event.max_participants;
+        const isFull = maxParticipants !== null && Number(maxParticipants) >= 0 && Number(maxParticipants) <= acceptedParticipants;
+        if (req.body.open_call === true && isFull) {
+            throw new helpers.FieldError('open_call', `The open call needs a free spot: max_participants should be more than the ${acceptedParticipants} accepted participants.`);
+        }
+
+        const changes = req.body.max_participants
+            ? { max_participants: req.body.max_participants, open_call: req.body.open_call, accepted_participants: acceptedParticipants }
+            : { open_call: req.body.open_call };
+        await event.update(changes, { transaction: t });
+    });
+    if (answered) {
+        return undefined;
+    }
 
     return res.json({
         success: true,

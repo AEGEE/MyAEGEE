@@ -1,4 +1,4 @@
-const nock = require('nock');
+const { default: nock } = require('nock');
 
 const config = require('../../config');
 const validUserBody = require('../assets/oms-core-valid.json');
@@ -239,7 +239,8 @@ describe('API requests', () => {
         const res = await request({
             path: '/nonexistant',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
+            skipOpenApi: 'the not-found handler'
         });
 
         expect(res.statusCode).toEqual(404);

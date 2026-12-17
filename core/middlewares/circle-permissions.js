@@ -1,12 +1,18 @@
 const { Permission, CirclePermission } = require('../models');
 const errors = require('../lib/errors');
+const helpers = require('../lib/helpers');
 
 exports.addPermission = async (req, res) => {
-    if (!req.permissions.hasPermission('put_permissions:circle')) {
-        return errors.makeForbiddenError(res, 'Permission put_permissions:circle is required, but not present.');
+    if (!req.permissions.hasPermission('global:put_permissions:circle')) {
+        return errors.makeForbiddenError(res, 'Permission global:put_permissions:circle is required, but not present.');
     }
 
-    const permission = await Permission.findByPk(req.body.permission_id);
+    const permissionId = helpers.parseId(req.body.permission_id);
+    if (!permissionId) {
+        return errors.makeBadRequestError(res, 'The permission ID is not valid.');
+    }
+
+    const permission = await Permission.findByPk(permissionId);
     if (!permission) {
         return errors.makeNotFoundError(res, 'The permission is not found.');
     }
@@ -23,14 +29,19 @@ exports.addPermission = async (req, res) => {
 };
 
 exports.deletePermission = async (req, res) => {
-    if (!req.permissions.hasPermission('put_permissions:circle')) {
-        return errors.makeForbiddenError(res, 'Permission put_permissions:circle is required, but not present.');
+    if (!req.permissions.hasPermission('global:put_permissions:circle')) {
+        return errors.makeForbiddenError(res, 'Permission global:put_permissions:circle is required, but not present.');
+    }
+
+    const permissionId = helpers.parseId(req.params.permission_id);
+    if (!permissionId) {
+        return errors.makeBadRequestError(res, 'The permission ID is not valid.');
     }
 
     const circlePermission = await CirclePermission.findOne({
         where: {
             circle_id: req.currentCircle.id,
-            permission_id: req.params.permission_id
+            permission_id: permissionId
         }
     });
 

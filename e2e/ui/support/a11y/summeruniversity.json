@@ -1,0 +1,23 @@
+{
+  "oms.summeruniversity.create": {
+    "color-contrast": 36
+  },
+  "oms.summeruniversity.edit": {
+    "color-contrast": 22
+  },
+  "oms.summeruniversity.edit_second": {
+    "color-contrast": 21
+  },
+  "oms.summeruniversity.list.all": {
+    "color-contrast": 4
+  },
+  "oms.summeruniversity.list.organizing": {
+    "color-contrast": 4
+  },
+  "oms.summeruniversity.list.participating": {
+    "color-contrast": 4
+  },
+  "oms.summeruniversity.participants": {
+    "color-contrast": 5
+  }
+}

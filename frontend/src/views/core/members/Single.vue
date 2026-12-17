@@ -1,21 +1,21 @@
 <template>
-  <div class="tile is-ancestor">
+  <div class="tile is-ancestor" :aria-busy="isLoading ? 'true' : 'false'">
     <div class="tile is-vertical is-3">
       <div class="tile is-parent is-vertical">
         <article class="tile is-child is-primary">
           <figure class="image">
-            <img v-if="!user.image" src="/images/logo.png" />
-            <img v-if="user.image" :src="services['core-static'] + '/headimages/' + user.image" />
+            <img v-if="!pictureUrl" src="/images/logo.png" alt="" />
+            <img v-else :src="pictureUrl" :alt="'Profile picture of ' + user.first_name + ' ' + user.last_name" />
           </figure>
         </article>
       </div>
       <div class="tile is-parent">
-        <article class="tile is-child is-info" v-if="can.edit || can.setActive || can.setEventApplicationBan || can.setSuperadmin || can.delete">
+        <article class="tile is-child is-info" v-if="isFullProfile && !isLoading && (can.edit || canChangeActive || can.setEventApplicationBan || can.setSuperadmin || can.delete)">
           <div class="field is-grouped" v-if="can.edit">
-            <a class="button is-fullwidth is-primary" @click="openPictureModal()">
+            <button type="button" class="button is-fullwidth is-primary" @click="openPictureModal()">
               <span>Change picture</span>
               <span class="icon"><font-awesome-icon icon="camera" /></span>
-            </a>
+            </button>
           </div>
 
           <div class="field is-grouped" v-if="can.edit">
@@ -34,12 +34,12 @@
               class="button is-fullwidth is-warning"
             >
               <span>Change password</span>
-              <span class="icon"><font-awesome-icon icon="edit" /></span>
+              <span class="icon"><font-awesome-icon icon="key" /></span>
             </router-link>
           </div>
 
           <div class="field is-grouped" v-if="can.edit">
-            <button class="button is-fullwidth is-warning" @click="askChangeEmail()">
+            <button type="button" class="button is-fullwidth is-warning" @click="askChangeEmail()">
               <span>Change email</span>
               <span class="icon"><font-awesome-icon icon="envelope" /></span>
             </button>
@@ -47,106 +47,122 @@
 
           <div
             class="field is-grouped"
-            v-if="can.edit && this.user.gsuite_id != null && this.user.gsuite_id != ''"
+            v-if="can.edit && this.user.gsuite_id != null && this.user.gsuite_id !== ''"
           >
-            <button class="button is-fullwidth is-warning" @click="editPrimaryEmail()">
+            <button type="button" class="button is-fullwidth is-warning" @click="editPrimaryEmail()">
               <span>Set primary email</span>
               <span class="icon"><font-awesome-icon icon="envelope" /></span>
             </button>
           </div>
 
           <div class="field is-grouped" v-if="can.edit">
-            <button class="button is-fullwidth is-warning" @click="editPrimaryBodyModal()">
+            <button type="button" class="button is-fullwidth is-warning" @click="editPrimaryBodyModal()">
               <span>Set primary body</span>
-              <span class="icon"><font-awesome-icon icon="edit" /></span>
+              <span class="icon"><font-awesome-icon icon="city" /></span>
             </button>
           </div>
 
-          <div class="field is-grouped" v-if="can.setActive">
-            <a
+          <div class="field is-grouped" v-if="canChangeActive">
+            <button
               v-if="user.active"
+              type="button"
               class="button is-fullwidth is-danger"
               :class="{ 'is-loading': isSwitchingStatus }"
+              :disabled="isSwitchingStatus"
               @click="askToggleActive()"
             >
               <span>Suspend user</span>
-              <span class="icon"><font-awesome-icon icon="minus" /></span>
-            </a>
+              <span class="icon"><font-awesome-icon icon="user-slash" /></span>
+            </button>
 
-            <a
+            <button
               v-if="!user.active"
+              type="button"
               class="button is-fullwidth is-primary"
               :class="{ 'is-loading': isSwitchingStatus }"
+              :disabled="isSwitchingStatus"
               @click="askToggleActive()"
             >
               <span>Activate user</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
-            </a>
+              <span class="icon"><font-awesome-icon icon="user-check" /></span>
+            </button>
           </div>
 
           <div class="field is-grouped" v-if="can.setEventApplicationBan && !activeEventApplicationBan">
-            <a
+            <button
+              type="button"
               class="button is-fullwidth is-danger"
               :class="{ 'is-loading': isSwitchingEventApplicationBan }"
+              :disabled="isSwitchingEventApplicationBan"
               @click="askSetEventApplicationBan()"
             >
               <span>Ban event applications</span>
-              <span class="icon"><font-awesome-icon icon="minus" /></span>
-            </a>
+              <span class="icon"><font-awesome-icon icon="ban" /></span>
+            </button>
           </div>
 
           <div class="field is-grouped" v-if="can.setEventApplicationBan && activeEventApplicationBan">
-            <a
+            <button
+              type="button"
               class="button is-fullwidth is-primary"
               :class="{ 'is-loading': isSwitchingEventApplicationBan }"
+              :disabled="isSwitchingEventApplicationBan"
               @click="askLiftEventApplicationBan()"
             >
               <span>Lift event application ban</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
-            </a>
+              <span class="icon"><font-awesome-icon icon="rotate-left" /></span>
+            </button>
           </div>
 
           <div class="field is-grouped" v-if="can.setSuperadmin">
-            <a
+            <button
               v-if="!user.superadmin"
+              type="button"
               class="button is-fullwidth is-danger"
               :class="{ 'is-loading': isSwitchingSuperadmin }"
+              :disabled="isSwitchingSuperadmin"
               @click="askToggleSuperadmin()"
             >
               <span>Add superadmin status</span>
-              <span class="icon"><font-awesome-icon icon="plus" /></span>
-            </a>
+              <span class="icon"><font-awesome-icon icon="user-shield" /></span>
+            </button>
 
-            <a
+            <button
               v-if="user.superadmin"
+              type="button"
               class="button is-fullwidth is-danger"
               :class="{ 'is-loading': isSwitchingSuperadmin }"
+              :disabled="isSwitchingSuperadmin"
               @click="askToggleSuperadmin()"
             >
               <span>Remove superadmin status</span>
-              <span class="icon"><font-awesome-icon icon="minus" /></span>
-            </a>
+              <span class="icon"><font-awesome-icon icon="user-shield" /></span>
+            </button>
           </div>
 
           <div class="field is-grouped" v-if="can.delete">
-            <a class="button is-fullwidth is-danger" @click="askDeleteUser()">
+            <button type="button" class="button is-fullwidth is-danger" @click="askDeleteUser()">
               <span>Delete profile</span>
               <span class="icon"><font-awesome-icon icon="times" /></span>
-            </a>
+            </button>
           </div>
         </article>
       </div>
     </div>
     <div class="tile is-vertical is-parent">
       <article class="tile is-child">
+        <div class="notification is-info" v-if="emailChangeNotice">
+          <button class="delete" aria-label="Close" @click="emailChangeNotice = ''" />
+          {{ emailChangeNotice }}
+        </div>
         <div class="content">
-          <p class="title">{{ user.first_name }}</p>
+          <p class="title" role="heading" aria-level="1">{{ user.first_name }}</p>
           <p class="subtitle">{{ user.last_name }}</p>
           <div class="content">
-            <table class="table is-narrow">
+            <table class="table is-narrow facts">
               <tbody>
                 <tr>
-                  <th>Profile link</th>
+                  <th scope="row">Profile link</th>
                   <td>
                     <router-link
                       :to="{ name: 'oms.members.view', params: { id: user.username || user.id } }"
@@ -156,64 +172,68 @@
                     >
                   </td>
                 </tr>
+                <template v-if="isFullProfile">
+                  <tr>
+                    <th scope="row">Primary body</th>
+                    <td v-if="user.primary_body">
+                      <router-link
+                        :to="{ name: 'oms.bodies.view', params: { id: user.primary_body.id } }"
+                      >{{ user.primary_body.name }}</router-link
+                      >
+                    </td>
+                    <td v-if="!user.primary_body"><i>Not set.</i></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Phone</th>
+                    <td>{{ user.phone }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Date of birth</th>
+                    <td>{{ user.date_of_birth }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Gender</th>
+                    <td>{{ user.gender }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Address</th>
+                    <td>{{ user.address }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">About me</th>
+                    <td>{{ user.about_me }}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Is superadmin?</th>
+                    <td>{{ user.superadmin ? 'Yes' : 'No' }}</td>
+                  </tr>
+                </template>
                 <tr>
-                  <th>Primary body</th>
-                  <td v-if="user.primary_body">
-                    <router-link
-                      :to="{ name: 'oms.bodies.view', params: { id: user.primary_body.id } }"
-                    >{{ user.primary_body.name }}</router-link
-                    >
-                  </td>
-                  <td v-if="!user.primary_body"><i>Not set.</i></td>
-                </tr>
-                <tr>
-                  <th>Phone</th>
-                  <td>{{ user.phone }}</td>
-                </tr>
-                <tr>
-                  <th>Date of birth</th>
-                  <td>{{ user.date_of_birth }}</td>
-                </tr>
-                <tr>
-                  <th>Gender</th>
-                  <td>{{ user.gender }}</td>
-                </tr>
-                <tr>
-                  <th>Address</th>
-                  <td>{{ user.address }}</td>
-                </tr>
-                <tr>
-                  <th>About me</th>
-                  <td>{{ user.about_me }}</td>
-                </tr>
-                <tr>
-                  <th>Is superadmin?</th>
-                  <td>{{ user.superadmin ? 'Yes' : 'No' }}</td>
-                </tr>
-                <tr>
-                  <th>Notification email</th>
+                  <th scope="row">Notification email</th>
                   <td>
-                    <a :href="'mailto:' + user.email">{{ user.notification_email }}</a>
+                    <a :href="'mailto:' + user.notification_email">{{ user.notification_email }}</a>
                   </td>
                 </tr>
-                <tr>
-                  <th>Google Workspace account</th>
-                  <td v-if="user.gsuite_id">
-                    <a :href="'mailto:' + user.gsuite_id">{{ user.gsuite_id }}</a>
-                  </td>
-                  <td v-if="!user.gsuite_id"><i>Not set.</i></td>
-                </tr>
-                <tr>
-                  <th>Login suspended?</th>
-                  <td>{{ user.active ? 'No' : 'Yes' }}</td>
-                </tr>
-                <tr v-if="can.viewEventApplicationBan">
-                  <th>Event application ban</th>
-                  <td v-if="activeEventApplicationBan">
-                    Until {{ user.event_application_ban.ban_until | datetime }}
-                  </td>
-                  <td v-if="!activeEventApplicationBan">No active ban</td>
-                </tr>
+                <template v-if="isFullProfile">
+                  <tr>
+                    <th scope="row">Google Workspace account</th>
+                    <td v-if="user.gsuite_id">
+                      <a :href="'mailto:' + user.gsuite_id">{{ user.gsuite_id }}</a>
+                    </td>
+                    <td v-if="!user.gsuite_id"><i>Not set.</i></td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Login suspended?</th>
+                    <td>{{ user.active ? 'No' : 'Yes' }}</td>
+                  </tr>
+                  <tr v-if="can.viewEventApplicationBan">
+                    <th scope="row">Event application ban</th>
+                    <td v-if="activeEventApplicationBan">
+                      Until {{ user.event_application_ban.ban_until | datetime }}
+                    </td>
+                    <td v-if="!activeEventApplicationBan">No active ban</td>
+                  </tr>
+                </template>
               </tbody>
             </table>
           </div>
@@ -222,15 +242,17 @@
 
       <article class="tile is-child" v-if="user.bodies.length">
         <div class="content">
-          <p class="subtitle">Bodies</p>
+          <p class="subtitle" role="heading" aria-level="2">Bodies</p>
           <div class="content">
             <table class="table is-narrow">
-              <tbody>
+              <thead>
                 <tr>
-                  <th>Code</th>
-                  <th>Name</th>
-                  <th>Description</th>
+                  <th scope="col">Code</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Description</th>
                 </tr>
+              </thead>
+              <tbody>
                 <tr v-for="body in sortedBodies" v-bind:key="body.id">
                   <td>
                     <router-link :to="{ name: 'oms.bodies.view', params: { id: body.id } }">{{
@@ -251,14 +273,16 @@
 
       <article class="tile is-child" v-if="user.circles.length">
         <div class="content">
-          <p class="subtitle">Circles</p>
+          <p class="subtitle" role="heading" aria-level="2">Circles</p>
           <div class="content">
             <table class="table is-narrow">
-              <tbody>
+              <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Description</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Description</th>
                 </tr>
+              </thead>
+              <tbody>
                 <tr v-for="circle in user.circles" v-bind:key="circle.id">
                   <td>
                     <router-link :to="{ name: 'oms.circles.view', params: { id: circle.id } }">{{
@@ -292,8 +316,6 @@ export default {
   data () {
     return {
       user: {
-        name: '',
-        surname: '',
         id: null,
         primary_body: null,
         bodies: [],
@@ -309,10 +331,14 @@ export default {
         image: null
       },
       isOwnProfile: false,
+      isFullProfile: true,
+      emailChangeNotice: '',
       isLoading: false,
       isSwitchingStatus: false,
       isSwitchingEventApplicationBan: false,
-      permissions: [],
+      isSwitchingSuperadmin: false,
+      pictureUrl: null,
+      profileRequest: 0,
       can: {
         edit: false,
         setActive: false,
@@ -328,9 +354,9 @@ export default {
       this.$buefy.modal.open({
         component: PictureModal,
         hasModalCard: true,
+        ariaLabel: 'Change picture',
         props: {
           user: this.user,
-          permissions: this.permissions,
           services: this.services,
           showError: this.$root.showError,
           showSuccess: this.$root.showSuccess,
@@ -361,6 +387,7 @@ export default {
       this.$buefy.modal.open({
         component: EditPrimaryBodyModal,
         hasModalCard: true,
+        ariaLabel: 'Edit primary body',
         props: {
           // When programmatically opening a modal, it doesn't have access to Vue instance
           // and therefore store, services and notifications functions. That's why
@@ -407,6 +434,7 @@ export default {
         title: 'Ban event applications',
         message: 'Set the end date of the temporary ban. The maximum is 3 months from today.',
         inputAttrs: {
+          'aria-label': 'Ban until',
           type: 'date',
           min: moment().add(1, 'day').format('YYYY-MM-DD'),
           max: moment().add(3, 'months').format('YYYY-MM-DD'),
@@ -527,6 +555,7 @@ export default {
       this.$buefy.dialog.prompt({
         message: 'Change email',
         inputAttrs: {
+          'aria-label': 'New email',
           type: 'email',
           placeholder: 'Change email'
         },
@@ -535,12 +564,22 @@ export default {
       })
     },
     changeEmail (newEmail) {
+      this.emailChangeNotice = ''
+
       this.axios
         .put(this.services['core'] + '/members/' + this.user.id + '/email', { new_email: newEmail })
-        .then(() => {
-          this.$root.showSuccess(
-            'An email change is triggered. Check your new inbox for a confirmation.'
-          )
+        .then((response) => {
+          const message = response.data.message || 'An email change is triggered. Check your new inbox for a confirmation.'
+
+          // If the member's current address has to confirm too, the server says what happens next
+          // and what to do if that address can't be reached. That stays on the page until it's closed.
+          if (response.data.data && response.data.data.needs_old_address_confirmation) {
+            this.emailChangeNotice = message
+            return
+          }
+
+          // The server tells which address has to confirm the change, so showing its message a bit longer.
+          this.$root.showNotification({ message, duration: 10000 })
         })
         .catch((err) => {
           this.$root.showError('Error changing user email', err)
@@ -550,6 +589,7 @@ export default {
       this.$buefy.modal.open({
         component: EditPrimaryEmailModal,
         hasModalCard: true,
+        ariaLabel: 'Set primary email',
         props: {
           member: this.user,
           services: this.services,
@@ -558,59 +598,75 @@ export default {
         }
       })
     },
-    fetchUser () {
+    clearPicture () {
+      if (this.pictureUrl) URL.revokeObjectURL(this.pictureUrl)
+      this.pictureUrl = null
+    },
+    async loadPicture (id, request) {
+      try {
+        const response = await this.axios.get(this.services['core'] + '/members/' + id + '/image', { responseType: 'blob' })
+        if (request === this.profileRequest) this.pictureUrl = URL.createObjectURL(response.data)
+      } catch {
+        // Keep the logo if the file is missing or access has changed.
+      }
+    },
+    async fetchUser () {
+      const request = ++this.profileRequest
+      this.clearPicture()
       this.isLoading = true
-      this.axios
-        .get(this.services['core'] + '/members/' + this.$route.params.id)
-        .then((response) => {
-          this.user = response.data.data
-          this.isOwnProfile = this.user.id === this.loginUser.id
+      const path = this.services['core'] + '/members/' + this.$route.params.id
+      try {
+        const response = await this.axios.get(path)
+        if (request !== this.profileRequest) return
+        this.isFullProfile = 'bodies' in response.data.data
+        this.user = { bodies: [], circles: [], ...response.data.data }
+        this.isOwnProfile = this.user.id === this.loginUser.id
+        if (this.user.image) this.loadPicture(this.user.id, request)
 
-          // Combining global permissions and local ones for bodies of this users.
-          const links = [
-            this.services['core'] + '/members/' + this.$route.params.id + '/my_permissions',
-            ...this.user.bodies.map(
-              (body) => this.services['core'] + '/bodies/' + body.id + '/my_permissions'
-            )
-          ]
+        // A short profile lacks the state required by the management actions.
+        if (!this.isFullProfile) return
 
-          return Promise.all(links.map((link) => this.axios.get(link)))
-        })
-        .then((responses) => {
-          this.permissions = responses[0].data.data // global permissions
-
-          // for global and local permissions for users' bodies check the following:
-          // set the permission to true if at least one set of permissions have
-          // the required permission (either first for global, or others for local).
-          this.can.setActive = responses.some((list) => list.data.data.some((permission) => permission.combined.endsWith('update_active:member')))
-          this.can.setEventApplicationBan = responses.some((list) => list.data.data.some((permission) => permission.combined === 'global:update_application_ban:member'))
-          this.can.viewEventApplicationBan = this.isOwnProfile || this.can.setEventApplicationBan
-          this.can.setSuperadmin = responses.some((list) => list.data.data.some((permission) => permission.combined.endsWith('update_superadmin:member')))
-          this.can.edit = responses.some((list) => list.data.data.some((permission) => permission.combined.endsWith('update:member'))) || this.isOwnProfile
-          this.can.delete = responses.some((list) => list.data.data.some((permission) => permission.combined.endsWith('delete:member')))
-
-          this.isLoading = false
-        })
-        .catch((err) => {
-          if (err.response && err.response.status === 404) {
-            this.$root.showError('User is not found')
-          } else {
-            this.$root.showError('Some error happened', err)
-          }
-
-          this.$router.push({ name: 'oms.members.list' })
-        })
+        // Core already combines global, local and join-request permissions for this member.
+        const result = await this.axios.get(path + '/my_permissions')
+        if (request !== this.profileRequest) return
+        const permissions = result.data.data.map(permission => permission.combined)
+        this.can.setActive = permissions.includes('global:update_active:user')
+        this.can.setEventApplicationBan = permissions.includes('global:update_application_ban:member')
+        this.can.viewEventApplicationBan = this.isOwnProfile || this.can.setEventApplicationBan
+        this.can.setSuperadmin = permissions.some(key => key.endsWith(':update_superadmin:member'))
+        this.can.edit = this.isOwnProfile || permissions.some(key => key.endsWith(':update:member'))
+        this.can.delete = permissions.some(key => key.endsWith(':delete:member'))
+      } catch (err) {
+        if (request !== this.profileRequest) return
+        if (err.response && err.response.status === 404) {
+          this.$root.showError('User is not found')
+        } else {
+          this.$root.showError('Some error happened', err)
+        }
+        this.$router.push({ name: 'oms.members.list' })
+      } finally {
+        if (request === this.profileRequest) this.isLoading = false
+      }
     }
   },
   watch: {
     '$route.params.id': function () {
+      // The notice is about the member that was shown before.
+      this.emailChangeNotice = ''
       this.fetchUser()
     }
+  },
+  beforeDestroy () {
+    this.profileRequest++
+    this.clearPicture()
   },
   mounted () {
     this.fetchUser()
   },
   computed: {
+    canChangeActive () {
+      return this.can.setActive && !this.isOwnProfile && this.loginUser && (this.loginUser.superadmin || !this.user.superadmin)
+    },
     ...mapGetters({
       loginUser: 'user',
       services: 'services'
@@ -624,3 +680,10 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+/* Long values (the profile link, addresses) wrap instead of making the page wider than a phone. */
+.facts td {
+  overflow-wrap: anywhere;
+}
+</style>

@@ -1,19 +1,20 @@
 <template>
   <div class="tile is-ancestor">
     <div class="tile is-parent is-vertical">
-      <article class="tile is-child">
-        <h4 class="title">My codes claimed</h4>
+      <article class="tile is-child" aria-labelledby="my-codes-title" :aria-busy="isLoading">
+        <h1 class="title" id="my-codes-title">My codes claimed</h1>
 
+        <label class="label" for="claim-partner">Partner</label>
         <div class="field has-addons">
           <p class="control">
             <span class="select">
-              <select v-model="selectedIntegration">
+              <select id="claim-partner" v-model="selectedIntegration">
                 <option v-for="integration in integrations" v-bind:key="integration.id" :value="integration.id">{{ integration.name }}</option>
               </select>
             </span>
           </p>
           <p class="control">
-            <button class="button is-primary" @click="claimCode()">Claim code!</button>
+            <button type="button" class="button is-primary" @click="claimCode()">Claim code!</button>
           </p>
 
         </div>
@@ -25,6 +26,11 @@
 
           <b-table-column field="updated_at" label="Claimed on" v-slot="props">
             {{ props.row.updated_at | datetimeseconds }}
+          </b-table-column>
+
+          <b-table-column field="expires_at" label="Expiry" v-slot="{ row }">
+            {{ row.expires_at ? formatCodeDate(row.expires_at) : 'Never' }}
+            <span v-if="isExpired(row)" class="tag is-warning">Expired</span>
           </b-table-column>
 
           <b-table-column field="name" label="Partner name" v-slot="props">
@@ -46,6 +52,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import { formatCodeDate } from './code-dates'
 
 export default {
   name: 'MyDiscountsList',
@@ -54,17 +61,17 @@ export default {
       codes: [],
       integrations: [],
       selectedIntegration: null,
-      isLoading: false,
-      permissions: [],
-      can: {
-        create: false
-      }
+      isLoading: false
     }
   },
   computed: {
     ...mapGetters(['services'])
   },
   methods: {
+    formatCodeDate,
+    isExpired (code) {
+      return code.expires_at && Date.parse(code.expires_at) <= Date.now()
+    },
     claimCode () {
       if (!this.selectedIntegration) {
         return this.$root.showError('Please select a partner first.')
@@ -78,11 +85,6 @@ export default {
         response.data.data.integration = integration
         this.codes.unshift(response.data.data)
       }).catch((err) => this.$root.showError('Could not claim code', err))
-    },
-    refetch () {
-      this.integrations = []
-      this.canLoadMore = true
-      this.fetchData()
     },
     fetchData () {
       this.isLoading = true

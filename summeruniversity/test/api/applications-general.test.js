@@ -4,6 +4,7 @@ const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
 const mock = require('../scripts/mock-core-registry');
 const generator = require('../scripts/generator');
+const constants = require('../../lib/constants');
 
 const unauthorizedMocks = {
     core: { unauthorized: true },
@@ -47,6 +48,16 @@ describe('Cross-event application endpoints', () => {
             expect(res.body.message).toEqual('bodyId is not a number.');
         });
 
+        test.each(['1.5', '99999999999'])('should list nothing for the body id %s, which no body has', async (bodyId) => {
+            const event = await generator.createEvent();
+            await generator.createApplication(event, { user_id: 10, body_id: 1 });
+
+            const res = await get('/boardview/' + bodyId);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data).toEqual([]);
+        });
+
         test('should return 403 without any boardview permission', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
 
@@ -77,6 +88,31 @@ describe('Cross-event application endpoints', () => {
             expect(res.body.data.length).toEqual(1);
             expect(res.body.data[0].id).toEqual(application.id);
             expect(res.body.data[0].event.name).toEqual('Boardview SU');
+        });
+
+        test('should return only the fields of the event a board needs', async () => {
+            mock.mockAll({ mainPermissions: { noPermissions: true } });
+            const event = await generator.createEvent({
+                name: 'Boardview SU',
+                budget: 'https://example.org/budget',
+                programme_suct: 'https://example.org/programme',
+                organizers: generator.generateOrganizers(9999)
+            });
+            await generator.createApplication(event, { user_id: 10, body_id: 34 });
+
+            const res = await get('/boardview/34');
+
+            expect(res.statusCode).toEqual(200);
+            const returned = res.body.data[0].event;
+            expect(returned.id).toEqual(event.id);
+            expect(returned.name).toEqual('Boardview SU');
+            expect(returned.url).toEqual(event.url);
+            expect(returned.questions).toEqual(event.questions);
+            for (const field of ['budget', 'programme_suct', 'organizers', 'deleted', 'status']) {
+                expect(returned).not.toHaveProperty(field);
+            }
+            const allowed = [...constants.EVENT_MINIMAL_FIELDS, 'questions'];
+            expect(Object.keys(returned).filter((field) => !allowed.includes(field))).toEqual([]);
         });
 
         test('should list the applications of any body with the global permission', async () => {
@@ -183,6 +219,21 @@ describe('Cross-event application endpoints', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data).toEqual([]);
+        });
+
+        test('should allow a manager of pilot Summer Universities only', async () => {
+            mock.mockAll({
+                core: { notSuperadmin: true },
+                mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] },
+                approvePermissions: { noPermissions: true }
+            });
+            const event = await generator.createEvent();
+            await generator.createApplication(event, { user_id: 10 });
+
+            const res = await get('/applications/future/10');
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.map((application) => application.event_id)).toEqual([event.id]);
         });
     });
 
@@ -318,6 +369,50 @@ describe('Cross-event application endpoints', () => {
             const res = await get('/applications');
 
             expect(res.statusCode).toEqual(200);
+        });
+
+        test('should count rejected and cancelled applications in the totals', async () => {
+            const event = await generator.createEvent();
+            await generator.createApplication(event, { user_id: 10, status: 'rejected' });
+            await generator.createApplication(event, { user_id: 11, cancelled: true });
+
+            const res = await get('/applications');
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.by_status).toEqual([
+                { type: 'total_applications', value: 2 },
+                { type: 'total_members', value: 2 },
+                { type: 'confirmed', value: 0 }
+            ]);
+        });
+
+        test('should list two Summer Universities with the same name as two entries', async () => {
+            const first = await generator.createEvent({ name: 'Same name' });
+            const second = await generator.createEvent({ name: 'Same name' });
+            await generator.createApplication(first, { user_id: 10 });
+            await generator.createApplication(second, { user_id: 11 });
+
+            const res = await get('/applications');
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.by_event).toEqual([
+                { type: 'Same name', value: 1 },
+                { type: 'Same name', value: 1 }
+            ]);
+        });
+
+        test('should count an applicant of several seasons once, with one of their bodies', async () => {
+            const old = await generator.createEvent({ season: 2025 });
+            const current = await generator.createEvent({ season: 2026 });
+            await generator.createApplication(old, { user_id: 10, body_name: 'AEGEE-Alicante' });
+            await generator.createApplication(current, { user_id: 10, body_name: 'AEGEE-Dresden' });
+
+            const res = await get('/applications');
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.by_body).toHaveLength(1);
+            expect(res.body.data.by_body[0].value).toEqual(1);
+            expect(['AEGEE-Alicante', 'AEGEE-Dresden']).toContain(res.body.data.by_body[0].type);
         });
     });
     describe('GET /applications/export', () => {

@@ -26,7 +26,7 @@ describe('Codes displaying', () => {
         const integration = await generator.createIntegration();
 
         // 1 code available
-        const code = await generator.createCode({ claimed_by: user.id }, integration);
+        const code = await generator.createCode({ claimed_by: user.id, expires_at: new Date('2020-01-01T10:00:00Z') }, integration);
 
         const res = await request({
             path: '/codes/mine',
@@ -41,6 +41,7 @@ describe('Codes displaying', () => {
 
         expect(res.body.data.length).toEqual(1);
         expect(res.body.data[0].id).toEqual(code.id);
+        expect(res.body.data[0].expires_at).toBe('2020-01-01T10:00:00.000Z');
         expect(res.body.data[0].integration.id).toEqual(integration.id);
     });
 

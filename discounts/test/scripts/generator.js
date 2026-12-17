@@ -19,6 +19,8 @@ exports.generateIntegration = (options = {}) => {
 
 exports.generateCode = (options = {}, integration = null) => {
     if (notSet(options.value)) options.value = faker.lorem.word();
+    // An explicit null represents a claim written by an older service.
+    if (options.claimed_by != null && notSet(options.claimed_at)) options.claimed_at = new Date();
 
     if (integration && integration.id) {
         options.integration_id = integration.id;

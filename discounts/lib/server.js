@@ -9,6 +9,7 @@ const morgan = require('./morgan');
 const middlewares = require('./middlewares');
 const integrations = require('./integrations');
 const categories = require('./categories');
+const codeManagement = require('./code-management');
 const metrics = require('./metrics');
 const endpointsMetrics = require('./endpoints_metrics');
 const db = require('./sequelize');
@@ -23,7 +24,6 @@ server.use(morgan);
 
 const GeneralRouter = express.Router({ mergeParams: true });
 
-/* istanbul ignore next */
 process.on('unhandledRejection', (err) => {
     log.error({ err }, 'Unhandled rejection');
 
@@ -40,6 +40,8 @@ GeneralRouter.use(middlewares.authenticateUser);
 // integrations and codes
 GeneralRouter.get('/integrations', integrations.listAllIntegrations);
 GeneralRouter.post('/integrations', integrations.createIntegration);
+GeneralRouter.get('/integrations/:integration_id/codes', codeManagement.requireManager, integrations.findIntegration, codeManagement.list);
+GeneralRouter.patch('/integrations/:integration_id/codes', codeManagement.requireManager, integrations.findIntegration, codeManagement.changeArchive);
 GeneralRouter.post('/integrations/:integration_id/codes', integrations.findIntegration, integrations.addCodesToIntegration);
 GeneralRouter.post('/integrations/:integration_id/claim', integrations.findIntegration, integrations.claimCode);
 GeneralRouter.get('/integrations/:integration_id', integrations.findIntegration, integrations.getIntegration);
@@ -63,7 +65,8 @@ server.use(middlewares.errorHandler);
 let app;
 async function startServer() {
     return new Promise((res, rej) => {
-        log.info({ config }, 'Starting server with the following config');
+        // Host, port and environment only: the configuration holds passwords and keys.
+        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
             if (err) return rej(err);
@@ -72,7 +75,6 @@ async function startServer() {
             await db.authenticate();
             return res();
         });
-        /* istanbul ignore next */
         localApp.on('error', (err) => rej(new Error('Error starting server: ' + err.stack)));
     });
 }
@@ -80,7 +82,6 @@ async function startServer() {
 async function stopServer() {
     log.info('Stopping server...');
     app.close();
-    /* istanbul ignore next */
     if (process.env.NODE_ENV !== 'test') await db.close();
     app = null;
 }

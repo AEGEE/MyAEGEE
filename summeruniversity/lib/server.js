@@ -25,11 +25,12 @@ const server = express();
 // lowers qs's array limit to 20. Keep Express 4's behaviour: nested and bracketed
 // parameters (filter[status]=..., type[]=...) with up to 1000 array items.
 server.set('query parser', (str) => qs.parse(str, { allowPrototypes: true, arrayLimit: 1000 }));
-server.use(bodyParser.json());
+// The second edit form sends every long text of a Summer University in one request.
+server.use(bodyParser.json({ limit: '1mb' }));
+server.use(middlewares.checkJsonBody);
 server.use(morgan);
 server.use(queryBoolean());
 
-/* istanbul ignore next */
 process.on('unhandledRejection', (err) => {
     log.error({ err }, 'Unhandled rejection');
 
@@ -107,7 +108,8 @@ server.use(middlewares.errorHandler);
 let app;
 async function startServer() {
     return new Promise((res, rej) => {
-        log.info({ config }, 'Starting server with the following config');
+        // Host, port and environment only: the configuration holds passwords and keys.
+        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
             if (err) return rej(err);
@@ -116,7 +118,6 @@ async function startServer() {
             await db.authenticate();
             return res();
         });
-        /* istanbul ignore next */
         localApp.on('error', (err) => rej(new Error('Error starting server: ' + err.stack)));
     });
 }
@@ -124,7 +125,6 @@ async function startServer() {
 async function stopServer() {
     log.info('Stopping server...');
     app.close();
-    /* istanbul ignore next */
     if (process.env.NODE_ENV !== 'test') await db.close();
     app = null;
 }

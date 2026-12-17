@@ -42,13 +42,15 @@ const QuestionsRouter = express.Router({ mergeParams: true });
 
 const server = express();
 server.set('query parser', (str) => qs.parse(str, { arrayLimit: 100 }));
-server.use(bodyParser.json());
+// Up to 1 MB: a members list of a few thousand members. Not strict, so that a body that is
+// valid JSON but no object gets the message of checkRequestBody.
+server.use(bodyParser.json({ limit: '1mb', strict: false }));
+server.use(middlewares.checkRequestBody);
 server.use(queryBoolean());
 server.use(morgan);
 
-/* istanbul ignore next */
 process.on('unhandledRejection', (err) => {
-    log.error('Unhandled rejection: %s', err.stack);
+    log.error({ err }, 'Unhandled rejection');
 
     if (process.env.NODE_ENV !== 'test') {
         Bugsnag.notify(err);
@@ -70,7 +72,7 @@ GeneralRouter.get('/tasks', middlewares.getTasksList);
 GeneralRouter.get('/mine', events.listUserAppliedEvents);
 GeneralRouter.get('/applications/future/:user_id', applications.listFutureApplicationsForUser);
 
-GeneralRouter.get('/recents', middlewares.ensureAuthorized, events.listMostRecentEvents);
+GeneralRouter.get('/recents', events.listMostRecentEvents);
 
 PaxLimitsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, paxLimits.checkEventType);
 PaxLimitsRouter.get('/defaults', paxLimits.listAllDefaultLimits);
@@ -127,12 +129,7 @@ MembersListsRouter.get('/missing', memberslists.getMissingMemberslists);
 MembersListsRouter.get('/without_fee', memberslists.getMemberslistsWithoutFee);
 MembersListsRouter.get('/:body_id', memberslists.getMemberslist);
 MembersListsRouter.post('/:body_id', memberslists.uploadMembersList);
-
-MembersListsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent);
-MembersListsRouter.get('/', memberslists.getAllMemberslists);
-MembersListsRouter.get('/:body_id', memberslists.getMemberslist);
 MembersListsRouter.put('/:body_id/fee_paid', memberslists.setMemberslistFeePaid);
-MembersListsRouter.post('/:body_id', memberslists.uploadMembersList);
 
 MassMailerRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent);
 MassMailerRouter.post('/', massmailer.sendAll);
@@ -208,7 +205,8 @@ server.use(middlewares.errorHandler);
 let app;
 async function startServer() {
     return new Promise((res, rej) => {
-        log.info({ config }, 'Starting server with the following config');
+        // Host, port and environment only: the configuration holds passwords and keys.
+        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
             if (err) return rej(err);
@@ -218,7 +216,6 @@ async function startServer() {
             await cron.registerAllDeadlines();
             return res();
         });
-        /* istanbul ignore next */
         localApp.on('error', (err) => rej(new Error('Error starting server: ' + err.stack)));
     });
 }
@@ -226,7 +223,6 @@ async function startServer() {
 async function stopServer() {
     log.info('Stopping server...');
     app.close();
-    /* istanbul ignore next */
     if (process.env.NODE_ENV !== 'test') await db.close();
     app = null;
 }

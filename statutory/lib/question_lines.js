@@ -4,11 +4,14 @@ const helpers = require('./helpers');
 const constants = require('./constants');
 
 exports.findQuestionLine = async (req, res, next) => {
-    if (Number.isNaN(Number(req.params.question_line_id))) {
+    if (!helpers.isNumber(req.params.question_line_id)) {
         return errors.makeBadRequestError(res, 'The question line ID is invalid.');
     }
 
-    const questionLine = await QuestionLine.findByPk(Number(req.params.question_line_id));
+    // Only a question line of the event in the URL.
+    const questionLine = await QuestionLine.findOne({
+        where: { id: Number(req.params.question_line_id), event_id: req.event.id }
+    });
     if (!questionLine) {
         return errors.makeNotFoundError(res, 'Question line is not found.');
     }
@@ -24,9 +27,12 @@ exports.listAllQuestionLines = async (req, res) => {
 
     const questionLines = await QuestionLine.findAll({
         where: { event_id: req.event.id },
+        // By ID for rows that were created in the same millisecond.
         order: [
             ['created_at', 'ASC'],
-            [Question, 'created_at', 'ASC']
+            ['id', 'ASC'],
+            [Question, 'created_at', 'ASC'],
+            [Question, 'id', 'ASC']
         ],
         include: [{
             model: Question,
@@ -48,7 +54,8 @@ exports.createQuestionLine = async (req, res) => {
         return errors.makeForbiddenError(res, 'You cannot manage question lines.');
     }
 
-    delete req.body.status;
+    // Only the name is saved, anything else in the request is ignored.
+    req.body = helpers.whitelistObject(req.body, constants.QUESTION_LINE_FORM_FIELDS);
     req.body.event_id = req.event.id;
 
     const newQuestionLine = await QuestionLine.create(req.body);
@@ -64,11 +71,11 @@ exports.editQuestionLine = async (req, res) => {
         return errors.makeForbiddenError(res, 'You cannot manage question lines.');
     }
 
-    delete req.body.status;
-    delete req.body.id;
-    delete req.body.event_id;
+    // Only the name is saved, anything else in the request is ignored.
+    req.body = helpers.whitelistObject(req.body, constants.QUESTION_LINE_FORM_FIELDS);
 
-    await req.questionLine.update(req.body);
+    // returning: the answer has the values as they were stored, not as they were sent.
+    await req.questionLine.update(req.body, { returning: true });
 
     return res.json({
         success: true,

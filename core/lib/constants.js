@@ -13,7 +13,6 @@ module.exports = {
                 'privacy_consent',
                 'address',
                 'about_me',
-                'primary_email',
             ],
             UPDATE: [
                 'username',
@@ -147,8 +146,11 @@ module.exports = {
     MAIL_SUBJECTS: {
         MAIL_CONFIRMATION: 'MyAEGEE: Please confirm your account',
         MAIL_CHANGE: 'MyAEGEE: Email change',
+        MAIL_CHANGE_OLD_CONFIRM: 'MyAEGEE: Confirm the change of your email',
+        MAIL_CHANGE_NOTICE: 'MyAEGEE: Your email was changed',
         PASSWORD_RESET: 'MyAEGEE: Password reset request',
         NEW_JOIN_REQUEST: 'MyAEGEE: New join request for your body',
+        JOIN_REQUEST_UPDATED: 'MyAEGEE: A join request for your body was updated',
         NEW_MEMBER: 'MyAEGEE: Welcome to AEGEE',
         WORKSPACE_NEW_MEMBER: 'MyAEGEE: A new member has joined their first local',
         WORKSPACE_DELETED_MEMBER: 'MyAEGEE: A member has been removed from their last body',

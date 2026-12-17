@@ -1,0 +1,8 @@
+{
+  "oms.events.create": {
+    "color-contrast": 53
+  },
+  "oms.events.edit": {
+    "color-contrast": 37
+  }
+}

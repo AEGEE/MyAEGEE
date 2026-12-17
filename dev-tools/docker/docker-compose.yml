@@ -31,24 +31,23 @@ services:
 
 ### show api docs Container #######################################
   swagger:
-    image: swaggerapi/swagger-ui:v5.35.0
+    image: swaggerapi/swagger-ui:v5.36.0
+    # Reads each service's openapi.yaml from the checkout (docs/testing/backend-openapi.md).
+    # The pull request that writes a service's spec adds its two lines:
+    #   volumes:  - ./<service>/openapi.yaml:/usr/share/nginx/html/specs/<service>.yaml:ro
+    #   URLS:     {url: './specs/<service>.yaml', name: '<service>'}
+    # For reading only: "Try it out" cannot reach the APIs from this host.
+    volumes:
+      - ./core/openapi.yaml:/usr/share/nginx/html/specs/core.yaml:ro
+      - ./discounts/openapi.yaml:/usr/share/nginx/html/specs/discounts.yaml:ro
+      - ./network/openapi.yaml:/usr/share/nginx/html/specs/network.yaml:ro
+      - ./events/openapi.yaml:/usr/share/nginx/html/specs/events.yaml:ro
+      - ./summeruniversity/openapi.yaml:/usr/share/nginx/html/specs/summeruniversity.yaml:ro
+      - ./statutory/openapi.yaml:/usr/share/nginx/html/specs/statutory.yaml:ro
     environment:
-      # API_URL: http://events/api-docs.json
-      URLS: "[{url: \"http://${SUBDOMAIN_FRONTEND}${BASE_URL}/api/core/api-docs.json\", \
-              name: \"core\"}, \
-              {url: \"http://${SUBDOMAIN_FRONTEND}${BASE_URL}/api/events/api-docs.json\", \
-              name: \"events\"}, \
-              {url: \"http://${SUBDOMAIN_FRONTEND}${BASE_URL}/api/statutory/api-docs.json\", \
-              name: \"statutory\"}, \
-              {url: \"http://${SUBDOMAIN_FRONTEND}${BASE_URL}/api/discounts/api-docs.json\", \
-              name: \"discounts\"}, \
-              {url: \"http://${SUBDOMAIN_FRONTEND}${BASE_URL}/api/network/api-docs.json\", \
-              name: \"network\"}, \
-              {url: \"http://${SUBDOMAIN_FRONTEND}${BASE_URL}/api/summeruniversity/api-docs.json\", \
-              name: \"summeruniversity\"}, \
-              {url: \"http://${SUBDOMAIN_FRONTEND}${BASE_URL}/api/knowledge/api-docs.json\", \
-              name: \"knowledge\"}, \
-              ]"
+
+      URLS: "[{url: './specs/core.yaml', name: 'core'}, {url: './specs/discounts.yaml', name: 'discounts'}, {url: './specs/network.yaml', name: 'network'}, {url: './specs/events.yaml', name: 'events'}, {url: './specs/summeruniversity.yaml', name: 'summeruniversity'}, {url: './specs/statutory.yaml', name: 'statutory'}]"
+
 volumes:
   portainer-data:
     driver: local

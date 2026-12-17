@@ -6,7 +6,7 @@ const config = {
         postgres: {
             host: process.env.DB_HOST || 'postgres-discounts',
             port: parseInt(process.env.DB_PORT, 10) || 5432,
-            username: process.env.USERNAME || 'postgres',
+            username: process.env.DB_USERNAME || 'postgres',
             password: process.env.PG_PASSWORD || 'postgres',
             database: process.env.DB_DATABASE || 'discounts'
         },
@@ -16,7 +16,15 @@ const config = {
         },
         mailer: {
             url: 'http://mailer',
-            port: 4000
+            port: 4000,
+            // Milliseconds to wait for the mailer's answer.
+            timeout: 10000
+        },
+        claim: {
+            // Milliseconds a claim waits for other claims of the same integration
+            // (Postgres lock_timeout) before it answers 503. Each waiting claim holds
+            // a database connection, so the wait stays short.
+            lockTimeout: 3000
         },
         logger: {
             silent: false,
@@ -28,8 +36,30 @@ const config = {
     development: {
 
     },
+    // End-to-end tests: services run as plain Node processes on localhost (see e2e/README.md).
+    e2e: {
+        port: Number(process.env.E2E_PORT) || 18089,
+        postgres: {
+            host: process.env.DB_HOST || 'localhost',
+            username: process.env.DB_USERNAME || 'postgres',
+            password: process.env.PG_PASSWORD || '5ecr3t',
+            database: process.env.E2E_DB_NAME || 'discounts-e2e'
+        },
+        core: {
+            url: 'http://localhost',
+            port: Number(process.env.E2E_CORE_PORT) || 18084
+        },
+        mailer: {
+            url: 'http://localhost',
+            port: Number(process.env.E2E_MAILER_PORT) || 18090
+        },
+        logger: {
+            level: process.env.LOGLEVEL || 'warn'
+        },
+        bugsnagKey: '00000000000000000000000000000000' // valid format; reporting is disabled in e2e
+    },
     test: {
-        port: 8085,
+        port: parseInt(process.env.TEST_PORT, 10) || 8085,
         postgres: {
             host: 'localhost',
             database: 'discounts-testing',

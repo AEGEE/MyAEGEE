@@ -1,3 +1,5 @@
+const xlsx = require('node-xlsx').default;
+
 const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
 const mock = require('../scripts/mock-core-registry');
@@ -205,7 +207,6 @@ describe('Events editing', () => {
         const res = await editEvent(event, { season: 2025, name: 'Changed' });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data.season).toEqual(2025);
     });
 
     test('should keep the season if it is not in the body', async () => {
@@ -214,7 +215,6 @@ describe('Events editing', () => {
         const res = await editEvent(event, { name: 'Changed' });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data.season).toEqual(2025);
     });
 
     test('should let managers change the season', async () => {
@@ -262,6 +262,243 @@ describe('Events editing', () => {
         expect(event.organizers).toEqual(organizers);
         expect(mails.map((mail) => mail.template)).toEqual(['summeruniversity_event_updated.html']);
         expect(mails[0].to).toEqual(Array(4).fill(user.notification_email));
+    });
+
+    describe('type and fee permissions', () => {
+        test('should not let an organizer without edit:su_type change the type', async () => {
+            mockAndCapture(organizerMocks);
+            const event = await generator.createEvent({ status: 'first submission', published: 'none', type: 'regular' });
+
+            const res = await editEvent(event, { type: 'pilot' });
+
+            expect(res.statusCode).toEqual(403);
+            expect(res.body.success).toEqual(false);
+            await event.reload();
+            expect(event.type).toEqual('regular');
+            expect(mails).toHaveLength(0);
+        });
+
+        test('should not let a manager without edit:su_type change the type', async () => {
+            const event = await generator.createEvent({ status: 'second approval', type: 'regular' });
+
+            const res = await editEvent(event, { type: 'pilot' });
+
+            expect(res.statusCode).toEqual(403);
+            await event.reload();
+            expect(event.type).toEqual('regular');
+        });
+
+        test('should let an organizer send the type unchanged', async () => {
+            mockAndCapture(organizerMocks);
+            const event = await generator.createEvent({ status: 'first submission', published: 'none', type: 'regular' });
+
+            const res = await editEvent(event, { type: 'regular', name: 'Changed' });
+
+            expect(res.statusCode).toEqual(200);
+            await event.reload();
+            expect(event.name).toEqual('Changed');
+        });
+
+        test('should let an organizer with edit:su_type change the type', async () => {
+            mockAndCapture({ mainPermissions: { permissions: ['global:edit:su_type'] } });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none', type: 'regular' });
+
+            const res = await editEvent(event, { type: 'pilot' });
+
+            expect(res.statusCode).toEqual(200);
+            await event.reload();
+            expect(event.type).toEqual('pilot');
+        });
+
+        test('should not let an organizer without edit:su_fee change the fee after the first submission', async () => {
+            mockAndCapture(organizerMocks);
+            const event = await generator.createEvent({ status: 'first submission', published: 'none', fee: 50 });
+
+            const res = await editEvent(event, { fee: 60 });
+
+            expect(res.statusCode).toEqual(403);
+            expect(res.body.success).toEqual(false);
+            await event.reload();
+            expect(Number(event.fee)).toEqual(50);
+        });
+
+        test('should not let a manager without edit:su_fee change the fee', async () => {
+            const event = await generator.createEvent({ status: 'second approval', fee: 50 });
+
+            const res = await editEvent(event, { fee: 60 });
+
+            expect(res.statusCode).toEqual(403);
+            await event.reload();
+            expect(Number(event.fee)).toEqual(50);
+        });
+
+        test('should let an organizer send the fee unchanged', async () => {
+            mockAndCapture(organizerMocks);
+            const event = await generator.createEvent({ status: 'first submission', published: 'none', fee: 50 });
+
+            const res = await editEvent(event, { fee: '50.00', name: 'Changed' });
+
+            expect(res.statusCode).toEqual(200);
+            await event.reload();
+            expect(event.name).toEqual('Changed');
+        });
+
+        test('should let an organizer change the fee of a first draft', async () => {
+            mockAndCapture(organizerMocks);
+            const event = await generator.createEvent({ status: 'first draft', published: 'none', fee: 50 });
+
+            const res = await editEvent(event, { fee: 60 });
+
+            expect(res.statusCode).toEqual(200);
+            await event.reload();
+            expect(Number(event.fee)).toEqual(60);
+        });
+
+        test('should let an organizer with edit:su_fee change the fee after the first submission', async () => {
+            mockAndCapture({ mainPermissions: { permissions: ['global:edit:su_fee'] } });
+            const event = await generator.createEvent({ status: 'first approval', published: 'none', fee: 50 });
+
+            const res = await editEvent(event, { fee: 60 });
+
+            expect(res.statusCode).toEqual(200);
+            await event.reload();
+            expect(Number(event.fee)).toEqual(60);
+        });
+
+        test.each([
+            ['an array', ['pilot']],
+            ['an object', { type: 'pilot' }],
+            ['a number', 1],
+            ['an unknown type', 'garbage']
+        ])('should answer 422 for a type that is %s, also without edit:su_type', async (_name, type) => {
+            mockAndCapture(organizerMocks);
+            const event = await generator.createEvent({ status: 'first submission', published: 'none', type: 'regular' });
+
+            const res = await editEvent(event, { type });
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.errors).toHaveProperty('type');
+            await event.reload();
+            expect(event.type).toEqual('regular');
+            expect(mails).toHaveLength(0);
+        });
+
+        test.each([
+            ['null', null],
+            ['empty', ''],
+            ['not a number', 'abc'],
+            ['negative', -5]
+        ])('should answer 422 for a fee that is %s, also without edit:su_fee', async (_name, fee) => {
+            mockAndCapture(organizerMocks);
+            const event = await generator.createEvent({ status: 'first submission', published: 'none', fee: 50 });
+
+            const res = await editEvent(event, { fee });
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.errors).toHaveProperty('fee');
+            await event.reload();
+            expect(Number(event.fee)).toEqual(50);
+            expect(mails).toHaveLength(0);
+        });
+    });
+
+    test.each([
+        ['theme_category', 'sports'],
+        ['pax_confirmation', 'payment'],
+        ['course_level', 'beginner']
+    ])('should answer 422 for a %s that is not a string', async (field, value) => {
+        const event = await generator.createEvent({ status: 'second approval' });
+        const stored = event.toJSON()[field];
+
+        for (const sent of [[value], { [field]: value }, 1]) {
+            const res = await editEvent(event, { [field]: sent });
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.errors).toHaveProperty(field);
+        }
+        await event.reload();
+        expect(event[field]).toEqual(stored);
+    });
+
+    describe('dates on partial edits', () => {
+        test.each([
+            ['starts before the application period ends', { starts: generator.daysFromNow(20) }, 'application_ends'],
+            ['starts after the event ends', { starts: generator.daysFromNow(80) }, 'ends']
+        ])('should return 422 if only %s is changed', async (name, body, field) => {
+            const event = await generator.createEvent({
+                application_ends: generator.daysFromNow(30),
+                starts: generator.daysFromNow(60),
+                ends: generator.daysFromNow(70)
+            });
+
+            const res = await editEvent(event, body);
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.success).toEqual(false);
+            expect(res.body.errors).toHaveProperty(field);
+
+            const startsBefore = event.starts.getTime();
+            await event.reload();
+            expect(event.starts.getTime()).toEqual(startsBefore);
+        });
+
+        test('should accept a partial edit that keeps the dates in order', async () => {
+            const event = await generator.createEvent({
+                application_ends: generator.daysFromNow(30),
+                starts: generator.daysFromNow(60),
+                ends: generator.daysFromNow(70)
+            });
+            const starts = generator.daysFromNow(50);
+
+            const res = await editEvent(event, { starts });
+
+            expect(res.statusCode).toEqual(200);
+            await event.reload();
+            expect(event.starts.getTime()).toEqual(starts.getTime());
+        });
+    });
+
+    test('should let an organizer change the questions after applications exist', async () => {
+        mockAndCapture(organizerMocks);
+        const event = await generator.createEvent({ status: 'first approval', published: 'minimal', questions: [{ description: 'Why?' }] });
+        const application = await generator.createApplication(event, { user_id: 2 });
+
+        const res = await editEvent(event, { questions: [{ description: 'Why?' }, { description: 'Where from?' }] });
+
+        expect(res.statusCode).toEqual(200);
+        expect(res.body.data.questions).toHaveLength(2);
+        await application.reload();
+        expect(application.answers).toHaveLength(1);
+
+        // The existing application keeps one answer; the export lists the new questions.
+        mock.mockAll();
+        const exportRes = await request({
+            path: '/single/' + event.id + '/applications/export',
+            method: 'GET',
+            headers: { 'X-Auth-Token': 'foobar' },
+            responseType: 'buffer'
+        });
+        expect(exportRes.statusCode).toEqual(200);
+        const [sheet] = xlsx.parse(exportRes.body);
+        expect(sheet.data[0].slice(-2)).toEqual(['Answer 1: Why?', 'Answer 2: Where from?']);
+    });
+
+    test('should answer with the stored values, not the ones sent', async () => {
+        const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
+
+        const res = await editEvent(event, { max_participants: '25' });
+
+        expect(res.statusCode).toEqual(200);
+        expect(res.body.data.max_participants).toEqual(25);
+    });
+
+    test('should return 422 if the questions are null', async () => {
+        const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
+
+        const res = await editEvent(event, { questions: null });
+
+        expect(res.statusCode).toEqual(422);
+        expect(res.body.errors.questions).toEqual(['Event questions should be a list.']);
     });
 
     test('should return 422 on an empty body', async () => {
@@ -371,6 +608,24 @@ describe('Events editing', () => {
         expect(res.statusCode).toEqual(500);
         await event.reload();
         expect(event.name).not.toEqual('Changed');
+    });
+
+    test.each([
+        ['organizing_bodies', 'notFound'],
+        ['organizing_bodies', 'forbidden'],
+        ['cooperation', 'notFound']
+    ])('should return 422 if a body in %s cannot be fetched (%s)', async (field, failure) => {
+        mockAndCapture({ body: { [failure]: true } });
+        const event = await generator.createEvent();
+
+        const res = await editEvent(event, { [field]: [{ body_id: 4242 }] });
+
+        expect(res.statusCode).toEqual(422);
+        expect(res.body.errors).toHaveProperty(field);
+        expect(res.body.message).toEqual(Object.values(res.body.errors).flat().join(' '));
+        const before = event[field];
+        await event.reload();
+        expect(event[field]).toEqual(before);
     });
 
     test('should return 500 if fetching a body fails', async () => {

@@ -210,7 +210,7 @@ module.exports = [
     path: '/bodies/:id/campaigns',
     component: 'core/bodies/CampaignsList',
     meta: {
-      label: 'View members of a body'
+      label: 'View recruitment campaigns of a body'
     }
   },
   {
@@ -395,14 +395,6 @@ module.exports = [
   },
   /* Events management */
   {
-    name: 'oms.events.admin',
-    path: '/events/serviceadmin',
-    component: 'events/ServiceAdmin',
-    meta: {
-      label: 'Service admin page'
-    }
-  },
-  {
     name: 'oms.events.change_status',
     path: '/events/change_status',
     component: 'events/ChangeStatus',
@@ -457,14 +449,6 @@ module.exports = [
     component: 'events/Participants',
     meta: {
       label: 'List/manage participants of the event'
-    }
-  },
-  {
-    name: 'oms.events.accepted',
-    path: '/events/:id/accepted',
-    component: 'events/Accepted',
-    meta: {
-      label: 'List accepted participants for the event'
     }
   },
   {
@@ -986,6 +970,14 @@ module.exports = [
     component: 'discounts/MyDiscounts',
     meta: {
       label: 'My discounts'
+    }
+  },
+  {
+    name: 'oms.discounts.codes',
+    path: '/discounts/integrations/:id/codes',
+    component: 'discounts/Codes',
+    meta: {
+      label: 'Manage discount codes'
     }
   },
   {

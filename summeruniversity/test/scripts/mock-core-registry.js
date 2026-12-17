@@ -1,5 +1,5 @@
 const path = require('path');
-const nock = require('nock');
+const { default: nock } = require('nock');
 
 const config = require('../../config');
 const regularUser = require('../assets/oms-core-valid.json').data;
@@ -14,14 +14,22 @@ exports.cleanAll = () => nock.cleanAll();
 // Every mock accepts the same failure options:
 // - netError / badResponse: HTTP 500 with a non-JSON body
 // - unsuccessfulResponse: HTTP 500 with { success: false }
+// - emptyResponse: HTTP 200 with an empty body
 // - unauthorized: HTTP 401 (only meaningful for the auth-related endpoints)
+// - notFound / forbidden: HTTP 404 / 403 with { success: false } (core's answers for an unknown or a deleted body)
 // - noPermissions: HTTP 200 with an empty data array (permission endpoints)
 // - data: HTTP 200 with { success: true, data } (custom payload)
+// - delay: answer after this many milliseconds
 // Otherwise the default reply is used.
 const intercept = (baseUrl, method, endpoint, options, defaultReply) => {
     let interceptor = nock(baseUrl).persist()[method](endpoint);
     if (endpoint instanceof RegExp) {
         interceptor = interceptor.query(true);
+    }
+
+    // Answers after this many milliseconds, e.g. a slow mailer.
+    if (options.delay) {
+        interceptor = interceptor.delay(options.delay);
     }
 
     if (options.netError) {
@@ -36,8 +44,20 @@ const intercept = (baseUrl, method, endpoint, options, defaultReply) => {
         return interceptor.reply(500, { success: false, message: 'Some error' });
     }
 
+    if (options.emptyResponse) {
+        return interceptor.reply(200, '');
+    }
+
     if (options.unauthorized) {
         return interceptor.replyWithFile(401, asset('oms-core-unauthorized.json'));
+    }
+
+    if (options.notFound) {
+        return interceptor.reply(404, { success: false, message: 'Not found.' });
+    }
+
+    if (options.forbidden) {
+        return interceptor.reply(403, { success: false, message: 'Not allowed.' });
     }
 
     if (options.noPermissions) {
@@ -102,7 +122,8 @@ exports.mockCoreApprovePermissions = (options) => intercept(coreUrl, 'post', '/m
 exports.mockCoreMember = (options) => {
     if (options.bodiesById) {
         return nock(coreUrl).persist().get(/^\/members\/[0-9]+/).query(true)
-            .reply((uri) => {
+            .reply((mockRequest) => {
+                const uri = new URL(mockRequest.url).pathname;
                 const id = Number(uri.match(/^\/members\/([0-9]+)/)[1]);
                 const bodyIds = options.bodiesById[id];
                 const bodies = bodyIds ? bodyIds.map((bodyId) => ({ ...body, id: bodyId })) : regularUser.bodies;
@@ -122,7 +143,8 @@ exports.mockCoreBodyMembers = (options) => intercept(coreUrl, 'get', /^\/bodies\
 exports.mockCoreBody = (options) => {
     if (options.echoId) {
         return nock(coreUrl).persist().get(/^\/bodies\/[0-9]+$/).query(true)
-            .reply((uri) => {
+            .reply((mockRequest) => {
+                const uri = new URL(mockRequest.url).pathname;
                 const id = Number(uri.match(/^\/bodies\/([0-9]+)/)[1]);
                 return [200, { success: true, data: { ...body, id } }];
             });
@@ -149,6 +171,13 @@ exports.mockAll = (options = {}) => {
         omsCoreLoginStub: exports.mockCoreLogin(options.login || {}),
         omsMailerStub: exports.mockMailer(options.mailer || {})
     };
+};
+
+// Collects the request bodies (parsed as JSON) of all the requests to the given stub.
+exports.captureRequests = (stub) => {
+    const bodies = [];
+    stub.on('request', (req, interceptor, requestBody) => bodies.push(JSON.parse(requestBody)));
+    return bodies;
 };
 
 // Collects the bodies of all the mails sent through the given mailer stub.

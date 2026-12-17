@@ -2,26 +2,28 @@
   <div>
     <div class="content">
       <div class="tags">
-        <span class="tag" v-for="(type, key) in constants.EVENT_TYPES_NAMES" :key="key" :style="{ 'background-color': colors[key], color: '#FFFFFF' }">
-          {{ type }}
+        <span class="tag is-event-type" v-for="(type, key) in constants.EVENT_TYPES_NAMES" :key="key" :style="{ '--event-type-color': colors[key] }">
+          <span class="event-type-swatch" aria-hidden="true" />{{ type }}
         </span>
-        <span class="tag" style="background-color: #1468C5; color: #FFFFFF">
-          Statutory
+        <span class="tag is-event-type" :style="{ '--event-type-color': calendarColors.statutory }">
+          <span class="event-type-swatch" aria-hidden="true" />Statutory
         </span>
-        <span class="tag" style="background-color: #00BBD8; color: #FFFFFF">
-          Summer University
+        <span class="tag is-event-type" :style="{ '--event-type-color': calendarColors.summeruniversity }">
+          <span class="event-type-swatch" aria-hidden="true" />Summer University
         </span>
-        <span class="tag" style="background-color: #898989; color: #FFFFFF">
-          Online event
+        <span class="tag is-event-type" :style="{ '--event-type-color': calendarColors.online }">
+          <span class="event-type-swatch" aria-hidden="true" />Online event
         </span>
       </div>
     </div>
 
     <hr />
 
-    <FullCalendar
-      :options="calendarOptions"
-    />
+    <div role="region" aria-label="Events calendar" :aria-busy="isLoading">
+      <FullCalendar
+        :options="calendarOptions"
+      />
+    </div>
 
     <b-loading :is-full-page="true" :active.sync="isLoading" />
   </div>
@@ -34,6 +36,7 @@ import ical from 'ical/ical'
 import FullCalendar from '@fullcalendar/vue'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import constants from '../../constants'
+import { EVENT_TYPE_COLORS, CALENDAR_COLORS, eventTextColor } from '../../event-colors'
 import sanitizeHtml from '../../methods/sanitize-html'
 
 export default {
@@ -43,13 +46,8 @@ export default {
   },
   data () {
     return {
-      colors: {
-        training: '#A0C514',
-        conference: '#931991',
-        nwm: '#FBBA00',
-        cultural: '#C51C13',
-        thematic: 'var(--purple-light)'
-      },
+      colors: EVENT_TYPE_COLORS,
+      calendarColors: CALENDAR_COLORS,
       constants,
       isLoading: false,
       currentMonthStart: null,
@@ -78,7 +76,7 @@ export default {
           canCancel: '[escape, button, outside]',
           confirmText: 'Event page',
           type: 'is-info',
-          onConfirm: () => window.open(info.event.url, '_self')
+          onConfirm: () => this.$router.push(info.event.url)
         })
       } else { // If there is no link
         this.$buefy.dialog.alert({
@@ -104,9 +102,8 @@ export default {
           title: event.name,
           start: new Date(event.starts),
           end: new Date(event.ends),
-          backgroundColor: this.colors[event.type] || '#1468C5',
-          borderColor: '#FFFFFF',
-          textColor: '#FFFFFF',
+          color: this.colors[event.type],
+          textColor: eventTextColor(this.colors[event.type]),
           url: '/events/' + (event.url || event.id),
           description: event.description
         }))
@@ -120,14 +117,13 @@ export default {
           title: event.name,
           start: new Date(event.starts),
           end: new Date(event.ends),
-          backgroundColor: '#00BBD8',
-          borderColor: '#FFFFFF',
-          textColor: '#FFFFFF',
+          color: this.calendarColors.summeruniversity,
+          textColor: eventTextColor(this.calendarColors.summeruniversity),
           url: '/summeruniversity/' + (event.url || event.id),
           description: event.description
         }))
       }).catch((err) => {
-        this.$root.showError('Could not load events list', err)
+        this.$root.showError('Could not load Summer Universities list', err)
         return []
       })
 
@@ -136,10 +132,9 @@ export default {
           title: event.name,
           start: new Date(event.starts),
           end: new Date(event.ends),
-          backgroundColor: '#1468C5',
-          borderColor: '#FFFFFF',
-          textColor: '#FFFFFF',
-          url: '/statutory/' + (event.url || event.id),
+          color: this.calendarColors.statutory,
+          textColor: eventTextColor(this.calendarColors.statutory),
+          url: '/statutory/' + event.url,
           description: event.description
         }))
       }).catch((err) => {
@@ -147,17 +142,19 @@ export default {
         return []
       })
 
-      const onlinePromise = fetch(onlineEventsUrl).then(res => res.text()).then((result) => {
+      const onlinePromise = fetch(onlineEventsUrl).then((res) => {
+        if (!res.ok) throw new Error(`the calendar answered ${res.status} ${res.statusText}`.trim())
+        return res.text()
+      }).then((result) => {
         /* Loading the online events Google calendar */
-        const onlineEventsData = Object.values(ical.parseICS(result))
-        onlineEventsData.shift() // remove the timezone object. Alternative: drop object where "onlineEventsData.type != 'VEVENT'"
+        // The calendar also holds its time zones; only its events are shown.
+        const onlineEventsData = Object.values(ical.parseICS(result)).filter((item) => item.type === 'VEVENT')
         return onlineEventsData.map((event) => ({
           title: event.summary,
           start: new Date(event.start),
           end: new Date(event.end),
-          backgroundColor: '#898989',
-          borderColor: '#FFFFFF',
-          textColor: '#FFFFFF',
+          color: this.calendarColors.online,
+          textColor: eventTextColor(this.calendarColors.online),
           description: event.description
         }))
       }).catch((err) => {

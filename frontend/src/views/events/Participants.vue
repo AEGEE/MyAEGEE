@@ -2,11 +2,11 @@
   <div class="tile is-ancestor">
     <div class="tile is-parent">
       <div class="tile is-child">
-        <div class="title">Applications</div>
+        <h1 class="title">Applications</h1>
 
         <div class="field">
           <div class="control">
-            <button class="button is-primary" @click="exportAll()">Export</button>
+            <button type="button" class="button is-primary" @click="exportAll()">Export</button>
           </div>
         </div>
 
@@ -33,7 +33,7 @@
 
           <b-table-column label="Confirmed?" field="confirmed" centered sortable v-slot="props">
             <div class="select" :class="{ 'is-loading': props.row.isSavingConfirmed }">
-              <select v-model="props.row.newConfirmed" @change="switchPaxConfirmed(props.row)" :disabled="props.row.attended">
+              <select :aria-label="'Confirmed for ' + props.row.first_name + ' ' + props.row.last_name" v-model="props.row.newConfirmed" @change="switchPaxConfirmed(props.row)" :disabled="props.row.attended">
                 <option :value="true">Yes</option>
                 <option :value="false">No</option>
               </select>
@@ -42,7 +42,7 @@
 
           <b-table-column label="Attended?" field="attended" centered sortable v-slot="props">
             <div class="select" :class="{ 'is-loading': props.row.isSavingAttended }">
-              <select v-model="props.row.newAttended" @change="switchPaxAttended(props.row)" :disabled="!props.row.confirmed">
+              <select :aria-label="'Attended for ' + props.row.first_name + ' ' + props.row.last_name" v-model="props.row.newAttended" @change="switchPaxAttended(props.row)" :disabled="!props.row.confirmed">
                 <option :value="true">Yes</option>
                 <option :value="false">No</option>
               </select>
@@ -51,7 +51,7 @@
 
           <b-table-column label="Manage status" field="status" centered sortable v-slot="props">
             <div class="select" :class="{ 'is-loading': props.row.isSaving }">
-              <select v-model="props.row.newStatus" @change="switchPaxStatus(props.row)">
+              <select :aria-label="'Status of ' + props.row.first_name + ' ' + props.row.last_name" v-model="props.row.newStatus" @change="switchPaxStatus(props.row)">
                 <option value="pending">Pending</option>
                 <option value="accepted">Accepted</option>
                 <option value="rejected">Rejected</option>
@@ -60,7 +60,7 @@
           </b-table-column>
 
           <b-table-column label="View" v-slot="props">
-            <a href="#" @click.prevent="showModal(props.row.id)">View</a>
+            <button type="button" class="button is-small" :aria-label="'View the application of ' + props.row.first_name + ' ' + props.row.last_name" @click="showModal(props.row.id)">View</button>
           </b-table-column>
 
           <template slot="empty">
@@ -88,7 +88,8 @@ export default {
         approve_participants: false
       },
       applications: [],
-      isLoading: false
+      isLoading: false,
+      left: false
     }
   },
   methods: {
@@ -103,6 +104,20 @@ export default {
         link.setAttribute('download', filename)
         document.body.appendChild(link)
         link.click()
+        document.body.removeChild(link)
+        // Revoking it after the click is handled, so the download can start.
+        setTimeout(() => window.URL.revokeObjectURL(url), 0)
+      }).catch(async (err) => {
+        // The error body is a Blob too, so reading the API's message out of it.
+        if (err.response && err.response.data instanceof Blob) {
+          try {
+            err.response.data = JSON.parse(await err.response.data.text())
+          } catch (parseError) {
+            err.response.data = null
+          }
+        }
+
+        this.$root.showError('Could not export participants', err)
       })
     },
     calculateClassForApplication (pax) {
@@ -111,8 +126,6 @@ export default {
         return 'has-background-success'
       case 'rejected':
         return 'has-background-danger'
-      case 'waiting_list':
-        return 'has-background-warning'
       default:
         return ''
       }
@@ -127,6 +140,7 @@ export default {
         this.$root.showSuccess(`Successfully updated status of application for user #${pax.user_id} to "${pax.status}"`)
       }).catch((err) => {
         pax.isSaving = false
+        pax.newStatus = pax.status
         this.$root.showError('Could not update participant status', err)
       })
     },
@@ -140,6 +154,7 @@ export default {
         this.$root.showSuccess(`Successfully updated attendance info of application for user #${pax.user_id}`)
       }).catch((err) => {
         pax.isSavingAttended = false
+        pax.newAttended = pax.attended
         this.$root.showError('Could not update participant attendance info', err)
       })
     },
@@ -153,6 +168,7 @@ export default {
         this.$root.showSuccess(`Successfully updated fee info of application for user #${pax.user_id}`)
       }).catch((err) => {
         pax.isSavingConfirmed = false
+        pax.newConfirmed = pax.confirmed
         this.$root.showError('Could not update participant fee info', err)
       })
     },
@@ -161,6 +177,7 @@ export default {
         this.$buefy.modal.open({
           component: ViewParticipantModal,
           hasModalCard: true,
+          ariaLabel: 'View participant',
           props: {
           // When programmatically opening a modal, it doesn't have access to Vue instance
           // and therefore store, services and notifications functions. That's why
@@ -170,6 +187,8 @@ export default {
             participant: response.data.data
           }
         })
+      }).catch((err) => {
+        this.$root.showError('Could not fetch the application', err)
       })
     }
   },
@@ -177,11 +196,6 @@ export default {
     services: 'services',
     loginUser: 'user'
   }),
-  filters: {
-    capitalize (value) {
-      return value.charAt(0).toUpperCase() + value.slice(1)
-    }
-  },
   mounted () {
     this.isLoading = true
     this.axios.get(this.services['events'] + '/single/' + this.$route.params.id).then((response) => {
@@ -203,6 +217,8 @@ export default {
 
       this.isLoading = false
     }).catch((err) => {
+      if (this.left) return
+
       this.isLoading = false
       if (err.response && err.response.status === 404) {
         this.$root.showError('Event is not found')
@@ -212,6 +228,10 @@ export default {
 
       this.$router.push({ name: 'oms.events.list.all' })
     })
+  },
+  beforeDestroy () {
+    // A request that fails after the member left the page is not theirs to see any more.
+    this.left = true
   }
 }
 </script>

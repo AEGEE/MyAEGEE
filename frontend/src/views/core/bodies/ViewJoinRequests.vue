@@ -4,15 +4,15 @@
       <article class="tile is-child">
         <h4 class="title">Join requests</h4>
         <div class="field">
-          <label class="label">Search</label>
+          <label class="label" for="join-requests-search">Search</label>
           <div class="field has-addons">
             <div class="control is-expanded">
-              <input class="input" type="text" v-model="query" placeholder="Search" @input="refetch()">
+              <input id="join-requests-search" class="input" type="text" v-model="query" placeholder="Search" @input="refetch()">
             </div>
             <div class="control">
-              <a class="button is-info" @click="displayAccepted = !displayAccepted; refetch()">
+              <button type="button" class="button is-info" @click="displayAccepted = !displayAccepted; refetch()">
                 {{ this.displayAccepted ? 'Display only pending join requests' : 'Display all join requests' }}
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -26,30 +26,35 @@
 
           <b-table-column field="motivation" label="Motivation" v-slot="props">
             {{ props.row.motivation }}
+            <span class="help" v-if="wasEdited(props.row)">Edited {{ props.row.updated_at | datetime }}</span>
           </b-table-column>
 
           <b-table-column field="created_at" label="Date" sortable v-slot="props">
             {{ props.row.created_at | datetime }}
           </b-table-column>
 
-          <b-table-column label="Approve" v-slot="props">
+          <b-table-column field="status" label="Status" v-slot="props">
+            <span :class="['tag', statusClass(props.row.status)]">{{ props.row.status | capitalize }}</span>
+          </b-table-column>
+
+          <b-table-column label="Approve" :visible="canProcess" v-slot="props">
             <div class="field" v-if="props.row.status === 'pending'">
               <div class="control">
-                <a class="button is-small is-info" @click="askSetMemberApproved(props.row, true)">
-                  <span class="icon"><font-awesome-icon icon="plus" /></span>
+                <button type="button" class="button is-small is-info" @click="askSetMemberApproved(props.row, true)">
+                  <span class="icon"><font-awesome-icon icon="check" /></span>
                   <span>Approve</span>
-                </a>
+                </button>
               </div>
             </div>
           </b-table-column>
 
-          <b-table-column label="Reject" v-slot="props">
+          <b-table-column label="Reject" :visible="canProcess" v-slot="props">
             <div class="field" v-if="props.row.status === 'pending'">
               <div class="control">
-                <a class="button is-small is-danger" @click="askSetMemberApproved(props.row, false)">
-                  <span class="icon"><font-awesome-icon icon="minus" /></span>
+                <button type="button" class="button is-small is-danger" @click="askSetMemberApproved(props.row, false)">
+                  <span class="icon"><font-awesome-icon icon="times" /></span>
                   <span>Reject</span>
-                </a>
+                </button>
               </div>
             </div>
           </b-table-column>
@@ -81,14 +86,14 @@ export default {
   data () {
     return {
       members: [],
+      canProcess: false,
       isLoading: false,
       displayAccepted: true,
       query: '',
       limit: 30,
       offset: 0,
       canLoadMore: true,
-      source: null,
-      permissions: []
+      source: null
     }
   },
   computed: {
@@ -105,6 +110,14 @@ export default {
     ...mapGetters(['services'])
   },
   methods: {
+    statusClass (status) {
+      return { pending: 'is-warning', approved: 'is-success' }[status] || 'is-light'
+    },
+    // Only the member changes a pending request, and only its motivation.
+    wasEdited (request) {
+      return request.status === 'pending'
+        && new Date(request.updated_at).getTime() - new Date(request.created_at).getTime() > 1000
+    },
     askSetMemberApproved (member, approved) {
       const title = (approved ? 'Approve' : 'Reject') + ' ' + member.user.first_name + ' ' + member.user.last_name
       const message = 'Are you sure you want to <b>'
@@ -153,18 +166,23 @@ export default {
         this.members = this.members.concat(response.data.data)
         this.offset += this.limit
         this.canLoadMore = response.data.data.length === this.limit
-
-        return this.axios.get(this.services['core'] + '/bodies/' + this.$route.params.id + '/my_permissions')
-      }).then((response) => {
-        this.permissions = response.data.data
-
         this.isLoading = false
       }).catch((err) => {
+        if (this.axios.isCancel(err)) {
+          return
+        }
+
         this.$root.showError('Could not fetch join requests', err)
+        this.isLoading = false
       })
     }
   },
   mounted () {
+    this.axios.get(this.services['core'] + '/bodies/' + this.$route.params.id + '/my_permissions').then(({ data }) => {
+      this.canProcess = data.data.some(permission => permission.combined.endsWith('process:join_request'))
+    }).catch(() => {
+      this.canProcess = false
+    })
     this.fetchData()
   }
 }

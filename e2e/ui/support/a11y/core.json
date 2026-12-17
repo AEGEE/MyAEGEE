@@ -1,0 +1,23 @@
+{
+  "oms.bodies.bulk_import": {
+    "color-contrast": 2
+  },
+  "oms.bodies.campaigns.edit": {
+    "color-contrast": 2
+  },
+  "oms.bodies.campaigns.new": {
+    "color-contrast": 3
+  },
+  "oms.bodies.new_member": {
+    "color-contrast": 1
+  },
+  "oms.campaigns.create": {
+    "color-contrast": 3
+  },
+  "oms.campaigns.edit": {
+    "color-contrast": 1
+  },
+  "oms.circles.edit": {
+    "color-contrast": 1
+  }
+}

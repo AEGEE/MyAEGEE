@@ -2,13 +2,13 @@
   <div class="tile is-ancestor">
     <div class="tile is-parent">
       <div class="tile is-child">
-        <div class="title">Summer University statistics</div>
+        <h1 class="title">Summer University statistics</h1>
 
-        <div class="field is-grouped is-grouped-multiline">
+        <div class="field is-grouped is-grouped-multiline" v-if="canSeeStats">
           <div class="control">
-            <label class="label">Season</label>
+            <label class="label" for="stats-season">Season</label>
             <div class="select">
-              <select v-model="season" @change="fetchData()">
+              <select id="stats-season" v-model="season" @change="fetchData()">
                 <option :value="null">All seasons</option>
                 <option v-for="item in seasons" :key="item.year" :value="item.year">{{ item.year }}</option>
               </select>
@@ -16,7 +16,7 @@
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" v-if="canSeeStats">
           <div class="control">
             <button
               class="button is-primary"
@@ -29,9 +29,11 @@
           <p class="help" v-if="season === null">Select a season to export the applicants by body.</p>
         </div>
 
+        <p v-if="!canSeeStats">You are not allowed to see Summer University statistics.</p>
+
         <b-loading :is-full-page="false" :active.sync="isLoading" />
 
-        <table class="table is-narrow is-fullwidth">
+        <table v-if="canSeeStats" class="table is-narrow is-fullwidth">
           <tbody>
             <tr>
               <th>Total applications:</th>
@@ -48,10 +50,10 @@
           </tbody>
         </table>
 
-        <div class="columns">
+        <div class="columns" v-if="canSeeStats">
           <div class="column" v-for="section in sections" :key="section.key">
-            <div class="subtitle">{{ section.title }}</div>
-            <table class="table is-narrow is-fullwidth is-striped">
+            <h2 class="subtitle" :id="'stats-' + section.key">{{ section.title }}</h2>
+            <table class="table is-narrow is-fullwidth is-striped" :aria-labelledby="'stats-' + section.key">
               <thead>
                 <tr>
                   <th>{{ section.label }}</th>
@@ -104,7 +106,15 @@ export default {
       isExporting: false
     }
   },
-  computed: mapGetters(['services']),
+  computed: {
+    ...mapGetters(['services', 'permissions']),
+    canSeeStats () {
+      return this.permissions.some(permission => [
+        'global:manage_summeruniversity:regular', 'global:manage_summeruniversity:pilot',
+        'global:approve_summeruniversity:regular', 'global:approve_summeruniversity:pilot'
+      ].includes(permission.combined))
+    }
+  },
   methods: {
     getStatusValue (type) {
       const status = this.stats.by_status.find(s => s.type === type)
@@ -134,6 +144,7 @@ export default {
       })
     },
     exportByBody () {
+      /* istanbul ignore if -- the export button is disabled while no season is chosen */
       if (this.season === null) {
         return
       }
@@ -170,6 +181,8 @@ export default {
     }
   },
   mounted () {
+    if (!this.canSeeStats) return
+
     // Showing the active season by default, like the Summer University list.
     this.isLoading = true
     this.axios.get(this.services['summeruniversity'] + '/seasons').then((response) => {
@@ -181,6 +194,10 @@ export default {
     }).finally(() => {
       this.fetchData()
     })
+  },
+  beforeDestroy () {
+    // An answer that arrives after the member left the page is not shown.
+    this.requestId++
   }
 }
 </script>

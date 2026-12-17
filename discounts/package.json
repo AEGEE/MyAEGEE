@@ -1,6 +1,6 @@
 {
   "name": "discounts",
-  "version": "1.3.1",
+  "version": "0.0.0-development",
   "description": "Discounts module for MyAEGEE, for populating codes and for distributing them to AEGEE members.",
   "main": "lib/run.js",
   "scripts": {
@@ -11,7 +11,7 @@
     "db:create": "sequelize db:create",
     "db:setup": "sequelize db:drop; sequelize db:create; sequelize db:migrate",
     "db:migrate": "sequelize db:migrate",
-    "test": "NODE_ENV=test npm run db:setup && NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest test/api/*.js --runInBand",
+    "test": "npm run test:ci --",
     "test:ci": "NODE_ENV=test npm run db:setup && NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --runInBand",
     "semantic-release": "semantic-release"
   },
@@ -30,30 +30,44 @@
     "verbose": true,
     "collectCoverage": true,
     "setupFilesAfterEnv": [
-      "<rootDir>/test/setup.js"
+      "<rootDir>/test/setup.js",
+      "<rootDir>/test/scripts/mail-contract.js",
+      "<rootDir>/test/scripts/nock-cleanup.js"
     ],
     "collectCoverageFrom": [
       "lib/**/*.js",
       "models/**/*.js",
-      "!lib/run.js",
       "!lib/sequelize.js",
       "!lib/logger.js"
     ],
     "reporters": [
       "default",
       "jest-junit"
-    ]
+    ],
+    "globalSetup": "<rootDir>/../packages/backend-test-utils/jest-global-setup.js",
+    "coverageThreshold": {
+      "global": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      }
+    }
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "eslint": "^8.56.0",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-plugin-import": "^2.32.0",
+    "istanbul-lib-coverage": "^3.2.2",
     "jest": "^30.5.2",
     "jest-junit": "^17.0.0",
-    "lint-staged": "^16.4.0",
-    "nock": "^14.0.14",
-    "rimraf": "^6.1.4"
+    "lint-staged": "^17.6.3",
+    "nock": "^15.0.7",
+    "rimraf": "^6.1.4",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "@bugsnag/js": "^9.1.0",

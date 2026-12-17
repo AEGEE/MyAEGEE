@@ -30,13 +30,6 @@
       }
     ],
     [
-      "@semantic-release/changelog",
-      {
-        "changelogFile": "CHANGELOG.md",
-        "changelogTitle": "# discounts Module Changelog"
-      }
-    ],
-    [
       "@semantic-release/npm",
       { 
         "npmPublish": false

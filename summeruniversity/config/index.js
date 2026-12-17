@@ -6,7 +6,7 @@ const config = {
         postgres: {
             host: process.env.DB_HOST || 'postgres-summeruniversity',
             port: parseInt(process.env.DB_PORT, 10) || 5432,
-            username: process.env.USERNAME || 'postgres',
+            username: process.env.DB_USERNAME || 'postgres',
             password: process.env.PG_PASSWORD || '5ecr3t',
             database: process.env.DB_DATABASE || 'summeruniversity'
         },
@@ -20,8 +20,13 @@ const config = {
         },
         mailer: {
             url: 'http://mailer',
-            port: 4000
+            port: 4000,
+            // Milliseconds to wait for the mailer before the request fails.
+            timeout: 10000
         },
+        // Milliseconds a change of an application's status or cancellation waits for another
+        // change of the same Summer University before it answers 503.
+        lock_timeout: 5000,
         new_event_notifications: [
             'suct@aegee.eu'
         ],
@@ -39,28 +44,28 @@ const config = {
     },
     // End-to-end tests: services run as plain Node processes on localhost (see e2e/README.md).
     e2e: {
-        port: 18086,
+        port: Number(process.env.E2E_PORT) || 18086,
         postgres: {
             host: process.env.DB_HOST || 'localhost',
             username: process.env.DB_USERNAME || 'postgres',
-            database: 'summeruniversity-e2e'
+            database: process.env.E2E_DB_NAME || 'summeruniversity-e2e'
         },
         core: {
             url: 'http://localhost',
-            port: 18084
+            port: Number(process.env.E2E_CORE_PORT) || 18084
         },
         mailer: {
             url: 'http://localhost',
-            port: 18090
+            port: Number(process.env.E2E_MAILER_PORT) || 18090
         },
         logger: {
             level: process.env.LOGLEVEL || 'warn'
         },
         bugsnagKey: '00000000000000000000000000000000', // valid format; reporting is disabled in e2e
-        media_dir: '/tmp/myaegee-e2e/summeruniversity-media'
+        media_dir: `${process.env.E2E_MEDIA_ROOT || '/tmp/myaegee-e2e'}/summeruniversity-media`
     },
     test: {
-        port: 8085,
+        port: parseInt(process.env.TEST_PORT, 10) || 8085,
         postgres: {
             host: 'localhost',
             database: 'summeruniversity-testing'

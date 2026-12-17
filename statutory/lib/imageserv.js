@@ -36,7 +36,7 @@ const upload = multer({
         const extension = path.extname(file.originalname).toLowerCase();
         if (!allowedExtensions.includes(extension)) {
             const allowed = allowedExtensions.map((e) => `'${e}'`).join(', ');
-            return cb(new Error(`Allowed extensions: ${allowed}, but '${extension}' was passed.`));
+            return cb(new Error(`Allowed extensions: ${allowed}.`));
         }
 
         return cb(null, true);
@@ -63,7 +63,7 @@ exports.uploadImage = async (req, res, next) => {
     try {
         await uploadAsync(req, res);
     } catch (err) {
-        log.error('Could not store image', err);
+        log.error({ err }, 'Could not store image');
 
         if (err.code === 'LIMIT_FILE_SIZE') {
             return errors.makeValidationError(res, 'The image should be at most 5 MB.');
@@ -99,6 +99,7 @@ exports.uploadImage = async (req, res, next) => {
         file_folder: uploadFolderName
     });
 
-    req.image = image;
+    // Read back as clients get it, without the folder and the uploader.
+    req.image = await Image.findByPk(image.id);
     return next();
 };

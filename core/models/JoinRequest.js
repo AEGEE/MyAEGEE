@@ -12,13 +12,14 @@ const JoinRequest = sequelize.define('join_request', {
         allowNull: true
     },
     status: {
-        type: Sequelize.ENUM('pending', 'approved'),
+        // A withdrawn request is kept, so that the board sees it; a rejected one is deleted.
+        type: Sequelize.ENUM('pending', 'approved', 'withdrawn'),
         allowNull: false,
         defaultValue: 'pending',
         validate: {
             isIn: {
-                args: [['pending', 'approved']],
-                msg: 'Status should be one of these: "pending", "approved".'
+                args: [['pending', 'approved', 'withdrawn']],
+                msg: 'Status should be one of these: "pending", "approved", "withdrawn".'
             }
         }
     },
