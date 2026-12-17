@@ -1,0 +1,21 @@
+# Root build context: Node images copy only their app out of the workspace.
+.git
+.gitmodules
+.github
+.husky
+.env
+.env.*
+secrets/
+**/node_modules
+**/coverage
+**/.nyc_output
+**/state
+**/dist
+**/.eslintcache
+*.md
+Vagrantfile
+Vagrantfile.windows
+Makefile
+helper.sh
+start.sh
+run_as_win_administrator.bat

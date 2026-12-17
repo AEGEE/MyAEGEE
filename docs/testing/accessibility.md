@@ -42,8 +42,8 @@ A route that isn't in its area's file has no violations and must keep none.
 
 ```sh
 cd e2e
-npx playwright test -c playwright.ui.config.ts --grep @a11y   # writes a11y-results/vue/<route>.json
-npm run a11y:lower                                            # lowers the baseline to what the pages have now
+pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y   # writes a11y-results/vue/<route>.json
+pnpm run a11y:lower                                            # lowers the baseline to what the pages have now
 git add ui/support/a11y
 ```
 
@@ -59,7 +59,7 @@ hand in the JSON file, and say why in the pull request.
 other things. Upgrade them in a pull request of their own, and write the baseline anew in it:
 
 ```sh
-npx playwright test -c playwright.ui.config.ts --grep @a11y   # fails where the new version finds more
+pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y   # fails where the new version finds more
 node scripts/a11y-baseline.ts lower --reset                   # the one command that may raise counts
 ```
 

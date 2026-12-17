@@ -298,7 +298,7 @@ describe('spec-lint.js CLI', () => {
     test('lints the specs in redocly.yaml (the fixture)', () => {
         const run = spawnSync(process.execPath, [cli], { encoding: 'utf8' });
         assert.equal(run.status, 0, run.stdout + run.stderr);
-        assert.match(run.stdout, /fixtures\/openapi\.yaml: ok \(x-free-form: \d+, x-untested: \d+\)/);
+        assert.match(run.stdout, /fixtures[\\/]openapi\.yaml: ok \(x-free-form: \d+, x-untested: \d+\)/);
     });
 
     test('fails on an open schema, and on Todo even with OPENAPI_ALLOW_TODO=1', () => {

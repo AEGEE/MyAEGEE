@@ -7,17 +7,17 @@
     "test": "test"
   },
   "scripts": {
-    "nodemon-start": "nodemon -L -e 'js,json' lib/run.js",
-    "test": "npm run test:ci --",
-    "test:ci": "NODE_ENV=test npm run db:setup && NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --runInBand",
+    "nodemon-start": "nodemon -L -e js,json lib/run.js",
+    "test": "pnpm run test:ci",
+    "test:ci": "node ../packages/backend-test-utils/workspace-task.js test --runInBand",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "db:create": "sequelize db:create",
-    "db:setup": "sequelize db:drop; sequelize db:create; sequelize db:migrate; rm -f state/.seed-executed-$NODE_ENV",
+    "db:setup": "node ../packages/backend-test-utils/workspace-task.js setup",
     "db:migrate": "sequelize db:migrate",
-    "db:seed": "LOGLEVEL=info node --experimental-repl-await scripts/seed.js && touch state/.seed-executed-$NODE_ENV",
-    "db:clear": "LOGLEVEL=info node  --experimental-repl-await scripts/clear.js; rm -f state/.seed-executed-$NODE_ENV",
-    "db:recreate": "npm run db:setup && npm run db:seed",
+    "db:seed": "node ../packages/backend-test-utils/workspace-task.js seed",
+    "db:clear": "node ../packages/backend-test-utils/workspace-task.js clear",
+    "db:recreate": "node ../packages/backend-test-utils/workspace-task.js recreate",
     "semantic-release": "semantic-release"
   },
   "lint-staged": {
@@ -29,7 +29,8 @@
     "collectCoverage": true,
     "globalSetup": "<rootDir>/../packages/backend-test-utils/jest-global-setup.js",
     "setupFilesAfterEnv": [
-      "<rootDir>/test/setup.js"
+      "<rootDir>/test/scripts/mail-contract.js",
+      "<rootDir>/test/scripts/nock-cleanup.js"
     ],
     "collectCoverageFrom": [
       "lib/**/*.js",
@@ -38,10 +39,6 @@
     "reporters": [
       "default",
       "jest-junit"
-    ],
-    "setupFilesAfterEnv": [
-      "<rootDir>/test/scripts/mail-contract.js",
-      "<rootDir>/test/scripts/nock-cleanup.js"
     ],
     "coverageThreshold": {
       "global": {

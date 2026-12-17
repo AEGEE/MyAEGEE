@@ -23,8 +23,26 @@ commands:
             # variable can't win. Git needs the x-access-token: user for an App token.
             GH_TOKEN="$(node ../.circleci/github-app-token.mjs)"
             export GH_TOKEN GITHUB_TOKEN="${GH_TOKEN}" GIT_CREDENTIALS="x-access-token:${GH_TOKEN}"
-            npm run semantic-release
+            pnpm run semantic-release
 jobs:
+  node-image-platforms:
+    parameters:
+      app:
+        type: string
+    docker:
+      - image: cimg/base:2026.11
+    resource_class: large
+    steps:
+      - checkout
+      - setup_remote_docker:
+          version: default
+      - run:
+          name: Enable ARM64 emulation
+          command: docker run --privileged --rm tonistiigi/binfmt --install arm64
+      - run:
+          name: Build and smoke-test both image architectures
+          command: sh scripts/check-node-image.sh << parameters.app >>
+          no_output_timeout: 20m
   yamllint:
     docker:
       - image: cimg/python:3.15.2
@@ -92,18 +110,20 @@ jobs:
       - image: cimg/node:26.13.1
     steps:
       - checkout
-      # Only the root tools and two workspaces: core provides ajv, yaml, express, eslint and
-      # istanbul-lib-coverage to the helpers and their tests, e2e provides the TypeScript that
-      # openapi-typescript needs. Half the download of all nine workspaces. Own cache-version,
-      # because the e2e job caches the full install of the same lockfile.
+      # One root install: the lockfile resolves core's ajv, yaml, express, eslint and
+      # istanbul-lib-coverage for the helpers and their tests, and e2e's TypeScript for
+      # openapi-typescript. Own cache-version, because other jobs cache the same install.
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
+          pkg-manager: pnpm
           app-dir: ~/project
-          cache-version: openapi-v1
-          override-ci-command: npm ci --legacy-peer-deps --workspace core --workspace e2e --include-workspace-root
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Lint the OpenAPI files
-          command: npx redocly lint
+          command: pnpm exec redocly lint
       - run:
           name: Check the OpenAPI files against the service conventions (closed schemas, no Todo)
           command: node packages/backend-test-utils/spec-lint.js
@@ -111,13 +131,13 @@ jobs:
           # Generates the types and fails on any difference to the committed files.
           # openapi-typescript --check stops at the first API in redocly.yaml that is up to date.
           name: Check that the generated types are up to date
-          command: npm run openapi:types:check
+          command: pnpm run openapi:types:check
       - run:
           name: Test the shared backend test helpers
-          command: node --test packages/backend-test-utils/test/
+          command: node --test "packages/backend-test-utils/test/*.test.js"
       - run:
           name: Lint the shared backend test helpers
-          command: npx eslint packages/backend-test-utils
+          command: pnpm exec eslint packages/backend-test-utils
       - run:
           name: Check codecov.yml after_n_builds against the uploads
           command: node packages/backend-test-utils/check-codecov-builds.js
@@ -136,10 +156,14 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/core
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run core tests
@@ -148,7 +172,7 @@ jobs:
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -166,10 +190,14 @@ jobs:
       - image: cimg/node:26.13.1
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/core
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
       - run: node packages/backend-test-utils/check-coverage.js core --expect 4 ~/shard/coverage-*.json
@@ -186,14 +214,18 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/core
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Run core db:recreate
           working_directory: ~/project/core
-          command: NODE_ENV=test npm run db:recreate
+          command: NODE_ENV=test pnpm run db:recreate
   core-build:
     docker:
       - image: cimg/base:2026.11
@@ -209,15 +241,19 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/core
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports
       - run:
           name: Run core eslint
           working_directory: ~/project/core
-          command: npm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -228,10 +264,12 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - run:
           name: Run core audit
           working_directory: ~/project/core
-          command: npm audit --production
+          command: pnpm audit --prod --filter core
       - slack/notify:
           event: fail
           custom: |
@@ -280,9 +318,14 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
           service: core
       - run:
@@ -297,7 +340,7 @@ jobs:
             echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
       - run:
           name: Build and push core Docker image (multi-platform)
-          working_directory: ~/project/core
+          working_directory: ~/project
           command: |
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
@@ -305,7 +348,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/core:$PACKAGE_VERSION \
               --tag aegee/core:latest \
-              -f docker/core/Dockerfile \
+              -f core/docker/core/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -397,10 +440,14 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/discounts
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run discounts tests
@@ -408,7 +455,7 @@ jobs:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -424,10 +471,14 @@ jobs:
       - image: cimg/node:26.13.1
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/discounts
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
       - run: node packages/backend-test-utils/check-coverage.js discounts --expect 1 ~/shard/coverage-*.json
@@ -450,15 +501,19 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/discounts
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports
       - run:
           name: Run discounts eslint
           working_directory: ~/project/discounts
-          command: npm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -469,10 +524,12 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - run:
           name: Run discounts audit
           working_directory: ~/project/discounts
-          command: npm audit --production
+          command: pnpm audit --prod --filter discounts
       - slack/notify:
           event: fail
           custom: |
@@ -521,9 +578,14 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
           service: discounts
       - run:
@@ -538,7 +600,7 @@ jobs:
             echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
       - run:
           name: Build and push discounts Docker image (multi-platform)
-          working_directory: ~/project/discounts
+          working_directory: ~/project
           command: |
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
@@ -546,7 +608,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/discounts:$PACKAGE_VERSION \
               --tag aegee/discounts:latest \
-              -f docker/discounts/Dockerfile \
+              -f discounts/docker/discounts/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -638,10 +700,14 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/events
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run events tests
@@ -649,7 +715,7 @@ jobs:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -665,10 +731,14 @@ jobs:
       - image: cimg/node:26.13.1
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/events
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
       - run: node packages/backend-test-utils/check-coverage.js events --expect 1 ~/shard/coverage-*.json
@@ -685,14 +755,18 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/events
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Run events db:recreate
           working_directory: ~/project/events
-          command: NODE_ENV=test npm run db:recreate
+          command: NODE_ENV=test pnpm run db:recreate
   events-build:
     docker:
       - image: cimg/base:2026.11
@@ -708,15 +782,19 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/events
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports
       - run:
           name: Run events eslint
           working_directory: ~/project/events
-          command: npm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -727,10 +805,12 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - run:
           name: Run events audit
           working_directory: ~/project/events
-          command: npm audit --production
+          command: pnpm audit --prod --filter events
       - slack/notify:
           event: fail
           custom: |
@@ -779,9 +859,14 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
           service: events
       - run:
@@ -796,7 +881,7 @@ jobs:
             echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
       - run:
           name: Build and push events Docker image (multi-platform)
-          working_directory: ~/project/events
+          working_directory: ~/project
           command: |
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
@@ -804,7 +889,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/events:$PACKAGE_VERSION \
               --tag aegee/events:latest \
-              -f docker/events/Dockerfile \
+              -f events/docker/events/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -901,15 +986,19 @@ jobs:
     resource_class: large
     steps:
       - checkout
-      - run:
-          name: Install frontend dependencies (skip husky)
-          working_directory: ~/project/frontend
-          command: npm ci --legacy-peer-deps --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - run: mkdir -p ~/reports
       - run:
           name: Run frontend eslint
           working_directory: ~/project/frontend
-          command: npx eslint --ext .js,.vue . --format junit --output-file ~/reports/eslint.xml
+          command: pnpm exec eslint --ext .js,.vue . --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -920,10 +1009,12 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - run:
           name: Run frontend audit
           working_directory: ~/project/frontend
-          command: npm audit --production
+          command: pnpm audit --prod --filter frontend
       - slack/notify:
           event: fail
           custom: |
@@ -972,9 +1063,14 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
           service: frontend
       - run:
@@ -989,7 +1085,7 @@ jobs:
             echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
       - run:
           name: Build and push frontend Docker image (multi-platform)
-          working_directory: ~/project/frontend
+          working_directory: ~/project
           command: |
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
@@ -997,7 +1093,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/frontend:$PACKAGE_VERSION \
               --tag aegee/frontend:latest \
-              -f docker/Dockerfile \
+              -f frontend/docker/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -1158,9 +1254,14 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
           service: mailer
       - run:
@@ -1386,10 +1487,14 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/network
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run network tests
@@ -1397,7 +1502,7 @@ jobs:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -1413,10 +1518,14 @@ jobs:
       - image: cimg/node:26.13.1
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/network
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
       - run: node packages/backend-test-utils/check-coverage.js network --expect 1 ~/shard/coverage-*.json
@@ -1439,15 +1548,19 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/network
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports
       - run:
           name: Run network eslint
           working_directory: ~/project/network
-          command: npm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -1458,10 +1571,12 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - run:
           name: Run network audit
           working_directory: ~/project/network
-          command: npm audit --production
+          command: pnpm audit --prod --filter network
       - slack/notify:
           event: fail
           custom: |
@@ -1510,9 +1625,14 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
           service: network
       - run:
@@ -1527,7 +1647,7 @@ jobs:
             echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
       - run:
           name: Build and push network Docker image (multi-platform)
-          working_directory: ~/project/network
+          working_directory: ~/project
           command: |
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
@@ -1535,7 +1655,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/network:$PACKAGE_VERSION \
               --tag aegee/network:latest \
-              -f docker/network/Dockerfile \
+              -f network/docker/network/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -1627,10 +1747,14 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/statutory
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run statutory tests
@@ -1639,7 +1763,7 @@ jobs:
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -1655,10 +1779,14 @@ jobs:
       - image: cimg/node:26.13.1
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/statutory
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
       - run: node packages/backend-test-utils/check-coverage.js statutory --expect 4 ~/shard/coverage-*.json
@@ -1681,15 +1809,19 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/statutory
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports
       - run:
           name: Run statutory eslint
           working_directory: ~/project/statutory
-          command: npm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -1700,10 +1832,12 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - run:
           name: Run statutory audit
           working_directory: ~/project/statutory
-          command: npm audit --production
+          command: pnpm audit --prod --filter statutory
       - slack/notify:
           event: fail
           custom: |
@@ -1752,9 +1886,14 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
           service: statutory
       - run:
@@ -1769,7 +1908,7 @@ jobs:
             echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
       - run:
           name: Build and push statutory Docker image (multi-platform)
-          working_directory: ~/project/statutory
+          working_directory: ~/project
           command: |
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
@@ -1777,7 +1916,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/statutory:$PACKAGE_VERSION \
               --tag aegee/statutory:latest \
-              -f docker/statutory/Dockerfile \
+              -f statutory/docker/statutory/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -1869,10 +2008,14 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/summeruniversity
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run summeruniversity tests
@@ -1880,7 +2023,7 @@ jobs:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -1896,10 +2039,14 @@ jobs:
       - image: cimg/node:26.13.1
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/summeruniversity
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
       - run: node packages/backend-test-utils/check-coverage.js summeruniversity --expect 1 ~/shard/coverage-*.json
@@ -1916,14 +2063,18 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/summeruniversity
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Run summeruniversity db:recreate
           working_directory: ~/project/summeruniversity
-          command: NODE_ENV=test npm run db:setup
+          command: NODE_ENV=test pnpm run db:setup
   summeruniversity-build:
     docker:
       - image: cimg/base:2026.11
@@ -1939,15 +2090,19 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/summeruniversity
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run: mkdir -p ~/reports
       - run:
           name: Run summeruniversity eslint
           working_directory: ~/project/summeruniversity
-          command: npm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -1958,10 +2113,12 @@ jobs:
     resource_class: large
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - run:
           name: Run summeruniversity audit
           working_directory: ~/project/summeruniversity
-          command: npm audit --production
+          command: pnpm audit --prod --filter summeruniversity
       - slack/notify:
           event: fail
           custom: |
@@ -2010,9 +2167,14 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run:
-          name: Install monorepo workspace dependencies
-          command: npm install --ignore-scripts
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
           service: summeruniversity
       - run:
@@ -2027,7 +2189,7 @@ jobs:
             echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
       - run:
           name: Build and push summeruniversity Docker image (multi-platform)
-          working_directory: ~/project/summeruniversity
+          working_directory: ~/project
           command: |
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
@@ -2035,7 +2197,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/summeruniversity:$PACKAGE_VERSION \
               --tag aegee/summeruniversity:latest \
-              -f docker/summeruniversity/Dockerfile \
+              -f summeruniversity/docker/summeruniversity/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -2131,21 +2293,25 @@ jobs:
       E2E_COVERAGE: "1"
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
+          pkg-manager: pnpm
           app-dir: ~/project
-          override-ci-command: npm ci --legacy-peer-deps
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Playwright version
           working_directory: ~/project/e2e
-          command: npx playwright --version > /tmp/playwright-version
+          command: pnpm exec playwright --version > /tmp/playwright-version
       - restore_cache:
           keys:
             - playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
       - run:
           name: Install Playwright browser
           working_directory: ~/project/e2e
-          command: npx playwright install --with-deps chromium
+          command: pnpm exec playwright install --with-deps chromium
       - save_cache:
           key: playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
           paths:
@@ -2153,11 +2319,11 @@ jobs:
       - run:
           name: Build the instrumented frontend
           working_directory: ~/project/e2e
-          command: npm run setup:frontend
+          command: pnpm run setup:frontend
       - run:
           name: Run the mocked-API tests (both projects, one shard)
           working_directory: ~/project/e2e
-          command: npx playwright test -c playwright.ui.config.ts --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
+          command: pnpm exec playwright test -c playwright.ui.config.ts --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
       - run:
           name: Collect coverage and axe results for frontend-coverage
           working_directory: ~/project/e2e
@@ -2201,27 +2367,31 @@ jobs:
       E2E_COVERAGE: "1"
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
+          pkg-manager: pnpm
           app-dir: ~/project
-          override-ci-command: npm ci --legacy-peer-deps
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Lint and type-check e2e tests
           working_directory: ~/project/e2e
           command: |
             # Once is enough.
-            if [ "$CIRCLE_NODE_INDEX" = 0 ]; then npm run lint; fi
+            if [ "$CIRCLE_NODE_INDEX" = 0 ]; then pnpm run lint; fi
       - run:
           name: Playwright version
           working_directory: ~/project/e2e
-          command: npx playwright --version > /tmp/playwright-version
+          command: pnpm exec playwright --version > /tmp/playwright-version
       - restore_cache:
           keys:
             - playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
       - run:
           name: Install Playwright browser
           working_directory: ~/project/e2e
-          command: npx playwright install --with-deps chromium
+          command: pnpm exec playwright install --with-deps chromium
       - save_cache:
           key: playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
           paths:
@@ -2237,11 +2407,11 @@ jobs:
       - run:
           name: Prepare databases, fixtures and the instrumented frontend
           working_directory: ~/project/e2e
-          command: npm run setup
+          command: pnpm run setup
       - run:
           name: Run e2e tests (one shard)
           working_directory: ~/project/e2e
-          command: npx playwright test --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
+          command: pnpm exec playwright test --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
       - run:
           name: Collect coverage for frontend-coverage
           working_directory: ~/project/e2e
@@ -2271,10 +2441,14 @@ jobs:
     resource_class: medium
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
+          pkg-manager: pnpm
           app-dir: ~/project
-          override-ci-command: npm ci --legacy-peer-deps
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/project/e2e/ws
       - run:
@@ -2303,6 +2477,15 @@ jobs:
           path: ~/project/e2e/.coverage/summary.md
           destination: coverage-summary.md
 workflows:
+  node-image-platforms:
+    jobs:
+      - node-image-platforms:
+          matrix:
+            parameters:
+              app: [core, discounts, events, network, statutory, summeruniversity, frontend, frontend-devserver]
+          filters:
+            branches:
+              ignore: stable
   lint-yaml:
     jobs:
       - yamllint

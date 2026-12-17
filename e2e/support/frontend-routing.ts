@@ -47,7 +47,7 @@ export const serveStatic = (target: { dist: string; pathname: string }, res: imp
 
     if (!fs.existsSync(file)) {
         res.writeHead(503);
-        res.end(`The frontend in ${path.relative(root, target.dist)} is not built, run \`npm run setup\` in e2e/.`);
+        res.end(`The frontend in ${path.relative(root, target.dist)} is not built, run \`pnpm run setup\` in e2e/.`);
         return;
     }
 

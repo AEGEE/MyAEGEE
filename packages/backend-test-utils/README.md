@@ -18,5 +18,5 @@ Test-only helpers for the Node services' jest suites and CI. How to use them:
 There is no `package.json` and there are no dependencies of their own: `ajv`, `ajv-formats`,
 `yaml` and `istanbul-lib-coverage` are resolved from the service being checked (`createRequire`),
 or from `core` for `check-codecov-builds.js` and the unit tests. Services `require` these files by relative
-path (`../../../packages/backend-test-utils/openapi`). Lint: `npx eslint packages/backend-test-utils`
+path (`../../../packages/backend-test-utils/openapi`). Lint: `pnpm exec eslint packages/backend-test-utils`
 from the root.
