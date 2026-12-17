@@ -25,6 +25,24 @@ commands:
             export GH_TOKEN GITHUB_TOKEN="${GH_TOKEN}" GIT_CREDENTIALS="x-access-token:${GH_TOKEN}"
             pnpm run semantic-release
 jobs:
+  node-image-platforms:
+    parameters:
+      app:
+        type: string
+    docker:
+      - image: cimg/base:2026.11
+    resource_class: large
+    steps:
+      - checkout
+      - setup_remote_docker:
+          version: default
+      - run:
+          name: Enable ARM64 emulation
+          command: docker run --privileged --rm tonistiigi/binfmt --install arm64
+      - run:
+          name: Build and smoke-test both image architectures
+          command: sh scripts/check-node-image.sh << parameters.app >>
+          no_output_timeout: 20m
   yamllint:
     docker:
       - image: cimg/python:3.15.2
@@ -2459,6 +2477,15 @@ jobs:
           path: ~/project/e2e/.coverage/summary.md
           destination: coverage-summary.md
 workflows:
+  node-image-platforms:
+    jobs:
+      - node-image-platforms:
+          matrix:
+            parameters:
+              app: [core, discounts, events, network, statutory, summeruniversity, frontend, frontend-devserver]
+          filters:
+            branches:
+              ignore: stable
   lint-yaml:
     jobs:
       - yamllint

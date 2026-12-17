@@ -31,16 +31,16 @@ COPY --chown=node:node packages/backend-test-utils/workspace-task.js /usr/app/pa
 
 USER 1000
 
+WORKDIR /usr/app/src
+
 # Inject version from CI if provided (defaults to whatever is in package.json).
 # This has to come after the deploy output is copied, which would otherwise
 # overwrite package.json again.
 ARG PACKAGE_VERSION
-RUN if [ -n "$PACKAGE_VERSION" ]; then cd /usr/app/src && npm pkg set version="$PACKAGE_VERSION"; fi
+RUN if [ -n "$PACKAGE_VERSION" ]; then npm pkg set version="$PACKAGE_VERSION"; fi
 
 ENV NPM_CONFIG_PREFIX=/home/node/.npm-global
 ENV PATH="/home/node/.npm-global/bin:${PATH}"
-
-WORKDIR /usr/app/src
 
 # FIXME remove nodemon for production
 RUN npm install -g nodemon@3.1.4 \
