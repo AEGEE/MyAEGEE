@@ -1,7 +1,7 @@
 # Monorepo train plan
 
-- Status: **Phase 1 implemented (pnpm + CI/Docker); verification in progress**
-- Date: 2026-12-10 (updated 2026-12-15 after merging `origin/stable`)
+- Status: **Phase 0 decisions complete; Phase 1 implementation complete with verification and dependency gates still open**
+- Date: 2026-12-10 (review updated 2026-12-17)
 - Source decisions: ADR-0001 (pnpm, no Nx), ADR-0005 (Docker-only local dev), ADR-0006 (`apps` / `libs` / `infra`), ADR-0011 (platform phase, then pilot)
 - Adjacent decisions intentionally kept for later: ADR-0007 (Oxlint/oxfmt), ADR-0008 (Drizzle, pilot discounts), ADR-0009 (Postgres 18), ADR-0014 (release-please)
 
@@ -50,8 +50,6 @@ Out of scope (separate trains):
 apps/
   core/
   discounts/
-  dispatcher/
-  e2e/
   events/
   frontend/
   mailer/
@@ -66,6 +64,8 @@ libs/
   mailing/              # later: MailerClient
   core-client/          # later: CoreClient
   shared/               # later: cross-cutting primitives in purpose folders
+tests/
+  e2e/
 infra/
   compose/
     base.yml
@@ -122,19 +122,29 @@ Root keeps only config files, `docs/`, `.env`, and the local `secrets/` folder.
 ## Phase plan
 
 Each phase is a PR (or a small stack of PRs) that leaves `stable` green. Do not
-combine a path move with an ORM, DB, or lint migration.
+combine a path move with an ORM, DB, or lint migration. Stop test processes and
+remove temporary test containers after verification; preserve existing volumes
+and any services not started for the test.
 
 ### Phase 0 - Baseline and decisions
 
-- [ ] Freeze path-sensitive work briefly and confirm `stable` is green.
+- [x] Record the baseline before the package-manager change. The `origin/stable`
+  baseline commit `84568b5de` matched the remote and had 39 successful published
+  checks and a successful combined status when reviewed on 2026-12-17; recheck it at merge time.
+  The coordination freeze belongs immediately before Phase 2's path moves, not
+  during Phase 1, which deliberately keeps the current paths.
 - [x] Pin the pnpm version with `packageManager` and `engines.pnpm`
   (pnpm `12.28.0`).
-- [x] Confirm `e2e` target (`apps/e2e` recommended) and `libs` package names.
-- [ ] Make an inventory of path references before moving anything:
+- [x] Confirm `e2e` target (`tests/e2e`) and `libs` package names.
+- [x] Inventory path-sensitive configuration; re-run the search before each move:
   - `.circleci/config.yml` (`working_directory`, `app-dir`, Docker `-f` paths)
   - `.github/dependabot.yml` (`directories` for npm, docker, docker-compose)
   - `codecov.yml`, `redocly.yaml`, root scripts, `.gitmodules`, README/docs
   - semantic-release working directories and `package-version.sh`
+  - compose includes, `PATH_*` in `.env.example`, `helper.sh`, `start.sh`, Makefile and Vagrant
+  - `e2e/` setup, fixtures and configs; backend Jest helpers and generated API types
+  - service Dockerfiles, bootstrap scripts, bind mounts, image builds and release jobs
+  - use `git grep -n -E` for each old path, including hidden CI and submodule config; validate replacements with Compose config, tests and a release dry run
 - [x] Decide whether Phase 1 (pnpm) and Phase 2 (layout) land as separate releases.
   Recommendation: **yes, separate**, so a lockfile problem is not mixed with moves.
 
@@ -152,7 +162,7 @@ install/Docker items below only need a path pass after the moves.
 - [x] Add `pnpm-workspace.yaml` with the current nine workspaces. Add `packages/*`
   only when those folders get real manifests (Phase 3).
 - [x] Add `packageManager` to root `package.json` and set `engines.pnpm`.
-- [x] Keep `engines.node >= 26`.
+- [x] Keep `engines.node >= 26.13`.
 - [x] Run `pnpm import` (or `pnpm install`) once to generate `pnpm-lock.yaml`.
 - [x] Delete the root `package-lock.json` and every nested lockfile:
   `core`, `discounts`, `events`, `frontend`, `mailer`, `network`,
@@ -169,18 +179,101 @@ install/Docker items below only need a path pass after the moves.
     records the approved install scripts (`@parcel/watcher`, `bcrypt`).
 - [x] Update root scripts from npm to pnpm where they touch workspaces.
 - [x] Keep per-app `npm run ...` scripts working through pnpm.
-- [ ] Run the full local loop: install, `pnpm -r lint`, `pnpm -r test`, OpenAPI checks.
-  Install and frozen install pass. `pnpm run openapi:check` passes Redocly, spec-lint
-  and the generated-types comparison; it stops only on Windows, where the script's
-  final `test -z "$(git status ...)"` is a POSIX builtin and cmd.exe treats the
-  single-quoted pathspecs literally. `pnpm -r lint` stops on Windows CRLF
-  `linebreak-style` failures (passes with `--rule "linebreak-style: off"`), and the
-  helpers' tests assert on POSIX `/` paths, which fails on Windows. The full suite
-  needs Postgres and is being run in a Linux Node 26 container instead.
-- [x] Build the migrated images locally: `aegee/core` and `aegee/frontend` from the
-  root context, plus the frontend `devserver` target. The core image starts, runs
-  `db:create` + migrations through its retained `npm run` scripts, and serves; the
-  frontend image serves the built app.
+- [x] Support Windows PowerShell with Docker Desktop, without Bash, Make or a
+  WSL shell: `scripts/windows-dev.ps1` builds, starts, inspects, logs, stops and
+  removes the Compose containers while preserving volumes and existing secrets.
+  Each Compose project gets its own network. Verified the full stack, the mail
+  relay and all frontend-proxied healthchecks from Windows PowerShell. Literal
+  dollar signs in `.env` credentials are preserved. This machine uses Docker
+  Desktop's WSL 2 backend; repeat on Docker VMM or Hyper-V to verify operation
+  without WSL itself.
+- [x] Make service test and database setup, seed, clear and recreate commands
+  run on Windows and Linux; keep the shared runner in deployed service images.
+  All six full backend suites passed on Windows Node 26 (10,706 tests) with
+  their coverage gates; core and events database recreation passed on the host,
+  and the core container recreated and seeded a DB.
+- [x] Make host-side service development available on Windows: install the pinned
+  nodemon in the workspace and remove shell-specific quoting. Core served its
+  healthcheck from a native Windows process connected to PostgreSQL.
+- [x] Keep shell, Python and linted source line endings portable in Windows
+  checkouts; compare coverage-gate paths using Git's forward-slash format.
+  Windows Node 26 workspace lint, OpenAPI and coverage-gate checks passed.
+- [x] Make the unsharded core test command fit within the default Node heap by
+  recycling its Jest worker. Windows Node 26 passed 141 suites, 3,045 tests and
+  the core coverage thresholds. Backend suites can be run sequentially with
+  `pnpm test` or `pnpm run test:backend`.
+- [x] Verify the local Node 26 install, workspace lint, OpenAPI checks and
+  frontend build on Windows. The six full backend suites passed 10,706 tests
+  and their coverage thresholds; all 121 real-stack browser tests passed.
+  A Windows coverage report correctly attributed files to their areas.
+- [x] Run CI-sized mocked-browser shards on Windows: shards 1 and 2 of 8 each
+  passed all 572 tests with coverage enabled, alongside 87 focused desktop/mobile
+  tests. Shard 2 passed without retries with two workers on 2026-12-17; the earlier
+  failure did not recur. Keep CI's flaky-test rejection enabled.
+- [x] Install from a fresh Windows clone with `pnpm install --frozen-lockfile
+  --offline`, reusing only the package store, and run OpenAPI validation, generated
+  type comparison and all 127 shared-helper tests. The fresh checkout stayed clean.
+- [ ] Run all eight mocked-browser shards and the combined frontend coverage
+  gate in CI; local Windows verification currently covers shards 1 and 2. `pnpm test` /
+  `pnpm run test:backend` runs backend services sequentially to avoid their shared
+  test port; browser suites have separate setup.
+- [x] Confirm the reviewed `origin/stable` baseline (`84568b5de`) had 39
+  successful published checks and a successful combined status on 2026-12-17;
+  the remote still pointed at that commit when checked.
+- [ ] Run this branch's CircleCI workflow from a clean cache, including sharded
+  coverage and release dry runs. Cache keys were bumped to
+  `pnpm-phase1-review-v1` for the first verification run. Confirm the baseline is
+  still green at merge.
+- [ ] Resolve the production dependency audits before claiming the scheduled
+  audit workflows are green. On 2026-12-17, each Node API reported five moderate
+  advisories (Sequelize's uuid and the Sequelize CLI / Bunyan glob toolchain).
+  The frontend reported two critical, eleven high, seventeen moderate and two low
+  advisories, including [minimist](https://github.com/advisories/GHSA-xvch-5gv4-984h)
+  and websocket-driver in the Vue CLI dev server. The [Vue 2 template compiler
+  advisory](https://github.com/advisories/GHSA-g3ch-rx76-35fx) has no patched
+  version in the audit. Inventory runtime image exposure, coordinate with the
+  frontend migration, and validate upgrades; do not silence the audit or force
+  incompatible major versions.
+  The stable baseline's npm lockfiles contain the same Vue 2, template compiler,
+  node-ipc, minimist and websocket-driver versions; these are existing findings,
+  not grounds for marking the audit complete. The frontend runtime image contains
+  static assets only, while its development image includes the Vue CLI server.
+- [ ] Replace or update the Vue CLI dependency `@achrinza/node-ipc`, whose
+  declared engine excludes Node 26. The current install, build and browser checks
+  passed on Node 26.15, but the upstream engine mismatch remains.
+- [x] Add a Windows Node/PowerShell CI job. `.github/workflows/windows.yml` uses
+  Node 26.13.1 and pnpm 12.28.0 without an install cache, runs workspace lint,
+  OpenAPI checks, frontend builds and browser smoke tests, and parses the launcher
+  with Windows PowerShell 5.1. The workflow YAML and local helper tests passed;
+  its first hosted run remains part of the branch CI gate.
+- [ ] Verify Docker Desktop with a non-WSL backend on supported hardware. The
+  current review machine uses the WSL 2 backend; native Node/PowerShell checks
+  do not prove the Docker VMM or Hyper-V backend.
+- [x] Build and smoke-test the six amd64 API images, the frontend runtime and
+  devserver on Windows, including API migrations, the mail relay, frontend proxy
+  healthchecks, core version injection and database preservation across a rebuild.
+- [x] Build the six API images and frontend for arm64 under emulation and load
+  core native modules. The final core image was rebuilt and retested for arm64.
+- [x] Rebuild the final ARM64 revisions of discounts, events, network, statutory
+  and summeruniversity. Each container loaded pg and Sequelize, reported arm64,
+  and included the shared database runner. Smoke containers used `--rm`.
+- [x] Build the frontend devserver target for ARM64 and verify its Node process
+  reports arm64. Its mounted development server has only been HTTP-tested on amd64.
+- [ ] Build and smoke-test all six API images and frontend (including devserver)
+  for amd64 and arm64. Verify native modules load on the target architecture,
+  migrations, version injection and existing Compose volumes. On 2026-12-17 all
+  six amd64 API images built and migrated fresh PostgreSQL 18 databases; core
+  bootstrapped and served HTTP, and version injection and native modules passed.
+  Frontend runtime and Windows-mounted devserver both served HTTP 200. Core arm64
+  built under emulation and loaded bcrypt and sharp. All six API images and the
+  frontend also built for arm64 under emulation; the remaining APIs loaded pg and
+  Sequelize, and the frontend image contained its built assets. A Windows Compose
+  rebuild retained the existing core database and migrations. Retest the final
+  image revisions and the multi-platform CI path before closing this gate.
+- [x] Repeat core and frontend image smoke tests, including the frontend
+  `devserver` target, after the review fixes. The devserver tracks both lockfile
+  and workspace manifest changes when deciding whether to reinstall, and reuses
+  its named-volume pnpm store on reinstall.
 - [x] Verify Husky/commitlint still run. Hooks are present; commitlint rejects invalid messages and accepts scoped conventional messages.
 - [x] Switch CI to pnpm: `node/install-pnpm` pinned to `12.28.0`,
   `node/install-packages` with `pkg-manager: pnpm`, `pnpm audit --prod --filter`,
@@ -193,7 +286,9 @@ install/Docker items below only need a path pass after the moves.
   `dockerfile` at the app-relative path. The frontend dev server mounts the
   workspace root and the pnpm store stays in named volumes.
 - [x] Add a root `.dockerignore`; delete `frontend/.dockerignore`, which no longer
-  applies to a root context.
+  applies to a root context. Enforce LF for shell scripts via `.gitattributes` so
+  scripts bind-mounted from Windows run in Linux containers. Existing checkouts
+  need their unmodified shell scripts refreshed after the attribute is applied.
 - [x] Declare the dependencies that npm used to hoist and pnpm's strict layout
   exposed in `frontend`: `bulma`, `core-js`, and `flatpickr`. `pnpm --filter
   frontend run build` passes with them declared.
@@ -203,12 +298,17 @@ install/Docker items below only need a path pass after the moves.
   has npm but not pnpm.
 
 Exit: a clean `pnpm install --frozen-lockfile` from a fresh clone, all Node apps
-build/test locally, and no `package-lock.json` remains.
+build/test locally, no `package-lock.json` remains, target-platform images and
+Compose are smoke-tested, and the full branch workflow passes from a clean cache.
+Keep existing Postgres images and volumes unchanged; database upgrades require a
+separate migration with backup, upgrade and rollback procedures.
 
 ### Phase 2 - Move `infra` first (no app code)
 
 Non-Node folders are safer to move and prove the path-update process.
 
+- [ ] Coordinate a brief freeze of path-sensitive work immediately before the
+  first move; refresh the green `origin/stable` baseline at that time.
 - [ ] `git mv` gateways, monitor, docker, scripts-server, and compose-only stacks
   into `infra/` using the move map.
 - [ ] Collapse `base-docker-compose.yml` and per-stack compose into
@@ -235,8 +335,8 @@ Recommendation: pilot one Node app, then move the rest in two batches.
     `e2e`.
   - Update app-relative paths (for example `../packages/...`, `../frontend/...`,
     `../helper.sh`). Prefer workspace package references where possible.
-- [ ] Move `mailer` and `dispatcher` last. They are non-Node and use separate
-  Dockerfiles; their CI jobs should only need path updates.
+- [ ] Move `mailer` last and update its CI and Docker paths. Remove `dispatcher`
+  only after confirming ADR-0017 still applies and no producers or deployment depend on it.
 - [ ] Rename `packages/` -> `libs/` and add package manifests:
   - `@myaegee/api-types` with generated `*.ts` files and a `types`/`exports` entry.
   - `@myaegee/backend-test-utils` with explicit `exports` per helper.
@@ -265,7 +365,7 @@ Goal: `infra/docker/node-service/Dockerfile`, repo root build context,
     deploy mode for the pinned pnpm version in a spike first);
   - run as the non-root `node` user, keep `PACKAGE_VERSION` injection.
 - [ ] Keep separate Dockerfiles for `frontend` (build + nginx), `mailer` (Elixir),
-  and `dispatcher` (Python). "One Dockerfile" applies to Node services.
+  and any still-supported non-Node services. "One Dockerfile" applies to Node services.
 - [ ] Pilot on `core`; compare image contents and healthcheck behavior.
 - [ ] Move the other Node APIs one at a time; delete their old Dockerfiles only
   after the CI image build and local compose both use the shared one.
@@ -284,7 +384,7 @@ that mention new paths remain open for the layout PR.
 - [x] Replace every `node/install-packages` npm block with a pnpm install step
   (Corepack or the pnpm orb/action) using `pnpm install --frozen-lockfile`.
 - [x] Cache the pnpm store instead of per-app `node_modules`.
-- [x] Scope installs with filters where CI only needs part of the workspace
+- [ ] Consider scoping installs with filters where CI only needs part of the workspace
   (`pnpm install --filter core... --filter e2e...`).
 - [x] Update all `working_directory`, `app-dir`, coverage output, and Docker `-f`
   paths for the current tree.
@@ -312,19 +412,21 @@ instructions.
 
 ## Verification per phase
 
-Run at minimum:
+Run at minimum on Node 26 with Postgres available. The Compose commands below
+apply after the Phase 2 move; for Phase 1 use the current Compose files.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm -r lint
-pnpm -r test
+# Run backend suites in CI-style shards, then merge and check coverage.
+# Run the mocked and real-stack Playwright suites using docs/testing/running.md.
 pnpm run openapi:check
-docker compose -f infra/compose/base.yml config
 ```
 
-For moves, also build the affected image and start one real stack:
+For moves, also validate Compose, build the affected image and start one real stack:
 
 ```bash
+docker compose -f infra/compose/base.yml config
 docker build -f infra/docker/node-service/Dockerfile --build-arg APP=core .
 docker compose -f infra/compose/base.yml -f apps/core/docker/docker-compose.yml config
 ```
@@ -352,7 +454,7 @@ Recommended defaults in bold:
 | Decision | Recommendation |
 | --- | --- |
 | pnpm version | **Pin the current stable pnpm at migration time via `packageManager` and `engines.pnpm`** |
-| `e2e` location | **`apps/e2e`** |
+| `e2e` location | **`tests/e2e`** (ADR-0006 amendment) |
 | `packages/api-types` package name | **`@myaegee/api-types`** |
 | `packages/backend-test-utils` package name | **`@myaegee/backend-test-utils`** |
 | Compose entrypoint | **Root `compose.yaml` includes `infra/compose/base.yml`** |
@@ -362,10 +464,5 @@ Recommended defaults in bold:
 
 ## Open questions
 
-- Should `e2e` live under `apps/` or a top-level `tests/`? The ADR leaves this open.
-- Do we move `scripts-vagrant_provision` under `infra/scripts/` now, or delete it
-  with the Vagrant cleanup?
-- Do we want `libs/api-types` to be a real package consumed via `workspace:*` now,
-  or keep it as generated files until the first TypeScript lib lands?
 - Is the root `compose.yaml` the only supported entrypoint, or do we keep
   stack-specific compose files as documented shortcuts?
