@@ -116,7 +116,7 @@ jobs:
           command: pnpm run openapi:types:check
       - run:
           name: Test the shared backend test helpers
-          command: node --test packages/backend-test-utils/test/
+          command: node --test "packages/backend-test-utils/test/*.test.js"
       - run:
           name: Lint the shared backend test helpers
           command: pnpm exec eslint packages/backend-test-utils
@@ -131,7 +131,7 @@ jobs:
   core-test:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     parallelism: 4
@@ -154,7 +154,7 @@ jobs:
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -190,7 +190,7 @@ jobs:
   core-db-recreate:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     resource_class: large
@@ -235,7 +235,7 @@ jobs:
       - run:
           name: Run core eslint
           working_directory: ~/project/core
-          command: pnpm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -415,7 +415,7 @@ jobs:
   discounts-test:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
@@ -437,7 +437,7 @@ jobs:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -495,7 +495,7 @@ jobs:
       - run:
           name: Run discounts eslint
           working_directory: ~/project/discounts
-          command: pnpm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -675,7 +675,7 @@ jobs:
   events-test:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
@@ -697,7 +697,7 @@ jobs:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -731,7 +731,7 @@ jobs:
   events-db-recreate:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     resource_class: large
@@ -776,7 +776,7 @@ jobs:
       - run:
           name: Run events eslint
           working_directory: ~/project/events
-          command: pnpm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -1462,7 +1462,7 @@ jobs:
   network-test:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
@@ -1484,7 +1484,7 @@ jobs:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -1542,7 +1542,7 @@ jobs:
       - run:
           name: Run network eslint
           working_directory: ~/project/network
-          command: pnpm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -1722,7 +1722,7 @@ jobs:
   statutory-test:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     parallelism: 4
@@ -1745,7 +1745,7 @@ jobs:
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -1803,7 +1803,7 @@ jobs:
       - run:
           name: Run statutory eslint
           working_directory: ~/project/statutory
-          command: pnpm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -1983,7 +1983,7 @@ jobs:
   summeruniversity-test:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
@@ -2005,7 +2005,7 @@ jobs:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -2039,7 +2039,7 @@ jobs:
   summeruniversity-db-recreate:
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
     resource_class: large
@@ -2084,7 +2084,7 @@ jobs:
       - run:
           name: Run summeruniversity eslint
           working_directory: ~/project/summeruniversity
-          command: pnpm run lint -- --format junit --output-file ~/reports/eslint.xml
+          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
       - store_artifacts:
@@ -2339,7 +2339,7 @@ jobs:
     # own data, so the containers can each take a share of the tests.
     docker:
       - image: cimg/node:26.13.1
-      - image: cimg/postgres:19
+      - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: 5ecr3t
     resource_class: large

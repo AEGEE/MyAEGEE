@@ -624,7 +624,7 @@ threshold override and the workspace:
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -667,7 +667,7 @@ step (discounts) passes no file list, so the jest options follow `--` directly:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
 ```

@@ -19,24 +19,27 @@
     "@semantic-release/npm": "^13.2.0",
     "@semantic-release/release-notes-generator": "^14.1.1",
     "conventional-changelog-conventionalcommits": "^9.3.1",
+    "eslint": "^8.57.1",
     "husky": "^9.1.7",
+    "nodemon": "3.1.4",
     "openapi-typescript": "7.13.0",
     "semantic-release": "^26.0.1",
     "semantic-release-monorepo": "^8.0.2",
     "yaml": "^2.9.1"
   },
   "engines": {
-    "node": ">=26.0.0",
+    "node": ">=26.13.0",
     "pnpm": ">=12.28.0"
   },
   "scripts": {
     "prepare": "husky || true",
     "postinstall": "echo '✓ Workspace setup complete - all 9 modules ready'",
-    "test": "echo 'Run tests in individual modules'",
-    "lint": "echo 'Run linters in individual modules'",
+    "test": "pnpm run test:backend",
+    "lint": "pnpm -r lint",
     "openapi:lint": "redocly lint && node packages/backend-test-utils/spec-lint.js",
     "openapi:types": "openapi-typescript",
-    "openapi:types:check": "openapi-typescript && git diff --exit-code -- packages/api-types packages/backend-test-utils/test/fixtures/openapi.ts && node -e \"const r=require('child_process').execSync('git status --porcelain -- packages/api-types packages/backend-test-utils/test/fixtures/openapi.ts',{encoding:'utf8'}); if(r.trim()){console.error(r); process.exit(1)}\"",
-    "openapi:check": "redocly lint && node packages/backend-test-utils/spec-lint.js && pnpm run openapi:types:check && node --test packages/backend-test-utils/test/"
+    "openapi:types:check": "openapi-typescript && git diff --exit-code HEAD -- packages/api-types packages/backend-test-utils/test/fixtures/openapi.ts && node -e \"const r=require('child_process').execSync('git ls-files --others --exclude-standard -- packages/api-types packages/backend-test-utils/test/fixtures/openapi.ts',{encoding:'utf8'}); if(r.trim()){console.error(r); process.exit(1)}\"",
+    "openapi:check": "redocly lint && node packages/backend-test-utils/spec-lint.js && pnpm run openapi:types:check && node --test \"packages/backend-test-utils/test/*.test.js\"",
+    "test:backend": "node scripts/test-backend.cjs"
   }
 }

@@ -1,5 +1,5 @@
 # Multi-platform support (linux/amd64, linux/arm64)
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
 
 # pnpm is pinned by packageManager in the root package.json. Node 26 does not
 # ship Corepack, so install it explicitly in the build stage.
@@ -18,7 +18,7 @@ RUN pnpm install --frozen-lockfile --filter summeruniversity --prod
 COPY summeruniversity/ ./summeruniversity/
 RUN pnpm --filter summeruniversity deploy --prod --offline /out
 
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 
 RUN mkdir -p /usr/app/src /usr/app/media/headimages /usr/app/scripts \
  && chown -R node:node /usr/app
@@ -27,6 +27,7 @@ RUN mkdir -p /usr/app/src /usr/app/media/headimages /usr/app/scripts \
 COPY --chown=node:node summeruniversity/docker/summeruniversity/bootstrap.sh /usr/app/scripts/bootstrap.sh
 
 COPY --from=builder --chown=node:node /out /usr/app/src
+COPY --chown=node:node packages/backend-test-utils/workspace-task.js /usr/app/packages/backend-test-utils/workspace-task.js
 
 USER 1000
 
