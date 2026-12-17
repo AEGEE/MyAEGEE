@@ -1,41 +1,41 @@
 version: "3.4"
 
 services:
-
-### HTTP gateway    #######################################
-### Proxy container #######################################
-
-  traefik:
-    image: traefik:v1.7.4-alpine
+  caddy:
+    image: caddy:2-alpine
     restart: always
-    command: --web.metrics.prometheus
     ports:
-      - 80:80
-      - 443:443
-    healthcheck:
-      test: ["CMD", "traefik", "healthcheck"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+      - "80:80"
+      - "443:443"
+    environment:
+      CADDY_SITE_SCHEME: ${CADDY_SITE_SCHEME-http://}
+      BASE_URL: ${BASE_URL}
+      SUBDOMAIN_FRONTEND: ${SUBDOMAIN_FRONTEND:-my.}
+      SUBDOMAIN_PORTAL: ${SUBDOMAIN_PORTAL:-portal.}
+      SUBDOMAIN_PORTAINER: ${SUBDOMAIN_PORTAINER:-portainer.}
+      SUBDOMAIN_PGADMIN: ${SUBDOMAIN_PGADMIN:-pgadmin.}
+      SUBDOMAIN_APIDOCS: ${SUBDOMAIN_APIDOCS:-apidocs.}
+      SUBDOMAIN_GRAFANA: ${SUBDOMAIN_GRAFANA:-grafana.}
+      SUBDOMAIN_PROMETHEUS: ${SUBDOMAIN_PROMETHEUS:-prom.}
+      SUBDOMAIN_STATPING: ${SUBDOMAIN_STATPING:-ping.}
+      SUBDOMAIN_BITWARDEN: ${SUBDOMAIN_BITWARDEN:-pass.}
+      SUBDOMAIN_SURVEY: ${SUBDOMAIN_SURVEY:-survey.}
+      SUBDOMAIN_RABBITMQ: ${SUBDOMAIN_RABBITMQ:-rabbit.}
+      SUBDOMAIN_MAILPIT: ${SUBDOMAIN_MAILPIT:-mailpit.}
+      SUBDOMAIN_METRICS: ${SUBDOMAIN_METRICS:-traefik.}
+      SUBDOMAIN_SHORTENER: ${SUBDOMAIN_SHORTENER:-a.}
+      SHORTENER_DOMAIN: ${SHORTENER_DOMAIN:-myaeg.ee}
+      METRICS_CREDENTIALS: ${METRICS_CREDENTIALS}
+      PW_TRAEFIK: ${PW_TRAEFIK}
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      # below: we have to mount it to preserve it on the host, so no secrets
-      - ./secrets/acme.json:/etc/acme.json
-      - ./${PATH_GATEWAYS}/traefik/traefik.toml:/etc/traefik/traefik.toml
-      - ./${PATH_GATEWAYS}/traefik/logs:/var/log/traefik/
-      # - shared_logs:/var/log/traefik/
-#        networks:
-#          - management
-    labels:
-      - traefik.enable=true
-      - traefik.backend=traefik
-      - traefik.port=8080
-      - traefik.frontend.rule=Host:${SUBDOMAIN_TRAEFIK}${BASE_URL}
-      - traefik.frontend.priority=20
-      - traefik.frontend.auth.basic.users=admin:${PW_TRAEFIK}
-
-### Landing page ##########################################
+      - ./${PATH_GATEWAYS}/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   portal:
     build:
@@ -45,19 +45,11 @@ services:
     restart: always
     expose:
       - 80
-    labels:
-      - "traefik.enable=true"
-      - "traefik.backend=portal"
-      - "traefik.port=80"
-      - "traefik.frontend.rule=Host:${SUBDOMAIN_PORTAL}${BASE_URL}"
-      - "traefik.frontend.priority=20"
 
-# volumes:
-#    shared_logs:
-#        driver: "local"
-#    upload:
+volumes:
+  caddy_data:
+  caddy_config:
 
 networks:
   default:
-    external:
-      name: OMS
+    name: OMS

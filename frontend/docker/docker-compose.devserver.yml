@@ -8,9 +8,9 @@ services:
             target: devserver
         image: aegee/frontend:devserver
         environment:
-            # Set FRONTEND_POLLING=true in .env if edits don't trigger a reload,
-            # which can happen with some Docker Desktop file sharing setups.
-            WATCHPACK_POLLING: "${FRONTEND_POLLING:-false}"
+            # Polling makes edits visible through Docker Desktop file sharing.
+            # Set FRONTEND_POLLING=false if native file events work on your host.
+            WATCHPACK_POLLING: "${FRONTEND_POLLING:-true}"
         volumes: !override
             - ./${PATH_FRONTEND}/../..:/usr/app
             - frontend-root-node-modules:/usr/app/node_modules

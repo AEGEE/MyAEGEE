@@ -122,7 +122,7 @@ bump:
 
 # Monitors
 install-agents:
-	$(COMPOSE) -f gateways/docker/docker-compose.yml -f monitor-agents/docker/docker-compose.yml up -d traefik cadvisor node-exporter node-exporter-tunnel logstash-tunnel logspout
+	$(COMPOSE) -f gateways/docker/docker-compose.yml -f monitor-agents/docker/docker-compose.yml up -d caddy cadvisor node-exporter node-exporter-tunnel logstash-tunnel logspout
 
 remove-agents:
 	$(COMPOSE) -f monitor-agents/docker/docker-compose.yml down

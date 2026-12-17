@@ -19,6 +19,10 @@ A short perspective: the educational value of this project. Head to [roadmap.sh]
 
 # Installation
 
+## Docker-only stack with Caddy
+
+The root `compose.yaml` starts published application images behind Caddy. Copy `.env.example` to `.env`, then run `docker compose up -d --build` and open <http://my.localhost>. This builds the portal, but application images come from the registry; use the development workflow below for local source changes. See [Caddy deployment notes](docs/caddy-rollout.md). Compose interpolates dollar signs in `.env` values: escape literal dollar signs as `$$` for this direct Compose workflow.
+
 ## Windows: Docker Desktop and PowerShell
 
 Install Git and Docker Desktop with a running Linux-container engine. Open PowerShell
@@ -113,7 +117,7 @@ With Docker Compose 2.24.4 or newer, run `./start.sh --no-traefik` from the
 repository root. The frontend is at <http://localhost:8083>; the first start
 installs its dependencies. Use `./helper.sh --monitor frontend` for logs and
 `make start`, `make stop`, or `make rebuild_core` for the development stack.
-Set `FRONTEND_POLLING=true` in `.env` if file changes do not trigger reloads.
+File polling is enabled by default for Docker Desktop; set `FRONTEND_POLLING=false` in `.env` to use native file events.
 
 The legacy Vagrant and Traefik paths remain in the repository during migration.
 The Docker development workflow does not require hosts-file edits or administrator
