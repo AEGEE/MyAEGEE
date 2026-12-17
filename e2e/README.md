@@ -105,11 +105,11 @@ Helpers for one area go in `support/<area>-data.ts`, so `api.ts` and `constants.
 
 ## Running locally
 
-You need Node 26 or newer (the version CI uses; it runs the TypeScript scripts directly) and a Postgres the services can reach (user `postgres`, password `5ecr3t`).
+You need Node 26.13 or newer (the version CI uses; it runs the TypeScript scripts directly) and a Postgres the services can reach (user `postgres`, password `5ecr3t`).
 For example, a throwaway container:
 
 ```sh
-docker run -d --rm --name myaegee-e2e-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:19
+docker run -d --rm --name myaegee-e2e-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:18.7
 ```
 
 Then, from the repository root:

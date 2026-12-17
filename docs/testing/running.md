@@ -5,7 +5,7 @@ real-stack suite also needs a Postgres. See [README.md](README.md) for what each
 
 ## Setup
 
-Node 26 or newer (the scripts and tests are TypeScript that Node runs directly).
+Node 26.13 or newer (the scripts and tests are TypeScript that Node runs directly).
 
 ```sh
 pnpm install --frozen-lockfile       # at the repository root
@@ -16,11 +16,40 @@ pnpm exec playwright install chromium
 For the real stack, a Postgres with user `postgres` and password `5ecr3t`, for example:
 
 ```sh
-docker run -d --rm --name myaegee-e2e-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:19
+docker run -d --rm --name myaegee-e2e-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:18.7
 export DB_PORT=55432
 ```
 
 `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD` point the services at another one.
+
+## Windows PowerShell
+
+The commands below use a separate disposable PostgreSQL container. Database setup
+and service test commands delete and recreate their test databases: use only a
+server dedicated to testing. Choose another unused port if 55432 is taken.
+
+```powershell
+# From the repository root, with Node 26.13 or newer and pnpm 12.28.0 on PATH:
+pnpm install --frozen-lockfile
+docker run -d --rm --name myaegee-test-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:18.7
+$env:DB_PORT = '55432'
+$env:PG_PASSWORD = '5ecr3t'
+# All backend suites, sequentially (each recreates its test database):
+pnpm run test:backend
+# Or choose one or more services:
+pnpm run test:backend discounts core
+cd e2e
+pnpm exec playwright install chromium
+pnpm run setup
+pnpm test
+pnpm run test:mocked
+# Once finished, remove only this disposable server:
+docker stop myaegee-test-pg
+```
+
+Set `$env:E2E_SLOT = '2'` to isolate the browser ports and e2e database names
+from another checkout. The per-service Jest test databases use fixed names, so
+run them sequentially or use a separate PostgreSQL server per checkout.
 
 ## Running
 

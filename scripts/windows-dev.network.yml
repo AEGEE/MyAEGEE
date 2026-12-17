@@ -1,0 +1,4 @@
+networks:
+  default:
+    name: ${MYAEGEE_DEV_NETWORK}
+    external: true

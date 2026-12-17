@@ -18,107 +18,106 @@ A short perspective: the educational value of this project. Head to [roadmap.sh]
 1. ... and more ;)
 
 # Installation
-## Pre-requisites: installations required
 
-Install
-1. First [Git](https://git-scm.com/downloads) (you might already have Git installed through other sources if you worked with git/GitHub before)
-2. then [Virtualbox](https://www.virtualbox.org/wiki/Downloads),
-3. and finally [Vagrant](https://www.vagrantup.com/downloads.html).
+## Windows: Docker Desktop and PowerShell
 
-Even if you have a linux box, this is **very** recommended. If you decide to not do it, *sigh...* but don't come to cry to us.
+Install Git and Docker Desktop with a running Linux-container engine. Open PowerShell
+in the repository root; no Bash, Make, Vagrant, or WSL shell is needed. The first
+command creates `.env` from `.env.example` and missing local development secrets,
+then builds and starts the stack. It does not replace existing settings or secrets.
+The launcher treats `.env` values literally, including dollar signs; variables
+already set in PowerShell take precedence.
 
-If you decide you know better than us, [install docker and docker-compose](https://docs.docker.com/compose/install/) on your Windows/Linux/Mac machine, instead of Virtualbox and Vagrant. (Make sure you install the correct versions, they can be found in the provisioning scripts --  also, [Mac and linux have different versions of grep](https://stackoverflow.com/a/59393993) so again, your problem ;-) )
-
-Note: if you use Vagrant, Docker will be already automatically on the virtual machine.
-
-Memory requirements for the VM bootstrapped with Vagrant: 2GB (i.e. you need a machine with at least 3GB physical RAM)
-
-## Pre-requisites: terminology
-Explanation of the installation are here. Explanation of why we're doing it this way is [at the bottom](#under-the-hood).
-
-A note on terminology:
-- The computer you run Virtualbox on is the _HOST_.
-- The created VM which runs Docker is the _GUEST_.
-
-## Install the web application
-**NOTE on URL MAPPING**: to be able to use advanced features, the `hosts` file has to be edited. The procedure is handled by a script (both for Linux and Windows machine) provided in the repo. Details are explained below.
-
-For manual edits, see [Advanced URL mapping and troubleshoot](#advanced-url-mapping-and-troubleshoot).
-
-### Linux
-
-> On the _HOST_
-```
-git clone --recursive https://github.com/AEGEE/MyAEGEE.git
+```powershell
+git clone https://github.com/AEGEE/MyAEGEE.git
 cd MyAEGEE
-./start.sh
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1
 ```
 
-**URL MAPPING for Linux**: You don't have to do anything, the mapping is handled by `start.sh`.
+Open <http://localhost:8083>. The first build and frontend dependency install can
+take several minutes. Set `FRONTEND_PORT` in `.env`, or pass `-Port 8084` to the
+script if 8083 is occupied. `ENABLED_SERVICES` in `.env` selects the stacks; the
+frontend dev server replaces the Traefik gateway for this workflow. Different
+`-ProjectName` values use isolated Docker networks and volumes; choose a different
+`-Port` for each running project.
 
-You will have to wait for up to 20'. A message appears when the bootstrap completes, and you can check if it works in the ways described in the [Usage section](#accessing-it). Note that sometimes there WILL be red output, but it is not necessarily indicator of an error (unless it's the VERY last message, and it begins with the word "ERROR")
-
-See [below](#startsh-and-makefile) for explanation of `start.sh`
-
-### Non-linux
-
-Foreword: if you want to learn WSL (windows subsystem for linux) and help us improve the next steps, you're most welcome!
-
-> On the _HOST_
-```
-git clone --recursive https://github.com/AEGEE/MyAEGEE.git
-cd MyAEGEE
-```
-**URL MAPPING for Windows:**
-As a helper in the windows case, you have the script "`run_as_win_administrator.bat`" (not very advanced). When you open it, it will tell you what to do, which is written below. To open it:
-1. To open it you have to right-click it and click "run as administrator".
-2. It will open the file you need to edit in notepad, AND open a different terminal window that will tell you the line to copy (which you can find below).
-3. Paste the content at the last line of the file
-	```192.168.168.168 appserver.test my.appserver.test traefik.appserver.test portainer.appserver.test pgadmin.appserver.test```
-4. Delete the file called `Vagrantfile` and rename `Vagrantfile.windows` into `Vagrantfile`
-5. Save, and exit.
-
-For any troubleshoot, see [Advanced URL mapping and troubleshoot](#advanced-url-mapping-and-troubleshoot).
-
-Once set up the mapping, you can continue the installation:
-```
-vagrant up
+```powershell
+# Check or follow the stack
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -Action status
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -Action logs
+# Rebuild images, or rebuild and start one service
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -Action build
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -Action up -ServiceArgs core
+# Restart the frontend after changing its dependency manifests or lockfile
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -Action restart -ServiceArgs frontend
+# Stop or remove containers without deleting database and media volumes
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -Action stop
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -Action down
 ```
 
-You will have to wait for up to 25 minutes. A message appears when the bootstrap completes, and you can check if it works in the ways described in the [Usage section](#accessing-it).
+For a production-style image build from the repository root, use for example:
 
-### Docker only, without Vagrant and Traefik
-
-If you already have Docker, you can run everything directly on your machine, with hot reload for the frontend and the Express services. You need Docker with the Docker Compose plugin, version 2.24.4 or newer (`docker compose version`); `helper.sh` checks it.
-
-> On your machine
-```
-git clone --recursive https://github.com/AEGEE/MyAEGEE.git
-cd MyAEGEE
-./start.sh --no-traefik
+```powershell
+docker build -f core/docker/core/Dockerfile -t myaegee/core:local .
+docker build -f frontend/docker/Dockerfile -t myaegee/frontend:local .
+docker run --rm -p 127.0.0.1:8088:80 myaegee/frontend:local
 ```
 
-This sets `MYAEGEE_GATEWAY=devserver` in `.env` and bootstraps the stack. No hosts file changes or `sudo` are needed. The first start takes a few minutes longer than later starts, because the frontend container installs its dependencies (follow it with `./helper.sh --monitor frontend`).
+The standalone frontend image serves static files; the development stack above
+provides the API routes and databases.
 
-| What | Where |
-|---|---|
-| MyAEGEE | http://localhost:8083 |
-| Mailpit (with `dispatcher` in `ENABLED_SERVICES`) | http://localhost:8025 |
-| RabbitMQ management (with `dispatcher` in `ENABLED_SERVICES`) | http://localhost:15672 |
+Docker Desktop supplies the Linux environment used by the containers. To avoid
+WSL entirely, select Docker VMM or Hyper-V where supported; WSL 2 is Docker
+Desktop's default backend. Backend availability and virtualization requirements
+depend on the Windows edition and hardware: see [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/).
+Node 26.13 or newer and pnpm 12.28.0 are only required for running workspace commands on the host:
 
-These ports are bound to `127.0.0.1` and can be changed in `.env` (`FRONTEND_PORT`, `MAILPIT_UI_PORT`, `MAILPIT_SMTP_PORT`, `RABBITMQ_UI_PORT`).
+```powershell
+npm install -g pnpm@12.28.0
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm run openapi:check
+pnpm --filter frontend run build
+# With a dedicated local test PostgreSQL server: pnpm run test:backend
+```
 
-How it works:
-- Traefik and the portal are not started. Instead, the `frontend` container runs the webpack dev server, which serves the app and proxies `/api/<service>`, `/media/<service>` and `/services/*` the way Traefik does (see `frontend/docker/devserver/proxy.js`).
-- Changes in `frontend/src` reload the page. The Express services (core, events, statutory, summeruniversity, discounts, network) restart with `nodemon` when you change `config`, `lib`, `middlewares`, `migrations` or `models`. A change to `package.json` or `pnpm-lock.yaml` needs a rebuild of that service (`make rebuild_core` etc.); the frontend reinstalls by itself on the next restart.
-- If edits don't trigger a reload (this can happen with some Docker Desktop file sharing setups), set `FRONTEND_POLLING=true` in `.env` and run `make start`.
+For an optional native Node development loop, start a separate local PostgreSQL
+container and point a service at it. For example, on a fresh disposable server:
 
-Run `make` targets (`make start`, `make monitor`, ...) and `./helper.sh` from the repository root on your machine, there is no _GUEST_. Services that only have a Traefik subdomain (`dev-tools`, `monitor`) aren't reachable in this mode.
+```powershell
+docker run -d --rm --name myaegee-host-pg -e POSTGRES_PASSWORD=5ecr3t -p 127.0.0.1:55432:5432 postgres:18.7
+$env:DB_HOST = '127.0.0.1'
+$env:DB_PORT = '55432'
+$env:PG_PASSWORD = '5ecr3t'
+$env:NODE_ENV = 'development'
+pnpm --filter core run db:create
+pnpm --filter core run db:migrate
+pnpm --filter core run db:seed
+pnpm --filter core run nodemon-start
+```
 
-`./start.sh --no-traefik --reset` asks for confirmation, removes the stack's containers and volumes (databases, uploads), then bootstraps again. `secrets/` and the built images stay.
+The `--rm` database container is disposable; stopping it discards its data. Run
+the other services in separate terminals with their own databases and ports, or
+use the Docker stack for the complete service wiring.
 
-To switch between modes, change `MYAEGEE_GATEWAY` in `.env` (`traefik` or `devserver`), then run `./helper.sh --docker -- up -d --remove-orphans`, so containers of the other mode (e.g. Traefik holding ports 80 and 443) are removed.
+Backend tests require a reachable PostgreSQL instance; see
+[testing instructions](docs/testing/running.md). Service commands such as
+`pnpm --filter core run test:ci` recreate that service's **test database**.
+Use a dedicated local test server, never a production database. After updating an
+older Windows checkout, refresh unmodified source files to apply `.gitattributes`
+line endings; do not overwrite local edits.
 
+## Linux and macOS: Docker without Vagrant and Traefik
+
+With Docker Compose 2.24.4 or newer, run `./start.sh --no-traefik` from the
+repository root. The frontend is at <http://localhost:8083>; the first start
+installs its dependencies. Use `./helper.sh --monitor frontend` for logs and
+`make start`, `make stop`, or `make rebuild_core` for the development stack.
+Set `FRONTEND_POLLING=true` in `.env` if file changes do not trigger reloads.
+
+The legacy Vagrant and Traefik paths remain in the repository during migration.
+The Docker development workflow does not require hosts-file edits or administrator
+privileges. Services that only have a Traefik subdomain are not exposed in this mode.
 
 ## Advanced URL mapping and troubleshoot
 **MANUAL EDIT**

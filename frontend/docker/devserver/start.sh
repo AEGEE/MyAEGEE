@@ -7,16 +7,17 @@ set -eu
 cd /usr/app/frontend
 
 # node_modules live in named volumes, so the host's node_modules (or a different
-# platform's binaries) never leak in. Reinstall only when the workspace lock
-# file changed since the last install.
+# platform's binaries) never leak in. Reinstall when workspace dependency
+# inputs change, including manifests that no longer match the lockfile.
 stamp=/usr/app/node_modules/.pnpm-lock.sha256
-wanted="$(sha256sum /usr/app/pnpm-lock.yaml | cut -d ' ' -f 1)"
+wanted="$(sha256sum /usr/app/pnpm-lock.yaml /usr/app/pnpm-workspace.yaml \
+    /usr/app/package.json /usr/app/frontend/package.json | sha256sum | cut -d ' ' -f 1)"
 if [ ! -f "${stamp}" ] || [ "$(cat "${stamp}")" != "${wanted}" ] \
     || [ ! -x /usr/app/frontend/node_modules/.bin/vue-cli-service ]; then
-    echo "[frontend] Installing dependencies (pnpm-lock.yaml changed)"
-    # pnpm can't remove node_modules itself because they are mount points,
-    # so empty them first.
-    find /usr/app/node_modules -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+    echo "[frontend] Installing dependencies (workspace inputs changed)"
+    # The directories are mount points. Keep the cached pnpm store so a
+    # dependency change does not download the entire workspace again.
+    find /usr/app/node_modules -mindepth 1 -maxdepth 1 ! -name .pnpm-store -exec rm -rf {} +
     find /usr/app/frontend/node_modules -mindepth 1 -maxdepth 1 -exec rm -rf {} +
     cd /usr/app
     pnpm install --frozen-lockfile --filter frontend
