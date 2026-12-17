@@ -25,7 +25,7 @@ For a volunteer org, **one relational database product** (with a current major) 
 ## What I propose
 
 1. **PostgreSQL is the only RDBMS** for first-party apps and for infra we actively maintain.
-2. Standardize service images on **Postgres 19** (currently `postgres:19` in local compose, `cimg/postgres:19` in CI) as stacks are touched. The same major across apps.
+2. Standardize service images on **Postgres 18** (currently `postgres:18.7`, same as CI) as stacks are touched. The same major across apps.
 3. Migrate **pass-manager** to Postgres (Vaultwarden supports it). Done in the monorepo train.
 4. **url-shortener / YOURLS**: keep as a **temporary exception**, and keep it **out of the default Compose stack** until we replace it or find a Postgres-friendly shortener.
 5. I propose we do not add new MySQL/MariaDB services under `infra/`.
@@ -58,7 +58,7 @@ Consequences of this decision:
 
 ## Related sources
 
-- Per-service Postgres compose services (`postgres:19`)
+- Per-service Postgres compose services (`postgres:18.7`)
 - `infra/compose/stacks/pass-manager.yml` (Postgres)
 - `infra/compose/README.md` (YOURLS exception)
 - ADR-0008

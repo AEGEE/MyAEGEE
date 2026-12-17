@@ -2,7 +2,7 @@
 services:
     postgres-network:
         restart: always
-        image: postgres:19
+        image: postgres:10.21
         volumes:
             - postgres-network:/var/lib/postgresql/data
         expose:
