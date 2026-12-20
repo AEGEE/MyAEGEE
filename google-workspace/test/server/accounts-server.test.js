@@ -1,6 +1,7 @@
 // HTTP tests through the Express server, against the REAL Google Admin API.
 // Run one case at a time (Google propagates changes slowly):
 //   npx mocha test/server/accounts-server.test.js --grep "Should add an account"
+//   npx mocha test/server/accounts-server.test.js --grep "Should read the suspended state"
 //   ...
 //   npx mocha test/server/accounts-server.test.js --grep "Should clean up"
 const chai = require('chai');
@@ -16,7 +17,7 @@ describe('Accounts (HTTP, real Google)', () => {
     const user = {
         userPK: 'test-router',
         givenName: 'Router',
-        familyName: 'GimmeGimme',
+        familyName: 'Test',
         recoveryEmail: 'recovery@example.com',
         antenna: 'AEGEE-Timbuktu',
     };
@@ -51,6 +52,19 @@ describe('Accounts (HTTP, real Google)', () => {
 
             res.statusCode.should.equal(409);
             res.body.success.should.equal(false);
+        });
+
+        it('Should read the suspended state of an account', async () => {
+            const res = await request({ uri: `/account/${primaryEmail}`, method: 'GET' });
+
+            res.statusCode.should.equal(200);
+            res.body.data.should.deep.equal({ primaryEmail, suspended: true });
+        });
+
+        it('Should answer 404 when reading an unknown account', async () => {
+            const res = await request({ uri: `/account/does.not.exist@${config.domain}`, method: 'GET' });
+
+            res.statusCode.should.equal(404);
         });
 
         it('Should activate an account', async () => {

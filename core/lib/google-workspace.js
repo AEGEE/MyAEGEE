@@ -84,6 +84,32 @@ exports.setAccountSuspended = async (email, suspended) => {
 };
 
 /**
+ * Reads the account's state from Google (the source of truth: a Workspace
+ * admin may also change it in the Google Admin console).
+ * @returns {Promise<{primaryEmail: string, suspended: boolean}>}
+ * @throws {Error} with `statusCode` set to google-workspace's answer
+ */
+exports.getAccount = async (email) => {
+    const response = await request({
+        url: `${baseUrl()}/account/${encodeURIComponent(email)}`,
+        method: 'GET',
+        json: true,
+        simple: false,
+        resolveWithFullResponse: true,
+        timeout: config.google_workspace.timeout
+    });
+
+    if (typeof response.body !== 'object' || !response.body.success) {
+        const message = (response.body && response.body.message) || JSON.stringify(response.body);
+        const err = new Error('Could not read the Google Workspace account: ' + message);
+        err.statusCode = response.statusCode;
+        throw err;
+    }
+
+    return response.body.data;
+};
+
+/**
  * Mirrors MyAEGEE's active flag onto the user's Google Workspace account.
  * Best effort: never throws, so that a Google failure (service down, timeout,
  * 404, bad credentials, ...) cannot stop an admin from suspending or activating

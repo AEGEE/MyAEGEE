@@ -16,6 +16,7 @@ GsuiteRouter.get('/healthcheck', wrapper.healthcheck);
 GsuiteRouter.post('/account', wrapper.createAccount);
 
 // userKey is the account's primary email (or Google's numeric user id)
+GsuiteRouter.get('/account/:userKey', wrapper.getAccount);
 GsuiteRouter.put('/account/:userKey/suspend', wrapper.suspendAccount);
 GsuiteRouter.put('/account/:userKey/activate', wrapper.activateAccount);
 

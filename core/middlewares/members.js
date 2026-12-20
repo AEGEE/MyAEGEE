@@ -385,6 +385,65 @@ exports.createWorkspaceAccount = async (req, res) => {
     });
 };
 
+// Google errors keep their 4xx (e.g. 404 account not found, 403 outside the
+// org unit); anything else means google-workspace or Google is unavailable.
+const workspaceErrorCode = (err) => (err.statusCode >= 400 && err.statusCode < 500 ? err.statusCode : 502);
+
+exports.getWorkspaceAccount = async (req, res) => {
+    if (!config.google_workspace.enabled) {
+        return errors.makeBadRequestError(res, 'Google Workspace is not enabled.');
+    }
+
+    if (!req.currentUser.gsuite_id) {
+        return errors.makeNotFoundError(res, 'This member has no Google Workspace account.');
+    }
+
+    try {
+        const account = await googleWorkspace.getAccount(req.currentUser.gsuite_id);
+        return res.json({ success: true, data: account });
+    } catch (err) {
+        return errors.makeError(res, workspaceErrorCode(err), err.message);
+    }
+};
+
+// The manual approval of a new @aegee.eu account (they are created suspended).
+// Refused when MyAEGEE says the account should stay suspended: the member is
+// suspended in MyAEGEE, or is in no body.
+// Same permission as suspending/activating the user in MyAEGEE (setUserActive).
+exports.activateWorkspaceAccount = async (req, res) => {
+    if (!req.permissions.hasPermission('update_active:member')) {
+        return errors.makeForbiddenError(res, 'Permission update_active:member is required, but not present.');
+    }
+
+    if (!config.google_workspace.enabled) {
+        return errors.makeBadRequestError(res, 'Google Workspace is not enabled.');
+    }
+
+    if (!req.currentUser.gsuite_id) {
+        return errors.makeNotFoundError(res, 'This member has no Google Workspace account.');
+    }
+
+    if (!req.currentUser.active) {
+        return errors.makeValidationError(res, 'This member is suspended in MyAEGEE. Activate the user instead: that activates their Google Workspace account too.');
+    }
+
+    const bodiesCount = await BodyMembership.count({ where: { user_id: req.currentUser.id } });
+    if (bodiesCount === 0) {
+        return errors.makeValidationError(res, 'Only members of a body can have an active Google Workspace account.');
+    }
+
+    try {
+        const account = await googleWorkspace.setAccountSuspended(req.currentUser.gsuite_id, false);
+        return res.json({
+            success: true,
+            message: `The Google Workspace account ${req.currentUser.gsuite_id} was activated.`,
+            data: { primaryEmail: account.primaryEmail, suspended: account.suspended }
+        });
+    } catch (err) {
+        return errors.makeError(res, workspaceErrorCode(err), err.message);
+    }
+};
+
 exports.subscribeListserv = async (req, res) => {
     if (!req.permissions.hasPermission('global:subscribe:listserv') && req.user.id !== req.currentUser.id) {
         return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');

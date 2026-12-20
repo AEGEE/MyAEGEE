@@ -95,6 +95,17 @@
             </a>
           </div>
 
+          <div class="field is-grouped" v-if="can.setActive && user.gsuite_id && workspace.suspended === true">
+            <a
+              class="button is-fullwidth is-primary"
+              :class="{ 'is-loading': workspace.isActivating }"
+              @click="askActivateWorkspaceAccount()"
+            >
+              <span>Activate Google account</span>
+              <span class="icon"><font-awesome-icon icon="plus" /></span>
+            </a>
+          </div>
+
           <div class="field is-grouped" v-if="can.setSuperadmin">
             <a
               v-if="!user.superadmin"
@@ -196,6 +207,12 @@
                   <th>Login suspended?</th>
                   <td>{{ user.active ? 'No' : 'Yes' }}</td>
                 </tr>
+                <tr v-if="user.gsuite_id">
+                  <th>Google login suspended?</th>
+                  <td v-if="workspace.isLoading"><i>Checking...</i></td>
+                  <td v-else-if="workspace.suspended !== null">{{ workspace.suspended ? 'Yes' : 'No' }}</td>
+                  <td v-else><i>Unknown: {{ workspace.error }}</i></td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -259,6 +276,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
+import escapeHtml from 'lodash/escape'
 import EditPrimaryBodyModal from './EditPrimaryBodyModal.vue'
 import EditPrimaryEmailModal from './EditPrimaryEmailModal.vue'
 import PictureModal from './PictureModal.vue'
@@ -287,6 +305,13 @@ export default {
       isLoading: false,
       isSwitchingStatus: false,
       isRequestingWorkspaceAccount: false,
+      // The @aegee.eu account's state, read live from Google through core.
+      workspace: {
+        isLoading: false,
+        isActivating: false,
+        suspended: null,
+        error: null
+      },
       permissions: [],
       can: {
         edit: false,
@@ -372,6 +397,7 @@ export default {
 
           // core mirrors the change onto the @aegee.eu account, if there is one
           this.$root.showGoogleWorkspaceResult(response.data)
+          this.fetchWorkspaceAccount()
           this.isSwitchingStatus = false
         })
         .catch((err) => {
@@ -431,6 +457,7 @@ export default {
         .then((response) => {
           this.user.gsuite_id = response.data.data.gsuite_id
           this.$root.showSuccess(response.data.message)
+          this.fetchWorkspaceAccount()
           this.isRequestingWorkspaceAccount = false
         })
         .catch((err) => {
@@ -473,6 +500,51 @@ export default {
         }
       })
     },
+    fetchWorkspaceAccount () {
+      this.workspace.suspended = null
+      this.workspace.error = null
+      if (!this.user.gsuite_id) {
+        return
+      }
+
+      this.workspace.isLoading = true
+      this.axios
+        .get(this.services['core'] + '/members/' + this.user.id + '/workspace-account')
+        .then((response) => {
+          this.workspace.suspended = response.data.data.suspended
+          this.workspace.isLoading = false
+        })
+        .catch((err) => {
+          this.workspace.error = (err.response && err.response.data && err.response.data.message) || err.message
+          this.workspace.isLoading = false
+        })
+    },
+    askActivateWorkspaceAccount () {
+      this.$buefy.dialog.confirm({
+        title: 'Activate Google account',
+        message: 'Are you sure you want to <b>activate</b> the Google Workspace account '
+          + escapeHtml(this.user.gsuite_id) + '? The member will be able to log in to it.',
+        confirmText: 'Activate Google account',
+        type: 'is-primary',
+        hasIcon: true,
+        icon: 'plus-circle',
+        onConfirm: () => this.activateWorkspaceAccount()
+      })
+    },
+    activateWorkspaceAccount () {
+      this.workspace.isActivating = true
+      this.axios
+        .put(this.services['core'] + '/members/' + this.user.id + '/workspace-account/activate')
+        .then((response) => {
+          this.workspace.suspended = response.data.data.suspended
+          this.workspace.isActivating = false
+          this.$root.showSuccess(response.data.message)
+        })
+        .catch((err) => {
+          this.workspace.isActivating = false
+          this.$root.showError('Could not activate the Google account', err)
+        })
+    },
     fetchUser () {
       this.isLoading = true
       this.axios
@@ -480,6 +552,7 @@ export default {
         .then((response) => {
           this.user = response.data.data
           this.isOwnProfile = this.user.id === this.loginUser.id
+          this.fetchWorkspaceAccount()
 
           // Combining global permissions and local ones for bodies of this users.
           const links = [

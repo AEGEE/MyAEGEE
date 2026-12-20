@@ -120,6 +120,26 @@ async function setSuspended(req, res, suspended) {
     }
 }
 
+/**
+ * GET /account/:userKey   (userKey = primary email or Google user id)
+ * Read-only, so not limited to the managed org unit. Answers only what core
+ * shows on a member's profile, not the whole Google user resource.
+ */
+exports.getAccount = async function getAccount(req, res) {
+    try {
+        const account = await findAccount(req.params.userKey);
+        if (!account) {
+            return sendError(res, 404, `Account ${req.params.userKey} not found`);
+        }
+        return res.status(200).json({
+            success: true,
+            data: { primaryEmail: account.primaryEmail, suspended: account.suspended },
+        });
+    } catch (err) {
+        return sendGsuiteError(res, err);
+    }
+};
+
 // PUT /account/:userKey/suspend   (userKey = primary email or Google user id)
 exports.suspendAccount = (req, res) => setSuspended(req, res, true);
 

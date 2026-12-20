@@ -44,6 +44,20 @@ exports.mockMailer = (options) => {
 exports.mockGoogleWorkspace = (options) => {
     const scope = nock(`${config.google_workspace.url}:${config.google_workspace.port}`).persist();
 
+    // GET /account/:email: the account's state at Google (suspended by default,
+    // as new accounts are).
+    const account = /\/account\/[^/]+$/;
+    if (options.getNotFound) {
+        scope.get(account).reply(404, { success: false, message: 'Account not found' });
+    } else if (options.getNetError) {
+        scope.get(account).replyWithError('connect ECONNREFUSED');
+    } else {
+        scope.get(account).reply(200, (uri) => ({
+            success: true,
+            data: { primaryEmail: decodeURIComponent(uri.split('/')[2]), suspended: options.getSuspended !== false }
+        }));
+    }
+
     // PUT /account/:email/suspend|activate: echoes the new suspended state.
     const accountState = /\/account\/[^/]+\/(suspend|activate)$/;
     if (options.suspendNetError) {

@@ -618,4 +618,147 @@ describe('Google Workspace accounts', () => {
             expect(res.body.google_workspace_warning.split('\n')).toHaveLength(2);
         });
     });
+
+    describe('GET /members/:user_id/workspace-account (Google login state)', () => {
+        const getAccount = async (user) => {
+            const viewer = await generator.createUser();
+            const token = await generator.createAccessToken(viewer);
+
+            return request({
+                uri: '/members/' + user.id + '/workspace-account',
+                method: 'GET',
+                headers: { 'X-Auth-Token': token.value }
+            });
+        };
+
+        test('should return whether the account is suspended at Google', async () => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+
+            const res = await getAccount(user);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data).toEqual({ primaryEmail: 'some.member@aegee.eu', suspended: true });
+        });
+
+        test('should return an active account as not suspended', async () => {
+            mock.mockAll({ googleWorkspace: { getSuspended: false } });
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+
+            const res = await getAccount(user);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.suspended).toEqual(false);
+        });
+
+        test('should return 404 if the member has no account', async () => {
+            const user = await generator.createUser({ gsuite_id: null });
+
+            const res = await getAccount(user);
+
+            expect(res.statusCode).toEqual(404);
+        });
+
+        test('should pass on a 404 from Google', async () => {
+            mock.mockAll({ googleWorkspace: { getNotFound: true } });
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+
+            const res = await getAccount(user);
+
+            expect(res.statusCode).toEqual(404);
+            expect(res.body.message).toContain('not found');
+        });
+
+        test('should return 502 if google-workspace is unreachable', async () => {
+            mock.mockAll({ googleWorkspace: { getNetError: true } });
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+
+            const res = await getAccount(user);
+
+            expect(res.statusCode).toEqual(502);
+            expect(res.body.message).toContain('ECONNREFUSED');
+        });
+    });
+
+    describe('PUT /members/:user_id/workspace-account/activate (manual approval)', () => {
+        const activate = async (user, { withPermission = true } = {}) => {
+            const admin = await generator.createUser();
+            const token = await generator.createAccessToken(admin);
+
+            if (withPermission) {
+                const permission = await generator.createPermission({ scope: 'global', action: 'update_active', object: 'member' });
+                const circle = await generator.createCircle();
+                await generator.createCirclePermission(circle, permission);
+                await generator.createCircleMembership(circle, admin);
+            }
+
+            return request({
+                uri: '/members/' + user.id + '/workspace-account/activate',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value }
+            });
+        };
+
+        const memberWithAccount = async (userOptions = {}) => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu', ...userOptions });
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+            return user;
+        };
+
+        test('should activate the account', async () => {
+            const user = await memberWithAccount();
+
+            const res = await activate(user);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data).toEqual({ primaryEmail: 'some.member@aegee.eu', suspended: false });
+            expect(mock.workspaceStateChanges).toEqual([{ action: 'activate', email: 'some.member@aegee.eu' }]);
+        });
+
+        test('should return 403 without the permission', async () => {
+            const user = await memberWithAccount();
+
+            const res = await activate(user, { withPermission: false });
+
+            expect(res.statusCode).toEqual(403);
+            expect(mock.workspaceStateChanges).toEqual([]);
+        });
+
+        test('should return 404 if the member has no account', async () => {
+            const user = await memberWithAccount({ gsuite_id: null });
+
+            const res = await activate(user);
+
+            expect(res.statusCode).toEqual(404);
+            expect(mock.workspaceStateChanges).toEqual([]);
+        });
+
+        test('should return 422 if the member is suspended in MyAEGEE', async () => {
+            const user = await memberWithAccount({ active: false });
+
+            const res = await activate(user);
+
+            expect(res.statusCode).toEqual(422);
+            expect(mock.workspaceStateChanges).toEqual([]);
+        });
+
+        test('should return 422 if the member is in no body', async () => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+
+            const res = await activate(user);
+
+            expect(res.statusCode).toEqual(422);
+            expect(mock.workspaceStateChanges).toEqual([]);
+        });
+
+        test('should pass on a Google refusal', async () => {
+            mock.mockAll({ googleWorkspace: { suspendError: true } });
+            const user = await memberWithAccount();
+
+            const res = await activate(user);
+
+            expect(res.statusCode).toEqual(403);
+            expect(res.body.message).toContain('org unit');
+        });
+    });
 });
