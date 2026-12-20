@@ -1,3 +1,7 @@
+{
+	metrics
+}
+
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_FRONTEND}{$BASE_URL} {
 	handle /api/core/metrics* {
 		basic_auth {
@@ -185,7 +189,7 @@
 }
 
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_RABBITMQ}{$BASE_URL} {
-	reverse_proxy rabbitmq:15672
+	reverse_proxy rabbit:15672
 }
 
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_MAILPIT}{$BASE_URL} {
@@ -193,6 +197,12 @@
 }
 
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_METRICS}{$BASE_URL} {
+	handle /metrics {
+		basic_auth {
+			admin {env.PW_TRAEFIK}
+		}
+		metrics
+	}
 	handle /ext-metrics/cadvisor* {
 		basic_auth {
 			admin {env.PW_TRAEFIK}

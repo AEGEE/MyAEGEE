@@ -208,6 +208,15 @@ if [[ "${MYAEGEE_ENV}" != "production" && "${MYAEGEE_ENV}" != "development" ]]; 
   exit 1
 fi
 
+# Production keeps HTTPS when .env has no scheme. Local stacks stay on HTTP.
+if [[ -z "${CADDY_SITE_SCHEME+x}" ]]; then
+  if [[ "${MYAEGEE_ENV}" == "production" ]]; then
+    export CADDY_SITE_SCHEME=""
+  else
+    export CADDY_SITE_SCHEME="http://"
+  fi
+fi
+
 # caddy: Caddy routes my.<BASE_URL> to the containers (Docker-only, Vagrant, production).
 # traefik: accepted as an alias of caddy for older .env files.
 # devserver: no edge gateway; the frontend dev server on http://localhost:${FRONTEND_PORT}

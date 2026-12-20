@@ -35,13 +35,14 @@ trap 'exit 143' TERM
 # classic image store. --load only supports a single architecture in that store.
 docker buildx create --name "$builder" --driver docker-container
 docker buildx inspect "$builder" --bootstrap
-set -- --builder "$builder" --provenance=false --sbom=false \
+set -- --provenance=false --sbom=false \
     --build-arg PACKAGE_VERSION=0.0.0-ci -f "$dockerfile"
 if [ -n "$target" ]; then set -- "$@" --target "$target"; fi
-docker buildx build "$@" --platform linux/amd64,linux/arm64 \
+docker buildx build --builder "$builder" "$@" --platform linux/amd64,linux/arm64 \
     --output "type=oci,dest=$archive" .
 
 for arch in amd64 arm64; do
+    # The docker-container builder cannot --load into the local daemon.
     docker buildx build "$@" --platform "linux/$arch" --load --tag "$image:$arch" .
     case "$app" in
         frontend)
