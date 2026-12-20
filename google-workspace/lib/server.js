@@ -38,6 +38,10 @@ async function startServer() {
                 console.warn('WARNING: production is still using the test org unit /gsuiteWrapperTest. '
                     + 'Set GOOGLE_WORKSPACE_ORG_UNIT and GOOGLE_WORKSPACE_RESTRICT_TO_ORG_UNIT in .env.');
             }
+            if (process.env.NODE_ENV === 'production' && config.restrictToOrgUnit) {
+                console.warn(`WARNING: production refuses to suspend/activate accounts outside ${config.orgUnitPath}. `
+                    + 'Set GOOGLE_WORKSPACE_RESTRICT_TO_ORG_UNIT=false in .env.');
+            }
             res();
         });
 

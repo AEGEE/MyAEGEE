@@ -30,6 +30,19 @@ punctuation removed. The MyAEGEE user id is stored in the account's `externalIds
 | `restrictToOrgUnit` | `GOOGLE_WORKSPACE_RESTRICT_TO_ORG_UNIT` | `true`: suspend/activate refuse accounts outside `orgUnitPath` |
 | `domain` | `GOOGLE_WORKSPACE_DOMAIN` | `aegee.eu` |
 
+The org unit defaults are for testing only. The root `.env` of the **production** server must set:
+
+```bash
+# full path of the org unit, starting with /
+GOOGLE_WORKSPACE_ORG_UNIT=/<real org unit>
+# existing accounts may live in other org units
+GOOGLE_WORKSPACE_RESTRICT_TO_ORG_UNIT=false
+```
+
+Then, from the repo root, recreate the container:
+`./helper.sh --docker -- up -d --build --force-recreate google-workspace`.
+The service logs the org unit in use at startup, and warns if production still has either testing value.
+
 Secrets (gitignored, copy them from the `.example` files):
 - `lib/config/myaegee-serviceaccount.json`: the service account key from Google Cloud console
 - `lib/config/secrets.json`: `delegatedUser` (the admin the service account impersonates) and `customer_ID`
