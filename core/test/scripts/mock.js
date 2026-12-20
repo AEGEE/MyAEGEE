@@ -35,6 +35,20 @@ exports.mockMailer = (options) => {
 exports.mockGoogleWorkspace = (options) => {
     const scope = nock(`${config.google_workspace.url}:${config.google_workspace.port}`).persist();
 
+    // PUT /account/:email/suspend|activate: echoes the new suspended state.
+    const accountState = /\/account\/[^/]+\/(suspend|activate)$/;
+    if (options.suspendError) {
+        scope.put(accountState).reply(403, { success: false, message: 'Account is outside the org unit.' });
+    } else {
+        scope.put(accountState).reply(200, (uri) => ({
+            success: true,
+            data: {
+                primaryEmail: decodeURIComponent(uri.split('/')[2]),
+                suspended: uri.endsWith('/suspend')
+            }
+        }));
+    }
+
     if (options.netError) {
         return scope.post('/account').replyWithError('Some random error.');
     }

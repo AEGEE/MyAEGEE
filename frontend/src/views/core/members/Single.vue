@@ -351,7 +351,8 @@ export default {
       this.$buefy.dialog.confirm({
         title: active ? 'Suspend user' : 'Activate user',
         message:
-          'Are you sure you want to <b>' + (active ? 'suspend' : 'activate') + '</b> this user?',
+          'Are you sure you want to <b>' + (active ? 'suspend' : 'activate') + '</b> this user?'
+          + (this.user.gsuite_id ? ' Their Google Workspace account (' + this.user.gsuite_id + ') will be ' + (active ? 'suspended' : 'activated') + ' too.' : ''),
         confirmText: active ? 'Suspend user' : 'Activate user',
         type: active ? 'is-danger' : 'is-primary',
         icon: active ? 'exclamation-circle' : 'plus-circle',
@@ -368,6 +369,14 @@ export default {
         .then((response) => {
           this.user.active = response.data.data.active
           this.$root.showSuccess('User is ' + (this.user.active ? 'activated.' : 'suspended.'))
+
+          // core mirrors the change onto the @aegee.eu account (null if there is none)
+          const workspace = response.data.workspace
+          if (workspace && workspace.synced) {
+            this.$root.showSuccess(workspace.message)
+          } else if (workspace) {
+            this.$root.showWarning('MyAEGEE was updated, but the Google Workspace account was not: ' + workspace.message)
+          }
           this.isSwitchingStatus = false
         })
         .catch((err) => {

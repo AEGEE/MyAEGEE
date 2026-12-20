@@ -345,4 +345,76 @@ describe('Google Workspace accounts', () => {
             expect(userFromDb.gsuite_id).toEqual(null);
         });
     });
+
+    describe('PUT /members/:user_id/active (suspend/activate in both systems)', () => {
+        const setActive = async (user, active) => {
+            const admin = await generator.createUser({ superadmin: true });
+            const token = await generator.createAccessToken(admin);
+            await generator.createPermission({ scope: 'global', action: 'update_active', object: 'member' });
+
+            return request({
+                uri: '/members/' + user.id + '/active',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: { active }
+            });
+        };
+
+        test('should suspend the Google account when suspending the user', async () => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+
+            const res = await setActive(user, false);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.active).toEqual(false);
+            expect(res.body.workspace.synced).toEqual(true);
+            expect(res.body.workspace.message).toContain('suspended');
+        });
+
+        test('should activate the Google account when activating the user', async () => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu', active: false });
+
+            const res = await setActive(user, true);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.active).toEqual(true);
+            expect(res.body.workspace.synced).toEqual(true);
+            expect(res.body.workspace.message).toContain('activated');
+        });
+
+        test('should not call google-workspace if the status does not change', async () => {
+            // A pending (suspended) Google account must not get activated by re-sending active=true.
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu', active: true });
+
+            const res = await setActive(user, true);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.workspace).toEqual(null);
+        });
+
+        test('should not call google-workspace if the user has no Google account', async () => {
+            const user = await generator.createUser({ gsuite_id: null });
+
+            const res = await setActive(user, false);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.active).toEqual(false);
+            expect(res.body.workspace).toEqual(null);
+        });
+
+        test('should still suspend in MyAEGEE if Google fails, and report it', async () => {
+            mock.mockAll({ googleWorkspace: { suspendError: true } });
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+
+            const res = await setActive(user, false);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.active).toEqual(false);
+            expect(res.body.workspace.synced).toEqual(false);
+            expect(res.body.workspace.message).toContain('org unit');
+
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.active).toEqual(false);
+        });
+    });
 });

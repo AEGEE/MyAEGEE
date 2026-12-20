@@ -9,6 +9,7 @@ const helpers = require('../lib/helpers');
 const errors = require('../lib/errors');
 const mailer = require('../lib/mailer');
 const googleWorkspace = require('../lib/google-workspace');
+const logger = require('../lib/logger');
 const { sequelize, Sequelize } = require('../lib/sequelize');
 
 exports.listAllUsers = async (req, res) => {
@@ -188,10 +189,24 @@ exports.setUserActive = async (req, res) => {
         return errors.makeForbiddenError(res, 'Permission update_active:member is required, but not present.');
     }
 
+    const wasActive = req.currentUser.active;
     await req.currentUser.update({ active: req.body.active });
+
+    // One button, two effects: mirror the change onto the @aegee.eu account.
+    // Only on an actual change, so re-sending active=true cannot activate a
+    // Google account that is still waiting for an admin's approval.
+    let workspace = null;
+    if (req.currentUser.active !== wasActive) {
+        workspace = await googleWorkspace.syncActive(req.currentUser, req.currentUser.active);
+        if (workspace && !workspace.synced) {
+            logger.warn({ user_id: req.currentUser.id, error: workspace.message }, 'Could not sync active status to Google Workspace');
+        }
+    }
+
     return res.json({
         success: true,
-        data: req.currentUser
+        data: req.currentUser,
+        workspace
     });
 };
 
