@@ -30,6 +30,13 @@ async function startServer() {
         const localApp = server.listen(config.port, () => {
             app = localApp;
             console.log(`Up and running on port ${config.port}`);
+            console.log(`Org unit: ${config.orgUnitPath} (restricted to it: ${config.restrictToOrgUnit})`);
+            // Production must set GOOGLE_WORKSPACE_ORG_UNIT and
+            // GOOGLE_WORKSPACE_RESTRICT_TO_ORG_UNIT=false in its .env
+            if (process.env.NODE_ENV === 'production' && config.orgUnitPath === '/gsuiteWrapperTest') {
+                console.warn('WARNING: production is still using the test org unit /gsuiteWrapperTest. '
+                    + 'Set GOOGLE_WORKSPACE_ORG_UNIT and GOOGLE_WORKSPACE_RESTRICT_TO_ORG_UNIT in .env.');
+            }
             res();
         });
 
