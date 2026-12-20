@@ -14,10 +14,10 @@ make build-dev
 make test
 
 # Inspect sent emails
-open http://mail.appserver.test   # Mailpit web UI
+open http://mailpit.localhost   # Mailpit web UI
 
 # Inspect RabbitMQ queues and exchanges
-open http://rabbit.appserver.test  # RabbitMQ management UI (guest / guest)
+open http://rabbit.localhost  # RabbitMQ management UI (guest / guest)
 
 # Stop the stack
 make down

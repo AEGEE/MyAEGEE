@@ -1,6 +1,6 @@
 # Monorepo train plan
 
-- Status: **Phase 0 and Phase 1 complete. Inherited production audit findings and the Vue CLI `node-ipc` Node 26 mismatch are documented and deferred.**
+- Status: **Phase 0 and Phase 1 complete. Phase 2 local infra moves are implemented on `feature/monorepo-phase-2`. Local Compose smoke passed; CI has not run on this branch yet.**
 - Date: 2026-12-10 (review updated 2026-12-20)
 - Source decisions: ADR-0001 (pnpm, no Nx), ADR-0005 (Docker-only local dev), ADR-0006 (`apps` / `libs` / `infra`), ADR-0011 (platform phase, then pilot)
 - Adjacent decisions intentionally kept for later: ADR-0007 (Oxlint/oxfmt), ADR-0008 (Drizzle, pilot discounts), ADR-0009 (Postgres 18), ADR-0014 (release-please)
@@ -18,6 +18,9 @@ In scope:
 - Build Node service images from one Dockerfile with `--build-arg APP=<name>`.
 - Update CircleCI, Dependabot, Codecov, semantic-release, docs and local scripts for the new paths.
 - Remove nested `package-lock.json` files and the root npm lockfile.
+- Do not keep stale files. After a move or deletion, old folders, shims, dual
+  paths, unused scripts, dead env vars, and leftover docs go away in the same
+  change. Git history is enough for archaeology.
 
 Out of scope (separate trains):
 
@@ -28,7 +31,6 @@ Out of scope (separate trains):
 - Vue 2 -> React (ADR-0016).
 - Prod/ITC infrastructure (ADR-0003).
 - Replacing semantic-release with release-please (ADR-0014); keep existing release wiring working until that train.
-- Deleting Vagrant files (ADR-0005) beyond what the local-dev cleanup already covers.
 
 ## Current state (Phase 1 branch snapshot)
 
@@ -41,8 +43,8 @@ Out of scope (separate trains):
 - Every Node app still has its own Dockerfile, but all seven now build from the root
   context with the root pnpm lockfile (Phase 1). ADR-0006/0011 target one shared
   Node-service Dockerfile in Phase 4.
-- Root config still centers Vagrant and root scripts (`Makefile`, `helper.sh`,
-  `start.sh`), while ADR-0005 expects Compose with optional host apps and deletes Vagrant files.
+- Vagrant files are deleted in Phase 2. Root scripts (`Makefile`, `helper.sh`,
+  `start.sh`) still wrap Compose until a later local-dev cleanup.
 
 ## Target layout
 
@@ -70,18 +72,14 @@ infra/
   compose/
     base.yml
     stacks/
-      dev-tools.yml
-      monitor-agents.yml
-      pass-manager.yml
-      survey.yml
-      url-shortener.yml
+      compose.dev-tools.yml
+      compose.pass-manager.yml
+      compose.survey.yml
   docker/
     node-service/Dockerfile
     nginx-static/Dockerfile
   gateways/
-  monitor/
   scripts/
-  iac/                  # placeholder until real IaC exists
 docs/
 ```
 
@@ -106,18 +104,19 @@ Root keeps only config files, `docs/`, `.env`, and the local `secrets/` folder.
 | `packages/backend-test-utils/` | `libs/backend-test-utils/` | Add `package.json`, `@myaegee/backend-test-utils` |
 | `docker/nginx-static/` | `infra/docker/nginx-static/` | Shared nginx image |
 | `gateways/` | `infra/gateways/` | Includes the `portal/files` submodule path |
-| `monitor/` | `infra/monitor/` | Compose + Logstash config |
-| `monitor-agents/docker/` | `infra/compose/stacks/monitor-agents.yml` | Compose-only stack |
-| `dev-tools/docker/` | `infra/compose/stacks/dev-tools.yml` | Compose-only stack |
-| `pass-manager/docker/` | `infra/compose/stacks/pass-manager.yml` | Compose-only stack |
-| `survey/docker/` | `infra/compose/stacks/survey.yml` | Compose-only stack |
+| `monitor/` | deleted | ADR-0019: old monitoring stack, not moved |
+| `monitor-agents/` | deleted | ADR-0019: old host metrics and log shipping, not moved |
+| `dev-tools/docker/` | `infra/compose/stacks/compose.dev-tools.yml` | Compose-only stack. Filename stays Dependabot-readable |
+| `pass-manager/docker/` | `infra/compose/stacks/compose.pass-manager.yml` | Compose-only stack. Runtime vault data stays in ignored `pass-manager/docker/bw-data/` |
+| `survey/docker/` | `infra/compose/stacks/compose.survey.yml` | Compose-only stack |
 | `url-shortener/docker/` | removed | ADR-0009 amendment: YOURLS stack removed, not moved |
 | `scripts-server/` | `infra/scripts/` | Ops scripts, including Python notifier |
 | `scripts-vagrant_provision/` | delete | ADR-0005 amendment: Vagrant files/scripts deleted |
-| `tests/LocalLoopbackTest/` | delete / `infra/scripts/tests/` | Remove old loopback test (ADR-0006 amendment) |
+| `tests/LocalLoopbackTest/` | delete | ADR-0006 amendment: remove old loopback test |
 | `base-docker-compose.yml` | `infra/compose/base.yml` | Root compose entrypoint can include it |
 | `docker/*/Dockerfile` | `infra/docker/` | Node images become one Dockerfile |
-| `Vagrantfile*`, `Makefile`, `helper.sh`, `start.sh` | Separate local-dev cleanup | ADR-0005 deletes Vagrant; Make/helper/start.sh cleanup is separate |
+| `Vagrantfile*`, `run_as_win_administrator.bat` | delete | ADR-0005: Vagrant is deleted in Phase 2 |
+| `Makefile`, `helper.sh`, `start.sh` | Path updates only | Full Make/helper/start cleanup stays later |
 
 ## Phase plan
 
@@ -125,6 +124,10 @@ Each phase is a PR (or a small stack of PRs) that leaves `stable` green. Do not
 combine a path move with an ORM, DB, or lint migration. Stop test processes and
 remove temporary test containers after verification; preserve existing volumes
 and any services not started for the test.
+
+Do not keep stale files. Deprecated code, unused scripts, old compose or docs
+paths, move-only shims, and leftover folders are deleted in the same PR as the
+replacement. Do not leave dual trees or commented-out leftovers for later cleanup.
 
 ### Phase 0 - Baseline and decisions
 
@@ -336,21 +339,38 @@ the later frontend and ORM trains. Phase 2 path moves stay untouched.
 ### Phase 2 - Move `infra` first (no app code)
 
 Non-Node folders are safer to move and prove the path-update process.
+This phase is local infra only. Cloud and ITC stay in the private infra repo.
+Work lives on `feature/monorepo-phase-2`, branched from `feature/monorepo`.
 
-- [ ] Coordinate a brief freeze of path-sensitive work immediately before the
-  first move; refresh the green `origin/stable` baseline at that time.
-- [ ] `git mv` gateways, monitor, docker, scripts-server, and compose-only stacks
-  into `infra/` using the move map.
-- [ ] Collapse `base-docker-compose.yml` and per-stack compose into
-  `infra/compose/base.yml` + `infra/compose/stacks/*.yml`.
-- [ ] Update `.gitmodules` for `infra/gateways/docker/portal/files`.
-- [ ] Update compose includes, `.env.example` paths, root helper/start scripts,
+- [x] Coordinate a brief freeze of path-sensitive work immediately before the
+  first move. Phase 1 is not on `stable`, so this branch starts from
+  `feature/monorepo` at `192d76650` rather than a new `origin/stable` refresh.
+- [x] `git mv` gateways, docker, scripts-server, and compose-only stacks
+  into `infra/` using the move map. Delete monitor, monitor-agents, YOURLS,
+  Vagrant, and LocalLoopbackTest instead of moving them.
+- [x] Collapse `base-docker-compose.yml` and per-stack compose into
+  `infra/compose/base.yml` + `infra/compose/stacks/compose.*.yml`.
+- [x] Update `.gitmodules` for `infra/gateways/docker/portal/files`.
+- [x] Update compose includes, `.env.example` paths, root helper/start scripts,
   CI Docker paths, and Dependabot docker/docker-compose directories.
-- [ ] Keep image tags and service names unchanged in this phase. No Postgres bump.
-- [ ] Move `docker/nginx-static` to `infra/docker/nginx-static` and update its
+- [x] Keep image tags and service names unchanged in this phase. No Postgres bump.
+- [x] Move `docker/nginx-static` to `infra/docker/nginx-static` and update its
   Dependabot ignore entry.
+- [x] Delete stale copies, unused scripts, dead env vars, and docs that still
+  point at the old paths in the same change.
 
-Exit: local Compose still starts the same services; only paths changed.
+Local close-out on 2026-12-20: Compose config, nginx-static build, portal
+submodule build, and a default WSL 2 stack start succeeded. Frontend and
+core/events/statutory/summeruniversity/discounts/network/mailer healthchecks
+returned 200 through Caddy. Postgres volumes were preserved. Caddy and the
+portal now use the `infra/gateways/docker/` paths directly, so old
+`PATH_GATEWAYS=gateways/docker/` values in existing `.env` files do not break
+startup. Bitwarden still mounts `pass-manager/docker/bw-data/`. CI on this
+branch has not run yet.
+
+Exit: local Compose still starts the remaining default services, with paths
+under `infra/`, the deleted stacks gone, and no stale copies of the moved or
+deleted files left in the tree.
 
 ### Phase 3 - Move `apps` and `libs`
 
@@ -433,7 +453,9 @@ workspace from a subdirectory.
   commands, no `vagrant up` as the default.
 - [ ] Update `docs/testing/*` path references.
 - [ ] Update `docs/adr/README.md` and ADR-0006 related-source paths.
-- [ ] Delete stale generated files, nested lockfiles, and move-only shims.
+- [ ] Delete any remaining stale generated files, nested lockfiles, and
+  move-only shims. Do not keep deprecated code or leftover paths from earlier
+  phases.
 - [ ] Add a short "where do I put code?" section to CONTRIBUTING.
 
 Exit: a new contributor can clone, install pnpm 12.28.0 (`npm install -g pnpm@12.28.0`),
@@ -474,7 +496,8 @@ least once.
 | Docker build context gets huge | Root context with `.dockerignore`; copy only the app and its filtered workspace deps. Pilot on one app. |
 | CI path edits break release jobs | Update release and Docker jobs in the same PR as the move; use `git grep` for the old path. |
 | Submodule breaks in `gateways` move | Update `.gitmodules` and re-run `git submodule sync`; verify shallow clones in CI. |
-| Two trees during migration | Avoid long-lived dual paths. Move a whole folder and update all references in one PR. |
+| Two trees during migration | Avoid long-lived dual paths. Move a whole folder and update all references in one PR. Delete the old tree in that same PR. |
+| Stale files after a move | Do not keep deprecated code, unused scripts, old compose or docs paths, or leftover folders. Git history is enough. |
 | Nx pressure returns | Keep task names script-based; if needed, Nx can be added later without undoing pnpm. |
 
 ## Decisions needed before Phase 1
@@ -489,7 +512,7 @@ Recommended defaults in bold:
 | `packages/backend-test-utils` package name | **`@myaegee/backend-test-utils`** |
 | Compose entrypoint | **Root `compose.yaml` includes `infra/compose/base.yml`** |
 | `secrets/` location | **Stay at repo root as ignored local state** |
-| Vagrant files | **Keep during this train; remove in the local-dev cleanup** |
+| Vagrant files | **Delete in Phase 2** (ADR-0005). Do not keep them as archaeology |
 | One Dockerfile rollout | **Pilot `core`, then batch the other APIs** |
 
 ## Open questions
