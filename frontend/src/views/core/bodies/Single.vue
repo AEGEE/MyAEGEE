@@ -408,7 +408,8 @@ export default {
         isDeleting ? 'delete' : 'restore'
       }</b> this body?`
       if (isDeleting) {
-        message += 'This action cannot be undone.'
+        message += ' This action cannot be undone.'
+          + ' Members who have no other body will get their Google Workspace (@aegee.eu) account suspended.'
       }
 
       this.$buefy.dialog.confirm({
@@ -428,10 +429,12 @@ export default {
         .put(this.services['core'] + '/bodies/' + this.$route.params.id + '/status', {
           status: newStatus
         })
-        .then(() => {
+        .then((response) => {
           this.isLoading = false
           this.$root.showSuccess(isDeleting ? 'Body is deleted.' : 'Body is restored')
           this.body.status = newStatus
+          // Members who had no other body got their @aegee.eu account suspended.
+          this.$root.showGoogleWorkspaceResult(response.data)
         })
         .catch((err) => {
           this.isLoading = false
@@ -479,7 +482,8 @@ export default {
       this.$buefy.dialog.confirm({
         title: 'Leaving a body',
         message:
-          'Are you sure you want to <b>leave</b> this body? You will probably not be able to join later.',
+          'Are you sure you want to <b>leave</b> this body? You will probably not be able to join later.'
+          + ' If it is your last body, your Google Workspace (@aegee.eu) account will be suspended.',
         confirmText: 'Leave body',
         type: 'is-danger',
         hasIcon: true,

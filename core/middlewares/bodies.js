@@ -91,6 +91,7 @@ exports.setBodyStatus = async (req, res) => {
     }
 
     // TODO: delete all the payments if the body is deleted.
+    let formerMemberIds = [];
     await sequelize.transaction(async (t) => {
         await req.currentBody.update({ status: req.body.status }, { transaction: t });
         if (req.currentBody.status !== 'deleted') {
@@ -98,16 +99,25 @@ exports.setBodyStatus = async (req, res) => {
         }
 
         // Deleting all the stuff related to body.
+        const memberships = await BodyMembership.findAll({ where: { body_id: req.currentBody.id }, transaction: t });
+        formerMemberIds = memberships.map((membership) => membership.user_id);
+
         await JoinRequest.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
         await BodyMembership.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
         await Circle.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
         await Payment.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
     });
 
-    return res.json({
-        success: true,
-        data: req.currentBody
-    });
+    // Members for whom this was the last body lose their @aegee.eu account
+    // (suspended, never deleted). Sequential, to go easy on the Google API.
+    const response = { success: true, data: req.currentBody };
+    for (const userId of formerMemberIds) {
+        // eslint-disable-next-line no-await-in-loop
+        const workspace = await googleWorkspace.afterLeavingBody(userId);
+        googleWorkspace.addToResponse(response, workspace);
+    }
+
+    return res.json(response);
 };
 
 exports.createMember = async (req, res) => {
