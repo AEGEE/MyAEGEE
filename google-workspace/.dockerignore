@@ -1,0 +1,7 @@
+node_modules/
+docker/
+test/
+*.md
+compose.yaml
+lib/config/myaegee-serviceaccount.json
+lib/config/secrets.json

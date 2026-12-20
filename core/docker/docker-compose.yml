@@ -33,6 +33,7 @@ services:
             LISTSERV_EMAIL: "${LISTSERV_EMAIL}"
             LISTSERV_ENDPOINT: "${LISTSERV_ENDPOINT}"
             LISTSERV_TOKEN: "${LISTSERV_TOKEN}"
+            GOOGLE_WORKSPACE_ENABLED: "${GOOGLE_WORKSPACE_ENABLED}"
         healthcheck:
             test: ["CMD", "curl", "-f", "http://localhost:8084/healthcheck"]
             interval: 30s

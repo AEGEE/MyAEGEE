@@ -3,6 +3,7 @@ const helpers = require('../lib/helpers');
 const constants = require('../lib/constants');
 const errors = require('../lib/errors');
 const { sequelize } = require('../lib/sequelize');
+const googleWorkspace = require('../lib/google-workspace');
 
 exports.listAllBodies = async (req, res) => {
     if (req.query.all) {
@@ -90,6 +91,7 @@ exports.setBodyStatus = async (req, res) => {
     }
 
     // TODO: delete all the payments if the body is deleted.
+    let formerMemberIds = [];
     await sequelize.transaction(async (t) => {
         await req.currentBody.update({ status: req.body.status }, { transaction: t });
         if (req.currentBody.status !== 'deleted') {
@@ -97,16 +99,25 @@ exports.setBodyStatus = async (req, res) => {
         }
 
         // Deleting all the stuff related to body.
+        const memberships = await BodyMembership.findAll({ where: { body_id: req.currentBody.id }, transaction: t });
+        formerMemberIds = memberships.map((membership) => membership.user_id);
+
         await JoinRequest.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
         await BodyMembership.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
         await Circle.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
         await Payment.destroy({ where: { body_id: req.currentBody.id }, transaction: t });
     });
 
-    return res.json({
-        success: true,
-        data: req.currentBody
-    });
+    // Members for whom this was the last body lose their @aegee.eu account
+    // (suspended, never deleted). Sequential, to go easy on the Google API.
+    const response = { success: true, data: req.currentBody };
+    for (const userId of formerMemberIds) {
+        // eslint-disable-next-line no-await-in-loop
+        const workspace = await googleWorkspace.afterLeavingBody(userId);
+        googleWorkspace.addToResponse(response, workspace);
+    }
+
+    return res.json(response);
 };
 
 exports.createMember = async (req, res) => {
@@ -118,20 +129,27 @@ exports.createMember = async (req, res) => {
 
     // Confirming user by default
     const password = await helpers.getRandomBytes(constants.TOKEN_LENGTH.PASSWORD);
-    const user = await User.create({
-        ...req.body,
-        password,
-        mail_confirmed_at: new Date()
-    }, {
-        fields: [
-            ...constants.FIELDS_TO_UPDATE.USER.CREATE,
-            'mail_confirmed_at'
-        ]
-    });
+    let membership;
 
-    const membership = await BodyMembership.create({
-        user_id: user.id,
-        body_id: req.currentBody.id
+    await sequelize.transaction(async (t) => {
+        const user = await User.create({
+            ...req.body,
+            password,
+            mail_confirmed_at: new Date()
+        }, {
+            fields: [
+                ...constants.FIELDS_TO_UPDATE.USER.CREATE,
+                'mail_confirmed_at'
+            ],
+            transaction: t
+        });
+
+        membership = await BodyMembership.create({
+            user_id: user.id,
+            body_id: req.currentBody.id
+        }, { transaction: t });
+
+        await googleWorkspace.ensureAccount(user, req.currentBody, t);
     });
 
     return res.json({

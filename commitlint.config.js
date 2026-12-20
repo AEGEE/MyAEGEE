@@ -20,6 +20,7 @@ module.exports = {
         'summeruniversity',
         'mailer',
         'gsuite-wrapper',
+        'google-workspace',
         
         // Infrastructure scopes (trigger all modules)
         'ci',

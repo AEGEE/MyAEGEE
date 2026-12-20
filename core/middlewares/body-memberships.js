@@ -8,6 +8,7 @@ const {
 const helpers = require('../lib/helpers');
 const { sequelize, Sequelize } = require('../lib/sequelize');
 const mailer = require('../lib/mailer');
+const googleWorkspace = require('../lib/google-workspace');
 const constants = require('../lib/constants');
 const errors = require('../lib/errors');
 const config = require('../config');
@@ -152,6 +153,8 @@ exports.createMembership = async (req, res) => {
         );
 
         if (bodyCount === 0) {
+            await googleWorkspace.ensureAccount(user, req.currentBody, t);
+
             await mailer.sendMail({
                 to: user.notification_email,
                 subject: constants.MAIL_SUBJECTS.NEW_MEMBER,
@@ -209,30 +212,13 @@ exports.deleteMembership = async (req, res) => {
 
     await req.currentBodyMembership.destroy();
 
-    const bodyCount = await BodyMembership.count({
-        where: { user_id: req.currentBodyMembership.user_id },
-    });
+    // Last body gone: suspend the @aegee.eu account. A Google failure does not
+    // block; it comes back as google_workspace_warning for the admin.
+    const response = { success: true, message: 'Membership is deleted' };
+    const workspace = await googleWorkspace.afterLeavingBody(req.currentBodyMembership.user_id);
+    googleWorkspace.addToResponse(response, workspace);
 
-    if (bodyCount === 0) {
-        const user = await User.findByPk(req.currentBodyMembership.user_id);
-
-        await mailer.sendMail({
-            to: config.google_workspace_notifications,
-            subject: constants.MAIL_SUBJECTS.WORKSPACE_DELETED_MEMBER,
-            template: 'workspace_deleted_member.html',
-            parameters: {
-                member_firstname: user.first_name,
-                member_lastname: user.last_name,
-                user_id: user.id,
-                member_workspace_email: user.gsuite_id,
-            },
-        });
-    }
-
-    return res.json({
-        success: true,
-        message: 'Membership is deleted',
-    });
+    return res.json(response);
 };
 
 exports.deleteOwnMembership = async (req, res) => {
@@ -246,8 +232,12 @@ exports.deleteOwnMembership = async (req, res) => {
 
     await bodyMembership.destroy();
 
-    return res.json({
-        success: true,
-        message: 'Membership is deleted.',
-    });
+    // Same as being removed: leaving the last body suspends the @aegee.eu
+    // account. The Google Workspace admins get mailed either way, so a member
+    // is not asked to fix a Google failure they have no access to.
+    const response = { success: true, message: 'Membership is deleted.' };
+    const workspace = await googleWorkspace.afterLeavingBody(req.user.id);
+    googleWorkspace.addToResponse(response, workspace);
+
+    return res.json(response);
 };

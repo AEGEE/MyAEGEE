@@ -176,6 +176,7 @@ export default {
       const message = 'Are you sure you want to <b>delete</b> '
         + member.user.first_name + ' ' + member.user.last_name
         + ' from this body? This action cannot be undone.'
+        + ' If it is their last body, their Google Workspace (@aegee.eu) account will be suspended.'
 
       this.$buefy.dialog.confirm({
         title: 'Deleting a member',
@@ -187,8 +188,10 @@ export default {
       })
     },
     deleteMember (member) {
-      this.axios.delete(this.services['core'] + '/bodies/' + this.$route.params.id + '/members/' + member.id).then(() => {
+      this.axios.delete(this.services['core'] + '/bodies/' + this.$route.params.id + '/members/' + member.id).then((response) => {
         this.$root.showSuccess('Member is deleted.')
+        // If it was their last body, core suspended their @aegee.eu account.
+        this.$root.showGoogleWorkspaceResult(response.data)
 
         const index = this.members.findIndex(m => m.id === member.id)
         this.members.splice(index, 1)

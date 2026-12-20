@@ -1,3 +1,4 @@
+import escapeHtml from 'lodash/escape'
 import sluggify from './sluggify'
 
 export default {
@@ -48,6 +49,26 @@ export default {
 
     // Otherwise, return error message.
     return this.showDanger(`${message}: ${error.message}`)
+  },
+  // core mirrors some member changes onto the @aegee.eu account and reports it
+  // in google_workspace_message / google_workspace_warning (newline-separated
+  // when several accounts were touched). A warning means the Google side needs
+  // a manual fix, so it stays open until the admin closes it.
+  showGoogleWorkspaceResult (data) {
+    if (data.google_workspace_message) {
+      this.showSuccess(data.google_workspace_message)
+    }
+    if (data.google_workspace_warning) {
+      this.$buefy.dialog.alert({
+        title: 'Google Workspace account not updated',
+        message: escapeHtml(data.google_workspace_warning).replace(/\n/g, '<br><br>'),
+        type: 'is-warning',
+        hasIcon: true,
+        icon: 'exclamation-triangle',
+        confirmText: 'OK, I will do it by hand',
+        canCancel: false
+      })
+    }
   },
   sluggify
 }

@@ -1,0 +1,6 @@
+{
+  "port": 8084,
+  "domain": "aegee.eu",
+  "orgUnitPath": "/gsuiteWrapperTest",
+  "restrictToOrgUnit": true
+}

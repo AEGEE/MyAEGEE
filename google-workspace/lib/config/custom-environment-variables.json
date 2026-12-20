@@ -1,0 +1,9 @@
+{
+  "port": "PORT",
+  "domain": "GOOGLE_WORKSPACE_DOMAIN",
+  "orgUnitPath": "GOOGLE_WORKSPACE_ORG_UNIT",
+  "restrictToOrgUnit": {
+    "__name": "GOOGLE_WORKSPACE_RESTRICT_TO_ORG_UNIT",
+    "__format": "boolean"
+  }
+}

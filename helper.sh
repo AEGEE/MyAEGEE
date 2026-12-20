@@ -105,6 +105,9 @@ compose_wrapper ()
         fi
     done
     command+=( "${@}" )
+    # Legacy docker-compose (v1) builds without BuildKit unless told otherwise,
+    # and then $BUILDPLATFORM in the Dockerfiles' FROM lines is empty.
+    export DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1
     if ( $verbose ); then
         echo -e "\n[MyAEGEE] Full command:\n${command[*]}\n"
     fi
