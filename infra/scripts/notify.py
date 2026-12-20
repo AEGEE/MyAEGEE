@@ -27,7 +27,7 @@ import slack_notifications as slack
 # }
 
 
-TOKEN_FILE = f'{os.path.realpath(os.path.dirname(__file__))}/../secrets/tokens.json'
+TOKEN_FILE = f'{os.path.realpath(os.path.dirname(__file__))}/../../secrets/tokens.json'
 
 def open_credentials_file():
     with open(TOKEN_FILE, encoding="utf-8") as tokens_json:

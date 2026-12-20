@@ -40,7 +40,7 @@ services:
 ### Local Build
 
 ```bash
-docker build -t aegee/nginx-static:latest docker/nginx-static/
+docker build -t aegee/nginx-static:latest infra/docker/nginx-static/
 ```
 
 ### CI/CD Build
@@ -56,7 +56,7 @@ The image is automatically built and pushed to Docker Hub when changes are merge
 To update to a newer nginx version:
 
 1. Check available versions at https://hub.docker.com/_/nginx
-2. Update the `FROM` line in `docker/nginx-static/Dockerfile`
+2. Update the `FROM` line in `infra/docker/nginx-static/Dockerfile`
 3. Update the version tags in `.circleci/config.yml` (search for `nginx-static-docker-build-and-push`)
 4. Update this README with the new version
 5. Test the build locally

@@ -1,20 +1,15 @@
-# NOTE: this file is only ever used by `make` being run on the GUEST
-#  Those commands are intended to be executed on the GUEST system,
-#  i.e. within the vagrant VM
+# Host helpers around helper.sh.
 
 # TODO: are all commands idempotent??? (do i want them to be?)
 
 include .env
 export $(shell sed 's/=.*//' .env)
 
-# docker-compose (v1) when it's installed, the Compose plugin otherwise.
-COMPOSE := $(shell command -v docker-compose >/dev/null 2>&1 && echo docker-compose || echo docker compose)
-
 .PHONY: default init build start bootstrap refresh live_refresh list debug config monitor stop down restart hard_restart \
         nuke_dev clean_docker_dangling_images clean_docker_images clean prune listen_frontend rebuild_frontend rebuild_core \
         rebuild_events rebuild_summeruniversity rebuild_statutory rebuild_discounts rebuild_mailer rebuild_network \
-	    bump install-agents remove-agents backup backup_core backup_events backup_discounts backup_network backup_summeruniversity \
-	    backup_statping backup_statistics backup_security backup_shortener backup_survey
+	    bump backup backup_core backup_events backup_discounts backup_network backup_summeruniversity \
+	    backup_security backup_survey
 
 default:
 	@echo 'Most common options are bootstrap, start, monitor, live_refresh, restart, nuke_dev, clean (cleans untagged/unnamed images)'
@@ -63,9 +58,6 @@ hard_restart: nuke_dev restart
 
 nuke_dev:   #docker-compose down -v #TODO if needed: make this nuke take into account the .env like in deploy
 	./helper.sh --nuke
-
-diagnostics:
-	/vagrant/scripts-vagrant_provision/diagnostics.sh
 
 # Cleanup
 clean_docker_dangling_images:
@@ -120,46 +112,30 @@ bump_and_commit:
 bump:
 	./helper.sh --bumpmodules
 
-# Monitors
-install-agents:
-	$(COMPOSE) -f gateways/docker/docker-compose.yml -f monitor-agents/docker/docker-compose.yml up -d caddy cadvisor node-exporter node-exporter-tunnel logstash-tunnel logspout
-
-remove-agents:
-	$(COMPOSE) -f monitor-agents/docker/docker-compose.yml down
-
 # Backups
 backup:
-	./scripts-server/dump.sh postgres-core postgres-events postgres-statutory postgres-discounts postgres-network postgres-summeruniversity
+	./infra/scripts/dump.sh postgres-core postgres-events postgres-statutory postgres-discounts postgres-network postgres-summeruniversity
 
 backup_core:
-	./scripts-server/dump.sh postgres-core
+	./infra/scripts/dump.sh postgres-core
 
 backup_events:
-	./scripts-server/dump.sh postgres-events
+	./infra/scripts/dump.sh postgres-events
 
 backup_statutory:
-	./scripts-server/dump.sh postgres-statutory
+	./infra/scripts/dump.sh postgres-statutory
 
 backup_discounts:
-	./scripts-server/dump.sh postgres-discounts
+	./infra/scripts/dump.sh postgres-discounts
 
 backup_network:
-	./scripts-server/dump.sh postgres-network
+	./infra/scripts/dump.sh postgres-network
 
 backup_summeruniversity:
-	./scripts-server/dump.sh postgres-summeruniversity
-
-backup_statping:
-	docker run --volumes-from=myaegee_statping_1 --entrypoint=/bin/bash nouchka/sqlite3 sqlite3 /app/statup.db ".backup '/app/statup.db.backup'" && docker cp myaegee_statping_1:/app/statup.db.backup "/opt/MyAEGEE/statup.db.backup-$(shell date +%Y-%m-%dT%H:%M)"
-
-backup_statistics:
-	echo "TODO: prometheus volume (not all of the data is important!)"
+	./infra/scripts/dump.sh postgres-summeruniversity
 
 backup_security:
 	./helper.sh --execute maria-bitwarden -- mysqldump -h"localhost" -u"warden" -p"$${PW_BITWARDEN}" bitwarden' > bitwarden_dump.sql.backup-$(shell date +%Y-%m-%dT%H:%M)
-
-backup_shortener:
-	./helper.sh --execute maria-yourls -- mysqldump -h"localhost" -u"yourls" -p"$${PW_YOURLS}" yourls' > yourls_dump.sql.backup-$(shell date +%Y-%m-%dT%H:%M)
 
 backup_survey:
 	./helper.sh --execute postgres-limesurvey -- pg_dump 'postgresql://postgres:$${PW_POSTGRES}@localhost/limesurvey' --inserts > limesurvey.sql.backup-$(shell date +%Y-%m-%dT%H:%M)

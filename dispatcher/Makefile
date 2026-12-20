@@ -19,15 +19,15 @@ help:
 	@echo "  format-check  - Check formatting without making changes"
 
 build-dev:
-	BASE_URL=appserver.test \
+	BASE_URL=localhost \
 	SUBDOMAIN_RABBITMQ=rabbit. \
-	SUBDOMAIN_MAILPIT=mail. \
+	SUBDOMAIN_MAILPIT=mailpit. \
 	PATH_DISPATCHER=./ \
 	COMPOSE_PROJECT_NAME=$(COMPOSE_PROJECT_NAME) \
 	docker-compose -f ./docker/docker-compose.yml -f ./docker/docker-compose.dev.yml up -d
 
 build:
-	BASE_URL=appserver.test \
+	BASE_URL=localhost \
 	SUBDOMAIN_RABBITMQ=rabbit. \
 	COMPOSE_PROJECT_NAME=$(COMPOSE_PROJECT_NAME) \
 	docker-compose -f ./docker/docker-compose.yml up -d

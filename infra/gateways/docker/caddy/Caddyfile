@@ -165,21 +165,6 @@
 	reverse_proxy swagger:8080
 }
 
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_GRAFANA}{$BASE_URL} {
-	reverse_proxy grafana:3000
-}
-
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_PROMETHEUS}{$BASE_URL} {
-	basic_auth {
-		admin {env.PW_TRAEFIK}
-	}
-	reverse_proxy prometheus:9090
-}
-
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_STATPING}{$BASE_URL} {
-	reverse_proxy statping:8080
-}
-
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_BITWARDEN}{$BASE_URL} {
 	reverse_proxy bitwarden:80
 }
@@ -203,22 +188,4 @@
 		}
 		metrics
 	}
-	handle /ext-metrics/cadvisor* {
-		basic_auth {
-			admin {env.PW_TRAEFIK}
-		}
-		uri strip_prefix /ext-metrics/cadvisor
-		reverse_proxy cadvisor:8080
-	}
-	handle /ext-metrics/node-exporter* {
-		basic_auth {
-			admin {env.PW_TRAEFIK}
-		}
-		uri strip_prefix /ext-metrics/node-exporter
-		reverse_proxy node-exporter-tunnel:5001
-	}
-}
-
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_SHORTENER}{$SHORTENER_DOMAIN} {
-	reverse_proxy yourls:80
 }

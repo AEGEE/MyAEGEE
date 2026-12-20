@@ -20,7 +20,7 @@ const internal = {
   '/media/summeruniversity': 'http://summeruniversity-static:80'
 }
 
-// CORS proxies that Traefik defines in gateways/docker/traefik/traefik.toml.*.
+// CORS proxies that Caddy defines in infra/gateways/docker/caddy/Caddyfile.
 const external = {
   '/services/jira-cors': 'https://myaegee.atlassian.net',
   '/services/calendar-cors': 'https://calendar.google.com',
