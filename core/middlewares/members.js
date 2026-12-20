@@ -195,19 +195,18 @@ exports.setUserActive = async (req, res) => {
     // One button, two effects: mirror the change onto the @aegee.eu account.
     // Only on an actual change, so re-sending active=true cannot activate a
     // Google account that is still waiting for an admin's approval.
-    let workspace = null;
+    // A Google failure never blocks: MyAEGEE is already updated, and the
+    // failure goes back as google_workspace_warning for the admin to act on.
+    const response = { success: true, data: req.currentUser };
     if (req.currentUser.active !== wasActive) {
-        workspace = await googleWorkspace.syncActive(req.currentUser, req.currentUser.active);
+        const workspace = await googleWorkspace.syncActive(req.currentUser, req.currentUser.active);
         if (workspace && !workspace.synced) {
             logger.warn({ user_id: req.currentUser.id, error: workspace.message }, 'Could not sync active status to Google Workspace');
         }
+        googleWorkspace.addToResponse(response, workspace);
     }
 
-    return res.json({
-        success: true,
-        data: req.currentUser,
-        workspace
-    });
+    return res.json(response);
 };
 
 exports.setUserSuperadmin = async (req, res) => {

@@ -19,7 +19,9 @@ const config = {
             // google-workspace service cannot create the account.
             enabled: process.env.GOOGLE_WORKSPACE_ENABLED === 'true',
             url: 'http://google-workspace',
-            port: 8084
+            port: 8084,
+            // ms; a hanging Google call must not hang the MyAEGEE request
+            timeout: 15000
         },
         listserv_email: process.env.LISTSERV_EMAIL || 'listserv@example.com',
         listserv_endpoint: process.env.LISTSERV_ENDPOINT || 'https://lists.example.com/subscribe',

@@ -367,8 +367,8 @@ describe('Google Workspace accounts', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.active).toEqual(false);
-            expect(res.body.workspace.synced).toEqual(true);
-            expect(res.body.workspace.message).toContain('suspended');
+            expect(res.body.google_workspace_message).toContain('suspended');
+            expect(res.body).not.toHaveProperty('google_workspace_warning');
         });
 
         test('should activate the Google account when activating the user', async () => {
@@ -378,8 +378,8 @@ describe('Google Workspace accounts', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.active).toEqual(true);
-            expect(res.body.workspace.synced).toEqual(true);
-            expect(res.body.workspace.message).toContain('activated');
+            expect(res.body.google_workspace_message).toContain('activated');
+            expect(res.body).not.toHaveProperty('google_workspace_warning');
         });
 
         test('should not call google-workspace if the status does not change', async () => {
@@ -389,7 +389,8 @@ describe('Google Workspace accounts', () => {
             const res = await setActive(user, true);
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.workspace).toEqual(null);
+            expect(res.body).not.toHaveProperty('google_workspace_message');
+            expect(res.body).not.toHaveProperty('google_workspace_warning');
         });
 
         test('should not call google-workspace if the user has no Google account', async () => {
@@ -399,7 +400,8 @@ describe('Google Workspace accounts', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.active).toEqual(false);
-            expect(res.body.workspace).toEqual(null);
+            expect(res.body).not.toHaveProperty('google_workspace_message');
+            expect(res.body).not.toHaveProperty('google_workspace_warning');
         });
 
         test('should still suspend in MyAEGEE if Google fails, and report it', async () => {
@@ -410,11 +412,210 @@ describe('Google Workspace accounts', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.active).toEqual(false);
-            expect(res.body.workspace.synced).toEqual(false);
-            expect(res.body.workspace.message).toContain('org unit');
+            expect(res.body).not.toHaveProperty('google_workspace_message');
+            expect(res.body.google_workspace_warning).toContain('org unit');
+            expect(res.body.google_workspace_warning).toContain('Google Admin console');
 
             const userFromDb = await User.findByPk(user.id);
             expect(userFromDb.active).toEqual(false);
+        });
+
+        test('should still activate in MyAEGEE if google-workspace is unreachable, and report it', async () => {
+            mock.mockAll({ googleWorkspace: { suspendNetError: true } });
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu', active: false });
+
+            const res = await setActive(user, true);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.active).toEqual(true);
+            expect(res.body.google_workspace_warning).toContain('ECONNREFUSED');
+            expect(res.body.google_workspace_warning).toContain('activate it by hand');
+
+            const userFromDb = await User.findByPk(user.id);
+            expect(userFromDb.active).toEqual(true);
+        });
+    });
+
+    describe('when a member loses a body (suspend on the last one)', () => {
+        const removeFromBody = async (body, membership) => {
+            const admin = await generator.createUser({ superadmin: true });
+            const token = await generator.createAccessToken(admin);
+            await generator.createPermission({ scope: 'global', action: 'delete_member', object: 'body' });
+
+            return request({
+                uri: '/bodies/' + body.id + '/members/' + membership.id,
+                method: 'DELETE',
+                headers: { 'X-Auth-Token': token.value }
+            });
+        };
+
+        const leaveBody = async (body, user) => {
+            const token = await generator.createAccessToken(user);
+
+            return request({
+                uri: '/bodies/' + body.id + '/members',
+                method: 'DELETE',
+                headers: { 'X-Auth-Token': token.value }
+            });
+        };
+
+        const deleteBody = async (body) => {
+            const admin = await generator.createUser({ superadmin: true });
+            const token = await generator.createAccessToken(admin);
+            await generator.createPermission({ scope: 'global', action: 'delete', object: 'body' });
+
+            return request({
+                uri: '/bodies/' + body.id + '/status',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: { status: 'deleted' }
+            });
+        };
+
+        const workspaceMails = () => mock.sentMails.filter((mail) => mail.template === 'workspace_deleted_member.html');
+
+        test('removing a member from their last body suspends the account', async () => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+            const body = await generator.createBody();
+            const membership = await generator.createBodyMembership(body, user);
+
+            const res = await removeFromBody(body, membership);
+
+            expect(res.statusCode).toEqual(200);
+            expect(mock.workspaceStateChanges).toEqual([{ action: 'suspend', email: 'some.member@aegee.eu' }]);
+            expect(res.body.google_workspace_message).toContain('was suspended');
+            expect(res.body).not.toHaveProperty('google_workspace_warning');
+
+            expect(workspaceMails()).toHaveLength(1);
+            expect(workspaceMails()[0].parameters.workspace_status).toContain('was suspended');
+        });
+
+        test('removing a member from a body that is not their last does not suspend the account', async () => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+            const body = await generator.createBody();
+            const otherBody = await generator.createBody();
+            const membership = await generator.createBodyMembership(body, user);
+            await generator.createBodyMembership(otherBody, user);
+
+            const res = await removeFromBody(body, membership);
+
+            expect(res.statusCode).toEqual(200);
+            expect(mock.workspaceStateChanges).toEqual([]);
+            expect(res.body).not.toHaveProperty('google_workspace_message');
+            expect(res.body).not.toHaveProperty('google_workspace_warning');
+            expect(workspaceMails()).toHaveLength(0);
+        });
+
+        test('leaving your last body suspends the account', async () => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            const res = await leaveBody(body, user);
+
+            expect(res.statusCode).toEqual(200);
+            expect(mock.workspaceStateChanges).toEqual([{ action: 'suspend', email: 'some.member@aegee.eu' }]);
+            expect(res.body.google_workspace_message).toContain('was suspended');
+            expect(workspaceMails()).toHaveLength(1);
+        });
+
+        test('leaving a body that is not your last does not suspend the account', async () => {
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+            const body = await generator.createBody();
+            const otherBody = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+            await generator.createBodyMembership(otherBody, user);
+
+            const res = await leaveBody(body, user);
+
+            expect(res.statusCode).toEqual(200);
+            expect(mock.workspaceStateChanges).toEqual([]);
+            expect(res.body).not.toHaveProperty('google_workspace_message');
+            expect(workspaceMails()).toHaveLength(0);
+        });
+
+        test('leaving the last body does nothing on Google if the user has no account', async () => {
+            const user = await generator.createUser({ gsuite_id: null });
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, user);
+
+            const res = await leaveBody(body, user);
+
+            expect(res.statusCode).toEqual(200);
+            expect(mock.workspaceStateChanges).toEqual([]);
+            expect(res.body).not.toHaveProperty('google_workspace_message');
+            expect(res.body).not.toHaveProperty('google_workspace_warning');
+            expect(workspaceMails()).toHaveLength(0);
+        });
+
+        test('should still remove the member if Google fails, and report it', async () => {
+            mock.mockAll({ googleWorkspace: { suspendError: true } });
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+            const body = await generator.createBody();
+            const membership = await generator.createBodyMembership(body, user);
+
+            const res = await removeFromBody(body, membership);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body).not.toHaveProperty('google_workspace_message');
+            expect(res.body.google_workspace_warning).toContain('org unit');
+            expect(res.body.google_workspace_warning).toContain('Google Admin console');
+
+            const membershipFromDb = await BodyMembership.findByPk(membership.id);
+            expect(membershipFromDb).toEqual(null);
+
+            // The Workspace admins learn about it by mail too.
+            expect(workspaceMails()[0].parameters.workspace_status).toContain('by hand');
+        });
+
+        test('should still let a member leave if google-workspace is unreachable', async () => {
+            mock.mockAll({ googleWorkspace: { suspendNetError: true } });
+            const user = await generator.createUser({ gsuite_id: 'some.member@aegee.eu' });
+            const body = await generator.createBody();
+            const membership = await generator.createBodyMembership(body, user);
+
+            const res = await leaveBody(body, user);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.google_workspace_warning).toContain('ECONNREFUSED');
+
+            const membershipFromDb = await BodyMembership.findByPk(membership.id);
+            expect(membershipFromDb).toEqual(null);
+        });
+
+        test('deleting a body suspends the accounts of members who had no other body', async () => {
+            const body = await generator.createBody();
+            const otherBody = await generator.createBody();
+            const onlyHere = await generator.createUser({ gsuite_id: 'only.here@aegee.eu' });
+            const alsoElsewhere = await generator.createUser({ gsuite_id: 'also.elsewhere@aegee.eu' });
+            await generator.createBodyMembership(body, onlyHere);
+            await generator.createBodyMembership(body, alsoElsewhere);
+            await generator.createBodyMembership(otherBody, alsoElsewhere);
+
+            const res = await deleteBody(body);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.status).toEqual('deleted');
+            expect(mock.workspaceStateChanges).toEqual([{ action: 'suspend', email: 'only.here@aegee.eu' }]);
+            expect(res.body.google_workspace_message).toContain('only.here@aegee.eu');
+            expect(res.body.google_workspace_message).not.toContain('also.elsewhere@aegee.eu');
+        });
+
+        test('deleting a body reports every account Google failed to suspend', async () => {
+            mock.mockAll({ googleWorkspace: { suspendError: true } });
+            const body = await generator.createBody();
+            const first = await generator.createUser({ gsuite_id: 'first@aegee.eu' });
+            const second = await generator.createUser({ gsuite_id: 'second@aegee.eu' });
+            await generator.createBodyMembership(body, first);
+            await generator.createBodyMembership(body, second);
+
+            const res = await deleteBody(body);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.status).toEqual('deleted');
+            expect(res.body.google_workspace_warning).toContain('first@aegee.eu');
+            expect(res.body.google_workspace_warning).toContain('second@aegee.eu');
+            expect(res.body.google_workspace_warning.split('\n')).toHaveLength(2);
         });
     });
 });

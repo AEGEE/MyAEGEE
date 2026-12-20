@@ -370,13 +370,8 @@ export default {
           this.user.active = response.data.data.active
           this.$root.showSuccess('User is ' + (this.user.active ? 'activated.' : 'suspended.'))
 
-          // core mirrors the change onto the @aegee.eu account (null if there is none)
-          const workspace = response.data.workspace
-          if (workspace && workspace.synced) {
-            this.$root.showSuccess(workspace.message)
-          } else if (workspace) {
-            this.$root.showWarning('MyAEGEE was updated, but the Google Workspace account was not: ' + workspace.message)
-          }
+          // core mirrors the change onto the @aegee.eu account, if there is one
+          this.$root.showGoogleWorkspaceResult(response.data)
           this.isSwitchingStatus = false
         })
         .catch((err) => {
