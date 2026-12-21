@@ -473,8 +473,10 @@ that mention new paths remain open for the layout PR.
 - [x] Replace every `node/install-packages` npm block with a pnpm install step
   (Corepack or the pnpm orb/action) using `pnpm install --frozen-lockfile`.
 - [x] Cache the pnpm store instead of per-app `node_modules`.
-- [ ] Consider scoping installs with filters where CI only needs part of the workspace
-  (`pnpm install --filter core... --filter e2e...`).
+- [x] Evaluate scoped installs. The discounts lint job now installs `discounts...`
+  from the root lockfile: a fresh Windows store installed 952 packages and the
+  exact CI lint command passed; expanding to the full workspace added 677 more.
+  Keep other jobs on the full install until each job is validated independently.
 - [x] Update all `working_directory`, `app-dir`, coverage output, and Docker `-f`
   paths for the current tree.
 - [x] Update OpenAPI jobs to use `pnpm --filter @myaegee/backend-test-utils`.
@@ -484,7 +486,14 @@ that mention new paths remain open for the layout PR.
   GitHub App token script is resolved from the repository root.
 - [x] Update Codecov flags/paths and Dependabot directories for `apps/` and
   `libs/`.
-- [ ] Consider CI path filters now; Nx `affected` is explicitly deferred.
+- [x] Evaluate CI path filters. Keep full workflows for now: shared code and
+  lockfile changes affect multiple apps, and filtering needs a design that keeps
+  required checks and Codecov coverage aggregation reliable. Nx remains deferred.
+- [x] Validate a fresh full install, OpenAPI and helper checks, Codecov upload
+  count, and all seven backend coverage ratchets. The discounts semantic-release
+  dry run loaded its plugins and declined release on the phase branch.
+- [ ] Pass the phase 5 hosted workflows, including filtered discounts lint,
+  frontend coverage and Windows. Phase 4 hosted checks passed on 2026-12-21.
 
 Exit: CI uses one package manager, one lockfile, and no job installs the same
 workspace from a subdirectory.

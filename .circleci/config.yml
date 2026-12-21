@@ -85,7 +85,7 @@ jobs:
       - checkout
       # One root install: the lockfile resolves core's ajv, yaml, express, eslint and
       # istanbul-lib-coverage for the helpers and their tests, and e2e's TypeScript for
-      # openapi-typescript. Own cache-version, because other jobs cache the same install.
+      # openapi-typescript. Use the shared pnpm store cache keyed by the lockfile.
       - node/install-pnpm:
           version: "12.28.0"
       - node/install-packages:
@@ -482,7 +482,7 @@ jobs:
           app-dir: ~/project
           cache-version: pnpm-phase1-review-v1
           cache-path: ~/.local/share/pnpm/store
-          override-ci-command: pnpm install --frozen-lockfile
+          override-ci-command: pnpm install --frozen-lockfile --filter discounts...
       - run: mkdir -p ~/reports
       - run:
           name: Run discounts eslint
