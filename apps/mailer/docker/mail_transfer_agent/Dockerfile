@@ -10,7 +10,7 @@ COPY docker/mail_transfer_agent/conf /root/conf
 RUN mkfifo /var/spool/postfix/public/pickup \
     && ln -s /etc/postfix/aliases /etc/aliases
 
-COPY docker/mail_transfer_agent/bin/render-template.py /usr/local/bin/
+COPY --chmod=755 docker/mail_transfer_agent/bin/render-template.py /usr/local/bin/
 
 # Runner
 COPY docker/mail_transfer_agent/run.sh /root/run.sh
