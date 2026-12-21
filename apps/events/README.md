@@ -42,6 +42,7 @@ Use the Docker stack in the repository [README](../../README.md#installation) fo
 * Start Postgres on localhost and set `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD`. Development defaults the database host to `postgres-events`, which only resolves inside Compose.
 * From `apps/events`, create and migrate the database with `pnpm run db:create` and `pnpm run db:migrate`.
 * Edit `config/index.js` so `core.url` and `core.port` point at the running core service. Development has no environment variable for the core URL. The default is `http://core:8084`.
+* Change `port` in `config/index.js` before starting. Core and events both listen on 8084 in development, and neither reads a `PORT` variable.
 * Start the process with `node lib/run.js`, or with the reload script `pnpm run nodemon-start`.
 
 ### Configuring
