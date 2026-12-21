@@ -241,8 +241,8 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run core audit
-          working_directory: ~/project/apps/core
-          command: pnpm audit --prod --filter core
+          working_directory: ~/project
+          command: node scripts/audit-app.cjs core
       - slack/notify:
           event: fail
           custom: |
@@ -501,8 +501,8 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run discounts audit
-          working_directory: ~/project/apps/discounts
-          command: pnpm audit --prod --filter discounts
+          working_directory: ~/project
+          command: node scripts/audit-app.cjs discounts
       - slack/notify:
           event: fail
           custom: |
@@ -782,8 +782,8 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run events audit
-          working_directory: ~/project/apps/events
-          command: pnpm audit --prod --filter events
+          working_directory: ~/project
+          command: node scripts/audit-app.cjs events
       - slack/notify:
           event: fail
           custom: |
@@ -986,8 +986,8 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run frontend audit
-          working_directory: ~/project/apps/frontend
-          command: pnpm audit --prod --filter frontend
+          working_directory: ~/project
+          command: node scripts/audit-app.cjs frontend
       - slack/notify:
           event: fail
           custom: |
@@ -1548,8 +1548,8 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run network audit
-          working_directory: ~/project/apps/network
-          command: pnpm audit --prod --filter network
+          working_directory: ~/project
+          command: node scripts/audit-app.cjs network
       - slack/notify:
           event: fail
           custom: |
@@ -1809,8 +1809,8 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run statutory audit
-          working_directory: ~/project/apps/statutory
-          command: pnpm audit --prod --filter statutory
+          working_directory: ~/project
+          command: node scripts/audit-app.cjs statutory
       - slack/notify:
           event: fail
           custom: |
@@ -2090,8 +2090,8 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run summeruniversity audit
-          working_directory: ~/project/apps/summeruniversity
-          command: pnpm audit --prod --filter summeruniversity
+          working_directory: ~/project
+          command: node scripts/audit-app.cjs summeruniversity
       - slack/notify:
           event: fail
           custom: |
