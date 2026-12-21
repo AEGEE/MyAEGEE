@@ -21,7 +21,7 @@ commands:
             # semantic-release reads GH_TOKEN before GITHUB_TOKEN for the API and
             # GIT_CREDENTIALS first for git push. Set all three so an old project
             # variable can't win. Git needs the x-access-token: user for an App token.
-            GH_TOKEN="$(node ../.circleci/github-app-token.mjs)"
+            GH_TOKEN="$(node "$(git rev-parse --show-toplevel)/.circleci/github-app-token.mjs")"
             export GH_TOKEN GITHUB_TOKEN="${GH_TOKEN}" GIT_CREDENTIALS="x-access-token:${GH_TOKEN}"
             pnpm run semantic-release
 jobs:
@@ -58,33 +58,6 @@ jobs:
       - run: pip install pylint
       # FIXME: enable W0511 and E0401 as well
       - run: pylint infra/scripts --disable C0114,C0116,W0511,E0401
-  dispatcher-ruff:
-    docker:
-      - image: cimg/python:3.15.2
-    steps:
-      - checkout
-      - run:
-          name: Run dispatcher ruff
-          working_directory: ~/project/dispatcher
-          command: |
-            pip install ruff
-            ruff check .
-  dispatcher-test:
-    docker:
-      - image: cimg/python:3.15.2
-    steps:
-      - checkout
-      - run:
-          name: Run dispatcher tests
-          working_directory: ~/project/dispatcher
-          command: |
-            pip install poetry
-            poetry install --with dev
-            poetry run pytest
-      # pytest writes coverage.xml and fails below the threshold in pyproject.toml.
-      - codecov/upload:
-          files: dispatcher/coverage.xml
-          flags: dispatcher
   hadolint:
     docker:
       - image: hadolint/hadolint:latest-alpine
@@ -92,7 +65,7 @@ jobs:
       - checkout
       - run:
           name: Lint Dockerfiles
-          command: hadolint $(find . -name '*Dockerfile*' -not -path './mailer/*')
+          command: hadolint $(find . -name '*Dockerfile*' -not -path './apps/mailer/*')
   shellcheck:
     docker:
       - image: cimg/base:2026.11
@@ -102,9 +75,9 @@ jobs:
       - run:
           name: Run shellcheck
           command: |
-            shellcheck --exclude=SC2002,SC2086,SC2126,SC2154 $(find . -name '*.sh' -not -path '*/node_modules/*' -not -path './mailer/*' -type f)
+            shellcheck --exclude=SC2002,SC2086,SC2126,SC2154 $(find . -name '*.sh' -not -path '*/node_modules/*' -not -path './apps/mailer/*' -type f)
   openapi:
-    # Lints the services' OpenAPI files, checks the generated types in packages/api-types,
+    # Lints the services' OpenAPI files, checks the generated types in libs/api-types,
     # and tests and lints the shared helpers (docs/testing/backend-openapi.md).
     docker:
       - image: cimg/node:26.13.1
@@ -126,7 +99,7 @@ jobs:
           command: pnpm exec redocly lint
       - run:
           name: Check the OpenAPI files against the service conventions (closed schemas, no Todo)
-          command: node packages/backend-test-utils/spec-lint.js
+          command: pnpm --filter @myaegee/backend-test-utils spec-lint
       - run:
           # Generates the types and fails on any difference to the committed files.
           # openapi-typescript --check stops at the first API in redocly.yaml that is up to date.
@@ -134,18 +107,18 @@ jobs:
           command: pnpm run openapi:types:check
       - run:
           name: Test the shared backend test helpers
-          command: node --test "packages/backend-test-utils/test/*.test.js"
+          command: pnpm --filter @myaegee/backend-test-utils test
       - run:
           name: Lint the shared backend test helpers
-          command: pnpm exec eslint packages/backend-test-utils
+          command: pnpm --filter @myaegee/backend-test-utils lint
       - run:
           name: Check codecov.yml after_n_builds against the uploads
-          command: node packages/backend-test-utils/check-codecov-builds.js
+          command: pnpm --filter @myaegee/backend-test-utils check-codecov-builds
       - run:
           name: Check that no coverage ratchet was lowered without a Coverage-lowered trailer
           command: |
             git fetch --quiet origin stable
-            node packages/backend-test-utils/check-coverage-lowered.js core statutory events summeruniversity network discounts mailer dispatcher
+            pnpm --filter @myaegee/backend-test-utils check-coverage-lowered -- apps/core apps/statutory apps/events apps/summeruniversity apps/network apps/discounts apps/mailer
   core-test:
     docker:
       - image: cimg/node:26.13.1
@@ -167,7 +140,7 @@ jobs:
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run core tests
-          working_directory: ~/project/core
+          working_directory: ~/project/apps/core
           command: |
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
@@ -184,8 +157,8 @@ jobs:
       - store_artifacts:
           path: ~/reports
   core-coverage:
-    # The shards of core-test together: the coverage ratchet of core/package.json, and every
-    # response that core/openapi.yaml documents has a test (docs/testing/backend-openapi.md).
+    # The shards of core-test together: the coverage ratchet of apps/core/package.json, and every
+    # response that apps/core/openapi.yaml documents has a test (docs/testing/backend-openapi.md).
     docker:
       - image: cimg/node:26.13.1
     steps:
@@ -200,11 +173,11 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: node packages/backend-test-utils/check-coverage.js core --expect 4 ~/shard/coverage-*.json
-      - run: node packages/backend-test-utils/unexercised.js core ~/shard/openapi-hits-*.txt
+      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/core --expect 4 ~/shard/coverage-*.json
+      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/core ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
-          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' core/lib core/models core/middlewares"
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/core/lib apps/core/models apps/core/middlewares"
   core-db-recreate:
     docker:
       - image: cimg/node:26.13.1
@@ -224,7 +197,7 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Run core db:recreate
-          working_directory: ~/project/core
+          working_directory: ~/project/apps/core
           command: NODE_ENV=test pnpm run db:recreate
   core-build:
     docker:
@@ -234,7 +207,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run: docker-compose -f core/docker/docker-compose.yml -f core/docker/docker-compose.dev.yml build --no-cache core
+      - run: docker-compose --project-directory . -f apps/core/docker/docker-compose.yml -f apps/core/docker/docker-compose.dev.yml build --no-cache core
   core-eslint:
     docker:
       - image: cimg/node:26.13.1
@@ -252,7 +225,7 @@ jobs:
       - run: mkdir -p ~/reports
       - run:
           name: Run core eslint
-          working_directory: ~/project/core
+          working_directory: ~/project/apps/core
           command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
@@ -268,7 +241,7 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run core audit
-          working_directory: ~/project/core
+          working_directory: ~/project/apps/core
           command: pnpm audit --prod --filter core
       - slack/notify:
           event: fail
@@ -327,7 +300,7 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
-          service: core
+          service: apps/core
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -348,7 +321,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/core:$PACKAGE_VERSION \
               --tag aegee/core:latest \
-              -f core/docker/core/Dockerfile \
+              -f apps/core/docker/core/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -451,7 +424,7 @@ jobs:
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run discounts tests
-          working_directory: ~/project/discounts
+          working_directory: ~/project/apps/discounts
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
@@ -481,11 +454,11 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: node packages/backend-test-utils/check-coverage.js discounts --expect 1 ~/shard/coverage-*.json
-      - run: node packages/backend-test-utils/unexercised.js discounts ~/shard/openapi-hits-*.txt
+      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/discounts --expect 1 ~/shard/coverage-*.json
+      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/discounts ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
-          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' discounts/lib discounts/models"
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/discounts/lib apps/discounts/models"
   discounts-build:
     docker:
       - image: cimg/base:2026.11
@@ -494,7 +467,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run: docker-compose -f discounts/docker/docker-compose.yml -f discounts/docker/docker-compose.dev.yml build --no-cache discounts
+      - run: docker-compose --project-directory . -f apps/discounts/docker/docker-compose.yml -f apps/discounts/docker/docker-compose.dev.yml build --no-cache discounts
   discounts-eslint:
     docker:
       - image: cimg/node:26.13.1
@@ -512,7 +485,7 @@ jobs:
       - run: mkdir -p ~/reports
       - run:
           name: Run discounts eslint
-          working_directory: ~/project/discounts
+          working_directory: ~/project/apps/discounts
           command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
@@ -528,7 +501,7 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run discounts audit
-          working_directory: ~/project/discounts
+          working_directory: ~/project/apps/discounts
           command: pnpm audit --prod --filter discounts
       - slack/notify:
           event: fail
@@ -587,7 +560,7 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
-          service: discounts
+          service: apps/discounts
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -608,7 +581,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/discounts:$PACKAGE_VERSION \
               --tag aegee/discounts:latest \
-              -f discounts/docker/discounts/Dockerfile \
+              -f apps/discounts/docker/discounts/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -711,7 +684,7 @@ jobs:
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run events tests
-          working_directory: ~/project/events
+          working_directory: ~/project/apps/events
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
@@ -741,11 +714,11 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: node packages/backend-test-utils/check-coverage.js events --expect 1 ~/shard/coverage-*.json
-      - run: node packages/backend-test-utils/unexercised.js events ~/shard/openapi-hits-*.txt
+      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/events --expect 1 ~/shard/coverage-*.json
+      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/events ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
-          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' events/lib events/models"
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/events/lib apps/events/models"
   events-db-recreate:
     docker:
       - image: cimg/node:26.13.1
@@ -765,7 +738,7 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Run events db:recreate
-          working_directory: ~/project/events
+          working_directory: ~/project/apps/events
           command: NODE_ENV=test pnpm run db:recreate
   events-build:
     docker:
@@ -775,7 +748,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run: docker-compose -f events/docker/docker-compose.yml -f events/docker/docker-compose.dev.yml build --no-cache events
+      - run: docker-compose --project-directory . -f apps/events/docker/docker-compose.yml -f apps/events/docker/docker-compose.dev.yml build --no-cache events
   events-eslint:
     docker:
       - image: cimg/node:26.13.1
@@ -793,7 +766,7 @@ jobs:
       - run: mkdir -p ~/reports
       - run:
           name: Run events eslint
-          working_directory: ~/project/events
+          working_directory: ~/project/apps/events
           command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
@@ -809,7 +782,7 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run events audit
-          working_directory: ~/project/events
+          working_directory: ~/project/apps/events
           command: pnpm audit --prod --filter events
       - slack/notify:
           event: fail
@@ -868,7 +841,7 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
-          service: events
+          service: apps/events
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -889,7 +862,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/events:$PACKAGE_VERSION \
               --tag aegee/events:latest \
-              -f events/docker/events/Dockerfile \
+              -f apps/events/docker/events/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -979,7 +952,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run: docker-compose -f frontend/docker/docker-compose.yml -f frontend/docker/docker-compose.dev.yml build --no-cache frontend
+      - run: docker-compose --project-directory . -f apps/frontend/docker/docker-compose.yml -f apps/frontend/docker/docker-compose.dev.yml build --no-cache frontend
   frontend-eslint:
     docker:
       - image: cimg/node:26.13.1
@@ -997,7 +970,7 @@ jobs:
       - run: mkdir -p ~/reports
       - run:
           name: Run frontend eslint
-          working_directory: ~/project/frontend
+          working_directory: ~/project/apps/frontend
           command: pnpm exec eslint --ext .js,.vue . --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
@@ -1013,7 +986,7 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run frontend audit
-          working_directory: ~/project/frontend
+          working_directory: ~/project/apps/frontend
           command: pnpm audit --prod --filter frontend
       - slack/notify:
           event: fail
@@ -1072,7 +1045,7 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
-          service: frontend
+          service: apps/frontend
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -1093,7 +1066,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/frontend:$PACKAGE_VERSION \
               --tag aegee/frontend:latest \
-              -f frontend/docker/Dockerfile \
+              -f apps/frontend/docker/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -1188,11 +1161,11 @@ jobs:
     steps:
       - checkout
       - run:
-          # Run in the image the mailer is deployed with (mailer/docker/mailer/Dockerfile).
+          # Run in the image the mailer is deployed with (apps/mailer/docker/mailer/Dockerfile).
           # coveralls.multiple writes cover/lcov.info and fails below the minimum in
-          # mailer/coveralls.json.
+          # apps/mailer/coveralls.json.
           name: Run mailer tests in elixir:1.20-alpine
-          working_directory: ~/project/mailer
+          working_directory: ~/project/apps/mailer
           command: |
             docker run --rm -v "$PWD":/app -w /app \
               -e MIX_ENV -e SMTP_USER -e SMTP_NAME -e SMTP_PASSWORD -e SMTP_HOST \
@@ -1203,11 +1176,11 @@ jobs:
                 mix deps.get --locked &&
                 mix coveralls.multiple --type lcov --type local'
       - codecov/upload:
-          files: mailer/cover/lcov.info
+          files: apps/mailer/cover/lcov.info
           flags: mailer
   mail-contract:
-    # The mail contract (mailer/contract/README.md): the manifest, its examples, the template
-    # sets of the mailer and the dispatcher, and the template names the services send.
+    # The mail contract (apps/mailer/contract/README.md): the manifest, its examples, the template
+    # sets of the mailer, and the template names the services send.
     # No dependencies, so no install.
     docker:
       - image: cimg/node:26.13.1
@@ -1215,7 +1188,7 @@ jobs:
       - checkout
       - run:
           name: Check the mail contract
-          command: node --test mailer/contract/
+          command: node --test apps/mailer/contract/
   mailer-smoke-test:
     machine:
       image: ubuntu-2404:2026.10.1
@@ -1224,7 +1197,7 @@ jobs:
       - checkout
       - run:
           name: Send a mail through mailer and mail-transfer-agent to a relay
-          command: sh mailer/docker/smoke-test.sh
+          command: sh apps/mailer/docker/smoke-test.sh
   mailer-build:
     docker:
       - image: cimg/base:2026.11
@@ -1239,7 +1212,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run: docker-compose -f mailer/docker/docker-compose.yml -f mailer/docker/docker-compose.dev.yml build --no-cache mailer
+      - run: docker-compose --project-directory . -f apps/mailer/docker/docker-compose.yml -f apps/mailer/docker/docker-compose.dev.yml build --no-cache mailer
   mailer-docker-build-and-push:
     docker:
       - image: cimg/node:26.13.1
@@ -1263,7 +1236,7 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
-          service: mailer
+          service: apps/mailer
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -1276,7 +1249,7 @@ jobs:
             echo "export PACKAGE_VERSION=${PACKAGE_VERSION}" >> "$BASH_ENV"
       - run:
           name: Build and push mailer Docker images (multi-platform)
-          working_directory: ~/project/mailer
+          working_directory: ~/project/apps/mailer
           command: |
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
@@ -1498,7 +1471,7 @@ jobs:
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run network tests
-          working_directory: ~/project/network
+          working_directory: ~/project/apps/network
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
@@ -1528,11 +1501,11 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: node packages/backend-test-utils/check-coverage.js network --expect 1 ~/shard/coverage-*.json
-      - run: node packages/backend-test-utils/unexercised.js network ~/shard/openapi-hits-*.txt
+      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/network --expect 1 ~/shard/coverage-*.json
+      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/network ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
-          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' network/lib network/models"
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/network/lib apps/network/models"
   network-build:
     docker:
       - image: cimg/base:2026.11
@@ -1541,7 +1514,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run: docker-compose -f network/docker/docker-compose.yml -f network/docker/docker-compose.dev.yml build --no-cache network
+      - run: docker-compose --project-directory . -f apps/network/docker/docker-compose.yml -f apps/network/docker/docker-compose.dev.yml build --no-cache network
   network-eslint:
     docker:
       - image: cimg/node:26.13.1
@@ -1559,7 +1532,7 @@ jobs:
       - run: mkdir -p ~/reports
       - run:
           name: Run network eslint
-          working_directory: ~/project/network
+          working_directory: ~/project/apps/network
           command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
@@ -1575,7 +1548,7 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run network audit
-          working_directory: ~/project/network
+          working_directory: ~/project/apps/network
           command: pnpm audit --prod --filter network
       - slack/notify:
           event: fail
@@ -1634,7 +1607,7 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
-          service: network
+          service: apps/network
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -1655,7 +1628,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/network:$PACKAGE_VERSION \
               --tag aegee/network:latest \
-              -f network/docker/network/Dockerfile \
+              -f apps/network/docker/network/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -1758,7 +1731,7 @@ jobs:
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run statutory tests
-          working_directory: ~/project/statutory
+          working_directory: ~/project/apps/statutory
           command: |
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
@@ -1789,11 +1762,11 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: node packages/backend-test-utils/check-coverage.js statutory --expect 4 ~/shard/coverage-*.json
-      - run: node packages/backend-test-utils/unexercised.js statutory ~/shard/openapi-hits-*.txt
+      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/statutory --expect 4 ~/shard/coverage-*.json
+      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/statutory ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
-          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' statutory/lib statutory/models"
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/statutory/lib apps/statutory/models"
   statutory-build:
     docker:
       - image: cimg/base:2026.11
@@ -1802,7 +1775,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run: docker-compose -f statutory/docker/docker-compose.yml -f statutory/docker/docker-compose.dev.yml build --no-cache statutory
+      - run: docker-compose --project-directory . -f apps/statutory/docker/docker-compose.yml -f apps/statutory/docker/docker-compose.dev.yml build --no-cache statutory
   statutory-eslint:
     docker:
       - image: cimg/node:26.13.1
@@ -1820,7 +1793,7 @@ jobs:
       - run: mkdir -p ~/reports
       - run:
           name: Run statutory eslint
-          working_directory: ~/project/statutory
+          working_directory: ~/project/apps/statutory
           command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
@@ -1836,7 +1809,7 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run statutory audit
-          working_directory: ~/project/statutory
+          working_directory: ~/project/apps/statutory
           command: pnpm audit --prod --filter statutory
       - slack/notify:
           event: fail
@@ -1895,7 +1868,7 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
-          service: statutory
+          service: apps/statutory
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -1916,7 +1889,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/statutory:$PACKAGE_VERSION \
               --tag aegee/statutory:latest \
-              -f statutory/docker/statutory/Dockerfile \
+              -f apps/statutory/docker/statutory/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -2019,7 +1992,7 @@ jobs:
       - run: mkdir -p ~/reports/jest
       - run:
           name: Run summeruniversity tests
-          working_directory: ~/project/summeruniversity
+          working_directory: ~/project/apps/summeruniversity
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
@@ -2049,11 +2022,11 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: node packages/backend-test-utils/check-coverage.js summeruniversity --expect 1 ~/shard/coverage-*.json
-      - run: node packages/backend-test-utils/unexercised.js summeruniversity ~/shard/openapi-hits-*.txt
+      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/summeruniversity --expect 1 ~/shard/coverage-*.json
+      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/summeruniversity ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
-          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' summeruniversity/lib summeruniversity/models"
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/summeruniversity/lib apps/summeruniversity/models"
   summeruniversity-db-recreate:
     docker:
       - image: cimg/node:26.13.1
@@ -2073,7 +2046,7 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Run summeruniversity db:recreate
-          working_directory: ~/project/summeruniversity
+          working_directory: ~/project/apps/summeruniversity
           command: NODE_ENV=test pnpm run db:setup
   summeruniversity-build:
     docker:
@@ -2083,7 +2056,7 @@ jobs:
       - checkout
       - setup_remote_docker:
           version: default
-      - run: docker-compose -f summeruniversity/docker/docker-compose.yml -f summeruniversity/docker/docker-compose.dev.yml build --no-cache summeruniversity
+      - run: docker-compose --project-directory . -f apps/summeruniversity/docker/docker-compose.yml -f apps/summeruniversity/docker/docker-compose.dev.yml build --no-cache summeruniversity
   summeruniversity-eslint:
     docker:
       - image: cimg/node:26.13.1
@@ -2101,7 +2074,7 @@ jobs:
       - run: mkdir -p ~/reports
       - run:
           name: Run summeruniversity eslint
-          working_directory: ~/project/summeruniversity
+          working_directory: ~/project/apps/summeruniversity
           command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
       - store_test_results:
           path: ~/reports
@@ -2117,7 +2090,7 @@ jobs:
           version: "12.28.0"
       - run:
           name: Run summeruniversity audit
-          working_directory: ~/project/summeruniversity
+          working_directory: ~/project/apps/summeruniversity
           command: pnpm audit --prod --filter summeruniversity
       - slack/notify:
           event: fail
@@ -2176,7 +2149,7 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile --ignore-scripts
       - semantic-release:
-          service: summeruniversity
+          service: apps/summeruniversity
       - run:
           name: Set up Docker Buildx for multi-platform builds
           command: |
@@ -2197,7 +2170,7 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/summeruniversity:$PACKAGE_VERSION \
               --tag aegee/summeruniversity:latest \
-              -f summeruniversity/docker/summeruniversity/Dockerfile \
+              -f apps/summeruniversity/docker/summeruniversity/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -2281,7 +2254,7 @@ jobs:
             }
   frontend-mocked-test:
     # The frontend in a browser with every API call answered by the test
-    # (e2e/playwright.ui.config.ts): no services needed. Runs on a desktop and on a phone
+    # (tests/e2e/playwright.ui.config.ts): no services needed. Runs on a desktop and on a phone
     # viewport, split over the containers; each container builds the instrumented frontend
     # and hands its coverage and axe results to frontend-coverage. See docs/testing/running.md.
     docker:
@@ -2303,14 +2276,14 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Playwright version
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: pnpm exec playwright --version > /tmp/playwright-version
       - restore_cache:
           keys:
             - playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
       - run:
           name: Install Playwright browser
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: pnpm exec playwright install --with-deps chromium
       - save_cache:
           key: playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
@@ -2318,15 +2291,15 @@ jobs:
             - ~/.cache/ms-playwright
       - run:
           name: Build the instrumented frontend
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: pnpm run setup:frontend
       - run:
           name: Run the mocked-API tests (both projects, one shard)
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: pnpm exec playwright test -c playwright.ui.config.ts --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
       - run:
           name: Collect coverage and axe results for frontend-coverage
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: |
             mkdir -p ws/raw/mocked-$CIRCLE_NODE_INDEX ws/routes/mocked-$CIRCLE_NODE_INDEX ws/a11y/mocked-$CIRCLE_NODE_INDEX
             cp -r .coverage/raw/. ws/raw/mocked-$CIRCLE_NODE_INDEX/
@@ -2336,24 +2309,24 @@ jobs:
             # Every container builds the same commit; the build's own files are taken from one.
             if [ "$CIRCLE_NODE_INDEX" = 0 ]; then cp -r .coverage/build ws/build; fi
       - persist_to_workspace:
-          root: ~/project/e2e/ws
+          root: ~/project/tests/e2e/ws
           paths:
             - .
       - store_test_results:
-          path: ~/project/e2e/test-results-ui
+          path: ~/project/tests/e2e/test-results-ui
       - store_artifacts:
-          path: ~/project/e2e/playwright-report-ui
+          path: ~/project/tests/e2e/playwright-report-ui
           destination: playwright-report-ui
       - store_artifacts:
-          path: ~/project/e2e/test-results-ui
+          path: ~/project/tests/e2e/test-results-ui
           destination: test-results-ui
       - store_artifacts:
-          path: ~/project/e2e/a11y-results
+          path: ~/project/tests/e2e/a11y-results
           destination: a11y-results
   e2e-test:
     # Runs core, events, summeruniversity, statutory, network and discounts as plain Node
     # processes against one Postgres, with the built frontend and a fake mailer (see
-    # e2e/README.md). Each container has its own Postgres and stack, and every test makes its
+    # tests/e2e/README.md). Each container has its own Postgres and stack, and every test makes its
     # own data, so the containers can each take a share of the tests.
     docker:
       - image: cimg/node:26.13.1
@@ -2377,20 +2350,20 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - run:
           name: Lint and type-check e2e tests
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: |
             # Once is enough.
             if [ "$CIRCLE_NODE_INDEX" = 0 ]; then pnpm run lint; fi
       - run:
           name: Playwright version
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: pnpm exec playwright --version > /tmp/playwright-version
       - restore_cache:
           keys:
             - playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
       - run:
           name: Install Playwright browser
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: pnpm exec playwright install --with-deps chromium
       - save_cache:
           key: playwright-v1-{{ arch }}-{{ checksum "/tmp/playwright-version" }}
@@ -2406,31 +2379,31 @@ jobs:
             echo "Postgres did not start" && exit 1
       - run:
           name: Prepare databases, fixtures and the instrumented frontend
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: pnpm run setup
       - run:
           name: Run e2e tests (one shard)
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: pnpm exec playwright test --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
       - run:
           name: Collect coverage for frontend-coverage
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: |
             mkdir -p ws/raw/real-$CIRCLE_NODE_INDEX ws/routes/real-$CIRCLE_NODE_INDEX
             # A shard may hold only tests that never open a page.
             if [ -d .coverage/raw ]; then cp -r .coverage/raw/. ws/raw/real-$CIRCLE_NODE_INDEX/; fi
             if [ -d .coverage/routes ]; then cp -r .coverage/routes/. ws/routes/real-$CIRCLE_NODE_INDEX/; fi
       - persist_to_workspace:
-          root: ~/project/e2e/ws
+          root: ~/project/tests/e2e/ws
           paths:
             - .
       - store_test_results:
-          path: ~/project/e2e/test-results
+          path: ~/project/tests/e2e/test-results
       - store_artifacts:
-          path: ~/project/e2e/playwright-report
+          path: ~/project/tests/e2e/playwright-report
           destination: playwright-report
       - store_artifacts:
-          path: ~/project/e2e/test-results
+          path: ~/project/tests/e2e/test-results
           destination: test-results
   frontend-coverage:
     # Puts the coverage of all containers of frontend-mocked-test and e2e-test together,
@@ -2450,31 +2423,31 @@ jobs:
           cache-path: ~/.local/share/pnpm/store
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
-          at: ~/project/e2e/ws
+          at: ~/project/tests/e2e/ws
       - run:
           name: Merge and report the frontend coverage
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: |
             node scripts/coverage.ts merge --raw ws/raw --routes ws/routes --build ws/build
             node scripts/coverage.ts report
       # Before the gate, so Codecov has the numbers also when the gate fails.
       - codecov/upload:
-          files: e2e/.coverage/report/lcov.info
+          files: tests/e2e/.coverage/report/lcov.info
           flags: frontend
           disable_search: true
       - run:
           name: Check the coverage gate per area
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: node scripts/coverage.ts gate
       - run:
           name: Check that the accessibility baseline is up to date
-          working_directory: ~/project/e2e
+          working_directory: ~/project/tests/e2e
           command: node scripts/a11y-baseline.ts check-stale --complete ws/a11y
       - store_artifacts:
-          path: ~/project/e2e/.coverage/report
+          path: ~/project/tests/e2e/.coverage/report
           destination: coverage-report
       - store_artifacts:
-          path: ~/project/e2e/.coverage/summary.md
+          path: ~/project/tests/e2e/.coverage/summary.md
           destination: coverage-summary.md
 workflows:
   node-image-platforms:
@@ -2501,10 +2474,6 @@ workflows:
   lint-dockerfile:
     jobs:
       - hadolint
-  dispatcher-linters:
-    jobs:
-      - dispatcher-ruff
-      - dispatcher-test
   core-linters:
     jobs:
       - core-eslint

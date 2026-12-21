@@ -5,15 +5,15 @@ set -eu
 app=${1:?Usage: check-node-image.sh SERVICE}
 case "$app" in
     core|discounts|events|network|statutory|summeruniversity)
-        dockerfile="$app/docker/$app/Dockerfile"
+        dockerfile="apps/$app/docker/$app/Dockerfile"
         target=""
         ;;
     frontend)
-        dockerfile=frontend/docker/Dockerfile
+        dockerfile=apps/frontend/docker/Dockerfile
         target=""
         ;;
     frontend-devserver)
-        dockerfile=frontend/docker/Dockerfile
+        dockerfile=apps/frontend/docker/Dockerfile
         target=devserver
         ;;
     *) echo "Unknown service: $app" >&2; exit 1 ;;
@@ -55,7 +55,7 @@ for arch in amd64 arm64; do
             ;;
         *)
             docker run --rm --platform "linux/$arch" --entrypoint node "$image:$arch" \
-                -e "require('pg'); require('sequelize'); require('fs').accessSync('/usr/app/packages/backend-test-utils/workspace-task.js'); if (require('./package.json').version !== '0.0.0-ci') process.exit(1)"
+                -e "require('pg'); require('sequelize'); require('fs').accessSync('/usr/libs/backend-test-utils/workspace-task.js'); if (require('./package.json').version !== '0.0.0-ci') process.exit(1)"
             if [ "$app" = core ]; then
                 docker run --rm --platform "linux/$arch" --entrypoint node "$image:$arch" \
                     -e "require('bcrypt'); require('sharp')"

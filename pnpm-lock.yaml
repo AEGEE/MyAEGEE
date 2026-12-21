@@ -199,16 +199,16 @@ importers:
         version: 2.86.0
       '@semantic-release/commit-analyzer':
         specifier: ^13.0.1
-        version: 13.0.1(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@10.2.2)
+        version: 13.0.1(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
       '@semantic-release/github':
         specifier: ^12.0.11
-        version: 12.0.11(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@10.2.2)
+        version: 12.0.11(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
       '@semantic-release/npm':
         specifier: ^13.2.0
-        version: 13.2.0(semantic-release@26.0.2(supports-color@5.5.0))
+        version: 13.2.0(semantic-release@26.0.2(supports-color@10.2.2))
       '@semantic-release/release-notes-generator':
         specifier: ^14.1.1
-        version: 14.1.1(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)
+        version: 14.1.1(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
       conventional-changelog-conventionalcommits:
         specifier: ^9.3.1
         version: 9.3.1
@@ -226,15 +226,15 @@ importers:
         version: 7.13.0(typescript@6.0.3)
       semantic-release:
         specifier: ^26.0.1
-        version: 26.0.2(supports-color@5.5.0)
+        version: 26.0.2(supports-color@10.2.2)
       semantic-release-monorepo:
         specifier: ^8.0.2
-        version: 8.0.2(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@10.2.2)
+        version: 8.0.2(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
 
-  core:
+  apps/core:
     dependencies:
       '@bugsnag/js':
         specifier: ^9.1.0
@@ -300,6 +300,9 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
+      '@myaegee/backend-test-utils':
+        specifier: workspace:*
+        version: link:../../libs/backend-test-utils
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -337,7 +340,7 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
-  discounts:
+  apps/discounts:
     dependencies:
       '@bugsnag/js':
         specifier: ^9.1.0
@@ -385,6 +388,9 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
+      '@myaegee/backend-test-utils':
+        specifier: workspace:*
+        version: link:../../libs/backend-test-utils
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -422,67 +428,7 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
-  e2e:
-    devDependencies:
-      '@axe-core/playwright':
-        specifier: 4.14.1
-        version: 4.14.1(playwright-core@1.65.2)
-      '@eslint-community/eslint-plugin-eslint-comments':
-        specifier: ^4.8.1
-        version: 4.8.1(eslint@8.57.1(supports-color@10.2.2))
-      '@playwright/test':
-        specifier: ^1.64.1
-        version: 1.65.2
-      '@types/istanbul-lib-coverage':
-        specifier: ^2.0.6
-        version: 2.0.6
-      '@types/istanbul-lib-report':
-        specifier: ^3.0.3
-        version: 3.0.3
-      '@types/istanbul-reports':
-        specifier: ^3.0.4
-        version: 3.0.4
-      '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.12
-      '@typescript-eslint/eslint-plugin':
-        specifier: ^8.74.0
-        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      '@typescript-eslint/parser':
-        specifier: ^8.74.0
-        version: 8.75.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      axe-core:
-        specifier: 4.14.1
-        version: 4.14.1
-      eslint:
-        specifier: ^8.57.1
-        version: 8.57.1(supports-color@10.2.2)
-      eslint-config-airbnb-base:
-        specifier: ^15.0.0
-        version: 15.0.0(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.75.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2))(eslint@8.57.1(supports-color@10.2.2))
-      eslint-plugin-import:
-        specifier: ^2.32.0
-        version: 2.32.0(@typescript-eslint/parser@8.75.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)
-      istanbul-lib-coverage:
-        specifier: ^3.2.2
-        version: 3.2.2
-      istanbul-lib-report:
-        specifier: ^3.0.1
-        version: 3.0.1
-      istanbul-lib-source-maps:
-        specifier: ^5.0.6
-        version: 5.0.6(supports-color@10.2.2)
-      istanbul-reports:
-        specifier: ^3.2.0
-        version: 3.2.0
-      node-xlsx:
-        specifier: 0.25.0
-        version: 0.25.0
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-
-  events:
+  apps/events:
     dependencies:
       '@bugsnag/js':
         specifier: ^9.1.0
@@ -542,6 +488,9 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
+      '@myaegee/backend-test-utils':
+        specifier: workspace:*
+        version: link:../../libs/backend-test-utils
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -582,7 +531,7 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
-  frontend:
+  apps/frontend:
     dependencies:
       '@babel/core':
         specifier: ^7.29.17
@@ -745,9 +694,9 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3(supports-color@10.2.2)
 
-  mailer: {}
+  apps/mailer: {}
 
-  network:
+  apps/network:
     dependencies:
       '@bugsnag/js':
         specifier: ^9.1.0
@@ -795,6 +744,9 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
+      '@myaegee/backend-test-utils':
+        specifier: workspace:*
+        version: link:../../libs/backend-test-utils
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -832,7 +784,7 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
-  statutory:
+  apps/statutory:
     dependencies:
       '@bugsnag/js':
         specifier: ^9.1.0
@@ -901,6 +853,9 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
+      '@myaegee/backend-test-utils':
+        specifier: workspace:*
+        version: link:../../libs/backend-test-utils
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -941,7 +896,7 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
-  summeruniversity:
+  apps/summeruniversity:
     dependencies:
       '@bugsnag/js':
         specifier: ^9.1.0
@@ -1004,6 +959,9 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
+      '@myaegee/backend-test-utils':
+        specifier: workspace:*
+        version: link:../../libs/backend-test-utils
       ajv:
         specifier: ^8.20.0
         version: 8.20.0
@@ -1043,6 +1001,73 @@ importers:
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
+
+  libs/api-types: {}
+
+  libs/backend-test-utils: {}
+
+  tests/e2e:
+    devDependencies:
+      '@axe-core/playwright':
+        specifier: 4.14.1
+        version: 4.14.1(playwright-core@1.65.2)
+      '@eslint-community/eslint-plugin-eslint-comments':
+        specifier: ^4.8.1
+        version: 4.8.1(eslint@8.57.1(supports-color@10.2.2))
+      '@myaegee/api-types':
+        specifier: workspace:*
+        version: link:../../libs/api-types
+      '@playwright/test':
+        specifier: ^1.64.1
+        version: 1.65.2
+      '@types/istanbul-lib-coverage':
+        specifier: ^2.0.6
+        version: 2.0.6
+      '@types/istanbul-lib-report':
+        specifier: ^3.0.3
+        version: 3.0.3
+      '@types/istanbul-reports':
+        specifier: ^3.0.4
+        version: 3.0.4
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.12
+      '@typescript-eslint/eslint-plugin':
+        specifier: ^8.74.0
+        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/parser':
+        specifier: ^8.74.0
+        version: 8.75.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      axe-core:
+        specifier: 4.14.1
+        version: 4.14.1
+      eslint:
+        specifier: ^8.57.1
+        version: 8.57.1(supports-color@10.2.2)
+      eslint-config-airbnb-base:
+        specifier: ^15.0.0
+        version: 15.0.0(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.75.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2))(eslint@8.57.1(supports-color@10.2.2))
+      eslint-plugin-import:
+        specifier: ^2.32.0
+        version: 2.32.0(@typescript-eslint/parser@8.75.0(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@8.57.1(supports-color@10.2.2))(supports-color@10.2.2)
+      istanbul-lib-coverage:
+        specifier: ^3.2.2
+        version: 3.2.2
+      istanbul-lib-report:
+        specifier: ^3.0.1
+        version: 3.0.1
+      istanbul-lib-source-maps:
+        specifier: ^5.0.6
+        version: 5.0.6(supports-color@10.2.2)
+      istanbul-reports:
+        specifier: ^3.2.0
+        version: 3.2.0
+      node-xlsx:
+        specifier: 0.25.0
+        version: 0.25.0
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
 
 packages:
 
@@ -3186,7 +3211,6 @@ packages:
 
   ansi-html-community@0.0.8:
     resolution: {integrity: sha512-1APHAyr3+PCamwNw3bXCPp4HFLONZt/yIH0sZp0/469KWNTEy+qN5jQ3GVX6DMZ1UXAi34yVwtTeaG/HpBuuzw==}
-    engines: {'0': node >= 0.8.0}
     hasBin: true
 
   ansi-regex@3.0.1:
@@ -3490,7 +3514,6 @@ packages:
 
   bunyan@1.8.15:
     resolution: {integrity: sha512-0tECWShh6wUysgucJcBAoYegf3JJoZWibxdqhTm7OHPeT42qdjkZ29QCMcKwbgU1kiH+auSIasNRXMLWXafXig==}
-    engines: {'0': node >=0.10.0}
     hasBin: true
 
   busboy@1.6.0:
@@ -3721,7 +3744,6 @@ packages:
 
   concat-stream@1.6.2:
     resolution: {integrity: sha512-27HBghJxjiZtIk3Ycvn/4kbJk/1uZuJFfuPEns6LaEvpvG1f0hTea8lilrouyo9mVc2GWdcEZ8OLoGmSADlrCw==}
-    engines: {'0': node >= 0.8}
 
   config-chain@1.1.13:
     resolution: {integrity: sha512-qj+f8APARXHrM0hraqXYb2/bOVSV4PvJQlNZ/DVj0QrmNM2q2euizkeuVckQ57J+W0mRH6Hvi+k50M4Jul2VRQ==}
@@ -3765,7 +3787,7 @@ packages:
       lodash: ^4.17.20
       marko: ^3.14.4
       mote: ^0.2.0
-      mustache: ^3.0.0
+      mustache: ^4.0.1
       nunjucks: ^3.2.2
       plates: ~0.4.11
       pug: ^3.0.0
@@ -5213,7 +5235,6 @@ packages:
 
   inflection@1.13.4:
     resolution: {integrity: sha512-6I/HUDeYFfuNCVS3td055BaXBwKYuzw7K3ExVMStBowKo9oOAMJIXIHvdyR3iboTCp1b+1i5DSkIZTcwIktuDw==}
-    engines: {'0': node >= 0.4.0}
 
   inflight@1.0.6:
     resolution: {integrity: sha512-k92I/b08q4wvFscXCLvqfsHCrjrF7yiXsQuIVvVE7N82W3+aqpzuUdBbfhWcy/FZR3/4IgflMgKLOsvPDrGCJA==}
@@ -10257,7 +10278,7 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@semantic-release/commit-analyzer@13.0.1(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@10.2.2)':
+  '@semantic-release/commit-analyzer@13.0.1(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       conventional-changelog-angular: 8.3.1
       conventional-changelog-writer: 8.4.0
@@ -10267,27 +10288,27 @@ snapshots:
       import-from-esm: 2.0.0(supports-color@10.2.2)
       lodash-es: 4.18.1
       micromatch: 4.0.8
-      semantic-release: 26.0.2(supports-color@5.5.0)
+      semantic-release: 26.0.2(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
-  '@semantic-release/commit-analyzer@14.0.0-beta.5(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)':
+  '@semantic-release/commit-analyzer@14.0.0-beta.5(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       conventional-changelog-angular: 9.4.1
       conventional-changelog-conventionalcommits: 10.4.1
       conventional-commits-filter: 6.0.1
       conventional-commits-parser: 7.1.5
       debug: 4.4.3(supports-color@10.2.2)
-      import-from-esm: 2.0.0(supports-color@5.5.0)
+      import-from-esm: 2.0.0(supports-color@10.2.2)
       lodash-es: 4.18.1
       micromatch: 4.0.8
-      semantic-release: 26.0.2(supports-color@5.5.0)
+      semantic-release: 26.0.2(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
-  '@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)':
+  '@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
-      '@semantic-release/commit-analyzer': 14.0.0-beta.5(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)
+      '@semantic-release/commit-analyzer': 14.0.0-beta.5(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.1.0
       cosmiconfig: 10.0.1
@@ -10299,7 +10320,7 @@ snapshots:
       git-log-parser: 1.2.1
       hook-std: 4.0.0
       hosted-git-info: 10.1.1
-      import-from-esm: 2.0.0(supports-color@5.5.0)
+      import-from-esm: 2.0.0(supports-color@10.2.2)
       lodash-es: 4.18.1
       micromatch: 4.0.8
       p-each-series: 3.0.0
@@ -10314,7 +10335,7 @@ snapshots:
 
   '@semantic-release/error@4.0.0': {}
 
-  '@semantic-release/github@12.0.11(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@10.2.2)':
+  '@semantic-release/github@12.0.11(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       '@octokit/core': 7.0.8
       '@octokit/plugin-paginate-rest': 15.0.0(@octokit/core@7.0.8)
@@ -10330,7 +10351,7 @@ snapshots:
       lodash-es: 4.18.1
       mime: 4.1.2
       p-filter: 4.1.0
-      semantic-release: 26.0.2(supports-color@5.5.0)
+      semantic-release: 26.0.2(supports-color@10.2.2)
       tinyglobby: 0.2.17
       undici: 7.30.5
       url-join: 5.2.0
@@ -10338,31 +10359,7 @@ snapshots:
       - kerberos
       - supports-color
 
-  '@semantic-release/github@12.0.11(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)':
-    dependencies:
-      '@octokit/core': 7.0.8
-      '@octokit/plugin-paginate-rest': 15.0.0(@octokit/core@7.0.8)
-      '@octokit/plugin-retry': 8.1.1(@octokit/core@7.0.8)
-      '@octokit/plugin-throttling': 11.0.5(@octokit/core@7.0.8)
-      '@semantic-release/error': 4.0.0
-      aggregate-error: 5.1.0
-      debug: 4.4.3(supports-color@5.5.0)
-      dir-glob: 3.0.1
-      http-proxy-agent: 9.1.0(supports-color@5.5.0)
-      https-proxy-agent: 9.1.0(supports-color@5.5.0)
-      issue-parser: 7.0.2
-      lodash-es: 4.18.1
-      mime: 4.1.2
-      p-filter: 4.1.0
-      semantic-release: 26.0.2(supports-color@5.5.0)
-      tinyglobby: 0.2.17
-      undici: 7.30.5
-      url-join: 5.2.0
-    transitivePeerDependencies:
-      - kerberos
-      - supports-color
-
-  '@semantic-release/npm@13.2.0(semantic-release@26.0.2(supports-color@5.5.0))':
+  '@semantic-release/npm@13.2.0(semantic-release@26.0.2(supports-color@10.2.2))':
     dependencies:
       '@actions/core': 3.0.1
       '@semantic-release/error': 4.0.0
@@ -10377,11 +10374,11 @@ snapshots:
       rc: 1.2.8
       read-pkg: 10.1.0
       registry-auth-token: 5.1.1
-      semantic-release: 26.0.2(supports-color@5.5.0)
+      semantic-release: 26.0.2(supports-color@10.2.2)
       semver: 7.8.6
       tempy: 3.2.0
 
-  '@semantic-release/npm@14.0.0-beta.3(semantic-release@26.0.2(supports-color@5.5.0))':
+  '@semantic-release/npm@14.0.0-beta.3(semantic-release@26.0.2(supports-color@10.2.2))':
     dependencies:
       '@actions/core': 3.0.1
       '@semantic-release/error': 4.0.0
@@ -10396,25 +10393,25 @@ snapshots:
       rc: 1.2.8
       read-pkg: 10.1.0
       registry-auth-token: 5.1.1
-      semantic-release: 26.0.2(supports-color@5.5.0)
+      semantic-release: 26.0.2(supports-color@10.2.2)
       semver: 7.8.6
       tempy: 3.2.0
 
-  '@semantic-release/release-notes-generator@14.1.1(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)':
+  '@semantic-release/release-notes-generator@14.1.1(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       conventional-changelog-angular: 8.3.1
       conventional-changelog-writer: 8.4.0
       conventional-commits-filter: 5.0.0
       conventional-commits-parser: 6.4.0
       debug: 4.4.3(supports-color@10.2.2)
-      import-from-esm: 2.0.0(supports-color@5.5.0)
+      import-from-esm: 2.0.0(supports-color@10.2.2)
       lodash-es: 4.18.1
       read-package-up: 11.0.0
-      semantic-release: 26.0.2(supports-color@5.5.0)
+      semantic-release: 26.0.2(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
-  '@semantic-release/release-notes-generator@15.0.0-beta.4(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)':
+  '@semantic-release/release-notes-generator@15.0.0-beta.4(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       conventional-changelog-angular: 9.4.1
       conventional-changelog-conventionalcommits: 10.4.1
@@ -10422,10 +10419,10 @@ snapshots:
       conventional-commits-filter: 6.0.1
       conventional-commits-parser: 7.1.5
       debug: 4.4.3(supports-color@10.2.2)
-      import-from-esm: 2.0.0(supports-color@5.5.0)
+      import-from-esm: 2.0.0(supports-color@10.2.2)
       lodash-es: 4.18.1
       read-package-up: 11.0.0
-      semantic-release: 26.0.2(supports-color@5.5.0)
+      semantic-release: 26.0.2(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -13552,15 +13549,6 @@ snapshots:
       - kerberos
       - supports-color
 
-  http-proxy-agent@9.1.0(supports-color@5.5.0):
-    dependencies:
-      agent-base: 9.0.0
-      debug: 4.4.3(supports-color@5.5.0)
-      proxy-agent-negotiate: 1.1.0
-    transitivePeerDependencies:
-      - kerberos
-      - supports-color
-
   http-proxy-middleware@2.0.12(@types/express@4.17.25)(debug@4.4.3(supports-color@10.2.2)):
     dependencies:
       '@types/http-proxy': 1.17.17
@@ -13599,15 +13587,6 @@ snapshots:
     dependencies:
       agent-base: 9.0.0
       debug: 4.4.3(supports-color@10.2.2)
-      proxy-agent-negotiate: 1.1.0
-    transitivePeerDependencies:
-      - kerberos
-      - supports-color
-
-  https-proxy-agent@9.1.0(supports-color@5.5.0):
-    dependencies:
-      agent-base: 9.0.0
-      debug: 4.4.3(supports-color@5.5.0)
       proxy-agent-negotiate: 1.1.0
     transitivePeerDependencies:
       - kerberos
@@ -13655,13 +13634,6 @@ snapshots:
   import-from-esm@2.0.0(supports-color@10.2.2):
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
-      import-meta-resolve: 4.2.0
-    transitivePeerDependencies:
-      - supports-color
-
-  import-from-esm@2.0.0(supports-color@5.5.0):
-    dependencies:
-      debug: 4.4.3(supports-color@5.5.0)
       import-meta-resolve: 4.2.0
     transitivePeerDependencies:
       - supports-color
@@ -15832,7 +15804,7 @@ snapshots:
       '@types/node-forge': 1.3.14
       node-forge: 1.4.4
 
-  semantic-release-monorepo@8.0.2(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@10.2.2):
+  semantic-release-monorepo@8.0.2(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2):
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       execa: 5.1.1
@@ -15845,23 +15817,23 @@ snapshots:
       pkg-up: 3.1.0
       ramda: 0.27.2
       read-pkg: 5.2.0
-      semantic-release: 26.0.2(supports-color@5.5.0)
-      semantic-release-plugin-decorators: 4.0.0(semantic-release@26.0.2(supports-color@5.5.0))
+      semantic-release: 26.0.2(supports-color@10.2.2)
+      semantic-release-plugin-decorators: 4.0.0(semantic-release@26.0.2(supports-color@10.2.2))
       tempy: 1.0.1
     transitivePeerDependencies:
       - supports-color
 
-  semantic-release-plugin-decorators@4.0.0(semantic-release@26.0.2(supports-color@5.5.0)):
+  semantic-release-plugin-decorators@4.0.0(semantic-release@26.0.2(supports-color@10.2.2)):
     dependencies:
-      semantic-release: 26.0.2(supports-color@5.5.0)
+      semantic-release: 26.0.2(supports-color@10.2.2)
 
-  semantic-release@26.0.2(supports-color@5.5.0):
+  semantic-release@26.0.2(supports-color@10.2.2):
     dependencies:
-      '@semantic-release/commit-analyzer': 14.0.0-beta.5(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)
-      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)
-      '@semantic-release/github': 12.0.11(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)
-      '@semantic-release/npm': 14.0.0-beta.3(semantic-release@26.0.2(supports-color@5.5.0))
-      '@semantic-release/release-notes-generator': 15.0.0-beta.4(semantic-release@26.0.2(supports-color@5.5.0))(supports-color@5.5.0)
+      '@semantic-release/commit-analyzer': 14.0.0-beta.5(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
+      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
+      '@semantic-release/github': 12.0.11(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
+      '@semantic-release/npm': 14.0.0-beta.3(semantic-release@26.0.2(supports-color@10.2.2))
+      '@semantic-release/release-notes-generator': 15.0.0-beta.4(semantic-release@26.0.2(supports-color@10.2.2))(supports-color@10.2.2)
       debug: 4.4.3(supports-color@10.2.2)
       execa: 10.2.1
       find-versions: 6.0.0

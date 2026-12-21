@@ -1,13 +1,7 @@
 packages:
-  - core
-  - events
-  - frontend
-  - discounts
-  - network
-  - statutory
-  - summeruniversity
-  - mailer
-  - e2e
+  - apps/*
+  - libs/*
+  - tests/e2e
 
 # Match the previous npm installs, which ran with --legacy-peer-deps.
 # Tighten this per app as peer dependencies are cleaned up.

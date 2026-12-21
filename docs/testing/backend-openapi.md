@@ -3,7 +3,7 @@
 This page is for anyone who adds or changes a route in one of the Node services (`core`,
 `statutory`, `events`, `summeruniversity`, `network`, `discounts`), or writes their tests.
 
-Each service gets one hand-written OpenAPI 3.1.1 file, `<service>/openapi.yaml`. The
+Each service gets one hand-written OpenAPI 3.1.1 file, `apps/<service>/openapi.yaml`. The
 service's existing jest tests prove that it is right:
 
 | Check | What fails | Where it runs |
@@ -14,11 +14,11 @@ service's existing jest tests prove that it is right:
 | Route parity | A route in `lib/server.js` that the spec lacks, a spec operation that Express does not register, or a mount the recorder cannot see into | `test/unit/openapi-routes.test.js` in the service |
 | Never exercised | A documented `(operation, status)` that no test produced, or an `x-untested` exemption for one that a test did produce | The service's `<service>-coverage` CI job |
 | Lint | Invalid OpenAPI, an operation without `summary`, `operationId` or `x-permission`, unused components | `openapi` CI job (`pnpm exec redocly lint`) |
-| Generated types | `packages/api-types/<service>.ts` out of date | `openapi` CI job (`pnpm run openapi:types:check`: generates the types and fails on any difference to the committed files; `openapi-typescript --check` cannot be used, because it stops at the first API in `redocly.yaml` that is up to date) |
-| Coverage ratchet | Coverage of all CI shards together below the numbers in `<service>/package.json` | The service's `<service>-coverage` CI job, and a local unsharded `pnpm run test:ci` |
-| Ratchet lowered | A pull request that lowers those numbers without an approved `Coverage-lowered` trailer | `openapi` CI job (`check-coverage-lowered.js`, all six services, the mailer and the dispatcher) |
+| Generated types | `libs/api-types/<service>.ts` out of date | `openapi` CI job (`pnpm run openapi:types:check`: generates the types and fails on any difference to the committed files; `openapi-typescript --check` cannot be used, because it stops at the first API in `redocly.yaml` that is up to date) |
+| Coverage ratchet | Coverage of all CI shards together below the numbers in `apps/<service>/package.json` | The service's `<service>-coverage` CI job, and a local unsharded `pnpm run test:ci` |
+| Ratchet lowered | A pull request that lowers those numbers without an approved `Coverage-lowered` trailer | `openapi` CI job (`check-coverage-lowered.js`, all six services and the mailer) |
 
-The helpers live in [`packages/backend-test-utils/`](../../packages/backend-test-utils/). They
+The helpers live in [`libs/backend-test-utils/`](../../libs/backend-test-utils/). They
 are test-only and have no dependencies of their own: `ajv`, `ajv-formats`, `yaml` and
 `istanbul-lib-coverage` come from the service's devDependencies.
 
@@ -29,7 +29,7 @@ wires it up ("Wiring up a service", below). Until then its tests run as before.
 
 ### The file
 
-- `<service>/openapi.yaml`, next to `package.json`. One self-contained file per service: no
+- `apps/<service>/openapi.yaml`, next to `package.json`. One self-contained file per service: no
   `$ref` to another file (the response check refuses one) and no shared file between
   services. Copy the shared components below into each file instead.
 - `openapi: 3.1.1`. Schemas are JSON Schema 2020-12: a nullable string is
@@ -130,10 +130,10 @@ Rules:
 
 ### Spec conventions
 
-Redocly cannot check these, so `packages/backend-test-utils/spec-lint.js` does. The response
+Redocly cannot check these, so `libs/backend-test-utils/spec-lint.js` does. The response
 check runs it when it loads the spec (every test then fails with the list until the spec is
 fixed), and the `openapi` CI job runs it on every spec in `redocly.yaml`
-(`node packages/backend-test-utils/spec-lint.js`, or `pnpm run openapi:lint` at the root). Each
+(`node libs/backend-test-utils/spec-lint.js`, or `pnpm run openapi:lint` at the root). Each
 problem names the operation, the status and the JSON pointer of the schema:
 
 ```text
@@ -271,11 +271,11 @@ components:
 Redocly's `no-unused-components` rule fails on a component nothing uses, so leave out the
 ones a service does not need. A worked example of all of this, small enough to read in one
 go, is the helper's fixture:
-[`packages/backend-test-utils/test/fixtures/openapi.yaml`](../../packages/backend-test-utils/test/fixtures/openapi.yaml).
+[`libs/backend-test-utils/test/fixtures/openapi.yaml`](../../libs/backend-test-utils/test/fixtures/openapi.yaml).
 
 ## How the response check works
 
-Every API test calls `request()` in `<service>/test/scripts/helpers.js`. Once a service is
+Every API test calls `request()` in `apps/<service>/test/scripts/helpers.js`. Once a service is
 wired up, `request()` passes each response to the check, which:
 
 1. Strips the query string and a trailing slash and matches the path and the method together
@@ -340,24 +340,23 @@ Not checked at all:
 
 The pull request that writes a service's spec does all of this in one go:
 
-1. `<service>/openapi.yaml`.
+1. `apps/<service>/openapi.yaml`.
 2. Its entry in `redocly.yaml`:
 
    ```yaml
    apis:
      <service>:
-       root: ./<service>/openapi.yaml
+       root: ./apps/<service>/openapi.yaml
        x-openapi-ts:
-         output: ./packages/api-types/<service>.ts
+         output: ./libs/api-types/<service>.ts
    ```
 
-   then `pnpm exec openapi-typescript` at the root, and commit `packages/api-types/<service>.ts`.
+   then `pnpm exec openapi-typescript` at the root, and commit `libs/api-types/<service>.ts`.
 3. The hook in `test/scripts/helpers.js`:
 
    ```js
    const path = require('path');
-   // Root-level shared helper; becomes a workspace package after the pnpm restructure.
-   const { createRequestHook } = require('../../../packages/backend-test-utils/openapi');
+   const { createRequestHook } = require('@myaegee/backend-test-utils/openapi');
 
    const checkResponse = createRequestHook({ serviceRoot: path.join(__dirname, '..', '..') });
 
@@ -373,19 +372,19 @@ The pull request that writes a service's spec does all of this in one go:
    And the hits file reset in `package.json`, `jest`:
 
    ```json
-   "globalSetup": "<rootDir>/../packages/backend-test-utils/jest-global-setup.js"
+   "globalSetup": "@myaegee/backend-test-utils/jest-global-setup"
    ```
 
    A service that has a `globalSetup` of its own (statutory) calls
-   `require('../../../packages/backend-test-utils/openapi').resetHitsFile()` from it instead.
+   `require('@myaegee/backend-test-utils/openapi').resetHitsFile()` from it instead.
 4. `test/unit/openapi-routes.test.js`, the route parity test:
 
    ```js
    const path = require('path');
    const express = require('express');
 
-   const { createContract } = require('../../../packages/backend-test-utils/openapi');
-   const { instrumentExpress, listExpressRoutes, listSpecOperations } = require('../../../packages/backend-test-utils/routes');
+   const { createContract } = require('@myaegee/backend-test-utils/openapi');
+   const { instrumentExpress, listExpressRoutes, listSpecOperations } = require('@myaegee/backend-test-utils/routes');
 
    describe('OpenAPI spec completeness', () => {
        let app;
@@ -433,7 +432,7 @@ The pull request that writes a service's spec does all of this in one go:
 5. `skipOpenApi: '<reason>'` on the not-found handler tests.
 6. The coverage ratchet in `package.json` and the CI changes below.
 7. Its two swagger-ui lines in `infra/compose/stacks/compose.dev-tools.yml` (the comment there shows
-   them): the volume `./<service>/openapi.yaml:/usr/share/nginx/html/specs/<service>.yaml:ro`
+   them): the volume `./apps/<service>/openapi.yaml:/usr/share/nginx/html/specs/<service>.yaml:ro`
    and the entry `{url: './specs/<service>.yaml', name: '<service>'}` in `URLS`. The volume
    path starts at the repository root: Compose includes set `project_directory: .`, and
    `helper.sh` passes `--project-directory` for the repo root. With `dev-tools` in
@@ -451,8 +450,8 @@ smallest complete pair is discounts'; this is the shape of its 401 sweep:
 ```js
 const path = require('path');
 
-const { createContract } = require('../../../packages/backend-test-utils/openapi');
-const { listOperations } = require('../../../packages/backend-test-utils/routes');
+const { createContract } = require('@myaegee/backend-test-utils/openapi');
+const { listOperations } = require('@myaegee/backend-test-utils/routes');
 const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
 const mock = require('../scripts/mock');
@@ -540,7 +539,7 @@ Every documented response needs a test that produces it: documenting a 403 oblig
 In CI each shard writes its hits to a file, and after all shards finish:
 
 ```sh
-node packages/backend-test-utils/unexercised.js <service> <hits files…>
+pnpm --filter @myaegee/backend-test-utils unexercised -- apps/<service> <hits files…>
 ```
 
 lists every documented `(operation, status)` that no test produced and exits 1:
@@ -565,7 +564,7 @@ from an earlier local run can never hide a response that no test produces any mo
 
 ## Coverage ratchet
 
-- The numbers live in `<service>/package.json`, `jest.coverageThreshold.global`, all four
+- The numbers live in `apps/<service>/package.json`, `jest.coverageThreshold.global`, all four
   metrics to one decimal: `{"statements": 98.5, "branches": 92.9, "functions": 100, "lines": 98.7}`.
   A local unsharded `pnpm run test:ci` enforces them with jest's own check.
 - CI shards each service's tests over several containers, and one shard alone never reaches
@@ -574,7 +573,7 @@ from an earlier local run can never hide a response that no test produces any mo
   shards and checks the merged report:
 
   ```sh
-  node packages/backend-test-utils/check-coverage.js <service> --expect <parallelism> <coverage-*.json>
+  pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/<service> --expect <parallelism> <coverage-*.json>
   ```
 
   `--expect` makes a lost shard fail the check instead of passing it with partial data.
@@ -589,18 +588,19 @@ from an earlier local run can never hide a response that no test produces any mo
   ```
 
   The `openapi` CI job runs
-  `node packages/backend-test-utils/check-coverage-lowered.js core statutory events summeruniversity network discounts mailer dispatcher`,
+  `pnpm --filter @myaegee/backend-test-utils check-coverage-lowered -- apps/core apps/statutory apps/events apps/summeruniversity apps/network apps/discounts apps/mailer`,
   which compares each service's four numbers with the merge base of the branch and
   `origin/stable`, and does the same for the mailer's `minimum_coverage` in
-  `mailer/coveralls.json` and the dispatcher's `--cov-fail-under` in
-  `dispatcher/pyproject.toml`. A lower or removed number without the trailer fails:
-  `<service>: this branch lowers the coverage ratchet in <service>/package.json: branches 80 -> 79.5.`
+  `apps/mailer/coveralls.json`. A folder move still compares the old root path
+  when the merge base does not have `apps/<service>/` yet. A lower or removed
+  number without the trailer fails:
+  `apps/<service>: this branch lowers the coverage ratchet in apps/<service>/package.json: branches 80 -> 79.5.`
   The trailer covers only that branch's commits, so the next pull request starts without it.
 - **Exclusions** are `istanbul ignore` comments in the source with a reason after `--`:
   `/* istanbul ignore next -- unhandledRejection is process-level */`, or
   `/* istanbul ignore file -- process entry point */` for a whole file. A bare ignore without
   a reason fails the coverage job.
-- `collectCoverageFrom` in `<service>/package.json` lists the include globs (`lib/**/*.js`,
+- `collectCoverageFrom` in `apps/<service>/package.json` lists the include globs (`lib/**/*.js`,
   `models/**/*.js`, and core's `middlewares/**/*.js`) and these exclusions, no others:
   `!lib/sequelize.js` and `!lib/logger.js` in core, statutory, network and discounts. They stay
   out on purpose: both are process set-up, and what the tests do not reach in them is start-up
@@ -648,11 +648,11 @@ A new `<service>-coverage` job goes directly after it and joins the same workflo
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: node packages/backend-test-utils/check-coverage.js <service> --expect <parallelism> ~/shard/coverage-*.json
-      - run: node packages/backend-test-utils/unexercised.js <service> ~/shard/openapi-hits-*.txt
+      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/<service> --expect <parallelism> ~/shard/coverage-*.json
+      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/<service> ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
-          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' <service>/lib <service>/models"
+          command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/<service>/lib apps/<service>/models"
 ```
 
 The small suites (events, summeruniversity, network, discounts) run unsharded:
@@ -662,7 +662,7 @@ step (discounts) passes no file list, so the jest options follow `--` directly:
 ```yaml
       - run:
           name: Run discounts tests
-          working_directory: ~/project/discounts
+          working_directory: ~/project/apps/discounts
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
@@ -682,7 +682,7 @@ and its flag must be carried forward, so that a copy from the parent commit stan
 when it does not run (the frontend's `frontend-coverage`, see
 [coverage.md](coverage.md#the-frontend-upload-is-carried-forward)). A pull request that adds or removes such a job, or changes its parallelism,
 applies its own change to the value on `stable` when it rebases, and changes both lines.
-`node packages/backend-test-utils/check-codecov-builds.js` checks it in the `openapi` job and
+`node libs/backend-test-utils/check-codecov-builds.js` checks it in the `openapi` job and
 prints the expected value.
 
 ## Running locally
@@ -700,7 +700,7 @@ DB_PORT=5432 DB_USERNAME=postgres pnpm run test:ci
   other. Two runs of the same service also need separate databases (separate Postgres
   instances), because each run drops and recreates `<service>-testing`.
 - `OPENAPI_HITS_FILE=/tmp/hits.txt pnpm run test:ci`, then
-  `node packages/backend-test-utils/unexercised.js <service> /tmp/hits.txt` from the root,
+  `pnpm --filter @myaegee/backend-test-utils unexercised -- apps/<service> /tmp/hits.txt` from the root,
   shows the untested responses before CI does. The run starts the file afresh, so run the
   whole suite: hits from a run of one test file replace those of the last full run.
 - `OPENAPI_ALLOW_TODO=1` accepts the `Todo` placeholder while a spec is being built (CI never
@@ -716,12 +716,12 @@ pnpm install --frozen-lockfile
 |---|---|
 | `pnpm run openapi:lint` | `redocly lint` and `spec-lint.js`, every spec in `redocly.yaml` |
 | `pnpm exec redocly lint` | Redocly's lint alone, the `openapi` job's first step |
-| `node packages/backend-test-utils/spec-lint.js [<file>…]` | The spec conventions alone: every spec in `redocly.yaml`, or the files given |
-| `pnpm run openapi:types` | Regenerates `packages/api-types/` |
+| `node libs/backend-test-utils/spec-lint.js [<file>…]` | The spec conventions alone: every spec in `redocly.yaml`, or the files given |
+| `pnpm run openapi:types` | Regenerates `libs/api-types/` |
 | `pnpm run openapi:types:check` | Regenerates them and fails on any difference to the committed files, as in CI |
 | `pnpm run openapi:check` | Both lints, the stale-types check and the helpers' unit tests, as in CI |
-| `node --test 'packages/backend-test-utils/test/*.test.js'` | The helpers' unit tests |
-| `pnpm exec eslint packages/backend-test-utils` | The helpers' lint |
+| `node --test 'libs/backend-test-utils/test/*.test.js'` | The helpers' unit tests |
+| `pnpm exec eslint libs/backend-test-utils` | The helpers' lint |
 | `uvx yamllint -d .yamllint.yml .` | The `yamllint` job, every YAML file in the repository. Without `uv`: `pip install yamllint`, then `yamllint -d .yamllint.yml .`, as the job does |
 
 CI runs Node 26. On Node 24, `node --test <directory>` takes the directory for a module and
@@ -743,8 +743,8 @@ The draft GitHub Actions migration needs, besides what CircleCI has:
    shard count) and `unexercised.js` commands above.
 3. An `openapi` job with the steps of the CircleCI one (checkout with `fetch-depth: 0` for
    `check-coverage-lowered.js`). It runs when the plan script reports a change under
-   `packages/`, in any `*/openapi.yaml` or `*/package.json`, in `redocly.yaml` or in `e2e/`.
-4. In the plan script: `packages/` as a run-everything prefix and `redocly.yaml` as a
+   `libs/`, in any `apps/*/openapi.yaml` or `apps/*/package.json`, in `redocly.yaml` or in `tests/e2e/`.
+4. In the plan script: `libs/` as a run-everything prefix and `redocly.yaml` as a
    run-everything file, plus `coverage` and `openapi` outputs. summeruniversity needs a
    shard count (`"shards": 1`), or its tests do not run at all.
 5. `coverage` and `openapi` in the aggregating job's `needs`.

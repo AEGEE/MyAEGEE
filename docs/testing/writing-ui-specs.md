@@ -12,7 +12,7 @@ or the app's internals. That is what lets the same spec check a page after it ha
 ## A spec, from top to bottom
 
 ```ts
-// e2e/ui/events/apply.spec.ts (shortened)
+// tests/e2e/ui/events/apply.spec.ts (shortened)
 import { notFound, ok, validationError } from '../support/factories/base.ts';
 import { event, eventPermissions, question } from '../support/factories/events.ts';
 import { toast } from '../support/shell.ts';
@@ -44,16 +44,16 @@ test.describe('applying to an event', () => {
 
 ## Files and names
 
-- One file per routed view: `e2e/ui/<area>/<view>.spec.ts`, where `<view>` is the view's path
-  under `frontend/src/views/<area>/` in kebab case. `views/core/members/List.vue` is tested in
-  `e2e/ui/core/members-list.spec.ts`, `views/events/Single.vue` in `e2e/ui/events/single.spec.ts`.
+- One file per routed view: `tests/e2e/ui/<area>/<view>.spec.ts`, where `<view>` is the view's path
+  under `apps/frontend/src/views/<area>/` in kebab case. `views/core/members/List.vue` is tested in
+  `tests/e2e/ui/core/members-list.spec.ts`, `views/events/Single.vue` in `tests/e2e/ui/events/single.spec.ts`.
   The file covers every route that uses the view. Modals and child components are tested in the
   spec of the page that opens them.
 - A view that needs more than about 40 tests may split by topic: `members-single-modals.spec.ts`.
-- Shell specs (`e2e/ui/shell/`) are named by topic.
+- Shell specs (`tests/e2e/ui/shell/`) are named by topic.
 - `test.describe('<what the page is>')`, and test titles say what a user sees or does:
   "organisers get the actions they are allowed".
-- Files a spec uploads go in `e2e/ui/fixtures/<area>/` (see the README there): small, made
+- Files a spec uploads go in `tests/e2e/ui/fixtures/<area>/` (see the README there): small, made
   for the test, never real member data.
 
 ## Fixtures
@@ -202,7 +202,7 @@ loads without the internet.
 ## Factories
 
 A factory builds one object the way the real service sends it:
-`e2e/ui/support/factories/<area>.ts`, with shared helpers in `factories/base.ts` (`ok`, `okList`,
+`tests/e2e/ui/support/factories/<area>.ts`, with shared helpers in `factories/base.ts` (`ok`, `okList`,
 `validationError`, `unprocessable`, `badRequest`, `forbidden`, `notFound`, `id`, `iso`, `date`).
 There is no index file: import from the file that has the factory.
 
@@ -212,7 +212,7 @@ There is no index file: import from the file that has the factory.
 3. Ids come from `id()` unless the test passes one. Dates are relative to now (`iso(-5)`), so
    "open for applications" stays true whenever the tests run. A spec that checks a date on the
    page passes a fixed one.
-4. It has a contract check in `e2e/tests/<area>-contract.spec.ts` (or
+4. It has a contract check in `tests/e2e/tests/<area>-contract.spec.ts` (or
    `<area>-<part>-contract.spec.ts` next to `factories/<area>-<part>.ts`), added in the same pull
    request: `expectShape('<factory name>', factory(), realAnswer)`. `pnpm run lint` fails for a
    factory without one. Helpers that build no entity are listed in the file's `NOT_ENTITIES`.
@@ -240,7 +240,7 @@ Allowed: `getByRole` (with `name` when more than one could match), `getByLabel`,
 text that isn't a control, `getByTitle` for icon-only elements with a title. Narrow down with
 `.filter({ hasText })` and containers: `getByRole('row').filter(...)`.
 
-Not allowed in `e2e/ui/` (ESLint stops them): `locator()`, `getByTestId`, `getByPlaceholder`,
+Not allowed in `tests/e2e/ui/` (ESLint stops them): `locator()`, `getByTestId`, `getByPlaceholder`,
 `getByAltText`, `$`, `$$`, `waitForTimeout`, and reading the app's internals (`__vue__`, the
 store).
 
@@ -253,7 +253,7 @@ a commit of its own (`fix(frontend): ...`), the same way everywhere:
 | A `<button>` in a form that should not submit it | `type="button"` |
 | A label that isn't tied to its field | `<label for>` with an `id` on the control, or `b-field :label-for`; controls per row get `aria-label="<what> of <row name>"` |
 | A page title that is a `div` | `<h1 class="title">` (or `role="heading" aria-level="1"`); tile and section titles `<h2>`. Specs use `getByRole('heading', { name })` without a level |
-| A dialog or modal opened from code | Its role is set for all of them (`frontend/src/app.js`). The call only adds what names it: `title` for `dialog.confirm`/`alert`/`prompt`, `ariaLabel` for `modal.open`, `inputAttrs: { 'aria-label': ... }` for a prompt's input. Buefy's dialog doesn't refer to its own title, so `app.js` ties them together when a dialog opens: it is named by its title (`aria-labelledby`) and described by its message; one without a title is named by its message. Specs: `page.getByRole('alertdialog', { name: 'Deleting an event' })` or `dialog(page, 'Deleting an event')` |
+| A dialog or modal opened from code | Its role is set for all of them (`apps/frontend/src/app.js`). The call only adds what names it: `title` for `dialog.confirm`/`alert`/`prompt`, `ariaLabel` for `modal.open`, `inputAttrs: { 'aria-label': ... }` for a prompt's input. Buefy's dialog doesn't refer to its own title, so `app.js` ties them together when a dialog opens: it is named by its title (`aria-labelledby`) and described by its message; one without a title is named by its message. Specs: `page.getByRole('alertdialog', { name: 'Deleting an event' })` or `dialog(page, 'Deleting an event')` |
 | A paginated table | `ariaNextLabel="Next page"`, `ariaPreviousLabel="Previous page"`, `ariaPageLabel="Page"`, `ariaCurrentLabel="Current page"` on the `b-table`, as camelCase props (frontend lint refuses `aria-next-label` in a template as an unknown ARIA attribute). The page buttons are named "Page 3." and "Current page, Page 2.". The arrows are "Previous page" and "Next page" when the table is first shown, but once the page has changed Buefy 0.9 names them after the page they go to ("Page 3."). So specs use `getByRole('button', { name: 'Next page' })` only on the first page shown, and find a numbered page inside its list item, with an exact name: `page.getByRole('listitem').getByRole('button', { name: 'Page 3.', exact: true })` |
 | A loading state a spec needs to see | `:aria-busy` on the region around the `b-loading`. Otherwise wait for the content, never for the overlay |
 | A date picker (flatpickr) | `allowInput: true` and `disableMobile: true` in its config, an `id` and a label; specs use `fillDate()` |
@@ -289,7 +289,7 @@ so match such headers with a regular expression (`/^Starts/`).
 
 ## Passing on a phone
 
-Measured on both projects against the participants table of an event (`e2e/ui/harness/`):
+Measured on both projects against the participants table of an event (`tests/e2e/ui/harness/`):
 
 | On a phone | What to do |
 |---|---|
@@ -326,7 +326,7 @@ test('sorts by clicking the column header', {
 ## No skipped tests, no expected failures, no flaky tests
 
 `test.skip`, `test.fixme`, `test.fail` and `test.only` (and their `describe` forms) are lint
-errors in `e2e/ui/`. A reporter (`e2e/ui/support/no-expected-failures.ts`) also fails the run
+errors in `tests/e2e/ui/`. A reporter (`tests/e2e/ui/support/no-expected-failures.ts`) also fails the run
 when a test was skipped or expected to fail, which catches a skip inside a condition or a loop.
 
 CI retries a failed test once. That tells a test that fails now and then from one that is
@@ -341,11 +341,11 @@ the spec checks the fixed behaviour.
 ## A test checks something
 
 A green test has to mean that something was checked. `pnpm run lint` refuses the ways a test can
-pass without that (the rules are in `e2e/lint/rules/`, each shown at work in `e2e/lint/fixtures/`):
+pass without that (the rules are in `tests/e2e/lint/rules/`, each shown at work in `tests/e2e/lint/fixtures/`):
 
 | Not allowed | Instead |
 |---|---|
-| A test without an assertion | `expect(…)`, `expect.poll(…)`, or one of the suite's asserting helpers. Their names are listed in `e2e/lint/assertion-helpers.js` (`expectStatus`, `expectShape`, `expectEmptyTable`); a new helper that asserts by itself is named `expect…` and added there |
+| A test without an assertion | `expect(…)`, `expect.poll(…)`, or one of the suite's asserting helpers. Their names are listed in `tests/e2e/lint/assertion-helpers.js` (`expectStatus`, `expectShape`, `expectEmptyTable`); a new helper that asserts by itself is named `expect…` and added there |
 | A test whose only assertions are in a loop that may run zero times (`for (const row of await rows.all())`, `calls.forEach(…)`) | Assert the number of items before the loop (`await expect(rows).toHaveCount(3)`), or loop over a list written out in the spec |
 | `return` in the body of a test, in a `describe`, or in a `test.step` before its last statement | Every test and every step runs to its end, on both projects, and a `describe` declares all its tests. A step may end with `return <its result>` |
 | A condition on `layout`, `frontend`, `isMobile`, `viewport`, `page.viewportSize()` or `testInfo.project` in a spec, also when its answer is first kept in a variable (`const phone = ['phone'].includes(layout)`) or the fixture is renamed (`{ layout: l }`) | Pass `layout` to a helper of `ui/support/shell.ts` (or add one there). Behaviour of one viewport only is a `@phone-only` test, or a `@desktop-only` test with a reason |
@@ -359,23 +359,23 @@ pass without that (the rules are in `e2e/lint/rules/`, each shown at work in `e2
 | Leaving the harness: `test` or `expect` imported from `@playwright/test` or from another file than `ui/support/test.ts`, `test.extend()`, `test.use()` with a fixture of the harness (`api`, `pageErrors`, `consoleErrors`, `storageState`, `page`, `context`, `layout`), `page.request`, `context.request`, the `request` fixture | See "Fixtures": `test.use()` for the options, the page for the requests, `ui/support/` for what specs share |
 
 An exception needs its reason on the same line (`// eslint-disable-next-line <rule> -- <why>`), in
-`e2e/ui/` and in `e2e/tests/`, and a disable comment that no longer suppresses anything is an error.
+`tests/e2e/ui/` and in `tests/e2e/tests/`, and a disable comment that no longer suppresses anything is an error.
 The same rules, apart from the ones about viewports and the API mock, hold for the real-stack suite.
 
-`pnpm run lint` checks the rules themselves too (`e2e/lint/rules.test.js`): every fixture is
+`pnpm run lint` checks the rules themselves too (`tests/e2e/lint/rules.test.js`): every fixture is
 linted with the real configuration and has to be reported on exactly its marked lines. CI lints
 with `CI=true`, which makes typescript-eslint read files from disk in one run; the test covers
 both ways, so run `CI=true pnpm run lint` when a change to the rules passes locally and fails in CI.
 
 The custom rules are loaded with `--rulesdir`, which `pnpm run lint` passes. An editor needs to
 be told too, or it reports "Definition for rule 'e2e-…' not found": in VS Code,
-`"eslint.options": { "rulePaths": ["e2e/lint/rules"] }`.
+`"eslint.options": { "rulePaths": ["tests/e2e/lint/rules"] }`.
 
 ## The suite checks itself
 
-`e2e/ui/harness/` holds the suite's own tests. Besides the helpers and the API mock on real
-pages, `self-check.spec.ts` runs the tests of `e2e/ui/harness/must-fail/` as a Playwright run of
-its own (`e2e/playwright.selfcheck.config.ts`) and checks how each one ended: a test that takes
+`tests/e2e/ui/harness/` holds the suite's own tests. Besides the helpers and the API mock on real
+pages, `self-check.spec.ts` runs the tests of `tests/e2e/ui/harness/must-fail/` as a Playwright run of
+its own (`tests/e2e/playwright.selfcheck.config.ts`) and checks how each one ended: a test that takes
 only `{ page }` and forgets a mock has to fail, and so do a request from a second page, a
 request with a wrong address (`/apii/…`), an unused handler (also next to one that got its
 request late), a test that passed only on its retry and a test that skipped itself while
@@ -384,8 +384,8 @@ that spec red. Add a case there when you add a safety net.
 
 ## The generated tests
 
-Two files make one test per route of `frontend/src/router/routes.js`, with generic answers from
-`e2e/ui/support/smoke/`:
+Two files make one test per route of `apps/frontend/src/router/routes.js`, with generic answers from
+`tests/e2e/ui/support/smoke/`:
 
 - `ui/smoke/routes.spec.ts`: every page loads on both viewports, gets its title, throws nothing
   and shows no error toast.

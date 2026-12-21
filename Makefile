@@ -78,7 +78,7 @@ prune: clean
 
 # Development
 listen_frontend:
-	cd frontend && npm run build -- --watch
+	cd apps/frontend && npm run build -- --watch
 
 rebuild_frontend:
 	#TODO: npx vue-cli-service build && chmod 775 -R dist && docker restart myaegee_frontend_1

@@ -7,7 +7,7 @@
 
 ## Context
 
-Each service has a hand-written OpenAPI file (`<service>/openapi.yaml`, about 13,000 lines over six services). The jest tests check every response, and every JSON request body that is accepted, against it. A route test checks that the file documents exactly the routes Express registers. The TypeScript types in `packages/api-types` are generated from these files, and CI fails when they are out of date. See [docs/testing/backend-openapi.md](../testing/backend-openapi.md).
+Each service has a hand-written OpenAPI file (`<service>/openapi.yaml`, about 13,000 lines over six services). The jest tests check every response, and every JSON request body that is accepted, against it. A route test checks that the file documents exactly the routes Express registers. The TypeScript types in `libs/api-types` are generated from these files, and CI fails when they are out of date. See [docs/testing/backend-openapi.md](../testing/backend-openapi.md).
 
 ADR-0002 picked **Zod** for validation. Once a service is TypeScript (ADR-0011), the same rules would otherwise be written twice: once in Zod for the code and once in YAML for the contract. One of them has to be the source.
 
@@ -89,7 +89,7 @@ Deciding factors (review of #2485, 2026-12-10):
 ## Related sources
 
 - [docs/testing/backend-openapi.md](../testing/backend-openapi.md)
-- `packages/api-types/README.md`
+- `libs/api-types/README.md`
 - ADR-0002, ADR-0006, ADR-0008, ADR-0011, ADR-0016, ADR-0021
 
 ## Open questions for the team

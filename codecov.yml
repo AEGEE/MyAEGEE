@@ -3,59 +3,49 @@ codecov:
   require_ci_to_pass: true
   notify:
     # The sum of parallelism over the six test jobs that upload (discounts, network, events and
-    # summeruniversity run unsharded), plus mailer-test and dispatcher-test, plus one for the
+    # summeruniversity run unsharded), plus mailer-test, plus one for the
     # frontend: Codecov counts the sessions of the commit's report, and the frontend flag is
     # carried forward (flag_management below), so the report has exactly one frontend session
     # whether frontend-coverage ran or not (docs/testing/coverage.md). Checked by
-    # packages/backend-test-utils/check-codecov-builds.js.
-    after_n_builds: 15
+    # libs/backend-test-utils/check-codecov-builds.js.
+    after_n_builds: 14
 
 coverage:
   status:
     # codecov/project and codecov/patch are about the six services, which have unit tests and a
     # coverage ratchet of their own. Frontend code is kept out of them: its gate is the one
     # per area in the frontend-tests workflow (docs/testing/coverage.md), and most areas are
-    # not enforced there yet. The mailer and the dispatcher are kept out of them too: their
-    # gates are the coverage minimums their CI jobs enforce (mailer/coveralls.json,
-    # dispatcher/pyproject.toml), and a status that failed on any drop would fail on the
-    # mailer's one timing-dependent line.
+    # not enforced there yet. The mailer is kept out of them too: its gate is the coverage
+    # minimum its CI job enforces (apps/mailer/coveralls.json), and a status that failed on
+    # any drop would fail on the mailer's one timing-dependent line.
     project:
       default:
         target: auto
         threshold: 0%
         paths: &services
-          - "core/**"
-          - "discounts/**"
-          - "events/**"
-          - "network/**"
-          - "statutory/**"
-          - "summeruniversity/**"
-      # codecov/project/dispatcher and codecov/project/mailer: reported, never failing.
-      dispatcher:
-        target: auto
-        informational: true
-        paths: &dispatcher
-          - "dispatcher/**"
+          - "apps/core/**"
+          - "apps/discounts/**"
+          - "apps/events/**"
+          - "apps/network/**"
+          - "apps/statutory/**"
+          - "apps/summeruniversity/**"
+      # codecov/project/mailer: reported, never failing.
       # codecov/project/frontend: reported, never failing, until the last area's gate is enforced.
       frontend:
         target: auto
         informational: true
         paths: &frontend
-          - "frontend/**"
+          - "apps/frontend/**"
       mailer:
         target: auto
         informational: true
         paths: &mailer
-          - "mailer/**"
+          - "apps/mailer/**"
     patch:
       default:
         target: auto
         paths: *services
-      # codecov/patch/dispatcher, codecov/patch/frontend and codecov/patch/mailer: as above.
-      dispatcher:
-        target: auto
-        informational: true
-        paths: *dispatcher
+      # codecov/patch/frontend and codecov/patch/mailer: as above.
       frontend:
         target: auto
         informational: true
@@ -76,41 +66,38 @@ flag_management:
     - name: frontend
       carryforward: true
 
-# mailer-test runs the mailer's tests in a container with mailer/ mounted at /app, so its
+# mailer-test runs the mailer's tests in a container with apps/mailer/ mounted at /app, so its
 # lcov.info names files /app/lib/...
 fixes:
-  - "/app/::mailer/"
+  - "/app/::apps/mailer/"
 
 comment:
   layout: "condensed_header, diff, components, condensed_files, condensed_footer"
-  after_n_builds: 15  # as above; checked by packages/backend-test-utils/check-codecov-builds.js
+  after_n_builds: 14  # as above; checked by libs/backend-test-utils/check-codecov-builds.js
 
 component_management:
   individual_components:
     - component_id: core
       name: core
-      paths: ["core/**"]
+      paths: ["apps/core/**"]
     - component_id: discounts
       name: discounts
-      paths: ["discounts/**"]
-    - component_id: dispatcher
-      name: dispatcher
-      paths: ["dispatcher/**"]
+      paths: ["apps/discounts/**"]
     - component_id: events
       name: events
-      paths: ["events/**"]
+      paths: ["apps/events/**"]
     - component_id: frontend
       name: frontend
-      paths: ["frontend/**"]
+      paths: ["apps/frontend/**"]
     - component_id: mailer
       name: mailer
-      paths: ["mailer/**"]
+      paths: ["apps/mailer/**"]
     - component_id: network
       name: network
-      paths: ["network/**"]
+      paths: ["apps/network/**"]
     - component_id: statutory
       name: statutory
-      paths: ["statutory/**"]
+      paths: ["apps/statutory/**"]
     - component_id: summeruniversity
       name: summeruniversity
-      paths: ["summeruniversity/**"]
+      paths: ["apps/summeruniversity/**"]
