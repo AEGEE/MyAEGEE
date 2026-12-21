@@ -436,27 +436,29 @@ Each app still has its own Dockerfile.
 ### Phase 4 - One Node service Dockerfile
 
 Goal: `infra/docker/node-service/Dockerfile`, repo root build context,
-`--build-arg APP=<name>`.
+`--build-arg APP=<name>`. Work is based on `feature/monorepo-phase-3`.
 
-- [ ] Write the Dockerfile against pnpm:
-  - copy root `pnpm-lock.yaml`, `pnpm-workspace.yaml`, root manifest, and the
-    selected app + its workspace deps;
-  - install with `pnpm install --frozen-lockfile --prod=false`;
-  - build the app if it has a build step;
-  - `pnpm --filter <APP> deploy --prod /prod/app` (validate the exact pnpm
-    deploy mode for the pinned pnpm version in a spike first);
-  - run as the non-root `node` user, keep `PACKAGE_VERSION` injection.
-- [ ] Keep separate Dockerfiles for `frontend` (build + nginx), `mailer` (Elixir),
-  and any still-supported non-Node services. "One Dockerfile" applies to Node services.
-- [ ] Pilot on `core`; compare image contents and healthcheck behavior.
-- [ ] Move the other Node APIs one at a time; delete their old Dockerfiles only
-  after the CI image build and local compose both use the shared one.
-- [ ] Keep `infra/docker/nginx-static` for media/static serving.
-- [ ] Update Dependabot Docker directories to `infra/docker/*` and app-specific
-  Dockerfiles only.
+- [x] Add a shared Dockerfile for the six Node APIs with a frozen filtered pnpm
+  install, production deploy, non-root runtime, per-service bootstrap and version
+  injection. It retains core state and summeruniversity media directories.
+- [x] Pilot core, then switch the other APIs, Compose, CI release builds, the
+  multi-platform check, Dependabot and build documentation to the shared file.
+  Remove the six obsolete API Dockerfiles; retain frontend, mailer and nginx-static.
+- [x] Build and smoke-test all six amd64 images, including pg, Sequelize, the
+  database helper, version injection and non-root user. Core started against a
+  disposable Postgres, applied 41 migrations and served HTTP 200. Core arm64
+  loaded bcrypt and sharp. An invalid APP failed; a source-only edit reused the
+  dependency-install layer. Windows Compose config, hadolint and shellcheck passed.
+- [x] Run the shared images on an isolated Windows development stack. The frontend
+  and all six API healthchecks passed; a core database marker survived a Compose
+  rebuild. Test containers and the temporary network were removed; volumes remain.
+- [ ] Pass phase 4 hosted CI, including the complete amd64/arm64 image matrix and
+  Windows workflow. The phase 3 mail-transfer-agent renderer permission failure
+  was fixed and its STARTTLS/authenticated mail smoke passed locally; confirm the
+  parent and phase 4 hosted runs before merging.
 
-Exit: all Node API images build from one Dockerfile, and a source-only change
-does not reinstall the whole workspace.
+Exit: all API images build from one Dockerfile, source-only changes reuse the
+install layer, existing volumes remain usable, and hosted checks pass.
 
 ### Phase 5 - CI and tooling on pnpm
 
