@@ -27,7 +27,7 @@ You can read the installation instructions on the [OMS Docker readme](https://gi
 
 ### Using the Docker container
 
-You will need to install and setup the core module, Docker and PostgreSQL database, modify the `config/index`,then run the following command:
+You will need to install and setup the core module, Docker and PostgreSQL database, modify `config/index.js`, then run the following command:
 
 ```shell
 cd /path/to/MyAEGEE
@@ -42,17 +42,14 @@ You will need to do the following steps:
 * Installing and setting up Node.js and pnpm (the Docker container uses the latest versions)
 * `cd /path/to/MyAEGEE` (the repository root)
 * `pnpm install`
+* Set the database and core values in the environment, or edit `config/index.js`
 * `cd apps/events`
-* (optional) Install `supervisord` to auto-restart process after crashes and file changes (`pnpm add -g supervisor`)
-* Modify the `lib/config/configFile.json` (set up core URL, database URL etc.)
-* Run it
-  * Without supervisor: `node lib/server.js`
-  * With supervisor: `supervisor lib/server.js`
+* Run it with `node lib/run.js`, or with the reload script `pnpm run nodemon-start`
 
 
 ### Configuring
 
-You can specify the microservice configuration by editing the `lib/config.json` file. Check out the example at `lib/configFile.json.example` and the comments in `lib/config.js` for more information.
+Events reads `config/index.js`. Database host, port, user and password come from `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD`. Core login comes from `CORE_LOGIN` and `CORE_PASSWORD`. The process entry is `lib/run.js`; `lib/server.js` only starts listening when that entry calls it.
 
 ## LICENSE
 
