@@ -365,8 +365,10 @@ core/events/statutory/summeruniversity/discounts/network/mailer healthchecks
 returned 200 through Caddy. Postgres volumes were preserved. Caddy and the
 portal now use the `infra/gateways/docker/` paths directly, so old
 `PATH_GATEWAYS=gateways/docker/` values in existing `.env` files do not break
-startup. Bitwarden still mounts `pass-manager/docker/bw-data/`. CI on this
-branch has not run yet.
+startup. Bitwarden still mounts `pass-manager/docker/bw-data/`. On 2026-12-21,
+all 42 published checks for Phase 2 commit `a1379482a` passed, including
+Windows workspace, frontend tests, and multi-platform image checks. The final
+PR head must also pass its checks before merging.
 
 Exit: local Compose still starts the remaining default services, with paths
 under `infra/`, the deleted stacks gone, and no stale copies of the moved or
