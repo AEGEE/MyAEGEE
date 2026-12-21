@@ -14,40 +14,17 @@ Also, any help is appreciated! Just contact Nico (AEGEE-Dresden, blacksph3re) an
 
 ## Installation and running
 
-There are 3 ways to run this microservice:
+Run events with the Docker stack in the repository [README](../../README.md#installation). That stack supplies the events database, core, mailer and media volume.
 
-1. Using the [OMS Docker image](https://github.com/AEGEE/docker) - recommended
-2. Using the Docker container
-3. Running it inside the host system
-
-### Using the OMS Docker image
-
-This method will install the core, the events module and the databases for each service.
-You can read the installation instructions on the [OMS Docker readme](https://github.com/AEGEE/docker).
-
-### Using the Docker container
-
-Build the events image from the repository root:
+To build only the events image from the repository root:
 
 ```shell
-cd /path/to/MyAEGEE
 docker build -f infra/docker/node-service/Dockerfile --build-arg APP=events -t events .
 ```
 
-### Running it inside the host system
-
-Use the Docker stack in the repository [README](../../README.md#installation) for normal development. A host process needs its own Postgres database and a reachable core service.
-
-* Install Node.js and pnpm, then run `pnpm install` from the repository root.
-* Start Postgres on localhost and set `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD`. Development defaults the database host to `postgres-events`, which only resolves inside Compose.
-* From `apps/events`, create and migrate the database with `pnpm run db:create` and `pnpm run db:migrate`.
-* Edit `config/index.js` so `core.url` and `core.port` point at the running core service. Development has no environment variable for the core URL. The default is `http://core:8084`.
-* Change `port` in `config/index.js` before starting. Core and events both listen on 8084 in development, and neither reads a `PORT` variable.
-* Start the process with `node lib/run.js`, or with the reload script `pnpm run nodemon-start`.
-
 ### Configuring
 
-Events reads `config/index.js`. Database host, port, user and password come from `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD`. Core login comes from `CORE_LOGIN` and `CORE_PASSWORD`. The core URL and mailer URL stay in `config/index.js` during development. The process entry is `lib/run.js`.
+Events reads `config/index.js`. In development the database host defaults to `postgres-events`, core to `http://core` port `8084`, and the mailer to `http://mailer` port `4000`. Database host, port, user and password can come from `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD`. Core login can come from `CORE_LOGIN` and `CORE_PASSWORD`. The process entry is `lib/run.js`. A native host process is not the supported way to run this service.
 
 ## LICENSE
 
