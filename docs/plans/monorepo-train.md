@@ -500,8 +500,10 @@ workspace from a subdirectory.
   commands, no `vagrant up` as the default.
 - [x] Update `docs/testing/*` path references.
 - [x] Update `docs/adr/README.md` and ADR-0006 related-source paths.
-- [x] Check for nested npm lockfiles and move-only shims; none are tracked.
-  Remove stale contributor and test documentation paths found in the review.
+- [x] Check for tracked nested npm lockfiles (none remain) and remove stale
+  contributor and test documentation paths found in this review.
+- [ ] Complete the stale generated-file and move-only-shim audit before closing
+  phase 6; remove any confirmed leftovers with their consumers.
 - [x] Add a short "where do I put code?" section to CONTRIBUTING.
 - [ ] Pass the phase 6 hosted checks and verify the onboarding flow from a fresh
   Windows checkout with a non-WSL Docker backend when available.
