@@ -512,10 +512,11 @@ workspace from a subdirectory.
   remain. Broken relative docs links, leftover app and test paths, and the events
   Docker build instructions were fixed.
 - [x] Add a short "where do I put code?" section to CONTRIBUTING.
-- [ ] Pass the phase 6 hosted checks and verify the onboarding flow from a fresh
+- [x] Pass the phase 6 hosted checks and verify the onboarding flow from a fresh
   Windows checkout with a non-WSL Docker backend when available. On 2026-12-21
-  the Windows launcher `config` action succeeded on this machine. Hosted checks
-  still need to pass on the final phase 6 head.
+  all published checks passed for phase 6 head `0bb2004fc`. The Windows launcher
+  `config` action succeeded on this machine. Docker Desktop here is the Linux
+  engine, so a non-WSL backend was not available for a fresh checkout start.
 
 Exit: a new contributor can clone, install pnpm 12.28.0 (`npm install -g pnpm@12.28.0`),
 `pnpm install`, and run the documented Compose path without reading old Vagrant
