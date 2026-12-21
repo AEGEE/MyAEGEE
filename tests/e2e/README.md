@@ -116,7 +116,7 @@ Then, from the repository root:
 
 ```sh
 pnpm install
-cd e2e
+cd tests/e2e
 pnpm exec playwright install chromium
 DB_PORT=55432 pnpm run setup        # databases, fixtures and frontend build
 DB_PORT=55432 pnpm test             # or: pnpm run test:ui
