@@ -64,7 +64,7 @@ exports.checkBody = (req, res, next) => {
     }
 
     for (const key of PROTOTYPE_KEYS) {
-        if (Object.prototype.hasOwnProperty.call(req.body, key)) {
+        if (Object.hasOwn(req.body, key)) {
             delete req.body[key];
         }
     }
@@ -84,15 +84,19 @@ exports.authenticateUser = async (req, res, next) => {
     }
 
     // Query the core for user and permissions.
-    const [userBody, permissionsBody] = await Promise.all(['members/me', 'my_permissions'].map((endpoint) => request({
-        url: config.core.url + ':' + config.core.port + '/' + endpoint,
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-Auth-Token': req.headers['x-auth-token'],
-        },
-        fullResponse: true
-    })));
+    const [userBody, permissionsBody] = await Promise.all(
+        ['members/me', 'my_permissions'].map((endpoint) =>
+            request({
+                url: config.core.url + ':' + config.core.port + '/' + endpoint,
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-Auth-Token': req.headers['x-auth-token'],
+                },
+                fullResponse: true,
+            }),
+        ),
+    );
 
     // Fetching permissions for members approval, the list of bodies
     // where do you have the 'approve_members:events' permission for it.
@@ -105,9 +109,9 @@ exports.authenticateUser = async (req, res, next) => {
         },
         body: {
             action: 'approve_members',
-            object: 'events'
+            object: 'events',
         },
-        fullResponse: true
+        fullResponse: true,
     });
 
     req.userRequest = userBody;
@@ -117,25 +121,35 @@ exports.authenticateUser = async (req, res, next) => {
     const errorObjectsMap = [
         { object: req.userRequest, name: 'user' },
         { object: req.permissionsRequest, name: 'permissions' },
-        { object: req.approveRequest, name: 'permissions for approve' }
+        { object: req.approveRequest, name: 'permissions for approve' },
     ];
 
     // If the service returned faulty answer (either garbage, or HTTP code other than 401),
     // throw an error.
     for (const errorObject of errorObjectsMap) {
         if (typeof errorObject.object.body !== 'object') {
-            throw new Error(`Malformed response when fetching ${errorObject.name}: ${errorObject.object.body}`);
+            throw new TypeError(
+                `Malformed response when fetching ${errorObject.name}: ${errorObject.object.body}`,
+            );
         }
 
         // skipping 401 there, will catch them later in ensureAuthorized
         if (!errorObject.object.body.success && errorObject.object.statusCode !== 401) {
-            throw new Error(`Error fetching ${errorObject.name}: ${JSON.stringify(errorObject.object.body)}`);
+            throw new Error(
+                `Error fetching ${errorObject.name}: ${JSON.stringify(errorObject.object.body)}`,
+            );
         }
     }
 
-    if (req.userRequest.body && req.userRequest.body.success) req.user = userBody.body.data;
-    if (req.permissionsRequest.body && req.permissionsRequest.body.success) req.corePermissions = permissionsBody.body.data;
-    if (req.approveRequest.body && req.approveRequest.body.success) req.approvePermissions = approveRequest.body.data;
+    if (req.userRequest.body && req.userRequest.body.success) {
+        req.user = userBody.body.data;
+    }
+    if (req.permissionsRequest.body && req.permissionsRequest.body.success) {
+        req.corePermissions = permissionsBody.body.data;
+    }
+    if (req.approveRequest.body && req.approveRequest.body.success) {
+        req.approvePermissions = approveRequest.body.data;
+    }
 
     req.permissions = helpers.getPermissions(req.user, req.corePermissions, req.approvePermissions);
 
@@ -144,7 +158,11 @@ exports.authenticateUser = async (req, res, next) => {
 
 exports.ensureAuthorized = async (req, res, next) => {
     // If any of the services returned HTTP 401, then we are not authorized.
-    if (req.userRequest.statusCode === 401 || req.permissionsRequest.statusCode === 401 || req.approveRequest.statusCode === 401) {
+    if (
+        req.userRequest.statusCode === 401 ||
+        req.permissionsRequest.statusCode === 401 ||
+        req.approveRequest.statusCode === 401
+    ) {
         return errors.makeUnauthorizedError(res, 'Error fetching data: user is not authenticated.');
     }
 
@@ -158,7 +176,7 @@ exports.fetchSingleEvent = async (req, res, next) => {
     let findObject = { url: req.params.event_id.toLowerCase() };
     if (helpers.isNumber(req.params.event_id)) {
         findObject = {
-            id: Number(req.params.event_id)
+            id: Number(req.params.event_id),
         };
     }
 
@@ -173,7 +191,7 @@ exports.fetchSingleEvent = async (req, res, next) => {
         permissions: req.permissions,
         corePermissions: req.corePermissions,
         user: req.user,
-        event
+        event,
     });
     return next();
 };
@@ -181,17 +199,25 @@ exports.fetchSingleEvent = async (req, res, next) => {
 exports.fetchSingleApplication = async (req, res, next) => {
     const whereObj = { event_id: req.event.id };
 
-    if (req.params.application_id === constants.CURRENT_USER_PREFIX) { // / me, find by user_id
+    if (req.params.application_id === constants.CURRENT_USER_PREFIX) {
+        // / me, find by user_id
         whereObj.user_id = req.user.id;
-    } else if (helpers.isNumber(req.params.application_id)) { // Find by application ID
+    } else if (helpers.isNumber(req.params.application_id)) {
+        // Find by application ID
         whereObj.id = Number(req.params.application_id);
     } else {
-        return errors.makeBadRequestError(res, `Application ID should be either a number or ${constants.CURRENT_USER_PREFIX}`);
+        return errors.makeBadRequestError(
+            res,
+            `Application ID should be either a number or ${constants.CURRENT_USER_PREFIX}`,
+        );
     }
 
     const application = await Application.findOne({ where: whereObj });
     if (!application) {
-        return errors.makeNotFoundError(res, `Application with id ${req.params.application_id} not found`);
+        return errors.makeNotFoundError(
+            res,
+            `Application with id ${req.params.application_id} not found`,
+        );
     }
 
     const user = await core.fetchApplicationUser(application.user_id);
@@ -206,7 +232,7 @@ exports.fetchSingleApplication = async (req, res, next) => {
         corePermissions: req.corePermissions,
         approvePermissions: req.approvePermissions,
         user: req.user,
-        event: req.event
+        event: req.event,
     });
     return next();
 };
@@ -217,15 +243,16 @@ exports.healthcheck = (req, res) => {
         data: {
             name: packageInfo.name,
             description: packageInfo.description,
-            version: packageInfo.version
-        }
+            version: packageInfo.version,
+        },
     });
 };
 
-/* eslint-disable no-unused-vars */
-exports.notFound = (req, res, next) => errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl);
+/* oxlint-disable no-unused-vars */
+exports.notFound = (req, res, next) =>
+    errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl);
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
     // Handling invalid JSON
     if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
@@ -239,7 +266,10 @@ exports.errorHandler = (err, req, res, next) => {
     }
 
     // Handling validation errors
-    if (err.name && ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)) {
+    if (
+        err.name &&
+        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
+    ) {
         return errors.makeValidationError(res, err);
     }
 

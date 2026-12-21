@@ -30,8 +30,8 @@ describe('Export candidates', () => {
             applications: [],
             questions: [
                 { type: 'checkbox', description: 'test', required: true },
-                { type: 'string', description: 'test', required: true }
-            ]
+                { type: 'string', description: 'test', required: true },
+            ],
         });
     });
 
@@ -46,7 +46,7 @@ describe('Export candidates', () => {
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
-            query: { select: ALL_FIELDS }
+            query: { select: ALL_FIELDS },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -72,7 +72,7 @@ describe('Export candidates', () => {
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
-            query: { select: ['id', 'first_name'] }
+            query: { select: ['id', 'first_name'] },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -94,7 +94,7 @@ describe('Export candidates', () => {
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
-            query: { select: ALL_FIELDS }
+            query: { select: ALL_FIELDS },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -109,7 +109,7 @@ describe('Export candidates', () => {
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
-            query: { select: ['id', 'status'] }
+            query: { select: ['id', 'status'] },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -141,7 +141,7 @@ describe('Export candidates', () => {
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
-            query: { select: ALL_FIELDS, filter: {} }
+            query: { select: ALL_FIELDS, filter: {} },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -152,7 +152,12 @@ describe('Export candidates', () => {
         const sheet = data[0].data;
         expect(sheet.length).toEqual(3); // headers + 2 applications
         expect(sheet[0]).toEqual(ALL_HEADERS);
-        expect(sheet.slice(1).map((row) => row[ALL_FIELDS.indexOf('status')]).sort()).toEqual(['approved', 'rejected']);
+        expect(
+            sheet
+                .slice(1)
+                .map((row) => row[ALL_FIELDS.indexOf('status')])
+                .sort(),
+        ).toEqual(['approved', 'rejected']);
     });
 
     test('should use the filter if provided', async () => {
@@ -167,8 +172,8 @@ describe('Export candidates', () => {
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
             query: {
                 select: ALL_FIELDS,
-                filter: { status: 'approved' }
-            }
+                filter: { status: 'approved' },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -191,8 +196,8 @@ describe('Export candidates', () => {
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
             query: {
                 select: ALL_FIELDS,
-                filter: { status: 'accepted' }
-            }
+                filter: { status: 'accepted' },
+            },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -213,8 +218,8 @@ describe('Export candidates', () => {
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
             query: {
                 select: ALL_FIELDS,
-                filter: { first_name: 'test' }
-            }
+                filter: { first_name: 'test' },
+            },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -237,8 +242,8 @@ describe('Export candidates', () => {
             headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
             query: {
                 select: ALL_FIELDS,
-                filter: { '$position.event_id$': anotherEvent.id }
-            }
+                filter: { '$position.event_id$': anotherEvent.id },
+            },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -249,12 +254,15 @@ describe('Export candidates', () => {
 
     test('should export what the candidate wrote about the EPMs they attended', async () => {
         const position = await generator.createPosition({}, event);
-        const candidate = await generator.createCandidate({ attended_epm: 'EPM Yerevan 2019' }, position);
+        const candidate = await generator.createCandidate(
+            { attended_epm: 'EPM Yerevan 2019' },
+            position,
+        );
 
         const fields = await request({
             path: '/events/' + event.id + '/fields/candidates',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         // The fields that can be selected are the fields of a candidate.
@@ -267,7 +275,7 @@ describe('Export candidates', () => {
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
             headers: { 'X-Auth-Token': 'blablabla' },
-            query: { select: ['id', 'attended_epm'] }
+            query: { select: ['id', 'attended_epm'] },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -275,7 +283,7 @@ describe('Export candidates', () => {
         const [sheet] = xlsx.parse(res.body);
         expect(sheet.data).toEqual([
             ['ID', 'Number of EPMs visited'],
-            [candidate.id, 'EPM Yerevan 2019']
+            [candidate.id, 'EPM Yerevan 2019'],
         ]);
     });
 
@@ -289,7 +297,7 @@ describe('Export candidates', () => {
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
             headers: { 'X-Auth-Token': 'blablabla' },
-            query: { select }
+            query: { select },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -299,11 +307,23 @@ describe('Export candidates', () => {
 
         // The values a candidate is asked for are all there, each under its own header.
         const row = Object.fromEntries(select.map((field, index) => [field, sheet.data[1][index]]));
-        for (const field of ['first_name', 'last_name', 'nationality', 'studies', 'attended_agorae', 'attended_epm', 'attended_conferences', 'motivation', 'program']) {
+        for (const field of [
+            'first_name',
+            'last_name',
+            'nationality',
+            'studies',
+            'attended_agorae',
+            'attended_epm',
+            'attended_conferences',
+            'motivation',
+            'program',
+        ]) {
             expect(row[field]).toEqual(candidate[field]);
         }
         expect(row['position.name']).toEqual('President');
-        expect(row.notification_email).toEqual(mails.find((mail) => mail.id === 2).notification_email);
+        expect(row.notification_email).toEqual(
+            mails.find((mail) => mail.id === 2).notification_email,
+        );
     });
 
     test('should take a single selected field as a list of one', async () => {
@@ -314,7 +334,7 @@ describe('Export candidates', () => {
             path: '/events/' + event.id + '/positions/export?select=first_name',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -326,13 +346,14 @@ describe('Export candidates', () => {
     describe('who may export and what is exported', () => {
         const MANAGE = 'global:manage_candidates:agora';
 
-        const exportCandidates = (query) => request({
-            path: '/events/' + event.id + '/positions/export',
-            method: 'GET',
-            responseType: 'buffer',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            query
-        });
+        const exportCandidates = (query) =>
+            request({
+                path: '/events/' + event.id + '/positions/export',
+                method: 'GET',
+                responseType: 'buffer',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                query,
+            });
 
         const rowsOf = (res) => xlsx.parse(res.body)[0].data;
 
@@ -340,7 +361,10 @@ describe('Export candidates', () => {
             mock.mockAll({ mainPermissions: { permissions: [MANAGE] } });
 
             const position = await generator.createPosition({ name: 'President' }, event);
-            const candidate = await generator.createCandidate({ user_id: 2, first_name: 'Ada' }, position);
+            const candidate = await generator.createCandidate(
+                { user_id: 2, first_name: 'Ada' },
+                position,
+            );
 
             const deletedPosition = await generator.createPosition({ deleted: true }, event);
             await generator.createCandidate({ user_id: 3 }, deletedPosition);
@@ -349,13 +373,15 @@ describe('Export candidates', () => {
             const otherPosition = await generator.createPosition({}, otherEvent);
             await generator.createCandidate({ user_id: 4 }, otherPosition);
 
-            const res = await exportCandidates({ select: ['id', 'first_name', 'position.name', 'notification_email'] });
+            const res = await exportCandidates({
+                select: ['id', 'first_name', 'position.name', 'notification_email'],
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(res.headers['content-disposition']).toEqual('attachment; filename=stats.xlsx');
             expect(rowsOf(res)).toEqual([
                 ['ID', 'First name', 'Position', 'Email'],
-                [candidate.id, 'Ada', 'President', 'test@example.com']
+                [candidate.id, 'Ada', 'President', 'test@example.com'],
             ]);
         });
 
@@ -367,9 +393,9 @@ describe('Export candidates', () => {
                         'global:manage_event:agora',
                         'global:manage_applications:agora',
                         'global:manage_plenaries:agora',
-                        'global:manage_question_lines:agora'
-                    ]
-                }
+                        'global:manage_question_lines:agora',
+                    ],
+                },
             });
 
             const res = await exportCandidates({ select: ['id', 'first_name'] });
@@ -377,7 +403,7 @@ describe('Export candidates', () => {
             expect(res.statusCode).toEqual(403);
             expect(JSON.parse(res.body.toString())).toEqual({
                 success: false,
-                message: 'You are not allowed to export candidates.'
+                message: 'You are not allowed to export candidates.',
             });
         });
 
@@ -402,17 +428,25 @@ describe('Export candidates', () => {
             await generator.createCandidate({ status: 'rejected' }, position);
 
             const res = await request({
-                path: '/events/' + event.id + '/positions/export?select[]=status&filter[status][]=approved&filter[status][]=pending',
+                path:
+                    '/events/' +
+                    event.id +
+                    '/positions/export?select[]=status&filter[status][]=approved&filter[status][]=pending',
                 method: 'GET',
                 responseType: 'buffer',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
 
             const rows = rowsOf(res);
             expect(rows[0]).toEqual(['Status']);
-            expect(rows.slice(1).map((row) => row[0]).sort()).toEqual(['approved', 'pending']);
+            expect(
+                rows
+                    .slice(1)
+                    .map((row) => row[0])
+                    .sort(),
+            ).toEqual(['approved', 'pending']);
         });
 
         test('exports one column when one field is selected, with or without brackets', async () => {
@@ -423,13 +457,13 @@ describe('Export candidates', () => {
                 path: '/events/' + event.id + '/positions/export?select=id',
                 method: 'GET',
                 responseType: 'buffer',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
             const withBrackets = await request({
                 path: '/events/' + event.id + '/positions/export?select[]=id',
                 method: 'GET',
                 responseType: 'buffer',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(rowsOf(withoutBrackets)[0]).toEqual(['ID']);

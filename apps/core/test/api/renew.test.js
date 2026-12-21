@@ -5,19 +5,32 @@ const config = require('../../config');
 const { AccessToken, RefreshToken } = require('../../models');
 
 // Only faking Date, so the DB driver and HTTP requests keep working.
-const useFakeDate = (now) => jest.useFakeTimers({
-    now,
-    doNotFake: ['hrtime', 'nextTick', 'performance', 'queueMicrotask', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout']
-});
+const useFakeDate = (now) =>
+    jest.useFakeTimers({
+        now,
+        doNotFake: [
+            'hrtime',
+            'nextTick',
+            'performance',
+            'queueMicrotask',
+            'setImmediate',
+            'clearImmediate',
+            'setInterval',
+            'clearInterval',
+            'setTimeout',
+            'clearTimeout',
+        ],
+    });
 
-const renew = (refreshToken) => request({
-    path: '/renew',
-    method: 'POST',
-    headers: { 'X-Auth-Token': 'blablabla' },
-    body: {
-        refresh_token: refreshToken
-    }
-});
+const renew = (refreshToken) =>
+    request({
+        path: '/renew',
+        method: 'POST',
+        headers: { 'X-Auth-Token': 'blablabla' },
+        body: {
+            refresh_token: refreshToken,
+        },
+    });
 
 describe('Tokens renewal', () => {
     beforeAll(async () => {
@@ -39,8 +52,8 @@ describe('Tokens renewal', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                refresh_token: '123'
-            }
+                refresh_token: '123',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -57,8 +70,8 @@ describe('Tokens renewal', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                refresh_token: refreshToken.value
-            }
+                refresh_token: refreshToken.value,
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -94,13 +107,13 @@ describe('Tokens renewal', () => {
         const first = await renew(refreshToken.value);
         expect(first.statusCode).toEqual(200);
 
-        jest.setSystemTime(now.getTime() + ((config.ttl.refresh_token_grace_period - 1) * 1000));
+        jest.setSystemTime(now.getTime() + (config.ttl.refresh_token_grace_period - 1) * 1000);
         const withinGrace = await renew(refreshToken.value);
         expect(withinGrace.statusCode).toEqual(200);
         expect(withinGrace.body).toHaveProperty('access_token');
         expect(withinGrace.body).toHaveProperty('refresh_token');
 
-        jest.setSystemTime(now.getTime() + ((config.ttl.refresh_token_grace_period + 1) * 1000));
+        jest.setSystemTime(now.getTime() + (config.ttl.refresh_token_grace_period + 1) * 1000);
         const afterGrace = await renew(refreshToken.value);
         expect(afterGrace.statusCode).toEqual(403);
         expect(afterGrace.body.success).toEqual(false);
@@ -161,7 +174,7 @@ describe('Tokens renewal', () => {
         ['is a list', { refresh_token: ['a'] }],
         ['is an object', { refresh_token: { a: 1 } }],
         ['is a boolean', { refresh_token: true }],
-        ['is null', { refresh_token: null }]
+        ['is null', { refresh_token: null }],
     ])('should answer like for an unknown token if the token %s', async (name, body) => {
         const user = await generator.createUser();
         await generator.createRefreshToken(user);
@@ -169,7 +182,7 @@ describe('Tokens renewal', () => {
         const res = await request({
             path: '/renew',
             method: 'POST',
-            body
+            body,
         });
 
         expect(res.statusCode).toEqual(403);
@@ -192,10 +205,14 @@ describe('Tokens renewal', () => {
         expect(accessTokens.length).toEqual(1);
         expect(accessTokens[0].value).toEqual(res.body.access_token);
         expect(accessTokens[0].user_id).toEqual(user.id);
-        expect(accessTokens[0].expires_at.getTime()).toBeGreaterThanOrEqual(before + ((config.ttl.access_token - 1) * 1000));
+        expect(accessTokens[0].expires_at.getTime()).toBeGreaterThanOrEqual(
+            before + (config.ttl.access_token - 1) * 1000,
+        );
 
         const refreshTokens = await RefreshToken.findAll({ where: { user_id: user.id } });
-        expect(refreshTokens.map((token) => token.value).sort()).toEqual([refreshToken.value, res.body.refresh_token].sort());
+        expect(refreshTokens.map((token) => token.value).sort()).toEqual(
+            [refreshToken.value, res.body.refresh_token].sort(),
+        );
     });
 
     test('should give an access token that the other routes accept', async () => {
@@ -207,7 +224,7 @@ describe('Tokens renewal', () => {
         const res = await request({
             path: '/members/me',
             method: 'GET',
-            headers: { 'X-Auth-Token': renewed.body.access_token }
+            headers: { 'X-Auth-Token': renewed.body.access_token },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -224,7 +241,9 @@ describe('Tokens renewal', () => {
         expect(res.statusCode).toEqual(200);
 
         const accessTokens = await AccessToken.findAll({ where: { user_id: user.id } });
-        expect(accessTokens.map((token) => token.value).sort()).toEqual([accessToken.value, res.body.access_token].sort());
+        expect(accessTokens.map((token) => token.value).sort()).toEqual(
+            [accessToken.value, res.body.access_token].sort(),
+        );
     });
 
     test('should not take an access token for a refresh token', async () => {
@@ -246,7 +265,7 @@ describe('Tokens renewal', () => {
         const loggedOut = await request({
             path: '/logout',
             method: 'POST',
-            body: { refresh_token: refreshToken.value }
+            body: { refresh_token: refreshToken.value },
         });
         expect(loggedOut.statusCode).toEqual(200);
 

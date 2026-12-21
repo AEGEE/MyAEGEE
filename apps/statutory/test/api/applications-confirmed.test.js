@@ -33,7 +33,7 @@ describe('Applications confirmation', () => {
             path: '/events/' + event.id + '/applications/me/confirmed',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: true }
+            body: { confirmed: true },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -50,7 +50,7 @@ describe('Applications confirmation', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/confirmed',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: true }
+            body: { confirmed: true },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -69,7 +69,7 @@ describe('Applications confirmation', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/confirmed',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: true }
+            body: { confirmed: true },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -89,7 +89,7 @@ describe('Applications confirmation', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/confirmed',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: true }
+            body: { confirmed: true },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -105,7 +105,7 @@ describe('Applications confirmation', () => {
             path: '/events/' + event.id + '/applications/333/confirmed',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: true }
+            body: { confirmed: true },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -122,7 +122,7 @@ describe('Applications confirmation', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/confirmed',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: 'lalala' }
+            body: { confirmed: 'lalala' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -133,13 +133,16 @@ describe('Applications confirmation', () => {
 
     test('should return 422 on unsetting confirmed if attended is true', async () => {
         const event = await generator.createEvent();
-        const application = await generator.createApplication({ confirmed: true, incoming: true, attended: true }, event);
+        const application = await generator.createApplication(
+            { confirmed: true, incoming: true, attended: true },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/' + application.id + '/confirmed',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: false }
+            body: { confirmed: false },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -156,18 +159,21 @@ describe('Applications confirmation', () => {
             ['global:update_memberslist_status:agora', 403],
             ['global:approve_members:agora', 403],
             ['global:manage_incoming:epm', 403],
-            ['global:manage_applications:epm', 403]
+            ['global:manage_applications:epm', 403],
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted' },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id + '/confirmed',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { confirmed: true }
+                body: { confirmed: true },
             });
 
             expect(res.statusCode).toEqual(status);

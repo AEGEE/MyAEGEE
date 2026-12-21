@@ -26,12 +26,13 @@ describe('Event rules', () => {
     });
 
     describe('the publication date', () => {
-        const setStatus = (event, status) => request({
-            path: '/events/' + event.id + '/status',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status }
-        });
+        const setStatus = (event, status) =>
+            request({
+                path: '/events/' + event.id + '/status',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body: { status },
+            });
 
         test('is the moment a draft is published, and stays when the event is published once more', async () => {
             const event = await generator.createEvent({ status: 'draft' });
@@ -48,50 +49,76 @@ describe('Event rules', () => {
     });
 
     describe('the search', () => {
-        test.each(['50%', 'item_1', 'a\\b'])('of the event list finds %s as it is written', async (search) => {
-            const found = await generator.createEvent({ name: `Find ${search} here`, description: 'other' });
-            await generator.createEvent({ name: 'Find 500 or item11 or ab here', description: 'other' });
+        test.each(['50%', 'item_1', String.raw`a\b`])(
+            'of the event list finds %s as it is written',
+            async (search) => {
+                const found = await generator.createEvent({
+                    name: `Find ${search} here`,
+                    description: 'other',
+                });
+                await generator.createEvent({
+                    name: 'Find 500 or item11 or ab here',
+                    description: 'other',
+                });
 
-            const res = await request({
-                path: '/',
-                query: { search },
-                method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
-            });
+                const res = await request({
+                    path: '/',
+                    query: { search },
+                    method: 'GET',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.map((event) => event.id)).toEqual([found.id]);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.map((event) => event.id)).toEqual([found.id]);
+            },
+        );
 
-        test.each(['50%', 'item_1', 'a\\b'])('of the application lists finds %s as it is written', async (search) => {
-            const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const found = await generator.createApplication({ first_name: `Find ${search} here` }, event);
-            await generator.createApplication({ first_name: 'Find 500 or item11 or ab here' }, event);
+        test.each(['50%', 'item_1', String.raw`a\b`])(
+            'of the application lists finds %s as it is written',
+            async (search) => {
+                const event = await generator.createEvent({ type: 'agora', applications: [] });
+                const found = await generator.createApplication(
+                    { first_name: `Find ${search} here` },
+                    event,
+                );
+                await generator.createApplication(
+                    { first_name: 'Find 500 or item11 or ab here' },
+                    event,
+                );
 
-            const res = await request({
-                path: '/events/' + event.id + '/applications/all',
-                query: { query: search },
-                method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
-            });
+                const res = await request({
+                    path: '/events/' + event.id + '/applications/all',
+                    query: { query: search },
+                    method: 'GET',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.map((application) => application.id)).toEqual([found.id]);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.map((application) => application.id)).toEqual([found.id]);
+            },
+        );
     });
 
     describe('the questions of an event', () => {
-        test.each([[null], [[null]]])('refuses %j as a question with a message per question', async (question) => {
-            const res = await request({
-                path: '/',
-                method: 'POST',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type: 'epm', questions: [generator.generateQuestionForEvent(), question] })
-            });
+        test.each([[null], [[null]]])(
+            'refuses %j as a question with a message per question',
+            async (question) => {
+                const res = await request({
+                    path: '/',
+                    method: 'POST',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: generator.generateEvent({
+                        type: 'epm',
+                        questions: [generator.generateQuestionForEvent(), question],
+                    }),
+                });
 
-            expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toEqual({ questions: ['Question 2: should be an object.'] });
-            expect(await Event.count()).toEqual(0);
-        });
+                expect(res.statusCode).toEqual(422);
+                expect(res.body.errors).toEqual({
+                    questions: ['Question 2: should be an object.'],
+                });
+                expect(await Event.count()).toEqual(0);
+            },
+        );
     });
 });

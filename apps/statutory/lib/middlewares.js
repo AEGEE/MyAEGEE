@@ -14,7 +14,7 @@ const { isLockTimeout } = require('./locks');
 const LIST_BODY_ROUTE = /^\/events\/[^/]+\/applications\/boardview\/[^/]+\/?$/;
 
 // What JSON can hold and the database cannot: the NUL character and unpaired surrogates.
-// eslint-disable-next-line no-control-regex -- the NUL character is what is looked for
+// oxlint-disable-next-line no-control-regex -- the NUL character is what is looked for
 const UNSTORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
 // Deeper bodies are not read: no route takes more than a few levels.
@@ -63,7 +63,10 @@ exports.checkRequestBody = (req, res, next) => {
     }
 
     if (problem === 'unstorable') {
-        return errors.makeBadRequestError(res, 'The request body contains characters that cannot be stored.');
+        return errors.makeBadRequestError(
+            res,
+            'The request body contains characters that cannot be stored.',
+        );
     }
 
     const takesList = req.method === 'POST' && LIST_BODY_ROUTE.test(req.path);
@@ -85,7 +88,7 @@ exports.authenticateUser = async (req, res, next) => {
         // Query the core for user and permissions.
         const [userBody, permissionsBody] = await Promise.all([
             core.getMyProfile(req),
-            core.getMyPermissions(req)
+            core.getMyPermissions(req),
         ]);
 
         req.userRequest = userBody;
@@ -93,30 +96,38 @@ exports.authenticateUser = async (req, res, next) => {
 
         const errorObjectsMap = [
             { object: req.userRequest, name: 'user' },
-            { object: req.permissionsRequest, name: 'permissions' }
+            { object: req.permissionsRequest, name: 'permissions' },
         ];
 
         // If the service returned faulty answer (either garbage, or HTTP code other than 401),
         // throw an error.
         for (const errorObject of errorObjectsMap) {
             if (typeof errorObject.object.body !== 'object') {
-                throw new Error(`Malformed response when fetching ${errorObject.name}: ${errorObject.object.body}`);
+                throw new TypeError(
+                    `Malformed response when fetching ${errorObject.name}: ${errorObject.object.body}`,
+                );
             }
 
             // skipping 401 there, will catch them later in ensureAuthorized
             if (!errorObject.object.body.success && errorObject.object.statusCode !== 401) {
-                throw new Error(`Error fetching ${errorObject.name}: ${JSON.stringify(errorObject.object.body)}`);
+                throw new Error(
+                    `Error fetching ${errorObject.name}: ${JSON.stringify(errorObject.object.body)}`,
+                );
             }
         }
 
-        if (req.userRequest.body && req.userRequest.body.success) req.user = userBody.body.data;
-        if (req.permissionsRequest.body && req.permissionsRequest.body.success) req.corePermissions = permissionsBody.body.data;
+        if (req.userRequest.body && req.userRequest.body.success) {
+            req.user = userBody.body.data;
+        }
+        if (req.permissionsRequest.body && req.permissionsRequest.body.success) {
+            req.corePermissions = permissionsBody.body.data;
+        }
 
         req.permissions = helpers.getPermissions(req.user, req.corePermissions);
 
         return next();
-    } catch (err) {
-        logger.error({ err }, 'Could not fetch the user and the permissions from core');
+    } catch (error) {
+        logger.error({ err: error }, 'Could not fetch the user and the permissions from core');
         return errors.makeInternalError(res);
     }
 };
@@ -124,10 +135,10 @@ exports.authenticateUser = async (req, res, next) => {
 exports.ensureAuthorized = async (req, res, next) => {
     // If any of the services returned HTTP 401, then we are not authorized.
     if (
-        req.userRequest.statusCode === 401
-        || req.permissionsRequest.statusCode === 401
-        || (req.approveRequest && req.approveRequest.statusCode === 401)
-        || (req.memberslistRequest && req.memberslistRequest.statusCode === 401)
+        req.userRequest.statusCode === 401 ||
+        req.permissionsRequest.statusCode === 401 ||
+        (req.approveRequest && req.approveRequest.statusCode === 401) ||
+        (req.memberslistRequest && req.memberslistRequest.statusCode === 401)
     ) {
         return errors.makeUnauthorizedError(res, 'Error fetching data: user is not authenticated.');
     }
@@ -146,8 +157,8 @@ exports.fetchEvent = async (req, res, next) => {
     let query = {
         where: Sequelize.where(
             Sequelize.fn('lower', Sequelize.col('event.url')),
-            req.params.event_id.toLowerCase()
-        )
+            req.params.event_id.toLowerCase(),
+        ),
     };
 
     // If event_id is not an integer, assuming it's the event URL.
@@ -157,36 +168,36 @@ exports.fetchEvent = async (req, res, next) => {
         query = {
             where: {
                 type: 'agora',
-                status: 'published'
+                status: 'published',
             },
-            order: [['starts', 'DESC']]
+            order: [['starts', 'DESC']],
         };
     } else if (req.params.event_id === 'latest-epm') {
         query = {
             where: {
                 type: 'epm',
-                status: 'published'
+                status: 'published',
             },
-            order: [['starts', 'DESC']]
+            order: [['starts', 'DESC']],
         };
     } else if (req.params.event_id === 'latest-spm') {
         query = {
             where: {
                 type: 'spm',
-                status: 'published'
+                status: 'published',
             },
-            order: [['starts', 'DESC']]
+            order: [['starts', 'DESC']],
         };
     } else if (req.params.event_id === 'latest') {
         query = {
             where: {
-                status: 'published'
+                status: 'published',
             },
-            order: [['starts', 'DESC']]
+            order: [['starts', 'DESC']],
         };
     } else if (helpers.isNumber(req.params.event_id)) {
         query = {
-            where: { id: Number(req.params.event_id) }
+            where: { id: Number(req.params.event_id) },
         };
     }
 
@@ -200,24 +211,28 @@ exports.fetchEvent = async (req, res, next) => {
 
     const [approveRequest, memberslistRequest] = await Promise.all([
         core.getApprovePermissions(req, event),
-        core.getMemberslistPermissions(req, event)
+        core.getMemberslistPermissions(req, event),
     ]);
 
     if (typeof approveRequest.body !== 'object') {
-        throw new Error('Malformed response when fetching permissions for approve');
+        throw new TypeError('Malformed response when fetching permissions for approve');
     }
 
     // skipping 401 there, will catch them later in ensureAuthorized
     if (!approveRequest.body.success && approveRequest.statusCode !== 401) {
-        throw new Error(`Error fetching permissions for approve: ${JSON.stringify(approveRequest.body)}`);
+        throw new Error(
+            `Error fetching permissions for approve: ${JSON.stringify(approveRequest.body)}`,
+        );
     }
 
     if (typeof memberslistRequest.body !== 'object') {
-        throw new Error('Malformed response when fetching permissions for memberslist');
+        throw new TypeError('Malformed response when fetching permissions for memberslist');
     }
 
     if (!memberslistRequest.body.success && memberslistRequest.statusCode !== 401) {
-        throw new Error(`Error fetching permissions for memberslist: ${JSON.stringify(memberslistRequest.body)}`);
+        throw new Error(
+            `Error fetching permissions for memberslist: ${JSON.stringify(memberslistRequest.body)}`,
+        );
     }
 
     let limits = [];
@@ -226,11 +241,11 @@ exports.fetchEvent = async (req, res, next) => {
         myApplication = await Application.findOne({
             where: {
                 user_id: req.user.id,
-                event_id: event.id
-            }
+                event_id: event.id,
+            },
         });
         limits = await Promise.all(
-            req.user.bodies.map((body) => PaxLimit.fetchOrUseDefaultForBody(body, event.type))
+            req.user.bodies.map((body) => PaxLimit.fetchOrUseDefaultForBody(body, event.type)),
         );
     }
 
@@ -238,8 +253,12 @@ exports.fetchEvent = async (req, res, next) => {
     req.myApplication = myApplication;
     req.approveRequest = approveRequest;
     req.memberslistRequest = memberslistRequest;
-    if (req.approveRequest.body && req.approveRequest.body.success) req.approvePermissions = approveRequest.body.data;
-    if (req.memberslistRequest.body && req.memberslistRequest.body.success) req.memberslistPermissions = memberslistRequest.body.data;
+    if (req.approveRequest.body && req.approveRequest.body.success) {
+        req.approvePermissions = approveRequest.body.data;
+    }
+    if (req.memberslistRequest.body && req.memberslistRequest.body.success) {
+        req.memberslistPermissions = memberslistRequest.body.data;
+    }
 
     req.permissions = helpers.getEventPermissions({
         permissions: req.permissions,
@@ -249,7 +268,7 @@ exports.fetchEvent = async (req, res, next) => {
         user: req.user,
         event,
         limits,
-        myApplication
+        myApplication,
     });
 
     return next();
@@ -258,19 +277,23 @@ exports.fetchEvent = async (req, res, next) => {
 exports.fetchSingleApplication = async (req, res, next) => {
     const whereObj = { event_id: req.event.id };
 
-    if (req.params.application_id === constants.CURRENT_USER_PREFIX) { // / me, find by user_id
+    if (req.params.application_id === constants.CURRENT_USER_PREFIX) {
+        // / me, find by user_id
         whereObj.user_id = req.user.id;
-    } else if (helpers.isNumber(req.params.application_id)) { // Find by application ID
+    } else if (helpers.isNumber(req.params.application_id)) {
+        // Find by application ID
         whereObj.id = Number(req.params.application_id);
-    } else { // Find by statutory ID
+    } else {
+        // Find by statutory ID
         whereObj.statutory_id = req.params.application_id;
     }
 
-    const userPrefix = req.params.application_id === constants.CURRENT_USER_PREFIX ? 'You' : 'This user';
+    const userPrefix =
+        req.params.application_id === constants.CURRENT_USER_PREFIX ? 'You' : 'This user';
 
     const application = await Application.findOne({ where: whereObj });
     if (!application) {
-        return errors.makeNotFoundError(res, userPrefix + ' haven\'t applied to this event yet.');
+        return errors.makeNotFoundError(res, userPrefix + " haven't applied to this event yet.");
     }
 
     const [mail] = await core.getMails(req, application.user_id);
@@ -287,7 +310,7 @@ exports.fetchSingleApplication = async (req, res, next) => {
         user: req.user,
         event: req.event,
         application: req.application,
-        mine: req.user.id === req.application.user_id
+        mine: req.user.id === req.application.user_id,
     });
 
     if (req.permissions.see_application_incoming && !req.permissions.see_application) {
@@ -296,11 +319,14 @@ exports.fetchSingleApplication = async (req, res, next) => {
 
         const incomingApplication = await Application.findOne({
             attributes: constants.ALLOWED_INCOMING_FIELDS,
-            where: whereObj
+            where: whereObj,
         });
 
         if (!incomingApplication) {
-            return errors.makeNotFoundError(res, userPrefix + ' haven\'t applied to this event yet.');
+            return errors.makeNotFoundError(
+                res,
+                userPrefix + " haven't applied to this event yet.",
+            );
         }
 
         if (mail) {
@@ -319,8 +345,8 @@ exports.healthcheck = (req, res) => {
         data: {
             name: packageInfo.name,
             description: packageInfo.description,
-            version: packageInfo.version
-        }
+            version: packageInfo.version,
+        },
     });
 };
 
@@ -331,14 +357,18 @@ exports.getTasksList = (req, res) => {
 
     return res.json({
         success: true,
-        data: cron.jobs
+        data: cron.jobs,
     });
 };
 
-/* eslint-disable no-unused-vars */
-exports.notFound = (req, res, next) => errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl.split('?')[0]);
+/* oxlint-disable no-unused-vars */
+exports.notFound = (req, res, next) =>
+    errors.makeNotFoundError(
+        res,
+        'No such API endpoint: ' + req.method + ' ' + req.originalUrl.split('?')[0],
+    );
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
     // Handling invalid JSON
     if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
@@ -357,14 +387,20 @@ exports.errorHandler = (err, req, res, next) => {
     }
 
     // Handling validation errors
-    if (err.name && ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)) {
+    if (
+        err.name &&
+        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
+    ) {
         return errors.makeValidationError(res, err);
     }
 
     // The currency rates server did not answer in time or failed: nothing was saved.
     if (err instanceof MembersList.RatesUnavailable) {
         logger.warn({ err }, 'Could not fetch the currency rates');
-        return errors.makeServiceUnavailableError(res, 'The currency rates could not be fetched, so nothing was saved. Please try again later.');
+        return errors.makeServiceUnavailableError(
+            res,
+            'The currency rates could not be fetched, so nothing was saved. Please try again later.',
+        );
     }
 
     // A lock that other requests held for longer than the lock timeout: nothing was changed.

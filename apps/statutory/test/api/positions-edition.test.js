@@ -34,7 +34,7 @@ describe('Positions edition', () => {
             path: '/events/' + event.id + '/positions/' + position.id,
             method: 'PUT',
             body: { places: 3 },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -52,7 +52,7 @@ describe('Positions edition', () => {
             path: '/events/' + event.id + '/positions/1337',
             method: 'PUT',
             body: { places: 3 },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -69,7 +69,7 @@ describe('Positions edition', () => {
             path: '/events/' + event.id + '/positions/NaN',
             method: 'PUT',
             body: { places: 3 },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -78,7 +78,7 @@ describe('Positions edition', () => {
         expect(res.body).not.toHaveProperty('data');
     });
 
-    test('should succeed if everything\'s okay', async () => {
+    test("should succeed if everything's okay", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const position = await generator.createPosition({}, event);
 
@@ -86,7 +86,7 @@ describe('Positions edition', () => {
             path: '/events/' + event.id + '/positions/' + position.id,
             method: 'PUT',
             body: { places: 3 },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -104,7 +104,7 @@ describe('Positions edition', () => {
             path: '/events/' + event.id + '/positions/' + position.id,
             method: 'PUT',
             body: { places: false },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -116,19 +116,22 @@ describe('Positions edition', () => {
 
     test('should remove extra fields', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate() // status = open
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(), // status = open
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id,
             method: 'PUT',
             body: {
                 id: position.id + 1,
-                status: 'closed'
+                status: 'closed',
             },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -147,29 +150,46 @@ describe('Positions edition', () => {
         beforeEach(async () => {
             mock.mockAll({ mainPermissions: { permissions: [MANAGE] } });
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            position = await generator.createPosition({
-                name: 'President',
-                places: 2,
-                starts: moment().subtract(1, 'week').toDate(),
-                ends: moment().add(1, 'week').toDate() // status = open
-            }, event);
+            position = await generator.createPosition(
+                {
+                    name: 'President',
+                    places: 2,
+                    starts: moment().subtract(1, 'week').toDate(),
+                    ends: moment().add(1, 'week').toDate(), // status = open
+                },
+                event,
+            );
         });
 
-        const edit = (body, targetEvent = event, targetPosition = position) => request({
-            path: '/events/' + targetEvent.id + '/positions/' + targetPosition.id,
-            method: 'PUT',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const edit = (body, targetEvent = event, targetPosition = position) =>
+            request({
+                path: '/events/' + targetEvent.id + '/positions/' + targetPosition.id,
+                method: 'PUT',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         const stored = () => Position.findByPk(position.id);
 
         test('lets a holder of global:manage_candidates:agora alone edit a position', async () => {
-            const res = await edit({ name: 'Secretary General', places: 1, requirements: 'Some experience' });
+            const res = await edit({
+                name: 'Secretary General',
+                places: 1,
+                requirements: 'Some experience',
+            });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toMatchObject({ id: position.id, name: 'Secretary General', places: 1, requirements: 'Some experience' });
-            expect(await stored()).toMatchObject({ name: 'Secretary General', places: 1, requirements: 'Some experience' });
+            expect(res.body.data).toMatchObject({
+                id: position.id,
+                name: 'Secretary General',
+                places: 1,
+                requirements: 'Some experience',
+            });
+            expect(await stored()).toMatchObject({
+                name: 'Secretary General',
+                places: 1,
+                requirements: 'Some experience',
+            });
         });
 
         test('refuses the permission for another event type and the other permissions for an Agora', async () => {
@@ -180,9 +200,9 @@ describe('Positions edition', () => {
                         'global:manage_event:agora',
                         'global:manage_applications:agora',
                         'global:manage_plenaries:agora',
-                        'global:manage_question_lines:agora'
-                    ]
-                }
+                        'global:manage_question_lines:agora',
+                    ],
+                },
             });
 
             const res = await edit({ name: 'Secretary General' });
@@ -207,8 +227,16 @@ describe('Positions edition', () => {
             ['0 places', { places: 0 }, 'places'],
             ['a start of the term that is not a date', { start_term: '2031-13-45' }, 'start_term'],
             ['an empty end of the term', { end_term: '' }, 'end_term'],
-            ['a start of the period that is not a date', { starts: '2031-13-45T10:00:00.000Z' }, 'starts'],
-            ['an end of the period before its start', { ends: moment().subtract(2, 'weeks').toDate() }, 'ends']
+            [
+                'a start of the period that is not a date',
+                { starts: '2031-13-45T10:00:00.000Z' },
+                'starts',
+            ],
+            [
+                'an end of the period before its start',
+                { ends: moment().subtract(2, 'weeks').toDate() },
+                'ends',
+            ],
         ])('answers 422 for %s and changes nothing', async (description, change, field) => {
             const before = (await stored()).toJSON();
 
@@ -226,7 +254,7 @@ describe('Positions edition', () => {
         test('leaves a position open when its period is moved to the past', async () => {
             const res = await edit({
                 starts: moment().subtract(2, 'weeks').toDate(),
-                ends: moment().subtract(1, 'week').toDate()
+                ends: moment().subtract(1, 'week').toDate(),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -237,12 +265,19 @@ describe('Positions edition', () => {
 
         // BUG: the same for a position that is not open yet. Expected: open, as its period runs.
         test('leaves a position closed when its period is moved to include now', async () => {
-            const closedPosition = await generator.createPosition({
-                starts: moment().add(1, 'week').toDate(),
-                ends: moment().add(2, 'weeks').toDate() // status = closed
-            }, event);
+            const closedPosition = await generator.createPosition(
+                {
+                    starts: moment().add(1, 'week').toDate(),
+                    ends: moment().add(2, 'weeks').toDate(), // status = closed
+                },
+                event,
+            );
 
-            const res = await edit({ starts: moment().subtract(1, 'week').toDate() }, event, closedPosition);
+            const res = await edit(
+                { starts: moment().subtract(1, 'week').toDate() },
+                event,
+                closedPosition,
+            );
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.can_apply).toEqual(true);
@@ -250,16 +285,27 @@ describe('Positions edition', () => {
             expect((await Position.findByPk(closedPosition.id)).status).toEqual('closed');
         });
 
-        test.each(['epm', 'spm'])('answers 400 for an %s event and changes nothing', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] } });
-            const otherEvent = await generator.createEvent({ type, applications: [] });
-            const otherPosition = await generator.createPosition({ name: 'President' }, otherEvent);
+        test.each(['epm', 'spm'])(
+            'answers 400 for an %s event and changes nothing',
+            async (type) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] },
+                });
+                const otherEvent = await generator.createEvent({ type, applications: [] });
+                const otherPosition = await generator.createPosition(
+                    { name: 'President' },
+                    otherEvent,
+                );
 
-            const res = await edit({ name: 'Secretary General' }, otherEvent, otherPosition);
+                const res = await edit({ name: 'Secretary General' }, otherEvent, otherPosition);
 
-            expect(res.statusCode).toEqual(400);
-            expect(res.body).toEqual({ success: false, message: 'You can only access memberslist for Agora.' });
-            expect((await Position.findByPk(otherPosition.id)).name).toEqual('President');
-        });
+                expect(res.statusCode).toEqual(400);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You can only access memberslist for Agora.',
+                });
+                expect((await Position.findByPk(otherPosition.id)).name).toEqual('President');
+            },
+        );
     });
 });

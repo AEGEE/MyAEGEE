@@ -10,7 +10,7 @@ The Summer University module of MyAEGEE is responsible for the management of Sum
 ## Contributing
 
 If you want to contribute, keep in mind these points:
-- consider following the code style (run `pnpm run lint` to check if your changes matches the code style)
+- consider following the code style (run `pnpm run lint` for Oxlint, and root `pnpm run format:check` for oxfmt)
 - if you are implementing new features, consider writing tests for them
 - if you are changing existing stuff, consider not breaking the tests :D
 

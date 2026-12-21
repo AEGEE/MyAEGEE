@@ -11,17 +11,24 @@ const applicant = require('../assets/oms-core-valid-not-superadmin.json').data;
 const unauthorizedMocks = {
     core: { unauthorized: true },
     mainPermissions: { unauthorized: true },
-    approvePermissions: { unauthorized: true }
+    approvePermissions: { unauthorized: true },
 };
 
 // The organizer (user #1, board member of body 34) without any global permissions.
 const organizerMocks = { mainPermissions: { noPermissions: true } };
 
 // User #5, not an organizer, without any permissions.
-const strangerMocks = { core: { notSuperadmin: true }, mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } };
+const strangerMocks = {
+    core: { notSuperadmin: true },
+    mainPermissions: { noPermissions: true },
+    approvePermissions: { noPermissions: true },
+};
 
 // User #5 who can apply.
-const applicantMocks = { ...strangerMocks, mainPermissions: { permissions: ['global:apply:summeruniversity'] } };
+const applicantMocks = {
+    ...strangerMocks,
+    mainPermissions: { permissions: ['global:apply:summeruniversity'] },
+};
 
 describe('Applications listing, viewing and exporting', () => {
     let event;
@@ -44,7 +51,8 @@ describe('Applications listing, viewing and exporting', () => {
         await generator.clearAll();
     });
 
-    const get = (path, options = {}) => request({ path, method: 'GET', headers: { 'X-Auth-Token': 'foobar' }, ...options });
+    const get = (path, options = {}) =>
+        request({ path, method: 'GET', headers: { 'X-Auth-Token': 'foobar' }, ...options });
 
     describe('GET /single/:id/applications', () => {
         test('should return 401 if the user is not authenticated', async () => {
@@ -78,7 +86,9 @@ describe('Applications listing, viewing and exporting', () => {
         });
 
         test('should list the applications to a manager who is not an organizer', async () => {
-            const otherEvent = await generator.createEvent({ organizers: generator.generateOrganizers(9999) });
+            const otherEvent = await generator.createEvent({
+                organizers: generator.generateOrganizers(9999),
+            });
             await generator.createApplication(otherEvent, { user_id: 10 });
 
             const res = await get('/single/' + otherEvent.id + '/applications');
@@ -157,7 +167,9 @@ describe('Applications listing, viewing and exporting', () => {
         });
 
         test('should return 404 if the application belongs to another event', async () => {
-            const application = await generator.createApplication(await generator.createEvent(), { user_id: 10 });
+            const application = await generator.createApplication(await generator.createEvent(), {
+                user_id: 10,
+            });
 
             const res = await get('/single/' + event.id + '/applications/' + application.id);
 
@@ -171,7 +183,7 @@ describe('Applications listing, viewing and exporting', () => {
             expect(res.body.message).toEqual('Event with id 1337 not found');
         });
 
-        test('should return 403 for a stranger viewing somebody else\'s application', async () => {
+        test("should return 403 for a stranger viewing somebody else's application", async () => {
             mock.mockAll(strangerMocks);
             const application = await generator.createApplication(event, { user_id: 10 });
 
@@ -183,8 +195,13 @@ describe('Applications listing, viewing and exporting', () => {
 
         test('should allow a board member to view an application from their body', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            const otherEvent = await generator.createEvent({ organizers: generator.generateOrganizers(9999) });
-            const application = await generator.createApplication(otherEvent, { user_id: 10, body_id: 34 });
+            const otherEvent = await generator.createEvent({
+                organizers: generator.generateOrganizers(9999),
+            });
+            const application = await generator.createApplication(otherEvent, {
+                user_id: 10,
+                body_id: 34,
+            });
 
             const res = await get('/single/' + otherEvent.id + '/applications/' + application.id);
 
@@ -193,9 +210,17 @@ describe('Applications listing, viewing and exporting', () => {
         });
 
         test('should allow a holder of the global boardview permission to view an application', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:approve_members:summeruniversity'] }, approvePermissions: { noPermissions: true } });
-            const otherEvent = await generator.createEvent({ organizers: generator.generateOrganizers(9999) });
-            const application = await generator.createApplication(otherEvent, { user_id: 10, body_id: 1 });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:approve_members:summeruniversity'] },
+                approvePermissions: { noPermissions: true },
+            });
+            const otherEvent = await generator.createEvent({
+                organizers: generator.generateOrganizers(9999),
+            });
+            const application = await generator.createApplication(otherEvent, {
+                user_id: 10,
+                body_id: 1,
+            });
 
             const res = await get('/single/' + otherEvent.id + '/applications/' + application.id);
 
@@ -206,8 +231,13 @@ describe('Applications listing, viewing and exporting', () => {
 
         test('should not allow a board member to view an application from another body', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            const otherEvent = await generator.createEvent({ organizers: generator.generateOrganizers(9999) });
-            const application = await generator.createApplication(otherEvent, { user_id: 10, body_id: 1 });
+            const otherEvent = await generator.createEvent({
+                organizers: generator.generateOrganizers(9999),
+            });
+            const application = await generator.createApplication(otherEvent, {
+                user_id: 10,
+                body_id: 1,
+            });
 
             const res = await get('/single/' + otherEvent.id + '/applications/' + application.id);
 
@@ -265,7 +295,9 @@ describe('Applications listing, viewing and exporting', () => {
         });
 
         test('should show an application with the applicant data to a manager who is not an organizer', async () => {
-            const otherEvent = await generator.createEvent({ organizers: generator.generateOrganizers(9999) });
+            const otherEvent = await generator.createEvent({
+                organizers: generator.generateOrganizers(9999),
+            });
             const application = await generator.createApplication(otherEvent, { user_id: 10 });
 
             const res = await get('/single/' + otherEvent.id + '/applications/' + application.id);
@@ -298,17 +330,42 @@ describe('Applications listing, viewing and exporting', () => {
 
         test('should export the active applications as XLSX for an organizer', async () => {
             mock.mockAll(organizerMocks);
-            const exportEvent = await generator.createEvent({ name: 'Export SU', questions: [{ description: 'Why?' }, { description: 'How?' }] });
-            await generator.createApplication(exportEvent, { user_id: 10, first_name: 'Pending', confirmed: true });
-            await generator.createApplication(exportEvent, { user_id: 11, first_name: 'Accepted', status: 'accepted' });
-            await generator.createApplication(exportEvent, { user_id: 12, first_name: 'Rejected', status: 'rejected' });
-            await generator.createApplication(exportEvent, { user_id: 13, first_name: 'Cancelled', cancelled: true });
+            const exportEvent = await generator.createEvent({
+                name: 'Export SU',
+                questions: [{ description: 'Why?' }, { description: 'How?' }],
+            });
+            await generator.createApplication(exportEvent, {
+                user_id: 10,
+                first_name: 'Pending',
+                confirmed: true,
+            });
+            await generator.createApplication(exportEvent, {
+                user_id: 11,
+                first_name: 'Accepted',
+                status: 'accepted',
+            });
+            await generator.createApplication(exportEvent, {
+                user_id: 12,
+                first_name: 'Rejected',
+                status: 'rejected',
+            });
+            await generator.createApplication(exportEvent, {
+                user_id: 13,
+                first_name: 'Cancelled',
+                cancelled: true,
+            });
 
-            const res = await get('/single/' + exportEvent.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + exportEvent.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.headers['content-type']).toEqual('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-            expect(res.headers['content-disposition']).toMatch(/^attachment; filename="participants_Export SU_.*\.xlsx"$/);
+            expect(res.headers['content-type']).toEqual(
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            );
+            expect(res.headers['content-disposition']).toMatch(
+                /^attachment; filename="participants_Export SU_.*\.xlsx"$/,
+            );
 
             const [sheet] = xlsx.parse(res.body);
             expect(sheet.name).toEqual('Participants');
@@ -336,14 +393,18 @@ describe('Applications listing, viewing and exporting', () => {
                 await generator.createApplication(event, { user_id: userId });
             }
 
-            const res = await get('/single/' + event.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + event.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(logins.length).toEqual(1);
         });
 
         test('should export an empty sheet if there are no applications', async () => {
-            const res = await get('/single/' + event.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + event.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(200);
             const [sheet] = xlsx.parse(res.body);
@@ -353,7 +414,9 @@ describe('Applications listing, viewing and exporting', () => {
         test('should not log in to core for an export without applications', async () => {
             const logins = mock.captureRequests(mock.mockAll().omsCoreLoginStub);
 
-            const res = await get('/single/' + event.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + event.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(logins.length).toEqual(0);
@@ -364,19 +427,27 @@ describe('Applications listing, viewing and exporting', () => {
         test('should export an event whose name has characters outside latin1', async () => {
             const exportEvent = await generator.createEvent({ name: 'Summer in İstanbul — 2026' });
 
-            const res = await get('/single/' + exportEvent.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + exportEvent.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.headers['content-disposition']).toMatch(/^attachment; filename="participants_Summer in \?stanbul \? 2026_.*\.xlsx"; filename\*=UTF-8''participants_Summer%20in%20%C4%B0stanbul%20%E2%80%94%202026_.*\.xlsx$/);
+            expect(res.headers['content-disposition']).toMatch(
+                /^attachment; filename="participants_Summer in \?stanbul \? 2026_.*\.xlsx"; filename\*=UTF-8''participants_Summer%20in%20%C4%B0stanbul%20%E2%80%94%202026_.*\.xlsx$/,
+            );
         });
 
         test('should quote an event name with separators in the file name', async () => {
             const exportEvent = await generator.createEvent({ name: 'Sun; sea "and" fun' });
 
-            const res = await get('/single/' + exportEvent.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + exportEvent.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.headers['content-disposition']).toMatch(/^attachment; filename="participants_Sun; sea \\"and\\" fun_.*\.xlsx"$/);
+            expect(res.headers['content-disposition']).toMatch(
+                /^attachment; filename="participants_Sun; sea \\"and\\" fun_.*\.xlsx"$/,
+            );
         });
 
         test('should return 500 if fetching an applicant from core fails', async () => {
@@ -392,18 +463,32 @@ describe('Applications listing, viewing and exporting', () => {
             mock.mockAll(applicantMocks);
             await generator.createApplication(event, { user_id: applicant.id });
 
-            const res = await get('/single/' + event.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + event.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(403);
         });
 
         test('should export to a manager who is not an organizer, without rejected and cancelled applications', async () => {
-            const otherEvent = await generator.createEvent({ organizers: generator.generateOrganizers(9999) });
+            const otherEvent = await generator.createEvent({
+                organizers: generator.generateOrganizers(9999),
+            });
             await generator.createApplication(otherEvent, { user_id: 10, first_name: 'Pending' });
-            await generator.createApplication(otherEvent, { user_id: 11, first_name: 'Rejected', status: 'rejected' });
-            await generator.createApplication(otherEvent, { user_id: 12, first_name: 'Cancelled', cancelled: true });
+            await generator.createApplication(otherEvent, {
+                user_id: 11,
+                first_name: 'Rejected',
+                status: 'rejected',
+            });
+            await generator.createApplication(otherEvent, {
+                user_id: 12,
+                first_name: 'Cancelled',
+                cancelled: true,
+            });
 
-            const res = await get('/single/' + otherEvent.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + otherEvent.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(200);
             const [sheet] = xlsx.parse(res.body);
@@ -415,7 +500,9 @@ describe('Applications listing, viewing and exporting', () => {
             const noQuestions = await generator.createEvent({ questions: [] });
             await generator.createApplication(noQuestions, { user_id: 10, answers: [] });
 
-            const res = await get('/single/' + noQuestions.id + '/applications/export', { responseType: 'buffer' });
+            const res = await get('/single/' + noQuestions.id + '/applications/export', {
+                responseType: 'buffer',
+            });
 
             expect(res.statusCode).toEqual(200);
             const [sheet] = xlsx.parse(res.body);
@@ -427,21 +514,28 @@ describe('Applications listing, viewing and exporting', () => {
         let ownEvent;
 
         beforeEach(async () => {
-            ownEvent = await generator.createEvent({ organizers: generator.generateOrganizers(9999) });
+            ownEvent = await generator.createEvent({
+                organizers: generator.generateOrganizers(9999),
+            });
         });
 
         // `variant`: the schema the caller's answer must match (see openApiVariant).
-        const call = (subpath, method, body, variant) => request({
-            path: '/single/' + ownEvent.id + '/applications' + subpath,
-            method,
-            headers: { 'X-Auth-Token': 'foobar' },
-            body,
-            openApiVariant: variant
-        });
+        const call = (subpath, method, body, variant) =>
+            request({
+                path: '/single/' + ownEvent.id + '/applications' + subpath,
+                method,
+                headers: { 'X-Auth-Token': 'foobar' },
+                body,
+                openApiVariant: variant,
+            });
 
         test('should not show the board comment to the applicant', async () => {
             mock.mockAll(ownApplicantMocks);
-            await generator.createApplication(ownEvent, { user_id: applicant.id, body_id: 1, board_comment: 'Board only' });
+            await generator.createApplication(ownEvent, {
+                user_id: applicant.id,
+                body_id: 1,
+                board_comment: 'Board only',
+            });
 
             const res = await call('/me', 'GET', undefined, 'ApplicationWithUserForApplicant');
 
@@ -451,7 +545,11 @@ describe('Applications listing, viewing and exporting', () => {
         });
 
         test('should show the board comment to someone who may list the applications', async () => {
-            const application = await generator.createApplication(ownEvent, { user_id: applicant.id, body_id: 1, board_comment: 'Board only' });
+            const application = await generator.createApplication(ownEvent, {
+                user_id: applicant.id,
+                body_id: 1,
+                board_comment: 'Board only',
+            });
 
             const res = await call('/' + application.id, 'GET', undefined, 'ApplicationWithUser');
 
@@ -459,21 +557,39 @@ describe('Applications listing, viewing and exporting', () => {
             expect(res.body.data.board_comment).toEqual('Board only');
         });
 
-        test('should not show the board comment in the answer to the applicant\'s edit', async () => {
+        test("should not show the board comment in the answer to the applicant's edit", async () => {
             mock.mockAll(ownApplicantMocks);
-            await generator.createApplication(ownEvent, { user_id: applicant.id, body_id: 1, board_comment: 'Board only' });
+            await generator.createApplication(ownEvent, {
+                user_id: applicant.id,
+                body_id: 1,
+                board_comment: 'Board only',
+            });
 
-            const res = await call('/me', 'PUT', { motivation: 'Changed' }, 'ApplicationWithUserForApplicant');
+            const res = await call(
+                '/me',
+                'PUT',
+                { motivation: 'Changed' },
+                'ApplicationWithUserForApplicant',
+            );
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data).not.toHaveProperty('board_comment');
         });
 
-        test('should not show the board comment in the answer to the applicant\'s cancellation', async () => {
+        test("should not show the board comment in the answer to the applicant's cancellation", async () => {
             mock.mockAll(ownApplicantMocks);
-            await generator.createApplication(ownEvent, { user_id: applicant.id, body_id: 1, board_comment: 'Board only' });
+            await generator.createApplication(ownEvent, {
+                user_id: applicant.id,
+                body_id: 1,
+                board_comment: 'Board only',
+            });
 
-            const res = await call('/me/cancelled', 'PUT', { cancelled: true }, 'ApplicationWithUserForApplicant');
+            const res = await call(
+                '/me/cancelled',
+                'PUT',
+                { cancelled: true },
+                'ApplicationWithUserForApplicant',
+            );
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.cancelled).toEqual(true);
@@ -483,7 +599,12 @@ describe('Applications listing, viewing and exporting', () => {
         test('should not show the board comment in the answer to the application', async () => {
             mock.mockAll(ownApplicantMocks);
 
-            const res = await call('', 'POST', generator.generateApplicationBody(ownEvent, { body_id: 1 }), 'ApplicationForApplicant');
+            const res = await call(
+                '',
+                'POST',
+                generator.generateApplicationBody(ownEvent, { body_id: 1 }),
+                'ApplicationForApplicant',
+            );
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.user_id).toEqual(applicant.id);

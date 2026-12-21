@@ -25,7 +25,7 @@ describe('API requests', () => {
             path: '/not-existant',
             method: 'GET',
             headers: { 'X-Auth-Token': 'blablabla' },
-            skipOpenApi: 'the not-found handler'
+            skipOpenApi: 'the not-found handler',
         });
 
         expect(res.statusCode).toEqual(404);
@@ -38,11 +38,14 @@ describe('API requests', () => {
         const res = await request({
             path: '/not-existant/1',
             query: { token: 'abc' },
-            skipOpenApi: 'the not-found handler'
+            skipOpenApi: 'the not-found handler',
         });
 
         expect(res.statusCode).toEqual(404);
-        expect(res.body).toEqual({ success: false, message: 'No such API endpoint: GET /not-existant/1' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'No such API endpoint: GET /not-existant/1',
+        });
     });
 
     test('should fail if the request is not JSON', async () => {
@@ -53,7 +56,7 @@ describe('API requests', () => {
             path: '/bodies',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: 'garbage'
+            body: 'garbage',
         });
 
         expect(res.statusCode).toEqual(400);
@@ -67,7 +70,9 @@ describe('API requests', () => {
         const login = (options) => request({ path: '/login', method: 'POST', ...options });
 
         test('should answer 413 for a body that is too large', async () => {
-            const res = await login({ rawBody: JSON.stringify({ username: 'x'.repeat(200 * 1024), password: 'x' }) });
+            const res = await login({
+                rawBody: JSON.stringify({ username: 'x'.repeat(200 * 1024), password: 'x' }),
+            });
 
             expect(res.statusCode).toEqual(413);
             expect(res.body).toEqual(UNREADABLE);
@@ -76,7 +81,7 @@ describe('API requests', () => {
         test('should answer 415 for a charset the server does not read', async () => {
             const res = await login({
                 headers: { 'Content-Type': 'application/json; charset=latin1' },
-                rawBody: JSON.stringify({ username: 'x', password: 'x' })
+                rawBody: JSON.stringify({ username: 'x', password: 'x' }),
             });
 
             expect(res.statusCode).toEqual(415);
@@ -86,7 +91,7 @@ describe('API requests', () => {
         test('should answer 415 for a content encoding the server does not read', async () => {
             const res = await login({
                 headers: { 'Content-Encoding': 'compress' },
-                rawBody: JSON.stringify({ username: 'x', password: 'x' })
+                rawBody: JSON.stringify({ username: 'x', password: 'x' }),
             });
 
             expect(res.statusCode).toEqual(415);
@@ -96,7 +101,7 @@ describe('API requests', () => {
         test('should answer 400 for a compressed body that does not decompress', async () => {
             const res = await login({
                 headers: { 'Content-Encoding': 'gzip' },
-                rawBody: 'this is not gzip'
+                rawBody: 'this is not gzip',
             });
 
             expect(res.statusCode).toEqual(400);
@@ -112,7 +117,10 @@ describe('API requests', () => {
     });
 
     describe('a request body with the character U+0000', () => {
-        const REFUSED = { success: false, message: 'Texts in the request body cannot contain the character U+0000.' };
+        const REFUSED = {
+            success: false,
+            message: 'Texts in the request body cannot contain the character U+0000.',
+        };
 
         test('should be refused in a text field, and nothing stored', async () => {
             const user = await generator.createUser({ superadmin: true });
@@ -123,7 +131,7 @@ describe('API requests', () => {
                 path: '/bodies',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: generator.generateBody({ name: 'a\u0000b' })
+                body: generator.generateBody({ name: 'a\u0000b' }),
             });
 
             expect(res.statusCode).toEqual(400);
@@ -134,18 +142,40 @@ describe('API requests', () => {
         test('should be refused in a list and in a nested object', async () => {
             const user = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(user);
-            await generator.createPermission({ scope: 'global', action: 'create', object: 'permission' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'create',
+                object: 'permission',
+            });
 
             for (const body of [
-                { scope: 'global', action: 'a', object: 'b', description: 'c', filters: ['\u0000'] },
-                { scope: 'global', action: 'a', object: 'b', description: 'c', nested: { deeper: ['x', 'y\u0000'] } },
-                { scope: 'global', action: 'a', object: 'b', description: 'c', 'key\u0000': 'value' }
+                {
+                    scope: 'global',
+                    action: 'a',
+                    object: 'b',
+                    description: 'c',
+                    filters: ['\u0000'],
+                },
+                {
+                    scope: 'global',
+                    action: 'a',
+                    object: 'b',
+                    description: 'c',
+                    nested: { deeper: ['x', 'y\u0000'] },
+                },
+                {
+                    scope: 'global',
+                    action: 'a',
+                    object: 'b',
+                    description: 'c',
+                    'key\u0000': 'value',
+                },
             ]) {
                 const res = await request({
                     path: '/permissions',
                     method: 'POST',
                     headers: { 'X-Auth-Token': token.value },
-                    body
+                    body,
                 });
 
                 expect(res.statusCode).toEqual(400);
@@ -154,9 +184,17 @@ describe('API requests', () => {
         });
 
         // A body nested this deep is still far below the size limit of the JSON parser.
-        const nestedBody = (depth, innermost) => JSON.stringify({ username: 'x', password: 'x' }).slice(0, -1)
-            + ',"nested":' + '{"a":'.repeat(depth) + JSON.stringify(innermost) + '}'.repeat(depth)
-            + ',"list":' + '['.repeat(depth) + JSON.stringify(innermost) + ']'.repeat(depth) + '}';
+        const nestedBody = (depth, innermost) =>
+            JSON.stringify({ username: 'x', password: 'x' }).slice(0, -1) +
+            ',"nested":' +
+            '{"a":'.repeat(depth) +
+            JSON.stringify(innermost) +
+            '}'.repeat(depth) +
+            ',"list":' +
+            '['.repeat(depth) +
+            JSON.stringify(innermost) +
+            ']'.repeat(depth) +
+            '}';
 
         test('should not be looked for in vain in a body nested 10,000 levels deep', async () => {
             await generator.createUser({ username: 'deep-member', password: 'deep-password' });
@@ -164,8 +202,12 @@ describe('API requests', () => {
             const res = await request({
                 path: '/login',
                 method: 'POST',
-                rawBody: nestedBody(10000, 'text').replace('"username":"x","password":"x"', '"username":"deep-member","password":"deep-password"'),
-                skipRequestCheck: 'the fields that are nested this deep are not ones a client sends'
+                rawBody: nestedBody(10_000, 'text').replace(
+                    '"username":"x","password":"x"',
+                    '"username":"deep-member","password":"deep-password"',
+                ),
+                skipRequestCheck:
+                    'the fields that are nested this deep are not ones a client sends',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -176,7 +218,7 @@ describe('API requests', () => {
             const res = await request({
                 path: '/login',
                 method: 'POST',
-                rawBody: nestedBody(10000, 'te\u0000xt')
+                rawBody: nestedBody(10_000, 'te\u0000xt'),
             });
 
             expect(res.statusCode).toEqual(400);
@@ -187,7 +229,7 @@ describe('API requests', () => {
             const res = await request({
                 path: '/login',
                 method: 'POST',
-                body: { username: 'x\u0000', password: 'x' }
+                body: { username: 'x\u0000', password: 'x' },
             });
 
             expect(res.statusCode).toEqual(400);
@@ -217,11 +259,15 @@ describe('API requests', () => {
             const res = await request({
                 path: '/signup/' + campaign.url,
                 method: 'POST',
-                body: generator.generateUser()
+                body: generator.generateUser(),
             });
 
             expect(res.statusCode).toEqual(503);
-            expect(res.body).toEqual({ success: false, message: 'The mail could not be sent, so nothing was saved. Please try again later.' });
+            expect(res.body).toEqual({
+                success: false,
+                message:
+                    'The mail could not be sent, so nothing was saved. Please try again later.',
+            });
         });
 
         test('should not pass on what the mailing list server answered', async () => {
@@ -235,12 +281,15 @@ describe('API requests', () => {
                 path: '/members/me/listserv',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: { mailinglists: ['ANNOUNCE-L'] }
+                body: { mailinglists: ['ANNOUNCE-L'] },
             });
 
             expect(res.statusCode).toEqual(500);
             expect(res.body).toEqual(SERVER_ERROR);
-            expect(log).toHaveBeenCalledWith({ err: expect.anything() }, 'Could not subscribe to the mailing lists');
+            expect(log).toHaveBeenCalledWith(
+                { err: expect.anything() },
+                'Could not subscribe to the mailing lists',
+            );
         });
     });
 });

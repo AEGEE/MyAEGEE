@@ -7,15 +7,15 @@ describe('Bugsnag client', () => {
 
     test.each([
         ['test', undefined],
-        ['e2e', []]
+        ['e2e', []],
     ])('should start with NODE_ENV %s and enabled release stages %p', (nodeEnv, stages) => {
         jest.isolateModules(() => {
-            // eslint-disable-next-line global-require
+            // oxlint-disable-next-line global-require
             const Bugsnag = require('@bugsnag/js');
             const start = jest.spyOn(Bugsnag, 'start').mockReturnValue({});
             process.env.NODE_ENV = nodeEnv;
 
-            // eslint-disable-next-line global-require
+            // oxlint-disable-next-line global-require
             require('../../lib/bugsnag');
 
             expect(start).toHaveBeenCalledTimes(1);

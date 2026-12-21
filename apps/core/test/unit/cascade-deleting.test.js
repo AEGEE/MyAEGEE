@@ -8,7 +8,7 @@ const {
     RefreshToken,
     MailConfirmation,
     User,
-    Body
+    Body,
 } = require('../../models');
 
 describe('Cascade deleting', () => {
@@ -57,7 +57,7 @@ describe('Cascade deleting', () => {
             expect(circlePermissionFromDb).toEqual(null);
         });
 
-        test('should nullify all the bodies\' shadow circles', async () => {
+        test("should nullify all the bodies' shadow circles", async () => {
             const circle = await generator.createCircle();
             const body = await generator.createBody({ shadow_circle_id: circle.id });
 
@@ -125,7 +125,7 @@ describe('Cascade deleting', () => {
     });
 
     describe('Campaigns deleting', () => {
-        test('should nullify all the users\' campaigns', async () => {
+        test("should nullify all the users' campaigns", async () => {
             const campaign = await generator.createCampaign();
             const user = await generator.createUser({ campaign_id: campaign.id });
 
@@ -137,7 +137,7 @@ describe('Cascade deleting', () => {
     });
 
     describe('Bodies deleting', () => {
-        test('should nullify all the circles\' body', async () => {
+        test("should nullify all the circles' body", async () => {
             const body = await generator.createBody();
             const circle = await generator.createCircle({ body_id: body.id });
 

@@ -2,7 +2,7 @@
 // Restore them before the next environment installs its own interceptors.
 afterAll(() => {
     // Load lazily so suites without HTTP mocks keep real TCP connection semantics.
-    // eslint-disable-next-line global-require
+    // oxlint-disable-next-line global-require
     const { default: nock } = require('nock');
     nock.cleanAll();
     nock.restore();

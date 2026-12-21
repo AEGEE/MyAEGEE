@@ -26,13 +26,13 @@ describe('Events participating', () => {
         await generator.clearAll();
     });
 
-    test('should not display events you haven\'t applied to', async () => {
+    test("should not display events you haven't applied to", async () => {
         const event = await generator.createEvent({ status: 'published' });
 
         const res = await request({
             path: '/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -51,7 +51,7 @@ describe('Events participating', () => {
         const res = await request({
             path: '/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -67,18 +67,21 @@ describe('Events participating', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({
-            status: 'published'
+            status: 'published',
         });
 
-        await generator.createApplication({
-            user_id: regularUser.id,
-            status: 'accepted'
-        }, event);
+        await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                status: 'accepted',
+            },
+            event,
+        );
 
         const hiddenRes = await request({
             path: '/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(hiddenRes.statusCode).toEqual(200);
@@ -89,7 +92,7 @@ describe('Events participating', () => {
         const revealedRes = await request({
             path: '/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(revealedRes.statusCode).toEqual(200);
@@ -100,7 +103,7 @@ describe('Events participating', () => {
         const res = await request({
             path: '/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -125,7 +128,10 @@ describe('Events participating', () => {
         test('should list the event with the application of the caller only', async () => {
             const event = await generator.createEvent({ type: 'agora' });
             await generator.createApplication({ user_id: 1337, status: 'rejected' }, event);
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted' }, event);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted' },
+                event,
+            );
             await generator.createApplication({ user_id: 1338, cancelled: true }, event);
 
             const events = await mine();
@@ -134,23 +140,34 @@ describe('Events participating', () => {
             expect(events[0].id).toEqual(event.id);
             expect(events[0].name).toEqual(event.name);
             // The caller manages the applications of an Agora in the default mock, so the status shows.
-            expect(events[0].applications).toEqual([{ user_id: regularUser.id, cancelled: false, status: 'accepted' }]);
+            expect(events[0].applications).toEqual([
+                { user_id: regularUser.id, cancelled: false, status: 'accepted' },
+            ]);
         });
 
         test('should list an event the caller cancelled their application to, and say so', async () => {
             const event = await generator.createEvent({ type: 'agora' });
-            await generator.createApplication({ user_id: regularUser.id, cancelled: true, status: 'pending' }, event);
+            await generator.createApplication(
+                { user_id: regularUser.id, cancelled: true, status: 'pending' },
+                event,
+            );
 
             const events = await mine();
 
             expect(events.map((e) => e.id)).toEqual([event.id]);
-            expect(events[0].applications).toEqual([{ user_id: regularUser.id, cancelled: true, status: 'pending' }]);
+            expect(events[0].applications).toEqual([
+                { user_id: regularUser.id, cancelled: true, status: 'pending' },
+            ]);
         });
 
         test('should list the event that starts first on top', async () => {
-            const last = await generator.createEvent(fixedDates({ starts: at('starts', 86400000), ends: at('ends', 86400000) }));
+            const last = await generator.createEvent(
+                fixedDates({ starts: at('starts', 86_400_000), ends: at('ends', 86_400_000) }),
+            );
             const first = await generator.createEvent(fixedDates());
-            const notApplied = await generator.createEvent(fixedDates({ starts: at('starts', -86400000) }));
+            const notApplied = await generator.createEvent(
+                fixedDates({ starts: at('starts', -86_400_000) }),
+            );
             for (const event of [last, first]) {
                 await generator.createApplication({ user_id: regularUser.id }, event);
             }
@@ -186,26 +203,37 @@ describe('Events participating', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
         });
 
-        test.each(['accepted', 'rejected', 'waiting_list'])('should read "pending" for an application that is %s 1 ms before the participants list deadline', async (status) => {
-            await generator.createApplication({ user_id: regularUser.id, status }, event);
-            tk.freeze(at('participants_list_publish_deadline', -1));
+        test.each(['accepted', 'rejected', 'waiting_list'])(
+            'should read "pending" for an application that is %s 1 ms before the participants list deadline',
+            async (status) => {
+                await generator.createApplication({ user_id: regularUser.id, status }, event);
+                tk.freeze(at('participants_list_publish_deadline', -1));
 
-            expect(await statusOf()).toEqual('pending');
-        });
+                expect(await statusOf()).toEqual('pending');
+            },
+        );
 
         test.each([
             ['exactly at the participants list deadline (inclusive)', 0],
-            ['1 ms after the participants list deadline', 1]
+            ['1 ms after the participants list deadline', 1],
         ])('should show %s', async (description, offset) => {
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted' }, event);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted' },
+                event,
+            );
             tk.freeze(at('participants_list_publish_deadline', offset));
 
             expect(await statusOf()).toEqual('accepted');
         });
 
         test('should show before the deadline to those who manage the applications of events of this type', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_applications:agora'] } });
-            await generator.createApplication({ user_id: regularUser.id, status: 'rejected' }, event);
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_applications:agora'] },
+            });
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'rejected' },
+                event,
+            );
             tk.freeze(BEFORE_EVERYTHING);
 
             expect(await statusOf()).toEqual('rejected');
@@ -213,9 +241,18 @@ describe('Events participating', () => {
 
         test('should read "pending" before the deadline to those who manage the applications of another type, or this event', async () => {
             mock.mockAll({
-                mainPermissions: { permissions: ['global:manage_applications:epm', 'global:manage_event:agora', 'global:manage_incoming:agora'] }
+                mainPermissions: {
+                    permissions: [
+                        'global:manage_applications:epm',
+                        'global:manage_event:agora',
+                        'global:manage_incoming:agora',
+                    ],
+                },
             });
-            await generator.createApplication({ user_id: regularUser.id, status: 'rejected' }, event);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'rejected' },
+                event,
+            );
             tk.freeze(BEFORE_EVERYTHING);
 
             expect(await statusOf()).toEqual('pending');
@@ -225,17 +262,23 @@ describe('Events participating', () => {
             const revealed = await generator.createEvent({
                 type: 'epm',
                 application_status_revealed_at: BEFORE_EVERYTHING,
-                ...fixedDates({ starts: at('starts', 86400000), ends: at('ends', 86400000) })
+                ...fixedDates({ starts: at('starts', 86_400_000), ends: at('ends', 86_400_000) }),
             });
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted' }, event);
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted' }, revealed);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted' },
+                event,
+            );
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted' },
+                revealed,
+            );
             tk.freeze(BEFORE_EVERYTHING);
 
             const events = await mine();
 
             expect(events.map((e) => [e.id, e.applications[0].status])).toEqual([
                 [event.id, 'pending'],
-                [revealed.id, 'accepted']
+                [revealed.id, 'accepted'],
             ]);
         });
     });

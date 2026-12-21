@@ -20,7 +20,11 @@ describe('Circle memberships creating', () => {
         const currentUser = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(currentUser);
 
-        await generator.createPermission({ scope: 'global', action: 'add_member', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'add_member',
+            object: 'circle',
+        });
 
         const circle = await generator.createCircle();
 
@@ -28,7 +32,7 @@ describe('Circle memberships creating', () => {
             path: '/circles/' + circle.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: 'lalala' }
+            body: { user_id: 'lalala' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -41,7 +45,11 @@ describe('Circle memberships creating', () => {
         const currentUser = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(currentUser);
 
-        await generator.createPermission({ scope: 'global', action: 'add_member', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'add_member',
+            object: 'circle',
+        });
 
         const circle = await generator.createCircle();
 
@@ -49,7 +57,7 @@ describe('Circle memberships creating', () => {
             path: '/circles/' + circle.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: 2147483647 }
+            body: { user_id: 2_147_483_647 },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -62,7 +70,11 @@ describe('Circle memberships creating', () => {
         const currentUser = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(currentUser);
 
-        await generator.createPermission({ scope: 'global', action: 'add_member', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'add_member',
+            object: 'circle',
+        });
 
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
@@ -72,7 +84,7 @@ describe('Circle memberships creating', () => {
             path: '/circles/' + circle.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: user.id }
+            body: { user_id: user.id },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -85,7 +97,11 @@ describe('Circle memberships creating', () => {
         const currentUser = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(currentUser);
 
-        await generator.createPermission({ scope: 'global', action: 'add_member', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'add_member',
+            object: 'circle',
+        });
 
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
@@ -96,7 +112,7 @@ describe('Circle memberships creating', () => {
             path: '/circles/' + circle.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: user.id }
+            body: { user_id: user.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -116,7 +132,7 @@ describe('Circle memberships creating', () => {
             path: '/circles/' + circle.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: user.id }
+            body: { user_id: user.id },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -129,7 +145,11 @@ describe('Circle memberships creating', () => {
         const currentUser = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(currentUser);
 
-        await generator.createPermission({ scope: 'global', action: 'add_member', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'add_member',
+            object: 'circle',
+        });
 
         const circle = await generator.createCircle();
         const user = await generator.createUser();
@@ -138,7 +158,7 @@ describe('Circle memberships creating', () => {
             path: '/circles/' + circle.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: user.id }
+            body: { user_id: user.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -151,7 +171,11 @@ describe('Circle memberships creating', () => {
         const currentUser = await generator.createUser();
         const token = await generator.createAccessToken(currentUser);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'add_member', object: 'circle' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'add_member',
+            object: 'circle',
+        });
 
         const body = await generator.createBody();
         const permissionCircle = await generator.createCircle({ body_id: body.id });
@@ -167,7 +191,7 @@ describe('Circle memberships creating', () => {
             path: '/circles/' + circle.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: user.id }
+            body: { user_id: user.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -184,18 +208,22 @@ describe('Circle memberships creating', () => {
         ['an object', { id: 1 }],
         ['a fraction', 1.5],
         ['a boolean', true],
-        ['null', null]
+        ['null', null],
     ])('should return 400 if the user id is %s', async (name, value) => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({ scope: 'global', action: 'add_member', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'add_member',
+            object: 'circle',
+        });
         const circle = await generator.createCircle();
 
         const res = await request({
             path: '/circles/' + circle.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: value }
+            body: { user_id: value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -204,34 +232,46 @@ describe('Circle memberships creating', () => {
 
     test.each([
         ['a free circle', false],
-        ['a circle of a body', true]
-    ])('should fail for a member of %s who is in it already, and keep the one membership', async (name, bound) => {
-        const user = await generator.createUser({ superadmin: true });
-        const token = await generator.createAccessToken(user);
-        await generator.createPermission({ scope: 'global', action: 'add_member', object: 'circle' });
+        ['a circle of a body', true],
+    ])(
+        'should fail for a member of %s who is in it already, and keep the one membership',
+        async (name, bound) => {
+            const user = await generator.createUser({ superadmin: true });
+            const token = await generator.createAccessToken(user);
+            await generator.createPermission({
+                scope: 'global',
+                action: 'add_member',
+                object: 'circle',
+            });
 
-        const member = await generator.createUser();
-        const body = await generator.createBody();
-        await generator.createBodyMembership(body, member);
+            const member = await generator.createUser();
+            const body = await generator.createBody();
+            await generator.createBodyMembership(body, member);
 
-        const circle = await generator.createCircle(bound ? { body_id: body.id } : {});
-        const membership = await generator.createCircleMembership(circle, member);
-        await membership.update({ position: 'Treasurer' });
+            const circle = await generator.createCircle(bound ? { body_id: body.id } : {});
+            const membership = await generator.createCircleMembership(circle, member);
+            await membership.update({ position: 'Treasurer' });
 
-        const res = await request({
-            path: '/circles/' + circle.id + '/members',
-            method: 'POST',
-            headers: { 'X-Auth-Token': token.value },
-            body: { user_id: member.id }
-        });
+            const res = await request({
+                path: '/circles/' + circle.id + '/members',
+                method: 'POST',
+                headers: { 'X-Auth-Token': token.value },
+                body: { user_id: member.id },
+            });
 
-        expect(res.statusCode).toEqual(422);
-        expect(res.body).toEqual({
-            success: false,
-            errors: { circle_id: ['circle_id must be unique'], user_id: ['user_id must be unique'] }
-        });
+            expect(res.statusCode).toEqual(422);
+            expect(res.body).toEqual({
+                success: false,
+                errors: {
+                    circle_id: ['circle_id must be unique'],
+                    user_id: ['user_id must be unique'],
+                },
+            });
 
-        const memberships = await CircleMembership.findAll({ where: { circle_id: circle.id } });
-        expect(memberships.map((item) => [item.id, item.user_id, item.position])).toEqual([[membership.id, member.id, 'Treasurer']]);
-    });
+            const memberships = await CircleMembership.findAll({ where: { circle_id: circle.id } });
+            expect(memberships.map((item) => [item.id, item.user_id, item.position])).toEqual([
+                [membership.id, member.id, 'Treasurer'],
+            ]);
+        },
+    );
 });

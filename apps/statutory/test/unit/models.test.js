@@ -14,10 +14,12 @@ describe('Model validation', () => {
         // An event with such a question cannot be saved through its own validation.
         await Event.update(
             { questions: [{ type: 'rating', description: 'How was it?', required: true }] },
-            { where: { id: event.id }, validate: false, hooks: false }
+            { where: { id: event.id }, validate: false, hooks: false },
         );
 
-        const application = Application.build(generator.generateApplication({ answers: ['5'] }, event));
+        const application = Application.build(
+            generator.generateApplication({ answers: ['5'] }, event),
+        );
 
         await expect(application.validate()).rejects.toThrow('unknown question type: rating');
     });

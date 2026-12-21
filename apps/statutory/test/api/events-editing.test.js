@@ -37,8 +37,8 @@ describe('Events editing', () => {
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                name: 'Not updated name.'
-            }
+                name: 'Not updated name.',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -57,8 +57,8 @@ describe('Events editing', () => {
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                name: 'Not updated name.'
-            }
+                name: 'Not updated name.',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -76,8 +76,8 @@ describe('Events editing', () => {
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                name: 'Not updated name.'
-            }
+                name: 'Not updated name.',
+            },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -85,7 +85,7 @@ describe('Events editing', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    test('should return validation error if something\'s wrong', async () => {
+    test("should return validation error if something's wrong", async () => {
         const event = await generator.createEvent();
 
         const res = await request({
@@ -94,8 +94,8 @@ describe('Events editing', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 name: '',
-                description: ''
-            }
+                description: '',
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -107,17 +107,19 @@ describe('Events editing', () => {
 
     test('should set application_status_revealed_at when editing after publication date', async () => {
         const event = await generator.createEvent({
-            application_status_revealed_at: null
+            application_status_revealed_at: null,
         });
-        await event.update({ participants_list_publish_deadline: moment().subtract(1, 'day').toDate() });
+        await event.update({
+            participants_list_publish_deadline: moment().subtract(1, 'day').toDate(),
+        });
 
         const res = await request({
             path: '/events/' + event.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                name: 'Updated event name'
-            }
+                name: 'Updated event name',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -129,18 +131,20 @@ describe('Events editing', () => {
     });
 
     test.each([
-        // eslint-disable-next-line no-script-url
+        // oxlint-disable-next-line no-script-url
         'javascript:alert(1)',
         'ftp://example.org/booklet',
-        'not a url'
+        'not a url',
     ])('should reject %j as the booklet folder', async (link) => {
-        const event = await generator.createEvent({ booklet_folder: 'https://drive.google.com/booklet' });
+        const event = await generator.createEvent({
+            booklet_folder: 'https://drive.google.com/booklet',
+        });
 
         const res = await request({
             path: '/events/' + event.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { booklet_folder: link }
+            body: { booklet_folder: link },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -151,48 +155,63 @@ describe('Events editing', () => {
     });
 
     describe('who may edit an event', () => {
-        test.each(['agora', 'epm', 'spm'])('should let the holder of global:manage_event:%s alone edit such an event', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
-            const event = await generator.createEvent({ type });
+        test.each(['agora', 'epm', 'spm'])(
+            'should let the holder of global:manage_event:%s alone edit such an event',
+            async (type) => {
+                mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
+                const event = await generator.createEvent({ type });
 
-            const res = await request({
-                path: '/events/' + event.id,
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { name: 'A new name' }
-            });
+                const res = await request({
+                    path: '/events/' + event.id,
+                    method: 'PUT',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: { name: 'A new name' },
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.name).toEqual('A new name');
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.name).toEqual('A new name');
 
-            const eventFromDb = await Event.findByPk(event.id);
-            expect(eventFromDb.name).toEqual('A new name');
-        });
+                const eventFromDb = await Event.findByPk(event.id);
+                expect(eventFromDb.name).toEqual('A new name');
+            },
+        );
 
         test.each([
             ['agora', ['global:manage_event:epm', 'global:manage_event:spm']],
             ['epm', ['global:manage_event:agora', 'global:manage_event:spm']],
             ['spm', ['global:manage_event:agora', 'global:manage_event:epm']],
-            ['agora', ['global:manage_applications:agora', 'global:manage_incoming:agora', 'global:approve_members:agora']]
-        ])('should refuse the edit of a published %s from somebody with %j', async (type, permissions) => {
-            mock.mockAll({ mainPermissions: { permissions } });
-            const event = await generator.createEvent({ type, name: 'The old name' });
+            [
+                'agora',
+                [
+                    'global:manage_applications:agora',
+                    'global:manage_incoming:agora',
+                    'global:approve_members:agora',
+                ],
+            ],
+        ])(
+            'should refuse the edit of a published %s from somebody with %j',
+            async (type, permissions) => {
+                mock.mockAll({ mainPermissions: { permissions } });
+                const event = await generator.createEvent({ type, name: 'The old name' });
 
-            const res = await request({
-                path: '/events/' + event.id,
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { name: 'A new name' }
-            });
+                const res = await request({
+                    path: '/events/' + event.id,
+                    method: 'PUT',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: { name: 'A new name' },
+                });
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual('You are not allowed to update events of this type.');
-            expect(res.body).not.toHaveProperty('data');
+                expect(res.statusCode).toEqual(403);
+                expect(res.body.success).toEqual(false);
+                expect(res.body.message).toEqual(
+                    'You are not allowed to update events of this type.',
+                );
+                expect(res.body).not.toHaveProperty('data');
 
-            const eventFromDb = await Event.findByPk(event.id);
-            expect(eventFromDb.name).toEqual('The old name');
-        });
+                const eventFromDb = await Event.findByPk(event.id);
+                expect(eventFromDb.name).toEqual('The old name');
+            },
+        );
 
         test('should let its manager edit a draft', async () => {
             mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:epm'] } });
@@ -202,7 +221,7 @@ describe('Events editing', () => {
                 path: '/events/' + event.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { name: 'A new name' }
+                body: { name: 'A new name' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -221,7 +240,7 @@ describe('Events editing', () => {
         test.each([
             ['the type', { type: 'agora' }, 'type', 'epm'],
             ['the status', { status: 'published' }, 'status', 'draft'],
-            ['the id', { id: 424242 }, 'id', null]
+            ['the id', { id: 424_242 }, 'id', null],
         ])('should not change %s', async (description, body, field, expected) => {
             const event = await generator.createEvent({ type: 'epm', status: 'draft' });
 
@@ -229,7 +248,7 @@ describe('Events editing', () => {
                 path: '/events/' + event.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { ...body, name: 'A new name' }
+                body: { ...body, name: 'A new name' },
             });
 
             // The rest of the edit is stored.
@@ -245,15 +264,23 @@ describe('Events editing', () => {
         });
 
         test('should not change the image', async () => {
-            const image = await Image.create({ user_id: 1337, file_name: 'own.png', file_folder: 'test' });
-            const otherImage = await Image.create({ user_id: 1337, file_name: 'other.png', file_folder: 'test' });
+            const image = await Image.create({
+                user_id: 1337,
+                file_name: 'own.png',
+                file_folder: 'test',
+            });
+            const otherImage = await Image.create({
+                user_id: 1337,
+                file_name: 'other.png',
+                file_folder: 'test',
+            });
             const event = await generator.createEvent({ type: 'epm', image_id: image.id });
 
             const res = await request({
                 path: '/events/' + event.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { image_id: otherImage.id }
+                body: { image_id: otherImage.id },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -274,7 +301,7 @@ describe('Events editing', () => {
                 path: '/events/' + event.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { application_status_revealed_at: new Date('2020-01-01T00:00:00.000Z') }
+                body: { application_status_revealed_at: new Date('2020-01-01T00:00:00.000Z') },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -296,16 +323,28 @@ describe('Events editing', () => {
             ['a url of digits only', 'url', { url: '2030' }],
             ['a url with a space', 'url', { url: 'spring agora' }],
             ['the end at the moment of the start', 'ends', { ends: at('starts') }],
-            ['the board approve deadline at the moment the event starts', 'board_approve_deadline', { board_approve_deadline: at('starts') }],
-            ['the participants list deadline at the moment the event starts', 'participants_list_publish_deadline', { participants_list_publish_deadline: at('starts') }]
+            [
+                'the board approve deadline at the moment the event starts',
+                'board_approve_deadline',
+                { board_approve_deadline: at('starts') },
+            ],
+            [
+                'the participants list deadline at the moment the event starts',
+                'participants_list_publish_deadline',
+                { participants_list_publish_deadline: at('starts') },
+            ],
         ])('should refuse %s and leave the event as it was', async (description, field, body) => {
-            const event = await generator.createEvent({ type: 'epm', name: 'The old name', ...fixedDates() });
+            const event = await generator.createEvent({
+                type: 'epm',
+                name: 'The old name',
+                ...fixedDates(),
+            });
 
             const res = await request({
                 path: '/events/' + event.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { ...body, name: 'A new name' }
+                body: { ...body, name: 'A new name' },
             });
 
             expect(res.statusCode).toEqual(422);
@@ -326,7 +365,7 @@ describe('Events editing', () => {
                 path: '/events/' + event.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { url: 'Spring-Agora' }
+                body: { url: 'Spring-Agora' },
             });
 
             expect(res.statusCode).toEqual(422);
@@ -341,7 +380,7 @@ describe('Events editing', () => {
                 path: '/events/' + event.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { url: 'Autumn-Agora-2030' }
+                body: { url: 'Autumn-Agora-2030' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -359,12 +398,13 @@ describe('Events editing', () => {
             tk.freeze(BEFORE_EVERYTHING);
         });
 
-        const edit = (event, body = { name: 'A new name' }) => request({
-            path: '/events/' + event.id,
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body
-        });
+        const edit = (event, body = { name: 'A new name' }) =>
+            request({
+                path: '/events/' + event.id,
+                method: 'PUT',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body,
+            });
 
         test('should stay empty when the event is edited 1 ms before the participants list deadline', async () => {
             const event = await generator.createEvent({ type: 'epm', ...fixedDates() });
@@ -379,18 +419,23 @@ describe('Events editing', () => {
 
         test.each([
             ['exactly at the participants list deadline (inclusive)', 0],
-            ['1 ms after the participants list deadline', 1]
-        ])('should be set to the moment of the edit when the event is edited %s', async (description, offset) => {
-            const event = await generator.createEvent({ type: 'epm', ...fixedDates() });
-            const now = at('participants_list_publish_deadline', offset);
-            tk.freeze(now);
+            ['1 ms after the participants list deadline', 1],
+        ])(
+            'should be set to the moment of the edit when the event is edited %s',
+            async (description, offset) => {
+                const event = await generator.createEvent({ type: 'epm', ...fixedDates() });
+                const now = at('participants_list_publish_deadline', offset);
+                tk.freeze(now);
 
-            const res = await edit(event);
+                const res = await edit(event);
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.application_status_revealed_at).toEqual(now.toISOString());
-            expect((await Event.findByPk(event.id)).application_status_revealed_at).toEqual(now);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.application_status_revealed_at).toEqual(now.toISOString());
+                expect((await Event.findByPk(event.id)).application_status_revealed_at).toEqual(
+                    now,
+                );
+            },
+        );
 
         test('should keep the moment of the first edit after the deadline', async () => {
             const event = await generator.createEvent({ type: 'epm', ...fixedDates() });
@@ -403,7 +448,9 @@ describe('Events editing', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.application_status_revealed_at).toEqual(firstEdit.toISOString());
-            expect((await Event.findByPk(event.id)).application_status_revealed_at).toEqual(firstEdit);
+            expect((await Event.findByPk(event.id)).application_status_revealed_at).toEqual(
+                firstEdit,
+            );
         });
 
         // The deadline that counts is the stored one, not the one in the edit itself.
@@ -411,14 +458,18 @@ describe('Events editing', () => {
             const event = await generator.createEvent({ type: 'epm', ...fixedDates() });
             tk.freeze(at('participants_list_publish_deadline', -1000));
 
-            const res = await edit(event, { participants_list_publish_deadline: at('participants_list_publish_deadline', -2000) });
+            const res = await edit(event, {
+                participants_list_publish_deadline: at('participants_list_publish_deadline', -2000),
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.application_status_revealed_at).toEqual(null);
 
             // The next edit records it.
             const second = await edit(event);
-            expect(second.body.data.application_status_revealed_at).toEqual(at('participants_list_publish_deadline', -1000).toISOString());
+            expect(second.body.data.application_status_revealed_at).toEqual(
+                at('participants_list_publish_deadline', -1000).toISOString(),
+            );
         });
 
         test('should be set by the edit that moves a passed deadline into the future, and stay set', async () => {
@@ -426,7 +477,12 @@ describe('Events editing', () => {
             const now = at('participants_list_publish_deadline', 1000);
             tk.freeze(now);
 
-            const res = await edit(event, { participants_list_publish_deadline: at('participants_list_publish_deadline', 60000) });
+            const res = await edit(event, {
+                participants_list_publish_deadline: at(
+                    'participants_list_publish_deadline',
+                    60_000,
+                ),
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.application_status_revealed_at).toEqual(now.toISOString());

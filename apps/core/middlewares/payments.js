@@ -5,25 +5,31 @@ const constants = require('../lib/constants');
 
 exports.listAllPayments = async (req, res) => {
     if (!req.permissions.hasPermission('view:payment')) {
-        return errors.makeForbiddenError(res, 'Permission view:payment is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission view:payment is required, but not present.',
+        );
     }
 
     const result = await Payment.findAndCountAll({
         where: { body_id: req.currentBody.id },
         ...helpers.getPagination(req.query),
-        order: helpers.getSorting(req.query, Payment)
+        order: helpers.getSorting(req.query, Payment),
     });
 
     return res.json({
         success: true,
         data: result.rows,
-        meta: { count: result.count }
+        meta: { count: result.count },
     });
 };
 
 exports.createPayment = async (req, res) => {
     if (!req.permissions.hasPermission('create:payment')) {
-        return errors.makeForbiddenError(res, 'Permission create:payment is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission create:payment is required, but not present.',
+        );
     }
 
     const userId = helpers.parseId(req.body.user_id);
@@ -33,7 +39,7 @@ exports.createPayment = async (req, res) => {
 
     const user = await User.findOne({
         where: { id: userId },
-        include: [BodyMembership]
+        include: [BodyMembership],
     });
 
     if (!user) {
@@ -47,36 +53,44 @@ exports.createPayment = async (req, res) => {
     const payment = await Payment.create({
         ...helpers.whitelistObject(req.body, constants.FIELDS_TO_UPDATE.PAYMENT.UPDATE),
         user_id: user.id,
-        body_id: req.currentBody.id
+        body_id: req.currentBody.id,
     });
 
     return res.json({
         success: true,
-        data: payment
+        data: payment,
     });
 };
 
 exports.updatePayment = async (req, res) => {
     if (!req.permissions.hasPermission('update:payment')) {
-        return errors.makeForbiddenError(res, 'Permission update:payment is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission update:payment is required, but not present.',
+        );
     }
 
-    await req.currentPayment.update(req.body, { fields: constants.FIELDS_TO_UPDATE.PAYMENT.UPDATE });
+    await req.currentPayment.update(req.body, {
+        fields: constants.FIELDS_TO_UPDATE.PAYMENT.UPDATE,
+    });
     await req.currentPayment.reload();
     return res.json({
         success: true,
-        data: req.currentPayment
+        data: req.currentPayment,
     });
 };
 
 exports.deletePayment = async (req, res) => {
     if (!req.permissions.hasPermission('delete:payment')) {
-        return errors.makeForbiddenError(res, 'Permission delete:payment is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission delete:payment is required, but not present.',
+        );
     }
 
     await req.currentPayment.destroy();
     return res.json({
         success: true,
-        message: 'Payment is deleted.'
+        message: 'Payment is deleted.',
     });
 };

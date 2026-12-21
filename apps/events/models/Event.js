@@ -3,12 +3,21 @@ const moment = require('moment');
 const { Sequelize, sequelize } = require('../lib/sequelize');
 const { isWebLink } = require('../lib/links');
 const {
-    INT4_MAX, isOneOf, isText, isInteger, isDecimal, dateSetter, dateValidator, plainSetter, isPlainObject, pickKeys
+    INT4_MAX,
+    isOneOf,
+    isText,
+    isInteger,
+    isDecimal,
+    dateSetter,
+    dateValidator,
+    plainSetter,
+    isPlainObject,
+    pickKeys,
 } = require('../lib/validators');
 
 function isBoolean(val) {
     if (typeof val !== 'boolean') {
-        throw new Error('The value should be true or false.');
+        throw new TypeError('The value should be true or false.');
     }
 }
 
@@ -22,8 +31,8 @@ const Event = sequelize.define(
             validate: {
                 notEmpty: { msg: 'Event name should be set.' },
                 isText: isText('Event name should be a text.'),
-                len: { args: [0, 255], msg: 'Event name should be at most 255 characters long.' }
-            }
+                len: { args: [0, 255], msg: 'Event name should be at most 255 characters long.' },
+            },
         },
         url: {
             type: Sequelize.STRING,
@@ -36,23 +45,28 @@ const Event = sequelize.define(
                         return;
                     }
 
-                    if (!value.match(/^[a-zA-Z0-9-]+$/)) {
-                        throw new Error('Event URL should only contain numbers, letters and dashes.');
+                    if (!/^[a-zA-Z0-9-]+$/.test(value)) {
+                        throw new Error(
+                            'Event URL should only contain numbers, letters and dashes.',
+                        );
                     }
 
-                    if (value.match(/^[0-9-]+$/)) {
+                    if (/^[0-9-]+$/.test(value)) {
                         throw new Error('Event URL cannot contain numbers only.');
                     }
-                }
+                },
             },
-            unique: true
+            unique: true,
         },
         image: {
             type: Sequelize.STRING,
             allowNull: true,
             validate: {
-                len: { args: [0, 255], msg: 'Image file name should be at most 255 characters long.' }
-            }
+                len: {
+                    args: [0, 255],
+                    msg: 'Image file name should be at most 255 characters long.',
+                },
+            },
         },
         description: {
             type: Sequelize.TEXT,
@@ -61,7 +75,7 @@ const Event = sequelize.define(
             validate: {
                 notEmpty: { msg: 'Event description should be set.' },
                 isText: isText('Event description should be a text.'),
-            }
+            },
         },
         application_starts: {
             type: Sequelize.DATE,
@@ -69,10 +83,12 @@ const Event = sequelize.define(
             defaultValue: '',
             set: dateSetter('application_starts'),
             validate: {
-                isDateInput: dateValidator('Event application starts date should be a date (YYYY-MM-DD, with a time if needed).'),
+                isDateInput: dateValidator(
+                    'Event application starts date should be a date (YYYY-MM-DD, with a time if needed).',
+                ),
                 notEmpty: { msg: 'Event application starts date should be set.' },
-                isDate: { msg: 'Event application starts date should be set.' }
-            }
+                isDate: { msg: 'Event application starts date should be set.' },
+            },
         },
         application_ends: {
             type: Sequelize.DATE,
@@ -80,7 +96,9 @@ const Event = sequelize.define(
             defaultValue: '',
             set: dateSetter('application_ends'),
             validate: {
-                isDateInput: dateValidator('Event application ends date should be a date (YYYY-MM-DD, with a time if needed).'),
+                isDateInput: dateValidator(
+                    'Event application ends date should be a date (YYYY-MM-DD, with a time if needed).',
+                ),
                 notEmpty: { msg: 'Event application ends date should be set.' },
                 isDate: { msg: 'Event application ends date should be set.' },
                 laterThanApplicationStart(val) {
@@ -89,7 +107,9 @@ const Event = sequelize.define(
                     }
 
                     if (moment(val).isSameOrBefore(this.application_starts)) {
-                        throw new Error('Application period cannot start after or at the same time it ends.');
+                        throw new Error(
+                            'Application period cannot start after or at the same time it ends.',
+                        );
                     }
                 },
                 beforeEventStart(val) {
@@ -98,10 +118,12 @@ const Event = sequelize.define(
                     }
 
                     if (moment(val).isSameOrAfter(this.starts)) {
-                        throw new Error('Application period cannot end before or at the same time the event starts.');
+                        throw new Error(
+                            'Application period cannot end before or at the same time the event starts.',
+                        );
                     }
-                }
-            }
+                },
+            },
         },
         starts: {
             type: Sequelize.DATE,
@@ -109,10 +131,12 @@ const Event = sequelize.define(
             defaultValue: '',
             set: dateSetter('starts'),
             validate: {
-                isDateInput: dateValidator('Event start date should be a date (YYYY-MM-DD, with a time if needed).'),
+                isDateInput: dateValidator(
+                    'Event start date should be a date (YYYY-MM-DD, with a time if needed).',
+                ),
                 notEmpty: { msg: 'Event start date should be set.' },
-                isDate: { msg: 'Event start date should be valid.' }
-            }
+                isDate: { msg: 'Event start date should be valid.' },
+            },
         },
         ends: {
             type: Sequelize.DATE,
@@ -120,15 +144,17 @@ const Event = sequelize.define(
             defaultValue: '',
             set: dateSetter('ends'),
             validate: {
-                isDateInput: dateValidator('Event end date should be a date (YYYY-MM-DD, with a time if needed).'),
+                isDateInput: dateValidator(
+                    'Event end date should be a date (YYYY-MM-DD, with a time if needed).',
+                ),
                 notEmpty: { msg: 'Event end date should be set.' },
                 isDate: { msg: 'Event end date should be valid.' },
                 laterThanStart(val) {
                     if (moment(val).isSameOrBefore(this.starts)) {
                         throw new Error('Event cannot start after or at the same time it ends.');
                     }
-                }
-            }
+                },
+            },
         },
         fee: {
             type: Sequelize.DECIMAL,
@@ -137,7 +163,7 @@ const Event = sequelize.define(
             validate: {
                 isDecimal: isDecimal('Fee should be valid.'),
                 min: { args: [0], msg: 'Fee cannot be negative' },
-            }
+            },
         },
         optional_fee: {
             type: Sequelize.DECIMAL,
@@ -146,7 +172,7 @@ const Event = sequelize.define(
             validate: {
                 isDecimal: isDecimal('Optional fee should be valid.'),
                 min: { args: [0], msg: 'Optional fee cannot be negative' },
-            }
+            },
         },
         organizing_bodies: {
             type: Sequelize.JSONB,
@@ -155,7 +181,7 @@ const Event = sequelize.define(
             validate: {
                 isValid(value) {
                     if (!Array.isArray(value)) {
-                        throw new Error('Organizing bodies should be an array.');
+                        throw new TypeError('Organizing bodies should be an array.');
                     }
 
                     if (value.length === 0) {
@@ -168,19 +194,19 @@ const Event = sequelize.define(
                         }
 
                         if (typeof body.body_id !== 'number') {
-                            throw new Error('body_id should be an integer.');
+                            throw new TypeError('body_id should be an integer.');
                         }
 
                         if (typeof body.body_name !== 'string') {
-                            throw new Error('body_name should be a string.');
+                            throw new TypeError('body_name should be a string.');
                         }
 
                         if (body.body_name.trim().length === 0) {
                             throw new Error('body_name should not be empty.');
                         }
                     }
-                }
-            }
+                },
+            },
         },
         locations: {
             type: Sequelize.JSONB,
@@ -188,19 +214,25 @@ const Event = sequelize.define(
             defaultValue: [],
             // Only the documented keys are stored.
             set(value) {
-                this.setDataValue('locations', Array.isArray(value)
-                    ? value.map((location) => {
-                        const picked = pickKeys(location, ['name', 'position']);
-                        return isPlainObject(picked) && 'position' in picked
-                            ? { ...picked, position: pickKeys(picked.position, ['lat', 'lng']) }
-                            : picked;
-                    })
-                    : value);
+                this.setDataValue(
+                    'locations',
+                    Array.isArray(value)
+                        ? value.map((location) => {
+                              const picked = pickKeys(location, ['name', 'position']);
+                              return isPlainObject(picked) && 'position' in picked
+                                  ? {
+                                        ...picked,
+                                        position: pickKeys(picked.position, ['lat', 'lng']),
+                                    }
+                                  : picked;
+                          })
+                        : value,
+                );
             },
             validate: {
                 isValid(value) {
                     if (!Array.isArray(value)) {
-                        throw new Error('Locations should be an array.');
+                        throw new TypeError('Locations should be an array.');
                     }
 
                     for (const position of value) {
@@ -209,7 +241,7 @@ const Event = sequelize.define(
                         }
 
                         if (typeof position.name !== 'string') {
-                            throw new Error('Name is invalid.');
+                            throw new TypeError('Name is invalid.');
                         }
 
                         if (position.name.trim().length === 0) {
@@ -221,15 +253,15 @@ const Event = sequelize.define(
                         }
 
                         if (typeof position.position.lat !== 'number') {
-                            throw new Error('Latitude is malformed.');
+                            throw new TypeError('Latitude is malformed.');
                         }
 
                         if (typeof position.position.lng !== 'number') {
-                            throw new Error('Longitude is malformed.');
+                            throw new TypeError('Longitude is malformed.');
                         }
                     }
-                }
-            }
+                },
+            },
         },
         type: {
             type: Sequelize.ENUM('training', 'nwm', 'conference', 'cultural', 'thematic'),
@@ -237,16 +269,22 @@ const Event = sequelize.define(
             defaultValue: '',
             validate: {
                 notEmpty: { msg: 'Event type should be set.' },
-                isOneOf: isOneOf(['training', 'nwm', 'conference', 'cultural', 'thematic'], 'Event type should be one of these: training, nwm, conference, cultural, thematic.')
-            }
+                isOneOf: isOneOf(
+                    ['training', 'nwm', 'conference', 'cultural', 'thematic'],
+                    'Event type should be one of these: training, nwm, conference, cultural, thematic.',
+                ),
+            },
         },
         status: {
             type: Sequelize.ENUM('draft', 'submitted', 'published'),
             allowNull: false,
             defaultValue: 'draft',
             validate: {
-                isOneOf: isOneOf(['draft', 'submitted', 'published'], 'Event status should be one of these: "draft", "submitted", "published".')
-            }
+                isOneOf: isOneOf(
+                    ['draft', 'submitted', 'published'],
+                    'Event status should be one of these: "draft", "submitted", "published".',
+                ),
+            },
         },
         publication_date: {
             type: Sequelize.DATE,
@@ -254,8 +292,8 @@ const Event = sequelize.define(
             set: dateSetter('publication_date'),
             validate: {
                 isDateInput: dateValidator('Event publication date should be valid.'),
-                isDate: { msg: 'Event publication date should be valid.' }
-            }
+                isDate: { msg: 'Event publication date should be valid.' },
+            },
         },
         deleted: {
             type: Sequelize.BOOLEAN,
@@ -263,8 +301,8 @@ const Event = sequelize.define(
             defaultValue: false,
             set: plainSetter('deleted'),
             validate: {
-                isBoolean
-            }
+                isBoolean,
+            },
         },
         organizers: {
             type: Sequelize.JSONB,
@@ -273,7 +311,7 @@ const Event = sequelize.define(
             validate: {
                 isValid(value) {
                     if (!Array.isArray(value)) {
-                        throw new Error('Organizers should be an array.');
+                        throw new TypeError('Organizers should be an array.');
                     }
 
                     if (value.length === 0) {
@@ -297,12 +335,15 @@ const Event = sequelize.define(
                             throw new Error('last_name is malformed.');
                         }
 
-                        if (typeof organizer.comment !== 'undefined' && typeof organizer.comment !== 'string') {
-                            throw new Error('comment is malformed.');
+                        if (
+                            organizer.comment !== undefined &&
+                            typeof organizer.comment !== 'string'
+                        ) {
+                            throw new TypeError('comment is malformed.');
                         }
                     }
-                }
-            }
+                },
+            },
         },
         questions: {
             type: Sequelize.JSONB,
@@ -310,14 +351,19 @@ const Event = sequelize.define(
             defaultValue: [],
             // Only the documented keys are stored (the edit form adds a `name` of its own).
             set(value) {
-                this.setDataValue('questions', Array.isArray(value)
-                    ? value.map((question) => pickKeys(question, ['type', 'description', 'required', 'values']))
-                    : value);
+                this.setDataValue(
+                    'questions',
+                    Array.isArray(value)
+                        ? value.map((question) =>
+                              pickKeys(question, ['type', 'description', 'required', 'values']),
+                          )
+                        : value,
+                );
             },
             validate: {
                 isValid(value) {
                     if (!Array.isArray(value)) {
-                        throw new Error('Event questions should be an array of strings.');
+                        throw new TypeError('Event questions should be an array of strings.');
                     }
 
                     for (let index = 0; index < value.length; index++) {
@@ -335,51 +381,72 @@ const Event = sequelize.define(
                             throw new Error(`Question ${index + 1}: should be an object.`);
                         }
 
-                        if (typeof question.description !== 'string' || question.description.trim().length === 0) {
+                        if (
+                            typeof question.description !== 'string' ||
+                            question.description.trim().length === 0
+                        ) {
                             throw new Error(`Question ${index + 1}: description should be set.`);
                         }
 
                         if (typeof question.type !== 'string') {
-                            throw new Error(`Question ${index + 1}: type should be set.`);
+                            throw new TypeError(`Question ${index + 1}: type should be set.`);
                         }
 
                         if (typeof question.required !== 'boolean') {
-                            throw new Error(`Question ${index + 1}: required is not a boolean.`);
+                            throw new TypeError(
+                                `Question ${index + 1}: required is not a boolean.`,
+                            );
                         }
 
                         switch (question.type) {
-                        case 'string':
-                        case 'text':
-                        case 'checkbox':
-                        case 'number':
-                            break;
-                        case 'select':
-                            if (!Array.isArray(question.values)) {
-                                throw new Error(`Question ${index + 1}: values is not an array.`);
+                            case 'string':
+                            case 'text':
+                            case 'checkbox':
+                            case 'number': {
+                                break;
                             }
-
-                            for (const val of question.values) {
-                                if (typeof val !== 'string' || val.trim().length === 0) {
-                                    throw new Error(`Question ${index + 1}: some of the values are empty.`);
+                            case 'select': {
+                                if (!Array.isArray(question.values)) {
+                                    throw new TypeError(
+                                        `Question ${index + 1}: values is not an array.`,
+                                    );
                                 }
+
+                                for (const val of question.values) {
+                                    if (typeof val !== 'string' || val.trim().length === 0) {
+                                        throw new Error(
+                                            `Question ${index + 1}: some of the values are empty.`,
+                                        );
+                                    }
+                                }
+                                break;
                             }
-                            break;
-                        default:
-                            throw new Error(`Question ${index + 1}: invalid question type: "${question.type}"`);
+                            default: {
+                                throw new Error(
+                                    `Question ${index + 1}: invalid question type: "${question.type}"`,
+                                );
+                            }
                         }
                     }
-                }
-            }
+                },
+            },
         },
         max_participants: {
             type: Sequelize.INTEGER,
             allowNull: true,
             defaultValue: null,
             validate: {
-                isInteger: isInteger(-INT4_MAX - 1, INT4_MAX, 'Max amount of participants should be valid.'),
-                max: { args: [INT4_MAX], msg: `Max amount of participants cannot be more than ${INT4_MAX}.` },
-                min: { args: [0], msg: 'Max amount of participants cannot be negative' }
-            }
+                isInteger: isInteger(
+                    -INT4_MAX - 1,
+                    INT4_MAX,
+                    'Max amount of participants should be valid.',
+                ),
+                max: {
+                    args: [INT4_MAX],
+                    msg: `Max amount of participants cannot be more than ${INT4_MAX}.`,
+                },
+                min: { args: [0], msg: 'Max amount of participants cannot be negative' },
+            },
         },
         application_status: {
             type: Sequelize.VIRTUAL,
@@ -389,42 +456,51 @@ const Event = sequelize.define(
                     return 'closed';
                 }
 
-                return moment().isBetween(this.application_starts, this.application_ends, null, '[]')
+                return moment().isBetween(
+                    this.application_starts,
+                    this.application_ends,
+                    null,
+                    '[]',
+                )
                     ? 'open'
                     : 'closed'; // inclusive
-            }
+            },
         },
         budget: {
             type: Sequelize.TEXT,
             allowNull: true,
-            validate: { isWebLink }
+            validate: { isWebLink },
         },
         programme: {
             type: Sequelize.TEXT,
             allowNull: true,
-            validate: { isWebLink }
+            validate: { isWebLink },
         },
         optional_programme: {
             type: Sequelize.TEXT,
             allowNull: true,
             validate: {
-                isText: isText('Optional programme should be a text.')
-            }
+                isText: isText('Optional programme should be a text.'),
+            },
         },
         link_info_travel_country: {
             type: Sequelize.TEXT, // some links can reach 255 chars
             allowNull: true,
-            validate: { isWebLink }
+            validate: { isWebLink },
         },
         meals_per_day: {
             type: Sequelize.INTEGER,
             allowNull: true,
             defaultValue: 0,
             validate: {
-                isInteger: isInteger(-INT4_MAX - 1, INT4_MAX, 'Number of meals per day should be valid.'),
+                isInteger: isInteger(
+                    -INT4_MAX - 1,
+                    INT4_MAX,
+                    'Number of meals per day should be valid.',
+                ),
                 min: { args: [0], msg: 'Number of meals per day cannot be negative.' },
-                max: { args: [4], msg: 'You cannot offer more than 4 meals per day.' }
-            }
+                max: { args: [4], msg: 'You cannot offer more than 4 meals per day.' },
+            },
         },
         vegetarian: {
             type: Sequelize.BOOLEAN,
@@ -432,25 +508,31 @@ const Event = sequelize.define(
             defaultValue: false,
             set: plainSetter('vegetarian'),
             validate: {
-                isBoolean
-            }
+                isBoolean,
+            },
         },
         accommodation_type: {
             type: Sequelize.STRING,
             allowNull: true,
             defaultValue: '',
             validate: {
-                len: { args: [0, 255], msg: 'Accommodation type should be at most 255 characters long.' },
-                isText: isText('Accommodation type should be a text.')
-            }
+                len: {
+                    args: [0, 255],
+                    msg: 'Accommodation type should be at most 255 characters long.',
+                },
+                isText: isText('Accommodation type should be a text.'),
+            },
         },
         method: {
             type: Sequelize.ENUM('in person', 'online'),
             allowNull: false,
             defaultValue: 'in person',
             validate: {
-                isOneOf: isOneOf(['in person', 'online'], 'Event method should be one of these: "in person", "online".')
-            }
+                isOneOf: isOneOf(
+                    ['in person', 'online'],
+                    'Event method should be one of these: "in person", "online".',
+                ),
+            },
         },
         is_european_event: {
             type: Sequelize.BOOLEAN,
@@ -458,8 +540,8 @@ const Event = sequelize.define(
             defaultValue: true,
             set: plainSetter('is_european_event'),
             validate: {
-                isBoolean
-            }
+                isBoolean,
+            },
         },
         has_applications: {
             type: Sequelize.BOOLEAN,
@@ -467,9 +549,9 @@ const Event = sequelize.define(
             defaultValue: true,
             set: plainSetter('has_applications'),
             validate: {
-                isBoolean
-            }
-        }
+                isBoolean,
+            },
+        },
     },
     {
         underscored: true,
@@ -483,11 +565,13 @@ const Event = sequelize.define(
                 }
 
                 if (typeof this.accommodation_type !== 'string') {
-                    throw new Error('Accommodation type should be a string.');
+                    throw new TypeError('Accommodation type should be a string.');
                 }
 
                 if (this.accommodation_type.trim().length === 0) {
-                    throw new Error('The type of accommodation should be set. Use "none" if you do not provide any.');
+                    throw new Error(
+                        'The type of accommodation should be set. Use "none" if you do not provide any.',
+                    );
                 }
             },
             is_budget_set() {
@@ -496,7 +580,9 @@ const Event = sequelize.define(
                 }
 
                 if (typeof this.budget !== 'string') {
-                    throw new Error('Budget should be a string when the event status is not "draft".');
+                    throw new TypeError(
+                        'Budget should be a string when the event status is not "draft".',
+                    );
                 }
 
                 if (this.budget.trim().length === 0) {
@@ -509,15 +595,19 @@ const Event = sequelize.define(
                 }
 
                 if (typeof this.programme !== 'string') {
-                    throw new Error('Programme should be a string when the event status is not "draft".');
+                    throw new TypeError(
+                        'Programme should be a string when the event status is not "draft".',
+                    );
                 }
 
                 if (this.programme.trim().length === 0) {
-                    throw new Error('Programme cannot be empty when the event status is not "draft".');
+                    throw new Error(
+                        'Programme cannot be empty when the event status is not "draft".',
+                    );
                 }
-            }
-        }
-    }
+            },
+        },
+    },
 );
 
 // The date validators compare dates with each other, but on update Sequelize only validates
@@ -528,7 +618,10 @@ const Event = sequelize.define(
 const DATE_FIELDS = ['application_starts', 'application_ends', 'starts', 'ends'];
 const DATE_TRIGGERS = [...DATE_FIELDS, 'has_applications'];
 Event.beforeValidate((event, options) => {
-    if (!Array.isArray(options.skip) || DATE_TRIGGERS.every((field) => options.skip.includes(field))) {
+    if (
+        !Array.isArray(options.skip) ||
+        DATE_TRIGGERS.every((field) => options.skip.includes(field))
+    ) {
         return;
     }
 
@@ -537,15 +630,27 @@ Event.beforeValidate((event, options) => {
 
 Event.beforeValidate(async (event) => {
     // skipping these fields if they are unset, will catch it later.
-    if (typeof event.url === 'string') event.url = event.url.toLowerCase().trim();
+    if (typeof event.url === 'string') {
+        event.url = event.url.toLowerCase().trim();
+    }
 
     if (event.method === 'in person') {
-        if (event.fee === null || event.fee === undefined) event.fee = 0;
-        if (event.meals_per_day === null || event.meals_per_day === undefined) event.meals_per_day = 0;
-        if (event.accommodation_type === null || event.accommodation_type === undefined) event.accommodation_type = '';
+        if (event.fee === null || event.fee === undefined) {
+            event.fee = 0;
+        }
+        if (event.meals_per_day === null || event.meals_per_day === undefined) {
+            event.meals_per_day = 0;
+        }
+        if (event.accommodation_type === null || event.accommodation_type === undefined) {
+            event.accommodation_type = '';
+        }
         // In-person events always take applications; a value that is not a boolean is
         // left for the validator.
-        if (typeof event.has_applications === 'boolean' || event.has_applications === null || event.has_applications === undefined) {
+        if (
+            typeof event.has_applications === 'boolean' ||
+            event.has_applications === null ||
+            event.has_applications === undefined
+        ) {
             event.has_applications = true;
         }
     }

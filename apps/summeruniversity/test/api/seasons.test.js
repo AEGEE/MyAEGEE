@@ -4,10 +4,16 @@ const mock = require('../scripts/mock-core-registry');
 const generator = require('../scripts/generator');
 const { Season } = require('../../models');
 
-const managerMocks = { mainPermissions: { permissions: ['global:manage_seasons:summeruniversity'] } };
+const managerMocks = {
+    mainPermissions: { permissions: ['global:manage_seasons:summeruniversity'] },
+};
 // Has every SU permission in the fixture, but not manage_seasons.
 const nonManagerMocks = {};
-const anonymousMocks = { core: { unauthorized: true }, mainPermissions: { unauthorized: true }, approvePermissions: { unauthorized: true } };
+const anonymousMocks = {
+    core: { unauthorized: true },
+    mainPermissions: { unauthorized: true },
+    approvePermissions: { unauthorized: true },
+};
 
 describe('Seasons', () => {
     beforeAll(async () => {
@@ -23,7 +29,8 @@ describe('Seasons', () => {
         await generator.clearAll();
     });
 
-    const call = (method, path, body) => request({ path, method, headers: { 'X-Auth-Token': 'foobar' }, body });
+    const call = (method, path, body) =>
+        request({ path, method, headers: { 'X-Auth-Token': 'foobar' }, body });
 
     describe('listing', () => {
         test('should list the seasons, newest first, without logging in', async () => {
@@ -33,7 +40,9 @@ describe('Seasons', () => {
             const res = await call('GET', '/seasons');
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data.map((season) => season.year)).toEqual([2027, 2026, 2025, 2024, 2023, 2022, 2021]);
+            expect(res.body.data.map((season) => season.year)).toEqual([
+                2027, 2026, 2025, 2024, 2023, 2022, 2021,
+            ]);
         });
 
         test('should return the active season without logging in', async () => {
@@ -63,7 +72,7 @@ describe('Seasons', () => {
             name: 'Summer University 2027',
             event_submission_deadline: '2026-12-01T00:00:00.000Z',
             application_period_starts: '2027-02-01T00:00:00.000Z',
-            application_period_ends: '2027-03-01T00:00:00.000Z'
+            application_period_ends: '2027-03-01T00:00:00.000Z',
         };
 
         test('should return 401 if the user is not authenticated', async () => {
@@ -97,9 +106,15 @@ describe('Seasons', () => {
 
             const season = await Season.findOne({ where: { year: 2027 } });
             expect(season.name).toEqual('Summer University 2027');
-            expect(season.event_submission_deadline.toISOString()).toEqual(body.event_submission_deadline);
-            expect(season.application_period_starts.toISOString()).toEqual(body.application_period_starts);
-            expect(season.application_period_ends.toISOString()).toEqual(body.application_period_ends);
+            expect(season.event_submission_deadline.toISOString()).toEqual(
+                body.event_submission_deadline,
+            );
+            expect(season.application_period_starts.toISOString()).toEqual(
+                body.application_period_starts,
+            );
+            expect(season.application_period_ends.toISOString()).toEqual(
+                body.application_period_ends,
+            );
         });
 
         test('should return 422 if the year already exists', async () => {
@@ -123,7 +138,10 @@ describe('Seasons', () => {
         test('should return 422 if the application period ends before it starts', async () => {
             mock.mockAll(managerMocks);
 
-            const res = await call('POST', '/seasons', { ...body, application_period_ends: '2027-01-01T00:00:00.000Z' });
+            const res = await call('POST', '/seasons', {
+                ...body,
+                application_period_ends: '2027-01-01T00:00:00.000Z',
+            });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.errors).toHaveProperty('applicationPeriodOrder');
@@ -143,7 +161,11 @@ describe('Seasons', () => {
             expect(await Season.count()).toEqual(6);
         });
 
-        test.each(['event_submission_deadline', 'application_period_starts', 'application_period_ends'])('should return 422 if %s is not a date', async (field) => {
+        test.each([
+            'event_submission_deadline',
+            'application_period_starts',
+            'application_period_ends',
+        ])('should return 422 if %s is not a date', async (field) => {
             mock.mockAll(managerMocks);
 
             const res = await call('POST', '/seasons', { ...body, [field]: 'x' });
@@ -158,14 +180,16 @@ describe('Seasons', () => {
             const res = await call('POST', '/seasons', { ...body, name: 'x'.repeat(256) });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.name).toContain('This text should be at most 255 characters long.');
+            expect(res.body.errors.name).toContain(
+                'This text should be at most 255 characters long.',
+            );
             expect(await Season.count()).toEqual(6);
         });
 
         test('should return 422 if the year is beyond the database integer range', async () => {
             mock.mockAll(managerMocks);
 
-            const res = await call('POST', '/seasons', { ...body, year: 99999999999 });
+            const res = await call('POST', '/seasons', { ...body, year: 99_999_999_999 });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.errors.year).toEqual(['Season year should be a valid year.']);
@@ -194,8 +218,12 @@ describe('Seasons', () => {
         test('should return 404 if the season does not exist', async () => {
             mock.mockAll(managerMocks);
 
-            expect((await call('PUT', '/seasons/1999', { name: 'Changed' })).statusCode).toEqual(404);
-            expect((await call('PUT', '/seasons/foo', { name: 'Changed' })).statusCode).toEqual(404);
+            expect((await call('PUT', '/seasons/1999', { name: 'Changed' })).statusCode).toEqual(
+                404,
+            );
+            expect((await call('PUT', '/seasons/foo', { name: 'Changed' })).statusCode).toEqual(
+                404,
+            );
         });
 
         test('should update the season, but not its year or active flag', async () => {
@@ -206,14 +234,16 @@ describe('Seasons', () => {
                 name: 'Changed',
                 year: 2028,
                 active: true,
-                event_submission_deadline: '2026-12-01T00:00:00.000Z'
+                event_submission_deadline: '2026-12-01T00:00:00.000Z',
             });
 
             expect(res.statusCode).toEqual(200);
             const season = await Season.findOne({ where: { year: 2027 } });
             expect(season.name).toEqual('Changed');
             expect(season.active).toEqual(false);
-            expect(season.event_submission_deadline.toISOString()).toEqual('2026-12-01T00:00:00.000Z');
+            expect(season.event_submission_deadline.toISOString()).toEqual(
+                '2026-12-01T00:00:00.000Z',
+            );
             expect(await Season.count({ where: { year: 2028 } })).toEqual(0);
         });
 
@@ -231,10 +261,12 @@ describe('Seasons', () => {
             await generator.createSeason({
                 year: 2027,
                 application_period_starts: '2027-02-01T00:00:00.000Z',
-                application_period_ends: '2027-03-01T00:00:00.000Z'
+                application_period_ends: '2027-03-01T00:00:00.000Z',
             });
 
-            const res = await call('PUT', '/seasons/2027', { application_period_starts: '2027-04-01T00:00:00.000Z' });
+            const res = await call('PUT', '/seasons/2027', {
+                application_period_starts: '2027-04-01T00:00:00.000Z',
+            });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.errors).toHaveProperty('applicationPeriodOrder');
@@ -302,8 +334,9 @@ describe('Seasons', () => {
         });
 
         test('should not allow a second active season in the database', async () => {
-            await expect(generator.createSeason({ year: 2027, active: true }))
-                .rejects.toHaveProperty('name', 'SequelizeUniqueConstraintError');
+            await expect(
+                generator.createSeason({ year: 2027, active: true }),
+            ).rejects.toHaveProperty('name', 'SequelizeUniqueConstraintError');
         });
     });
 });

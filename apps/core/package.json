@@ -10,13 +10,9 @@
     "@myaegee/backend-test-utils": "workspace:*",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "eslint": "^8.56.0",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-plugin-import": "^2.32.0",
     "istanbul-lib-coverage": "^3.2.2",
     "jest": "^30.5.2",
     "jest-junit": "^17.0.0",
-    "lint-staged": "^17.6.3",
     "nock": "^15.0.7",
     "rimraf": "^6.1.4",
     "yaml": "^2.9.1"
@@ -25,9 +21,8 @@
     "nodemon-start": "nodemon -L -e js,json lib/run.js",
     "test": "pnpm run test:ci",
     "test:ci": "node ../../libs/backend-test-utils/workspace-task.js test --maxWorkers=1 --workerIdleMemoryLimit=1G --forceExit",
-    "lint": "eslint .",
-    "lint:fix": "eslint --fix .",
-    "lint-staged": "lint-staged",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
     "db:create": "sequelize db:create",
     "db:setup": "node ../../libs/backend-test-utils/workspace-task.js setup",
     "db:migrate": "sequelize db:migrate",
@@ -35,9 +30,6 @@
     "db:clear": "node ../../libs/backend-test-utils/workspace-task.js clear",
     "db:recreate": "node ../../libs/backend-test-utils/workspace-task.js recreate",
     "semantic-release": "semantic-release"
-  },
-  "lint-staged": {
-    "*.{js,jsx}": "eslint"
   },
   "jest": {
     "testEnvironment": "node",

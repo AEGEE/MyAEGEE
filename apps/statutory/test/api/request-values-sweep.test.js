@@ -13,11 +13,14 @@ const {
     createFixtures,
     pathFor,
     validRequestOf,
-    ALL_PERMISSIONS
+    ALL_PERMISSIONS,
 } = require('../scripts/operations');
 
 const UNREADABLE = { success: false, message: 'The request body could not be read.' };
-const NOT_STORABLE = { success: false, message: 'The request body contains characters that cannot be stored.' };
+const NOT_STORABLE = {
+    success: false,
+    message: 'The request body contains characters that cannot be stored.',
+};
 const NOT_AN_OBJECT = { success: false, message: 'The body should be an object.' };
 const NOT_A_LIST = { success: false, message: 'The body is not an array.' };
 
@@ -32,7 +35,7 @@ const BAD_VALUES = [
     ['a moment in the year 0', '0000-01-01T10:00:00.000Z'],
     ['a moment that is in the year 0 in UTC', '0001-01-01T00:30:00.000+02:00'],
     ['a day that does not exist', '2031-02-30'],
-    ['2147483648', 2147483648],
+    ['2147483648', 2_147_483_648],
     ['-1', -1],
     ['0', 0],
     ['1.5', 1.5],
@@ -48,14 +51,18 @@ const BAD_VALUES = [
     ['an empty list', []],
     ['an empty object', {}],
     ['a list of objects', [{ a: 1 }]],
-    ['a list nested 40 deep', nested(40, 'x')]
+    ['a list nested 40 deep', nested(40, 'x')],
 ];
 
 // The keys of the body of an operation, as its schema in openapi.yaml names them.
 const bodyKeys = (schema) => {
     const resolved = schema.$ref ? spec.components.schemas[schema.$ref.split('/').pop()] : schema;
     const keys = Object.keys(resolved.properties || {});
-    for (const part of [...(resolved.allOf || []), ...(resolved.oneOf || []), ...(resolved.anyOf || [])]) {
+    for (const part of [
+        ...(resolved.allOf || []),
+        ...(resolved.oneOf || []),
+        ...(resolved.anyOf || []),
+    ]) {
         keys.push(...bodyKeys(part));
     }
     if (resolved.items) {
@@ -93,126 +100,182 @@ describe('Request values', () => {
         await rimraf(config.images_dir);
     });
 
-    const send = (operation, options) => request({
-        path: pathFor(operation, fixtures),
-        method: operation.method,
-        ...options,
-        headers: { 'X-Auth-Token': 'blablabla', ...options.headers }
-    });
+    const send = (operation, options) =>
+        request({
+            path: pathFor(operation, fixtures),
+            method: operation.method,
+            ...options,
+            headers: { 'X-Auth-Token': 'blablabla', ...options.headers },
+        });
 
     const rows = jsonBodyOperations.map((operation) => [label(operation), operation]);
 
     describe('a whole body', () => {
-        test.each(rows)('%s answers 400 for a body that is null, a number, a text or true', async (_, operation) => {
-            for (const body of [null, 1, 'text', true]) {
-                const res = await send(operation, { body });
+        test.each(rows)(
+            '%s answers 400 for a body that is null, a number, a text or true',
+            async (_, operation) => {
+                for (const body of [null, 1, 'text', true]) {
+                    const res = await send(operation, { body });
 
-                expect({ body, status: res.statusCode, answer: res.body })
-                    .toEqual({ body, status: 400, answer: operation.operationId === LIST_BODY ? NOT_A_LIST : NOT_AN_OBJECT });
-            }
-        });
+                    expect({ body, status: res.statusCode, answer: res.body }).toEqual({
+                        body,
+                        status: 400,
+                        answer: operation.operationId === LIST_BODY ? NOT_A_LIST : NOT_AN_OBJECT,
+                    });
+                }
+            },
+        );
 
-        test.each(rows)('%s answers for a list as the body as it does for its own body', async (_, operation) => {
-            const res = await send(operation, { body: [{ a: 1 }] });
+        test.each(rows)(
+            '%s answers for a list as the body as it does for its own body',
+            async (_, operation) => {
+                const res = await send(operation, { body: [{ a: 1 }] });
 
-            if (operation.operationId === LIST_BODY) {
-                expect(res.statusCode).toEqual(400);
-                expect(res.body.success).toEqual(false);
-            } else {
-                expect(res.statusCode).toEqual(400);
-                expect(res.body).toEqual(NOT_AN_OBJECT);
-            }
-        });
+                if (operation.operationId === LIST_BODY) {
+                    expect(res.statusCode).toEqual(400);
+                    expect(res.body.success).toEqual(false);
+                } else {
+                    expect(res.statusCode).toEqual(400);
+                    expect(res.body).toEqual(NOT_AN_OBJECT);
+                }
+            },
+        );
 
         test.each(rows)('%s answers 413 for a body over 1 MB', async (_, operation) => {
-            const res = await send(operation, { rawBody: JSON.stringify({ text: 'x'.repeat(1024 * 1024) }) });
+            const res = await send(operation, {
+                rawBody: JSON.stringify({ text: 'x'.repeat(1024 * 1024) }),
+            });
 
             expect(res.statusCode).toEqual(413);
             expect(res.body).toEqual(UNREADABLE);
         });
 
-        test.each(rows)('%s answers 415 for a charset or an encoding that is not supported', async (_, operation) => {
-            for (const headers of [
-                { 'Content-Type': 'application/json; charset=bogus' },
-                { 'Content-Encoding': 'bogus' }
-            ]) {
-                const res = await send(operation, { rawBody: '{}', headers });
+        test.each(rows)(
+            '%s answers 415 for a charset or an encoding that is not supported',
+            async (_, operation) => {
+                for (const headers of [
+                    { 'Content-Type': 'application/json; charset=bogus' },
+                    { 'Content-Encoding': 'bogus' },
+                ]) {
+                    const res = await send(operation, { rawBody: '{}', headers });
 
-                expect({ headers, status: res.statusCode, answer: res.body }).toEqual({ headers, status: 415, answer: UNREADABLE });
-            }
-        });
+                    expect({ headers, status: res.statusCode, answer: res.body }).toEqual({
+                        headers,
+                        status: 415,
+                        answer: UNREADABLE,
+                    });
+                }
+            },
+        );
 
-        test.each(rows)('%s answers 400 for a body that is broken, nested too deeply or not JSON', async (_, operation) => {
-            const cases = [
-                ['said to be gzip, but not', { rawBody: '{}', headers: { 'Content-Encoding': 'gzip' } }, UNREADABLE],
-                ['nested 10,000 levels deep', { rawBody: '{"a":' + '['.repeat(10000) + ']'.repeat(10000) + '}' }, UNREADABLE],
-                ['not JSON', { rawBody: '{"a": ' }, { success: false, message: 'Invalid JSON.' }]
-            ];
+        test.each(rows)(
+            '%s answers 400 for a body that is broken, nested too deeply or not JSON',
+            async (_, operation) => {
+                const cases = [
+                    [
+                        'said to be gzip, but not',
+                        { rawBody: '{}', headers: { 'Content-Encoding': 'gzip' } },
+                        UNREADABLE,
+                    ],
+                    [
+                        'nested 10,000 levels deep',
+                        { rawBody: '{"a":' + '['.repeat(10_000) + ']'.repeat(10_000) + '}' },
+                        UNREADABLE,
+                    ],
+                    [
+                        'not JSON',
+                        { rawBody: '{"a": ' },
+                        { success: false, message: 'Invalid JSON.' },
+                    ],
+                ];
 
-            for (const [description, options, answer] of cases) {
-                const res = await send(operation, options);
+                for (const [description, options, answer] of cases) {
+                    const res = await send(operation, options);
 
-                expect({ description, status: res.statusCode, answer: res.body }).toEqual({ description, status: 400, answer });
-            }
-        });
+                    expect({ description, status: res.statusCode, answer: res.body }).toEqual({
+                        description,
+                        status: 400,
+                        answer,
+                    });
+                }
+            },
+        );
 
         test.each(rows)('%s reads a body sent with gzip', async (_, operation) => {
             const valid = validRequestOf(operation, fixtures);
 
             const res = await send(operation, {
                 rawBody: zlib.gzipSync(JSON.stringify(valid.body)),
-                headers: { 'Content-Encoding': 'gzip' }
+                headers: { 'Content-Encoding': 'gzip' },
             });
 
             expect(res.statusCode).toBeLessThan(500);
             expect(res.body).not.toEqual(UNREADABLE);
         });
 
-        test.each(rows)('%s answers 400 for characters that cannot be stored, also deep in the body', async (_, operation) => {
-            const valid = validRequestOf(operation, fixtures);
-            const base = Array.isArray(valid.body) ? valid.body[0] : valid.body;
+        test.each(rows)(
+            '%s answers 400 for characters that cannot be stored, also deep in the body',
+            async (_, operation) => {
+                const valid = validRequestOf(operation, fixtures);
+                const base = Array.isArray(valid.body) ? valid.body[0] : valid.body;
 
-            for (const extra of [
-                { a: 'a\u0000b' },
-                { a: ['x', 'a\u0000b'] },
-                { a: [{ b: { c: 'a\ud800b' } }] },
-                { 'a\u0000b': 1 },
-                { a: nested(30, 'a\u0000b') }
-            ]) {
-                const body = operation.operationId === LIST_BODY ? [{ ...base, ...extra }] : { ...base, ...extra };
-                const res = await send(operation, { body });
+                for (const extra of [
+                    { a: 'a\u0000b' },
+                    { a: ['x', 'a\u0000b'] },
+                    { a: [{ b: { c: 'a\uD800b' } }] },
+                    { 'a\u0000b': 1 },
+                    { a: nested(30, 'a\u0000b') },
+                ]) {
+                    const body =
+                        operation.operationId === LIST_BODY
+                            ? [{ ...base, ...extra }]
+                            : { ...base, ...extra };
+                    const res = await send(operation, { body });
 
-                expect({ extra, status: res.statusCode, answer: res.body }).toEqual({ extra, status: 400, answer: NOT_STORABLE });
-            }
-        });
+                    expect({ extra, status: res.statusCode, answer: res.body }).toEqual({
+                        extra,
+                        status: 400,
+                        answer: NOT_STORABLE,
+                    });
+                }
+            },
+        );
     });
 
     describe('the fields of a body', () => {
-        test.each(rows)('%s answers below 500 for values of every kind in each field', async (_, operation) => {
-            const valid = validRequestOf(operation, fixtures);
-            const failures = [];
+        test.each(rows)(
+            '%s answers below 500 for values of every kind in each field',
+            async (_, operation) => {
+                const valid = validRequestOf(operation, fixtures);
+                const failures = [];
 
-            for (const key of bodyKeys(operation.bodySchema)) {
-                for (const [description, value] of BAD_VALUES) {
-                    const base = Array.isArray(valid.body) ? valid.body[0] : valid.body;
-                    const fields = { ...base, [key]: value };
-                    const body = operation.operationId === LIST_BODY ? [fields] : fields;
+                for (const key of bodyKeys(operation.bodySchema)) {
+                    for (const [description, value] of BAD_VALUES) {
+                        const base = Array.isArray(valid.body) ? valid.body[0] : valid.body;
+                        const fields = { ...base, [key]: value };
+                        const body = operation.operationId === LIST_BODY ? [fields] : fields;
 
-                    try {
-                        const res = await send(operation, { body });
+                        try {
+                            const res = await send(operation, { body });
 
-                        if (res.statusCode >= 500) {
-                            failures.push(`${key} = ${description}: ${res.statusCode} ${JSON.stringify(res.body)}`);
+                            if (res.statusCode >= 500) {
+                                failures.push(
+                                    `${key} = ${description}: ${res.statusCode} ${JSON.stringify(res.body)}`,
+                                );
+                            }
+                        } catch (error) {
+                            // The response check of openapi.yaml: an answer or an accepted body it does not describe.
+                            failures.push(
+                                `${key} = ${description}: ${error.message.split('\n').slice(1, 3).join(' ')}`,
+                            );
                         }
-                    } catch (err) {
-                        // The response check of openapi.yaml: an answer or an accepted body it does not describe.
-                        failures.push(`${key} = ${description}: ${err.message.split('\n').slice(1, 3).join(' ')}`);
                     }
                 }
-            }
 
-            expect(failures).toEqual([]);
-        }, 60000);
+                expect(failures).toEqual([]);
+            },
+            60_000,
+        );
     });
 
     describe('the query', () => {
@@ -240,38 +303,45 @@ describe('Request values', () => {
             'select[a]=1',
             'filter[status][]=x',
             'filter=a',
-            'displayCancelled=maybe'
+            'displayCancelled=maybe',
         ];
 
         const getRows = operations
             .filter((operation) => operation.method === 'GET')
             .map((operation) => [label(operation), operation]);
 
-        test.each(getRows)('%s answers below 500 for bad values in the query', async (_, operation) => {
-            const failures = [];
+        test.each(getRows)(
+            '%s answers below 500 for bad values in the query',
+            async (_, operation) => {
+                const failures = [];
 
-            for (const query of QUERIES) {
-                let res;
-                try {
-                    res = await request({
-                        path: pathFor(operation, fixtures) + '?' + query,
-                        method: 'GET',
-                        headers: { 'X-Auth-Token': 'blablabla' },
-                        responseType: operation.operationId.startsWith('export') || operation.operationId === 'exportPlenaryStats'
-                            ? 'buffer'
-                            : 'json'
-                    });
-                } catch (err) {
-                    failures.push(`${query}: ${err.message.split('\n').slice(1, 3).join(' ')}`);
-                    continue;
+                for (const query of QUERIES) {
+                    let res;
+                    try {
+                        res = await request({
+                            path: pathFor(operation, fixtures) + '?' + query,
+                            method: 'GET',
+                            headers: { 'X-Auth-Token': 'blablabla' },
+                            responseType:
+                                operation.operationId.startsWith('export') ||
+                                operation.operationId === 'exportPlenaryStats'
+                                    ? 'buffer'
+                                    : 'json',
+                        });
+                    } catch (error) {
+                        failures.push(
+                            `${query}: ${error.message.split('\n').slice(1, 3).join(' ')}`,
+                        );
+                        continue;
+                    }
+
+                    if (res.statusCode >= 500) {
+                        failures.push(`${query}: ${res.statusCode} ${JSON.stringify(res.body)}`);
+                    }
                 }
 
-                if (res.statusCode >= 500) {
-                    failures.push(`${query}: ${res.statusCode} ${JSON.stringify(res.body)}`);
-                }
-            }
-
-            expect(failures).toEqual([]);
-        });
+                expect(failures).toEqual([]);
+            },
+        );
     });
 });

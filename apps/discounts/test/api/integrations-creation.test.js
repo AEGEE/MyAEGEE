@@ -23,7 +23,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration()
+            body: generator.generateIntegration(),
         });
 
         expect(res.statusCode).toEqual(403);
@@ -36,7 +36,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: integration
+            body: integration,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -63,7 +63,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ code: null })
+            body: generator.generateIntegration({ code: null }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -77,7 +77,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ quota_amount: null })
+            body: generator.generateIntegration({ quota_amount: null }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -91,7 +91,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ quota_amount: false })
+            body: generator.generateIntegration({ quota_amount: false }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -105,7 +105,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ quota_amount: -1 })
+            body: generator.generateIntegration({ quota_amount: -1 }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -119,7 +119,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ quota_period: null })
+            body: generator.generateIntegration({ quota_period: null }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -134,7 +134,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ code: 'test' })
+            body: generator.generateIntegration({ code: 'test' }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -148,7 +148,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ quota_period: 'bullshit' })
+            body: generator.generateIntegration({ quota_period: 'bullshit' }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -165,8 +165,8 @@ describe('Integrations creation', () => {
             body: generator.generateIntegration({
                 id: 999,
                 created_at: '2000-01-01T00:00:00.000Z',
-                updated_at: '2000-01-01T00:00:00.000Z'
-            })
+                updated_at: '2000-01-01T00:00:00.000Z',
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -180,13 +180,13 @@ describe('Integrations creation', () => {
     // name and code are varchar(255) columns.
     test.each([
         ['name', 'Integration name should be at most 255 characters long.'],
-        ['code', 'Integration code should be at most 255 characters long.']
+        ['code', 'Integration code should be at most 255 characters long.'],
     ])('should fail with 422 if the %s is longer than 255 characters', async (field, message) => {
         const res = await request({
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ [field]: 'a'.repeat(256) })
+            body: generator.generateIntegration({ [field]: 'a'.repeat(256) }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -200,7 +200,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ name: 'n'.repeat(255), code: 'c'.repeat(255) })
+            body: generator.generateIntegration({ name: 'n'.repeat(255), code: 'c'.repeat(255) }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -214,7 +214,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ name: '  Partner\r', code: ' partner\t' })
+            body: generator.generateIntegration({ name: '  Partner\r', code: ' partner\t' }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -232,7 +232,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ code: ' test ' })
+            body: generator.generateIntegration({ code: ' test ' }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -243,13 +243,13 @@ describe('Integrations creation', () => {
 
     test.each([
         ['name', 'Integration name should be set.'],
-        ['code', 'Integration code should be set.']
+        ['code', 'Integration code should be set.'],
     ])('should fail with 422 if the %s is only spaces', async (field, message) => {
         const res = await request({
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ [field]: '   ' })
+            body: generator.generateIntegration({ [field]: '   ' }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -262,7 +262,10 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ name: ' ' + 'n'.repeat(255) + ' ', code: ' ' + 'c'.repeat(255) + ' ' })
+            body: generator.generateIntegration({
+                name: ' ' + 'n'.repeat(255) + ' ',
+                code: ' ' + 'c'.repeat(255) + ' ',
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -272,13 +275,13 @@ describe('Integrations creation', () => {
 
     test.each([
         ['empty', ''],
-        ['null', null]
+        ['null', null],
     ])('should fail if the name is %s', async (_, name) => {
         const res = await request({
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ name })
+            body: generator.generateIntegration({ name }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -291,7 +294,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ quota_amount: 0 })
+            body: generator.generateIntegration({ quota_amount: 0 }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -304,7 +307,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ code: 'no-description' })
+            body: generator.generateIntegration({ code: 'no-description' }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -318,7 +321,7 @@ describe('Integrations creation', () => {
             path: '/integrations',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateIntegration({ quota_amount: '7' })
+            body: generator.generateIntegration({ quota_amount: '7' }),
         });
 
         expect(res.statusCode).toEqual(200);

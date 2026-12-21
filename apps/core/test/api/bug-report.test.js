@@ -14,7 +14,7 @@ const config = require('../../config');
 const fields = {
     summary: 'Something is broken',
     description: 'It does not work',
-    email: 'reporter@example.com'
+    email: 'reporter@example.com',
 };
 
 describe('Bug report', () => {
@@ -44,17 +44,17 @@ describe('Bug report', () => {
                         { id: 'summary', value: fields.summary },
                         { id: 'description', value: fields.description },
                         { id: 'email', value: fields.email },
-                        { id: 'attachment', value: [] }
-                    ]
-                }
-            }
+                        { id: 'attachment', value: [] },
+                    ],
+                },
+            },
         });
 
         const res = await request({
             path: '/bug-report',
             method: 'POST',
             files: {},
-            fields
+            fields,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -65,17 +65,19 @@ describe('Bug report', () => {
     it('should upload the screenshots and attach them', async () => {
         const requestsMock = mock.mockAll({
             atlassian: {
-                body: (body) => body.fields.find((field) => field.id === 'attachment').value[0] === 'temp-attachment-id'
-            }
+                body: (body) =>
+                    body.fields.find((field) => field.id === 'attachment').value[0] ===
+                    'temp-attachment-id',
+            },
         });
 
         const res = await request({
             path: '/bug-report',
             method: 'POST',
             files: {
-                screenshots: { path: './test/assets/valid_image.png' }
+                screenshots: { path: './test/assets/valid_image.png' },
             },
-            fields
+            fields,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -89,8 +91,10 @@ describe('Bug report', () => {
 
         const requestsMock = mock.mockAll({
             atlassian: {
-                body: (body) => body.fields.find((field) => field.id === 'email').value === 'notifications@example.com'
-            }
+                body: (body) =>
+                    body.fields.find((field) => field.id === 'email').value ===
+                    'notifications@example.com',
+            },
         });
 
         const res = await request({
@@ -98,7 +102,7 @@ describe('Bug report', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
             files: {},
-            fields: { summary: fields.summary, description: fields.description }
+            fields: { summary: fields.summary, description: fields.description },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -125,7 +129,7 @@ describe('Bug report', () => {
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
                 files: {},
-                fields: { summary: fields.summary, description: fields.description }
+                fields: { summary: fields.summary, description: fields.description },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -147,7 +151,7 @@ describe('Bug report', () => {
             path: '/bug-report',
             method: 'POST',
             files: {},
-            fields
+            fields,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -164,13 +168,16 @@ describe('Bug report', () => {
                 path: '/bug-report',
                 method: 'POST',
                 files: {},
-                fields
+                fields,
             });
         } finally {
             jest.restoreAllMocks();
         }
 
-        expect(errorLog).toHaveBeenCalledWith({ atlassian: { status: 400 } }, 'Bug report: Atlassian rejected the issue');
+        expect(errorLog).toHaveBeenCalledWith(
+            { atlassian: { status: 400 } },
+            'Bug report: Atlassian rejected the issue',
+        );
     });
 
     it('should return 502 with a generic reason if Atlassian fails without a reason', async () => {
@@ -180,7 +187,7 @@ describe('Bug report', () => {
             path: '/bug-report',
             method: 'POST',
             files: {},
-            fields
+            fields,
         });
 
         expect(res.statusCode).toEqual(502);
@@ -195,9 +202,9 @@ describe('Bug report', () => {
             path: '/bug-report',
             method: 'POST',
             files: {
-                screenshots: { path: './test/assets/valid_image.png' }
+                screenshots: { path: './test/assets/valid_image.png' },
             },
-            fields
+            fields,
         });
 
         expect(res.statusCode).toEqual(502);
@@ -214,9 +221,9 @@ describe('Bug report', () => {
                 path: '/bug-report',
                 method: 'POST',
                 files: {
-                    screenshots: { path: './test/assets/valid_image.png' }
+                    screenshots: { path: './test/assets/valid_image.png' },
                 },
-                fields
+                fields,
             });
         } finally {
             jest.restoreAllMocks();
@@ -224,7 +231,7 @@ describe('Bug report', () => {
 
         expect(errorLog).toHaveBeenCalledWith(
             { file: 'valid_image.png', atlassian: { status: 500 } },
-            'Bug report: Atlassian rejected the screenshot upload'
+            'Bug report: Atlassian rejected the screenshot upload',
         );
     });
 
@@ -235,7 +242,7 @@ describe('Bug report', () => {
             path: '/bug-report',
             method: 'POST',
             files: {},
-            fields
+            fields,
         });
 
         expect(res.statusCode).toEqual(502);
@@ -248,9 +255,11 @@ describe('Bug report', () => {
             path: '/bug-report',
             method: 'POST',
             files: {
-                screenshots: Array(4).fill({ path: './test/assets/valid_image.png' })
+                screenshots: Array.from({ length: 4 }, () => ({
+                    path: './test/assets/valid_image.png',
+                })),
             },
-            fields
+            fields,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -265,9 +274,9 @@ describe('Bug report', () => {
             path: '/bug-report',
             method: 'POST',
             files: {
-                screenshots: { path: largeFile }
+                screenshots: { path: largeFile },
             },
-            fields
+            fields,
         });
 
         fs.unlinkSync(largeFile);
@@ -282,7 +291,7 @@ describe('Bug report', () => {
                 path: '/bug-report',
                 method: 'POST',
                 files: {},
-                fields
+                fields,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -295,7 +304,7 @@ describe('Bug report', () => {
                 path: '/bug-report',
                 method: 'POST',
                 files: {},
-                fields
+                fields,
             });
         } finally {
             jest.restoreAllMocks();
@@ -317,17 +326,17 @@ describe('Bug report', () => {
                         { id: 'summary', value: fields.summary },
                         { id: 'description', value: fields.description },
                         { id: 'email', value: null },
-                        { id: 'attachment', value: [] }
-                    ]
-                }
-            }
+                        { id: 'attachment', value: [] },
+                    ],
+                },
+            },
         });
 
         const res = await request({
             path: '/bug-report',
             method: 'POST',
             files: {},
-            fields: { summary: fields.summary, description: fields.description }
+            fields: { summary: fields.summary, description: fields.description },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -345,7 +354,7 @@ describe('Bug report', () => {
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
                 files: {},
-                fields
+                fields,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -362,7 +371,7 @@ describe('Bug report', () => {
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
                 files: {},
-                fields
+                fields,
             });
         } finally {
             jest.restoreAllMocks();
@@ -371,8 +380,11 @@ describe('Bug report', () => {
         expect(res.statusCode).toEqual(429);
         expect(res.body).toEqual({
             success: false,
-            message: 'You have sent too many bug reports, please try again later.'
+            message: 'You have sent too many bug reports, please try again later.',
         });
-        expect(warnLog).toHaveBeenCalledWith({ user_id: user.id }, 'Bug report: rate limit exceeded');
+        expect(warnLog).toHaveBeenCalledWith(
+            { user_id: user.id },
+            'Bug report: rate limit exceeded',
+        );
     });
 });

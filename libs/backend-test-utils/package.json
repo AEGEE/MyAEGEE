@@ -4,7 +4,7 @@
   "private": true,
   "description": "Test-only helpers for the Node services and CI",
   "scripts": {
-    "lint": "eslint .",
+    "lint": "oxlint .",
     "test": "node --test \"test/*.test.js\"",
     "spec-lint": "node spec-lint.js",
     "check-coverage": "node check-coverage.js",

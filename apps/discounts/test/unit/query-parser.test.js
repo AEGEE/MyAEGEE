@@ -9,7 +9,7 @@ describe('Query parser', () => {
         expect(parse('filter[status]=active&type[]=antenna&type[]=contact&limit=10')).toEqual({
             filter: { status: 'active' },
             type: ['antenna', 'contact'],
-            limit: '10'
+            limit: '10',
         });
     });
 

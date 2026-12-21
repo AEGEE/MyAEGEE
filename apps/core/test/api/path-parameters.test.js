@@ -7,14 +7,23 @@ const {
     createFixtures,
     buildPath,
     bodyOf,
-    snapshot
+    snapshot,
 } = require('../scripts/route-table');
 
 // An ID that nothing has: the highest one the database can hold.
 const NONEXISTENT_ID = '2147483647';
 
 // Values that are not the ID of anything, although some look like a number to JavaScript.
-const NOT_AN_ID = ['abc', '1.5', '-1', '1e3', '0x10', 'Infinity', '2147483648', '99999999999999999999'];
+const NOT_AN_ID = [
+    'abc',
+    '1.5',
+    '-1',
+    '1e3',
+    '0x10',
+    'Infinity',
+    '2147483648',
+    '99999999999999999999',
+];
 
 // What each parameter in a path stands for. `name`: the route also takes a name there (a
 // username, a body code or the URL of a campaign), so a value that is not an ID is looked up
@@ -29,7 +38,7 @@ const PARAMETERS = {
     request_id: { notFound: 'Join request is not found.', invalid: 'Join request ID is invalid.' },
     payment_id: { notFound: 'Payment is not found.', invalid: 'Payment ID is invalid.' },
     category_id: { notFound: 'Section is not found.', invalid: 'Section ID is invalid.' },
-    link_id: { notFound: 'Link is not found.', invalid: 'Link ID is invalid.' }
+    link_id: { notFound: 'Link is not found.', invalid: 'Link ID is invalid.' },
 };
 
 // The same parameter names with another meaning on two groups of routes.
@@ -41,19 +50,24 @@ const parameterOf = (operation, name) => {
 
     // A permission of a circle is looked up among the permissions of that circle.
     if (name === 'permission_id' && operation.template.startsWith('/circles/')) {
-        return { notFound: 'The permission does not belong to this circle.', invalid: 'The permission ID is not valid.' };
+        return {
+            notFound: 'The permission does not belong to this circle.',
+            invalid: 'The permission ID is not valid.',
+        };
     }
 
     return PARAMETERS[name];
 };
 
 // One row per parameter of every operation that has one.
-const rows = OPERATIONS.flatMap((operation) => operation.pathParams.map((name) => ({
-    operation,
-    name,
-    parameter: parameterOf(operation, name),
-    title: `${operation.title} (${name})`
-})));
+const rows = OPERATIONS.flatMap((operation) =>
+    operation.pathParams.map((name) => ({
+        operation,
+        name,
+        parameter: parameterOf(operation, name),
+        title: `${operation.title} (${name})`,
+    })),
+);
 
 describe('Path parameters', () => {
     let data;
@@ -74,60 +88,81 @@ describe('Path parameters', () => {
         await stopServer();
     });
 
-    const send = (operation, name, value) => request({
-        path: buildPath(operation, data, { [name]: value }),
-        method: operation.method,
-        headers: { 'X-Auth-Token': data.token.value },
-        body: operation.body ? operation.body(data) : undefined
-    });
+    const send = (operation, name, value) =>
+        request({
+            path: buildPath(operation, data, { [name]: value }),
+            method: operation.method,
+            headers: { 'X-Auth-Token': data.token.value },
+            body: operation.body ? operation.body(data) : undefined,
+        });
 
     test('covers every parameter of every route', () => {
         expect(rows.length).toEqual(90);
-        expect([...new Set(rows.map((row) => row.name))].sort()).toEqual(Object.keys(PARAMETERS).sort());
+        expect([...new Set(rows.map((row) => row.name))].sort()).toEqual(
+            Object.keys(PARAMETERS).sort(),
+        );
     });
 
-    test.each(rows)('$title answers 404 for an ID that nothing has', async ({ operation, name, parameter }) => {
-        const res = await send(operation, name, NONEXISTENT_ID);
+    test.each(rows)(
+        '$title answers 404 for an ID that nothing has',
+        async ({ operation, name, parameter }) => {
+            const res = await send(operation, name, NONEXISTENT_ID);
 
-        expect(res.statusCode).toEqual(404);
-        expect(res.body).toEqual({ success: false, message: parameter.notFound });
-        expect(await snapshot()).toEqual(before);
-    });
+            expect(res.statusCode).toEqual(404);
+            expect(res.body).toEqual({ success: false, message: parameter.notFound });
+            expect(await snapshot()).toEqual(before);
+        },
+    );
 
-    test.each(rows.filter((row) => row.parameter.name))('$title answers 404 for a name that nothing has', async ({ operation, name, parameter }) => {
-        for (const value of [...NOT_AN_ID, 'unknown-name']) {
-            const res = await send(operation, name, value);
+    test.each(rows.filter((row) => row.parameter.name))(
+        '$title answers 404 for a name that nothing has',
+        async ({ operation, name, parameter }) => {
+            for (const value of [...NOT_AN_ID, 'unknown-name']) {
+                const res = await send(operation, name, value);
 
-            expect({ value, status: res.statusCode, body: res.body })
-                .toEqual({ value, status: 404, body: { success: false, message: parameter.notFound } });
-        }
+                expect({ value, status: res.statusCode, body: res.body }).toEqual({
+                    value,
+                    status: 404,
+                    body: { success: false, message: parameter.notFound },
+                });
+            }
 
-        expect(await snapshot()).toEqual(before);
-    });
+            expect(await snapshot()).toEqual(before);
+        },
+    );
 
-    test.each(rows.filter((row) => !row.parameter.name))('$title answers 400 for a value that is not an ID', async ({ operation, name, parameter }) => {
-        for (const value of NOT_AN_ID) {
-            const res = await send(operation, name, value);
+    test.each(rows.filter((row) => !row.parameter.name))(
+        '$title answers 400 for a value that is not an ID',
+        async ({ operation, name, parameter }) => {
+            for (const value of NOT_AN_ID) {
+                const res = await send(operation, name, value);
 
-            expect({ value, status: res.statusCode, body: res.body })
-                .toEqual({ value, status: 400, body: { success: false, message: parameter.invalid } });
-        }
+                expect({ value, status: res.statusCode, body: res.body }).toEqual({
+                    value,
+                    status: 400,
+                    body: { success: false, message: parameter.invalid },
+                });
+            }
 
-        expect(await snapshot()).toEqual(before);
-    });
+            expect(await snapshot()).toEqual(before);
+        },
+    );
 
     // The routes under a body take its code as well as its ID, in any case.
     describe('a body addressed by its code', () => {
-        const underBody = OPERATIONS.filter((operation) => operation.template.startsWith('/bodies/{body_id}') && operation.method === 'GET');
+        const underBody = OPERATIONS.filter(
+            (operation) =>
+                operation.template.startsWith('/bodies/{body_id}') && operation.method === 'GET',
+        );
 
         test.each(underBody)('$title answers like for the ID', async (operation) => {
             const withId = await request({
                 path: buildPath(operation, data),
-                headers: { 'X-Auth-Token': data.token.value }
+                headers: { 'X-Auth-Token': data.token.value },
             });
             const withCode = await request({
                 path: buildPath(operation, data, { body_id: data.body.code.toLowerCase() }),
-                headers: { 'X-Auth-Token': data.token.value }
+                headers: { 'X-Auth-Token': data.token.value },
             });
 
             expect(withId.statusCode).toEqual(200);
@@ -137,9 +172,12 @@ describe('Path parameters', () => {
 
         // These change what is stored, so they come after the rows above. Setting the status
         // is left out: it would delete the body under the other rows.
-        const changes = OPERATIONS.filter((operation) => operation.template.startsWith('/bodies/{body_id}')
-            && operation.method === 'PUT'
-            && operation.operationId !== 'setBodyStatus');
+        const changes = OPERATIONS.filter(
+            (operation) =>
+                operation.template.startsWith('/bodies/{body_id}') &&
+                operation.method === 'PUT' &&
+                operation.operationId !== 'setBodyStatus',
+        );
 
         test.each(changes)('$title works like for the ID', async (operation) => {
             // The row that updates the body gives it another code.
@@ -151,7 +189,7 @@ describe('Path parameters', () => {
                 method: 'PUT',
                 headers: { 'X-Auth-Token': data.token.value },
                 // Withdrawing a join request takes no body.
-                body: operation.body ? operation.body(data) : undefined
+                body: operation.body ? operation.body(data) : undefined,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -163,7 +201,7 @@ describe('Path parameters', () => {
 
             const res = await request({
                 path: buildPath(operation, data, { body_id: data.otherBody.code }),
-                headers: { 'X-Auth-Token': data.token.value }
+                headers: { 'X-Auth-Token': data.token.value },
             });
 
             expect(res.statusCode).toEqual(404);

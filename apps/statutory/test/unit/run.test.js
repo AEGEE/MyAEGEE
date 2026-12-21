@@ -4,7 +4,7 @@ describe('Process entry point', () => {
             const startServer = jest.fn().mockResolvedValue();
             jest.doMock('../../lib/server', () => ({ startServer }));
 
-            require('../../lib/run'); // eslint-disable-line global-require
+            require('../../lib/run'); // oxlint-disable-line global-require
 
             expect(startServer).toHaveBeenCalledTimes(1);
         });

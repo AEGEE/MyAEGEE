@@ -31,21 +31,35 @@ describe('Outside tests', () => {
         expect(errorLog).toHaveBeenCalledWith({ err });
         expect(res.status).toHaveBeenCalledWith(500);
         // The error is in the log; the answer has a fixed text.
-        expect(res.json).toHaveBeenCalledWith({ success: false, message: 'Internal server error.' });
+        expect(res.json).toHaveBeenCalledWith({
+            success: false,
+            message: 'Internal server error.',
+        });
     });
 
     test('a mail about a saved change that fails should be reported to Bugsnag with its template and ids', async () => {
         const event = { addMetadata: jest.fn() };
-        const notify = jest.spyOn(Bugsnag, 'notify').mockImplementation((err, onError) => onError(event));
+        const notify = jest.spyOn(Bugsnag, 'notify').mockImplementation((error, onError) => {
+            if (error && onError) {
+                onError(event);
+            }
+        });
         jest.spyOn(log, 'error').mockImplementation(() => {});
         const err = new Error('The mailer is down');
 
-        await mailer.sendMailAfterSave({ template: 'statutory_applied.html', ids: { application_id: 1, event_id: 2 } }, () => {
-            throw err;
-        });
+        await mailer.sendMailAfterSave(
+            { template: 'statutory_applied.html', ids: { application_id: 1, event_id: 2 } },
+            () => {
+                throw err;
+            },
+        );
 
         expect(notify).toHaveBeenCalledWith(err, expect.any(Function));
-        expect(event.addMetadata).toHaveBeenCalledWith('mail', { template: 'statutory_applied.html', application_id: 1, event_id: 2 });
+        expect(event.addMetadata).toHaveBeenCalledWith('mail', {
+            template: 'statutory_applied.html',
+            application_id: 1,
+            event_id: 2,
+        });
     });
 
     test('stopping the server should close the database', async () => {

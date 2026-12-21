@@ -9,7 +9,7 @@ const loadLogger = (loggerConfig) => {
     let logger;
     jest.isolateModules(() => {
         jest.doMock('../../config', () => ({ ...realConfig, logger: loggerConfig }));
-        logger = require('../../lib/logger'); // eslint-disable-line global-require
+        logger = require('../../lib/logger'); // oxlint-disable-line global-require
     });
     jest.dontMock('../../config');
     return logger;

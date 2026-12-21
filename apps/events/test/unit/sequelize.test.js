@@ -4,11 +4,11 @@
 const loadIsolated = (changeConfig = () => {}) => {
     let loaded;
     jest.isolateModules(() => {
-        changeConfig(require('../../config')); // eslint-disable-line global-require
-        const logger = require('../../lib/logger'); // eslint-disable-line global-require
+        changeConfig(require('../../config')); // oxlint-disable-line global-require
+        const logger = require('../../lib/logger'); // oxlint-disable-line global-require
         jest.spyOn(logger, 'error').mockImplementation(() => {});
         jest.spyOn(logger, 'info').mockImplementation(() => {});
-        loaded = { db: require('../../lib/sequelize'), logger }; // eslint-disable-line global-require
+        loaded = { db: require('../../lib/sequelize'), logger }; // oxlint-disable-line global-require
     });
     return loaded;
 };
@@ -17,21 +17,27 @@ describe('Database connection', () => {
     let exit;
 
     beforeEach(() => {
-        exit = jest.spyOn(process, 'exit').mockImplementation(() => undefined);
+        exit = jest.spyOn(process, 'exit').mockImplementation(() => {});
     });
 
     afterEach(() => {
         jest.restoreAllMocks();
     });
 
-    test.each(['database', 'username', 'password', 'host', 'port'])('exits with 1 when config.postgres.%s is missing', (field) => {
-        const { logger } = loadIsolated((config) => {
-            delete config.postgres[field];
-        });
+    test.each(['database', 'username', 'password', 'host', 'port'])(
+        'exits with 1 when config.postgres.%s is missing',
+        (field) => {
+            const { logger } = loadIsolated((config) => {
+                delete config.postgres[field];
+            });
 
-        expect(logger.error).toHaveBeenCalledWith({ field: 'config.postgres.' + field }, 'Missing config field');
-        expect(exit).toHaveBeenCalledWith(1);
-    });
+            expect(logger.error).toHaveBeenCalledWith(
+                { field: 'config.postgres.' + field },
+                'Missing config field',
+            );
+            expect(exit).toHaveBeenCalledWith(1);
+        },
+    );
 
     test('reads a DECIMAL as a number', () => {
         const { db } = loadIsolated();
@@ -45,7 +51,10 @@ describe('Database connection', () => {
         await db.close();
         await db.authenticate();
 
-        expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ host: expect.any(String) }), 'Connected to PostgreSQL');
+        expect(logger.info).toHaveBeenCalledWith(
+            expect.objectContaining({ host: expect.any(String) }),
+            'Connected to PostgreSQL',
+        );
         expect(exit).not.toHaveBeenCalled();
         await db.close();
     });
@@ -57,7 +66,10 @@ describe('Database connection', () => {
 
         await db.authenticate();
 
-        expect(logger.error).toHaveBeenCalledWith({ err: failure }, 'Unable to connect to the database');
+        expect(logger.error).toHaveBeenCalledWith(
+            { err: failure },
+            'Unable to connect to the database',
+        );
         expect(exit).toHaveBeenCalledWith(1);
         await db.close();
     });

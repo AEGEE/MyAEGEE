@@ -16,11 +16,11 @@ exports.authenticateUser = async (req, res, next) => {
 
     const [userBody, permissionsBody] = await Promise.all([
         core.getMyProfile(req),
-        core.getMyPermissions(req)
+        core.getMyPermissions(req),
     ]);
 
     if (typeof userBody !== 'object') {
-        throw new Error('Malformed response when fetching user: ' + userBody);
+        throw new TypeError('Malformed response when fetching user: ' + userBody);
     }
 
     // We only check user body here and not in the core helper
@@ -31,12 +31,15 @@ exports.authenticateUser = async (req, res, next) => {
     }
 
     if (typeof permissionsBody !== 'object') {
-        throw new Error('Malformed response when fetching permissions: ' + permissionsBody);
+        throw new TypeError('Malformed response when fetching permissions: ' + permissionsBody);
     }
 
     // Same store as with user body request.
     if (!permissionsBody.success) {
-        return errors.makeUnauthorizedError(res, 'Error fetching permissions: user is not authenticated.');
+        return errors.makeUnauthorizedError(
+            res,
+            'Error fetching permissions: user is not authenticated.',
+        );
     }
 
     // Fetching permissions for board management, the list of bodies
@@ -47,18 +50,20 @@ exports.authenticateUser = async (req, res, next) => {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'X-Auth-Token': req.headers['x-auth-token'],
-            'X-Service': 'network'
+            'X-Service': 'network',
         },
         body: {
             action: 'manage_network',
-            object: 'boards'
+            object: 'boards',
         },
-        fullResponse: true
+        fullResponse: true,
     });
 
     req.user = userBody.data;
     req.corePermissions = permissionsBody.data;
-    if (manageRequest.body && manageRequest.body.success) req.managePermissions = manageRequest.body.data;
+    if (manageRequest.body && manageRequest.body.success) {
+        req.managePermissions = manageRequest.body.data;
+    }
     req.permissions = helpers.getPermissions(req.user, req.corePermissions, req.managePermissions);
 
     return next();
@@ -70,15 +75,16 @@ exports.healthcheck = (req, res) => {
         data: {
             name: packageInfo.name,
             description: packageInfo.description,
-            version: packageInfo.version
-        }
+            version: packageInfo.version,
+        },
     });
 };
 
-/* eslint-disable no-unused-vars */
-exports.notFound = (req, res, next) => errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl);
+/* oxlint-disable no-unused-vars */
+exports.notFound = (req, res, next) =>
+    errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl);
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
     // Handling invalid JSON
     if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
@@ -86,7 +92,10 @@ exports.errorHandler = (err, req, res, next) => {
     }
 
     // Handling validation errors
-    if (err.name && ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)) {
+    if (
+        err.name &&
+        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
+    ) {
         return errors.makeValidationError(res, err);
     }
 

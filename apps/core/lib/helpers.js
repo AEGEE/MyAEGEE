@@ -29,7 +29,7 @@ function traverseIndirectCircles(allCirclesMap, circlesIds) {
 }
 
 // The highest ID (and the highest limit and offset) that fits the integer columns of the database.
-const MAX_ID = 2147483647;
+const MAX_ID = 2_147_483_647;
 
 // For a value that should be the ID of something: returns it as a number, or null if it's not
 // a positive whole number that an ID can be (given as a number or as a text of digits).
@@ -60,10 +60,14 @@ function getPagination(query) {
 // of a list tells nothing about it, and what is computed and not stored.
 function getSortableFields(model) {
     const { defaultScope } = model.options;
-    const hidden = (defaultScope && defaultScope.attributes && defaultScope.attributes.exclude) || [];
+    const hidden =
+        (defaultScope && defaultScope.attributes && defaultScope.attributes.exclude) || [];
 
     return Object.keys(model.rawAttributes).filter((field) => {
-        return !hidden.includes(field) && !(model.rawAttributes[field].type instanceof Sequelize.VIRTUAL);
+        return (
+            !hidden.includes(field) &&
+            !(model.rawAttributes[field].type instanceof Sequelize.VIRTUAL)
+        );
     });
 }
 
@@ -112,10 +116,9 @@ function filterBy(query, fields) {
     }
 
     return {
-        namesQuery: Sequelize.where(
-            Sequelize.fn('concat', ...concatFields),
-            { [Sequelize.Op.iLike]: '%' + query + '%' }
-        )
+        namesQuery: Sequelize.where(Sequelize.fn('concat', ...concatFields), {
+            [Sequelize.Op.iLike]: '%' + query + '%',
+        }),
     };
 }
 
@@ -195,10 +198,7 @@ const addGaugeData = (gauge, array) => {
 
     // and set it with values
     for (const element of array) {
-        const {
-            value,
-            ...data
-        } = element;
+        const { value, ...data } = element;
 
         gauge.set(data, value);
     }
@@ -207,23 +207,21 @@ const addGaugeData = (gauge, array) => {
 // A condition for a column being equal to a value, ignoring the case.
 // Unlike with iLike, `%` and `_` in the value are just characters.
 // The value is lowercased here and not by the database: Sequelize would change a `$` in an argument of a function.
-const equalsIgnoreCase = (column, value) => Sequelize.where(
-    Sequelize.fn('lower', Sequelize.col(column)),
-    String(value).toLowerCase()
-);
+const equalsIgnoreCase = (column, value) =>
+    Sequelize.where(Sequelize.fn('lower', Sequelize.col(column)), String(value).toLowerCase());
 
 // For a transaction that takes a lock another request may hold: it waits for that lock at most
 // `config.lock_timeout` milliseconds. Postgres then fails the statement with `lock_not_available`,
 // which the error handler answers with a 503.
-const setLockTimeout = (transaction) => sequelize.query(
-    `SET LOCAL lock_timeout = ${Number(config.lock_timeout)}`,
-    { transaction }
-);
+const setLockTimeout = (transaction) =>
+    sequelize.query(`SET LOCAL lock_timeout = ${Number(config.lock_timeout)}`, { transaction });
 
 // Blocks the restricted domains and their subdomains, but not e.g. 'notaegee.org'.
 const isRestrictedEmail = (email) => {
     const normalized = email.trim().toLowerCase();
-    return constants.RESTRICTED_EMAILS.some((domain) => normalized.endsWith('@' + domain) || normalized.endsWith('.' + domain));
+    return constants.RESTRICTED_EMAILS.some(
+        (domain) => normalized.endsWith('@' + domain) || normalized.endsWith('.' + domain),
+    );
 };
 
 // Email changes and password resets of one member are processed one by one. An advisory
@@ -233,10 +231,10 @@ const MAIL_CHANGE_LOCK_NAMESPACE = 1;
 // A request that would wait for longer than the lock timeout is answered with a 503.
 const lockMailChanges = async (userId, transaction) => {
     await setLockTimeout(transaction);
-    await sequelize.query(
-        'SELECT pg_advisory_xact_lock(:namespace, :user_id)',
-        { replacements: { namespace: MAIL_CHANGE_LOCK_NAMESPACE, user_id: userId }, transaction }
-    );
+    await sequelize.query('SELECT pg_advisory_xact_lock(:namespace, :user_id)', {
+        replacements: { namespace: MAIL_CHANGE_LOCK_NAMESPACE, user_id: userId },
+        transaction,
+    });
 };
 
 // Whether a text anywhere in a parsed JSON value (a value, an item of a list or a key) contains
@@ -245,7 +243,7 @@ const lockMailChanges = async (userId, transaction) => {
 const containsNulCharacter = (value) => {
     const pending = [value];
 
-    while (pending.length) {
+    while (pending.length > 0) {
         const item = pending.pop();
 
         if (typeof item === 'string') {
@@ -281,5 +279,5 @@ module.exports = {
     lockMailChanges,
     parseId,
     setLockTimeout,
-    stringOrEmpty
+    stringOrEmpty,
 };

@@ -2,7 +2,15 @@ const moment = require('moment');
 const _ = require('lodash');
 const { request } = require('../lib/http');
 
-const { User, Body, BodyMembership, MailChange, MailConfirmation, EventApplicationBan, PasswordReset } = require('../models');
+const {
+    User,
+    Body,
+    BodyMembership,
+    MailChange,
+    MailConfirmation,
+    EventApplicationBan,
+    PasswordReset,
+} = require('../models');
 const config = require('../config');
 const constants = require('../lib/constants');
 const helpers = require('../lib/helpers');
@@ -16,7 +24,10 @@ const { hideImageIfNotAllowed } = require('../lib/member-picture');
 const MAX_EVENT_APPLICATION_BAN_MONTHS = 3;
 
 function canViewEventApplicationBan(req, user) {
-    return req.user.id === user.id || req.permissions.hasPermission('global:update_application_ban:member');
+    return (
+        req.user.id === user.id ||
+        req.permissions.hasPermission('global:update_application_ban:member')
+    );
 }
 
 async function addActiveEventApplicationBan(req, user) {
@@ -31,26 +42,29 @@ async function addActiveEventApplicationBan(req, user) {
 
 exports.listAllUsers = async (req, res) => {
     if (!req.permissions.hasPermission('global:view:member')) {
-        return errors.makeForbiddenError(res, 'Permission global:view:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:view:member is required, but not present.',
+        );
     }
 
     const result = await User.scope('withoutImage').findAndCountAll({
         where: helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER),
         ...helpers.getPagination(req.query),
-        order: helpers.getSorting(req.query, User)
+        order: helpers.getSorting(req.query, User),
     });
 
     return res.json({
         success: true,
         data: result.rows,
-        meta: { count: result.count }
+        meta: { count: result.count },
     });
 };
 
 // Parses `body_id` (comma-separated) into unique, positive integer IDs, ignoring invalid values.
 // Returns null if the parameter is not a string (e.g. repeated in the query string).
 function parseBodyIds(bodyIdParam) {
-    if (typeof bodyIdParam === 'undefined') {
+    if (bodyIdParam === undefined) {
         return [];
     }
 
@@ -58,7 +72,8 @@ function parseBodyIds(bodyIdParam) {
         return null;
     }
 
-    const ids = bodyIdParam.split(',')
+    const ids = bodyIdParam
+        .split(',')
         .map((id) => id.trim())
         .filter((id) => /^[0-9]+$/.test(id))
         .map(Number)
@@ -69,16 +84,21 @@ function parseBodyIds(bodyIdParam) {
 
 // Search for callers without global:view:member: names only (no wildcards), or an exact email.
 function limitedSearchFilter(query) {
-    const escaped = query.replace(/[\\%_]/g, (char) => '\\' + char);
+    const escaped = query.replaceAll(/[\\%_]/g, (char) => '\\' + char);
 
     return {
         [Sequelize.Op.or]: [
             Sequelize.where(
-                Sequelize.fn('concat', Sequelize.col('first_name'), ' ', Sequelize.col('last_name')),
-                { [Sequelize.Op.iLike]: '%' + escaped + '%' }
+                Sequelize.fn(
+                    'concat',
+                    Sequelize.col('first_name'),
+                    ' ',
+                    Sequelize.col('last_name'),
+                ),
+                { [Sequelize.Op.iLike]: '%' + escaped + '%' },
             ),
-            Sequelize.where(Sequelize.fn('lower', Sequelize.col('email')), query.toLowerCase())
-        ]
+            Sequelize.where(Sequelize.fn('lower', Sequelize.col('email')), query.toLowerCase()),
+        ],
     };
 }
 
@@ -97,21 +117,33 @@ exports.searchAllUsers = async (req, res) => {
 
     const bodyIds = parseBodyIds(req.query.body_id);
     if (bodyIds === null) {
-        return errors.makeBadRequestError(res, 'body_id should be a comma-separated list of body IDs.');
+        return errors.makeBadRequestError(
+            res,
+            'body_id should be a comma-separated list of body IDs.',
+        );
     }
 
     if (!canSearchAll) {
         if (bodyIds.length === 0) {
-            return errors.makeForbiddenError(res, 'Permission global:search:member is required to search without body_id.');
+            return errors.makeForbiddenError(
+                res,
+                'Permission global:search:member is required to search without body_id.',
+            );
         }
 
         if (bodyIds.length > constants.MEMBERS_SEARCH.MAX_BODIES) {
-            return errors.makeBadRequestError(res, `You can search at most ${constants.MEMBERS_SEARCH.MAX_BODIES} bodies at once.`);
+            return errors.makeBadRequestError(
+                res,
+                `You can search at most ${constants.MEMBERS_SEARCH.MAX_BODIES} bodies at once.`,
+            );
         }
 
-        const userBodyIds = req.user.bodies.map((body) => body.id);
-        if (!bodyIds.some((id) => userBodyIds.includes(id))) {
-            return errors.makeForbiddenError(res, 'You can only search members of bodies you are a member of.');
+        const userBodyIds = new Set(req.user.bodies.map((body) => body.id));
+        if (!bodyIds.some((id) => userBodyIds.has(id))) {
+            return errors.makeForbiddenError(
+                res,
+                'You can only search members of bodies you are a member of.',
+            );
         }
     }
 
@@ -120,17 +152,22 @@ exports.searchAllUsers = async (req, res) => {
         return res.json({
             success: true,
             data: [],
-            meta: {}
+            meta: {},
         });
     }
 
     const pagination = helpers.getPagination(req.query);
     if (!canViewMembers) {
-        pagination.limit = Math.min(pagination.limit || constants.MEMBERS_SEARCH.MAX_LIMIT, constants.MEMBERS_SEARCH.MAX_LIMIT);
+        pagination.limit = Math.min(
+            pagination.limit || constants.MEMBERS_SEARCH.MAX_LIMIT,
+            constants.MEMBERS_SEARCH.MAX_LIMIT,
+        );
     }
 
     // Only sort by returned fields: sorting by anything else (like email) would leak its order.
-    const fields = canViewMembers ? constants.MEMBERS_SEARCH.FIELDS_WITH_VIEW_MEMBER : constants.MEMBERS_SEARCH.FIELDS;
+    const fields = canViewMembers
+        ? constants.MEMBERS_SEARCH.FIELDS_WITH_VIEW_MEMBER
+        : constants.MEMBERS_SEARCH.FIELDS;
     const order = helpers.getSorting(req.query, User);
     if (!fields.includes(order[0][0])) {
         order[0][0] = 'id';
@@ -143,45 +180,50 @@ exports.searchAllUsers = async (req, res) => {
             model: BodyMembership,
             where: { body_id: { [Sequelize.Op.in]: bodyIds } },
             attributes: [],
-            required: true
+            required: true,
         });
     }
 
     const result = await User.findAndCountAll({
-        where: canViewMembers ? helpers.filterBy(query, constants.FIELDS_TO_QUERY.MEMBER) : limitedSearchFilter(query),
+        where: canViewMembers
+            ? helpers.filterBy(query, constants.FIELDS_TO_QUERY.MEMBER)
+            : limitedSearchFilter(query),
         ...pagination,
         attributes: fields,
         include,
         order,
-        ...(include.length > 0 && { distinct: true })
+        ...(include.length > 0 && { distinct: true }),
     });
 
     return res.json({
         success: true,
         data: result.rows,
         // The total count would reveal how many members match (or how big a body is).
-        meta: canViewMembers ? { count: result.count } : {}
+        meta: canViewMembers ? { count: result.count } : {},
     });
 };
 
 exports.listAllUnconfirmedUsers = async (req, res) => {
     if (!req.permissions.hasPermission('global:view_unconfirmed:member')) {
-        return errors.makeForbiddenError(res, 'Permission global:view_unconfirmed:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:view_unconfirmed:member is required, but not present.',
+        );
     }
 
     const result = await User.scope('withoutImage').findAndCountAll({
         where: {
             ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER),
-            mail_confirmed_at: null
+            mail_confirmed_at: null,
         },
         ...helpers.getPagination(req.query),
-        order: helpers.getSorting(req.query, User)
+        order: helpers.getSorting(req.query, User),
     });
 
     return res.json({
         success: true,
         data: result.rows,
-        meta: { count: result.count }
+        meta: { count: result.count },
     });
 };
 
@@ -197,11 +239,14 @@ exports.getUser = async (req, res) => {
                     last_name: req.currentUser.last_name,
                     email: req.currentUser.email,
                     notification_email: req.currentUser.notification_email,
-                    image: req.currentUser.image
-                }
+                    image: req.currentUser.image,
+                },
             });
         }
-        return errors.makeForbiddenError(res, 'Permission view:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission view:member is required, but not present.',
+        );
     }
 
     await addActiveEventApplicationBan(req, req.currentUser);
@@ -209,15 +254,20 @@ exports.getUser = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.currentUser
+        data: req.currentUser,
     });
 };
 
 exports.lookupUser = async (req, res) => {
-    if (!req.permissions.hasPermission('lookup:member')
-        && !req.permissions.hasPermission('view:member')
-        && req.user.id !== req.currentUser.id) {
-        return errors.makeForbiddenError(res, 'Permission lookup:member is required, but not present.');
+    if (
+        !req.permissions.hasPermission('lookup:member') &&
+        !req.permissions.hasPermission('view:member') &&
+        req.user.id !== req.currentUser.id
+    ) {
+        return errors.makeForbiddenError(
+            res,
+            'Permission lookup:member is required, but not present.',
+        );
     }
 
     return res.json({
@@ -229,43 +279,56 @@ exports.lookupUser = async (req, res) => {
             username: req.currentUser.username,
             email: req.currentUser.email,
             gsuite_id: req.currentUser.gsuite_id,
-            notification_email: req.currentUser.notification_email
-        }
+            notification_email: req.currentUser.notification_email,
+        },
     });
 };
 
 exports.getUsersEmail = async (req, res) => {
-    const correctQuery = req.query.query && typeof req.query.query === 'string' && req.query.query.trim().length > 0 && req.query.query.match(/^\d+(?:,\d+)*$/g);
+    const correctQuery =
+        req.query.query &&
+        typeof req.query.query === 'string' &&
+        req.query.query.trim().length > 0 &&
+        req.query.query.match(/^\d+(?:,\d+)*$/g);
     // Each id also has to be one that a member can have.
     const userIds = correctQuery ? req.query.query.split(',').map(helpers.parseId) : [];
 
     if (!correctQuery || userIds.includes(null)) {
-        return errors.makeBadRequestError(res, 'Query should be a string of 1 id or multiple ids seperated by commas.');
+        return errors.makeBadRequestError(
+            res,
+            'Query should be a string of 1 id or multiple ids seperated by commas.',
+        );
     }
 
     // Without the permission, a member can only look up their own id.
     const onlyOwnId = userIds.every((id) => id === req.user.id);
     if (!req.permissions.hasPermission('global:mail:member') && !onlyOwnId) {
-        return errors.makeForbiddenError(res, 'Permission global:mail:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:mail:member is required, but not present.',
+        );
     }
 
     const where = { id: { [Sequelize.Op.or]: userIds } };
 
     const result = await User.findAndCountAll({
         where,
-        attributes: ['id', 'email', 'gsuite_id', 'primary_email', 'notification_email']
+        attributes: ['id', 'email', 'gsuite_id', 'primary_email', 'notification_email'],
     });
 
     return res.json({
         success: true,
         data: result.rows.map((row) => _.pick(row, ['id', 'notification_email'])),
-        meta: { count: result.count }
+        meta: { count: result.count },
     });
 };
 
 exports.updateUser = async (req, res) => {
     if (!req.permissions.hasPermission('update:member') && req.user.id !== req.currentUser.id) {
-        return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission update:member is required, but not present.',
+        );
     }
 
     // The Google Workspace account is managed centrally. From anyone else the field is ignored
@@ -276,13 +339,22 @@ exports.updateUser = async (req, res) => {
 
     // The primary email can only be the Google Workspace account for a member who has one.
     // Checked here and not on the model, so a member who is stored otherwise can still be edited.
-    const usesWorkspaceWithoutAccount = (values) => values.primary_email === 'gsuite' && !values.gsuite_id;
+    const usesWorkspaceWithoutAccount = (values) =>
+        values.primary_email === 'gsuite' && !values.gsuite_id;
     const current = _.pick(req.currentUser, ['primary_email', 'gsuite_id']);
-    const updated = { ...current, ..._.pick(req.body, fields.filter((field) => field in current)) };
+    const updated = {
+        ...current,
+        ..._.pick(
+            req.body,
+            fields.filter((field) => field in current),
+        ),
+    };
 
     if (usesWorkspaceWithoutAccount(updated) && !usesWorkspaceWithoutAccount(current)) {
         return errors.makeValidationError(res, {
-            primary_email: ['The primary email can only be the Google Workspace account for a member who has one.']
+            primary_email: [
+                'The primary email can only be the Google Workspace account for a member who has one.',
+            ],
         });
     }
 
@@ -291,13 +363,16 @@ exports.updateUser = async (req, res) => {
     hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
-        data: req.currentUser
+        data: req.currentUser,
     });
 };
 
 exports.deleteUser = async (req, res) => {
     if (!req.permissions.hasPermission('delete:member')) {
-        return errors.makeForbiddenError(res, 'Permission delete:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission delete:member is required, but not present.',
+        );
     }
 
     await req.currentUser.destroy();
@@ -306,19 +381,22 @@ exports.deleteUser = async (req, res) => {
     }
     return res.json({
         success: true,
-        message: 'User is deleted.'
+        message: 'User is deleted.',
     });
 };
 
 exports.setUserPassword = async (req, res) => {
     if (!req.permissions.hasPermission('update:member') && req.user.id !== req.currentUser.id) {
-        return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission update:member is required, but not present.',
+        );
     }
 
     const userWithPassword = await User.scope('withPassword').findByPk(req.currentUser.id);
 
     // A password that is missing or not a text never matches, and can't be set.
-    if (!await userWithPassword.checkPassword(helpers.stringOrEmpty(req.body.old_password))) {
+    if (!(await userWithPassword.checkPassword(helpers.stringOrEmpty(req.body.old_password)))) {
         return errors.makeValidationError(res, 'The old password is invalid.');
     }
 
@@ -328,17 +406,23 @@ exports.setUserPassword = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'The password was changed.'
+        message: 'The password was changed.',
     });
 };
 
 exports.setUserActive = async (req, res) => {
     if (!req.permissions.hasPermission('global:update_active:user')) {
-        return errors.makeForbiddenError(res, 'Permission global:update_active:user is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:update_active:user is required, but not present.',
+        );
     }
 
     if (req.currentUser.superadmin && !req.user.superadmin) {
-        return errors.makeForbiddenError(res, 'Only a superadmin can suspend or activate a superadmin.');
+        return errors.makeForbiddenError(
+            res,
+            'Only a superadmin can suspend or activate a superadmin.',
+        );
     }
 
     if (req.currentUser.id === req.user.id) {
@@ -347,7 +431,7 @@ exports.setUserActive = async (req, res) => {
         if (req.body.active === true) {
             return res.json({
                 success: true,
-                data: req.currentUser
+                data: req.currentUser,
             });
         }
 
@@ -358,13 +442,16 @@ exports.setUserActive = async (req, res) => {
     hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
-        data: req.currentUser
+        data: req.currentUser,
     });
 };
 
 exports.setEventApplicationBan = async (req, res) => {
     if (!req.permissions.hasPermission('global:update_application_ban:member')) {
-        return errors.makeForbiddenError(res, 'Permission global:update_application_ban:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:update_application_ban:member is required, but not present.',
+        );
     }
 
     // A date in ISO notation, with or without a time. Anything else is not read as a date:
@@ -375,77 +462,99 @@ exports.setEventApplicationBan = async (req, res) => {
     }
 
     if (banUntil.isSameOrBefore(moment())) {
-        return errors.makeValidationError(res, { ban_until: ['Ban end date should be in the future.'] });
+        return errors.makeValidationError(res, {
+            ban_until: ['Ban end date should be in the future.'],
+        });
     }
 
     if (banUntil.isAfter(moment().add(MAX_EVENT_APPLICATION_BAN_MONTHS, 'months'))) {
-        return errors.makeValidationError(res, { ban_until: ['Ban end date cannot be more than 3 months in the future.'] });
+        return errors.makeValidationError(res, {
+            ban_until: ['Ban end date cannot be more than 3 months in the future.'],
+        });
     }
 
     await sequelize.transaction(async (t) => {
-        await EventApplicationBan.update({
-            lifted_at: new Date(),
-            lifted_by_user_id: req.user.id
-        }, {
-            where: {
-                user_id: req.currentUser.id,
-                lifted_at: null
+        await EventApplicationBan.update(
+            {
+                lifted_at: new Date(),
+                lifted_by_user_id: req.user.id,
             },
-            transaction: t
-        });
+            {
+                where: {
+                    user_id: req.currentUser.id,
+                    lifted_at: null,
+                },
+                transaction: t,
+            },
+        );
 
-        await EventApplicationBan.create({
-            user_id: req.currentUser.id,
-            banned_by_user_id: req.user.id,
-            ban_until: banUntil.toDate()
-        }, { transaction: t });
+        await EventApplicationBan.create(
+            {
+                user_id: req.currentUser.id,
+                banned_by_user_id: req.user.id,
+                ban_until: banUntil.toDate(),
+            },
+            { transaction: t },
+        );
     });
 
     await addActiveEventApplicationBan(req, req.currentUser);
 
     return res.json({
         success: true,
-        data: req.currentUser.dataValues.event_application_ban
+        data: req.currentUser.dataValues.event_application_ban,
     });
 };
 
 exports.liftEventApplicationBan = async (req, res) => {
     if (!req.permissions.hasPermission('global:update_application_ban:member')) {
-        return errors.makeForbiddenError(res, 'Permission global:update_application_ban:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:update_application_ban:member is required, but not present.',
+        );
     }
 
     const activeBan = await EventApplicationBan.findActiveForUser(req.currentUser.id);
     if (!activeBan) {
-        return errors.makeNotFoundError(res, 'This user does not have an active event application ban.');
+        return errors.makeNotFoundError(
+            res,
+            'This user does not have an active event application ban.',
+        );
     }
 
     await activeBan.update({
         lifted_at: new Date(),
-        lifted_by_user_id: req.user.id
+        lifted_by_user_id: req.user.id,
     });
 
     return res.json({
         success: true,
-        message: 'Event application ban was lifted.'
+        message: 'Event application ban was lifted.',
     });
 };
 
 exports.setUserSuperadmin = async (req, res) => {
     if (!req.permissions.hasPermission('global:update_superadmin:member')) {
-        return errors.makeForbiddenError(res, 'Permission global:update_superadmin:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:update_superadmin:member is required, but not present.',
+        );
     }
 
     await req.currentUser.update({ superadmin: req.body.superadmin });
     hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
-        data: req.currentUser
+        data: req.currentUser,
     });
 };
 
 exports.confirmUser = async (req, res) => {
     if (!req.permissions.hasPermission('global:confirm:member')) {
-        return errors.makeForbiddenError(res, 'Permission global:confirm:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:confirm:member is required, but not present.',
+        );
     }
 
     await sequelize.transaction(async (t) => {
@@ -461,13 +570,16 @@ exports.confirmUser = async (req, res) => {
     hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
-        data: req.currentUser
+        data: req.currentUser,
     });
 };
 
 exports.setPrimaryBody = async (req, res) => {
     if (!req.permissions.hasPermission('update:member') && req.user.id !== req.currentUser.id) {
-        return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission update:member is required, but not present.',
+        );
     }
 
     if (req.body.primary_body_id) {
@@ -496,7 +608,7 @@ exports.setPrimaryBody = async (req, res) => {
     hideImageIfNotAllowed(req, req.currentUser);
     return res.json({
         success: true,
-        data: req.currentUser
+        data: req.currentUser,
     });
 };
 
@@ -507,7 +619,10 @@ exports.triggerEmailChange = async (req, res) => {
     const isOwnChange = req.user.id === req.currentUser.id;
 
     if (!req.permissions.hasPermission('update:member') && !isOwnChange) {
-        return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission update:member is required, but not present.',
+        );
     }
 
     const newEmail = typeof req.body.new_email === 'string' ? req.body.new_email.trim() : '';
@@ -516,32 +631,41 @@ exports.triggerEmailChange = async (req, res) => {
     }
 
     if (helpers.isRestrictedEmail(newEmail)) {
-        return errors.makeValidationError(res, 'New email can not be in one of the following domains: ' + constants.RESTRICTED_EMAILS.join(', ').trim() + '.');
+        return errors.makeValidationError(
+            res,
+            'New email can not be in one of the following domains: ' +
+                constants.RESTRICTED_EMAILS.join(', ').trim() +
+                '.',
+        );
     }
 
     const existingMail = await User.findOne({
-        where: helpers.equalsIgnoreCase('email', newEmail)
+        where: helpers.equalsIgnoreCase('email', newEmail),
     });
 
     if (existingMail) {
         return errors.makeValidationError(res, 'User with this email already exists.');
     }
 
-    const needsOldConfirmation = !isOwnChange && !req.permissions.hasPermission('global:update:member');
+    const needsOldConfirmation =
+        !isOwnChange && !req.permissions.hasPermission('global:update:member');
     const requestedBy = isOwnChange ? null : req.user.id;
     const names = {
         name: req.currentUser.first_name,
-        surname: req.currentUser.last_name
+        surname: req.currentUser.last_name,
     };
 
     // The mail to the current address tells who asks and through which of the member's bodies.
     let requesterBodies = [];
     if (needsOldConfirmation) {
-        const bodyIds = await req.permissions.fetchUserPermissionBodyIds(req.currentUser, 'update:member');
+        const bodyIds = await req.permissions.fetchUserPermissionBodyIds(
+            req.currentUser,
+            'update:member',
+        );
         requesterBodies = await Body.findAll({
             where: { id: { [Sequelize.Op.in]: bodyIds } },
             attributes: ['name'],
-            order: [['name', 'ASC']]
+            order: [['name', 'ASC']],
         });
     }
 
@@ -552,13 +676,13 @@ exports.triggerEmailChange = async (req, res) => {
         // There's at most one pending change per member and requester: a new request replaces the earlier one.
         await MailChange.destroy({
             where: { user_id: req.currentUser.id, requested_by: requestedBy },
-            transaction: t
+            transaction: t,
         });
 
         const mailChange = await MailChange.createForUser(req.currentUser, newEmail, {
             requestedBy,
             needsOldConfirmation,
-            transaction: t
+            transaction: t,
         });
 
         await mailer.sendMail({
@@ -567,8 +691,8 @@ exports.triggerEmailChange = async (req, res) => {
             template: 'mail_change.html',
             parameters: {
                 ...names,
-                token: mailChange.value
-            }
+                token: mailChange.value,
+            },
         });
 
         if (needsOldConfirmation) {
@@ -581,8 +705,8 @@ exports.triggerEmailChange = async (req, res) => {
                     new_email: mailChange.new_email,
                     requester_name: `${req.user.first_name} ${req.user.last_name}`,
                     requester_body: requesterBodies.map((body) => body.name).join(', '),
-                    token: mailChange.old_value
-                }
+                    token: mailChange.old_value,
+                },
             });
         }
     });
@@ -590,11 +714,11 @@ exports.triggerEmailChange = async (req, res) => {
     return res.json({
         success: true,
         message: needsOldConfirmation
-            ? 'The email change was requested. The member has to confirm it from both their current address '
-                + 'and the new address; a mail was sent to each. If the member can no longer read their current address, '
-                + 'ask the MyAEGEE Helpdesk (http://aegee.org/helpdesk) to change the email: it can do that without this confirmation.'
+            ? 'The email change was requested. The member has to confirm it from both their current address ' +
+              'and the new address; a mail was sent to each. If the member can no longer read their current address, ' +
+              'ask the MyAEGEE Helpdesk (http://aegee.org/helpdesk) to change the email: it can do that without this confirmation.'
             : 'The email change was requested. It takes effect after it is confirmed from the new address.',
-        data: { needs_old_address_confirmation: needsOldConfirmation }
+        data: { needs_old_address_confirmation: needsOldConfirmation },
     });
 };
 
@@ -623,7 +747,7 @@ exports.confirmEmailChange = async (req, res) => {
         const mailChange = await MailChange.findOne({
             where: { id: found.id, ...tokenMatches },
             lock: t.LOCK.UPDATE,
-            transaction: t
+            transaction: t,
         });
 
         // It can be gone by now, if another change of the member just took effect.
@@ -653,7 +777,7 @@ exports.confirmEmailChange = async (req, res) => {
 
         const existingMail = await User.findOne({
             where: helpers.equalsIgnoreCase('email', mailChange.new_email),
-            transaction: t
+            transaction: t,
         });
 
         if (existingMail) {
@@ -666,7 +790,10 @@ exports.confirmEmailChange = async (req, res) => {
 
         // The notice goes to the address which is replaced, and to the one notifications go to, if that's another one.
         const recipients = [user.email];
-        if (user.notification_email && user.notification_email.toLowerCase() !== user.email.toLowerCase()) {
+        if (
+            user.notification_email &&
+            user.notification_email.toLowerCase() !== user.email.toLowerCase()
+        ) {
             recipients.push(user.notification_email);
         }
 
@@ -688,8 +815,10 @@ exports.confirmEmailChange = async (req, res) => {
                 name: user.first_name,
                 surname: user.last_name,
                 new_email: mailChange.new_email,
-                changed_by: requester ? `${requester.first_name} ${requester.last_name}` : 'yourself'
-            }
+                changed_by: requester
+                    ? `${requester.first_name} ${requester.last_name}`
+                    : 'yourself',
+            },
         });
 
         await user.update({ email: mailChange.new_email }, { transaction: t });
@@ -708,23 +837,30 @@ exports.confirmEmailChange = async (req, res) => {
     if (result.waitingFor) {
         return res.json({
             success: true,
-            message: result.waitingFor === 'old_email'
-                ? 'Confirmed. The email changes after the current address of the member confirms it too.'
-                : 'Confirmed. The email changes after the new address confirms it too.',
-            data: { changed: false, waiting_for: result.waitingFor }
+            message:
+                result.waitingFor === 'old_email'
+                    ? 'Confirmed. The email changes after the current address of the member confirms it too.'
+                    : 'Confirmed. The email changes after the new address confirms it too.',
+            data: { changed: false, waiting_for: result.waitingFor },
         });
     }
 
     return res.json({
         success: true,
         message: 'Mail was changed successfully.',
-        data: { changed: true }
+        data: { changed: true },
     });
 };
 
 exports.subscribeListserv = async (req, res) => {
-    if (!req.permissions.hasPermission('global:subscribe:listserv') && req.user.id !== req.currentUser.id) {
-        return errors.makeForbiddenError(res, 'Permission global:subscribe:listserv is required, but not present.');
+    if (
+        !req.permissions.hasPermission('global:subscribe:listserv') &&
+        req.user.id !== req.currentUser.id
+    ) {
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:subscribe:listserv is required, but not present.',
+        );
     }
 
     if (!req.body.mailinglists) {
@@ -739,10 +875,15 @@ exports.subscribeListserv = async (req, res) => {
         return errors.makeValidationError(res, 'Mailinglists must not be empty.');
     }
 
-    const mailinglists = req.body.mailinglists.map((list) => helpers.stringOrEmpty(list).toUpperCase());
+    const mailinglists = req.body.mailinglists.map((list) =>
+        helpers.stringOrEmpty(list).toUpperCase(),
+    );
 
     if (mailinglists.some((list) => !constants.LISTSERV_LISTS.includes(list))) {
-        return errors.makeValidationError(res, `Mailinglists must be one of the following: ${constants.LISTSERV_LISTS.join(', ')}.`);
+        return errors.makeValidationError(
+            res,
+            `Mailinglists must be one of the following: ${constants.LISTSERV_LISTS.join(', ')}.`,
+        );
     }
 
     try {
@@ -755,19 +896,19 @@ exports.subscribeListserv = async (req, res) => {
                 name: `${req.currentUser.first_name} ${req.currentUser.last_name}`,
                 lists: mailinglists.join(','),
             },
-            fullResponse: true
+            fullResponse: true,
         });
 
         if (response.statusCode < 200 || response.statusCode >= 300) {
             throw new Error(`Listserv responded with status ${response.statusCode}.`);
         }
-    } catch (err) {
-        logger.error({ err }, 'Could not subscribe to the mailing lists');
+    } catch (error) {
+        logger.error({ err: error }, 'Could not subscribe to the mailing lists');
         return errors.makeInternalError(res);
     }
 
     return res.json({
         success: true,
-        message: `Request for subscribing to ${mailinglists.join(', ')} has been sent.`
+        message: `Request for subscribing to ${mailinglists.join(', ')} has been sent.`,
     });
 };

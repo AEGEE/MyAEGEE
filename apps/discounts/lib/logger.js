@@ -8,7 +8,7 @@ const logger = bunyan.createLogger({
     level: config.logger.silent ? bunyan.FATAL + 1 : config.logger.level,
     // Errors keep their message, name and stack. Their other properties, such as
     // the values of a failed database query, can hold personal data.
-    serializers: { err: bunyan.stdSerializers.err }
+    serializers: { err: bunyan.stdSerializers.err },
 });
 
 module.exports = logger;

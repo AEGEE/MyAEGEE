@@ -31,18 +31,18 @@ module.exports.sendMail = async (options) => {
                 subject: options.subject,
                 template: options.template,
                 parameters: options.parameters,
-                reply_to: options.reply_to
+                reply_to: options.reply_to,
             },
             fullResponse: true,
-            timeout
+            timeout,
         });
-    } catch (err) {
+    } catch (error) {
         // A mailer that hangs must not hold the request, and the database transaction around it, for longer.
-        if (err.name === 'TimeoutError') {
-            throw fail(`No response from mailer within ${timeout} ms`, err);
+        if (error.name === 'TimeoutError') {
+            throw fail(`No response from mailer within ${timeout} ms`, error);
         }
 
-        throw fail('Could not reach the mailer', err);
+        throw fail('Could not reach the mailer', error);
     }
 
     const mailerBody = response.body;

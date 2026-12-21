@@ -21,14 +21,14 @@ describe('Deep merge', () => {
     test('should merge nested objects field by field, on every level', () => {
         const target = {
             postgres: { host: 'postgres-core', port: 5432, pool: { min: 1, max: 5 } },
-            logger: { level: 'info' }
+            logger: { level: 'info' },
         };
 
         merge(target, { postgres: { host: 'localhost', pool: { max: 10 } } });
 
         expect(target).toEqual({
             postgres: { host: 'localhost', port: 5432, pool: { min: 1, max: 10 } },
-            logger: { level: 'info' }
+            logger: { level: 'info' },
         });
     });
 

@@ -6,16 +6,34 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const valid = { to: 'member@example.org', subject: 'Subject', template: 'password_reset.html', parameters: { token: 'abc' } };
+const valid = {
+    to: 'member@example.org',
+    subject: 'Subject',
+    template: 'password_reset.html',
+    parameters: { token: 'abc' },
+};
 const invalid = { ...valid, parameters: {} };
 
-const TEST_PATH = path.join(__dirname, '..', '..', '..', 'apps', 'network', 'test', 'unit', 'some.test.js');
+const TEST_PATH = path.join(
+    __dirname,
+    '..',
+    '..',
+    '..',
+    'apps',
+    'network',
+    'test',
+    'unit',
+    'some.test.js',
+);
 
 // A jest.fn() stand-in: records its calls.
 function jestMock() {
-    const mock = async (...args) => { mock.mock.calls.push(args); return { success: true }; };
+    const mock = async (...args) => {
+        mock.mock.calls.push(args);
+        return { success: true };
+    };
     mock.mock = { calls: [] };
-    mock._isMockFunction = true; // eslint-disable-line no-underscore-dangle
+    mock._isMockFunction = true; // oxlint-disable-line no-underscore-dangle
     return mock;
 }
 
@@ -27,9 +45,14 @@ function setUp() {
     global.afterAll = (fn) => hooks.afterAll.push(fn);
     global.expect = { getState: () => ({ currentTestName: 'a test', testPath: TEST_PATH }) };
     delete require.cache[require.resolve('./jest-hook.cjs')];
-    const hook = require('./jest-hook.cjs'); // eslint-disable-line global-require
+    const hook = require('./jest-hook.cjs'); // oxlint-disable-line global-require
     const sent = [];
-    const mailer = { sendMail: async (options) => { sent.push(options); return { success: true }; } };
+    const mailer = {
+        sendMail: async (options) => {
+            sent.push(options);
+            return { success: true };
+        },
+    };
     const runTest = async (body) => {
         hooks.before.forEach((fn) => fn());
         await body();
@@ -53,7 +76,7 @@ test('a mail that does not match is still sent, and the test fails afterwards wi
 
     await assert.rejects(
         runTest(() => mailer.sendMail(invalid)),
-        /core: 1 mail\(s\) in this test don't match apps\/mailer\/contract\/mail-templates.json:\n {2}password_reset: parameters.token: missing/
+        /core: 1 mail\(s\) in this test don't match apps\/mailer\/contract\/mail-templates.json:\n {2}password_reset: parameters.token: missing/,
     );
     assert.deepEqual(sent, [invalid]);
 
@@ -64,7 +87,13 @@ test('a mail that does not match is still sent, and the test fails afterwards wi
 test('the client is loaded for each test and wrapped once', async () => {
     const { hook, mailer, sent, runTest } = setUp();
     let loads = 0;
-    hook.install(() => { loads += 1; return mailer; }, { service: 'core' });
+    hook.install(
+        () => {
+            loads += 1;
+            return mailer;
+        },
+        { service: 'core' },
+    );
     assert.equal(loads, 0);
 
     await runTest(() => mailer.sendMail(valid));
@@ -82,26 +111,39 @@ test('a jest mock of the client is not wrapped, and the mails it received are ch
 
     await runTest(() => mailer.sendMail(valid));
     assert.equal(mailer.sendMail, mock);
-    await assert.rejects(runTest(() => mailer.sendMail(invalid)), /network: 1 mail\(s\) in this test don't match/);
+    await assert.rejects(
+        runTest(() => mailer.sendMail(invalid)),
+        /network: 1 mail\(s\) in this test don't match/,
+    );
     endFile();
 });
 
 test('a spy that calls through to the wrapped client checks each mail once', async () => {
     const { hook, mailer, runTest, endFile } = setUp();
-    const report = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mail-contract-')), 'report.jsonl');
+    const report = path.join(
+        fs.mkdtempSync(path.join(os.tmpdir(), 'mail-contract-')),
+        'report.jsonl',
+    );
     hook.install(() => mailer, { service: 'network', report });
 
     await runTest(async () => {
         const wrapped = mailer.sendMail;
         const spy = jestMock();
-        mailer.sendMail = async (options) => { await spy(options); return wrapped(options); };
+        mailer.sendMail = async (options) => {
+            await spy(options);
+            return wrapped(options);
+        };
         Object.assign(mailer.sendMail, { mock: spy.mock, _isMockFunction: true });
         await mailer.sendMail(valid);
     });
     endFile();
 
     assert.deepEqual(JSON.parse(fs.readFileSync(report, 'utf8')), {
-        service: 'network', file: 'apps/network/test/unit/some.test.js', checked: 1, mocked: true, unchecked: null
+        service: 'network',
+        file: 'apps/network/test/unit/some.test.js',
+        checked: 1,
+        mocked: true,
+        unchecked: null,
     });
 });
 
@@ -115,7 +157,10 @@ test('a test file that mocks the client and checks no mail fails at its end', as
         mailer.sendMail.mock.calls = []; // cleared before the hook's afterEach
     });
     assert.throws(endFile, (err) => {
-        assert.match(err.message, /^network: apps\/network\/test\/unit\/some.test.js mocks the mail client, and the mail contract hook checked no mail in it/);
+        assert.match(
+            err.message,
+            /^network: apps\/network\/test\/unit\/some.test.js mocks the mail client, and the mail contract hook checked no mail in it/,
+        );
         assert.match(err.message, /jest.spyOn\(mailer, 'sendMail'\) without replacing it/);
         assert.match(err.message, /allowUncheckedMails\('<reason>'\)/);
         return true;
@@ -127,23 +172,30 @@ test('a test file that mocks the client and never sends a mail fails at its end'
     const mailer = { sendMail: jestMock() };
     hook.install(() => mailer, { service: 'network' });
 
-    await runTest(async () => {});
+    await runTest(async () => undefined);
     assert.throws(endFile, /checked no mail/);
 });
 
 test('allowUncheckedMails lets a test file mock the client without a checked mail, and is reported', async () => {
     const { hook, runTest, endFile } = setUp();
-    const report = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mail-contract-')), 'report.jsonl');
+    const report = path.join(
+        fs.mkdtempSync(path.join(os.tmpdir(), 'mail-contract-')),
+        'report.jsonl',
+    );
     const mailer = { sendMail: jestMock() };
     hook.install(() => mailer, { service: 'network', report });
 
     assert.throws(() => hook.allowUncheckedMails(''), /needs the reason/);
     hook.allowUncheckedMails('tests only the branches that send nothing');
-    await runTest(async () => {});
+    await runTest(async () => undefined);
     endFile();
 
     assert.deepEqual(JSON.parse(fs.readFileSync(report, 'utf8')), {
-        service: 'network', file: 'apps/network/test/unit/some.test.js', checked: 0, mocked: true, unchecked: 'tests only the branches that send nothing'
+        service: 'network',
+        file: 'apps/network/test/unit/some.test.js',
+        checked: 0,
+        mocked: true,
+        unchecked: 'tests only the branches that send nothing',
     });
 });
 
@@ -151,7 +203,7 @@ test('a test file whose real client sends nothing passes at its end', async () =
     const { hook, runTest, endFile } = setUp();
     hook.install(() => ({ sendMail: async () => ({ success: true }) }), { service: 'core' });
 
-    await runTest(async () => {});
+    await runTest(async () => undefined);
     endFile();
 });
 
@@ -163,12 +215,18 @@ test('allowViolations lets one test send an invalid mail', async () => {
         hook.allowViolations();
         await mailer.sendMail(invalid);
     });
-    await assert.rejects(runTest(() => mailer.sendMail(invalid)), /don't match/);
+    await assert.rejects(
+        runTest(() => mailer.sendMail(invalid)),
+        /don't match/,
+    );
 });
 
 test('a client without sendMail is an error', () => {
     const { hook, hooks } = setUp();
     hook.install(() => ({}), { service: 'core' });
 
-    assert.throws(() => hooks.before[0](), /core: mail contract hook: the mail client has no sendMail function/);
+    assert.throws(
+        () => hooks.before[0](),
+        /core: mail contract hook: the mail client has no sendMail function/,
+    );
 });

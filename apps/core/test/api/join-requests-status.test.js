@@ -29,13 +29,17 @@ describe('Join request status', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'process',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests/lalala/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'approved' }
+            body: { status: 'approved' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -49,13 +53,17 @@ describe('Join request status', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'process',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests/2147483647/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'approved' }
+            body: { status: 'approved' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -71,13 +79,17 @@ describe('Join request status', () => {
         const body = await generator.createBody();
         const joinRequest = await generator.createJoinRequest(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'process',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'unknown' }
+            body: { status: 'unknown' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -90,20 +102,24 @@ describe('Join request status', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'process',
+            object: 'join_request',
+        });
 
         const body = await generator.createBody();
         const joinRequest = await JoinRequest.create({
             body_id: body.id,
             user_id: user.id,
-            status: 'approved'
+            status: 'approved',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'rejected' }
+            body: { status: 'rejected' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -119,13 +135,17 @@ describe('Join request status', () => {
         const body = await generator.createBody();
         const joinRequest = await generator.createJoinRequest(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'process',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'rejected' }
+            body: { status: 'rejected' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -144,13 +164,17 @@ describe('Join request status', () => {
         const body = await generator.createBody();
         const joinRequest = await generator.createJoinRequest(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'process',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'approved' }
+            body: { status: 'approved' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -164,8 +188,8 @@ describe('Join request status', () => {
         const membershipFromDb = await BodyMembership.findOne({
             where: {
                 user_id: user.id,
-                body_id: body.id
-            }
+                body_id: body.id,
+            },
         });
         expect(membershipFromDb).not.toEqual(null);
     });
@@ -178,13 +202,17 @@ describe('Join request status', () => {
         const body = await generator.createBody({ shadow_circle_id: circle.id });
         const joinRequest = await generator.createJoinRequest(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'process',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'approved' }
+            body: { status: 'approved' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -195,8 +223,8 @@ describe('Join request status', () => {
         const membershipFromDb = await CircleMembership.findOne({
             where: {
                 circle_id: circle.id,
-                user_id: user.id
-            }
+                user_id: user.id,
+            },
         });
         expect(membershipFromDb).not.toEqual(null);
     });
@@ -209,7 +237,11 @@ describe('Join request status', () => {
         const joinRequest = await generator.createJoinRequest(body, user);
 
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'process', object: 'join_request' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'process',
+            object: 'join_request',
+        });
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
 
@@ -217,7 +249,7 @@ describe('Join request status', () => {
             path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'approved' }
+            body: { status: 'approved' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -237,7 +269,7 @@ describe('Join request status', () => {
             path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'approved' }
+            body: { status: 'approved' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -256,30 +288,38 @@ describe('Join request status', () => {
 
             const user = await generator.createUser({ superadmin: true });
             token = await generator.createAccessToken(user);
-            await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'process',
+                object: 'join_request',
+            });
 
             body = await generator.createBody({ name: 'AEGEE-Somewhere' });
         });
 
-        const setStatus = (joinRequest, status) => request({
-            path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': token.value },
-            body: { status }
-        });
+        const setStatus = (joinRequest, status) =>
+            request({
+                path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: { status },
+            });
 
         test('should welcome an approved applicant without a body and tell the Google Workspace administrators', async () => {
             const applicant = await generator.createUser({
                 first_name: 'Some',
                 last_name: 'Applicant',
-                email: 'some.applicant@example.com'
+                email: 'some.applicant@example.com',
             });
             const joinRequest = await generator.createJoinRequest(body, applicant);
 
             const res = await setStatus(joinRequest, 'approved');
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body).toEqual({ success: true, message: 'The join request was changed to "approved".' });
+            expect(res.body).toEqual({
+                success: true,
+                message: 'The join request was changed to "approved".',
+            });
             expect(mails).toEqual([
                 {
                     to: 'some.applicant@example.com',
@@ -289,8 +329,8 @@ describe('Join request status', () => {
                         member_firstname: 'Some',
                         member_lastname: 'Applicant',
                         body_name: 'AEGEE-Somewhere',
-                        body_id: body.id
-                    }
+                        body_id: body.id,
+                    },
                 },
                 {
                     to: config.google_workspace_notifications,
@@ -300,9 +340,9 @@ describe('Join request status', () => {
                         member_firstname: 'Some',
                         member_lastname: 'Applicant',
                         user_id: applicant.id,
-                        member_email: 'some.applicant@example.com'
-                    }
-                }
+                        member_email: 'some.applicant@example.com',
+                    },
+                },
             ]);
         });
 
@@ -316,7 +356,9 @@ describe('Join request status', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(mails).toEqual([]);
-            expect(await BodyMembership.count({ where: { body_id: body.id, user_id: applicant.id } })).toEqual(1);
+            expect(
+                await BodyMembership.count({ where: { body_id: body.id, user_id: applicant.id } }),
+            ).toEqual(1);
             expect((await JoinRequest.findByPk(joinRequest.id)).status).toEqual('approved');
         });
 
@@ -327,7 +369,10 @@ describe('Join request status', () => {
             const res = await setStatus(joinRequest, 'rejected');
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body).toEqual({ success: true, message: 'The join request was changed to "rejected".' });
+            expect(res.body).toEqual({
+                success: true,
+                message: 'The join request was changed to "rejected".',
+            });
             expect(mails).toEqual([]);
             expect(await BodyMembership.count({ where: { user_id: applicant.id } })).toEqual(0);
         });
@@ -343,10 +388,15 @@ describe('Join request status', () => {
             expect(res.statusCode).toEqual(422);
             expect(res.body).toEqual({
                 success: false,
-                errors: { body_id: ['body_id must be unique'], user_id: ['user_id must be unique'] }
+                errors: {
+                    body_id: ['body_id must be unique'],
+                    user_id: ['user_id must be unique'],
+                },
             });
 
-            const memberships = await BodyMembership.findAll({ where: { body_id: body.id, user_id: applicant.id } });
+            const memberships = await BodyMembership.findAll({
+                where: { body_id: body.id, user_id: applicant.id },
+            });
             expect(memberships.map((item) => item.id)).toEqual([membership.id]);
             expect((await JoinRequest.findByPk(joinRequest.id)).status).toEqual('pending');
             expect(mails).toEqual([]);

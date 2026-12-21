@@ -9,7 +9,7 @@ module.exports.getMyProfile = async (req) => {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'X-Auth-Token': req.headers['x-auth-token'],
-            'X-Service': 'network'
+            'X-Service': 'network',
         },
     });
 
@@ -23,7 +23,7 @@ module.exports.getMyPermissions = async (req) => {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'X-Auth-Token': req.headers['x-auth-token'],
-            'X-Service': 'network'
+            'X-Service': 'network',
         },
     });
 
@@ -37,9 +37,9 @@ const makeRequest = (options) => {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'X-Auth-Token': options.token,
-            'X-Service': 'network'
+            'X-Service': 'network',
         },
-        fullResponse: options.fullResponse || false
+        fullResponse: options.fullResponse || false,
     };
 
     if (options.body) {
@@ -54,7 +54,7 @@ module.exports.fetchBody = async (body, token) => {
     const response = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/bodies/' + body.body_id,
         token,
-        fullResponse: true
+        fullResponse: true,
     });
 
     if (response.statusCode === 404) {
@@ -64,7 +64,7 @@ module.exports.fetchBody = async (body, token) => {
     const bodyRequest = response.body;
 
     if (typeof bodyRequest !== 'object') {
-        throw new Error('Malformed response when fetching body: ' + bodyRequest);
+        throw new TypeError('Malformed response when fetching body: ' + bodyRequest);
     }
 
     if (!bodyRequest.success) {
@@ -73,7 +73,7 @@ module.exports.fetchBody = async (body, token) => {
 
     return {
         body_id: bodyRequest.data.id,
-        body_name: bodyRequest.data.name
+        body_name: bodyRequest.data.name,
     };
 };
 
@@ -86,7 +86,7 @@ module.exports.fetchUser = async (user, token) => {
     const response = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/members/' + user,
         token,
-        fullResponse: true
+        fullResponse: true,
     });
 
     if (response.statusCode === 404) {
@@ -100,7 +100,7 @@ module.exports.fetchUser = async (user, token) => {
     const userRequest = response.body;
 
     if (typeof userRequest !== 'object') {
-        throw new Error('Malformed response when fetching user: ' + userRequest);
+        throw new TypeError('Malformed response when fetching user: ' + userRequest);
     }
 
     if (!userRequest.success) {
@@ -111,7 +111,7 @@ module.exports.fetchUser = async (user, token) => {
         user_id: userRequest.data.id,
         first_name: userRequest.data.first_name,
         last_name: userRequest.data.last_name,
-        name: userRequest.data.first_name + ' ' + userRequest.data.last_name
+        name: userRequest.data.first_name + ' ' + userRequest.data.last_name,
     };
 };
 
@@ -125,12 +125,12 @@ module.exports.getMails = async (ids, token) => {
             method: 'POST',
             body: {
                 username: config.core.user.login,
-                password: config.core.user.password
-            }
+                password: config.core.user.password,
+            },
         });
 
         if (typeof authRequest !== 'object') {
-            throw new Error('Malformed response when fetching auth request: ' + authRequest);
+            throw new TypeError('Malformed response when fetching auth request: ' + authRequest);
         }
 
         if (!authRequest.success) {
@@ -142,7 +142,7 @@ module.exports.getMails = async (ids, token) => {
 
     const mails = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/members_email?query=' + ids,
-        token: token || adminToken
+        token: token || adminToken,
     });
 
     return mails.data;

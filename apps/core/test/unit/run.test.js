@@ -9,7 +9,7 @@ describe('Entry point', () => {
         jest.isolateModules(() => {
             // The real server module is not loaded: nothing listens and nothing connects.
             jest.doMock('../../lib/server', () => ({ startServer }));
-            require('../../lib/run'); // eslint-disable-line global-require
+            require('../../lib/run'); // oxlint-disable-line global-require
         });
 
         expect(startServer).toHaveBeenCalledTimes(1);

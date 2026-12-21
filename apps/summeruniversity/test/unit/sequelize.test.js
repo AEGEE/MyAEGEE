@@ -8,7 +8,7 @@ const loadDb = ({ postgres = realConfig.postgres } = {}) => {
     jest.isolateModules(() => {
         jest.doMock('../../config', () => ({ ...realConfig, postgres }));
         jest.doMock('../../lib/logger', () => logger);
-        db = require('../../lib/sequelize'); // eslint-disable-line global-require
+        db = require('../../lib/sequelize'); // oxlint-disable-line global-require
     });
     return { db, logger };
 };
@@ -26,16 +26,22 @@ describe('Database connection', () => {
         jest.dontMock('../../lib/logger');
     });
 
-    test.each(['database', 'username', 'password', 'host', 'port'])('a missing config.postgres.%s is logged and exits with 1', async (field) => {
-        const postgres = { ...realConfig.postgres };
-        delete postgres[field];
+    test.each(['database', 'username', 'password', 'host', 'port'])(
+        'a missing config.postgres.%s is logged and exits with 1',
+        async (field) => {
+            const postgres = { ...realConfig.postgres };
+            delete postgres[field];
 
-        const { db, logger } = loadDb({ postgres });
+            const { db, logger } = loadDb({ postgres });
 
-        expect(logger.error).toHaveBeenCalledWith({ field: `config.postgres.${field}` }, 'Missing config field');
-        expect(exit).toHaveBeenCalledWith(1);
-        await db.sequelize.close();
-    });
+            expect(logger.error).toHaveBeenCalledWith(
+                { field: `config.postgres.${field}` },
+                'Missing config field',
+            );
+            expect(exit).toHaveBeenCalledWith(1);
+            await db.sequelize.close();
+        },
+    );
 
     test('a complete configuration does not exit', async () => {
         const { db, logger } = loadDb();
@@ -55,9 +61,12 @@ describe('Database connection', () => {
         const { db, logger } = loadDb();
 
         await db.authenticate();
-        expect(logger.info).toHaveBeenCalledWith({
-            host: `postgres://${realConfig.postgres.host}:${realConfig.postgres.port}/${realConfig.postgres.database}`
-        }, 'Connected to PostgreSQL');
+        expect(logger.info).toHaveBeenCalledWith(
+            {
+                host: `postgres://${realConfig.postgres.host}:${realConfig.postgres.port}/${realConfig.postgres.database}`,
+            },
+            'Connected to PostgreSQL',
+        );
         expect(logger.debug).toHaveBeenCalledWith({ query: expect.any(String) }, 'DB request');
 
         await db.close();
@@ -76,7 +85,10 @@ describe('Database connection', () => {
 
         await db.authenticate();
 
-        expect(logger.error).toHaveBeenCalledWith({ err: expect.any(Error) }, 'Unable to connect to the database');
+        expect(logger.error).toHaveBeenCalledWith(
+            { err: expect.any(Error) },
+            'Unable to connect to the database',
+        );
         expect(exit).toHaveBeenCalledWith(1);
         await db.close();
     });

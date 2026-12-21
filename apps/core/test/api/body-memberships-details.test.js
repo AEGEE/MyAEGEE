@@ -21,12 +21,16 @@ describe('Body membership details', () => {
 
         const body = await generator.createBody();
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members/2147483647',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -40,12 +44,16 @@ describe('Body membership details', () => {
         const token = await generator.createAccessToken(user);
         const body = await generator.createBody();
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members/nan',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -64,7 +72,7 @@ describe('Body membership details', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/members/' + membership.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -77,7 +85,11 @@ describe('Body membership details', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const body = await generator.createBody();
         const membership = await generator.createBodyMembership(body, user);
@@ -85,7 +97,7 @@ describe('Body membership details', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/members/' + membership.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

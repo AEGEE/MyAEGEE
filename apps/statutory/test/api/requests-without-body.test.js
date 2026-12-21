@@ -27,20 +27,26 @@ describe('Requests without a body', () => {
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
             application_period_ends: moment().add(1, 'week').toDate(),
-            applications: []
+            applications: [],
         });
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            body_id: regularUser.bodies[0].id,
-            participant_type: 'delegate',
-            participant_order: 1,
-            confirmed: true
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                body_id: regularUser.bodies[0].id,
+                participant_type: 'delegate',
+                participant_order: 1,
+                confirmed: true,
+            },
+            event,
+        );
         const position = await generator.createPosition({}, event);
         const candidate = await generator.createCandidate({ user_id: regularUser.id }, position);
         const plenary = await generator.createPlenary({}, event);
         const questionLine = await generator.createQuestionLine({}, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
         await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
 
         ids = {
@@ -51,7 +57,7 @@ describe('Requests without a body', () => {
             candidate: candidate.id,
             plenary: plenary.id,
             questionLine: questionLine.id,
-            question: question.id
+            question: question.id,
         };
     });
 
@@ -98,14 +104,14 @@ describe('Requests without a body', () => {
         ['PUT', e + '/question-lines/:questionLine/questions/:question', 200],
         ['POST', e + '/plenaries', 422],
         ['PUT', e + '/plenaries/:plenary', 200],
-        ['POST', e + '/plenaries/:plenary/attendance/mark', 404]
+        ['POST', e + '/plenaries/:plenary/attendance/mark', 404],
     ])('%s %s should answer %i', async (method, template, status) => {
-        const path = template.replace(/:(\w+)/g, (match, name) => ids[name]);
+        const path = template.replaceAll(/:(\w+)/g, (match, name) => ids[name]);
 
         const res = await request({
             path,
             method,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(status);

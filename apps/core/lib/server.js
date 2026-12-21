@@ -60,13 +60,16 @@ server.use(bodyParser.json());
 // The routes read fields from `req.body`. The JSON parser leaves it unset for a request without
 // a body, and a JSON list has no fields, so both are handled like an empty object.
 server.use((req, res, next) => {
-    if (typeof req.body === 'undefined' || Array.isArray(req.body)) {
+    if (req.body === undefined || Array.isArray(req.body)) {
         req.body = {};
     }
 
     // Postgres cannot store U+0000 in a text, so a body with one is refused before any model sees it.
     if (helpers.containsNulCharacter(req.body)) {
-        return errors.makeBadRequestError(res, 'Texts in the request body cannot contain the character U+0000.');
+        return errors.makeBadRequestError(
+            res,
+            'Texts in the request body cannot contain the character U+0000.',
+        );
     }
 
     return next();
@@ -106,7 +109,11 @@ GeneralRouter.post('/bug-report', bugReport.rateLimit, bugReport.reportBug);
 // GeneralRouter.use(middlewares.ensureAuthorized);
 // because it'll also affect the middlewares for 404 and 500 errors.
 GeneralRouter.get('/my_permissions', middlewares.ensureAuthorized, myPermissions.getMyPermissions);
-GeneralRouter.post('/my_permissions', middlewares.ensureAuthorized, myPermissions.getMyCirclesWithPermission);
+GeneralRouter.post(
+    '/my_permissions',
+    middlewares.ensureAuthorized,
+    myPermissions.getMyCirclesWithPermission,
+);
 GeneralRouter.get('/members', middlewares.ensureAuthorized, members.listAllUsers);
 GeneralRouter.get('/members_search', middlewares.ensureAuthorized, members.searchAllUsers);
 GeneralRouter.get('/members_email', middlewares.ensureAuthorized, members.getUsersEmail);
@@ -161,13 +168,23 @@ BodiesRouter.put('/status', bodies.setBodyStatus);
 BodiesRouter.put('/', bodies.updateBody);
 
 // Everything related to a specific body membership. Auth only.
-BodyMembershipsRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchBody, fetch.fetchMembership);
+BodyMembershipsRouter.use(
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    fetch.fetchBody,
+    fetch.fetchMembership,
+);
 BodyMembershipsRouter.get('/', bodyMemberships.getMembership);
 BodyMembershipsRouter.put('/', bodyMemberships.updateMembership);
 BodyMembershipsRouter.delete('/', bodyMemberships.deleteMembership);
 
 // Everything related to a specific join request. Auth only.
-JoinRequestsRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchBody, fetch.fetchJoinRequest);
+JoinRequestsRouter.use(
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    fetch.fetchBody,
+    fetch.fetchJoinRequest,
+);
 JoinRequestsRouter.put('/status', joinRequests.changeRequestStatus);
 JoinRequestsRouter.put('/withdraw', joinRequests.withdrawJoinRequest);
 JoinRequestsRouter.put('/', joinRequests.updateJoinRequest);
@@ -187,13 +204,22 @@ CirclesRouter.put('/', circles.updateCircle);
 CirclesRouter.delete('/', circles.deleteCircle);
 
 // Everything related to a specific circle membership. Auth only.
-CircleMembershipsRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchCircle, fetch.fetchCircleMembership);
+CircleMembershipsRouter.use(
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    fetch.fetchCircle,
+    fetch.fetchCircleMembership,
+);
 CircleMembershipsRouter.get('/', circleMemberships.getMembership);
 CircleMembershipsRouter.put('/', circleMemberships.updateMembership);
 CircleMembershipsRouter.delete('/', circleMemberships.deleteMembership);
 
 // Everything related to a specific permission. Auth only.
-PermissionsRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchPermission);
+PermissionsRouter.use(
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    fetch.fetchPermission,
+);
 PermissionsRouter.get('/', permissions.getPermission);
 PermissionsRouter.get('/members', permissions.getPermissionMembers);
 PermissionsRouter.put('/', permissions.updatePermission);
@@ -208,46 +234,118 @@ CampaignsRouter.put('/', campaigns.updateCampaign);
 CampaignsRouter.delete('/', campaigns.deleteCampaign);
 
 // Everything related to a specific body campaign. Auth only.
-BodyCampaignsRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchBody, fetch.fetchBodyCampaign);
+BodyCampaignsRouter.use(
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    fetch.fetchBody,
+    fetch.fetchBodyCampaign,
+);
 BodyCampaignsRouter.get('/members', bodyCampaigns.listCampaignMembers);
 BodyCampaignsRouter.get('/', bodyCampaigns.getCampaign);
 BodyCampaignsRouter.put('/', bodyCampaigns.updateCampaign);
 BodyCampaignsRouter.delete('/', bodyCampaigns.deleteCampaign);
 
 // Everything related to a specific payment. Auth only.
-PaymentsRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchBody, fetch.fetchPayment);
+PaymentsRouter.use(
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    fetch.fetchBody,
+    fetch.fetchPayment,
+);
 PaymentsRouter.put('/', payments.updatePayment);
 PaymentsRouter.delete('/', payments.deletePayment);
 
 // Everything related to a specific section of the Resources page. Auth only.
-ResourceCategoriesRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchResourceCategory);
+ResourceCategoriesRouter.use(
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    fetch.fetchResourceCategory,
+);
 ResourceCategoriesRouter.get('/', resources.getCategory);
 ResourceCategoriesRouter.put('/', resources.updateCategory);
 ResourceCategoriesRouter.delete('/', resources.deleteCategory);
 ResourceCategoriesRouter.put('/links/order', resources.setLinksOrder);
 
 // Everything related to a specific link of the Resources page. Auth only.
-ResourceLinksRouter.use(middlewares.maybeAuthorize, middlewares.ensureAuthorized, fetch.fetchResourceLink);
+ResourceLinksRouter.use(
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    fetch.fetchResourceLink,
+);
 ResourceLinksRouter.get('/', resources.getLink);
 ResourceLinksRouter.put('/', resources.updateLink);
 ResourceLinksRouter.delete('/', resources.deleteLink);
 
 server.use(endpointsMetrics.addEndpointMetrics);
-server.get('/members/unconfirmed', middlewares.maybeAuthorize, middlewares.ensureAuthorized, members.listAllUnconfirmedUsers);
+server.get(
+    '/members/unconfirmed',
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    members.listAllUnconfirmedUsers,
+);
 // Before the section router, which would take `order` as a section ID.
-server.put('/resources/categories/order', middlewares.maybeAuthorize, middlewares.ensureAuthorized, resources.setCategoriesOrder);
-server.use('/members/:user_id', endpointsMetrics.recordMountPath('/members/:user_id'), MemberRouter);
-server.use('/bodies/:body_id/members/:membership_id', endpointsMetrics.recordMountPath('/bodies/:body_id/members/:membership_id'), BodyMembershipsRouter);
-server.use('/bodies/:body_id/join-requests/:request_id', endpointsMetrics.recordMountPath('/bodies/:body_id/join-requests/:request_id'), JoinRequestsRouter);
-server.use('/bodies/:body_id/campaigns/:campaign_id', endpointsMetrics.recordMountPath('/bodies/:body_id/campaigns/:campaign_id'), BodyCampaignsRouter);
-server.use('/bodies/:body_id/payments/:payment_id', endpointsMetrics.recordMountPath('/bodies/:body_id/payments/:payment_id'), PaymentsRouter);
+server.put(
+    '/resources/categories/order',
+    middlewares.maybeAuthorize,
+    middlewares.ensureAuthorized,
+    resources.setCategoriesOrder,
+);
+server.use(
+    '/members/:user_id',
+    endpointsMetrics.recordMountPath('/members/:user_id'),
+    MemberRouter,
+);
+server.use(
+    '/bodies/:body_id/members/:membership_id',
+    endpointsMetrics.recordMountPath('/bodies/:body_id/members/:membership_id'),
+    BodyMembershipsRouter,
+);
+server.use(
+    '/bodies/:body_id/join-requests/:request_id',
+    endpointsMetrics.recordMountPath('/bodies/:body_id/join-requests/:request_id'),
+    JoinRequestsRouter,
+);
+server.use(
+    '/bodies/:body_id/campaigns/:campaign_id',
+    endpointsMetrics.recordMountPath('/bodies/:body_id/campaigns/:campaign_id'),
+    BodyCampaignsRouter,
+);
+server.use(
+    '/bodies/:body_id/payments/:payment_id',
+    endpointsMetrics.recordMountPath('/bodies/:body_id/payments/:payment_id'),
+    PaymentsRouter,
+);
 server.use('/bodies/:body_id', endpointsMetrics.recordMountPath('/bodies/:body_id'), BodiesRouter);
-server.use('/circles/:circle_id/members/:membership_id', endpointsMetrics.recordMountPath('/circles/:circle_id/members/:membership_id'), CircleMembershipsRouter);
-server.use('/circles/:circle_id', endpointsMetrics.recordMountPath('/circles/:circle_id'), CirclesRouter);
-server.use('/permissions/:permission_id', endpointsMetrics.recordMountPath('/permissions/:permission_id'), PermissionsRouter);
-server.use('/campaigns/:campaign_id', endpointsMetrics.recordMountPath('/campaigns/:campaign_id'), CampaignsRouter);
-server.use('/resources/categories/:category_id', endpointsMetrics.recordMountPath('/resources/categories/:category_id'), ResourceCategoriesRouter);
-server.use('/resources/links/:link_id', endpointsMetrics.recordMountPath('/resources/links/:link_id'), ResourceLinksRouter);
+server.use(
+    '/circles/:circle_id/members/:membership_id',
+    endpointsMetrics.recordMountPath('/circles/:circle_id/members/:membership_id'),
+    CircleMembershipsRouter,
+);
+server.use(
+    '/circles/:circle_id',
+    endpointsMetrics.recordMountPath('/circles/:circle_id'),
+    CirclesRouter,
+);
+server.use(
+    '/permissions/:permission_id',
+    endpointsMetrics.recordMountPath('/permissions/:permission_id'),
+    PermissionsRouter,
+);
+server.use(
+    '/campaigns/:campaign_id',
+    endpointsMetrics.recordMountPath('/campaigns/:campaign_id'),
+    CampaignsRouter,
+);
+server.use(
+    '/resources/categories/:category_id',
+    endpointsMetrics.recordMountPath('/resources/categories/:category_id'),
+    ResourceCategoriesRouter,
+);
+server.use(
+    '/resources/links/:link_id',
+    endpointsMetrics.recordMountPath('/resources/links/:link_id'),
+    ResourceLinksRouter,
+);
 server.use('/', endpointsMetrics.recordMountPath('/'), GeneralRouter);
 
 server.use(middlewares.notFound);
@@ -257,10 +355,15 @@ let app;
 async function startServer() {
     return new Promise((res, rej) => {
         // Host, port and environment only: the configuration holds passwords and keys.
-        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
+        log.info(
+            { host: config.host, port: config.port, env: process.env.NODE_ENV },
+            'Starting server',
+        );
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
-            if (err) return rej(err);
+            if (err) {
+                return rej(err);
+            }
             app = localApp;
             log.info({ host: 'http://localhost:' + config.port }, 'Up and running, listening');
             await db.authenticate();
@@ -281,7 +384,9 @@ async function startServer() {
 async function stopServer() {
     log.info('Stopping server...');
     app.close();
-    if (process.env.NODE_ENV !== 'test') await db.close();
+    if (process.env.NODE_ENV !== 'test') {
+        await db.close();
+    }
     app = null;
 }
 
@@ -289,5 +394,5 @@ module.exports = {
     app,
     server,
     stopServer,
-    startServer
+    startServer,
 };

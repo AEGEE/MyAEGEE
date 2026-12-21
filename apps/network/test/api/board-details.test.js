@@ -29,7 +29,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/' + board.body_id + '/boards/' + board.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -42,7 +42,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/' + board.body_id + '/boards/' + board.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -56,7 +56,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/1/boards/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -69,7 +69,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/1/boards/NaN',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -82,7 +82,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/1/boards/1.5',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -95,7 +95,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/1/boards/2147483648',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -110,7 +110,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/lalala/boards/' + board.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -124,7 +124,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/2/boards/' + board.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -132,14 +132,17 @@ describe('Board details', () => {
     });
 
     test('should show a board to members holding only the global view permission', async () => {
-        mock.mockAll({ mainPermissions: { viewOnly: true }, managePermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { viewOnly: true },
+            managePermissions: { noPermissions: true },
+        });
 
         const board = await generator.createBoard({ body_id: 34 });
 
         const res = await request({
             path: '/bodies/34/boards/' + board.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -155,7 +158,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/34/boards/' + board.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -172,7 +175,7 @@ describe('Board details', () => {
         const res = await request({
             path: '/bodies/1337/boards/' + board.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);

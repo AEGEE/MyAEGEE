@@ -8,10 +8,12 @@ const { MailChange, User } = require('../../models');
 const constants = require('../../lib/constants');
 const config = require('../../config');
 
-const REQUESTED_NEW_ADDRESS = 'The email change was requested. It takes effect after it is confirmed from the new address.';
-const REQUESTED_BOTH_ADDRESSES = 'The email change was requested. The member has to confirm it from both their current address '
-    + 'and the new address; a mail was sent to each. If the member can no longer read their current address, '
-    + 'ask the MyAEGEE Helpdesk (http://aegee.org/helpdesk) to change the email: it can do that without this confirmation.';
+const REQUESTED_NEW_ADDRESS =
+    'The email change was requested. It takes effect after it is confirmed from the new address.';
+const REQUESTED_BOTH_ADDRESSES =
+    'The email change was requested. The member has to confirm it from both their current address ' +
+    'and the new address; a mail was sent to each. If the member can no longer read their current address, ' +
+    'ask the MyAEGEE Helpdesk (http://aegee.org/helpdesk) to change the email: it can do that without this confirmation.';
 
 describe('User mail change', () => {
     beforeAll(async () => {
@@ -41,7 +43,7 @@ describe('User mail change', () => {
             path: '/members/2147483647/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@test.io' }
+            body: { new_email: 'test@test.io' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -60,7 +62,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(400);
@@ -78,7 +80,7 @@ describe('User mail change', () => {
                 path: '/members/' + user.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: newEmail }
+                body: { new_email: newEmail },
             });
 
             expect(res.statusCode).toEqual(400);
@@ -100,7 +102,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'not-valid' }
+            body: { new_email: 'not-valid' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -122,7 +124,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@example.com' }
+            body: { new_email: 'test@example.com' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -141,7 +143,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: ' Test@Example.COM ' }
+            body: { new_email: ' Test@Example.COM ' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -159,7 +161,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'some$one@example.com' }
+            body: { new_email: 'some$one@example.com' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -177,7 +179,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'a_b@example.com' }
+            body: { new_email: 'a_b@example.com' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -197,7 +199,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'example-test@aegee.eu' }
+            body: { new_email: 'example-test@aegee.eu' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -216,7 +218,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'example-test@aegee.org' }
+            body: { new_email: 'example-test@aegee.org' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -235,7 +237,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@sub.aegee.org' }
+            body: { new_email: 'test@sub.aegee.org' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -254,7 +256,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@notaegee.org' }
+            body: { new_email: 'test@notaegee.org' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -278,11 +280,13 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@test.io' }
+            body: { new_email: 'test@test.io' },
         });
 
         expect(res.statusCode).toEqual(503);
-        expect(res.body.message).toEqual('The mail could not be sent, so nothing was saved. Please try again later.');
+        expect(res.body.message).toEqual(
+            'The mail could not be sent, so nothing was saved. Please try again later.',
+        );
         expect(res.body.success).toEqual(false);
         expect(res.body).not.toHaveProperty('data');
         expect(res.body).toHaveProperty('message');
@@ -298,7 +302,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@test.io' }
+            body: { new_email: 'test@test.io' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -318,7 +322,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@test.io' }
+            body: { new_email: 'test@test.io' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -335,7 +339,7 @@ describe('User mail change', () => {
             path: '/members/' + user.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@test.io' }
+            body: { new_email: 'test@test.io' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -348,7 +352,11 @@ describe('User mail change', () => {
         // A member of a circle of the body which has local:update:member, like a board member.
         const createLocalManager = async (body, options = {}) => {
             const manager = await generator.createUser(options);
-            const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'member' });
+            const permission = await generator.createPermission({
+                scope: 'local',
+                action: 'update',
+                object: 'member',
+            });
             const circle = await generator.createCircle({ body_id: body.id });
             await generator.createCircleMembership(circle, manager);
             await generator.createCirclePermission(circle, permission);
@@ -358,7 +366,11 @@ describe('User mail change', () => {
 
         const createGlobalManager = async (options = {}) => {
             const manager = await generator.createUser(options);
-            const permission = await generator.createPermission({ scope: 'global', action: 'update', object: 'member' });
+            const permission = await generator.createPermission({
+                scope: 'global',
+                action: 'update',
+                object: 'member',
+            });
             const circle = await generator.createCircle();
             await generator.createCircleMembership(circle, manager);
             await generator.createCirclePermission(circle, permission);
@@ -370,17 +382,25 @@ describe('User mail change', () => {
             const mails = mock.captureMails();
 
             const body = await generator.createBody({ name: 'AEGEE-Somewhere' });
-            const manager = await createLocalManager(body, { first_name: 'Board', last_name: 'Member', email: 'board@example.com' });
+            const manager = await createLocalManager(body, {
+                first_name: 'Board',
+                last_name: 'Member',
+                email: 'board@example.com',
+            });
             const token = await generator.createAccessToken(manager);
 
-            const member = await generator.createUser({ first_name: 'Some', last_name: 'One', email: 'current@example.com' });
+            const member = await generator.createUser({
+                first_name: 'Some',
+                last_name: 'One',
+                email: 'current@example.com',
+            });
             await generator.createBodyMembership(body, member);
 
             const res = await request({
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -403,25 +423,29 @@ describe('User mail change', () => {
             expect(changes[0].old_confirmed_at).toBeNull();
 
             expect(mails.length).toEqual(2);
-            expect(mails).toContainEqual(expect.objectContaining({
-                to: 'new@example.com',
-                subject: constants.MAIL_SUBJECTS.MAIL_CHANGE,
-                template: 'mail_change.html',
-                parameters: { name: 'Some', surname: 'One', token: changes[0].value }
-            }));
-            expect(mails).toContainEqual(expect.objectContaining({
-                to: 'current@example.com',
-                subject: constants.MAIL_SUBJECTS.MAIL_CHANGE_OLD_CONFIRM,
-                template: 'mail_change_old_confirm.html',
-                parameters: {
-                    name: 'Some',
-                    surname: 'One',
-                    new_email: 'new@example.com',
-                    requester_name: 'Board Member',
-                    requester_body: 'AEGEE-Somewhere',
-                    token: changes[0].old_value
-                }
-            }));
+            expect(mails).toContainEqual(
+                expect.objectContaining({
+                    to: 'new@example.com',
+                    subject: constants.MAIL_SUBJECTS.MAIL_CHANGE,
+                    template: 'mail_change.html',
+                    parameters: { name: 'Some', surname: 'One', token: changes[0].value },
+                }),
+            );
+            expect(mails).toContainEqual(
+                expect.objectContaining({
+                    to: 'current@example.com',
+                    subject: constants.MAIL_SUBJECTS.MAIL_CHANGE_OLD_CONFIRM,
+                    template: 'mail_change_old_confirm.html',
+                    parameters: {
+                        name: 'Some',
+                        surname: 'One',
+                        new_email: 'new@example.com',
+                        requester_name: 'Board Member',
+                        requester_body: 'AEGEE-Somewhere',
+                        token: changes[0].old_value,
+                    },
+                }),
+            );
         });
 
         test('should name the bodies of the member in which the requester holds the permission', async () => {
@@ -433,7 +457,11 @@ describe('User mail change', () => {
             const otherBodyOfManager = await generator.createBody({ name: 'AEGEE-Fourth' });
 
             const manager = await generator.createUser();
-            const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'member' });
+            const permission = await generator.createPermission({
+                scope: 'local',
+                action: 'update',
+                object: 'member',
+            });
             for (const body of [secondBody, firstBody, otherBodyOfManager]) {
                 const circle = await generator.createCircle({ body_id: body.id });
                 await generator.createCircleMembership(circle, manager);
@@ -450,7 +478,7 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -464,9 +492,16 @@ describe('User mail change', () => {
 
             const body = await generator.createBody({ name: 'AEGEE-Somewhere' });
             const manager = await generator.createUser();
-            const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'member' });
+            const permission = await generator.createPermission({
+                scope: 'local',
+                action: 'update',
+                object: 'member',
+            });
             const parentCircle = await generator.createCircle();
-            const circle = await generator.createCircle({ body_id: body.id, parent_circle_id: parentCircle.id });
+            const circle = await generator.createCircle({
+                body_id: body.id,
+                parent_circle_id: parentCircle.id,
+            });
             await generator.createCircleMembership(circle, manager);
             await generator.createCirclePermission(parentCircle, permission);
             const token = await generator.createAccessToken(manager);
@@ -478,7 +513,7 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -493,13 +528,17 @@ describe('User mail change', () => {
 
             const manager = await createGlobalManager();
             const token = await generator.createAccessToken(manager);
-            const member = await generator.createUser({ first_name: 'Some', last_name: 'One', email: 'current@example.com' });
+            const member = await generator.createUser({
+                first_name: 'Some',
+                last_name: 'One',
+                email: 'current@example.com',
+            });
 
             const res = await request({
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -514,12 +553,14 @@ describe('User mail change', () => {
             expect(changes[0].requested_by).toEqual(manager.id);
 
             expect(mails.length).toEqual(1);
-            expect(mails[0]).toEqual(expect.objectContaining({
-                to: 'new@example.com',
-                subject: constants.MAIL_SUBJECTS.MAIL_CHANGE,
-                template: 'mail_change.html',
-                parameters: { name: 'Some', surname: 'One', token: changes[0].value }
-            }));
+            expect(mails[0]).toEqual(
+                expect.objectContaining({
+                    to: 'new@example.com',
+                    subject: constants.MAIL_SUBJECTS.MAIL_CHANGE,
+                    template: 'mail_change.html',
+                    parameters: { name: 'Some', surname: 'One', token: changes[0].value },
+                }),
+            );
         });
 
         test('should only need the new address for a holder of both the local and the global permission', async () => {
@@ -527,7 +568,11 @@ describe('User mail change', () => {
 
             const body = await generator.createBody();
             const manager = await createLocalManager(body);
-            const globalPermission = await generator.createPermission({ scope: 'global', action: 'update', object: 'member' });
+            const globalPermission = await generator.createPermission({
+                scope: 'global',
+                action: 'update',
+                object: 'member',
+            });
             const globalCircle = await generator.createCircle();
             await generator.createCircleMembership(globalCircle, manager);
             await generator.createCirclePermission(globalCircle, globalPermission);
@@ -540,7 +585,7 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -554,14 +599,18 @@ describe('User mail change', () => {
         test('should only need the new address for the member themselves', async () => {
             const mails = mock.captureMails();
 
-            const user = await generator.createUser({ first_name: 'Some', last_name: 'One', email: 'current@example.com' });
+            const user = await generator.createUser({
+                first_name: 'Some',
+                last_name: 'One',
+                email: 'current@example.com',
+            });
             const token = await generator.createAccessToken(user);
 
             const res = await request({
                 path: '/members/' + user.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -576,11 +625,13 @@ describe('User mail change', () => {
             expect(changes[0].requested_by).toBeNull();
 
             expect(mails.length).toEqual(1);
-            expect(mails[0]).toEqual(expect.objectContaining({
-                to: 'new@example.com',
-                template: 'mail_change.html',
-                parameters: { name: 'Some', surname: 'One', token: changes[0].value }
-            }));
+            expect(mails[0]).toEqual(
+                expect.objectContaining({
+                    to: 'new@example.com',
+                    template: 'mail_change.html',
+                    parameters: { name: 'Some', surname: 'One', token: changes[0].value },
+                }),
+            );
         });
 
         test('should only need the new address for a holder of the local permission changing their own email', async () => {
@@ -593,7 +644,7 @@ describe('User mail change', () => {
                 path: '/members/' + manager.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -619,7 +670,7 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -642,7 +693,7 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             const change = await MailChange.findOne({ where: { user_id: member.id } });
@@ -664,11 +715,13 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(503);
-            expect(res.body.message).toEqual('The mail could not be sent, so nothing was saved. Please try again later.');
+            expect(res.body.message).toEqual(
+                'The mail could not be sent, so nothing was saved. Please try again later.',
+            );
             expect(res.body.success).toEqual(false);
             expect(await MailChange.count()).toEqual(0);
         });
@@ -676,7 +729,11 @@ describe('User mail change', () => {
         test('should need the current address too regardless of when the member joined the body', async () => {
             const body = await generator.createBody();
             const manager = await createLocalManager(body);
-            const addPermission = await generator.createPermission({ scope: 'local', action: 'add_member', object: 'body' });
+            const addPermission = await generator.createPermission({
+                scope: 'local',
+                action: 'add_member',
+                object: 'body',
+            });
             const addCircle = await generator.createCircle({ body_id: body.id });
             await generator.createCircleMembership(addCircle, manager);
             await generator.createCirclePermission(addCircle, addPermission);
@@ -689,7 +746,7 @@ describe('User mail change', () => {
                 path: '/bodies/' + body.id + '/members',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: { user_id: member.id }
+                body: { user_id: member.id },
             });
             expect(addResponse.statusCode).toEqual(200);
 
@@ -697,7 +754,7 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
             expect(changeResponse.statusCode).toEqual(200);
             expect(changeResponse.body.data).toEqual({ needs_old_address_confirmation: true });
@@ -708,7 +765,7 @@ describe('User mail change', () => {
             const confirmResponse = await request({
                 path: '/confirm-email-change',
                 method: 'POST',
-                body: { token: change.value }
+                body: { token: change.value },
             });
             expect(confirmResponse.statusCode).toEqual(200);
             expect(confirmResponse.body.data).toEqual({ changed: false, waiting_for: 'old_email' });
@@ -723,7 +780,11 @@ describe('User mail change', () => {
 
             const body = await generator.createBody({ name: 'AEGEE-Somewhere' });
             const manager = await generator.createUser();
-            const permission = await generator.createPermission({ scope: 'join_request', action: 'update', object: 'member' });
+            const permission = await generator.createPermission({
+                scope: 'join_request',
+                action: 'update',
+                object: 'member',
+            });
             const circle = await generator.createCircle({ body_id: body.id });
             await generator.createCircleMembership(circle, manager);
             await generator.createCirclePermission(circle, permission);
@@ -736,7 +797,7 @@ describe('User mail change', () => {
                 path: '/members/' + applicant.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -751,22 +812,28 @@ describe('User mail change', () => {
     });
 
     describe('repeated requests', () => {
-        const requestChange = (token, member, newEmail) => request({
-            path: '/members/' + member.id + '/email',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': token.value },
-            body: { new_email: newEmail }
-        });
+        const requestChange = (token, member, newEmail) =>
+            request({
+                path: '/members/' + member.id + '/email',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: { new_email: newEmail },
+            });
 
-        const confirm = (token) => request({
-            path: '/confirm-email-change',
-            method: 'POST',
-            body: { token }
-        });
+        const confirm = (token) =>
+            request({
+                path: '/confirm-email-change',
+                method: 'POST',
+                body: { token },
+            });
 
         // Members of a circle of the body which has local:update:member, like board members.
         const createBoardMembers = async (body, count) => {
-            const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'member' });
+            const permission = await generator.createPermission({
+                scope: 'local',
+                action: 'update',
+                object: 'member',
+            });
             const circle = await generator.createCircle({ body_id: body.id });
             await generator.createCirclePermission(circle, permission);
 
@@ -787,7 +854,9 @@ describe('User mail change', () => {
             expect((await requestChange(token, user, 'first@example.com')).statusCode).toEqual(200);
             const first = await MailChange.findOne({ where: { user_id: user.id } });
 
-            expect((await requestChange(token, user, 'second@example.com')).statusCode).toEqual(200);
+            expect((await requestChange(token, user, 'second@example.com')).statusCode).toEqual(
+                200,
+            );
 
             const changes = await MailChange.findAll({ where: { user_id: user.id } });
             expect(changes.length).toEqual(1);
@@ -811,10 +880,14 @@ describe('User mail change', () => {
             const member = await generator.createUser({ email: 'current@example.com' });
             await generator.createBodyMembership(body, member);
 
-            expect((await requestChange(token, member, 'first@example.com')).statusCode).toEqual(200);
+            expect((await requestChange(token, member, 'first@example.com')).statusCode).toEqual(
+                200,
+            );
             const first = await MailChange.findOne({ where: { user_id: member.id } });
 
-            expect((await requestChange(token, member, 'second@example.com')).statusCode).toEqual(200);
+            expect((await requestChange(token, member, 'second@example.com')).statusCode).toEqual(
+                200,
+            );
 
             const changes = await MailChange.findAll({ where: { user_id: member.id } });
             expect(changes.length).toEqual(1);
@@ -849,7 +922,9 @@ describe('User mail change', () => {
             const token = await generator.createAccessToken(user);
 
             const responses = await Promise.all(
-                ['first', 'second', 'third', 'fourth'].map((name) => requestChange(token, user, name + '@example.com'))
+                ['first', 'second', 'third', 'fourth'].map((name) =>
+                    requestChange(token, user, name + '@example.com'),
+                ),
             );
 
             expect(responses.map((res) => res.statusCode)).toEqual([200, 200, 200, 200]);
@@ -868,17 +943,32 @@ describe('User mail change', () => {
             const otherMember = await generator.createUser();
             await generator.createBodyMembership(body, otherMember);
 
-            expect((await requestChange(memberToken, member, 'own@example.com')).statusCode).toEqual(200);
-            expect((await requestChange(otherManagerToken, member, 'other-manager@example.com')).statusCode).toEqual(200);
-            expect((await requestChange(managerToken, otherMember, 'other-member@example.com')).statusCode).toEqual(200);
-            expect((await requestChange(managerToken, member, 'first@example.com')).statusCode).toEqual(200);
-            expect((await requestChange(managerToken, member, 'second@example.com')).statusCode).toEqual(200);
+            expect(
+                (await requestChange(memberToken, member, 'own@example.com')).statusCode,
+            ).toEqual(200);
+            expect(
+                (await requestChange(otherManagerToken, member, 'other-manager@example.com'))
+                    .statusCode,
+            ).toEqual(200);
+            expect(
+                (await requestChange(managerToken, otherMember, 'other-member@example.com'))
+                    .statusCode,
+            ).toEqual(200);
+            expect(
+                (await requestChange(managerToken, member, 'first@example.com')).statusCode,
+            ).toEqual(200);
+            expect(
+                (await requestChange(managerToken, member, 'second@example.com')).statusCode,
+            ).toEqual(200);
 
-            const changes = await MailChange.findAll({ where: { user_id: member.id }, order: [['id', 'ASC']] });
+            const changes = await MailChange.findAll({
+                where: { user_id: member.id },
+                order: [['id', 'ASC']],
+            });
             expect(changes.map((change) => [change.requested_by, change.new_email])).toEqual([
                 [null, 'own@example.com'],
                 [otherManager.id, 'other-manager@example.com'],
-                [manager.id, 'second@example.com']
+                [manager.id, 'second@example.com'],
             ]);
 
             expect(await MailChange.count({ where: { user_id: otherMember.id } })).toEqual(1);
@@ -895,7 +985,7 @@ describe('User mail change', () => {
             path: '/members/' + otherUser.id + '/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'test@test.io' }
+            body: { new_email: 'test@test.io' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -916,7 +1006,10 @@ describe('User mail change', () => {
                 .post('/')
                 .reply(async (mockRequest) => {
                     const body = await mockRequest.json();
-                    await User.update({ about_me: `saved during mail ${mails.length + 1}` }, { where: { id: member.id } });
+                    await User.update(
+                        { about_me: `saved during mail ${mails.length + 1}` },
+                        { where: { id: member.id } },
+                    );
                     mails.push(body);
                     return [200, { success: true }];
                 });
@@ -933,7 +1026,7 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -952,7 +1045,7 @@ describe('User mail change', () => {
                 path: '/members/' + member.id + '/email',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { new_email: 'new@example.com' }
+                body: { new_email: 'new@example.com' },
             });
 
             const mails = mailerThatSavesTheMember(member);
@@ -960,7 +1053,7 @@ describe('User mail change', () => {
             const res = await request({
                 path: '/confirm-email-change',
                 method: 'POST',
-                body: { token: requestMails[0].parameters.token }
+                body: { token: requestMails[0].parameters.token },
             });
 
             expect(res.statusCode).toEqual(200);

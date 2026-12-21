@@ -26,7 +26,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/2147483647',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -47,7 +47,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: '' }
+            body: { name: '' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -67,7 +67,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -88,7 +88,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -111,7 +111,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { autojoin_body_id: body.id }
+            body: { autojoin_body_id: body.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -122,11 +122,11 @@ describe('Campaign editing', () => {
     });
 
     test.each([
-        ['does not exist', 2147483647],
+        ['does not exist', 2_147_483_647],
         ['is a text that is not a number', 'abc'],
         ['is a list', [1]],
         ['is an object', { id: 1 }],
-        ['is a fraction', 1.5]
+        ['is a fraction', 1.5],
     ])('should fail if the body that new members join %s', async (name, value) => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
@@ -139,11 +139,14 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'Renamed', autojoin_body_id: value }
+            body: { name: 'Renamed', autojoin_body_id: value },
         });
 
         expect(res.statusCode).toEqual(422);
-        expect(res.body).toEqual({ success: false, errors: { autojoin_body_id: ['The body does not exist.'] } });
+        expect(res.body).toEqual({
+            success: false,
+            errors: { autojoin_body_id: ['The body does not exist.'] },
+        });
 
         const campaignFromDb = await Campaign.findByPk(campaign.id);
         expect(campaignFromDb.autojoin_body_id).toEqual(body.id);
@@ -163,7 +166,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { autojoin_body_id: String(otherBody.id) }
+            body: { autojoin_body_id: String(otherBody.id) },
         });
 
         expect(changed.statusCode).toEqual(200);
@@ -173,7 +176,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { autojoin_body_id: null }
+            body: { autojoin_body_id: null },
         });
 
         expect(unset.statusCode).toEqual(200);
@@ -193,7 +196,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { autojoin_body_id: String(otherBody.id) }
+            body: { autojoin_body_id: String(otherBody.id) },
         });
 
         expect(changed.statusCode).toEqual(200);
@@ -204,7 +207,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { autojoin_body_id: null }
+            body: { autojoin_body_id: null },
         });
 
         expect(unset.statusCode).toEqual(200);
@@ -224,7 +227,7 @@ describe('Campaign editing', () => {
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { url: 'Summer-University' }
+            body: { url: 'Summer-University' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -239,13 +242,16 @@ describe('Campaign editing', () => {
         const token = await generator.createAccessToken(user);
         await generator.createPermission({ scope: 'global', action: 'update', object: 'campaign' });
 
-        const campaign = await generator.createCampaign({ url: 'winter-university', name: 'Winter' });
+        const campaign = await generator.createCampaign({
+            url: 'winter-university',
+            name: 'Winter',
+        });
 
         const res = await request({
             path: '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { url: 'winter-university', name: 'Winter University' }
+            body: { url: 'winter-university', name: 'Winter University' },
         });
 
         expect(res.statusCode).toEqual(200);

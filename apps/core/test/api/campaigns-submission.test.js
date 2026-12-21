@@ -30,7 +30,7 @@ describe('Campaign submission', () => {
             path: '/signup/asdasdas',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(404);
@@ -47,7 +47,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(403);
@@ -64,7 +64,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -82,7 +82,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -100,7 +100,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -118,7 +118,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -136,7 +136,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -154,7 +154,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -172,7 +172,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -184,15 +184,18 @@ describe('Campaign submission', () => {
     test('should refuse a password that is not a text', async () => {
         const campaign = await generator.createCampaign();
 
-        for (const password of [12345678, 12345678901, 2147483648, 1e300]) {
+        for (const password of [12_345_678, 12_345_678_901, 2_147_483_648, 1e300]) {
             const res = await request({
                 path: '/signup/' + campaign.url,
                 method: 'POST',
-                body: generator.generateUser({ password })
+                body: generator.generateUser({ password }),
             });
 
-            expect({ password, status: res.statusCode, fields: Object.keys(res.body.errors || {}) })
-                .toEqual({ password, status: 422, fields: ['password'] });
+            expect({
+                password,
+                status: res.statusCode,
+                fields: Object.keys(res.body.errors || {}),
+            }).toEqual({ password, status: 422, fields: ['password'] });
             expect(res.body.errors.password).toContain('Password should be a text.');
         }
 
@@ -207,7 +210,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -225,7 +228,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -243,7 +246,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -262,7 +265,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -280,7 +283,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -291,8 +294,8 @@ describe('Campaign submission', () => {
         const membershipFromDb = await BodyMembership.findOne({
             where: {
                 body_id: body.id,
-                user_id: res.body.data.id
-            }
+                user_id: res.body.data.id,
+            },
         });
 
         expect(membershipFromDb).not.toEqual(null);
@@ -306,7 +309,7 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -322,15 +325,15 @@ describe('Campaign submission', () => {
 
         const requestsMock = mock.mockAll({
             mailer: {
-                body: (body) => body.to === user.email.toLowerCase()
-            }
+                body: (body) => body.to === user.email.toLowerCase(),
+            },
         });
 
         const res = await request({
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -351,11 +354,13 @@ describe('Campaign submission', () => {
             path: '/signup/' + campaign.url,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(503);
-        expect(res.body.message).toEqual('The mail could not be sent, so nothing was saved. Please try again later.');
+        expect(res.body.message).toEqual(
+            'The mail could not be sent, so nothing was saved. Please try again later.',
+        );
         expect(res.body.success).toEqual(false);
         expect(res.body).toHaveProperty('message');
         expect(res.body).not.toHaveProperty('data');
@@ -368,32 +373,36 @@ describe('Campaign submission', () => {
             password: 'a-secret-password',
             superadmin: true,
             active: false,
-            mail_confirmed_at: new Date()
+            mail_confirmed_at: new Date(),
         });
 
         const res = await request({
             path: '/signup/' + campaign.url,
             method: 'POST',
-            body: user
+            body: user,
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data).not.toHaveProperty('password');
         expect(JSON.stringify(res.body)).not.toContain('a-secret-password');
 
-        const userFromDb = await User.scope('withPassword').findOne({ where: { email: 'new.member@example.com' } });
+        const userFromDb = await User.scope('withPassword').findOne({
+            where: { email: 'new.member@example.com' },
+        });
         expect(JSON.stringify(res.body)).not.toContain(userFromDb.password);
 
         // What a member can't choose is not taken from the request.
-        expect(res.body.data).toEqual(expect.objectContaining({
-            id: userFromDb.id,
-            email: 'new.member@example.com',
-            notification_email: 'new.member@example.com',
-            superadmin: false,
-            active: true,
-            mail_confirmed_at: null,
-            campaign_id: campaign.id
-        }));
+        expect(res.body.data).toEqual(
+            expect.objectContaining({
+                id: userFromDb.id,
+                email: 'new.member@example.com',
+                notification_email: 'new.member@example.com',
+                superadmin: false,
+                active: true,
+                mail_confirmed_at: null,
+                campaign_id: campaign.id,
+            }),
+        );
     });
 
     describe('an email or username that is taken', () => {
@@ -404,7 +413,7 @@ describe('Campaign submission', () => {
             const res = await request({
                 path: '/signup/' + campaign.url,
                 method: 'POST',
-                body: generator.generateUser(fields)
+                body: generator.generateUser(fields),
             });
 
             return { res, mails };
@@ -413,14 +422,17 @@ describe('Campaign submission', () => {
         test.each([
             ['the same', 'taken@example.com'],
             ['in another case', 'Taken@Example.COM'],
-            ['with spaces around it', '  taken@example.com  ']
+            ['with spaces around it', '  taken@example.com  '],
         ])('should fail if the email is taken (%s)', async (name, email) => {
             const existing = await generator.createUser({ email: 'taken@example.com' });
 
             const { res, mails } = await signUp({ email });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({ success: false, errors: { email: ['email must be unique'] } });
+            expect(res.body).toEqual({
+                success: false,
+                errors: { email: ['email must be unique'] },
+            });
 
             const users = await User.findAll();
             expect(users.map((user) => user.id)).toEqual([existing.id]);
@@ -431,14 +443,17 @@ describe('Campaign submission', () => {
         test.each([
             ['the same', 'john'],
             ['in another case', 'John'],
-            ['with spaces around it', ' john ']
+            ['with spaces around it', ' john '],
         ])('should fail if the username is taken (%s)', async (name, username) => {
             const existing = await generator.createUser({ username: 'john' });
 
             const { res, mails } = await signUp({ username });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({ success: false, errors: { username: ['username must be unique'] } });
+            expect(res.body).toEqual({
+                success: false,
+                errors: { username: ['username must be unique'] },
+            });
 
             const users = await User.findAll();
             expect(users.map((user) => user.id)).toEqual([existing.id]);
@@ -459,7 +474,7 @@ describe('Campaign submission', () => {
     test.each([
         ['has no domain', 'not-an-email'],
         ['has no name', '@example.com'],
-        ['has a space in it', 'some one@example.com']
+        ['has a space in it', 'some one@example.com'],
     ])('should fail if the email %s', async (name, email) => {
         const campaign = await generator.createCampaign({});
         const mails = mock.captureMails();
@@ -467,7 +482,7 @@ describe('Campaign submission', () => {
         const res = await request({
             path: '/signup/' + campaign.url,
             method: 'POST',
-            body: generator.generateUser({ email })
+            body: generator.generateUser({ email }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -485,7 +500,12 @@ describe('Campaign submission', () => {
         const res = await request({
             path: '/signup/' + campaign.url,
             method: 'POST',
-            body: generator.generateUser({ username: '1234', email: 'not-an-email', password: 'short', first_name: '!@#' })
+            body: generator.generateUser({
+                username: '1234',
+                email: 'not-an-email',
+                password: 'short',
+                first_name: '!@#',
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -495,8 +515,8 @@ describe('Campaign submission', () => {
                 username: ['Username should have at least 1 letter.'],
                 email: ['Email should be valid.'],
                 password: ['Password should be at least 8 characters long.'],
-                first_name: ['First name should only contain letters, spaces and dashes.']
-            }
+                first_name: ['First name should only contain letters, spaces and dashes.'],
+            },
         });
 
         expect(await User.count()).toEqual(0);
@@ -512,7 +532,11 @@ describe('Campaign submission', () => {
         const res = await request({
             path: '/signup/' + campaign.url,
             method: 'POST',
-            body: generator.generateUser({ first_name: ' Some ', last_name: 'One', email: 'Some.One@Example.com' })
+            body: generator.generateUser({
+                first_name: ' Some ',
+                last_name: 'One',
+                email: 'Some.One@Example.com',
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -524,16 +548,18 @@ describe('Campaign submission', () => {
         expect(confirmations[0].is_expired).toEqual(false);
 
         // What the mailer gets: the member's address and name as stored, and the token of the confirmation.
-        expect(mails).toEqual([{
-            to: 'some.one@example.com',
-            subject: constants.MAIL_SUBJECTS.MAIL_CONFIRMATION,
-            template: 'confirm_email.html',
-            parameters: {
-                name: 'Some',
-                surname: 'One',
-                token: confirmations[0].value
-            }
-        }]);
+        expect(mails).toEqual([
+            {
+                to: 'some.one@example.com',
+                subject: constants.MAIL_SUBJECTS.MAIL_CONFIRMATION,
+                template: 'confirm_email.html',
+                parameters: {
+                    name: 'Some',
+                    surname: 'One',
+                    token: confirmations[0].value,
+                },
+            },
+        ]);
 
         // The token is only in the mail.
         expect(JSON.stringify(res.body)).not.toContain(confirmations[0].value);
@@ -546,11 +572,12 @@ describe('Campaign submission', () => {
 
         await request({ path: '/signup/' + campaign.url, method: 'POST', body: user });
 
-        const login = () => request({
-            path: '/login',
-            method: 'POST',
-            body: { username: user.email, password: 'a-secret-password' }
-        });
+        const login = () =>
+            request({
+                path: '/login',
+                method: 'POST',
+                body: { username: user.email, password: 'a-secret-password' },
+            });
 
         const before = await login();
         expect(before.statusCode).toEqual(403);
@@ -559,7 +586,7 @@ describe('Campaign submission', () => {
         const confirmed = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: mails[0].parameters.token }
+            body: { token: mails[0].parameters.token },
         });
         expect(confirmed.statusCode).toEqual(200);
 
@@ -573,7 +600,7 @@ describe('Campaign submission', () => {
         const res = await request({
             path: '/signup/' + campaign.id,
             method: 'POST',
-            body: generator.generateUser()
+            body: generator.generateUser(),
         });
 
         expect(res.statusCode).toEqual(404);
@@ -588,7 +615,7 @@ describe('Campaign submission', () => {
         const res = await request({
             path: '/signup/' + campaign.url,
             method: 'POST',
-            body: generator.generateUser()
+            body: generator.generateUser(),
         });
 
         expect(res.statusCode).toEqual(403);

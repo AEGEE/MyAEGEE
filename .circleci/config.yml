@@ -83,7 +83,7 @@ jobs:
       - image: cimg/node:26.13.1
     steps:
       - checkout
-      # One root install: the lockfile resolves core's ajv, yaml, express, eslint and
+      # One root install: the lockfile resolves core's ajv, yaml, express and
       # istanbul-lib-coverage for the helpers and their tests, and e2e's TypeScript for
       # openapi-typescript. Use the shared pnpm store cache keyed by the lockfile.
       - node/install-pnpm:
@@ -208,29 +208,6 @@ jobs:
       - setup_remote_docker:
           version: default
       - run: docker-compose --project-directory . -f apps/core/docker/docker-compose.yml -f apps/core/docker/docker-compose.dev.yml build --no-cache core
-  core-eslint:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - node/install-pnpm:
-          version: "12.28.0"
-      - node/install-packages:
-          pkg-manager: pnpm
-          app-dir: ~/project
-          cache-version: pnpm-phase1-review-v1
-          cache-path: ~/.local/share/pnpm/store
-          override-ci-command: pnpm install --frozen-lockfile
-      - run: mkdir -p ~/reports
-      - run:
-          name: Run core eslint
-          working_directory: ~/project/apps/core
-          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
-      - store_test_results:
-          path: ~/reports
-      - store_artifacts:
-          path: ~/reports
   core-audit:
     docker:
       - image: cimg/node:26.13.1
@@ -469,29 +446,6 @@ jobs:
       - setup_remote_docker:
           version: default
       - run: docker-compose --project-directory . -f apps/discounts/docker/docker-compose.yml -f apps/discounts/docker/docker-compose.dev.yml build --no-cache discounts
-  discounts-eslint:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - node/install-pnpm:
-          version: "12.28.0"
-      - node/install-packages:
-          pkg-manager: pnpm
-          app-dir: ~/project
-          cache-version: pnpm-phase1-review-v1
-          cache-path: ~/.local/share/pnpm/store
-          override-ci-command: pnpm install --frozen-lockfile --filter discounts...
-      - run: mkdir -p ~/reports
-      - run:
-          name: Run discounts eslint
-          working_directory: ~/project/apps/discounts
-          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
-      - store_test_results:
-          path: ~/reports
-      - store_artifacts:
-          path: ~/reports
   discounts-audit:
     docker:
       - image: cimg/node:26.13.1
@@ -751,29 +705,6 @@ jobs:
       - setup_remote_docker:
           version: default
       - run: docker-compose --project-directory . -f apps/events/docker/docker-compose.yml -f apps/events/docker/docker-compose.dev.yml build --no-cache events
-  events-eslint:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - node/install-pnpm:
-          version: "12.28.0"
-      - node/install-packages:
-          pkg-manager: pnpm
-          app-dir: ~/project
-          cache-version: pnpm-phase1-review-v1
-          cache-path: ~/.local/share/pnpm/store
-          override-ci-command: pnpm install --frozen-lockfile
-      - run: mkdir -p ~/reports
-      - run:
-          name: Run events eslint
-          working_directory: ~/project/apps/events
-          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
-      - store_test_results:
-          path: ~/reports
-      - store_artifacts:
-          path: ~/reports
   events-audit:
     docker:
       - image: cimg/node:26.13.1
@@ -956,6 +887,40 @@ jobs:
       - setup_remote_docker:
           version: default
       - run: docker-compose --project-directory . -f apps/frontend/docker/docker-compose.yml -f apps/frontend/docker/docker-compose.dev.yml build --no-cache frontend
+  oxlint:
+    docker:
+      - image: cimg/node:26.13.1
+    resource_class: large
+    steps:
+      - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
+      - run:
+          name: Run Oxlint on backend-owned trees
+          command: pnpm run lint:ox
+  oxfmt:
+    docker:
+      - image: cimg/node:26.13.1
+    resource_class: large
+    steps:
+      - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
+      - node/install-packages:
+          pkg-manager: pnpm
+          app-dir: ~/project
+          cache-version: pnpm-phase1-review-v1
+          cache-path: ~/.local/share/pnpm/store
+          override-ci-command: pnpm install --frozen-lockfile
+      - run:
+          name: Check backend formatting with oxfmt
+          command: pnpm run format:check
   frontend-eslint:
     docker:
       - image: cimg/node:26.13.1
@@ -1518,29 +1483,6 @@ jobs:
       - setup_remote_docker:
           version: default
       - run: docker-compose --project-directory . -f apps/network/docker/docker-compose.yml -f apps/network/docker/docker-compose.dev.yml build --no-cache network
-  network-eslint:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - node/install-pnpm:
-          version: "12.28.0"
-      - node/install-packages:
-          pkg-manager: pnpm
-          app-dir: ~/project
-          cache-version: pnpm-phase1-review-v1
-          cache-path: ~/.local/share/pnpm/store
-          override-ci-command: pnpm install --frozen-lockfile
-      - run: mkdir -p ~/reports
-      - run:
-          name: Run network eslint
-          working_directory: ~/project/apps/network
-          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
-      - store_test_results:
-          path: ~/reports
-      - store_artifacts:
-          path: ~/reports
   network-audit:
     docker:
       - image: cimg/node:26.13.1
@@ -1780,29 +1722,6 @@ jobs:
       - setup_remote_docker:
           version: default
       - run: docker-compose --project-directory . -f apps/statutory/docker/docker-compose.yml -f apps/statutory/docker/docker-compose.dev.yml build --no-cache statutory
-  statutory-eslint:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - node/install-pnpm:
-          version: "12.28.0"
-      - node/install-packages:
-          pkg-manager: pnpm
-          app-dir: ~/project
-          cache-version: pnpm-phase1-review-v1
-          cache-path: ~/.local/share/pnpm/store
-          override-ci-command: pnpm install --frozen-lockfile
-      - run: mkdir -p ~/reports
-      - run:
-          name: Run statutory eslint
-          working_directory: ~/project/apps/statutory
-          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
-      - store_test_results:
-          path: ~/reports
-      - store_artifacts:
-          path: ~/reports
   statutory-audit:
     docker:
       - image: cimg/node:26.13.1
@@ -2062,29 +1981,6 @@ jobs:
       - setup_remote_docker:
           version: default
       - run: docker-compose --project-directory . -f apps/summeruniversity/docker/docker-compose.yml -f apps/summeruniversity/docker/docker-compose.dev.yml build --no-cache summeruniversity
-  summeruniversity-eslint:
-    docker:
-      - image: cimg/node:26.13.1
-    resource_class: large
-    steps:
-      - checkout
-      - node/install-pnpm:
-          version: "12.28.0"
-      - node/install-packages:
-          pkg-manager: pnpm
-          app-dir: ~/project
-          cache-version: pnpm-phase1-review-v1
-          cache-path: ~/.local/share/pnpm/store
-          override-ci-command: pnpm install --frozen-lockfile
-      - run: mkdir -p ~/reports
-      - run:
-          name: Run summeruniversity eslint
-          working_directory: ~/project/apps/summeruniversity
-          command: pnpm run lint --format junit --output-file ~/reports/eslint.xml
-      - store_test_results:
-          path: ~/reports
-      - store_artifacts:
-          path: ~/reports
   summeruniversity-audit:
     docker:
       - image: cimg/node:26.13.1
@@ -2480,9 +2376,6 @@ workflows:
   lint-dockerfile:
     jobs:
       - hadolint
-  core-linters:
-    jobs:
-      - core-eslint
   core-build:
     jobs:
       - core-build:
@@ -2511,9 +2404,6 @@ workflows:
               only: stable
     jobs:
       - core-audit
-  discounts-linters:
-    jobs:
-      - discounts-eslint
   discounts-build:
     jobs:
       - discounts-build:
@@ -2541,9 +2431,6 @@ workflows:
               only: stable
     jobs:
       - discounts-audit
-  events-linters:
-    jobs:
-      - events-eslint
   events-build:
     jobs:
       - events-build:
@@ -2577,6 +2464,10 @@ workflows:
               only: stable
     jobs:
       - events-audit
+  backend-linters:
+    jobs:
+      - oxlint
+      - oxfmt
   frontend-linters:
     jobs:
       - frontend-eslint
@@ -2602,9 +2493,6 @@ workflows:
               only: stable
     jobs:
       - frontend-audit
-  network-linters:
-    jobs:
-      - network-eslint
   network-build:
     jobs:
       - network-build:
@@ -2632,9 +2520,6 @@ workflows:
               only: stable
     jobs:
       - network-audit
-  statutory-linters:
-    jobs:
-      - statutory-eslint
   statutory-build:
     jobs:
       - statutory-build:
@@ -2684,9 +2569,6 @@ workflows:
           filters:
             branches:
               only: stable
-  summeruniversity-linters:
-    jobs:
-      - summeruniversity-eslint
   summeruniversity-build:
     jobs:
       - summeruniversity-build:

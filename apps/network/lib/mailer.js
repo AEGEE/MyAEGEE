@@ -5,12 +5,14 @@ const config = require('../config');
 const post = async (options) => {
     try {
         return await request(options);
-    } catch (err) {
-        if (err.name === 'TimeoutError') {
-            throw new Error(`The mailer did not answer within ${options.timeout} ms`);
+    } catch (error) {
+        if (error.name === 'TimeoutError') {
+            throw new Error(`The mailer did not answer within ${options.timeout} ms`, {
+                cause: error,
+            });
         }
 
-        throw err;
+        throw error;
     }
 };
 
@@ -26,9 +28,9 @@ module.exports.sendMail = async (options) => {
             subject: options.subject,
             template: options.template,
             parameters: options.parameters,
-            reply_to: options.reply_to
+            reply_to: options.reply_to,
         },
-        fullResponse: true
+        fullResponse: true,
     });
 
     const mailerBody = response.body;

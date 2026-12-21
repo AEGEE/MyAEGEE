@@ -48,6 +48,16 @@ git commit -m "feat(core)!: migrate to PostgreSQL 17
 BREAKING CHANGE: PostgreSQL 15 is no longer supported"
 ```
 
+### Pre-commit hooks
+
+Root Husky runs `lint-staged` on commit:
+
+- Backend and helper JS: Oxlint (`--fix`) then oxfmt
+- Frontend JS/Vue: the frontend ESLint config
+- e2e JS/TS: the e2e ESLint config (custom rules included)
+
+Commit messages are validated by `commitlint` in the same hook set.
+
 ### Commit Validation
 
 Commits are validated by `commitlint` via a git hook. If your commit fails validation:
@@ -143,11 +153,17 @@ host supports it.
 Run checks from the root, selecting a service when appropriate:
 
 ```sh
+pnpm run lint:ox
+pnpm run format:check
 pnpm lint
 pnpm run openapi:check
 pnpm --filter frontend run build
 pnpm run test:backend
 ```
+
+`pnpm lint` runs Oxlint on backend-owned trees, then the remaining ESLint packages
+(`frontend` and `myaegee-e2e`). Backend formatting is `pnpm run format` /
+`pnpm run format:check`.
 
 Backend tests recreate test databases; use a dedicated local PostgreSQL server.
 See [testing instructions](docs/testing/running.md) for setup, Windows commands,

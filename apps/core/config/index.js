@@ -5,16 +5,16 @@ const config = {
         port: 8084,
         postgres: {
             host: process.env.DB_HOST || 'postgres-core',
-            port: parseInt(process.env.DB_PORT, 10) || 5432,
+            port: Number.parseInt(process.env.DB_PORT, 10) || 5432,
             username: process.env.DB_USERNAME || 'postgres',
             password: process.env.PG_PASSWORD || '5ecr3t',
-            database: process.env.DB_DATABASE || 'core'
+            database: process.env.DB_DATABASE || 'core',
         },
         mailer: {
             url: 'http://mailer',
             port: 4000,
             // How long a mail may take; after that the request fails like any mailer error.
-            timeout: 10 * 1000 // 10 seconds
+            timeout: 10 * 1000, // 10 seconds
         },
         listserv_email: process.env.LISTSERV_EMAIL || 'listserv@example.com',
         listserv_endpoint: process.env.LISTSERV_ENDPOINT || 'https://lists.example.com/subscribe',
@@ -26,19 +26,17 @@ const config = {
             max_files: 3,
             rate_limit: {
                 window_ms: 60 * 60 * 1000, // 1 hour
-                max: 10
-            }
+                max: 10,
+            },
         },
         // How long a request waits for another request that holds a lock on the same data
         // (the same refresh token, the email changes of the same member) before it answers 503.
         // Each waiting request holds a database connection.
         lock_timeout: 3 * 1000, // 3 seconds
-        google_workspace_notifications: [
-            'workspace-admins@aegee.eu'
-        ],
+        google_workspace_notifications: ['workspace-admins@aegee.eu'],
         logger: {
             silent: false,
-            level: process.env.LOGLEVEL || 'info'
+            level: process.env.LOGLEVEL || 'info',
         },
         host: process.env.HOST || 'localhost',
         media_dir: '/usr/app/media',
@@ -50,7 +48,7 @@ const config = {
             refresh_token_grace_period: 30, // 30 seconds
             mail_confirmation: 48 * 60 * 60, // 48 hours,
             mail_change: 48 * 60 * 60, // 48 hours,
-            password_reset: 24 * 60 * 60 // 24 hours
+            password_reset: 24 * 60 * 60, // 24 hours
         },
         filter_fields: [
             'token',
@@ -59,50 +57,48 @@ const config = {
             'access_token',
             'refresh_token',
             'bugsnag_key',
-            'cookie'
+            'cookie',
         ],
-        bugsnag_key: process.env.BUGSNAG_KEY || ''
+        bugsnag_key: process.env.BUGSNAG_KEY || '',
     },
-    development: {
-
-    },
+    development: {},
     // End-to-end tests: services run as plain Node processes on localhost (see e2e/README.md).
     e2e: {
-        port: Number(process.env.E2E_PORT) || 18084,
+        port: Number(process.env.E2E_PORT) || 18_084,
         postgres: {
             host: process.env.DB_HOST || 'localhost',
             username: process.env.DB_USERNAME || 'postgres',
-            database: process.env.E2E_DB_NAME || 'core-e2e'
+            database: process.env.E2E_DB_NAME || 'core-e2e',
         },
         mailer: {
             url: 'http://localhost',
-            port: Number(process.env.E2E_MAILER_PORT) || 18090
+            port: Number(process.env.E2E_MAILER_PORT) || 18_090,
         },
         logger: {
-            level: process.env.LOGLEVEL || 'warn'
+            level: process.env.LOGLEVEL || 'warn',
         },
         media_dir: `${process.env.E2E_MEDIA_ROOT || '/tmp/myaegee-e2e'}/core-media`,
         salt_rounds: 4,
-        bugsnag_key: '00000000000000000000000000000000' // valid format; reporting is disabled in e2e
+        bugsnag_key: '00000000000000000000000000000000', // valid format; reporting is disabled in e2e
     },
     test: {
-        port: parseInt(process.env.TEST_PORT, 10) || 8085,
+        port: Number.parseInt(process.env.TEST_PORT, 10) || 8085,
         postgres: {
             host: 'localhost',
-            database: 'core-testing'
+            database: 'core-testing',
         },
         logger: {
-            silent: (typeof process.env.ENABLE_LOGGING !== 'undefined') ? (!process.env.ENABLE_LOGGING) : true
+            silent: process.env.ENABLE_LOGGING === undefined ? true : !process.env.ENABLE_LOGGING,
         },
         media_dir: './tmp_upload',
         salt_rounds: 4,
-        bugsnag_key: 'CHANGEME'
-    }
+        bugsnag_key: 'CHANGEME',
+    },
 };
 
 // Assuming by default that we run in 'development' environment, if no
 // NODE_ENV is specified.
-process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+process.env.NODE_ENV ||= 'development';
 const env = process.env.NODE_ENV;
 
 // The config.json file can contain a 'default' field and some environment

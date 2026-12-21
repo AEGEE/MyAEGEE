@@ -40,7 +40,10 @@ exports.mockCore = (options) => {
         return nock(config.core.url + ':' + config.core.port)
             .persist()
             .get('/members/me')
-            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'oms-core-valid-not-superadmin.json'));
+            .replyWithFile(
+                200,
+                path.join(__dirname, '..', 'assets', 'oms-core-valid-not-superadmin.json'),
+            );
     }
 
     if (options.eventApplicationBanned) {
@@ -52,9 +55,9 @@ exports.mockCore = (options) => {
                 data: {
                     ...regularUser,
                     event_application_ban: {
-                        ban_until: new Date(Date.now() + 10 * 365 * 24 * 60 * 60 * 1000)
-                    }
-                }
+                        ban_until: new Date(Date.now() + 10 * 365 * 24 * 60 * 60 * 1000),
+                    },
+                },
             });
     }
 
@@ -107,7 +110,7 @@ exports.mockCoreMainPermissions = (options) => {
             .get('/my_permissions')
             .reply(200, {
                 success: true,
-                data: options.combined.map((combined) => ({ combined }))
+                data: options.combined.map((combined) => ({ combined })),
             });
     }
 
@@ -117,7 +120,7 @@ exports.mockCoreMainPermissions = (options) => {
             .get('/my_permissions')
             .reply(200, {
                 success: true,
-                data: [{ combined: 'global:update_application_ban:member' }]
+                data: [{ combined: 'global:update_application_ban:member' }],
             });
     }
 
@@ -166,7 +169,10 @@ exports.mockCoreApprovePermissions = (options) => {
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .post('/my_permissions')
-        .replyWithFile(200, path.join(__dirname, '..', 'assets', 'oms-core-approve-permissions-full.json'));
+        .replyWithFile(
+            200,
+            path.join(__dirname, '..', 'assets', 'oms-core-approve-permissions-full.json'),
+        );
 };
 
 exports.mockCoreMember = (options) => {
@@ -201,10 +207,19 @@ exports.mockCoreMember = (options) => {
             .reply((mockRequest) => {
                 const uri = new URL(mockRequest.url).pathname;
                 const id = Number(uri.split('/')[2]);
-                return [200, {
-                    success: true,
-                    data: { ...regularUser, id, first_name: 'Member' + id, last_name: 'Mocked', bodies: options.bodies }
-                }];
+                return [
+                    200,
+                    {
+                        success: true,
+                        data: {
+                            ...regularUser,
+                            id,
+                            first_name: 'Member' + id,
+                            last_name: 'Mocked',
+                            bodies: options.bodies,
+                        },
+                    },
+                ];
             });
     }
 
@@ -380,7 +395,10 @@ exports.mockCorePermissionMembers = (options) => {
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .get(/\/permissions\/[0-9].*\/members/)
-        .replyWithFile(200, path.join(__dirname, '..', 'assets', 'oms-core-permissions-members.json'));
+        .replyWithFile(
+            200,
+            path.join(__dirname, '..', 'assets', 'oms-core-permissions-members.json'),
+        );
 };
 
 exports.mockAll = (options = {}) => {
@@ -388,11 +406,15 @@ exports.mockAll = (options = {}) => {
     const omscoreStub = exports.mockCore(options.core || {});
     const omsPermissionsStub = exports.mockCorePermissions(options.permissions || {});
     const omsMainPermissionsStub = exports.mockCoreMainPermissions(options.mainPermissions || {});
-    const omsApprovePermissionsStub = exports.mockCoreApprovePermissions(options.approvePermissions || {});
+    const omsApprovePermissionsStub = exports.mockCoreApprovePermissions(
+        options.approvePermissions || {},
+    );
     const omsCoreMemberStub = exports.mockCoreMember(options.member || {});
     const omsCoreBodyStub = exports.mockCoreBody(options.body || {});
     const omsCoreLoginStub = exports.mockCoreLogin(options.login || {});
-    const omsCorePermissionMembersStub = exports.mockCorePermissionMembers(options.permissionMembers || {});
+    const omsCorePermissionMembersStub = exports.mockCorePermissionMembers(
+        options.permissionMembers || {},
+    );
     const omsMailerStub = exports.mockMailer(options.mailer || {});
 
     return {
@@ -404,13 +426,15 @@ exports.mockAll = (options = {}) => {
         omsCoreBodyStub,
         omsCoreLoginStub,
         omsCorePermissionMembersStub,
-        omsMailerStub
+        omsMailerStub,
     };
 };
 
 // Collects the body of every request to the mailer stub returned by mockMailer() or mockAll().
 exports.captureMails = (mailerStub) => {
     const mails = [];
-    mailerStub.on('request', (req, interceptor, requestBody) => mails.push(JSON.parse(requestBody)));
+    mailerStub.on('request', (req, interceptor, requestBody) =>
+        mails.push(JSON.parse(requestBody)),
+    );
     return mails;
 };

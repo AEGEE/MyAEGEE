@@ -15,7 +15,7 @@ describe('Core client', () => {
         request.mockResolvedValue(validUserBody);
 
         const body = await core.getMyProfile({
-            headers: { 'x-auth-token': 'typed-token' }
+            headers: { 'x-auth-token': 'typed-token' },
         });
 
         expect(body).toEqual(validUserBody);
@@ -25,8 +25,8 @@ describe('Core client', () => {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-Auth-Token': 'typed-token',
-                'X-Service': 'discounts'
-            }
+                'X-Service': 'discounts',
+            },
         });
     });
 
@@ -34,7 +34,7 @@ describe('Core client', () => {
         request.mockResolvedValue(fullPermissionsBody);
 
         const body = await core.getMyPermissions({
-            headers: { 'x-auth-token': 'typed-token' }
+            headers: { 'x-auth-token': 'typed-token' },
         });
 
         expect(body).toEqual(fullPermissionsBody);
@@ -44,8 +44,8 @@ describe('Core client', () => {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-Auth-Token': 'typed-token',
-                'X-Service': 'discounts'
-            }
+                'X-Service': 'discounts',
+            },
         });
     });
 });

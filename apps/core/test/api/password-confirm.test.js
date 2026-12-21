@@ -21,7 +21,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: '1', password: 'testtest' }
+            body: { token: '1', password: 'testtest' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -34,7 +34,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(404);
@@ -50,7 +50,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value }
+            body: { token: reset.value },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -67,7 +67,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'short' }
+            body: { token: reset.value, password: 'short' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -84,7 +84,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'short' }
+            body: { token: reset.value, password: 'short' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -100,7 +100,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'testtest' }
+            body: { token: reset.value, password: 'testtest' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -128,7 +128,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'testtest' }
+            body: { token: reset.value, password: 'testtest' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -146,7 +146,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: '\t\t\t   \t' + reset.value + '\t     \t', password: 'testtest' }
+            body: { token: '\t\t\t   \t' + reset.value + '\t     \t', password: 'testtest' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -159,7 +159,7 @@ describe('Password confirm', () => {
         ['a number', 5],
         ['a list', ['a']],
         ['an object', { a: 1 }],
-        ['a boolean', true]
+        ['a boolean', true],
     ])('should return 404 if the token is %s', async (name, value) => {
         const user = await generator.createUser();
         await generator.createPasswordReset(user);
@@ -167,7 +167,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: value, password: 'testtest' }
+            body: { token: value, password: 'testtest' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -176,10 +176,10 @@ describe('Password confirm', () => {
     });
 
     test.each([
-        ['a number', 12345678],
+        ['a number', 12_345_678],
         ['a list', ['testtest']],
         ['an object', { a: 'testtest' }],
-        ['a boolean', true]
+        ['a boolean', true],
     ])('should fail if the password is %s', async (name, value) => {
         const user = await generator.createUser({ password: 'the-old-password' });
         const reset = await generator.createPasswordReset(user);
@@ -187,7 +187,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: value }
+            body: { token: reset.value, password: value },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -202,12 +202,14 @@ describe('Password confirm', () => {
 
     test('should say which of the two is wrong with the token', async () => {
         const user = await generator.createUser();
-        const reset = await generator.createPasswordReset(user, { expires_at: new Date(Date.now() - 1000) });
+        const reset = await generator.createPasswordReset(user, {
+            expires_at: new Date(Date.now() - 1000),
+        });
 
         const unknown = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: 'does-not-exist', password: 'testtest' }
+            body: { token: 'does-not-exist', password: 'testtest' },
         });
         expect(unknown.statusCode).toEqual(404);
         expect(unknown.body).toEqual({ success: false, message: 'Token is invalid.' });
@@ -215,7 +217,7 @@ describe('Password confirm', () => {
         const expired = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'testtest' }
+            body: { token: reset.value, password: 'testtest' },
         });
         expect(expired.statusCode).toEqual(404);
         expect(expired.body).toEqual({ success: false, message: 'Token is expired.' });
@@ -223,14 +225,16 @@ describe('Password confirm', () => {
 
     test('should keep the password and the sessions if the token is expired', async () => {
         const user = await generator.createUser({ password: 'the-old-password' });
-        const reset = await generator.createPasswordReset(user, { expires_at: new Date(Date.now() - 1000) });
+        const reset = await generator.createPasswordReset(user, {
+            expires_at: new Date(Date.now() - 1000),
+        });
         await generator.createAccessToken(user);
         await generator.createRefreshToken(user);
 
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'the-new-password' }
+            body: { token: reset.value, password: 'the-new-password' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -250,18 +254,18 @@ describe('Password confirm', () => {
         const tooShort = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'short' }
+            body: { token: reset.value, password: 'short' },
         });
         expect(tooShort.statusCode).toEqual(422);
         expect(tooShort.body).toEqual({
             success: false,
-            errors: { password: ['Password should be at least 8 characters long.'] }
+            errors: { password: ['Password should be at least 8 characters long.'] },
         });
 
         const missing = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value }
+            body: { token: reset.value },
         });
         expect(missing.statusCode).toEqual(422);
         expect(missing.body.errors.password).toContain('Password should be set.');
@@ -280,15 +284,18 @@ describe('Password confirm', () => {
         const first = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'the-first-password' }
+            body: { token: reset.value, password: 'the-first-password' },
         });
         expect(first.statusCode).toEqual(200);
-        expect(first.body).toEqual({ success: true, message: 'Password was changed successfully.' });
+        expect(first.body).toEqual({
+            success: true,
+            message: 'Password was changed successfully.',
+        });
 
         const second = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'the-second-password' }
+            body: { token: reset.value, password: 'the-second-password' },
         });
         expect(second.statusCode).toEqual(404);
         expect(second.body).toEqual({ success: false, message: 'Token is invalid.' });
@@ -309,7 +316,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'the-new-password' }
+            body: { token: reset.value, password: 'the-new-password' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -328,20 +335,20 @@ describe('Password confirm', () => {
         await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'the-new-password' }
+            body: { token: reset.value, password: 'the-new-password' },
         });
 
         const withOld = await request({
             path: '/login',
             method: 'POST',
-            body: { username: user.email, password: 'the-old-password' }
+            body: { username: user.email, password: 'the-old-password' },
         });
         expect(withOld.statusCode).toEqual(403);
 
         const withNew = await request({
             path: '/login',
             method: 'POST',
-            body: { username: user.email, password: 'the-new-password' }
+            body: { username: user.email, password: 'the-new-password' },
         });
         expect(withNew.statusCode).toEqual(200);
     });
@@ -353,7 +360,7 @@ describe('Password confirm', () => {
         const res = await request({
             path: '/password_confirm',
             method: 'POST',
-            body: { token: reset.value, password: 'the-new-password' }
+            body: { token: reset.value, password: 'the-new-password' },
         });
 
         expect(res.statusCode).toEqual(200);

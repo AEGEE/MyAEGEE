@@ -3,13 +3,16 @@ const log = require('../../lib/logger');
 const config = require('../../config');
 
 // Every configured password, token and key, wherever it sits in the configuration.
-const collectSecrets = (object) => Object.entries(object).flatMap(([key, value]) => {
-    if (value && typeof value === 'object') {
-        return collectSecrets(value);
-    }
+const collectSecrets = (object) =>
+    Object.entries(object).flatMap(([key, value]) => {
+        if (value && typeof value === 'object') {
+            return collectSecrets(value);
+        }
 
-    return /(password|token|secret|key)$/i.test(key) && typeof value === 'string' && value ? [value] : [];
-});
+        return /(password|token|secret|key)$/i.test(key) && typeof value === 'string' && value
+            ? [value]
+            : [];
+    });
 
 describe('Startup log', () => {
     let logged;

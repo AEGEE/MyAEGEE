@@ -9,9 +9,9 @@ const makeRequest = (options) => {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'X-Auth-Token': options.token,
-            'X-Service': 'summeruniversity'
+            'X-Service': 'summeruniversity',
         },
-        fullResponse: options.fullResponse || false
+        fullResponse: options.fullResponse || false,
     };
 
     if (options.body) {
@@ -32,8 +32,8 @@ const getAdminToken = async () => {
         method: 'POST',
         body: {
             username: config.core.user.login,
-            password: config.core.user.password
-        }
+            password: config.core.user.password,
+        },
     });
 
     if (authRequest === null || typeof authRequest !== 'object') {
@@ -50,7 +50,7 @@ const getAdminToken = async () => {
 const fetchUser = async (user, token) => {
     const userRequest = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/members/' + user.user_id,
-        token
+        token,
     });
 
     if (userRequest === null || typeof userRequest !== 'object') {
@@ -68,14 +68,14 @@ const fetchUser = async (user, token) => {
         notification_email: userRequest.data.notification_email,
         role: user.role,
         // Only used to check organizers are members of the organizing bodies.
-        body_ids: (userRequest.data.bodies || []).map((body) => body.id)
+        body_ids: (userRequest.data.bodies || []).map((body) => body.id),
     };
 };
 
 // Fetches an applicant with the admin token. Pass `token` to reuse one (exports fetch
 // many applicants); without it, the function logs in itself.
 const fetchApplicationUser = async (user, token) => {
-    const adminToken = token || await getAdminToken();
+    const adminToken = token || (await getAdminToken());
 
     // Fetching user
     const userResponse = await makeRequest({
@@ -104,7 +104,7 @@ const fetchBody = async (body, token) => {
     const response = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/bodies/' + body.body_id,
         token,
-        fullResponse: true
+        fullResponse: true,
     });
 
     // Core answers 404 for an unknown body and 403 for a deleted one (unless the user may
@@ -125,7 +125,7 @@ const fetchBody = async (body, token) => {
 
     return {
         body_id: bodyRequest.data.id,
-        body_name: bodyRequest.data.name
+        body_name: bodyRequest.data.name,
     };
 };
 
@@ -136,8 +136,8 @@ const getBodyUsersForPermission = async (permission, bodyId) => {
         method: 'POST',
         body: {
             username: config.core.user.login,
-            password: config.core.user.password
-        }
+            password: config.core.user.password,
+        },
     });
 
     if (authRequest === null || typeof authRequest !== 'object') {
@@ -153,16 +153,20 @@ const getBodyUsersForPermission = async (permission, bodyId) => {
         url: config.core.url + ':' + config.core.port + '/bodies/' + bodyId + '/members',
         token: authRequest.access_token,
         qs: {
-            holds_permission: { action: permission.action, object: permission.object }
-        }
+            holds_permission: { action: permission.action, object: permission.object },
+        },
     });
 
     if (membersResponse === null || typeof membersResponse !== 'object') {
-        throw new Error('Malformed response when fetching members for permission: ' + membersResponse);
+        throw new Error(
+            'Malformed response when fetching members for permission: ' + membersResponse,
+        );
     }
 
     if (!membersResponse.success) {
-        throw new Error('Error fetching members for permission: ' + JSON.stringify(membersResponse));
+        throw new Error(
+            'Error fetching members for permission: ' + JSON.stringify(membersResponse),
+        );
     }
 
     return membersResponse.data;
@@ -173,5 +177,5 @@ module.exports = {
     fetchApplicationUser,
     fetchBody,
     getBodyUsersForPermission,
-    getAdminToken
+    getAdminToken,
 };

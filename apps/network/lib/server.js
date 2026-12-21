@@ -68,10 +68,15 @@ let app;
 async function startServer() {
     return new Promise((res, rej) => {
         // Host, port and environment only: the configuration holds passwords and keys.
-        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
+        log.info(
+            { host: config.host, port: config.port, env: process.env.NODE_ENV },
+            'Starting server',
+        );
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
-            if (err) return rej(err);
+            if (err) {
+                return rej(err);
+            }
             app = localApp;
             log.info({ host: 'http://localhost:' + config.port }, 'Up and running, listening');
             await db.authenticate();
@@ -86,7 +91,9 @@ async function stopServer() {
     log.info('Stopping server...');
     job.stop();
     app.close();
-    if (process.env.NODE_ENV !== 'test') await db.close();
+    if (process.env.NODE_ENV !== 'test') {
+        await db.close();
+    }
     app = null;
 }
 
@@ -94,5 +101,5 @@ module.exports = {
     app,
     server,
     stopServer,
-    startServer
+    startServer,
 };

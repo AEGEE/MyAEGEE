@@ -22,14 +22,22 @@ describe('IDs in the path that are not whole numbers', () => {
         mock.mockAll();
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({ user_id: regularUser.id, confirmed: true }, event);
+        const application = await generator.createApplication(
+            { user_id: regularUser.id, confirmed: true },
+            event,
+        );
         const position = await generator.createPosition({}, event);
         const candidate = await generator.createCandidate({ user_id: regularUser.id }, position);
         const questionLine = await generator.createQuestionLine({}, event);
         await generator.createQuestion({ application_id: application.id }, questionLine);
         await generator.createPlenary({}, event);
 
-        ids = { event: event.id, position: position.id, candidate: candidate.id, questionLine: questionLine.id };
+        ids = {
+            event: event.id,
+            position: position.id,
+            candidate: candidate.id,
+            questionLine: questionLine.id,
+        };
     });
 
     afterEach(async () => {
@@ -63,7 +71,7 @@ describe('IDs in the path that are not whole numbers', () => {
         ['GET', e + '/memberslists/:bad'],
         ['POST', e + '/memberslists/:bad'],
         ['PUT', e + '/memberslists/:bad/fee_paid'],
-        ['DELETE', '/limits/agora/:bad']
+        ['DELETE', '/limits/agora/:bad'],
     ];
     const values = ['Infinity', '1e3', '1.5', '12abc', '0x10', '-1', '2147483648'];
 
@@ -71,13 +79,13 @@ describe('IDs in the path that are not whole numbers', () => {
         test.each(values)('should answer 400 for %s', async (value) => {
             const path = template
                 .replace(':bad', value)
-                .replace(/:(\w+)/g, (match, name) => ids[name]);
+                .replaceAll(/:(\w+)/g, (match, name) => ids[name]);
 
             const res = await request({
                 path,
                 method,
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: method === 'POST' && path.includes('boardview') ? [] : undefined
+                body: method === 'POST' && path.includes('boardview') ? [] : undefined,
             });
 
             expect(res.statusCode).toEqual(400);
@@ -92,33 +100,43 @@ describe('IDs in the path that are not whole numbers', () => {
         const res = await request({
             path: '/events/' + value,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
-        expect(res.body).toEqual({ success: false, message: 'Event with such url or ID is not found.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'Event with such url or ID is not found.',
+        });
     });
 
     // The URL of an event is matched as it is written, in any case.
-    test.each(['%25', '_____', 'my-agor_', 'my-%25'])('should not take %s as a pattern for the URL of an event', async (value) => {
-        await generator.createEvent({ type: 'epm', url: 'my-agora', applications: [] });
+    test.each(['%25', '_____', 'my-agor_', 'my-%25'])(
+        'should not take %s as a pattern for the URL of an event',
+        async (value) => {
+            await generator.createEvent({ type: 'epm', url: 'my-agora', applications: [] });
 
-        const res = await request({
-            path: '/events/' + value,
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+            const res = await request({
+                path: '/events/' + value,
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expect(res.statusCode).toEqual(404);
-    });
+            expect(res.statusCode).toEqual(404);
+        },
+    );
 
     test('should find an event by its URL in any case', async () => {
-        const event = await generator.createEvent({ type: 'epm', url: 'my-agora', applications: [] });
+        const event = await generator.createEvent({
+            type: 'epm',
+            url: 'my-agora',
+            applications: [],
+        });
 
         const res = await request({
             path: '/events/My-Agora',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -126,18 +144,27 @@ describe('IDs in the path that are not whole numbers', () => {
     });
 
     // Events from before 2021 can have capitals in their stored URL.
-    test.each(['Old-Agora', 'old-agora', 'OLD-AGORA'])('should find an event whose stored URL has capitals as %s', async (url) => {
-        const event = await generator.createEvent({ type: 'epm', url: 'old-agora', applications: [] });
-        await sequelize.query('UPDATE events SET url = \'Old-Agora\' WHERE id = :id', { replacements: { id: event.id } });
+    test.each(['Old-Agora', 'old-agora', 'OLD-AGORA'])(
+        'should find an event whose stored URL has capitals as %s',
+        async (url) => {
+            const event = await generator.createEvent({
+                type: 'epm',
+                url: 'old-agora',
+                applications: [],
+            });
+            await sequelize.query("UPDATE events SET url = 'Old-Agora' WHERE id = :id", {
+                replacements: { id: event.id },
+            });
 
-        const res = await request({
-            path: '/events/' + url,
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+            const res = await request({
+                path: '/events/' + url,
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.data.id).toEqual(event.id);
-        expect(res.body.data.url).toEqual('Old-Agora');
-    });
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.id).toEqual(event.id);
+            expect(res.body.data.url).toEqual('Old-Agora');
+        },
+    );
 });

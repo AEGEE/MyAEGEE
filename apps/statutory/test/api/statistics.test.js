@@ -33,7 +33,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -51,7 +51,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -66,15 +66,21 @@ describe('Statistics testing', () => {
 
     test('should work in a proper way by date', async () => {
         tk.travel(moment(event.application_period_starts).add(1, 'day').toDate());
-        const firstPax = await generator.createApplication({ user_id: 1, participant_order: 1 }, event);
+        const firstPax = await generator.createApplication(
+            { user_id: 1, participant_order: 1 },
+            event,
+        );
 
         tk.travel(moment(event.application_period_starts).add(2, 'days').toDate());
-        const secondPax = await generator.createApplication({ user_id: 2, participant_order: 2 }, event);
+        const secondPax = await generator.createApplication(
+            { user_id: 2, participant_order: 2 },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -82,21 +88,35 @@ describe('Statistics testing', () => {
         expect(res.body).not.toHaveProperty('errors');
         expect(res.body).toHaveProperty('data');
         expect(Object.keys(res.body.data.by_date).length).toEqual(2);
-        expect(res.body.data.by_date.find((d) => d.date === moment(firstPax.created_at).format('YYYY-MM-DD')).value).toEqual(1);
-        expect(res.body.data.by_date.find((d) => d.date === moment(secondPax.created_at).format('YYYY-MM-DD')).value).toEqual(1);
+        expect(
+            res.body.data.by_date.find(
+                (d) => d.date === moment(firstPax.created_at).format('YYYY-MM-DD'),
+            ).value,
+        ).toEqual(1);
+        expect(
+            res.body.data.by_date.find(
+                (d) => d.date === moment(secondPax.created_at).format('YYYY-MM-DD'),
+            ).value,
+        ).toEqual(1);
     });
 
     test('should work in a proper way by date cumulative', async () => {
         tk.travel(moment(event.application_period_starts).add(1, 'day').toDate());
-        const firstPax = await generator.createApplication({ user_id: 1, participant_order: 1 }, event);
+        const firstPax = await generator.createApplication(
+            { user_id: 1, participant_order: 1 },
+            event,
+        );
 
         tk.travel(moment(event.application_period_starts).add(2, 'days').toDate());
-        const secondPax = await generator.createApplication({ user_id: 2, participant_order: 2 }, event);
+        const secondPax = await generator.createApplication(
+            { user_id: 2, participant_order: 2 },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -104,8 +124,16 @@ describe('Statistics testing', () => {
         expect(res.body).not.toHaveProperty('errors');
         expect(res.body).toHaveProperty('data');
         expect(Object.keys(res.body.data.by_date_cumulative).length).toEqual(2);
-        expect(res.body.data.by_date_cumulative.find((d) => d.date === moment(firstPax.created_at).format('YYYY-MM-DD')).value).toEqual(1);
-        expect(res.body.data.by_date_cumulative.find((d) => d.date === moment(secondPax.created_at).format('YYYY-MM-DD')).value).toEqual(2);
+        expect(
+            res.body.data.by_date_cumulative.find(
+                (d) => d.date === moment(firstPax.created_at).format('YYYY-MM-DD'),
+            ).value,
+        ).toEqual(1);
+        expect(
+            res.body.data.by_date_cumulative.find(
+                (d) => d.date === moment(secondPax.created_at).format('YYYY-MM-DD'),
+            ).value,
+        ).toEqual(2);
     });
 
     test('should work in a proper way by body', async () => {
@@ -116,7 +144,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -129,14 +157,23 @@ describe('Statistics testing', () => {
     });
 
     test('should work in a proper way by type', async () => {
-        await generator.createApplication({ user_id: 1, participant_type: null, participant_order: null }, event);
-        await generator.createApplication({ user_id: 2, participant_type: 'visitor', participant_order: 1 }, event);
-        await generator.createApplication({ user_id: 3, participant_type: 'visitor', participant_order: 2 }, event);
+        await generator.createApplication(
+            { user_id: 1, participant_type: null, participant_order: null },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 2, participant_type: 'visitor', participant_order: 1 },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 3, participant_type: 'visitor', participant_order: 2 },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -156,7 +193,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -176,7 +213,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -198,7 +235,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -206,22 +243,44 @@ describe('Statistics testing', () => {
         expect(res.body).not.toHaveProperty('errors');
         expect(res.body).toHaveProperty('data');
         expect(Object.keys(res.body.data.by_number_of_events_visited).length).toEqual(2);
-        expect(res.body.data.by_number_of_events_visited.find((t) => t.type === 0).value).toEqual(2);
-        expect(res.body.data.by_number_of_events_visited.find((t) => t.type === 1).value).toEqual(1);
+        expect(res.body.data.by_number_of_events_visited.find((t) => t.type === 0).value).toEqual(
+            2,
+        );
+        expect(res.body.data.by_number_of_events_visited.find((t) => t.type === 1).value).toEqual(
+            1,
+        );
     });
 
     test('should sort properly by body', async () => {
-        await generator.createApplication({ user_id: 1, body_id: 1, participant_type: null, participant_order: null }, event);
-        await generator.createApplication({ user_id: 2, body_id: 3, participant_type: null, participant_order: null }, event);
-        await generator.createApplication({ user_id: 3, body_id: 2, participant_type: null, participant_order: null }, event);
-        await generator.createApplication({ user_id: 4, body_id: 2, participant_type: null, participant_order: null }, event);
-        await generator.createApplication({ user_id: 5, body_id: 3, participant_type: null, participant_order: null }, event);
-        await generator.createApplication({ user_id: 6, body_id: 3, participant_type: null, participant_order: null }, event);
+        await generator.createApplication(
+            { user_id: 1, body_id: 1, participant_type: null, participant_order: null },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 2, body_id: 3, participant_type: null, participant_order: null },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 3, body_id: 2, participant_type: null, participant_order: null },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 4, body_id: 2, participant_type: null, participant_order: null },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 5, body_id: 3, participant_type: null, participant_order: null },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 6, body_id: 3, participant_type: null, participant_order: null },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -246,7 +305,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -261,17 +320,35 @@ describe('Statistics testing', () => {
     });
 
     test('should sort properly by participant type', async () => {
-        await generator.createApplication({ user_id: 1, participant_type: 'envoy', participant_order: 1 }, event);
-        await generator.createApplication({ user_id: 2, participant_type: null, participant_order: null }, event);
-        await generator.createApplication({ user_id: 3, participant_type: 'envoy', participant_order: 2 }, event);
-        await generator.createApplication({ user_id: 4, participant_type: 'visitor', participant_order: 3 }, event);
-        await generator.createApplication({ user_id: 5, participant_type: 'visitor', participant_order: 4 }, event);
-        await generator.createApplication({ user_id: 6, participant_type: 'visitor', participant_order: 5 }, event);
+        await generator.createApplication(
+            { user_id: 1, participant_type: 'envoy', participant_order: 1 },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 2, participant_type: null, participant_order: null },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 3, participant_type: 'envoy', participant_order: 2 },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 4, participant_type: 'visitor', participant_order: 3 },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 5, participant_type: 'visitor', participant_order: 4 },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 6, participant_type: 'visitor', participant_order: 5 },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -293,7 +370,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -311,26 +388,62 @@ describe('Statistics testing', () => {
             application_period_starts: moment().subtract(7, 'months').toDate(),
             application_period_ends: moment().subtract(6, 'months').toDate(),
             board_approve_deadline: moment().subtract(5, 'months').toDate(),
-            participants_list_publish_deadline: moment().subtract(4, 'months').toDate()
+            participants_list_publish_deadline: moment().subtract(4, 'months').toDate(),
         });
 
         await generator.createApplication({ user_id: 1, status: 'pending' }, event);
         await generator.createApplication({ user_id: 2, status: 'rejected' }, event);
         await generator.createApplication({ user_id: 3, status: 'accepted' }, event);
-        await generator.createApplication({ user_id: 4, status: 'accepted', confirmed: true }, event);
-        await generator.createApplication({ user_id: 5, status: 'accepted', confirmed: true, incoming: true, attended: true }, event);
-        await generator.createApplication({ user_id: 6, status: 'accepted', confirmed: true, incoming: true, attended: true, registered: true }, event);
-        await generator.createApplication({ user_id: 7, status: 'accepted', confirmed: true, incoming: true, attended: true, registered: true, departed: true }, event);
+        await generator.createApplication(
+            { user_id: 4, status: 'accepted', confirmed: true },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 5, status: 'accepted', confirmed: true, incoming: true, attended: true },
+            event,
+        );
+        await generator.createApplication(
+            {
+                user_id: 6,
+                status: 'accepted',
+                confirmed: true,
+                incoming: true,
+                attended: true,
+                registered: true,
+            },
+            event,
+        );
+        await generator.createApplication(
+            {
+                user_id: 7,
+                status: 'accepted',
+                confirmed: true,
+                incoming: true,
+                attended: true,
+                registered: true,
+                departed: true,
+            },
+            event,
+        );
 
         // cancelled aplications shouldn't count
-        await generator.createApplication({ user_id: 8, status: 'pending', cancelled: true }, event);
-        await generator.createApplication({ user_id: 9, status: 'rejected', cancelled: true }, event);
-        await generator.createApplication({ user_id: 10, status: 'accepted', cancelled: true }, event);
+        await generator.createApplication(
+            { user_id: 8, status: 'pending', cancelled: true },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 9, status: 'rejected', cancelled: true },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 10, status: 'accepted', cancelled: true },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -358,14 +471,23 @@ describe('Statistics testing', () => {
         await generator.createApplication({ user_id: 4, status: 'accepted' }, event);
 
         // cancelled aplications shouldn't count
-        await generator.createApplication({ user_id: 8, status: 'pending', cancelled: true }, event);
-        await generator.createApplication({ user_id: 9, status: 'rejected', cancelled: true }, event);
-        await generator.createApplication({ user_id: 10, status: 'accepted', cancelled: true }, event);
+        await generator.createApplication(
+            { user_id: 8, status: 'pending', cancelled: true },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 9, status: 'rejected', cancelled: true },
+            event,
+        );
+        await generator.createApplication(
+            { user_id: 10, status: 'accepted', cancelled: true },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -395,7 +517,7 @@ describe('Statistics testing', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -409,24 +531,30 @@ describe('Statistics testing', () => {
 
     // The statistics are for every member: there is no permission behind them.
     test('should answer a member without permissions, with numbers only', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { noPermissions: true },
+            approvePermissions: { noPermissions: true },
+        });
 
-        await generator.createApplication({
-            user_id: 2,
-            body_id: 1337,
-            gender: 'female',
-            meals: 'Vegan',
-            participant_type: 'visitor',
-            number_of_events_visited: 3,
-            first_name: 'Anna',
-            last_name: 'Applicant'
-        }, event);
+        await generator.createApplication(
+            {
+                user_id: 2,
+                body_id: 1337,
+                gender: 'female',
+                meals: 'Vegan',
+                participant_type: 'visitor',
+                number_of_events_visited: 3,
+                first_name: 'Anna',
+                last_name: 'Applicant',
+            },
+            event,
+        );
         await generator.createApplication({ user_id: 3, body_id: 1337, cancelled: true }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -440,7 +568,7 @@ describe('Statistics testing', () => {
             'by_number_of_events_visited',
             'by_type',
             'numbers',
-            'quorum'
+            'quorum',
         ]);
 
         expect(res.body.data.numbers).toMatchObject({ total: 2, pending: 1, cancelled: 1 });
@@ -459,14 +587,14 @@ describe('Statistics testing', () => {
     test.each([
         'global:manage_incoming:agora',
         'global:manage_juridical:agora',
-        'global:manage_applications:epm'
+        'global:manage_applications:epm',
     ])('should answer a holder of %s alone', async (permission) => {
         mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);

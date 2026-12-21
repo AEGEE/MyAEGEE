@@ -1,7 +1,7 @@
 # Monorepo train plan
 
-- Status: **Phases 0–5 are implemented in stacked branches; phase 6 documents the current layout. Later phases plan ADR-0002 and ADR-0007.**
-- Date: 2026-12-10 (review updated 2026-12-20)
+- Status: **Phases 0–6 are implemented in stacked branches; phase 7 lands Oxlint and oxfmt for backend-owned trees. Later phases plan ADR-0002.**
+- Date: 2026-12-10 (review updated 2026-12-21)
 - Source decisions: ADR-0001 (pnpm, no Nx), ADR-0005 (Docker-only local dev), ADR-0006 (`apps` / `libs` / `infra`), ADR-0011 (platform phase, then pilot)
 - Follow-on decisions: ADR-0002 (TypeScript / Express 5), ADR-0007 (Oxlint / oxfmt), ADR-0010 (Zod), ADR-0011 (migration order), and ADR-0019 (observability). Drizzle, PostgreSQL and release-please remain separate trains.
 
@@ -410,7 +410,7 @@ Recommendation: pilot one Node app, then move the rest in two batches.
 
 Local close-out on 2026-12-20, on Node 26.13.1 with existing Postgres volumes kept:
 
-- `pnpm install --frozen-lockfile`, `pnpm -r lint`, and OpenAPI lint plus helper
+- `pnpm install --frozen-lockfile`, `pnpm lint`, and OpenAPI lint plus helper
   tests passed. Regenerating types did not change the committed `*.ts` files.
   On 2026-12-21, frozen offline install, workspace lint, and the complete
   OpenAPI check passed again after the move was committed.
@@ -524,16 +524,25 @@ instructions.
 
 ### Phase 7 - Oxlint and oxfmt foundation (ADR-0007)
 
-- [ ] Pin compatible Oxlint and oxfmt versions, add root scripts and shared
-  configuration, and enable correctness rules as errors for backend JS/TS.
-- [ ] Inventory existing ESLint rules, custom rules and suppressions. Pilot on
+- [x] Pin compatible Oxlint and oxfmt versions, add root scripts and shared
+  configuration, and enable the stable Oxlint groups as errors for backend JS.
+- [x] Inventory existing ESLint rules, custom rules and suppressions. Pilot on
   discounts; preserve behavioral and security checks until equivalent coverage
   exists, document intentional differences, and keep CI green during migration.
-- [ ] Roll out backend lint and formatting in small service PRs; add rule groups
-  one at a time. Avoid repository-wide formatting churn in behavioral PRs.
-- [ ] Keep Vue 2 ESLint and e2e custom/type-aware lint until replaced or proven
+- [x] Move the six Node APIs and `libs/backend-test-utils` to Oxlint and oxfmt in
+  one PR, drop their ESLint configs, and enable the stable rule groups together
+  rather than one group at a time. Leave the `nursery` group off except named
+  rules such as `no-undef`.
+- [x] Keep Vue 2 ESLint and e2e custom/type-aware lint until replaced or proven
   equivalent. Adopt Ox for the later React app. Keep vertical whitespace as a
   review convention; verify Windows, Linux, editors and CI.
+
+Retained ESLint owners and exit conditions:
+
+- `apps/frontend`: Vue 2 template and a11y rules until the Vue app is removed or
+  Ox covers those checks; exit when the React app (ADR-0016) replaces it.
+- `tests/e2e`: custom `--rulesdir` rules and type-aware typescript-eslint until
+  those checks move to Ox or an equivalent gate.
 
 Exit: the root Ox commands and backend correctness gate run in local and CI
 workflows; retained ESLint exceptions have explicit owners and exit conditions.
@@ -605,7 +614,9 @@ apply after the Phase 2 move; for Phase 1 use the current Compose files.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm -r lint
+pnpm run lint:ox
+pnpm run format:check
+pnpm lint
 # Run backend suites in CI-style shards, then merge and check coverage.
 # Run the mocked and real-stack Playwright suites using docs/testing/running.md.
 pnpm run openapi:check

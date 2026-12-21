@@ -34,7 +34,7 @@ describe('Body memberships deleting own', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/members',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -52,7 +52,7 @@ describe('Body memberships deleting own', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/members',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -76,7 +76,7 @@ describe('Body memberships deleting own', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/members',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -97,7 +97,7 @@ describe('Body memberships deleting own', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/members',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -110,18 +110,19 @@ describe('Body memberships deleting own', () => {
     });
 
     describe('notice to the Google Workspace administrators', () => {
-        const leave = (body, token) => request({
-            path: '/bodies/' + body.id + '/members',
-            method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
-        });
+        const leave = (body, token) =>
+            request({
+                path: '/bodies/' + body.id + '/members',
+                method: 'DELETE',
+                headers: { 'X-Auth-Token': token.value },
+            });
 
         test('should be sent when a member leaves their last body', async () => {
             const body = await generator.createBody();
             const user = await generator.createUser({
                 first_name: 'Some',
                 last_name: 'One',
-                gsuite_id: 'example-some.one@aegee.eu'
+                gsuite_id: 'example-some.one@aegee.eu',
             });
             const token = await generator.createAccessToken(user);
             await generator.createBodyMembership(body, user);
@@ -129,17 +130,19 @@ describe('Body memberships deleting own', () => {
             const res = await leave(body, token);
 
             expect(res.statusCode).toEqual(200);
-            expect(mails).toEqual([{
-                to: config.google_workspace_notifications,
-                subject: constants.MAIL_SUBJECTS.WORKSPACE_DELETED_MEMBER,
-                template: 'workspace_deleted_member.html',
-                parameters: {
-                    member_firstname: 'Some',
-                    member_lastname: 'One',
-                    user_id: user.id,
-                    member_workspace_email: 'example-some.one@aegee.eu'
-                }
-            }]);
+            expect(mails).toEqual([
+                {
+                    to: config.google_workspace_notifications,
+                    subject: constants.MAIL_SUBJECTS.WORKSPACE_DELETED_MEMBER,
+                    template: 'workspace_deleted_member.html',
+                    parameters: {
+                        member_firstname: 'Some',
+                        member_lastname: 'One',
+                        user_id: user.id,
+                        member_workspace_email: 'example-some.one@aegee.eu',
+                    },
+                },
+            ]);
         });
 
         test('should not be sent when the member is still in another body', async () => {

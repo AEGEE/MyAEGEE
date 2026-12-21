@@ -12,7 +12,7 @@ const { spec } = createContract({ serviceRoot: path.join(__dirname, '..', '..') 
 const operations = listOperations(spec).filter((op) => op.auth === 'required');
 const writes = operations.filter((op) => op.method !== 'GET');
 // The upload needs a multipart file; file-upload.test.js shows it changes the image.
-const NOT_REPLAYED = ['uploadEventImage'];
+const NOT_REPLAYED = new Set(['uploadEventImage']);
 
 describe('Authentication required', () => {
     beforeAll(async () => {
@@ -37,7 +37,11 @@ describe('Authentication required', () => {
     });
 
     // The check could see a change: with a session, the same request changes what it checks.
-    test.each(writes.filter((op) => !NOT_REPLAYED.includes(op.operationId)).map((op) => [`${op.method} ${op.template}`, op]))('%s with a session changes what the 401 check looks at', async (_, op) => {
+    test.each(
+        writes
+            .filter((op) => !NOT_REPLAYED.has(op.operationId))
+            .map((op) => [`${op.method} ${op.template}`, op]),
+    )('%s with a session changes what the 401 check looks at', async (_, op) => {
         const fixtures = await table.createFixtures();
         table.asFullPermissions();
 
@@ -45,27 +49,32 @@ describe('Authentication required', () => {
             method: op.method,
             path: table.paths[op.operationId](fixtures),
             headers: { 'X-Auth-Token': 'foobar' },
-            body: table.bodies[op.operationId]
+            body: table.bodies[op.operationId],
         });
 
         expect([200, 201]).toContain(res.statusCode);
         await expect(table.unchanged[op.operationId](fixtures)).rejects.toThrow();
     });
 
-    test.each(operations.map((op) => [`${op.method} ${op.template}`, op]))('%s answers 401', async (_, op) => {
-        const fixtures = await table.createFixtures();
-        table.asAnonymous();
+    test.each(operations.map((op) => [`${op.method} ${op.template}`, op]))(
+        '%s answers 401',
+        async (_, op) => {
+            const fixtures = await table.createFixtures();
+            table.asAnonymous();
 
-        const res = await request({
-            method: op.method,
-            path: table.paths[op.operationId](fixtures),
-            headers: { 'X-Auth-Token': 'foobar' },
-            body: table.bodies[op.operationId]
-        });
+            const res = await request({
+                method: op.method,
+                path: table.paths[op.operationId](fixtures),
+                headers: { 'X-Auth-Token': 'foobar' },
+                body: table.bodies[op.operationId],
+            });
 
-        expect(res.statusCode).toEqual(401);
-        expect(res.body.success).toEqual(false);
-        expect(res.body).toHaveProperty('message');
-        if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
-    });
+            expect(res.statusCode).toEqual(401);
+            expect(res.body.success).toEqual(false);
+            expect(res.body).toHaveProperty('message');
+            if (table.unchanged[op.operationId]) {
+                await table.unchanged[op.operationId](fixtures);
+            }
+        },
+    );
 });

@@ -25,19 +25,22 @@ describe('Votes amounts listing', () => {
 
     test('should return proper amount of votes per antenna', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createMembersList({
-            body_id: regularUser.bodies[0].id,
-            members: Array.from(
-                { length: 175 }, // in theory, 5 votes
-                (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-            )
-        }, event);
+        await generator.createMembersList(
+            {
+                body_id: regularUser.bodies[0].id,
+                members: Array.from(
+                    { length: 175 }, // in theory, 5 votes
+                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
+                ),
+            },
+            event,
+        );
         await VotesPerAntenna.recalculateVotesForAntenna(regularUser.bodies[0], event);
 
         const res = await request({
             path: '/events/' + event.id + '/votes-amounts/antenna',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -50,28 +53,34 @@ describe('Votes amounts listing', () => {
 
     test('should return proper amount of votes per delegate', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createMembersList({
-            body_id: regularUser.bodies[0].id,
-            members: Array.from(
-                { length: 175 }, // in theory, 5 votes
-                (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-            )
-        }, event);
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            participant_type: 'delegate',
-            participant_order: 1,
-            body_id: regularUser.bodies[0].id,
-            cancelled: false,
-            confirmed: true,
-            registered: true
-        }, event);
+        await generator.createMembersList(
+            {
+                body_id: regularUser.bodies[0].id,
+                members: Array.from(
+                    { length: 175 }, // in theory, 5 votes
+                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
+                ),
+            },
+            event,
+        );
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                participant_type: 'delegate',
+                participant_order: 1,
+                body_id: regularUser.bodies[0].id,
+                cancelled: false,
+                confirmed: true,
+                registered: true,
+            },
+            event,
+        );
         await VotesPerAntenna.recalculateVotesForAntenna(regularUser.bodies[0], event);
 
         const res = await request({
             path: '/events/' + event.id + '/votes-amounts/delegate',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -90,28 +99,34 @@ describe('Votes amounts listing', () => {
 
     test('should return error on malformed body ID', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createMembersList({
-            body_id: regularUser.bodies[0].id,
-            members: Array.from(
-                { length: 175 }, // in theory, 5 votes
-                (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-            )
-        }, event);
-        await generator.createApplication({
-            user_id: regularUser.id,
-            participant_type: 'delegate',
-            participant_order: 1,
-            body_id: regularUser.bodies[0].id,
-            cancelled: false,
-            confirmed: true,
-            registered: true
-        }, event);
+        await generator.createMembersList(
+            {
+                body_id: regularUser.bodies[0].id,
+                members: Array.from(
+                    { length: 175 }, // in theory, 5 votes
+                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
+                ),
+            },
+            event,
+        );
+        await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                participant_type: 'delegate',
+                participant_order: 1,
+                body_id: regularUser.bodies[0].id,
+                cancelled: false,
+                confirmed: true,
+                registered: true,
+            },
+            event,
+        );
         await VotesPerAntenna.recalculateVotesForAntenna(regularUser.bodies[0], event);
 
         const res = await request({
             path: '/events/' + event.id + '/votes-amounts/nan',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -121,28 +136,34 @@ describe('Votes amounts listing', () => {
 
     test('should return proper amount of votes per antenna/delegate for 1 antenna', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createMembersList({
-            body_id: regularUser.bodies[0].id,
-            members: Array.from(
-                { length: 175 }, // in theory, 5 votes
-                (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-            )
-        }, event);
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            participant_type: 'delegate',
-            participant_order: 1,
-            body_id: regularUser.bodies[0].id,
-            cancelled: false,
-            confirmed: true,
-            registered: true
-        }, event);
+        await generator.createMembersList(
+            {
+                body_id: regularUser.bodies[0].id,
+                members: Array.from(
+                    { length: 175 }, // in theory, 5 votes
+                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
+                ),
+            },
+            event,
+        );
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                participant_type: 'delegate',
+                participant_order: 1,
+                body_id: regularUser.bodies[0].id,
+                cancelled: false,
+                confirmed: true,
+                registered: true,
+            },
+            event,
+        );
         await VotesPerAntenna.recalculateVotesForAntenna(regularUser.bodies[0], event);
 
         const res = await request({
             path: '/events/' + event.id + '/votes-amounts/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -176,25 +197,32 @@ describe('Votes amounts listing', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            await generator.createMembersList({
-                body_id: regularUser.bodies[0].id,
-                members: Array.from(
-                    { length: 175 }, // in theory, 5 votes
-                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-                )
-            }, event);
-            application = await generator.createApplication({
-                user_id: regularUser.id,
-                participant_type: 'delegate',
-                participant_order: 1,
-                body_id: regularUser.bodies[0].id,
-                cancelled: false,
-                confirmed: true,
-                registered: true,
-                visa_required: true,
-                allergies: 'Some allergies',
-                board_comment: 'Some board comment'
-            }, event);
+            await generator.createMembersList(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    members: Array.from(
+                        { length: 175 }, // in theory, 5 votes
+                        (value, index) =>
+                            generator.generateMembersListMember({ user_id: index + 1 }),
+                    ),
+                },
+                event,
+            );
+            application = await generator.createApplication(
+                {
+                    user_id: regularUser.id,
+                    participant_type: 'delegate',
+                    participant_order: 1,
+                    body_id: regularUser.bodies[0].id,
+                    cancelled: false,
+                    confirmed: true,
+                    registered: true,
+                    visa_required: true,
+                    allergies: 'Some allergies',
+                    board_comment: 'Some board comment',
+                },
+                event,
+            );
             await VotesPerAntenna.recalculateVotesForAntenna(regularUser.bodies[0], event);
         });
 
@@ -202,7 +230,7 @@ describe('Votes amounts listing', () => {
             const res = await request({
                 path: '/events/' + event.id + '/votes-amounts/delegate',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -221,7 +249,7 @@ describe('Votes amounts listing', () => {
             const res = await request({
                 path: '/events/' + event.id + '/votes-amounts/' + regularUser.bodies[0].id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -242,47 +270,66 @@ describe('Votes amounts listing', () => {
         const routes = [
             ['/votes-amounts/antenna'],
             ['/votes-amounts/delegate'],
-            ['/votes-amounts/' + bodyId]
+            ['/votes-amounts/' + bodyId],
         ];
 
         // An Agora with 5 votes for the caller's body, all with its one confirmed delegate.
         const createAgoraWithVotes = async (userId) => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            await generator.createMembersList({
-                body_id: bodyId,
-                members: Array.from({ length: 175 }, () => generator.generateMembersListMember())
-            }, event);
-            await generator.createApplication({
-                user_id: userId,
-                participant_type: 'delegate',
-                participant_order: 1,
-                body_id: bodyId,
-                confirmed: true
-            }, event);
+            await generator.createMembersList(
+                {
+                    body_id: bodyId,
+                    members: Array.from({ length: 175 }, () =>
+                        generator.generateMembersListMember(),
+                    ),
+                },
+                event,
+            );
+            await generator.createApplication(
+                {
+                    user_id: userId,
+                    participant_type: 'delegate',
+                    participant_order: 1,
+                    body_id: bodyId,
+                    confirmed: true,
+                },
+                event,
+            );
             await VotesPerAntenna.recalculateVotesForAntenna(regularUser.bodies[0], event);
 
             return event;
         };
 
-        const get = (event, route) => request({
-            path: '/events/' + event.id + route,
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const get = (event, route) =>
+            request({
+                path: '/events/' + event.id + route,
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('shows a member without permissions the votes per antenna of this Agora only', async () => {
-            mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true }, memberslistPermissions: { noPermissions: true } });
+            mock.mockAll({
+                mainPermissions: { noPermissions: true },
+                approvePermissions: { noPermissions: true },
+                memberslistPermissions: { noPermissions: true },
+            });
             const event = await createAgoraWithVotes(1337);
             await createAgoraWithVotes(1338);
 
             const res = await get(event, '/votes-amounts/antenna');
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data.map((votes) => [votes.event_id, votes.body_id, votes.votes])).toEqual([[event.id, bodyId, 5]]);
+            expect(
+                res.body.data.map((votes) => [votes.event_id, votes.body_id, votes.votes]),
+            ).toEqual([[event.id, bodyId, 5]]);
         });
 
         test('shows a member without permissions the votes per delegate of this Agora only', async () => {
-            mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true }, memberslistPermissions: { noPermissions: true } });
+            mock.mockAll({
+                mainPermissions: { noPermissions: true },
+                approvePermissions: { noPermissions: true },
+                memberslistPermissions: { noPermissions: true },
+            });
             const event = await createAgoraWithVotes(1337);
             await createAgoraWithVotes(1338);
 
@@ -290,12 +337,22 @@ describe('Votes amounts listing', () => {
 
             expect(res.statusCode).toEqual(200);
             // Not registered at the event yet, so there are only the votes off the event.
-            expect(res.body.data.map((votes) => [votes.event_id, votes.user_id, votes.type, votes.votes]))
-                .toEqual([[event.id, 1337, 'off-event', 5]]);
+            expect(
+                res.body.data.map((votes) => [
+                    votes.event_id,
+                    votes.user_id,
+                    votes.type,
+                    votes.votes,
+                ]),
+            ).toEqual([[event.id, 1337, 'off-event', 5]]);
         });
 
         test('shows a member without permissions the votes of one body at this Agora only', async () => {
-            mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true }, memberslistPermissions: { noPermissions: true } });
+            mock.mockAll({
+                mainPermissions: { noPermissions: true },
+                approvePermissions: { noPermissions: true },
+                memberslistPermissions: { noPermissions: true },
+            });
             const event = await createAgoraWithVotes(1337);
             await createAgoraWithVotes(1338);
 
@@ -304,7 +361,9 @@ describe('Votes amounts listing', () => {
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.antenna.event_id).toEqual(event.id);
             expect(res.body.data.antenna.votes).toEqual(5);
-            expect(res.body.data.delegate.map((votes) => [votes.event_id, votes.user_id, votes.votes])).toEqual([[event.id, 1337, 5]]);
+            expect(
+                res.body.data.delegate.map((votes) => [votes.event_id, votes.user_id, votes.votes]),
+            ).toEqual([[event.id, 1337, 5]]);
         });
 
         test('answers with no votes for a body that has none at this Agora', async () => {
@@ -332,7 +391,10 @@ describe('Votes amounts listing', () => {
                 const res = await get(event, route);
 
                 expect(res.statusCode).toEqual(400);
-                expect(res.body).toEqual({ success: false, message: 'You can only access memberslist for Agora.' });
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You can only access memberslist for Agora.',
+                });
             });
         });
     });

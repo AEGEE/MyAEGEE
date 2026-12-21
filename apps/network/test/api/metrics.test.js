@@ -22,7 +22,7 @@ describe('Metrics requests', () => {
         const res = await request({
             path: '/metrics',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -32,7 +32,7 @@ describe('Metrics requests', () => {
         const res = await request({
             path: '/metrics/requests',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);

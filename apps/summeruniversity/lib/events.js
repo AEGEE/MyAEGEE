@@ -24,7 +24,7 @@ const BLOCKED_EVENT_FIELDS = [
     'application_ends',
     'open_call',
     'accepted_participants',
-    'available_spots'
+    'available_spots',
 ];
 
 const removeBlockedFields = (data) => {
@@ -46,15 +46,18 @@ exports.listEvents = async (req, res) => {
     const queryObj = merge(defaultQueryObj, {
         where: {
             deleted: false,
-            published: { [Sequelize.Op.not]: 'none' }
-        }
+            published: { [Sequelize.Op.not]: 'none' },
+        },
     });
 
     const events = await Event.findAll(queryObj);
     const whitelistEvents = [];
 
     for (let event of events) {
-        if (!req.query.application_status || [].concat(req.query.application_status).includes(event.application_status)) {
+        if (
+            !req.query.application_status ||
+            [].concat(req.query.application_status).includes(event.application_status)
+        ) {
             if (event.published === 'full') {
                 event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
             } else {
@@ -69,8 +72,8 @@ exports.listEvents = async (req, res) => {
         data: whitelistEvents,
         meta: {
             offset: queryObj.offset,
-            limit: queryObj.limit
-        }
+            limit: queryObj.limit,
+        },
     });
 };
 
@@ -83,28 +86,34 @@ exports.listMostRecentEvents = async (req, res) => {
     const queryObj = {
         where: {
             deleted: false,
-            published: 'full'
+            published: 'full',
         },
         group: 'organizing_bodies',
         attributes: [
             'organizing_bodies',
-            [Sequelize.fn('MAX', Sequelize.col('ends')), 'latest_event']
-        ]
+            [Sequelize.fn('MAX', Sequelize.col('ends')), 'latest_event'],
+        ],
     };
 
-    if (req.query.ends) queryObj.where[Sequelize.Op.and] = { ends: { [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate() } };
+    if (req.query.ends) {
+        queryObj.where[Sequelize.Op.and] = {
+            ends: {
+                [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate(),
+            },
+        };
+    }
 
     const events = await Event.findAll(queryObj);
 
     return res.json({
         success: true,
-        data: events
+        data: events,
     });
 };
 
 const BOARDVIEW_EVENT_FIELDS = [
     ...constants.EVENT_MINIMAL_FIELDS.filter((field) => field !== 'application_status'),
-    'questions'
+    'questions',
 ];
 
 // All applications for bodies, including events.
@@ -124,7 +133,7 @@ exports.listBodyApplications = async (req, res) => {
     // computed from the application period, which this list does not load.
     const applications = await Application.findAll({
         where: { body_id: bodyId },
-        include: [{ model: Event, attributes: BOARDVIEW_EVENT_FIELDS }]
+        include: [{ model: Event, attributes: BOARDVIEW_EVENT_FIELDS }],
     });
 
     return res.json({
@@ -144,8 +153,8 @@ exports.listUserOrganizedEvents = async (req, res) => {
     const queryObj = merge(defaultQueryObj, {
         where: {
             deleted: false,
-            organizers: { [Sequelize.Op.contains]: [{ user_id: req.user.id }] }
-        }
+            organizers: { [Sequelize.Op.contains]: [{ user_id: req.user.id }] },
+        },
     });
 
     const events = await Event.findAll(queryObj);
@@ -167,15 +176,17 @@ exports.listUserAppliedEvents = async (req, res) => {
     const queryObj = merge(defaultQueryObj, {
         where: {
             deleted: false,
-            '$applications.user_id$': req.user.id
+            '$applications.user_id$': req.user.id,
         },
         attributes: constants.EVENT_MINIMAL_FIELDS, // TODO: check if these fields are enough or too much
         subQuery: false,
-        include: [{
-            model: Application,
-            attributes: ['user_id', 'status'], // pass along user_id, as well as the status of the application
-            required: true
-        }]
+        include: [
+            {
+                model: Application,
+                attributes: ['user_id', 'status'], // pass along user_id, as well as the status of the application
+                required: true,
+            },
+        ],
     });
 
     // The subQuery: false line is super important as if we'll remove it,
@@ -192,14 +203,15 @@ exports.listUserAppliedEvents = async (req, res) => {
 };
 
 exports.listApprovableEvents = async (req, res) => {
-    const allowedEventTypes = Object.keys(req.permissions.approve_summeruniversity)
-        .filter((key) => req.permissions.approve_summeruniversity[key]);
+    const allowedEventTypes = Object.keys(req.permissions.approve_summeruniversity).filter(
+        (key) => req.permissions.approve_summeruniversity[key],
+    );
 
     const events = await Event.findAll({
         where: {
             deleted: false,
-            type: { [Sequelize.Op.in]: allowedEventTypes }
-        }
+            type: { [Sequelize.Op.in]: allowedEventTypes },
+        },
     });
 
     return res.json({
@@ -211,9 +223,8 @@ exports.listApprovableEvents = async (req, res) => {
 const MAX_ORGANIZERS = 50;
 
 // Whether the user may manage Summer Universities of all the given types (e.g. the old and the new type).
-const canManageTypes = (permissions, types) => types
-    .filter(Boolean)
-    .every((type) => permissions.manage_summeruniversity[type] === true);
+const canManageTypes = (permissions, types) =>
+    types.filter(Boolean).every((type) => permissions.manage_summeruniversity[type] === true);
 
 // The year of the active season, which new events belong to by default.
 const getActiveSeasonYear = async () => {
@@ -228,10 +239,11 @@ const asArray = (value) => (Array.isArray(value) ? value : []);
 // before this rule can still be edited. People who can manage this event type may add anyone.
 // Returns an error message for the user, or null if the organizers are fine.
 async function checkOrganizers({ organizers, bodies, existingOrganizers = [], canManage }) {
-    const isValidOrganizer = (organizer) => typeof organizer === 'object'
-        && organizer !== null
-        && Number.isSafeInteger(organizer.user_id)
-        && organizer.user_id > 0;
+    const isValidOrganizer = (organizer) =>
+        typeof organizer === 'object' &&
+        organizer !== null &&
+        Number.isSafeInteger(organizer.user_id) &&
+        organizer.user_id > 0;
     if (!organizers.every(isValidOrganizer)) {
         return 'Every organizer should have a valid user_id.';
     }
@@ -249,16 +261,20 @@ async function checkOrganizers({ organizers, bodies, existingOrganizers = [], ca
         return null;
     }
 
-    const existingIds = existingOrganizers.map((organizer) => organizer.user_id);
-    const newOrganizers = organizers.filter((organizer) => !existingIds.includes(organizer.user_id));
+    const existingIds = new Set(existingOrganizers.map((organizer) => organizer.user_id));
+    const newOrganizers = organizers.filter((organizer) => !existingIds.has(organizer.user_id));
     if (newOrganizers.length === 0) {
         return null;
     }
 
-    const bodyIds = bodies.filter(Boolean).map((body) => body.body_id);
+    const bodyIds = new Set(bodies.filter(Boolean).map((body) => body.body_id));
     const adminToken = await core.getAdminToken();
-    const fetched = await Promise.all(newOrganizers.map((organizer) => core.fetchUser(organizer, adminToken)));
-    const outside = fetched.filter((organizer) => !organizer.body_ids.some((id) => bodyIds.includes(id)));
+    const fetched = await Promise.all(
+        newOrganizers.map((organizer) => core.fetchUser(organizer, adminToken)),
+    );
+    const outside = fetched.filter(
+        (organizer) => !organizer.body_ids.some((id) => bodyIds.has(id)),
+    );
 
     if (outside.length === 0) {
         return null;
@@ -271,18 +287,21 @@ async function checkOrganizers({ organizers, bodies, existingOrganizers = [], ca
 // The type can only be chosen by holders of edit:su_type: on create, anything but the
 // default type, and on edit, any value other than the stored type.
 const DEFAULT_TYPE = 'regular';
-const changesType = (newType, currentType) => typeof newType !== 'undefined' && newType !== currentType;
+const changesType = (newType, currentType) => newType !== undefined && newType !== currentType;
 
 // The fee is free for the organizers until the Summer University is submitted. After that,
 // changing it needs edit:su_fee. The stored fee is a DECIMAL string, so compare as numbers.
-const changesFee = (newFee, currentFee) => typeof newFee !== 'undefined' && Number(newFee) !== Number(currentFee);
+const changesFee = (newFee, currentFee) =>
+    newFee !== undefined && Number(newFee) !== Number(currentFee);
 
 // The type and the fee are validated before their permissions are checked, so a value that
 // is not valid answers 422 (as the model would) whoever sends it.
 const validateTypeAndFee = async (data) => {
-    const fields = ['type', 'fee'].filter((field) => typeof data[field] !== 'undefined');
+    const fields = ['type', 'fee'].filter((field) => data[field] !== undefined);
     if (fields.length > 0) {
-        await Event.build(Object.fromEntries(fields.map((field) => [field, data[field]]))).validate({ fields });
+        await Event.build(Object.fromEntries(fields.map((field) => [field, data[field]]))).validate(
+            { fields },
+        );
     }
 };
 
@@ -291,7 +310,9 @@ const validateTypeAndFee = async (data) => {
 // entries (null among them) are kept as they are, for the Event model to refuse.
 async function fetchBodies(bodies, token) {
     const fetched = await Promise.all(bodies.map((body) => core.fetchBody(body, token)));
-    const missing = bodies.filter((body, index) => body !== null && fetched[index] === null).map((body) => body.body_id);
+    const missing = bodies
+        .filter((body, index) => body !== null && fetched[index] === null)
+        .map((body) => body.body_id);
     return { bodies: fetched, missing };
 }
 
@@ -320,7 +341,10 @@ const makeOrganizersError = (res, message) => helpers.makeFieldError(res, 'organ
 
 exports.addEvent = async (req, res) => {
     if (!req.permissions.create_summeruniversity) {
-        return errors.makeForbiddenError(res, 'You are not allowed to create summer university events.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to create summer university events.',
+        );
     }
 
     // Make sure the user doesn't insert malicious stuff
@@ -331,7 +355,10 @@ exports.addEvent = async (req, res) => {
 
     await validateTypeAndFee(data);
     if (changesType(data.type, DEFAULT_TYPE) && !req.permissions.edit_su_type) {
-        return errors.makeForbiddenError(res, 'You are not allowed to set the type of this Summer University.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to set the type of this Summer University.',
+        );
     }
 
     const event = new Event(data);
@@ -344,7 +371,10 @@ exports.addEvent = async (req, res) => {
     // we'll catch these on validation inside the Event model.
     if (Array.isArray(event.organizers)) {
         if (!event.organizers.some((org) => org && org.user_id === req.user.id)) {
-            return errors.makeForbiddenError(res, 'User creating the event should be one of the organizers.');
+            return errors.makeForbiddenError(
+                res,
+                'User creating the event should be one of the organizers.',
+            );
         }
     }
 
@@ -358,7 +388,7 @@ exports.addEvent = async (req, res) => {
         const organizersError = await checkOrganizers({
             organizers: event.organizers,
             bodies: [...asArray(event.organizing_bodies), ...asArray(event.cooperation)],
-            canManage: canManageTypes(req.permissions, [event.type])
+            canManage: canManageTypes(req.permissions, [event.type]),
         });
         if (organizersError) {
             return makeOrganizersError(res, organizersError);
@@ -370,8 +400,9 @@ exports.addEvent = async (req, res) => {
         await event.save({ transaction: t });
 
         const adminToken = await core.getAdminToken();
-        const organizers = await Promise.all(event.organizers.map((organizer) =>
-            core.fetchUser(organizer, adminToken)));
+        const organizers = await Promise.all(
+            event.organizers.map((organizer) => core.fetchUser(organizer, adminToken)),
+        );
 
         // Sending the mail to a user.
         await mailer.sendMail({
@@ -379,8 +410,8 @@ exports.addEvent = async (req, res) => {
             subject: 'The event was created',
             template: 'summeruniversity_event_created.html',
             parameters: {
-                event
-            }
+                event,
+            },
         });
 
         await mailer.sendMail({
@@ -388,8 +419,8 @@ exports.addEvent = async (req, res) => {
             subject: 'A new event was submitted.',
             template: 'summeruniversity_submitted.html',
             parameters: {
-                event
-            }
+                event,
+            },
         });
     });
 
@@ -408,9 +439,11 @@ exports.eventDetails = async (req, res) => {
     let event = req.event.toJSON();
 
     // Some fields shouldn't be public and only should be displayed to EQAC/CD/admins/organizers.
-    if (!helpers.isOrganizer(event, req.user)
-        && !req.permissions.manage_summeruniversity[event.type]
-        && !req.permissions.approve_summeruniversity[event.type]) {
+    if (
+        !helpers.isOrganizer(event, req.user) &&
+        !req.permissions.manage_summeruniversity[event.type] &&
+        !req.permissions.approve_summeruniversity[event.type]
+    ) {
         if (req.event.published === 'full') {
             event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
         } else {
@@ -421,7 +454,7 @@ exports.eventDetails = async (req, res) => {
     return res.json({
         success: true,
         data: event,
-        permissions: req.permissions
+        permissions: req.permissions,
     });
 };
 
@@ -448,11 +481,21 @@ exports.editEvent = async (req, res) => {
 
     await validateTypeAndFee(data);
     if (changesType(data.type, event.type) && !req.permissions.edit_su_type) {
-        return errors.makeForbiddenError(res, 'You are not allowed to change the type of this Summer University.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to change the type of this Summer University.',
+        );
     }
 
-    if (event.status !== 'first draft' && changesFee(data.fee, event.fee) && !req.permissions.edit_su_fee) {
-        return errors.makeForbiddenError(res, 'You are not allowed to change the fee of this Summer University.');
+    if (
+        event.status !== 'first draft' &&
+        changesFee(data.fee, event.fee) &&
+        !req.permissions.edit_su_fee
+    ) {
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to change the fee of this Summer University.',
+        );
     }
 
     // Malformed bodies are caught by the Event model validation; unknown ones here.
@@ -462,14 +505,16 @@ exports.editEvent = async (req, res) => {
     }
 
     if (Array.isArray(data.organizers)) {
-        const organizingBodies = Array.isArray(data.organizing_bodies) ? data.organizing_bodies : event.organizing_bodies;
+        const organizingBodies = Array.isArray(data.organizing_bodies)
+            ? data.organizing_bodies
+            : event.organizing_bodies;
         const cooperation = Array.isArray(data.cooperation) ? data.cooperation : event.cooperation;
         const organizersError = await checkOrganizers({
             organizers: data.organizers,
             bodies: [...asArray(organizingBodies), ...asArray(cooperation)],
             existingOrganizers: event.organizers,
             // When the type changes, the override needs both the old and the new type.
-            canManage: canManageTypes(req.permissions, [event.type, data.type])
+            canManage: canManageTypes(req.permissions, [event.type, data.type]),
         });
         if (organizersError) {
             return makeOrganizersError(res, organizersError);
@@ -498,8 +543,9 @@ exports.editEvent = async (req, res) => {
 
         const adminToken = await core.getAdminToken();
         const organizers = Array.isArray(data.organizers) ? data.organizers : event.organizers;
-        data.organizers = await Promise.all(organizers.map((organizer) =>
-            core.fetchUser(organizer, adminToken)));
+        data.organizers = await Promise.all(
+            organizers.map((organizer) => core.fetchUser(organizer, adminToken)),
+        );
 
         // Sending the mail to a user.
         await mailer.sendMail({
@@ -507,8 +553,8 @@ exports.editEvent = async (req, res) => {
             subject: 'The event was updated',
             template: 'summeruniversity_event_updated.html',
             parameters: {
-                event
-            }
+                event,
+            },
         });
 
         if (['first draft', 'first approval', 'second draft'].includes(oldStatus)) {
@@ -517,8 +563,8 @@ exports.editEvent = async (req, res) => {
                 subject: 'A event was submitted.',
                 template: 'summeruniversity_submitted.html',
                 parameters: {
-                    event
-                }
+                    event,
+                },
             });
         }
     });
@@ -528,7 +574,7 @@ exports.editEvent = async (req, res) => {
 
     return res.json({
         success: true,
-        data: event.toJSON()
+        data: event.toJSON(),
     });
 };
 
@@ -546,11 +592,21 @@ exports.deleteEvent = async (req, res) => {
     });
 };
 
-const EVENT_STATUSES = ['first draft', 'first submission', 'first approval', 'second draft', 'second submission', 'second approval'];
+const EVENT_STATUSES = [
+    'first draft',
+    'first submission',
+    'first approval',
+    'second draft',
+    'second submission',
+    'second approval',
+];
 
 exports.setApprovalStatus = async (req, res) => {
     if (!EVENT_STATUSES.includes(req.body.status)) {
-        return errors.makeValidationError(res, `The status should be one of: ${EVENT_STATUSES.join(', ')}.`);
+        return errors.makeValidationError(
+            res,
+            `The status should be one of: ${EVENT_STATUSES.join(', ')}.`,
+        );
     }
 
     if (!req.permissions.change_status[req.body.status.replace(' ', '_')]) {
@@ -562,12 +618,14 @@ exports.setApprovalStatus = async (req, res) => {
     await sequelize.transaction(async (t) => {
         const event = req.event;
         const adminToken = await core.getAdminToken();
-        event.organizers = await Promise.all(event.organizers.map((organizer) =>
-            core.fetchUser(organizer, adminToken)));
+        event.organizers = await Promise.all(
+            event.organizers.map((organizer) => core.fetchUser(organizer, adminToken)),
+        );
 
         // Moving back from an approval to the submission stage also unpublishes the event.
-        const isRegression = (oldStatus === 'first approval' && req.body.status === 'first submission')
-            || (oldStatus === 'second approval' && req.body.status === 'second submission');
+        const isRegression =
+            (oldStatus === 'first approval' && req.body.status === 'first submission') ||
+            (oldStatus === 'second approval' && req.body.status === 'second submission');
         const changes = isRegression
             ? { status: req.body.status, published: 'none' }
             : { status: req.body.status };
@@ -577,12 +635,12 @@ exports.setApprovalStatus = async (req, res) => {
         // Send the mail to all organizers.
         await mailer.sendMail({
             to: event.organizers.map((organizer) => organizer.notification_email),
-            subject: 'Your event\'s status was changed',
+            subject: "Your event's status was changed",
             template: 'summeruniversity_status_changed.html',
             parameters: {
                 event: req.event,
-                old_status: oldStatus
-            }
+                old_status: oldStatus,
+            },
         });
 
         if (['first submission', 'second submission'].includes(req.event.status)) {
@@ -591,8 +649,8 @@ exports.setApprovalStatus = async (req, res) => {
                 subject: 'A new event was submitted.',
                 template: 'summeruniversity_submitted.html',
                 parameters: {
-                    event: req.event
-                }
+                    event: req.event,
+                },
             });
         }
     });
@@ -612,12 +670,21 @@ exports.setPublished = async (req, res) => {
         return errors.makeBadRequestError(res, 'The wanted event publication status is not valid.');
     }
 
-    if (['first draft', 'first submission'].includes(req.event.status) && req.body.published === 'minimal') {
-        return errors.makeForbiddenError(res, 'This event status does not allow a minimal publication');
+    if (
+        ['first draft', 'first submission'].includes(req.event.status) &&
+        req.body.published === 'minimal'
+    ) {
+        return errors.makeForbiddenError(
+            res,
+            'This event status does not allow a minimal publication',
+        );
     }
 
     if (req.event.status !== 'second approval' && req.body.published === 'full') {
-        return errors.makeForbiddenError(res, 'This event status does not allow a full publication');
+        return errors.makeForbiddenError(
+            res,
+            'This event status does not allow a full publication',
+        );
     }
 
     await req.event.update({ published: req.body.published });
@@ -634,32 +701,40 @@ exports.setApplicationPeriod = async (req, res) => {
     }
 
     if (req.event.published !== 'full') {
-        return errors.makeForbiddenError(res, 'This event status does not allow changing the application period');
+        return errors.makeForbiddenError(
+            res,
+            'This event status does not allow changing the application period',
+        );
     }
 
-    const applicationStarts = typeof req.body.application_starts === 'undefined'
-        ? new Date()
-        : req.body.application_starts;
+    const applicationStarts =
+        req.body.application_starts === undefined ? new Date() : req.body.application_starts;
 
     const event = await req.event.update({
         application_starts: applicationStarts,
-        application_ends: req.body.application_ends
+        application_ends: req.body.application_ends,
     });
 
     return res.json({
         success: true,
         message: 'Successfully changed application period',
-        data: event
+        data: event,
     });
 };
 
 exports.setOpenCallPeriod = async (req, res) => {
     if (!req.permissions.edit_summeruniversity_open_call) {
-        return errors.makeForbiddenError(res, 'You are not allowed to change the open call period.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to change the open call period.',
+        );
     }
 
     if (req.event.published !== 'full') {
-        return errors.makeForbiddenError(res, 'This event publication does not allow changing the open call period');
+        return errors.makeForbiddenError(
+            res,
+            'This event publication does not allow changing the open call period',
+        );
     }
 
     // Sequelize would read "true" or 1 as true, past the free-spot check below.
@@ -672,24 +747,34 @@ exports.setOpenCallPeriod = async (req, res) => {
     const answered = await helpers.changeWithLockedEvent(req, res, async (event, t) => {
         const acceptedParticipants = await Application.count({
             where: { event_id: event.id, status: 'accepted', cancelled: false },
-            transaction: t
+            transaction: t,
         });
 
         // Opening the call needs a free spot; without one the call would close again at once.
         // A maximum that is not a number of at least 0 is left to the model validation.
         const maxParticipants = req.body.max_participants || event.max_participants;
-        const isFull = maxParticipants !== null && Number(maxParticipants) >= 0 && Number(maxParticipants) <= acceptedParticipants;
+        const isFull =
+            maxParticipants !== null &&
+            Number(maxParticipants) >= 0 &&
+            Number(maxParticipants) <= acceptedParticipants;
         if (req.body.open_call === true && isFull) {
-            throw new helpers.FieldError('open_call', `The open call needs a free spot: max_participants should be more than the ${acceptedParticipants} accepted participants.`);
+            throw new helpers.FieldError(
+                'open_call',
+                `The open call needs a free spot: max_participants should be more than the ${acceptedParticipants} accepted participants.`,
+            );
         }
 
         const changes = req.body.max_participants
-            ? { max_participants: req.body.max_participants, open_call: req.body.open_call, accepted_participants: acceptedParticipants }
+            ? {
+                  max_participants: req.body.max_participants,
+                  open_call: req.body.open_call,
+                  accepted_participants: acceptedParticipants,
+              }
             : { open_call: req.body.open_call };
         await event.update(changes, { transaction: t });
     });
     if (answered) {
-        return undefined;
+        return;
     }
 
     return res.json({

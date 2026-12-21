@@ -10,24 +10,35 @@ describe('Text fields of the models', () => {
 
     beforeAll(async () => {
         const [rows] = await sequelize.query(
-            'SELECT table_name, column_name, data_type, character_maximum_length FROM information_schema.columns WHERE table_schema = \'public\''
+            "SELECT table_name, column_name, data_type, character_maximum_length FROM information_schema.columns WHERE table_schema = 'public'",
         );
 
-        columns = Object.fromEntries(rows.map((row) => [`${row.table_name}.${row.column_name}`, row]));
+        columns = Object.fromEntries(
+            rows.map((row) => [`${row.table_name}.${row.column_name}`, row]),
+        );
     });
 
     afterEach(async () => {
         await generator.clearAll();
     });
 
-    const fields = Object.values(models).flatMap((model) => Object.entries(model.rawAttributes)
-        .filter(([, attribute]) => attribute.type instanceof Sequelize.STRING || attribute.type instanceof Sequelize.TEXT)
-        .map(([field, attribute]) => ({
-            name: `${model.name}.${field}`,
-            column: `${model.getTableName()}.${attribute.field || field}`,
-            // eslint-disable-next-line no-underscore-dangle
-            expected: attribute.type instanceof Sequelize.STRING ? `character varying(${attribute.type._length})` : 'text'
-        })));
+    const fields = Object.values(models).flatMap((model) =>
+        Object.entries(model.rawAttributes)
+            .filter(
+                ([, attribute]) =>
+                    attribute.type instanceof Sequelize.STRING ||
+                    attribute.type instanceof Sequelize.TEXT,
+            )
+            .map(([field, attribute]) => ({
+                name: `${model.name}.${field}`,
+                column: `${model.getTableName()}.${attribute.field || field}`,
+                // oxlint-disable-next-line no-underscore-dangle
+                expected:
+                    attribute.type instanceof Sequelize.STRING
+                        ? `character varying(${attribute.type._length})`
+                        : 'text',
+            })),
+    );
 
     test('are found in every model', () => {
         expect(fields.length).toBeGreaterThan(50);
@@ -44,7 +55,10 @@ describe('Text fields of the models', () => {
         expect(longest).toBeGreaterThan(255);
 
         // As the seed creates them.
-        const created = await models.Permission.bulkCreate(PERMISSIONS, { individualHooks: true, validate: true });
+        const created = await models.Permission.bulkCreate(PERMISSIONS, {
+            individualHooks: true,
+            validate: true,
+        });
         expect(created.length).toEqual(PERMISSIONS.length);
     });
 });

@@ -21,11 +21,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createUser({ email: 'test@test.io' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('email');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('email');
                 }
             });
 
@@ -34,11 +34,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createUser({ email: 'TEST@test.io' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('email');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('email');
                 }
             });
 
@@ -47,11 +47,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createUser({ email: 'test@test.io' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('email');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('email');
                 }
             });
         });
@@ -62,11 +62,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createUser({ username: 'test' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('username');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('username');
                 }
             });
 
@@ -75,11 +75,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createUser({ username: 'TEST' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('username');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('username');
                 }
             });
 
@@ -88,11 +88,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createUser({ username: 'test' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('username');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('username');
                 }
             });
         });
@@ -105,11 +105,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createBody({ code: 'tet' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('code');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('code');
                 }
             });
 
@@ -118,11 +118,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createBody({ code: 'TST' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('code');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('code');
                 }
             });
 
@@ -131,11 +131,11 @@ describe('Unique indexes', () => {
                 try {
                     await generator.createBody({ code: 'est' });
                     expect(1).toEqual(0);
-                } catch (err) {
-                    expect(err).toHaveProperty('errors');
-                    expect(err.errors.length).toEqual(1);
-                    expect(err.errors[0].type).toEqual('unique violation');
-                    expect(err.errors[0].path).toEqual('code');
+                } catch (error) {
+                    expect(error).toHaveProperty('errors');
+                    expect(error.errors.length).toEqual(1);
+                    expect(error.errors[0].type).toEqual('unique violation');
+                    expect(error.errors[0].path).toEqual('code');
                 }
             });
         });
@@ -143,18 +143,26 @@ describe('Unique indexes', () => {
 
     describe('Permissions', () => {
         test('should be unique', async () => {
-            await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'action',
+                object: 'object',
+            });
             try {
-                await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
+                await generator.createPermission({
+                    scope: 'global',
+                    action: 'action',
+                    object: 'object',
+                });
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(3);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[1].type).toEqual('unique violation');
-                expect(err.errors[2].type).toEqual('unique violation');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(3);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[1].type).toEqual('unique violation');
+                expect(error.errors[2].type).toEqual('unique violation');
 
-                const paths = err.errors.map((error) => error.path);
+                const paths = error.errors.map((item) => item.path);
                 expect(paths).toContain('scope');
                 expect(paths).toContain('action');
                 expect(paths).toContain('object');
@@ -162,18 +170,26 @@ describe('Unique indexes', () => {
         });
 
         test('should be unique case insensitive', async () => {
-            await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'action',
+                object: 'object',
+            });
             try {
-                await generator.createPermission({ scope: 'global', action: 'ACTION', object: 'OBJECT' });
+                await generator.createPermission({
+                    scope: 'global',
+                    action: 'ACTION',
+                    object: 'OBJECT',
+                });
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(3);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[1].type).toEqual('unique violation');
-                expect(err.errors[2].type).toEqual('unique violation');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(3);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[1].type).toEqual('unique violation');
+                expect(error.errors[2].type).toEqual('unique violation');
 
-                const paths = err.errors.map((error) => error.path);
+                const paths = error.errors.map((item) => item.path);
                 expect(paths).toContain('scope');
                 expect(paths).toContain('action');
                 expect(paths).toContain('object');
@@ -181,18 +197,26 @@ describe('Unique indexes', () => {
         });
 
         test('should be unique with tabs/spaces', async () => {
-            await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'action',
+                object: 'object',
+            });
             try {
-                await generator.createPermission({ scope: 'global', action: '  action  ', object: '\t\tobject\t\t' });
+                await generator.createPermission({
+                    scope: 'global',
+                    action: '  action  ',
+                    object: '\t\tobject\t\t',
+                });
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(3);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[1].type).toEqual('unique violation');
-                expect(err.errors[2].type).toEqual('unique violation');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(3);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[1].type).toEqual('unique violation');
+                expect(error.errors[2].type).toEqual('unique violation');
 
-                const paths = err.errors.map((error) => error.path);
+                const paths = error.errors.map((item) => item.path);
                 expect(paths).toContain('scope');
                 expect(paths).toContain('action');
                 expect(paths).toContain('object');
@@ -207,11 +231,11 @@ describe('Unique indexes', () => {
             try {
                 await generator.createMailConfirmation(user, { value: 'test' });
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(1);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[0].path).toContain('value');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(1);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[0].path).toContain('value');
             }
         });
     });
@@ -223,11 +247,11 @@ describe('Unique indexes', () => {
             try {
                 await generator.createAccessToken(user, { value: 'test' });
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(1);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[0].path).toContain('value');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(1);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[0].path).toContain('value');
             }
         });
     });
@@ -239,11 +263,11 @@ describe('Unique indexes', () => {
             try {
                 await generator.createRefreshToken(user, { value: 'test' });
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(1);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[0].path).toContain('value');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(1);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[0].path).toContain('value');
             }
         });
     });
@@ -255,11 +279,11 @@ describe('Unique indexes', () => {
             try {
                 await generator.createMailChange(user, { value: 'test' });
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(1);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[0].path).toContain('value');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(1);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[0].path).toContain('value');
             }
         });
     });
@@ -272,13 +296,13 @@ describe('Unique indexes', () => {
             try {
                 await generator.createCirclePermission(circle, permission);
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(2);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[1].type).toEqual('unique violation');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(2);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[1].type).toEqual('unique violation');
 
-                const paths = err.errors.map((error) => error.path);
+                const paths = error.errors.map((item) => item.path);
                 expect(paths).toContain('circle_id');
                 expect(paths).toContain('permission_id');
             }
@@ -293,13 +317,13 @@ describe('Unique indexes', () => {
             try {
                 await generator.createCircleMembership(circle, user);
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(2);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[1].type).toEqual('unique violation');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(2);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[1].type).toEqual('unique violation');
 
-                const paths = err.errors.map((error) => error.path);
+                const paths = error.errors.map((item) => item.path);
                 expect(paths).toContain('circle_id');
                 expect(paths).toContain('user_id');
             }
@@ -314,13 +338,13 @@ describe('Unique indexes', () => {
             try {
                 await generator.createBodyMembership(body, user);
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(2);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[1].type).toEqual('unique violation');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(2);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[1].type).toEqual('unique violation');
 
-                const paths = err.errors.map((error) => error.path);
+                const paths = error.errors.map((item) => item.path);
                 expect(paths).toContain('body_id');
                 expect(paths).toContain('user_id');
             }
@@ -335,13 +359,13 @@ describe('Unique indexes', () => {
             try {
                 await generator.createJoinRequest(body, user);
                 expect(1).toEqual(0);
-            } catch (err) {
-                expect(err).toHaveProperty('errors');
-                expect(err.errors.length).toEqual(2);
-                expect(err.errors[0].type).toEqual('unique violation');
-                expect(err.errors[1].type).toEqual('unique violation');
+            } catch (error) {
+                expect(error).toHaveProperty('errors');
+                expect(error.errors.length).toEqual(2);
+                expect(error.errors[0].type).toEqual('unique violation');
+                expect(error.errors[1].type).toEqual('unique violation');
 
-                const paths = err.errors.map((error) => error.path);
+                const paths = error.errors.map((item) => item.path);
                 expect(paths).toContain('body_id');
                 expect(paths).toContain('user_id');
             }

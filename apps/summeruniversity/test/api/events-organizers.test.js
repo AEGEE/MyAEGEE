@@ -17,7 +17,7 @@ const OUTSIDER = 1003;
 const creatorMocks = (bodiesById) => ({
     mainPermissions: { permissions: ['global:create:summeruniversity'] },
     member: { bodiesById: { [user.id]: [ORGANIZING_BODY], ...bodiesById } },
-    body: { echoId: true }
+    body: { echoId: true },
 });
 
 describe('Events organizers', () => {
@@ -38,14 +38,23 @@ describe('Events organizers', () => {
         await generator.clearAll();
     });
 
-    const createEvent = (body) => request({ path: '/', method: 'POST', headers: { 'X-Auth-Token': 'foobar' }, body });
-    const editEvent = (event, body) => request({ path: '/single/' + event.id, method: 'PUT', headers: { 'X-Auth-Token': 'foobar' }, body });
+    const createEvent = (body) =>
+        request({ path: '/', method: 'POST', headers: { 'X-Auth-Token': 'foobar' }, body });
+    const editEvent = (event, body) =>
+        request({
+            path: '/single/' + event.id,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'foobar' },
+            body,
+        });
 
     describe('creating', () => {
         test('should accept organizers from a cooperation body', async () => {
             mock.mockAll(creatorMocks({ [OUTSIDER]: [COOPERATION_BODY] }));
 
-            const res = await createEvent(generator.generateEventBody({ cooperation: [{ body_id: COOPERATION_BODY }] }));
+            const res = await createEvent(
+                generator.generateEventBody({ cooperation: [{ body_id: COOPERATION_BODY }] }),
+            );
 
             expect(res.statusCode).toEqual(201);
         });
@@ -56,15 +65,22 @@ describe('Events organizers', () => {
             const res = await createEvent(generator.generateEventBody());
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.organizers[0]).toEqual(`Organizers should be members of one of the organizing or cooperation bodies (user ID ${OUTSIDER}).`);
+            expect(res.body.errors.organizers[0]).toEqual(
+                `Organizers should be members of one of the organizing or cooperation bodies (user ID ${OUTSIDER}).`,
+            );
             expect(res.body.message).toEqual(Object.values(res.body.errors).flat().join(' '));
             expect(await Event.count()).toEqual(0);
         });
 
         test('should let people who manage the type add anyone', async () => {
             mock.mockAll({
-                mainPermissions: { permissions: ['global:create:summeruniversity', 'global:manage_summeruniversity:regular'] },
-                member: { bodiesById: { [OUTSIDER]: [COOPERATION_BODY] } }
+                mainPermissions: {
+                    permissions: [
+                        'global:create:summeruniversity',
+                        'global:manage_summeruniversity:regular',
+                    ],
+                },
+                member: { bodiesById: { [OUTSIDER]: [COOPERATION_BODY] } },
             });
 
             const res = await createEvent(generator.generateEventBody({ type: 'regular' }));
@@ -74,8 +90,15 @@ describe('Events organizers', () => {
 
         test('should not let managers of another type add anyone', async () => {
             mock.mockAll({
-                mainPermissions: { permissions: ['global:create:summeruniversity', 'global:manage_summeruniversity:pilot'] },
-                member: { bodiesById: { [user.id]: [ORGANIZING_BODY], [OUTSIDER]: [COOPERATION_BODY] } }
+                mainPermissions: {
+                    permissions: [
+                        'global:create:summeruniversity',
+                        'global:manage_summeruniversity:pilot',
+                    ],
+                },
+                member: {
+                    bodiesById: { [user.id]: [ORGANIZING_BODY], [OUTSIDER]: [COOPERATION_BODY] },
+                },
             });
 
             const res = await createEvent(generator.generateEventBody({ type: 'regular' }));
@@ -91,7 +114,9 @@ describe('Events organizers', () => {
             const res = await createEvent(generator.generateEventBody({ organizers }));
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.organizers[0]).toEqual('Every organizer should have a valid user_id.');
+            expect(res.body.errors.organizers[0]).toEqual(
+                'Every organizer should have a valid user_id.',
+            );
         });
 
         test('should return 422 for duplicated organizers', async () => {
@@ -115,20 +140,24 @@ describe('Events organizers', () => {
             const res = await createEvent(generator.generateEventBody({ organizers }));
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.organizers[0]).toEqual('A Summer University can have at most 50 organizers.');
+            expect(res.body.errors.organizers[0]).toEqual(
+                'A Summer University can have at most 50 organizers.',
+            );
         });
 
         test('should return 422 if core gives an organizer without bodies', async () => {
             mock.mockAll({
                 mainPermissions: { permissions: ['global:create:summeruniversity'] },
                 member: { data: { ...user, bodies: undefined } },
-                body: { echoId: true }
+                body: { echoId: true },
             });
 
             const res = await createEvent(generator.generateEventBody());
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.organizers[0]).toContain('Organizers should be members of one of the organizing or cooperation bodies');
+            expect(res.body.errors.organizers[0]).toContain(
+                'Organizers should be members of one of the organizing or cooperation bodies',
+            );
             expect(await Event.count()).toEqual(0);
         });
     });
@@ -138,15 +167,19 @@ describe('Events organizers', () => {
         const organizerMocks = (bodiesById) => ({
             mainPermissions: { noPermissions: true },
             member: { bodiesById: { [user.id]: [ORGANIZING_BODY], ...bodiesById } },
-            body: { echoId: true }
+            body: { echoId: true },
         });
-        const createFirstApproval = () => generator.createEvent({ status: 'first approval', published: 'minimal' });
+        const createFirstApproval = () =>
+            generator.createEvent({ status: 'first approval', published: 'minimal' });
 
         test('should keep existing organizers even if they are not in an organizing body', async () => {
             mock.mockAll(organizerMocks({ [OUTSIDER]: [COOPERATION_BODY] }));
             const event = await createFirstApproval();
 
-            const res = await editEvent(event, { organizers: event.organizers, description: 'Changed' });
+            const res = await editEvent(event, {
+                organizers: event.organizers,
+                description: 'Changed',
+            });
 
             expect(res.statusCode).toEqual(200);
         });
@@ -156,7 +189,12 @@ describe('Events organizers', () => {
             mock.mockAll(organizerMocks({ [newOrganizer]: [COOPERATION_BODY] }));
             const event = await createFirstApproval();
 
-            const res = await editEvent(event, { organizers: [...event.organizers, { user_id: newOrganizer, role: 'general_organizer' }] });
+            const res = await editEvent(event, {
+                organizers: [
+                    ...event.organizers,
+                    { user_id: newOrganizer, role: 'general_organizer' },
+                ],
+            });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.errors.organizers[0]).toContain(`user ID ${newOrganizer}`);
@@ -170,11 +208,16 @@ describe('Events organizers', () => {
 
             const res = await editEvent(event, {
                 cooperation: [{ body_id: COOPERATION_BODY }],
-                organizers: [...event.organizers, { user_id: newOrganizer, role: 'general_organizer' }]
+                organizers: [
+                    ...event.organizers,
+                    { user_id: newOrganizer, role: 'general_organizer' },
+                ],
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data.organizers.map((organizer) => organizer.user_id)).toContain(newOrganizer);
+            expect(res.body.data.organizers.map((organizer) => organizer.user_id)).toContain(
+                newOrganizer,
+            );
         });
     });
 });

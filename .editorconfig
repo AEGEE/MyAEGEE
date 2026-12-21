@@ -8,6 +8,9 @@ indent_style = space
 indent_size = 2
 charset = utf-8
 
+[*.{js,cjs,mjs,ts}]
+indent_size = 4
+
 # MUST be tab indentation for Makefile
 [Makefile]
 indent_style = tab

@@ -19,10 +19,10 @@ describe('Permissions testing', () => {
         try {
             await generator.createPermission({ scope: 'not-valid' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('scope');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('scope');
         }
     });
 
@@ -30,10 +30,10 @@ describe('Permissions testing', () => {
         try {
             await generator.createPermission({ action: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('action');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('action');
         }
     });
 
@@ -45,10 +45,10 @@ describe('Permissions testing', () => {
             await Permission.create(permission);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('action');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('action');
         }
     });
 
@@ -56,10 +56,10 @@ describe('Permissions testing', () => {
         try {
             await generator.createPermission({ object: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('object');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('object');
         }
     });
 
@@ -71,10 +71,10 @@ describe('Permissions testing', () => {
             await Permission.create(permission);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('object');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('object');
         }
     });
 
@@ -82,10 +82,10 @@ describe('Permissions testing', () => {
         try {
             await generator.createPermission({ description: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('description');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('description');
         }
     });
 
@@ -97,10 +97,10 @@ describe('Permissions testing', () => {
             await Permission.create(permission);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('description');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('description');
         }
     });
 
@@ -108,7 +108,7 @@ describe('Permissions testing', () => {
         const data = generator.generatePermission({
             action: '\t    \t\t\tACTION\t\t\t',
             object: '    \t \t   oBjeCt\t\t\t   \t',
-            description: '\t\t\ttest   \t\t'
+            description: '\t\t\ttest   \t\t',
         });
 
         const permission = await Permission.create(data);

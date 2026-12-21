@@ -40,7 +40,7 @@ process.on('unhandledRejection', (err) => {
 });
 
 const corsOptions = {
-    origin: [/aegee\.eu|aegee\.org|app\.aegee-leiden\.nl/]
+    origin: [/aegee\.eu|aegee\.org|app\.aegee-leiden\.nl/],
 };
 
 GeneralRouter.get('/healthcheck', middlewares.healthcheck);
@@ -54,13 +54,25 @@ GeneralRouter.get('/', cors(corsOptions), events.listEvents);
 GeneralRouter.post('/', middlewares.ensureAuthorized, events.addEvent);
 
 GeneralRouter.get('/mine/organizing', middlewares.ensureAuthorized, events.listUserOrganizedEvents);
-GeneralRouter.get('/mine/participating', middlewares.ensureAuthorized, events.listUserAppliedEvents);
+GeneralRouter.get(
+    '/mine/participating',
+    middlewares.ensureAuthorized,
+    events.listUserAppliedEvents,
+);
 GeneralRouter.get('/mine/approvable', middlewares.ensureAuthorized, events.listApprovableEvents);
 GeneralRouter.get('/boardview/:body_id', middlewares.ensureAuthorized, events.listBodyApplications);
 
-GeneralRouter.get('/applications/future/:user_id', middlewares.ensureAuthorized, applications.listFutureApplicationsForUser);
+GeneralRouter.get(
+    '/applications/future/:user_id',
+    middlewares.ensureAuthorized,
+    applications.listFutureApplicationsForUser,
+);
 GeneralRouter.get('/applications', middlewares.ensureAuthorized, applications.getStats);
-GeneralRouter.get('/applications/export', middlewares.ensureAuthorized, applications.exportStatsByBody);
+GeneralRouter.get(
+    '/applications/export',
+    middlewares.ensureAuthorized,
+    applications.exportStatsByBody,
+);
 
 GeneralRouter.get('/recents', middlewares.ensureAuthorized, events.listMostRecentEvents);
 
@@ -90,17 +102,49 @@ EventsRouter.put('/open_call', events.setOpenCallPeriod);
 EventsRouter.get('/applications', applications.listAllApplications);
 EventsRouter.post('/applications', applications.createApplication);
 EventsRouter.get('/applications/export', applications.exportAll);
-EventsRouter.get('/applications/:application_id', middlewares.fetchSingleApplication, applications.getApplication);
-EventsRouter.put('/applications/:application_id', middlewares.fetchSingleApplication, applications.updateApplication);
-EventsRouter.put('/applications/:application_id/attended', middlewares.fetchSingleApplication, applications.setApplicationAttended);
-EventsRouter.put('/applications/:application_id/cancelled', middlewares.fetchSingleApplication, applications.setApplicationCancelled);
-EventsRouter.put('/applications/:application_id/confirmed', middlewares.fetchSingleApplication, applications.setApplicationConfirmed);
-EventsRouter.put('/applications/:application_id/status', middlewares.fetchSingleApplication, applications.setApplicationStatus);
-EventsRouter.put('/applications/:application_id/comment', middlewares.fetchSingleApplication, applications.setApplicationComment);
+EventsRouter.get(
+    '/applications/:application_id',
+    middlewares.fetchSingleApplication,
+    applications.getApplication,
+);
+EventsRouter.put(
+    '/applications/:application_id',
+    middlewares.fetchSingleApplication,
+    applications.updateApplication,
+);
+EventsRouter.put(
+    '/applications/:application_id/attended',
+    middlewares.fetchSingleApplication,
+    applications.setApplicationAttended,
+);
+EventsRouter.put(
+    '/applications/:application_id/cancelled',
+    middlewares.fetchSingleApplication,
+    applications.setApplicationCancelled,
+);
+EventsRouter.put(
+    '/applications/:application_id/confirmed',
+    middlewares.fetchSingleApplication,
+    applications.setApplicationConfirmed,
+);
+EventsRouter.put(
+    '/applications/:application_id/status',
+    middlewares.fetchSingleApplication,
+    applications.setApplicationStatus,
+);
+EventsRouter.put(
+    '/applications/:application_id/comment',
+    middlewares.fetchSingleApplication,
+    applications.setApplicationComment,
+);
 
 server.use(endpointsMetrics.addEndpointMetrics);
 server.use('/', endpointsMetrics.recordMountPath('/'), GeneralRouter);
-server.use('/single/:event_id', endpointsMetrics.recordMountPath('/single/:event_id'), EventsRouter);
+server.use(
+    '/single/:event_id',
+    endpointsMetrics.recordMountPath('/single/:event_id'),
+    EventsRouter,
+);
 
 server.use(middlewares.notFound);
 server.use(middlewares.errorHandler);
@@ -109,10 +153,15 @@ let app;
 async function startServer() {
     return new Promise((res, rej) => {
         // Host, port and environment only: the configuration holds passwords and keys.
-        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
+        log.info(
+            { host: config.host, port: config.port, env: process.env.NODE_ENV },
+            'Starting server',
+        );
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
-            if (err) return rej(err);
+            if (err) {
+                return rej(err);
+            }
             app = localApp;
             log.info({ host: 'http://localhost:' + config.port }, 'Up and running, listening');
             await db.authenticate();
@@ -125,7 +174,9 @@ async function startServer() {
 async function stopServer() {
     log.info('Stopping server...');
     app.close();
-    if (process.env.NODE_ENV !== 'test') await db.close();
+    if (process.env.NODE_ENV !== 'test') {
+        await db.close();
+    }
     app = null;
 }
 
@@ -133,5 +184,5 @@ module.exports = {
     app,
     server,
     stopServer,
-    startServer
+    startServer,
 };

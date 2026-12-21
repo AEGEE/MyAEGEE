@@ -21,7 +21,9 @@ const request = async (options) => {
 // The value of the counter on /metrics, which is where Prometheus reads it.
 const countFailures = async () => {
     const res = await sendRequest({ path: '/metrics', method: 'GET', responseType: 'text' });
-    const line = res.body.split('\n').find((metric) => metric.startsWith('core_password_reset_failures_total '));
+    const line = res.body
+        .split('\n')
+        .find((metric) => metric.startsWith('core_password_reset_failures_total '));
 
     return line ? Number(line.split(' ')[1]) : null;
 };
@@ -51,13 +53,13 @@ describe('Password reset', () => {
         const known = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email }
+            body: { email: user.email },
         });
 
         const unknown = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: 'test@test.io' }
+            body: { email: 'test@test.io' },
         });
 
         expect(known.statusCode).toEqual(200);
@@ -82,13 +84,13 @@ describe('Password reset', () => {
         const unknown = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: 'test@test.io' }
+            body: { email: 'test@test.io' },
         });
 
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email }
+            body: { email: user.email },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -105,13 +107,13 @@ describe('Password reset', () => {
         const unknown = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: 'test@test.io' }
+            body: { email: 'test@test.io' },
         });
 
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(200);
@@ -129,7 +131,7 @@ describe('Password reset', () => {
             const res = await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email }
+                body: { email },
             });
 
             expect(res.statusCode).toEqual(400);
@@ -150,7 +152,7 @@ describe('Password reset', () => {
             const res = await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email }
+                body: { email },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -164,12 +166,15 @@ describe('Password reset', () => {
         const mails = mock.captureMails();
 
         // An address from before emails were saved in lowercase.
-        const user = await User.create(generator.generateUser({ email: 'Mixed.Case@Example.com' }), { validate: false });
+        const user = await User.create(
+            generator.generateUser({ email: 'Mixed.Case@Example.com' }),
+            { validate: false },
+        );
 
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: 'mixed.case@example.com' }
+            body: { email: 'mixed.case@example.com' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -184,7 +189,7 @@ describe('Password reset', () => {
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email }
+            body: { email: user.email },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -202,7 +207,7 @@ describe('Password reset', () => {
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: '\t\t\t   \t' + user.email + '\t     \t' }
+            body: { email: '\t\t\t   \t' + user.email + '\t     \t' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -220,7 +225,7 @@ describe('Password reset', () => {
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email.toUpperCase() }
+            body: { email: user.email.toUpperCase() },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -239,7 +244,7 @@ describe('Password reset', () => {
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email }
+            body: { email: user.email },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -255,8 +260,14 @@ describe('Password reset', () => {
     // A reset ends the earlier ones only once its own mail went out, so a reset whose mail
     // fails leaves the link that was mailed before working.
     describe('two resets of which one cannot be mailed', () => {
-        const requestReset = (user) => request({ path: '/password_reset', method: 'POST', body: { email: user.email } });
-        const confirm = (token) => sendRequest({ path: '/password_confirm', method: 'POST', body: { token, password: 'a-new-password' } });
+        const requestReset = (user) =>
+            request({ path: '/password_reset', method: 'POST', body: { email: user.email } });
+        const confirm = (token) =>
+            sendRequest({
+                path: '/password_confirm',
+                method: 'POST',
+                body: { token, password: 'a-new-password' },
+            });
 
         test('should keep the reset that was mailed when the later one fails', async () => {
             const user = await generator.createUser();
@@ -307,13 +318,18 @@ describe('Password reset', () => {
         test('should keep the reset that was mailed when the earlier ones cannot be ended', async () => {
             const user = await generator.createUser();
             const earlier = await generator.createPasswordReset(user);
-            const destroySpy = jest.spyOn(PasswordReset, 'destroy').mockRejectedValueOnce(new Error('Database is gone'));
+            const destroySpy = jest
+                .spyOn(PasswordReset, 'destroy')
+                .mockRejectedValueOnce(new Error('Database is gone'));
             const notifySpy = jest.spyOn(Bugsnag, 'notify').mockImplementation(() => {});
             const failuresBefore = await countFailures();
             try {
                 await requestReset(user);
 
-                const resets = await PasswordReset.findAll({ where: { user_id: user.id }, order: [['id', 'ASC']] });
+                const resets = await PasswordReset.findAll({
+                    where: { user_id: user.id },
+                    order: [['id', 'ASC']],
+                });
                 expect(resets.map((reset) => reset.id)).toEqual([earlier.id, expect.any(Number)]);
                 expect(resets[1].id).toBeGreaterThan(earlier.id);
                 expect(notifySpy).toHaveBeenCalledTimes(1);
@@ -330,14 +346,14 @@ describe('Password reset', () => {
 
         const requestsMock = mock.mockAll({
             mailer: {
-                body: (body) => body.to === user.email.toLowerCase()
-            }
+                body: (body) => body.to === user.email.toLowerCase(),
+            },
         });
 
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email }
+            body: { email: user.email },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -352,7 +368,7 @@ describe('Password reset', () => {
         const unknown = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: 'test@test.io' }
+            body: { email: 'test@test.io' },
         });
 
         mock.mockAll({ mailer: { netError: true } });
@@ -361,7 +377,7 @@ describe('Password reset', () => {
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email }
+            body: { email: user.email },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -383,7 +399,7 @@ describe('Password reset', () => {
             const res = await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email: user.email }
+                body: { email: user.email },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -406,7 +422,7 @@ describe('Password reset', () => {
             const res = await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email: 'test@test.io' }
+                body: { email: 'test@test.io' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -425,7 +441,9 @@ describe('Password reset', () => {
             .post('/')
             .reply(200, async (mockRequest) => {
                 // Nock 15 calls the reply before delaying its body; delay delivery here.
-                await new Promise((resolve) => { setTimeout(resolve, 300); });
+                await new Promise((resolve) => {
+                    setTimeout(resolve, 300);
+                });
                 const body = await mockRequest.json();
                 mails.push(body);
                 return { success: true };
@@ -436,7 +454,7 @@ describe('Password reset', () => {
         const res = await sendRequest({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email }
+            body: { email: user.email },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -456,7 +474,7 @@ describe('Password reset', () => {
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: 'some$one@example.com' }
+            body: { email: 'some$one@example.com' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -473,28 +491,34 @@ describe('Password reset', () => {
             const res = await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email: 'some.one@example.com' }
+                body: { email: 'some.one@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body).toEqual({
                 success: true,
-                message: 'If this email belongs to an account, a password reset was sent to it.'
+                message: 'If this email belongs to an account, a password reset was sent to it.',
             });
 
             const resets = await PasswordReset.findAll();
             expect(resets.length).toEqual(1);
             expect(resets[0].user_id).toEqual(user.id);
             expect(resets[0].value.length).toEqual(constants.TOKEN_LENGTH.PASSWORD_RESET);
-            expect(resets[0].expires_at.getTime()).toBeGreaterThanOrEqual(before + ((config.ttl.password_reset - 1) * 1000));
-            expect(resets[0].expires_at.getTime()).toBeLessThanOrEqual(Date.now() + (config.ttl.password_reset * 1000));
+            expect(resets[0].expires_at.getTime()).toBeGreaterThanOrEqual(
+                before + (config.ttl.password_reset - 1) * 1000,
+            );
+            expect(resets[0].expires_at.getTime()).toBeLessThanOrEqual(
+                Date.now() + config.ttl.password_reset * 1000,
+            );
 
-            expect(mails).toEqual([{
-                to: 'some.one@example.com',
-                subject: constants.MAIL_SUBJECTS.PASSWORD_RESET,
-                template: 'password_reset.html',
-                parameters: { token: resets[0].value }
-            }]);
+            expect(mails).toEqual([
+                {
+                    to: 'some.one@example.com',
+                    subject: constants.MAIL_SUBJECTS.PASSWORD_RESET,
+                    template: 'password_reset.html',
+                    parameters: { token: resets[0].value },
+                },
+            ]);
         });
 
         test('should go to the login email of a member whose primary email is the Google Workspace account', async () => {
@@ -502,13 +526,13 @@ describe('Password reset', () => {
             await generator.createUser({
                 email: 'some.one@example.com',
                 gsuite_id: 'example-some.one@aegee.eu',
-                primary_email: 'gsuite'
+                primary_email: 'gsuite',
             });
 
             const res = await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email: 'some.one@example.com' }
+                body: { email: 'some.one@example.com' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -522,14 +546,14 @@ describe('Password reset', () => {
                 username: 'someone',
                 email: 'some.one@example.com',
                 gsuite_id: 'example-some.one@aegee.eu',
-                primary_email: 'gsuite'
+                primary_email: 'gsuite',
             });
 
             for (const email of ['example-some.one@aegee.eu', 'someone']) {
                 const res = await request({
                     path: '/password_reset',
                     method: 'POST',
-                    body: { email }
+                    body: { email },
                 });
 
                 expect(res.statusCode).toEqual(200);
@@ -546,13 +570,13 @@ describe('Password reset', () => {
             await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email: user.email }
+                body: { email: user.email },
             });
 
             const confirmed = await request({
                 path: '/password_confirm',
                 method: 'POST',
-                body: { token: mails[0].parameters.token, password: 'the-new-password' }
+                body: { token: mails[0].parameters.token, password: 'the-new-password' },
             });
             expect(confirmed.statusCode).toEqual(200);
 
@@ -569,7 +593,7 @@ describe('Password reset', () => {
                 await request({
                     path: '/password_reset',
                     method: 'POST',
-                    body: { email: user.email }
+                    body: { email: user.email },
                 });
             }
 
@@ -582,7 +606,7 @@ describe('Password reset', () => {
             const withFirstToken = await request({
                 path: '/password_confirm',
                 method: 'POST',
-                body: { token: mails[0].parameters.token, password: 'the-new-password' }
+                body: { token: mails[0].parameters.token, password: 'the-new-password' },
             });
             expect(withFirstToken.statusCode).toEqual(404);
 
@@ -599,7 +623,7 @@ describe('Password reset', () => {
             await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email: user.email }
+                body: { email: user.email },
             });
 
             const resets = await PasswordReset.findAll({ order: [['id', 'ASC']] });

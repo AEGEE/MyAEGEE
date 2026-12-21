@@ -9,7 +9,7 @@ const constants = require('../../lib/constants');
 const unauthorizedMocks = {
     core: { unauthorized: true },
     mainPermissions: { unauthorized: true },
-    approvePermissions: { unauthorized: true }
+    approvePermissions: { unauthorized: true },
 };
 
 describe('Cross-event application endpoints', () => {
@@ -30,7 +30,8 @@ describe('Cross-event application endpoints', () => {
         await generator.clearAll();
     });
 
-    const get = (path, query, options = {}) => request({ path, method: 'GET', headers: { 'X-Auth-Token': 'foobar' }, query, ...options });
+    const get = (path, query, options = {}) =>
+        request({ path, method: 'GET', headers: { 'X-Auth-Token': 'foobar' }, query, ...options });
 
     describe('GET /boardview/:body_id', () => {
         test('should return 401 if the user is not authenticated', async () => {
@@ -48,18 +49,24 @@ describe('Cross-event application endpoints', () => {
             expect(res.body.message).toEqual('bodyId is not a number.');
         });
 
-        test.each(['1.5', '99999999999'])('should list nothing for the body id %s, which no body has', async (bodyId) => {
-            const event = await generator.createEvent();
-            await generator.createApplication(event, { user_id: 10, body_id: 1 });
+        test.each(['1.5', '99999999999'])(
+            'should list nothing for the body id %s, which no body has',
+            async (bodyId) => {
+                const event = await generator.createEvent();
+                await generator.createApplication(event, { user_id: 10, body_id: 1 });
 
-            const res = await get('/boardview/' + bodyId);
+                const res = await get('/boardview/' + bodyId);
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toEqual([]);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data).toEqual([]);
+            },
+        );
 
         test('should return 403 without any boardview permission', async () => {
-            mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
+            mock.mockAll({
+                mainPermissions: { noPermissions: true },
+                approvePermissions: { noPermissions: true },
+            });
 
             const res = await get('/boardview/34');
 
@@ -78,7 +85,10 @@ describe('Cross-event application endpoints', () => {
         test('should list the applications of the body with their events for a board member', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({ name: 'Boardview SU' });
-            const application = await generator.createApplication(event, { user_id: 10, body_id: 34 });
+            const application = await generator.createApplication(event, {
+                user_id: 10,
+                body_id: 34,
+            });
             await generator.createApplication(event, { user_id: 11, body_id: 1 });
 
             const res = await get('/boardview/34');
@@ -96,7 +106,7 @@ describe('Cross-event application endpoints', () => {
                 name: 'Boardview SU',
                 budget: 'https://example.org/budget',
                 programme_suct: 'https://example.org/programme',
-                organizers: generator.generateOrganizers(9999)
+                organizers: generator.generateOrganizers(9999),
             });
             await generator.createApplication(event, { user_id: 10, body_id: 34 });
 
@@ -111,8 +121,8 @@ describe('Cross-event application endpoints', () => {
             for (const field of ['budget', 'programme_suct', 'organizers', 'deleted', 'status']) {
                 expect(returned).not.toHaveProperty(field);
             }
-            const allowed = [...constants.EVENT_MINIMAL_FIELDS, 'questions'];
-            expect(Object.keys(returned).filter((field) => !allowed.includes(field))).toEqual([]);
+            const allowed = new Set([...constants.EVENT_MINIMAL_FIELDS, 'questions']);
+            expect(Object.keys(returned).filter((field) => !allowed.has(field))).toEqual([]);
         });
 
         test('should list the applications of any body with the global permission', async () => {
@@ -137,7 +147,9 @@ describe('Cross-event application endpoints', () => {
         });
 
         test('should return 403 without the required permissions', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:approve_summeruniversity:regular'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:approve_summeruniversity:regular'] },
+            });
 
             const res = await get('/applications/future/10');
 
@@ -167,18 +179,27 @@ describe('Cross-event application endpoints', () => {
         });
 
         test('should list the active future applications of the user for a manager', async () => {
-            const later = await generator.createEvent({ name: 'Later', starts: generator.daysFromNow(90) });
-            const sooner = await generator.createEvent({ name: 'Sooner', starts: generator.daysFromNow(45) });
+            const later = await generator.createEvent({
+                name: 'Later',
+                starts: generator.daysFromNow(90),
+            });
+            const sooner = await generator.createEvent({
+                name: 'Sooner',
+                starts: generator.daysFromNow(45),
+            });
             const past = await generator.createEvent({
                 application_starts: generator.daysFromNow(-40),
                 application_ends: generator.daysFromNow(-30),
-                starts: generator.daysFromNow(-20)
+                starts: generator.daysFromNow(-20),
             });
             const deleted = await generator.createEvent({ deleted: true });
             const rejectedEvent = await generator.createEvent();
             const cancelledEvent = await generator.createEvent();
 
-            const laterApplication = await generator.createApplication(later, { user_id: 10, status: 'accepted' });
+            const laterApplication = await generator.createApplication(later, {
+                user_id: 10,
+                status: 'accepted',
+            });
             const soonerApplication = await generator.createApplication(sooner, { user_id: 10 });
             await generator.createApplication(past, { user_id: 10 });
             await generator.createApplication(deleted, { user_id: 10 });
@@ -198,7 +219,7 @@ describe('Cross-event application endpoints', () => {
                     event_id: sooner.id,
                     event_name: 'Sooner',
                     event_type: 'regular',
-                    event_starts: sooner.starts.toISOString()
+                    event_starts: sooner.starts.toISOString(),
                 },
                 {
                     service: 'summeruniversity',
@@ -207,13 +228,15 @@ describe('Cross-event application endpoints', () => {
                     event_id: later.id,
                     event_name: 'Later',
                     event_type: 'regular',
-                    event_starts: later.starts.toISOString()
-                }
+                    event_starts: later.starts.toISOString(),
+                },
             ]);
         });
 
         test('should allow users who can update application bans', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:update_application_ban:member'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:update_application_ban:member'] },
+            });
 
             const res = await get('/applications/future/10');
 
@@ -225,7 +248,7 @@ describe('Cross-event application endpoints', () => {
             mock.mockAll({
                 core: { notSuperadmin: true },
                 mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
             const event = await generator.createEvent();
             await generator.createApplication(event, { user_id: 10 });
@@ -249,30 +272,49 @@ describe('Cross-event application endpoints', () => {
         test('should return the application statistics', async () => {
             const first = await generator.createEvent({ name: 'First SU' });
             const second = await generator.createEvent({ name: 'Second SU' });
-            await generator.createApplication(first, { user_id: 10, body_name: 'AEGEE-Alicante', nationality: 'Spain', confirmed: true });
-            await generator.createApplication(second, { user_id: 10, body_name: 'AEGEE-Alicante', nationality: 'Spain' });
-            await generator.createApplication(first, { user_id: 11, body_name: 'AEGEE-Dresden', nationality: 'Germany' });
+            await generator.createApplication(first, {
+                user_id: 10,
+                body_name: 'AEGEE-Alicante',
+                nationality: 'Spain',
+                confirmed: true,
+            });
+            await generator.createApplication(second, {
+                user_id: 10,
+                body_name: 'AEGEE-Alicante',
+                nationality: 'Spain',
+            });
+            await generator.createApplication(first, {
+                user_id: 11,
+                body_name: 'AEGEE-Dresden',
+                nationality: 'Germany',
+            });
 
             const res = await get('/applications');
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.success).toEqual(true);
-            expect(res.body.data.by_event).toEqual(expect.arrayContaining([
-                { type: 'First SU', value: 2 },
-                { type: 'Second SU', value: 1 }
-            ]));
-            expect(res.body.data.by_body).toEqual(expect.arrayContaining([
-                { type: 'AEGEE-Alicante', value: 1 },
-                { type: 'AEGEE-Dresden', value: 1 }
-            ]));
-            expect(res.body.data.by_nationality).toEqual(expect.arrayContaining([
-                { type: 'Spain', value: 1 },
-                { type: 'Germany', value: 1 }
-            ]));
+            expect(res.body.data.by_event).toEqual(
+                expect.arrayContaining([
+                    { type: 'First SU', value: 2 },
+                    { type: 'Second SU', value: 1 },
+                ]),
+            );
+            expect(res.body.data.by_body).toEqual(
+                expect.arrayContaining([
+                    { type: 'AEGEE-Alicante', value: 1 },
+                    { type: 'AEGEE-Dresden', value: 1 },
+                ]),
+            );
+            expect(res.body.data.by_nationality).toEqual(
+                expect.arrayContaining([
+                    { type: 'Spain', value: 1 },
+                    { type: 'Germany', value: 1 },
+                ]),
+            );
             expect(res.body.data.by_status).toEqual([
                 { type: 'total_applications', value: 3 },
                 { type: 'total_members', value: 2 },
-                { type: 'confirmed', value: 1 }
+                { type: 'confirmed', value: 1 },
             ]);
         });
 
@@ -306,7 +348,7 @@ describe('Cross-event application endpoints', () => {
             ['in another notation', '2.025e3'],
             ['padded with spaces', ' 2025 '],
             ['a boolean', 'true'],
-            ['given twice', ['2025', '2026']]
+            ['given twice', ['2025', '2026']],
         ])('should return 400 if the season is %s', async (description, season) => {
             const res = await get('/applications', { season });
 
@@ -339,7 +381,11 @@ describe('Cross-event application endpoints', () => {
         });
 
         test('should return 403 for an authenticated user without SU management or approval permissions', async () => {
-            mock.mockAll({ core: { notSuperadmin: true }, mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
+            mock.mockAll({
+                core: { notSuperadmin: true },
+                mainPermissions: { noPermissions: true },
+                approvePermissions: { noPermissions: true },
+            });
 
             const res = await get('/applications');
 
@@ -351,7 +397,7 @@ describe('Cross-event application endpoints', () => {
             mock.mockAll({
                 core: { notSuperadmin: true },
                 mainPermissions: { permissions: ['global:approve_summeruniversity:regular'] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
 
             const res = await get('/applications');
@@ -363,7 +409,7 @@ describe('Cross-event application endpoints', () => {
             mock.mockAll({
                 core: { notSuperadmin: true },
                 mainPermissions: { permissions: ['global:manage_summeruniversity:regular'] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
 
             const res = await get('/applications');
@@ -382,7 +428,7 @@ describe('Cross-event application endpoints', () => {
             expect(res.body.data.by_status).toEqual([
                 { type: 'total_applications', value: 2 },
                 { type: 'total_members', value: 2 },
-                { type: 'confirmed', value: 0 }
+                { type: 'confirmed', value: 0 },
             ]);
         });
 
@@ -397,7 +443,7 @@ describe('Cross-event application endpoints', () => {
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.by_event).toEqual([
                 { type: 'Same name', value: 1 },
-                { type: 'Same name', value: 1 }
+                { type: 'Same name', value: 1 },
             ]);
         });
 
@@ -427,13 +473,19 @@ describe('Cross-event application endpoints', () => {
         });
 
         test('should return 403 for an authenticated user without SU management or approval permissions', async () => {
-            mock.mockAll({ core: { notSuperadmin: true }, mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
+            mock.mockAll({
+                core: { notSuperadmin: true },
+                mainPermissions: { noPermissions: true },
+                approvePermissions: { noPermissions: true },
+            });
 
             const res = await get('/applications/export', { season: '2026' });
 
             expect(res.statusCode).toEqual(403);
             expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual('You are not allowed to export the application statistics.');
+            expect(res.body.message).toEqual(
+                'You are not allowed to export the application statistics.',
+            );
         });
 
         test('should return 400 if the season is not given', async () => {
@@ -463,8 +515,16 @@ describe('Cross-event application endpoints', () => {
             const old = await generator.createEvent({ name: 'Old SU', season: 2025 });
             // Created out of the expected order, so the test fails if the export isn't sorted.
             // Rejected and cancelled applicants count too, like in the statistics.
-            await generator.createApplication(second, { user_id: 13, body_name: 'AEGEE-Zaragoza', status: 'rejected' });
-            await generator.createApplication(first, { user_id: 12, body_name: 'AEGEE-Alicante', cancelled: true });
+            await generator.createApplication(second, {
+                user_id: 13,
+                body_name: 'AEGEE-Zaragoza',
+                status: 'rejected',
+            });
+            await generator.createApplication(first, {
+                user_id: 12,
+                body_name: 'AEGEE-Alicante',
+                cancelled: true,
+            });
             await generator.createApplication(first, { user_id: 10, body_name: 'AEGEE-Dresden' });
             await generator.createApplication(second, { user_id: 10, body_name: 'AEGEE-Dresden' });
             await generator.createApplication(first, { user_id: 11, body_name: 'AEGEE-Dresden' });
@@ -473,8 +533,12 @@ describe('Cross-event application endpoints', () => {
             const res = await getExport({ season: '2026' });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.headers['content-type']).toEqual('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-            expect(res.headers['content-disposition']).toEqual('attachment; filename=su_stats_by_body_2026.xlsx');
+            expect(res.headers['content-type']).toEqual(
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            );
+            expect(res.headers['content-disposition']).toEqual(
+                'attachment; filename=su_stats_by_body_2026.xlsx',
+            );
 
             const [sheet] = xlsx.parse(res.body);
             expect(sheet.name).toEqual('By body');
@@ -482,7 +546,7 @@ describe('Cross-event application endpoints', () => {
                 ['Body', 'Applicants'],
                 ['AEGEE-Dresden', 2],
                 ['AEGEE-Alicante', 1],
-                ['AEGEE-Zaragoza', 1]
+                ['AEGEE-Zaragoza', 1],
             ]);
         });
 
@@ -499,7 +563,7 @@ describe('Cross-event application endpoints', () => {
             mock.mockAll({
                 core: { notSuperadmin: true },
                 mainPermissions: { permissions: ['global:approve_summeruniversity:pilot'] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
 
             const res = await getExport({ season: '2026' });
@@ -511,7 +575,7 @@ describe('Cross-event application endpoints', () => {
             mock.mockAll({
                 core: { notSuperadmin: true },
                 mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
 
             const res = await getExport({ season: '2026' });

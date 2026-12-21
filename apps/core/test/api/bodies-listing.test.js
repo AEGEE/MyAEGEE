@@ -24,7 +24,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -51,7 +51,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -76,7 +76,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?sort=code&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -100,7 +100,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?query=AAA', // first one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -123,7 +123,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?query=aaa', // first one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -146,7 +146,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?query=AAA', // first one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -169,7 +169,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?query=aaa', // first one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -192,7 +192,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?query=a', // first one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -214,7 +214,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -228,7 +228,7 @@ describe('Bodies list', () => {
     test('should return 401 if not authorized on /bodies?all=true', async () => {
         const res = await request({
             path: '/bodies?all=true',
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(401);
@@ -244,7 +244,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?all=true',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -259,7 +259,7 @@ describe('Bodies list', () => {
 
         const res = await request({
             path: '/bodies?all=false',
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -271,14 +271,18 @@ describe('Bodies list', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_deleted', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_deleted',
+            object: 'body',
+        });
 
         await generator.createBody({ status: 'deleted' });
 
         const res = await request({
             path: '/bodies?all=true',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -299,7 +303,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?type=contact',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -317,7 +321,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?type=antenna,partner',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -333,7 +337,7 @@ describe('Bodies list', () => {
         const res = await request({
             path: '/bodies?type=club',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -344,7 +348,7 @@ describe('Bodies list', () => {
         ['a boolean', '/bodies?type=true'],
         ['a list', '/bodies?type[]=antenna&type[]=contact'],
         ['an object', '/bodies?type[a]=antenna'],
-        ['only spaces', '/bodies?type=%20']
+        ['only spaces', '/bodies?type=%20'],
     ])('should answer 400 if the type is %s', async (name, path) => {
         await generator.createBody({ type: 'antenna' });
 
@@ -358,8 +362,17 @@ describe('Bodies list', () => {
 
     describe('the types of bodies that are listed', () => {
         const TYPES = [
-            'antenna', 'contact antenna', 'contact', 'interest group', 'working group', 'commission',
-            'committee', 'project', 'partner', 'external', 'other'
+            'antenna',
+            'contact antenna',
+            'contact',
+            'interest group',
+            'working group',
+            'commission',
+            'committee',
+            'project',
+            'partner',
+            'external',
+            'other',
         ];
         const TYPES_WITHOUT_LOGIN = ['antenna', 'contact', 'contact antenna'];
 
@@ -387,7 +400,7 @@ describe('Bodies list', () => {
             const res = await request({
                 path: '/bodies',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -404,10 +417,15 @@ describe('Bodies list', () => {
         });
 
         test('should not list another type that is asked for without a login', async () => {
-            const res = await request({ path: '/bodies?type=partner,working%20group', method: 'GET' });
+            const res = await request({
+                path: '/bodies?type=partner,working%20group',
+                method: 'GET',
+            });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data.filter((body) => !TYPES_WITHOUT_LOGIN.includes(body.type))).toEqual([]);
+            expect(
+                res.body.data.filter((body) => !TYPES_WITHOUT_LOGIN.includes(body.type)),
+            ).toEqual([]);
         });
     });
 });

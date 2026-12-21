@@ -28,8 +28,8 @@ describe('parseId', () => {
         ['a positive whole number', 15, 15],
         ['a text of digits', '15', 15],
         ['a text of digits with zeros in front', '007', 7],
-        ['the highest ID the database can hold', 2147483647, 2147483647],
-        ['the highest ID the database can hold, as a text', '2147483647', 2147483647]
+        ['the highest ID the database can hold', 2_147_483_647, 2_147_483_647],
+        ['the highest ID the database can hold, as a text', '2147483647', 2_147_483_647],
     ])('should return %s as a number', (description, value, expected) => {
         expect(helpers.parseId(value)).toEqual(expected);
     });
@@ -48,16 +48,16 @@ describe('parseId', () => {
         ['a text that starts with digits', '1abc'],
         ['an empty text', ''],
         ['a space', ' '],
-        ['a number that is higher than the database can hold', 2147483648],
+        ['a number that is higher than the database can hold', 2_147_483_648],
         ['a text of a number that is higher than the database can hold', '2147483648'],
         ['a text of more digits than a number can hold exactly', '99999999999999999999'],
         ['infinity', Infinity],
-        ['something that is not a number', NaN],
+        ['something that is not a number', Number.NaN],
         ['true', true],
         ['null', null],
         ['undefined', undefined],
         ['a list of an ID', [15]],
-        ['an object', { id: 15 }]
+        ['an object', { id: 15 }],
     ])('should return null for %s', (description, value) => {
         expect(helpers.parseId(value)).toBeNull();
     });
@@ -69,7 +69,10 @@ describe('getPagination', () => {
     });
 
     test('should return the limit and the offset as numbers', () => {
-        expect(helpers.getPagination({ limit: '10', offset: '20' })).toEqual({ limit: 10, offset: 20 });
+        expect(helpers.getPagination({ limit: '10', offset: '20' })).toEqual({
+            limit: 10,
+            offset: 20,
+        });
     });
 
     test('should return a limit without an offset', () => {
@@ -86,13 +89,15 @@ describe('getPagination', () => {
         ['a text', 'ten'],
         ['a number with decimals', '1.5'],
         ['a list', ['10', '20']],
-        ['a number that is higher than the database can hold', '2147483648']
+        ['a number that is higher than the database can hold', '2147483648'],
     ])('should leave out a limit and an offset that are %s', (description, value) => {
         expect(helpers.getPagination({ limit: value, offset: value })).toEqual({});
     });
 
     test('should ignore the other fields of the query', () => {
-        expect(helpers.getPagination({ limit: '10', query: 'test', sort: 'name' })).toEqual({ limit: 10 });
+        expect(helpers.getPagination({ limit: '10', query: 'test', sort: 'name' })).toEqual({
+            limit: 10,
+        });
     });
 });
 
@@ -107,21 +112,24 @@ describe('getSorting', () => {
 
     test('should sort in the given direction', () => {
         expect(helpers.getSorting({ direction: 'desc' }, Body)).toEqual([['id', 'desc']]);
-        expect(helpers.getSorting({ sort: 'name', direction: 'asc' }, Body)).toEqual([['name', 'asc']]);
+        expect(helpers.getSorting({ sort: 'name', direction: 'asc' }, Body)).toEqual([
+            ['name', 'asc'],
+        ]);
     });
 
     test.each([
         ['another word', 'descending'],
         ['a direction in capitals', 'DESC'],
         ['a list', ['desc']],
-        ['something to add to the query', 'desc; DROP TABLE users']
+        ['something to add to the query', 'desc; DROP TABLE users'],
     ])('should keep the default direction for %s', (description, direction) => {
         expect(helpers.getSorting({ direction }, Body)).toEqual([['id', 'ASC']]);
     });
 
     test('should refuse a field that the model does not have', () => {
-        expect(() => helpers.getSorting({ sort: 'no_such_field' }, Body))
-            .toThrow(new BadRequestError('The list cannot be sorted by this field.'));
+        expect(() => helpers.getSorting({ sort: 'no_such_field' }, Body)).toThrow(
+            new BadRequestError('The list cannot be sorted by this field.'),
+        );
         expect(() => helpers.getSorting({ sort: 'no_such_field' }, Body)).toThrow(BadRequestError);
     });
 
@@ -130,8 +138,12 @@ describe('getSorting', () => {
     });
 
     test('should refuse a field that is computed and not stored', () => {
-        expect(() => helpers.getSorting({ sort: 'notification_email' }, User)).toThrow(BadRequestError);
-        expect(() => helpers.getSorting({ sort: 'is_expired' }, MailConfirmation)).toThrow(BadRequestError);
+        expect(() => helpers.getSorting({ sort: 'notification_email' }, User)).toThrow(
+            BadRequestError,
+        );
+        expect(() => helpers.getSorting({ sort: 'is_expired' }, MailConfirmation)).toThrow(
+            BadRequestError,
+        );
     });
 
     test('should sort by a column of a model that hides other fields', () => {
@@ -161,7 +173,7 @@ describe('filterBy', () => {
         ['a text of spaces', '   '],
         ['a list', ['test']],
         ['an object', { like: 'test' }],
-        ['a number', 5]
+        ['a number', 5],
     ])('should not filter for %s', (description, query) => {
         expect(helpers.filterBy(query, ['first_name', 'last_name'])).toEqual({});
     });
@@ -175,19 +187,18 @@ describe('filterBy', () => {
                     ' ',
                     Sequelize.col('last_name'),
                     ' ',
-                    Sequelize.col('email')
+                    Sequelize.col('email'),
                 ),
-                { [Sequelize.Op.iLike]: '%test%' }
-            )
+                { [Sequelize.Op.iLike]: '%test%' },
+            ),
         });
     });
 
     test('should look in a single field without a space after it', () => {
         expect(helpers.filterBy('test', ['name'])).toEqual({
-            namesQuery: Sequelize.where(
-                Sequelize.fn('concat', Sequelize.col('name')),
-                { [Sequelize.Op.iLike]: '%test%' }
-            )
+            namesQuery: Sequelize.where(Sequelize.fn('concat', Sequelize.col('name')), {
+                [Sequelize.Op.iLike]: '%test%',
+            }),
         });
     });
 
@@ -206,7 +217,7 @@ describe('findBy', () => {
         ['null', null],
         ['a text', 'type=antenna'],
         ['a number', 5],
-        ['true', true]
+        ['true', true],
     ])('should not filter for %s', (description, query) => {
         expect(helpers.findBy(query, FIELDS)).toEqual({});
     });
@@ -221,25 +232,27 @@ describe('findBy', () => {
 
     test('should filter a list field by its values, which are separated by commas', () => {
         expect(helpers.findBy({ status: 'pending,accepted' }, FIELDS)).toEqual({
-            status: { [Sequelize.Op.in]: ['pending', 'accepted'] }
+            status: { [Sequelize.Op.in]: ['pending', 'accepted'] },
         });
     });
 
     test('should filter a list field by a single value', () => {
         expect(helpers.findBy({ status: 'pending' }, FIELDS)).toEqual({
-            status: { [Sequelize.Op.in]: ['pending'] }
+            status: { [Sequelize.Op.in]: ['pending'] },
         });
     });
 
     test('should filter by several fields', () => {
         expect(helpers.findBy({ type: 'antenna', status: 'pending,accepted' }, FIELDS)).toEqual({
             type: 'antenna',
-            status: { [Sequelize.Op.in]: ['pending', 'accepted'] }
+            status: { [Sequelize.Op.in]: ['pending', 'accepted'] },
         });
     });
 
     test('should ignore the fields of the query that are not asked for', () => {
-        expect(helpers.findBy({ type: 'antenna', password: 'secret' }, FIELDS)).toEqual({ type: 'antenna' });
+        expect(helpers.findBy({ type: 'antenna', password: 'secret' }, FIELDS)).toEqual({
+            type: 'antenna',
+        });
     });
 
     test.each([
@@ -247,7 +260,7 @@ describe('findBy', () => {
         ['null', null],
         ['undefined', undefined],
         ['false', false],
-        ['zero', 0]
+        ['zero', 0],
     ])('should leave out a field with %s', (description, value) => {
         expect(helpers.findBy({ type: value, status: value }, FIELDS)).toEqual({});
     });
@@ -257,20 +270,22 @@ describe('findBy', () => {
         ['a number', 5],
         ['a list', ['antenna', 'contact']],
         ['an object', { ne: 'antenna' }],
-        ['a text of spaces', '   ']
+        ['a text of spaces', '   '],
     ])('should refuse a text field with %s', (description, value) => {
-        expect(() => helpers.findBy({ type: value }, FIELDS))
-            .toThrow(new BadRequestError('The "type" filter should be a text.'));
+        expect(() => helpers.findBy({ type: value }, FIELDS)).toThrow(
+            new BadRequestError('The "type" filter should be a text.'),
+        );
         expect(() => helpers.findBy({ type: value }, FIELDS)).toThrow(BadRequestError);
     });
 
     test.each([
         ['true', true],
         ['a list', ['pending', 'accepted']],
-        ['an object', { ne: 'pending' }]
+        ['an object', { ne: 'pending' }],
     ])('should refuse a list field with %s', (description, value) => {
-        expect(() => helpers.findBy({ status: value }, FIELDS))
-            .toThrow(new BadRequestError('The "status" filter should be a text.'));
+        expect(() => helpers.findBy({ status: value }, FIELDS)).toThrow(
+            new BadRequestError('The "status" filter should be a text.'),
+        );
     });
 });
 
@@ -287,7 +302,7 @@ describe('stringOrEmpty', () => {
         ['a number', 5],
         ['true', true],
         ['a list', ['a token']],
-        ['an object', { token: 'a token' }]
+        ['an object', { token: 'a token' }],
     ])('should return an empty text for %s', (description, value) => {
         expect(helpers.stringOrEmpty(value)).toEqual('');
     });
@@ -299,7 +314,7 @@ describe('whitelistObject', () => {
 
         expect(helpers.whitelistObject(object, ['name', 'description'])).toEqual({
             name: 'Name',
-            description: 'Description'
+            description: 'Description',
         });
     });
 
@@ -311,8 +326,9 @@ describe('whitelistObject', () => {
     });
 
     test('should keep empty values as they are', () => {
-        expect(helpers.whitelistObject({ a: null, b: 0, c: '', d: false }, ['a', 'b', 'c', 'd']))
-            .toEqual({ a: null, b: 0, c: '', d: false });
+        expect(
+            helpers.whitelistObject({ a: null, b: 0, c: '', d: false }, ['a', 'b', 'c', 'd']),
+        ).toEqual({ a: null, b: 0, c: '', d: false });
     });
 
     test('should return a new object and leave the given one alone', () => {
@@ -343,7 +359,7 @@ describe('traverseIndirectCircles', () => {
         3: { id: 3, parent_circle_id: 1 },
         4: { id: 4, parent_circle_id: 2 },
         5: { id: 5, parent_circle_id: 2 },
-        6: { id: 6, parent_circle_id: null }
+        6: { id: 6, parent_circle_id: null },
     };
 
     test('should return a circle and every circle above it', () => {
@@ -360,7 +376,14 @@ describe('traverseIndirectCircles', () => {
     });
 
     test('should return each circle once for circles that share parent circles', () => {
-        expect(helpers.traverseIndirectCircles(CIRCLES, [4, 5, 3, 6]).sort()).toEqual(['1', '2', '3', '4', '5', '6']);
+        expect(helpers.traverseIndirectCircles(CIRCLES, [4, 5, 3, 6]).sort()).toEqual([
+            '1',
+            '2',
+            '3',
+            '4',
+            '5',
+            '6',
+        ]);
     });
 
     test('should return each circle once if a circle is given twice', () => {
@@ -375,7 +398,7 @@ describe('traverseIndirectCircles', () => {
 describe('equalsIgnoreCase', () => {
     test('should compare the lowercased column with the lowercased value', () => {
         expect(helpers.equalsIgnoreCase('email', 'Member@Example.COM')).toEqual(
-            Sequelize.where(Sequelize.fn('lower', Sequelize.col('email')), 'member@example.com')
+            Sequelize.where(Sequelize.fn('lower', Sequelize.col('email')), 'member@example.com'),
         );
     });
 
@@ -386,7 +409,7 @@ describe('equalsIgnoreCase', () => {
     });
 
     test('should compare with the text of a value that is not a text', () => {
-        expect(helpers.equalsIgnoreCase('username', 12345).logic).toEqual('12345');
+        expect(helpers.equalsIgnoreCase('username', 12_345).logic).toEqual('12345');
         expect(helpers.equalsIgnoreCase('username', null).logic).toEqual('null');
     });
 });
@@ -428,15 +451,17 @@ describe('addGaugeData', () => {
 
         helpers.addGaugeData(gauge, [
             { type: 'antenna', status: 'active', value: 5 },
-            { type: 'contact', status: 'active', value: 0 }
+            { type: 'contact', status: 'active', value: 0 },
         ]);
 
         expect(gauge.reset).toHaveBeenCalledTimes(1);
         expect(gauge.set.mock.calls).toEqual([
             [{ type: 'antenna', status: 'active' }, 5],
-            [{ type: 'contact', status: 'active' }, 0]
+            [{ type: 'contact', status: 'active' }, 0],
         ]);
-        expect(gauge.reset.mock.invocationCallOrder[0]).toBeLessThan(gauge.set.mock.invocationCallOrder[0]);
+        expect(gauge.reset.mock.invocationCallOrder[0]).toBeLessThan(
+            gauge.set.mock.invocationCallOrder[0],
+        );
     });
 
     test('should only reset the gauge if there are no values', () => {

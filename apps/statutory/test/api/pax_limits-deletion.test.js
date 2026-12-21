@@ -29,7 +29,7 @@ describe('Pax limits deletion', () => {
         const res = await request({
             path: '/limits/agora/' + bodies[0].id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -38,11 +38,11 @@ describe('Pax limits deletion', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    test('should not allow deleting limit when there\'s no limit', async () => {
+    test("should not allow deleting limit when there's no limit", async () => {
         const res = await request({
             path: '/limits/agora/1337',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -56,7 +56,7 @@ describe('Pax limits deletion', () => {
         const res = await request({
             path: '/limits/invalid/' + bodies[0].id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -69,7 +69,7 @@ describe('Pax limits deletion', () => {
         const res = await request({
             path: '/limits/agora/invalid',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -85,7 +85,7 @@ describe('Pax limits deletion', () => {
         const res = await request({
             path: '/limits/agora/' + bodies[0].id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -94,56 +94,82 @@ describe('Pax limits deletion', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    const remove = (type, bodyId) => request({
-        path: '/limits/' + type + '/' + bodyId,
-        method: 'DELETE',
-        headers: { 'X-Auth-Token': 'blablabla' }
-    });
+    const remove = (type, bodyId) =>
+        request({
+            path: '/limits/' + type + '/' + bodyId,
+            method: 'DELETE',
+            headers: { 'X-Auth-Token': 'blablabla' },
+        });
 
     describe('who may remove a limit', () => {
-        test.each(['agora', 'epm', 'spm'])('should let the holder of global:manage_event:%s alone remove a limit for such events', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
-            await generator.createPaxLimit({ body_id: 34, event_type: type });
+        test.each(['agora', 'epm', 'spm'])(
+            'should let the holder of global:manage_event:%s alone remove a limit for such events',
+            async (type) => {
+                mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
+                await generator.createPaxLimit({ body_id: 34, event_type: type });
 
-            const res = await remove(type, 34);
+                const res = await remove(type, 34);
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body).toEqual({ success: true, message: 'The limit for a body 34 was deleted, using default one now.' });
-            expect(await PaxLimit.count()).toEqual(0);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body).toEqual({
+                    success: true,
+                    message: 'The limit for a body 34 was deleted, using default one now.',
+                });
+                expect(await PaxLimit.count()).toEqual(0);
+            },
+        );
 
         test.each([
             ['agora', ['global:manage_event:epm', 'global:manage_event:spm']],
             ['epm', ['global:manage_event:agora', 'global:manage_event:spm']],
             ['spm', ['global:manage_event:agora', 'global:manage_event:epm']],
-            ['agora', ['global:manage_applications:agora', 'global:approve_members:agora', 'global:manage_memberslist:agora']]
-        ])('should refuse to remove a limit for %s for somebody with %j', async (type, permissions) => {
-            mock.mockAll({ mainPermissions: { permissions } });
-            await generator.createPaxLimit({ body_id: 34, event_type: type });
+            [
+                'agora',
+                [
+                    'global:manage_applications:agora',
+                    'global:approve_members:agora',
+                    'global:manage_memberslist:agora',
+                ],
+            ],
+        ])(
+            'should refuse to remove a limit for %s for somebody with %j',
+            async (type, permissions) => {
+                mock.mockAll({ mainPermissions: { permissions } });
+                await generator.createPaxLimit({ body_id: 34, event_type: type });
 
-            const res = await remove(type, 34);
+                const res = await remove(type, 34);
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual('You are not allowed to change limits.');
-            expect(await PaxLimit.count()).toEqual(1);
-        });
+                expect(res.statusCode).toEqual(403);
+                expect(res.body.message).toEqual('You are not allowed to change limits.');
+                expect(await PaxLimit.count()).toEqual(1);
+            },
+        );
     });
 
     describe('what is removed', () => {
         test('should remove the limit of this body for this event type only, after which the default counts', async () => {
-            await generator.createPaxLimit({ body_id: 34, event_type: 'agora', delegate: 9, envoy: 9, observer: 9, visitor: 9 });
+            await generator.createPaxLimit({
+                body_id: 34,
+                event_type: 'agora',
+                delegate: 9,
+                envoy: 9,
+                observer: 9,
+                visitor: 9,
+            });
             const otherType = await generator.createPaxLimit({ body_id: 34, event_type: 'epm' });
             const otherBody = await generator.createPaxLimit({ body_id: 9, event_type: 'agora' });
 
             const res = await remove('agora', 34);
 
             expect(res.statusCode).toEqual(200);
-            expect((await PaxLimit.findAll({ order: [['id', 'ASC']] })).map((limit) => limit.id)).toEqual([otherType.id, otherBody.id]);
+            expect(
+                (await PaxLimit.findAll({ order: [['id', 'ASC']] })).map((limit) => limit.id),
+            ).toEqual([otherType.id, otherBody.id]);
 
             const limit = await request({
                 path: '/limits/agora/34',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             // An antenna, by default.
@@ -155,7 +181,7 @@ describe('Pax limits deletion', () => {
                 envoy: 0,
                 observer: 0,
                 visitor: 30,
-                default: true
+                default: true,
             });
         });
 
@@ -165,7 +191,7 @@ describe('Pax limits deletion', () => {
             const res = await remove('agora', 34);
 
             expect(res.statusCode).toEqual(404);
-            expect(res.body.message).toEqual('There\'s no limit for body with the ID 34.');
+            expect(res.body.message).toEqual("There's no limit for body with the ID 34.");
             expect((await PaxLimit.findAll()).map((l) => l.id)).toEqual([limit.id]);
         });
 

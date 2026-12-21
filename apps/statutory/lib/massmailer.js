@@ -31,7 +31,10 @@ exports.sendAll = async (req, res) => {
         return errors.makeBadRequestError(res, 'The reply-to address should be a text.');
     }
 
-    const filterError = helpers.getFilterError(req.body.filter, constants.ALLOWED_APPLICATION_FILTER_FIELDS);
+    const filterError = helpers.getFilterError(
+        req.body.filter,
+        constants.ALLOWED_APPLICATION_FILTER_FIELDS,
+    );
     if (filterError) {
         return errors.makeBadRequestError(res, filterError);
     }
@@ -44,7 +47,7 @@ exports.sendAll = async (req, res) => {
 
     // Then filter application based on that filter, always within this event.
     const applications = await Application.findAll({
-        where: { ...filterObject, event_id: req.event.id }
+        where: { ...filterObject, event_id: req.event.id },
     });
 
     logger.info({ count: applications.length }, 'Sending mass mailer to users');
@@ -67,14 +70,14 @@ exports.sendAll = async (req, res) => {
         }
 
         const typeAndOrder = application.participant_type
-            ? (application.participant_type + ' (' + application.participant_order + ')')
+            ? application.participant_type + ' (' + application.participant_order + ')'
             : 'not set';
         const text = req.body.text
-            .replace(/\{first_name\}/ig, application.first_name)
-            .replace(/\{last_name\}/ig, application.last_name)
-            .replace(/\{participant_type_order\}/ig, typeAndOrder)
-            .replace(/\{body_name\}/ig, application.body_name)
-            .replace(/\{statutory_id\}/ig, application.statutory_id);
+            .replaceAll(/\{first_name\}/gi, application.first_name)
+            .replaceAll(/\{last_name\}/gi, application.last_name)
+            .replaceAll(/\{participant_type_order\}/gi, typeAndOrder)
+            .replaceAll(/\{body_name\}/gi, application.body_name)
+            .replaceAll(/\{statutory_id\}/gi, application.statutory_id);
 
         // Using the custom mailer template, it accepts only email_body as a parameter
         // and sends the body as it was passed.
@@ -85,7 +88,10 @@ exports.sendAll = async (req, res) => {
     logger.info({ count: bodies.length }, 'Prepared letters');
 
     if (to.length === 0) {
-        return errors.makeInternalError(res, 'Could not find the email addresses of the users matching this filter.');
+        return errors.makeInternalError(
+            res,
+            'Could not find the email addresses of the users matching this filter.',
+        );
     }
 
     try {
@@ -94,17 +100,23 @@ exports.sendAll = async (req, res) => {
             to,
             subject: req.body.subject,
             template: 'custom.html',
-            parameters: bodies
+            parameters: bodies,
         });
-    } catch (err) {
+    } catch (error) {
         // The mailer can fail after it sent some of the mails: the sender cannot know which.
-        logger.error({ err, event_id: req.event.id, count: bodies.length }, 'The mailer did not take the mass mail');
-        return errors.makeInternalError(res, 'The mailer did not take the mails. Some of them may have been sent.');
+        logger.error(
+            { err: error, event_id: req.event.id, count: bodies.length },
+            'The mailer did not take the mass mail',
+        );
+        return errors.makeInternalError(
+            res,
+            'The mailer did not take the mails. Some of them may have been sent.',
+        );
     }
 
     return res.json({
         success: true,
         message: 'Mail was sent successfully.',
-        meta: { sent: bodies.length }
+        meta: { sent: bodies.length },
     });
 };

@@ -5,15 +5,15 @@ module.exports = {
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true,
-                type: Sequelize.INTEGER
+                type: Sequelize.INTEGER,
             },
             event_id: {
                 type: Sequelize.INTEGER,
                 allowNull: false,
                 references: {
                     model: 'events',
-                    key: 'id'
-                }
+                    key: 'id',
+                },
             },
             user_id: {
                 type: Sequelize.INTEGER,
@@ -37,47 +37,47 @@ module.exports = {
             },
             visa_required: {
                 type: Sequelize.BOOLEAN,
-                allowNull: false
+                allowNull: false,
             },
             visa_place_of_birth: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_passport_number: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_passport_issue_date: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_passport_expiration_date: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_passport_issue_authority: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_embassy: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_street_and_house: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_postal_code: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_city: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             visa_country: {
                 allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
             },
             body_id: {
                 type: Sequelize.INTEGER,
@@ -90,42 +90,42 @@ module.exports = {
             status: {
                 type: Sequelize.ENUM('pending', 'accepted', 'rejected'),
                 allowNull: false,
-                defaultValue: 'pending'
+                defaultValue: 'pending',
             },
             confirmed: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false,
-                defaultValue: false
+                defaultValue: false,
             },
             attended: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false,
-                defaultValue: false
+                defaultValue: false,
             },
             cancelled: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false,
-                defaultValue: false
+                defaultValue: false,
             },
             board_comment: {
-                type: Sequelize.TEXT
+                type: Sequelize.TEXT,
             },
             aegee_experience: {
                 allowNull: false,
-                type: Sequelize.TEXT
+                type: Sequelize.TEXT,
             },
             ideal_su: {
                 allowNull: false,
-                type: Sequelize.TEXT
+                type: Sequelize.TEXT,
             },
             motivation: {
                 allowNull: false,
-                type: Sequelize.TEXT
+                type: Sequelize.TEXT,
             },
             answers: {
                 type: Sequelize.JSONB,
                 allowNull: false,
-                defaultValue: []
+                defaultValue: [],
             },
             meals: {
                 allowNull: false,
@@ -134,29 +134,29 @@ module.exports = {
             },
             allergies: {
                 allowNull: true,
-                type: Sequelize.TEXT
+                type: Sequelize.TEXT,
             },
             agreed_to_privacy_policy: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false,
-                defaultValue: false
+                defaultValue: false,
             },
             agreed_to_su_terms: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false,
-                defaultValue: false
+                defaultValue: false,
             },
             created_at: {
                 allowNull: false,
-                type: Sequelize.DATE
+                type: Sequelize.DATE,
             },
             updated_at: {
                 allowNull: false,
-                type: Sequelize.DATE
-            }
+                type: Sequelize.DATE,
+            },
         });
     },
     down: (queryInterface) => {
         return queryInterface.dropTable('applications');
-    }
+    },
 };

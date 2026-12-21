@@ -2,14 +2,18 @@
 // so nobody can store a javascript: or data: link. The URL parser reads the
 // link the same way browsers do, including tabs or newlines inside the scheme.
 function isWebLink(value) {
-    if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
+    if (
+        value === null ||
+        value === undefined ||
+        (typeof value === 'string' && value.trim() === '')
+    ) {
         return;
     }
 
     let url = null;
     try {
         url = typeof value === 'string' && new URL(value);
-    } catch (err) {
+    } catch {
         // Not a URL, handled below.
     }
 

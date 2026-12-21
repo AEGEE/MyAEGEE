@@ -8,7 +8,9 @@ const checkResponse = createRequestHook({ serviceRoot: path.join(__dirname, '..'
 const baseUrl = 'http://localhost:' + config.port;
 
 const appendQuery = (url, query) => {
-    if (!query) return url;
+    if (!query) {
+        return url;
+    }
 
     const requestUrl = new URL(url);
     for (const [key, value] of Object.entries(query)) {
@@ -28,22 +30,26 @@ const appendQuery = (url, query) => {
 
 const request = async (options) => {
     const responseType = options.responseType || 'json';
-    const headers = { ...(options.headers || {}) };
+    const headers = { ...options.headers };
     const fetchOptions = { method: options.method || 'GET', headers };
 
     if (options.body !== undefined) {
-        headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+        headers['Content-Type'] ||= 'application/json';
         fetchOptions.body = JSON.stringify(options.body);
     }
 
-    const response = await fetch(appendQuery(new URL(options.path, baseUrl + '/').toString(), options.query), fetchOptions);
+    const response = await fetch(
+        appendQuery(new URL(options.path, baseUrl + '/').toString(), options.query),
+        fetchOptions,
+    );
     const text = await response.text();
     let body = text;
 
     if (responseType === 'json' && text) {
         try {
             body = JSON.parse(text);
-        } catch (err) { // eslint-disable-line no-unused-vars
+        } catch {
+            // oxlint-disable-line no-unused-vars
             body = text;
         }
     }
@@ -52,7 +58,7 @@ const request = async (options) => {
         statusCode: response.status,
         statusMessage: response.statusText,
         headers: Object.fromEntries(response.headers.entries()),
-        body
+        body,
     };
     checkResponse(options, fetchOptions, result);
     return result;

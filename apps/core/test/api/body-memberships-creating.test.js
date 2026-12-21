@@ -35,7 +35,7 @@ describe('Body membership creating', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: 2147483647 }
+            body: { user_id: 2_147_483_647 },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -56,7 +56,7 @@ describe('Body membership creating', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: user.id }
+            body: { user_id: user.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -81,7 +81,7 @@ describe('Body membership creating', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: user.id }
+            body: { user_id: user.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -94,8 +94,8 @@ describe('Body membership creating', () => {
         const membership = await CircleMembership.findOne({
             where: {
                 circle_id: shadowCircle.id,
-                user_id: user.id
-            }
+                user_id: user.id,
+            },
         });
 
         expect(membership).not.toEqual(null);
@@ -108,7 +108,11 @@ describe('Body membership creating', () => {
         const body = await generator.createBody();
         await generator.createBodyMembership(body, user);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'add_member', object: 'body' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'add_member',
+            object: 'body',
+        });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -119,7 +123,7 @@ describe('Body membership creating', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: otherUser.id }
+            body: { user_id: otherUser.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -138,7 +142,7 @@ describe('Body membership creating', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: user.id }
+            body: { user_id: user.id },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -155,7 +159,7 @@ describe('Body membership creating', () => {
         ['an object', { id: 1 }],
         ['a fraction', 1.5],
         ['a boolean', true],
-        ['null', null]
+        ['null', null],
     ])('should return 400 if the user id is %s', async (name, value) => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
@@ -166,7 +170,7 @@ describe('Body membership creating', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: value }
+            body: { user_id: value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -183,17 +187,22 @@ describe('Body membership creating', () => {
 
             const user = await generator.createUser({ superadmin: true });
             token = await generator.createAccessToken(user);
-            await generator.createPermission({ scope: 'global', action: 'add_member', object: 'body' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'add_member',
+                object: 'body',
+            });
 
             body = await generator.createBody({ name: 'AEGEE-Somewhere' });
         });
 
-        const add = (member) => request({
-            path: '/bodies/' + body.id + '/members',
-            method: 'POST',
-            headers: { 'X-Auth-Token': token.value },
-            body: { user_id: member.id }
-        });
+        const add = (member) =>
+            request({
+                path: '/bodies/' + body.id + '/members',
+                method: 'POST',
+                headers: { 'X-Auth-Token': token.value },
+                body: { user_id: member.id },
+            });
 
         test('should fail for a member of the body, and keep the one membership', async () => {
             const member = await generator.createUser();
@@ -204,10 +213,15 @@ describe('Body membership creating', () => {
             expect(res.statusCode).toEqual(422);
             expect(res.body).toEqual({
                 success: false,
-                errors: { body_id: ['body_id must be unique'], user_id: ['user_id must be unique'] }
+                errors: {
+                    body_id: ['body_id must be unique'],
+                    user_id: ['user_id must be unique'],
+                },
             });
 
-            const memberships = await BodyMembership.findAll({ where: { body_id: body.id, user_id: member.id } });
+            const memberships = await BodyMembership.findAll({
+                where: { body_id: body.id, user_id: member.id },
+            });
             expect(memberships.map((item) => item.id)).toEqual([membership.id]);
             expect(mails).toEqual([]);
         });
@@ -222,7 +236,11 @@ describe('Body membership creating', () => {
             const res = await add(member);
 
             expect(res.statusCode).toEqual(422);
-            expect(await CircleMembership.count({ where: { circle_id: shadowCircle.id, user_id: member.id } })).toEqual(1);
+            expect(
+                await CircleMembership.count({
+                    where: { circle_id: shadowCircle.id, user_id: member.id },
+                }),
+            ).toEqual(1);
         });
 
         test('should send no mail for a member who is in another body already', async () => {
@@ -233,7 +251,9 @@ describe('Body membership creating', () => {
             const res = await add(member);
 
             expect(res.statusCode).toEqual(200);
-            expect(await BodyMembership.count({ where: { body_id: body.id, user_id: member.id } })).toEqual(1);
+            expect(
+                await BodyMembership.count({ where: { body_id: body.id, user_id: member.id } }),
+            ).toEqual(1);
             expect(mails).toEqual([]);
         });
 
@@ -241,7 +261,7 @@ describe('Body membership creating', () => {
             const member = await generator.createUser({
                 first_name: 'Some',
                 last_name: 'One',
-                email: 'some.one@example.com'
+                email: 'some.one@example.com',
             });
 
             const res = await add(member);
@@ -256,8 +276,8 @@ describe('Body membership creating', () => {
                         member_firstname: 'Some',
                         member_lastname: 'One',
                         body_name: 'AEGEE-Somewhere',
-                        body_id: body.id
-                    }
+                        body_id: body.id,
+                    },
                 },
                 {
                     to: config.google_workspace_notifications,
@@ -267,9 +287,9 @@ describe('Body membership creating', () => {
                         member_firstname: 'Some',
                         member_lastname: 'One',
                         user_id: member.id,
-                        member_email: 'some.one@example.com'
-                    }
-                }
+                        member_email: 'some.one@example.com',
+                    },
+                },
             ]);
         });
 
@@ -278,7 +298,7 @@ describe('Body membership creating', () => {
             const member = await generator.createUser({
                 email: 'some.one@example.com',
                 gsuite_id: 'example-some.one@aegee.eu',
-                primary_email: 'gsuite'
+                primary_email: 'gsuite',
             });
 
             const res = await add(member);
@@ -286,7 +306,7 @@ describe('Body membership creating', () => {
             expect(res.statusCode).toEqual(200);
             expect(mails.map((mail) => [mail.template, mail.to])).toEqual([
                 ['new_member.html', 'example-some.one@aegee.eu'],
-                ['workspace_new_member.html', config.google_workspace_notifications]
+                ['workspace_new_member.html', config.google_workspace_notifications],
             ]);
             expect(mails[1].parameters.member_email).toEqual('some.one@example.com');
         });

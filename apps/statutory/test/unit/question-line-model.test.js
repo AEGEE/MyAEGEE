@@ -5,9 +5,9 @@ const errorsOf = async (instance) => {
     try {
         await instance.validate();
         return {};
-    } catch (err) {
-        return err.errors.reduce((acc, error) => {
-            acc[error.path] = [...(acc[error.path] || []), error.message];
+    } catch (error) {
+        return error.errors.reduce((acc, item) => {
+            acc[item.path] = [...(acc[item.path] || []), item.message];
             return acc;
         }, {});
     }
@@ -18,12 +18,14 @@ const errorsOf = async (instance) => {
 describe('QuestionLine model', () => {
     test('refuses a question line without an event', async () => {
         expect(await errorsOf(QuestionLine.build({ name: 'Questions to the board' }))).toEqual({
-            event_id: ['Event should be set.', 'Event ID should be a number.']
+            event_id: ['Event should be set.', 'Event ID should be a number.'],
         });
     });
 
     test('refuses an event that is not a number', async () => {
-        const errors = await errorsOf(QuestionLine.build({ name: 'Questions to the board', event_id: 'abc' }));
+        const errors = await errorsOf(
+            QuestionLine.build({ name: 'Questions to the board', event_id: 'abc' }),
+        );
 
         expect(errors.event_id).toContain('Event ID should be a number.');
     });
@@ -39,22 +41,33 @@ describe('QuestionLine model', () => {
 describe('Question model', () => {
     test('refuses a question without a question line and an application', async () => {
         expect(await errorsOf(Question.build({ text: 'What about the budget?' }))).toEqual({
-            question_line_id: ['Question line should be set.', 'Question line ID should be a number.'],
-            application_id: ['Application should be set.', 'Application ID should be a number.']
+            question_line_id: [
+                'Question line should be set.',
+                'Question line ID should be a number.',
+            ],
+            application_id: ['Application should be set.', 'Application ID should be a number.'],
         });
     });
 
     test('refuses a question line and an application that are not numbers', async () => {
-        const errors = await errorsOf(Question.build({
-            text: 'What about the budget?', question_line_id: 'abc', application_id: 'abc'
-        }));
+        const errors = await errorsOf(
+            Question.build({
+                text: 'What about the budget?',
+                question_line_id: 'abc',
+                application_id: 'abc',
+            }),
+        );
 
         expect(errors.question_line_id).toContain('Question line ID should be a number.');
         expect(errors.application_id).toContain('Application ID should be a number.');
     });
 
     test('accepts a question with a text, a question line and an application', async () => {
-        const question = Question.build({ text: 'What about the budget?', question_line_id: 1, application_id: 1 });
+        const question = Question.build({
+            text: 'What about the budget?',
+            question_line_id: 1,
+            application_id: 1,
+        });
 
         expect(await errorsOf(question)).toEqual({});
     });

@@ -1,15 +1,36 @@
 const helpers = require('../../lib/helpers');
 
 describe('helpers.isNumber', () => {
-    test.each([0, 1, 123, 2147483647, '0', '1', '123', '007', '2147483647'])('should accept %p', (value) => {
-        expect(helpers.isNumber(value)).toEqual(true);
-    });
+    test.each([0, 1, 123, 2_147_483_647, '0', '1', '123', '007', '2147483647'])(
+        'should accept %p',
+        (value) => {
+            expect(helpers.isNumber(value)).toEqual(true);
+        },
+    );
 
     test.each([
-        12.5, Number.NaN, Infinity, -1, 2147483648,
-        '', '12.5', '1e3', ' 123 ', '0x1A', '-1', '+1', 'abc', '12abc', '123\n',
-        '2147483648', '9'.repeat(309),
-        null, undefined, true, {}, [1]
+        12.5,
+        Number.NaN,
+        Infinity,
+        -1,
+        2_147_483_648,
+        '',
+        '12.5',
+        '1e3',
+        ' 123 ',
+        '0x1A',
+        '-1',
+        '+1',
+        'abc',
+        '12abc',
+        '123\n',
+        '2147483648',
+        '9'.repeat(309),
+        null,
+        undefined,
+        true,
+        {},
+        [1],
     ])('should reject %p', (value) => {
         expect(helpers.isNumber(value)).toEqual(false);
     });
@@ -17,7 +38,9 @@ describe('helpers.isNumber', () => {
 
 describe('beautify', () => {
     test('should format dates with seconds, not fractional seconds', () => {
-        expect(helpers.beautify(new Date(2024, 0, 2, 3, 4, 56, 789))).toEqual('2024-01-02 03:04:56');
+        expect(helpers.beautify(new Date(2024, 0, 2, 3, 4, 56, 789))).toEqual(
+            '2024-01-02 03:04:56',
+        );
     });
 });
 
@@ -26,16 +49,20 @@ describe('getPermissions', () => {
     const asPermissions = (list) => list.map((combined) => ({ combined }));
 
     test('should grant global permissions', () => {
-        const permissions = helpers.getPermissions(user, asPermissions([
-            'global:manage_summeruniversity:regular',
-            'global:approve_summeruniversity:pilot',
-            'global:create:summeruniversity',
-            'global:apply:summeruniversity',
-            'global:manage_seasons:summeruniversity',
-            'global:approve_members:summeruniversity',
-            'global:edit:su_type',
-            'global:edit:su_fee'
-        ]), []);
+        const permissions = helpers.getPermissions(
+            user,
+            asPermissions([
+                'global:manage_summeruniversity:regular',
+                'global:approve_summeruniversity:pilot',
+                'global:create:summeruniversity',
+                'global:apply:summeruniversity',
+                'global:manage_seasons:summeruniversity',
+                'global:approve_members:summeruniversity',
+                'global:edit:su_type',
+                'global:edit:su_fee',
+            ]),
+            [],
+        );
 
         expect(permissions.manage_summeruniversity.regular).toEqual(true);
         expect(permissions.approve_summeruniversity.pilot).toEqual(true);
@@ -48,16 +75,20 @@ describe('getPermissions', () => {
     });
 
     test('should only grant global rights for global permissions', () => {
-        const permissions = helpers.getPermissions(user, asPermissions([
-            'local:manage_summeruniversity:regular',
-            'local:approve_summeruniversity:pilot',
-            'local:create:summeruniversity',
-            'local:apply:summeruniversity',
-            'local:manage_seasons:summeruniversity',
-            'local:approve_members:summeruniversity',
-            'local:edit:su_type',
-            'local:edit:su_fee'
-        ]), []);
+        const permissions = helpers.getPermissions(
+            user,
+            asPermissions([
+                'local:manage_summeruniversity:regular',
+                'local:approve_summeruniversity:pilot',
+                'local:create:summeruniversity',
+                'local:apply:summeruniversity',
+                'local:manage_seasons:summeruniversity',
+                'local:approve_members:summeruniversity',
+                'local:edit:su_type',
+                'local:edit:su_fee',
+            ]),
+            [],
+        );
 
         expect(permissions.manage_summeruniversity.regular).toEqual(false);
         expect(permissions.approve_summeruniversity.pilot).toEqual(false);
@@ -70,7 +101,11 @@ describe('getPermissions', () => {
     });
 
     test('should not match a permission that only ends like a known one', () => {
-        const permissions = helpers.getPermissions(user, asPermissions(['global:not_manage_summeruniversity:regular']), []);
+        const permissions = helpers.getPermissions(
+            user,
+            asPermissions(['global:not_manage_summeruniversity:regular']),
+            [],
+        );
 
         expect(permissions.manage_summeruniversity.regular).toEqual(false);
     });

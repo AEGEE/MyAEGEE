@@ -14,7 +14,7 @@ const {
     JoinRequest,
     AccessToken,
     RefreshToken,
-    MailConfirmation
+    MailConfirmation,
 } = require('../models');
 
 if (process.env.NODE_ENV === 'production') {
@@ -22,26 +22,28 @@ if (process.env.NODE_ENV === 'production') {
     process.exit(0);
 }
 
-authenticate().then(async () => {
-    logger.info('[clear         ]: DB connected');
+authenticate()
+    .then(async () => {
+        logger.info('[clear         ]: DB connected');
 
-    await MailChange.destroy({ where: {}, truncate: { cascade: true } });
-    await Payment.destroy({ where: {}, truncate: { cascade: true } });
-    await JoinRequest.destroy({ where: {}, truncate: { cascade: true } });
-    await BodyMembership.destroy({ where: {}, truncate: { cascade: true } });
-    await Permission.destroy({ where: {}, truncate: { cascade: true } });
-    await CirclePermission.destroy({ where: {}, truncate: { cascade: true } });
-    await CircleMembership.destroy({ where: {}, truncate: { cascade: true } });
-    await Circle.destroy({ where: {}, truncate: { cascade: true } });
-    await Body.destroy({ where: {}, truncate: { cascade: true } });
-    await AccessToken.destroy({ where: {}, truncate: { cascade: true } });
-    await RefreshToken.destroy({ where: {}, truncate: { cascade: true } });
-    await MailConfirmation.destroy({ where: {}, truncate: { cascade: true } });
-    await User.destroy({ where: {}, truncate: { cascade: true } });
-    await Campaign.destroy({ where: {}, truncate: { cascade: true } });
+        await MailChange.destroy({ where: {}, truncate: { cascade: true } });
+        await Payment.destroy({ where: {}, truncate: { cascade: true } });
+        await JoinRequest.destroy({ where: {}, truncate: { cascade: true } });
+        await BodyMembership.destroy({ where: {}, truncate: { cascade: true } });
+        await Permission.destroy({ where: {}, truncate: { cascade: true } });
+        await CirclePermission.destroy({ where: {}, truncate: { cascade: true } });
+        await CircleMembership.destroy({ where: {}, truncate: { cascade: true } });
+        await Circle.destroy({ where: {}, truncate: { cascade: true } });
+        await Body.destroy({ where: {}, truncate: { cascade: true } });
+        await AccessToken.destroy({ where: {}, truncate: { cascade: true } });
+        await RefreshToken.destroy({ where: {}, truncate: { cascade: true } });
+        await MailConfirmation.destroy({ where: {}, truncate: { cascade: true } });
+        await User.destroy({ where: {}, truncate: { cascade: true } });
+        await Campaign.destroy({ where: {}, truncate: { cascade: true } });
 
-    await close();
-}).catch((err) => {
-    logger.error(`[clear         ]: DB clearing error: ${err}`);
-    process.exit(1);
-});
+        await close();
+    })
+    .catch((error) => {
+        logger.error(`[clear         ]: DB clearing error: ${error}`);
+        process.exit(1);
+    });

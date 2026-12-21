@@ -11,10 +11,10 @@ describe('Bugsnag client', () => {
         process.env.NODE_ENV = nodeEnv;
         let start;
         jest.isolateModules(() => {
-            const Bugsnag = require('@bugsnag/js'); // eslint-disable-line global-require
+            const Bugsnag = require('@bugsnag/js'); // oxlint-disable-line global-require
             start = jest.spyOn(Bugsnag, 'start').mockReturnValue({});
 
-            require('../../lib/bugsnag'); // eslint-disable-line global-require
+            require('../../lib/bugsnag'); // oxlint-disable-line global-require
         });
 
         expect(start).toHaveBeenCalledTimes(1);

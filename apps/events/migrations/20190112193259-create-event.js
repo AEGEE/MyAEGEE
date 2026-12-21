@@ -5,91 +5,91 @@ module.exports = {
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true,
-                type: Sequelize.INTEGER
+                type: Sequelize.INTEGER,
             },
             url: {
                 type: Sequelize.STRING,
                 allowNull: true,
-                unique: true
+                unique: true,
             },
             image: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: true,
             },
             name: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
             },
             description: {
                 type: Sequelize.TEXT,
-                allowNull: false
+                allowNull: false,
             },
             application_starts: {
                 type: Sequelize.DATE,
-                allowNull: false
+                allowNull: false,
             },
             application_ends: {
                 type: Sequelize.DATE,
-                allowNull: false
+                allowNull: false,
             },
             starts: {
                 type: Sequelize.DATE,
-                allowNull: false
+                allowNull: false,
             },
             ends: {
                 type: Sequelize.DATE,
-                allowNull: false
+                allowNull: false,
             },
             fee: {
                 type: Sequelize.INTEGER,
-                allowNull: false
+                allowNull: false,
             },
             organizing_bodies: {
                 type: Sequelize.JSONB,
-                allowNull: false
+                allowNull: false,
             },
             locations: {
                 type: Sequelize.JSONB,
-                allowNull: false
+                allowNull: false,
             },
             type: {
                 type: Sequelize.ENUM('wu', 'es', 'nwm', 'ltc', 'rtc', 'local', 'other'),
-                allowNull: false
+                allowNull: false,
             },
             status: {
                 type: Sequelize.ENUM('draft', 'requesting', 'published'),
                 defaultValue: 'draft',
-                allowNull: false
+                allowNull: false,
             },
             deleted: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false,
-                defaultValue: false
+                defaultValue: false,
             },
             organizers: {
                 type: Sequelize.JSONB,
-                allowNull: false
+                allowNull: false,
             },
             questions: {
                 type: Sequelize.JSONB,
-                allowNull: false
+                allowNull: false,
             },
             max_participants: {
                 type: Sequelize.INTEGER,
                 allowNull: true,
-                defaultValue: null
+                defaultValue: null,
             },
             created_at: {
                 allowNull: false,
-                type: Sequelize.DATE
+                type: Sequelize.DATE,
             },
             updated_at: {
                 allowNull: false,
-                type: Sequelize.DATE
-            }
+                type: Sequelize.DATE,
+            },
         });
     },
     down: (queryInterface) => {
         return queryInterface.dropTable('Events');
-    }
+    },
 };

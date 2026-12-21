@@ -26,7 +26,7 @@ describe('Circle editing', () => {
             path: '/circles/2147483647',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -47,7 +47,7 @@ describe('Circle editing', () => {
             path: '/circles/' + circle.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: '' }
+            body: { name: '' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -69,7 +69,7 @@ describe('Circle editing', () => {
             path: '/circles/' + circle.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,7 +86,11 @@ describe('Circle editing', () => {
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'circle' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'update',
+            object: 'circle',
+        });
         const bodyCircle = await generator.createCircle({ body_id: body.id });
         await generator.createBodyMembership(body, user);
         await generator.createCircleMembership(bodyCircle, user);
@@ -96,7 +100,7 @@ describe('Circle editing', () => {
             path: '/circles/' + circle.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -116,7 +120,7 @@ describe('Circle editing', () => {
             path: '/circles/' + circle.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -143,8 +147,8 @@ describe('Circle editing', () => {
                 name: 'New name',
                 gsuite_id: 'example-circle@aegee.eu',
                 body_id: body.id,
-                parent_circle_id: parentCircle.id
-            }
+                parent_circle_id: parentCircle.id,
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -164,23 +168,32 @@ describe('Circle editing', () => {
         beforeEach(async () => {
             const user = await generator.createUser({ superadmin: true });
             token = await generator.createAccessToken(user);
-            await generator.createPermission({ scope: 'global', action: 'update', object: 'circle' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'update',
+                object: 'circle',
+            });
 
             await generator.createCircle({ gsuite_id: 'example-board@aegee.eu' });
             circle = await generator.createCircle({ gsuite_id: 'example-members@aegee.eu' });
         });
 
-        const update = (fields) => request({
-            path: '/circles/' + circle.id,
-            method: 'PUT',
-            headers: { 'X-Auth-Token': token.value },
-            body: fields
-        });
+        const update = (fields) =>
+            request({
+                path: '/circles/' + circle.id,
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: fields,
+            });
 
         test.each([
             ['is not an email address', 'x', 'GSuite ID should be a valid email.'],
             ['is the one of another circle', 'example-board@aegee.eu', 'gsuite_id must be unique'],
-            ['is the one of another circle in another case', ' example-Board@AEGEE.eu ', 'gsuite_id must be unique']
+            [
+                'is the one of another circle in another case',
+                ' example-Board@AEGEE.eu ',
+                'gsuite_id must be unique',
+            ],
         ])('should not be changed to one that %s', async (name, value, message) => {
             const res = await update({ gsuite_id: value, name: 'Other name' });
 
@@ -197,7 +210,9 @@ describe('Circle editing', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.gsuite_id).toEqual('example-committee@aegee.eu');
-            expect((await Circle.findByPk(circle.id)).gsuite_id).toEqual('example-committee@aegee.eu');
+            expect((await Circle.findByPk(circle.id)).gsuite_id).toEqual(
+                'example-committee@aegee.eu',
+            );
         });
 
         test('should stay when it is sent back unchanged with other fields', async () => {

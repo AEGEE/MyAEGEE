@@ -21,13 +21,17 @@ describe('Circle setting parent circle', () => {
         const token = await generator.createAccessToken(user);
         const circle = await generator.createCircle();
 
-        await generator.createPermission({ scope: 'global', action: 'put_parent', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'put_parent',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + circle.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: 2147483647 }
+            body: { parent_circle_id: 2_147_483_647 },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -41,13 +45,17 @@ describe('Circle setting parent circle', () => {
         const token = await generator.createAccessToken(user);
         const circle = await generator.createCircle();
 
-        await generator.createPermission({ scope: 'global', action: 'put_parent', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'put_parent',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + circle.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: 'nan' }
+            body: { parent_circle_id: 'nan' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -61,13 +69,17 @@ describe('Circle setting parent circle', () => {
         const token = await generator.createAccessToken(user);
         const circle = await generator.createCircle();
 
-        await generator.createPermission({ scope: 'global', action: 'put_parent', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'put_parent',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + circle.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: circle.id }
+            body: { parent_circle_id: circle.id },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -87,13 +99,17 @@ describe('Circle setting parent circle', () => {
         const circle2 = await generator.createCircle({}, circle1);
         const circle3 = await generator.createCircle({}, circle2);
 
-        await generator.createPermission({ scope: 'global', action: 'put_parent', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'put_parent',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + circle1.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: circle3.id }
+            body: { parent_circle_id: circle3.id },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -112,13 +128,17 @@ describe('Circle setting parent circle', () => {
         const circle = await generator.createCircle();
         const otherCircle = await generator.createCircle();
 
-        await generator.createPermission({ scope: 'global', action: 'put_parent', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'put_parent',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + circle.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: otherCircle.id }
+            body: { parent_circle_id: otherCircle.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -138,13 +158,17 @@ describe('Circle setting parent circle', () => {
         const circle2 = await generator.createCircle({}, circle1);
         const circle3 = await generator.createCircle({});
 
-        await generator.createPermission({ scope: 'global', action: 'put_parent', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'put_parent',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + circle3.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: circle2.id }
+            body: { parent_circle_id: circle2.id },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -168,7 +192,7 @@ describe('Circle setting parent circle', () => {
             path: '/circles/' + circle3.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: circle2.id }
+            body: { parent_circle_id: circle2.id },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -184,13 +208,17 @@ describe('Circle setting parent circle', () => {
         const circle = await generator.createCircle();
         const otherCircle = await generator.createCircle({ parent_circle_id: circle.id });
 
-        await generator.createPermission({ scope: 'global', action: 'put_parent', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'put_parent',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + otherCircle.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: null }
+            body: { parent_circle_id: null },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -208,11 +236,15 @@ describe('Circle setting parent circle', () => {
         ['a list', [1]],
         ['an object', { id: 1 }],
         ['a fraction', 1.5],
-        ['a boolean', true]
+        ['a boolean', true],
     ])('should return 400 if the parent circle id is %s', async (name, value) => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({ scope: 'global', action: 'put_parent', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'put_parent',
+            object: 'circle',
+        });
         const parentCircle = await generator.createCircle();
         const circle = await generator.createCircle({ parent_circle_id: parentCircle.id });
 
@@ -220,7 +252,7 @@ describe('Circle setting parent circle', () => {
             path: '/circles/' + circle.id + '/parent',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { parent_circle_id: value }
+            body: { parent_circle_id: value },
         });
 
         expect(res.statusCode).toEqual(400);

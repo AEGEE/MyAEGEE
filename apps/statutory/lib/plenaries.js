@@ -12,10 +12,15 @@ const { Plenary, Attendance, Application } = require('../models');
 const { Sequelize } = require('./sequelize');
 
 // A sheet name holds at most 31 characters and none of \ / ? * [ ] :
-const toSheetName = (name) => name.replace(/[\\/?*[\]:]/g, '-').slice(0, 31).trim();
+const toSheetName = (name) =>
+    name
+        .replaceAll(/[\\/?*[\]:]/g, '-')
+        .slice(0, 31)
+        .trim();
 
 // The average of the numbers, 0 if there are none.
-const average = (numbers) => (numbers.length > 0 ? numbers.reduce((acc, val) => acc + val, 0) / numbers.length : 0);
+const average = (numbers) =>
+    numbers.length > 0 ? numbers.reduce((acc, val) => acc + val, 0) / numbers.length : 0;
 
 exports.findPlenary = async (req, res, next) => {
     if (!helpers.isNumber(req.params.plenary_id)) {
@@ -24,7 +29,7 @@ exports.findPlenary = async (req, res, next) => {
 
     // Only a plenary of the event in the URL.
     const plenary = await Plenary.findOne({
-        where: { id: Number(req.params.plenary_id), event_id: req.event.id }
+        where: { id: Number(req.params.plenary_id), event_id: req.event.id },
     });
     if (!plenary) {
         return errors.makeNotFoundError(res, 'Plenary is not found.');
@@ -42,11 +47,14 @@ exports.listAllPlenaries = async (req, res) => {
     const plenaries = await Plenary.findAll({
         where: { event_id: req.event.id },
         // By ID for rows that were created in the same millisecond.
-        order: [['created_at', 'ASC'], ['id', 'ASC']]
+        order: [
+            ['created_at', 'ASC'],
+            ['id', 'ASC'],
+        ],
     });
     return res.json({
         success: true,
-        data: plenaries
+        data: plenaries,
     });
 };
 
@@ -63,7 +71,7 @@ exports.createPlenary = async (req, res) => {
 
     return res.json({
         success: true,
-        data: newPlenary
+        data: newPlenary,
     });
 };
 
@@ -77,12 +85,12 @@ exports.editPlenary = async (req, res) => {
     // returning: the answer has the values as they were stored, not as they were sent.
     await req.plenary.update(req.body, {
         returning: true,
-        fields: helpers.changedFields(req.plenary, req.body, constants.PERIOD_FIELDS)
+        fields: helpers.changedFields(req.plenary, req.body, constants.PERIOD_FIELDS),
     });
 
     return res.json({
         success: true,
-        data: req.plenary
+        data: req.plenary,
     });
 };
 
@@ -98,17 +106,21 @@ exports.findPlenaryWithAttendances = async (req, res) => {
     // Preloading values.
     const plenary = await Plenary.findOne({
         where: { id: Number(req.params.plenary_id), event_id: req.event.id },
-        include: [{
-            model: Attendance,
-            include: [{
-                model: Application,
-                attributes: constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS
-            }]
-        }],
+        include: [
+            {
+                model: Attendance,
+                include: [
+                    {
+                        model: Application,
+                        attributes: constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS,
+                    },
+                ],
+            },
+        ],
         order: [
             ['created_at', 'ASC'],
-            [Attendance, 'starts', 'DESC']
-        ]
+            [Attendance, 'starts', 'DESC'],
+        ],
     });
     if (!plenary) {
         return errors.makeNotFoundError(res, 'Plenary is not found.');
@@ -116,7 +128,7 @@ exports.findPlenaryWithAttendances = async (req, res) => {
 
     return res.json({
         success: true,
-        data: plenary
+        data: plenary,
     });
 };
 
@@ -129,9 +141,9 @@ exports.listPlenariesStats = async (req, res) => {
         where: { event_id: req.event.id },
         order: [
             ['starts', 'ASC'],
-            [Attendance, 'starts', 'ASC']
+            [Attendance, 'starts', 'ASC'],
         ],
-        include: [Attendance]
+        include: [Attendance],
     });
 
     // The statistics are about those who can be marked as attending: delegates and envoys
@@ -141,17 +153,19 @@ exports.listPlenariesStats = async (req, res) => {
             event_id: req.event.id,
             participant_type: { [Sequelize.Op.in]: ['delegate', 'envoy'] },
             status: 'accepted',
-            cancelled: false
+            cancelled: false,
         },
         order: [['id', 'ASC']],
-        attributes: constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS
+        attributes: constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS,
     });
 
     // Everybody who was marked at a plenary, also if their participant type has changed since.
-    const attendeeIds = plenaries.flatMap((plenary) => plenary.attendances.map((attendance) => attendance.application_id));
+    const attendeeIds = plenaries.flatMap((plenary) =>
+        plenary.attendances.map((attendance) => attendance.application_id),
+    );
     const attendees = await Application.findAll({
         where: { event_id: req.event.id, id: { [Sequelize.Op.in]: attendeeIds } },
-        attributes: constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS
+        attributes: constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS,
     });
 
     const bodies = await core.getBodies(req);
@@ -167,29 +181,29 @@ exports.listPlenariesStats = async (req, res) => {
                 'Body name',
                 ...plenaries.map((plenary) => `${plenary.name} (seconds)`),
                 ...plenaries.map((plenary) => `${plenary.name} (%)`),
-                'Total percent'
+                'Total percent',
             ],
             // the actual data
             ...applications.map((application) => {
                 // calculating how much time in total this participant has attended
                 // for each plenary, in seconds
                 const plenariesAttendanceInSeconds = plenaries.map((plenary) => {
-                    return plenary
-                        .attendances
+                    return plenary.attendances
                         .filter((a) => a.application_id === application.id)
                         .map((attendance) => helpers.calculateTimeForPlenary(attendance, plenary))
                         .reduce((acc, val) => acc + val, 0);
                 });
 
                 // same, but in percents
-                const plenariesAttendanceInPercents = plenariesAttendanceInSeconds
-                    .map((attendanceLength, index) => {
+                const plenariesAttendanceInPercents = plenariesAttendanceInSeconds.map(
+                    (attendanceLength, index) => {
                         // we need the plenary...
                         const plenary = plenaries[index];
 
                         // and its total plenary duration in seconds
                         return (attendanceLength / plenary.duration) * 100;
-                    });
+                    },
+                );
 
                 // aaaand the average percent
                 const avgPercentPerApplication = average(plenariesAttendanceInPercents);
@@ -199,11 +213,13 @@ exports.listPlenariesStats = async (req, res) => {
                     application.first_name + ' ' + application.last_name,
                     application.body_name,
                     ...plenariesAttendanceInSeconds.map((attendance) => attendance.toFixed(2)),
-                    ...plenariesAttendanceInPercents.map((attendance) => attendance.toFixed(2) + '%'),
-                    avgPercentPerApplication.toFixed(2) + '%'
+                    ...plenariesAttendanceInPercents.map(
+                        (attendance) => attendance.toFixed(2) + '%',
+                    ),
+                    avgPercentPerApplication.toFixed(2) + '%',
                 ];
-            })
-        ]
+            }),
+        ],
     };
 
     // Second sheet with all the locals and their stats
@@ -230,19 +246,28 @@ exports.listPlenariesStats = async (req, res) => {
                     const applicationsForBody = applications.filter((a) => a.body_id === body.id);
 
                     // Calculating avg% of visiting for each local.
-                    const applicationsAttendances = applicationsForBody
-                        .map((application) => {
-                            // Calculate avg% per each plenary per each delegate/envoy,
-                            // then calculating avg% for all of them to display the avg% per local.
-                            return average(plenaries.map((plenary) => {
-                                const plenaryAttendancesForBody = plenary.attendances.filter((a) => a.application_id === application.id);
+                    const applicationsAttendances = applicationsForBody.map((application) => {
+                        // Calculate avg% per each plenary per each delegate/envoy,
+                        // then calculating avg% for all of them to display the avg% per local.
+                        return average(
+                            plenaries.map((plenary) => {
+                                const plenaryAttendancesForBody = plenary.attendances.filter(
+                                    (a) => a.application_id === application.id,
+                                );
 
                                 // Return array of avg% per each plenary.
-                                return (plenaryAttendancesForBody
-                                    .map((attendance) => helpers.calculateTimeForPlenary(attendance, plenary))
-                                    .reduce((acc, val) => acc + val, 0) * 100) / plenary.duration;
-                            }));
-                        });
+                                return (
+                                    (plenaryAttendancesForBody
+                                        .map((attendance) =>
+                                            helpers.calculateTimeForPlenary(attendance, plenary),
+                                        )
+                                        .reduce((acc, val) => acc + val, 0) *
+                                        100) /
+                                    plenary.duration
+                                );
+                            }),
+                        );
+                    });
 
                     // Calculating avg% of the whole body.
                     const totalAverageAttendance = average(applicationsAttendances);
@@ -254,10 +279,10 @@ exports.listPlenariesStats = async (req, res) => {
                         body.type,
                         applicationsForBody.length,
                         totalAverageAttendance.toFixed(2) + '%',
-                        ...applicationsAttendances.map((attendance) => attendance.toFixed(2) + '%')
+                        ...applicationsAttendances.map((attendance) => attendance.toFixed(2) + '%'),
                     ];
-                })
-        ]
+                }),
+        ],
     };
 
     const plenariesSheets = plenaries.map((plenary, index) => {
@@ -278,7 +303,7 @@ exports.listPlenariesStats = async (req, res) => {
                     'Starts',
                     'Ends',
                     'Time in seconds',
-                    'Time in percent'
+                    'Time in percent',
                 ],
                 // attendances data
                 ...plenary.attendances.map((attendance) => {
@@ -292,20 +317,19 @@ exports.listPlenariesStats = async (req, res) => {
                         helpers.beautify(attendance.starts),
                         helpers.beautify(attendance.ends),
                         attendanceDuration.toFixed(2),
-                        ((attendanceDuration / plenary.duration) * 100).toFixed(2) + '%'
+                        ((attendanceDuration / plenary.duration) * 100).toFixed(2) + '%',
                     ];
-                })
-            ]
+                }),
+            ],
         };
     });
 
-    const resultBuffer = xlsx.build([
-        firstSheet,
-        bodiesSheet,
-        ...plenariesSheets
-    ]);
+    const resultBuffer = xlsx.build([firstSheet, bodiesSheet, ...plenariesSheets]);
 
-    res.setHeader('Content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader(
+        'Content-type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
     res.setHeader('Content-disposition', 'attachment; filename=plenary.xlsx');
 
     return res.send(resultBuffer);
@@ -317,23 +341,26 @@ exports.markPlenaryAttendance = async (req, res) => {
     }
 
     if (moment().isAfter(req.plenary.ends)) {
-        return errors.makeForbiddenError(res, 'The plenary is over already, cannot mark any more members.');
+        return errors.makeForbiddenError(
+            res,
+            'The plenary is over already, cannot mark any more members.',
+        );
     }
 
     const whereClause = {
-        event_id: req.event.id
+        event_id: req.event.id,
     };
 
-    if (!helpers.isNumber(req.body.application_id)) {
-        whereClause.statutory_id = String(req.body.application_id);
-    } else {
+    if (helpers.isNumber(req.body.application_id)) {
         whereClause.id = Number(req.body.application_id);
+    } else {
+        whereClause.statutory_id = String(req.body.application_id);
     }
 
     // First, fetch application.
     const found = await Application.findOne({
         where: whereClause,
-        attributes: [...constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS, 'status', 'cancelled']
+        attributes: [...constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS, 'status', 'cancelled'],
     });
 
     if (!found) {
@@ -347,10 +374,16 @@ exports.markPlenaryAttendance = async (req, res) => {
 
     // Who takes part: the application is accepted and not cancelled.
     if (found.status !== 'accepted' || found.cancelled) {
-        return errors.makeForbiddenError(res, 'The application is not accepted, or it is cancelled.');
+        return errors.makeForbiddenError(
+            res,
+            'The application is not accepted, or it is cancelled.',
+        );
     }
 
-    const application = helpers.whitelistObject(found.toJSON(), constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS);
+    const application = helpers.whitelistObject(
+        found.toJSON(),
+        constants.ALLOWED_PLENARY_ATTENDANCE_FIELDS,
+    );
 
     // Second, there can be 2 cases:
     // 1) there is the attendance for this user where ends = null, if so, updating it (marking user as left)
@@ -360,8 +393,8 @@ exports.markPlenaryAttendance = async (req, res) => {
         where: {
             ends: null,
             plenary_id: req.plenary.id,
-            application_id: application.id
-        }
+            application_id: application.id,
+        },
     });
 
     if (attendance) {
@@ -374,12 +407,17 @@ exports.markPlenaryAttendance = async (req, res) => {
         // it in the meantime).
         const ofThisMember = {
             application_id: application.id,
-            plenary_id: req.plenary.id
+            plenary_id: req.plenary.id,
         };
-        await Attendance.bulkCreate([{ ...ofThisMember, ends: null, starts: new Date() }], { ignoreDuplicates: true });
+        await Attendance.bulkCreate([{ ...ofThisMember, ends: null, starts: new Date() }], {
+            ignoreDuplicates: true,
+        });
         attendance = await Attendance.findOne({
             where: ofThisMember,
-            order: [['ends', 'DESC NULLS FIRST'], ['id', 'DESC']]
+            order: [
+                ['ends', 'DESC NULLS FIRST'],
+                ['id', 'DESC'],
+            ],
         });
     }
 
@@ -388,6 +426,6 @@ exports.markPlenaryAttendance = async (req, res) => {
 
     return res.json({
         success: true,
-        data: attendanceToReturn
+        data: attendanceToReturn,
     });
 };

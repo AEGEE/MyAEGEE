@@ -85,6 +85,8 @@ Node 26.13 or newer and pnpm 12.28.0 are only required for running workspace com
 ```powershell
 npm install -g pnpm@12.28.0
 pnpm install --frozen-lockfile
+pnpm run lint:ox
+pnpm run format:check
 pnpm lint
 pnpm run openapi:check
 pnpm --filter frontend run build

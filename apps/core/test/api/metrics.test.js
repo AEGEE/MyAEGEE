@@ -18,7 +18,7 @@ describe('Metrics requests', () => {
         const res = await request({
             path: '/metrics',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -28,7 +28,7 @@ describe('Metrics requests', () => {
         const res = await request({
             path: '/metrics/requests',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -39,7 +39,7 @@ describe('Metrics requests', () => {
             const res = await request({
                 path: '/metrics',
                 method: 'GET',
-                responseType: 'text'
+                responseType: 'text',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -47,7 +47,11 @@ describe('Metrics requests', () => {
         };
 
         // The lines of one metric, without the comments.
-        const linesOf = (text, name) => text.split('\n').filter((line) => line.startsWith(name + '{') || line.startsWith(name + ' ')).sort();
+        const linesOf = (text, name) =>
+            text
+                .split('\n')
+                .filter((line) => line.startsWith(name + '{') || line.startsWith(name + ' '))
+                .sort();
 
         test('should be in the text format of Prometheus', async () => {
             const res = await getMetrics();
@@ -59,7 +63,7 @@ describe('Metrics requests', () => {
                 'core_circles_total',
                 'core_body_memberships_total',
                 'core_circle_memberships_total',
-                'core_join_requests_total'
+                'core_join_requests_total',
             ]) {
                 expect(res.body).toContain(`# TYPE ${name} gauge`);
             }
@@ -75,7 +79,7 @@ describe('Metrics requests', () => {
 
             expect(linesOf(res.body, 'core_members_total')).toEqual([
                 'core_members_total{active="false"} 1',
-                'core_members_total{active="true"} 2'
+                'core_members_total{active="true"} 2',
             ]);
         });
 
@@ -90,7 +94,7 @@ describe('Metrics requests', () => {
             expect(linesOf(res.body, 'core_bodies_total')).toEqual([
                 'core_bodies_total{status="active",type="antenna"} 2',
                 'core_bodies_total{status="active",type="contact"} 1',
-                'core_bodies_total{status="deleted",type="antenna"} 1'
+                'core_bodies_total{status="deleted",type="antenna"} 1',
             ]);
         });
 
@@ -115,18 +119,22 @@ describe('Metrics requests', () => {
             const res = await getMetrics();
 
             expect(linesOf(res.body, 'core_circles_total')).toEqual([
-                `core_circles_total{body_id="${body.id}",body_name="AEGEE-Somewhere"} 2`
+                `core_circles_total{body_id="${body.id}",body_name="AEGEE-Somewhere"} 2`,
             ]);
-            expect(linesOf(res.body, 'core_body_memberships_total')).toEqual([
-                `core_body_memberships_total{body_id="${body.id}",body_name="AEGEE-Somewhere"} 2`,
-                `core_body_memberships_total{body_id="${otherBody.id}",body_name="AEGEE-Elsewhere"} 1`
-            ].sort());
-            expect(linesOf(res.body, 'core_circle_memberships_total')).toEqual([
-                `core_circle_memberships_total{circle_id="${board.id}",circle_name="Board"} 2`,
-                `core_circle_memberships_total{circle_id="${freeCircle.id}",circle_name="Free circle"} 1`
-            ].sort());
+            expect(linesOf(res.body, 'core_body_memberships_total')).toEqual(
+                [
+                    `core_body_memberships_total{body_id="${body.id}",body_name="AEGEE-Somewhere"} 2`,
+                    `core_body_memberships_total{body_id="${otherBody.id}",body_name="AEGEE-Elsewhere"} 1`,
+                ].sort(),
+            );
+            expect(linesOf(res.body, 'core_circle_memberships_total')).toEqual(
+                [
+                    `core_circle_memberships_total{circle_id="${board.id}",circle_name="Board"} 2`,
+                    `core_circle_memberships_total{circle_id="${freeCircle.id}",circle_name="Free circle"} 1`,
+                ].sort(),
+            );
             expect(linesOf(res.body, 'core_join_requests_total')).toEqual([
-                `core_join_requests_total{body_id="${otherBody.id}",body_name="AEGEE-Elsewhere",status="pending"} 1`
+                `core_join_requests_total{body_id="${otherBody.id}",body_name="AEGEE-Elsewhere",status="pending"} 1`,
             ]);
         });
 
@@ -152,7 +160,7 @@ describe('Metrics requests', () => {
                 username: 'zzusername',
                 first_name: 'Zzfirstname',
                 last_name: 'Zzlastname',
-                email: 'zzemail@example.com'
+                email: 'zzemail@example.com',
             });
             await generator.createBodyMembership(body, user);
 
@@ -167,7 +175,9 @@ describe('Metrics requests', () => {
         test('should count the password resets that failed, starting at 0', async () => {
             const res = await getMetrics();
 
-            expect(linesOf(res.body, 'core_password_reset_failures_total')).toEqual(['core_password_reset_failures_total 0']);
+            expect(linesOf(res.body, 'core_password_reset_failures_total')).toEqual([
+                'core_password_reset_failures_total 0',
+            ]);
         });
     });
 
@@ -176,7 +186,7 @@ describe('Metrics requests', () => {
             const res = await request({
                 path: '/metrics/requests',
                 method: 'GET',
-                responseType: 'text'
+                responseType: 'text',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -185,7 +195,13 @@ describe('Metrics requests', () => {
 
         // How often the route was answered with the status so far. The counter is kept as long as the process runs.
         const countOf = (text, status, path, method) => {
-            const line = text.split('\n').find((item) => item.startsWith(`core_requests_total{status="${status}",path="${path}",method="${method}"} `));
+            const line = text
+                .split('\n')
+                .find((item) =>
+                    item.startsWith(
+                        `core_requests_total{status="${status}",path="${path}",method="${method}"} `,
+                    ),
+                );
 
             return line ? Number(line.split(' ').pop()) : 0;
         };
@@ -205,13 +221,24 @@ describe('Metrics requests', () => {
             await request({ path: '/bodies', method: 'GET' });
             await request({ path: '/bodies/' + body.id, method: 'GET' });
             await request({ path: '/bodies/2147483647', method: 'GET' });
-            await request({ path: '/login', method: 'POST', body: { username: 'nobody', password: 'testtest' } });
+            await request({
+                path: '/login',
+                method: 'POST',
+                body: { username: 'nobody', password: 'testtest' },
+            });
 
             const after = (await getRequestMetrics()).body;
 
-            expect(countOf(after, 200, '/bodies', 'GET') - countOf(before, 200, '/bodies', 'GET')).toEqual(2);
-            expect(countOf(after, 200, '/bodies/:body_id', 'GET') - countOf(before, 200, '/bodies/:body_id', 'GET')).toEqual(1);
-            expect(countOf(after, 403, '/login', 'POST') - countOf(before, 403, '/login', 'POST')).toEqual(1);
+            expect(
+                countOf(after, 200, '/bodies', 'GET') - countOf(before, 200, '/bodies', 'GET'),
+            ).toEqual(2);
+            expect(
+                countOf(after, 200, '/bodies/:body_id', 'GET') -
+                    countOf(before, 200, '/bodies/:body_id', 'GET'),
+            ).toEqual(1);
+            expect(
+                countOf(after, 403, '/login', 'POST') - countOf(before, 403, '/login', 'POST'),
+            ).toEqual(1);
 
             // The route is the pattern, so the ids that are asked for are not in the labels.
             expect(after).not.toContain(String(body.id));
@@ -221,11 +248,17 @@ describe('Metrics requests', () => {
         test('should count a request that no route answered as unmatched', async () => {
             const before = (await getRequestMetrics()).body;
 
-            await request({ path: '/there-is-no-such-route', method: 'GET', skipOpenApi: 'checks how an unknown route is counted' });
+            await request({
+                path: '/there-is-no-such-route',
+                method: 'GET',
+                skipOpenApi: 'checks how an unknown route is counted',
+            });
 
             const after = (await getRequestMetrics()).body;
 
-            expect(countOf(after, 404, 'unmatched', 'GET') - countOf(before, 404, 'unmatched', 'GET')).toEqual(1);
+            expect(
+                countOf(after, 404, 'unmatched', 'GET') - countOf(before, 404, 'unmatched', 'GET'),
+            ).toEqual(1);
             expect(after).not.toContain('there-is-no-such-route');
         });
 
@@ -239,11 +272,23 @@ describe('Metrics requests', () => {
         });
 
         test('should have no tokens, names or addresses', async () => {
-            const user = await generator.createUser({ username: 'zzusername', email: 'zzemail@example.com' });
+            const user = await generator.createUser({
+                username: 'zzusername',
+                email: 'zzemail@example.com',
+            });
             const token = await generator.createAccessToken(user);
 
-            await request({ path: '/members/zzusername', method: 'GET', headers: { 'X-Auth-Token': token.value } });
-            await request({ path: '/members_email', method: 'GET', query: { query: String(user.id) }, headers: { 'X-Auth-Token': token.value } });
+            await request({
+                path: '/members/zzusername',
+                method: 'GET',
+                headers: { 'X-Auth-Token': token.value },
+            });
+            await request({
+                path: '/members_email',
+                method: 'GET',
+                query: { query: String(user.id) },
+                headers: { 'X-Auth-Token': token.value },
+            });
 
             const res = await getRequestMetrics();
 

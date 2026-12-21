@@ -5,7 +5,7 @@ const { faker } = require('@faker-js/faker');
 const hash = (string) => {
     let result = 0;
     for (const char of string) {
-        result = ((result * 31) + char.charCodeAt(0)) % 2147483647;
+        result = (result * 31 + char.charCodeAt(0)) % 2_147_483_647;
     }
     return result;
 };

@@ -31,14 +31,14 @@ describe('Payments testing', () => {
                 currency: '\t\t\ttest   \t\t \t',
                 comment: '\t\t\ttest   \t\t \t',
                 invoice_name: '\t\t\ttest   \t\t \t',
-                invoice_address: '\t\t\ttest   \t\t \t'
+                invoice_address: '\t\t\ttest   \t\t \t',
             });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('Validation error');
-            expect(err.errors[0].path).toEqual('expires');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('Validation error');
+            expect(error.errors[0].path).toEqual('expires');
         }
     });
 
@@ -56,14 +56,14 @@ describe('Payments testing', () => {
                 expires: moment().add(1, 'week').toDate(),
                 comment: '\t\t\ttest   \t\t \t',
                 invoice_name: '\t\t\ttest   \t\t \t',
-                invoice_address: '\t\t\ttest   \t\t \t'
+                invoice_address: '\t\t\ttest   \t\t \t',
             });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('string violation');
-            expect(err.errors[0].path).toEqual('currency');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('string violation');
+            expect(error.errors[0].path).toEqual('currency');
         }
     });
 
@@ -80,7 +80,7 @@ describe('Payments testing', () => {
             currency: '\t\t\ttest   \t\t \t',
             comment: '\t\t\ttest   \t\t \t',
             invoice_name: '\t\t\ttest   \t\t \t',
-            invoice_address: '\t\t\ttest   \t\t \t'
+            invoice_address: '\t\t\ttest   \t\t \t',
         });
         expect(payment.currency).toEqual('test');
         expect(payment.comment).toEqual('test');
@@ -101,7 +101,7 @@ describe('Payments testing', () => {
             currency: 'test',
             comment: null,
             invoice_name: null,
-            invoice_address: null
+            invoice_address: null,
         });
 
         expect(payment.comment).toEqual(null);
@@ -122,29 +122,69 @@ describe('Payments testing', () => {
                 amount: 1,
                 currency: 'EUR',
                 starts: '2026-03-01',
-                expires: '2027-03-01'
+                expires: '2027-03-01',
             };
         });
 
         test.each([
-            ['an amount that is not a decimal', { amount: 'abc' }, 'amount', ['Amount should be valid.']],
+            [
+                'an amount that is not a decimal',
+                { amount: 'abc' },
+                'amount',
+                ['Amount should be valid.'],
+            ],
             ['an amount with a comma', { amount: '1,5' }, 'amount', ['Amount should be valid.']],
             ['a negative amount', { amount: -0.01 }, 'amount', ['Amount cannot be negative.']],
-            ['not set amount', { amount: undefined }, 'amount', ['Amount should be set.', 'Amount should be valid.']],
+            [
+                'not set amount',
+                { amount: undefined },
+                'amount',
+                ['Amount should be set.', 'Amount should be valid.'],
+            ],
             ['null amount', { amount: null }, 'amount', ['payment.amount cannot be null']],
-            ['not set starts', { starts: undefined }, 'starts', ['Starts date should be valid.', 'Starts date should be set.']],
+            [
+                'not set starts',
+                { starts: undefined },
+                'starts',
+                ['Starts date should be valid.', 'Starts date should be set.'],
+            ],
             ['null starts', { starts: null }, 'starts', ['payment.starts cannot be null']],
-            ['starts that is not a date', { starts: 'abc' }, 'starts', ['Starts date should be valid.']],
-            ['not set expires', { expires: undefined }, 'expires', ['Expiration date should be valid.', 'Expiration date should be set.']],
-            ['expires that is not a date', { expires: 'abc' }, 'expires', ['Expiration date should be valid.']],
-            ['expires on the day of starts', { expires: '2026-03-01' }, 'expires', ['Expiration date should be after the start date.']],
+            [
+                'starts that is not a date',
+                { starts: 'abc' },
+                'starts',
+                ['Starts date should be valid.'],
+            ],
+            [
+                'not set expires',
+                { expires: undefined },
+                'expires',
+                ['Expiration date should be valid.', 'Expiration date should be set.'],
+            ],
+            [
+                'expires that is not a date',
+                { expires: 'abc' },
+                'expires',
+                ['Expiration date should be valid.'],
+            ],
+            [
+                'expires on the day of starts',
+                { expires: '2026-03-01' },
+                'expires',
+                ['Expiration date should be after the start date.'],
+            ],
             ['empty currency', { currency: '' }, 'currency', ['Currency should be set.']],
             ['currency of spaces', { currency: '  \t ' }, 'currency', ['Currency should be set.']],
-            ['not set currency', { currency: undefined }, 'currency', ['payment.currency cannot be null']]
+            [
+                'not set currency',
+                { currency: undefined },
+                'currency',
+                ['payment.currency cannot be null'],
+            ],
         ])('should fail with %s', async (name, fields, path, messages) => {
             await expect(Payment.create({ ...valid, ...fields })).rejects.toMatchObject({
                 name: 'SequelizeValidationError',
-                errors: messages.map((message) => expect.objectContaining({ path, message }))
+                errors: messages.map((message) => expect.objectContaining({ path, message })),
             });
             expect(await Payment.count()).toEqual(0);
         });
@@ -152,7 +192,7 @@ describe('Payments testing', () => {
         test.each([
             ['zero', 0],
             ['an amount with cents', 12.5],
-            ['an amount with cents as a text', '12.50']
+            ['an amount with cents as a text', '12.50'],
         ])('should succeed with %s as the amount', async (name, amount) => {
             const payment = await Payment.create({ ...valid, amount });
 

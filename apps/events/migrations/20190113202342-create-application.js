@@ -5,15 +5,15 @@ module.exports = {
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true,
-                type: Sequelize.INTEGER
+                type: Sequelize.INTEGER,
             },
             event_id: {
                 type: Sequelize.INTEGER,
                 allowNull: false,
                 references: {
                     model: 'events',
-                    key: 'id'
-                }
+                    key: 'id',
+                },
             },
             first_name: {
                 type: Sequelize.STRING,
@@ -38,27 +38,27 @@ module.exports = {
             status: {
                 type: Sequelize.ENUM('pending', 'accepted', 'rejected'),
                 allowNull: false,
-                defaultValue: 'pending'
+                defaultValue: 'pending',
             },
             board_comment: {
-                type: Sequelize.TEXT
+                type: Sequelize.TEXT,
             },
             answers: {
                 type: Sequelize.JSONB,
                 allowNull: false,
-                defaultValue: []
+                defaultValue: [],
             },
             created_at: {
                 allowNull: false,
-                type: Sequelize.DATE
+                type: Sequelize.DATE,
             },
             updated_at: {
                 allowNull: false,
-                type: Sequelize.DATE
-            }
+                type: Sequelize.DATE,
+            },
         });
     },
     down: (queryInterface) => {
         return queryInterface.dropTable('Applications');
-    }
+    },
 };

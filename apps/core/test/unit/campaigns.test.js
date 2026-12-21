@@ -19,10 +19,10 @@ describe('Campaigns testing', () => {
         try {
             await generator.createCampaign({ name: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('name');
         }
     });
 
@@ -34,10 +34,10 @@ describe('Campaigns testing', () => {
             await Campaign.create(campaign);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('name');
         }
     });
 
@@ -45,10 +45,10 @@ describe('Campaigns testing', () => {
         try {
             await generator.createCampaign({ url: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('url');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('url');
         }
     });
 
@@ -60,10 +60,10 @@ describe('Campaigns testing', () => {
             await Campaign.create(campaign);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('url');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('url');
         }
     });
 
@@ -71,10 +71,10 @@ describe('Campaigns testing', () => {
         try {
             await generator.createCampaign({ description_long: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('description_long');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('description_long');
         }
     });
 
@@ -86,10 +86,10 @@ describe('Campaigns testing', () => {
             await Campaign.create(campaign);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('description_long');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('description_long');
         }
     });
 
@@ -108,11 +108,16 @@ describe('Campaigns testing', () => {
 
     test.each([
         ['empty', ''],
-        ['only spaces', '  \t ']
+        ['only spaces', '  \t '],
     ])('should fail with a description_short that is %s', async (name, value) => {
         await expect(generator.createCampaign({ description_short: value })).rejects.toMatchObject({
             name: 'SequelizeValidationError',
-            errors: [expect.objectContaining({ path: 'description_short', message: 'Description should be set.' })]
+            errors: [
+                expect.objectContaining({
+                    path: 'description_short',
+                    message: 'Description should be set.',
+                }),
+            ],
         });
         expect(await Campaign.count()).toEqual(0);
     });
@@ -128,7 +133,7 @@ describe('Campaigns testing', () => {
 
         await expect(generator.createCampaign({ url: ' SUMMER ' })).rejects.toMatchObject({
             name: 'SequelizeUniqueConstraintError',
-            errors: [expect.objectContaining({ path: 'url', type: 'unique violation' })]
+            errors: [expect.objectContaining({ path: 'url', type: 'unique violation' })],
         });
         expect(await Campaign.count()).toEqual(1);
     });

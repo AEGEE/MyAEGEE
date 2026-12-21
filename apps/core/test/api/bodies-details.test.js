@@ -22,7 +22,7 @@ describe('Body details', () => {
         const res = await request({
             path: '/bodies/2147483647',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -40,7 +40,7 @@ describe('Body details', () => {
         const res = await request({
             path: '/bodies/xxx',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -59,7 +59,7 @@ describe('Body details', () => {
         const res = await request({
             path: '/bodies/XXX',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -75,7 +75,7 @@ describe('Body details', () => {
         for (const code of ['%25', 'x%25', 'xx_', '___']) {
             const res = await request({
                 path: '/bodies/' + code,
-                method: 'GET'
+                method: 'GET',
             });
 
             expect(res.statusCode).toEqual(404);
@@ -93,7 +93,7 @@ describe('Body details', () => {
         const res = await request({
             path: '/bodies/' + body.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -108,7 +108,7 @@ describe('Body details', () => {
 
         const res = await request({
             path: '/bodies/' + body.id,
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -123,7 +123,7 @@ describe('Body details', () => {
 
         const res = await request({
             path: '/bodies/' + body.id,
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(403);
@@ -141,7 +141,7 @@ describe('Body details', () => {
         const res = await request({
             path: '/bodies/' + body.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -154,14 +154,18 @@ describe('Body details', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_deleted', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_deleted',
+            object: 'body',
+        });
 
         const body = await generator.createBody({ status: 'deleted' });
 
         const res = await request({
             path: '/bodies/' + body.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -174,7 +178,7 @@ describe('Body details', () => {
     // The events, statutory, summer university and network services read these fields of a body.
     test.each([
         ['by id', (body) => body.id],
-        ['by code', (body) => body.code]
+        ['by code', (body) => body.code],
     ])('should return the fields that other services read, %s', async (name, getKey) => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
@@ -183,13 +187,13 @@ describe('Body details', () => {
             name: 'AEGEE-Somewhere',
             code: 'smw',
             type: 'contact antenna',
-            email: 'Board@Somewhere.example.com'
+            email: 'Board@Somewhere.example.com',
         });
 
         const res = await request({
             path: '/bodies/' + getKey(body),
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -199,7 +203,7 @@ describe('Body details', () => {
             code: 'SMW',
             type: 'contact antenna',
             status: 'active',
-            email: 'board@somewhere.example.com'
+            email: 'board@somewhere.example.com',
         });
     });
 });

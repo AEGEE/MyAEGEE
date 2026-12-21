@@ -6,7 +6,7 @@ const mail = {
     to: 'test@test.io',
     subject: 'Subject',
     template: 'custom.html',
-    parameters: { email_body: 'test' }
+    parameters: { email_body: 'test' },
 };
 
 describe('Mailer client timeout', () => {
@@ -32,7 +32,7 @@ describe('Mailer client timeout', () => {
         config.mailer.timeout = 500;
         const started = Date.now();
 
-        const err = await mailer.sendMail(mail).catch((e) => e);
+        const err = await mailer.sendMail(mail).catch((error) => error);
 
         expect(err).toBeInstanceOf(Error);
         expect(err.message).toEqual('No response from mailer within 500 ms');

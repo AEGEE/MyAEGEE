@@ -31,7 +31,7 @@ exports.calculateTimeForPlenary = (attendance, plenary) => {
 exports.isObject = (value) => typeof value === 'object' && value !== null;
 
 // A helper to check if the value is set.
-exports.isDefined = (value) => typeof value !== 'undefined';
+exports.isDefined = (value) => value !== undefined;
 
 // The fields to check and save on an edit: the ones that were sent, and, when one of them
 // is a date whose rules compare it with other dates, those other dates as well.
@@ -41,12 +41,17 @@ exports.isDefined = (value) => typeof value !== 'undefined';
 exports.changedFields = (instance, values, dateFields) => {
     instance.set(values);
     const changed = instance.changed() || [];
-    return exports.withRelatedDates(Object.fromEntries(changed.map((field) => [field, true])), dateFields);
+    return exports.withRelatedDates(
+        Object.fromEntries(changed.map((field) => [field, true])),
+        dateFields,
+    );
 };
 
 exports.withRelatedDates = (fields, dateFields) => {
     const sent = Object.keys(fields);
-    return sent.some((field) => dateFields.includes(field)) ? [...new Set([...sent, ...dateFields])] : sent;
+    return sent.some((field) => dateFields.includes(field))
+        ? [...new Set([...sent, ...dateFields])]
+        : sent;
 };
 
 // A list parameter of the query string: one value comes without brackets and is not a list yet.
@@ -82,9 +87,9 @@ exports.checkApplicationBoardviewValidity = async ({ event, application, body, t
         where: {
             event_id: application.event_id,
             body_id: application.body_id,
-            participant_type: application.participant_type
+            participant_type: application.participant_type,
         },
-        transaction
+        transaction,
     });
 
     if (limit[application.participant_type] !== null) {
@@ -122,9 +127,10 @@ exports.calculateFeeForMember = (member, conversionRate) => {
     const feeInEuro = member.fee / conversionRate;
 
     // Then calculating fee to AEGEE-Europe using the formula above.
-    const feeToAEGEE = feeInEuro <= 30
-        ? feeInEuro * 0.125 // 12.5% of fee under 30 EUR
-        : (30 * 0.125) + (feeInEuro - 30) * 0.05; // 12.5% of 30EUR + 5% fee above 30EUR
+    const feeToAEGEE =
+        feeInEuro <= 30
+            ? feeInEuro * 0.125 // 12.5% of fee under 30 EUR
+            : 30 * 0.125 + (feeInEuro - 30) * 0.05; // 12.5% of 30EUR + 5% fee above 30EUR
 
     // Minimum EUR amount is 2EUR.
     return Math.max(feeToAEGEE, 2);
@@ -137,7 +143,7 @@ exports.normalizeMoney = (value) => {
 };
 
 // The largest Postgres INTEGER, which is the type of the IDs.
-const MAX_ID = 2147483647;
+const MAX_ID = 2_147_483_647;
 
 // Figure out if the value is an integer or a string containing only digits, within the ID range
 exports.isNumber = (value) => {
@@ -154,7 +160,7 @@ exports.isNumber = (value) => {
 
 // A text to search for with LIKE: the text as it is written, matched anywhere. The
 // characters that LIKE reads as wildcards (% and _) and its escape character are escaped.
-exports.toLikePattern = (text) => '%' + String(text).replace(/[\\%_]/g, '\\$&') + '%';
+exports.toLikePattern = (text) => '%' + String(text).replaceAll(/[\\%_]/g, String.raw`\$&`) + '%';
 
 // A helper to whilelist object's properties.
 exports.whitelistObject = (object, allowedFields) => {
@@ -188,7 +194,7 @@ exports.getFilterError = (filter, allowedFields) => {
     const booleanValues = [true, false, 'true', 'false'];
 
     for (const [field, value] of Object.entries(filter)) {
-        if (!Object.prototype.hasOwnProperty.call(allowedFields, field)) {
+        if (!Object.hasOwn(allowedFields, field)) {
             return `Filtering by this field is not supported. The supported filter fields are: ${fieldNames.join(', ')}.`;
         }
 
@@ -248,10 +254,7 @@ exports.addGaugeData = (gauge, array) => {
 
     // and set it with values
     for (const element of array) {
-        const {
-            value,
-            ...data
-        } = element;
+        const { value, ...data } = element;
 
         gauge.set(data, value);
     }
@@ -260,8 +263,12 @@ exports.addGaugeData = (gauge, array) => {
 // A helper to flatten the nested object. Copypasted from Google.
 exports.flattenObject = (obj, prefix = '') => {
     return Object.keys(obj).reduce((acc, k) => {
-        const pre = prefix.length ? prefix + '.' : '';
-        if (typeof obj[k] === 'object' && obj[k] !== null && Object.prototype.toString.call(obj[k]) !== '[object Date]') {
+        const pre = prefix.length > 0 ? prefix + '.' : '';
+        if (
+            typeof obj[k] === 'object' &&
+            obj[k] !== null &&
+            Object.prototype.toString.call(obj[k]) !== '[object Date]'
+        ) {
             Object.assign(acc, exports.flattenObject(obj[k], pre + k));
         } else {
             acc[pre + k] = obj[k];
@@ -302,7 +309,9 @@ exports.memberslistHasMember = (memberslist, application) => {
     }
 
     // Otherwise, iterate through members to check if some of them match.
-    return memberslist.members.some((member) => exports.memberMatchApplication(member, application));
+    return memberslist.members.some((member) =>
+        exports.memberMatchApplication(member, application),
+    );
 };
 
 // A helpers to determine if the user is member of a body.
@@ -352,12 +361,17 @@ function getBodiesListFromPermissions(result) {
 exports.hasPermission = hasPermission;
 
 exports.getManagedEventTypes = (corePermissions) => {
-    return constants.EVENT_TYPES.filter((type) => hasPermission(corePermissions, 'global:manage_event:' + type));
+    return constants.EVENT_TYPES.filter((type) =>
+        hasPermission(corePermissions, 'global:manage_event:' + type),
+    );
 };
 
 // A draft event is only visible to those who manage events of its type.
 exports.canSeeEvent = (event, corePermissions) => {
-    return event.status === 'published' || exports.getManagedEventTypes(corePermissions).includes(event.type);
+    return (
+        event.status === 'published' ||
+        exports.getManagedEventTypes(corePermissions).includes(event.type)
+    );
 };
 
 exports.getPermissions = (user, corePermissions) => {
@@ -365,14 +379,17 @@ exports.getPermissions = (user, corePermissions) => {
         create_event: {
             agora: hasPermission(corePermissions, 'global:manage_event:agora'),
             epm: hasPermission(corePermissions, 'global:manage_event:epm'),
-            spm: hasPermission(corePermissions, 'global:manage_event:spm')
+            spm: hasPermission(corePermissions, 'global:manage_event:spm'),
         },
         edit_pax_limits: {
             agora: hasPermission(corePermissions, 'global:manage_event:agora'),
             epm: hasPermission(corePermissions, 'global:manage_event:epm'),
-            spm: hasPermission(corePermissions, 'global:manage_event:spm')
+            spm: hasPermission(corePermissions, 'global:manage_event:spm'),
         },
-        see_background_tasks: hasPermission(corePermissions, 'global:see_background_tasks:statutory')
+        see_background_tasks: hasPermission(
+            corePermissions,
+            'global:see_background_tasks:statutory',
+        ),
     };
 };
 
@@ -385,74 +402,107 @@ exports.getEventPermissions = (data) => {
         user,
         event,
         limits,
-        myApplication
+        myApplication,
     } = data;
 
     const now = moment();
-    const isBetweenMemberslistDeadlines = now.isAfter(event.memberslist_submission_deadline)
-        && now.isSameOrBefore(event.memberslist_edit_deadline);
-    const hasMemberslistEditBetweenDeadlinesPermission = hasPermission(corePermissions, 'global:edit_memberslist_between_deadlines:' + event.type);
+    const isBetweenMemberslistDeadlines =
+        now.isAfter(event.memberslist_submission_deadline) &&
+        now.isSameOrBefore(event.memberslist_edit_deadline);
+    const hasMemberslistEditBetweenDeadlinesPermission = hasPermission(
+        corePermissions,
+        'global:edit_memberslist_between_deadlines:' + event.type,
+    );
 
     // Event-related permissions
     permissions.edit_event = hasPermission(corePermissions, 'global:manage_event:' + event.type);
-    permissions.change_event_status = hasPermission(corePermissions, 'global:manage_event:' + event.type);
+    permissions.change_event_status = hasPermission(
+        corePermissions,
+        'global:manage_event:' + event.type,
+    );
     permissions.delete_event = hasPermission(corePermissions, 'global:manage_event:' + event.type);
     // Nobody can apply to a draft event.
-    permissions.apply = event.status === 'published' && (
-        event.can_apply
-        || hasPermission(corePermissions, 'global:manage_applications:' + event.type)
-        || hasPermission(corePermissions, 'global:apply:' + event.type)
+    permissions.apply =
+        event.status === 'published' &&
+        (event.can_apply ||
+            hasPermission(corePermissions, 'global:manage_applications:' + event.type) ||
+            hasPermission(corePermissions, 'global:apply:' + event.type));
+
+    permissions.use_massmailer = hasPermission(
+        corePermissions,
+        'global:use_massmailer:' + event.type,
     );
 
-    permissions.use_massmailer = hasPermission(corePermissions, 'global:use_massmailer:' + event.type);
-
-    permissions.manage_applications = hasPermission(corePermissions, 'global:manage_applications:' + event.type);
-    permissions.manage_incoming = hasPermission(corePermissions, 'global:manage_incoming:' + event.type);
-    permissions.manage_juridical = hasPermission(corePermissions, 'global:manage_juridical:' + event.type);
+    permissions.manage_applications = hasPermission(
+        corePermissions,
+        'global:manage_applications:' + event.type,
+    );
+    permissions.manage_incoming = hasPermission(
+        corePermissions,
+        'global:manage_incoming:' + event.type,
+    );
+    permissions.manage_juridical = hasPermission(
+        corePermissions,
+        'global:manage_juridical:' + event.type,
+    );
     permissions.see_applications = permissions.manage_applications;
-    permissions.see_applications_juridical = permissions.manage_applications || permissions.manage_juridical;
-    permissions.see_applications_incoming = permissions.manage_applications || permissions.manage_incoming;
-    permissions.see_applications_network = permissions.manage_applications || hasPermission(corePermissions, 'global:update_memberslist_status:' + event.type);
-    permissions.see_participants_list = event.can_see_participants_list || permissions.manage_applications;
+    permissions.see_applications_juridical =
+        permissions.manage_applications || permissions.manage_juridical;
+    permissions.see_applications_incoming =
+        permissions.manage_applications || permissions.manage_incoming;
+    permissions.see_applications_network =
+        permissions.manage_applications ||
+        hasPermission(corePermissions, 'global:update_memberslist_status:' + event.type);
+    permissions.see_participants_list =
+        event.can_see_participants_list || permissions.manage_applications;
     permissions.export = {
         openslides: permissions.manage_applications || permissions.manage_incoming,
         all: permissions.manage_applications,
         incoming: permissions.manage_applications || permissions.manage_incoming,
-        delegates_jc: permissions.manage_juridical
+        delegates_jc: permissions.manage_juridical,
     };
 
     permissions.set_board_comment_and_participant_type = {
-        global: hasPermission(corePermissions, 'global:approve_members:' + event.type)
+        global: hasPermission(corePermissions, 'global:approve_members:' + event.type),
     };
     permissions.see_boardview = {
-        global: hasPermission(corePermissions, 'global:approve_members:' + event.type)
+        global: hasPermission(corePermissions, 'global:approve_members:' + event.type),
     };
     permissions.upload_memberslist = {
-        global: hasPermission(corePermissions, 'global:manage_memberslist:' + event.type)
+        global: hasPermission(corePermissions, 'global:manage_memberslist:' + event.type),
     };
     permissions.edit_memberslist = {
-        global: hasPermission(corePermissions, 'global:manage_memberslist:' + event.type)
+        global: hasPermission(corePermissions, 'global:manage_memberslist:' + event.type),
     };
     if (isBetweenMemberslistDeadlines) {
-        permissions.edit_memberslist.global = permissions.edit_memberslist.global && hasMemberslistEditBetweenDeadlinesPermission;
+        permissions.edit_memberslist.global &&= hasMemberslistEditBetweenDeadlinesPermission;
     }
     permissions.see_memberslist = {
-        global: hasPermission(corePermissions, 'global:manage_memberslist:' + event.type)
-            || hasPermission(corePermissions, 'global:see_memberslists:' + event.type)
+        global:
+            hasPermission(corePermissions, 'global:manage_memberslist:' + event.type) ||
+            hasPermission(corePermissions, 'global:see_memberslists:' + event.type),
     };
     permissions.see_missing_memberslist = {
-        global: hasPermission(corePermissions, 'global:see_missing_memberslists:' + event.type)
+        global: hasPermission(corePermissions, 'global:see_missing_memberslists:' + event.type),
     };
     permissions.see_memberslist_without_fee = {
-        global: hasPermission(corePermissions, 'global:see_memberslists_without_fee:' + event.type)
+        global: hasPermission(corePermissions, 'global:see_memberslists_without_fee:' + event.type),
     };
 
-    permissions.set_memberslists_fee_paid = hasPermission(corePermissions, 'global:set_memberslists_fee_paid:' + event.type);
+    permissions.set_memberslists_fee_paid = hasPermission(
+        corePermissions,
+        'global:set_memberslists_fee_paid:' + event.type,
+    );
 
-    permissions.manage_candidates = hasPermission(corePermissions, 'global:manage_candidates:agora');
+    permissions.manage_candidates = hasPermission(
+        corePermissions,
+        'global:manage_candidates:agora',
+    );
 
     permissions.manage_plenaries = hasPermission(corePermissions, 'global:manage_plenaries:agora');
-    permissions.see_plenaries = hasPermission(corePermissions, 'global:see_plenaries:agora') || permissions.manage_plenaries;
+    permissions.see_plenaries =
+        hasPermission(corePermissions, 'global:see_plenaries:agora') ||
+        permissions.manage_plenaries;
     permissions.mark_attendance = hasPermission(corePermissions, 'global:mark_attendance:agora');
 
     const approveBodiesList = getBodiesListFromPermissions(approvePermissions);
@@ -460,14 +510,24 @@ exports.getEventPermissions = (data) => {
     const bodies = user ? user.bodies : [];
 
     for (const body of bodies) {
-        permissions.set_board_comment_and_participant_type[body.id] = event.can_approve_members && approveBodiesList.includes(body.id);
+        permissions.set_board_comment_and_participant_type[body.id] =
+            event.can_approve_members && approveBodiesList.includes(body.id);
         permissions.see_boardview[body.id] = approveBodiesList.includes(body.id);
-        permissions.upload_memberslist[body.id] = (event.can_upload_memberslist || hasMemberslistLatePermission(corePermissions, event.type)) && memberslistBodiesList.includes(body.id) && exports.isLocal(body);
-        permissions.edit_memberslist[body.id] = (event.can_edit_memberslist || hasMemberslistLatePermission(corePermissions, event.type)) && memberslistBodiesList.includes(body.id) && exports.isLocal(body);
+        permissions.upload_memberslist[body.id] =
+            (event.can_upload_memberslist ||
+                hasMemberslistLatePermission(corePermissions, event.type)) &&
+            memberslistBodiesList.includes(body.id) &&
+            exports.isLocal(body);
+        permissions.edit_memberslist[body.id] =
+            (event.can_edit_memberslist ||
+                hasMemberslistLatePermission(corePermissions, event.type)) &&
+            memberslistBodiesList.includes(body.id) &&
+            exports.isLocal(body);
         if (isBetweenMemberslistDeadlines) {
-            permissions.edit_memberslist[body.id] = permissions.edit_memberslist[body.id] && hasMemberslistEditBetweenDeadlinesPermission;
+            permissions.edit_memberslist[body.id] &&= hasMemberslistEditBetweenDeadlinesPermission;
         }
-        permissions.see_memberslist[body.id] = memberslistBodiesList.includes(body.id) && exports.isLocal(body);
+        permissions.see_memberslist[body.id] =
+            memberslistBodiesList.includes(body.id) && exports.isLocal(body);
     }
 
     permissions.apply_from_body = {};
@@ -476,17 +536,34 @@ exports.getEventPermissions = (data) => {
         permissions.apply_from_body[limit.body_id] = limit.hasAnyLimits();
     }
 
-    permissions.manage_question_lines = hasPermission(corePermissions, 'global:manage_question_lines:' + event.type);
-    permissions.see_question_lines = hasPermission(corePermissions, 'global:see_question_lines:' + event.type);
+    permissions.manage_question_lines = hasPermission(
+        corePermissions,
+        'global:manage_question_lines:' + event.type,
+    );
+    permissions.see_question_lines = hasPermission(
+        corePermissions,
+        'global:see_question_lines:' + event.type,
+    );
     // Without a permission for question lines, an application that is confirmed and not cancelled is needed.
-    const hasConfirmedApplication = Boolean(myApplication && myApplication.confirmed && !myApplication.cancelled);
-    permissions.see_questions = permissions.manage_question_lines || permissions.see_question_lines || hasConfirmedApplication;
+    const hasConfirmedApplication = Boolean(
+        myApplication && myApplication.confirmed && !myApplication.cancelled,
+    );
+    permissions.see_questions =
+        permissions.manage_question_lines ||
+        permissions.see_question_lines ||
+        hasConfirmedApplication;
     permissions.submit_questions = hasConfirmedApplication;
 
     return permissions;
 };
 
-exports.getApplicationPermissions = ({ permissions, corePermissions, event, mine, application }) => {
+exports.getApplicationPermissions = ({
+    permissions,
+    corePermissions,
+    event,
+    mine,
+    application,
+}) => {
     // Apply disregard the application period
     const canApply = hasPermission(corePermissions, 'global:apply:' + event.type);
 
@@ -500,14 +577,22 @@ exports.getApplicationPermissions = ({ permissions, corePermissions, event, mine
     const isJuridical = hasPermission(corePermissions, 'global:manage_juridical:' + event.type);
 
     // Update is_on_memberslist attribute (Network Director).
-    const updateMemberslistStatus = hasPermission(corePermissions, 'global:update_memberslist_status:' + event.type);
+    const updateMemberslistStatus = hasPermission(
+        corePermissions,
+        'global:update_memberslist_status:' + event.type,
+    );
 
-    permissions.see_application = mine || canManage || permissions.see_boardview.global || permissions.see_boardview[application.body_id];
+    permissions.see_application =
+        mine ||
+        canManage ||
+        permissions.see_boardview.global ||
+        permissions.see_boardview[application.body_id];
     permissions.see_application_incoming = isIncoming;
 
     // User can edit application if it's his application, it's within the deadline (or he can apply regardless of it)
     // and it's not accepted yet, or if he can manage applications.
-    permissions.edit_application = (mine && (event.can_apply || canApply) && application.status !== 'accepted') || canManage;
+    permissions.edit_application =
+        (mine && (event.can_apply || canApply) && application.status !== 'accepted') || canManage;
 
     // For cancellation, the same.
     permissions.set_application_cancelled = (mine && event.can_apply) || canManage;
@@ -534,7 +619,8 @@ exports.getPositionPermissions = ({ permissions, position }) => {
 exports.getCandidatePermissions = ({ permissions, candidate, user }) => {
     const mine = candidate.user_id === user.id;
 
-    permissions.edit_candidature = (mine && candidate.status === 'pending') || permissions.manage_candidates;
+    permissions.edit_candidature =
+        (mine && candidate.status === 'pending') || permissions.manage_candidates;
     permissions.set_candidature_status = permissions.manage_candidates;
 
     return permissions;

@@ -6,7 +6,12 @@ const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
 const generator = require('../scripts/generator');
 
-const createViewer = async ({ circleBody = null, memberOf = [], permissions = [], image = null } = {}) => {
+const createViewer = async ({
+    circleBody = null,
+    memberOf = [],
+    permissions = [],
+    image = null,
+} = {}) => {
     const viewer = await generator.createUser({ image });
     const circle = await generator.createCircle(circleBody ? { body_id: circleBody.id } : {});
     await generator.createCircleMembership(circle, viewer);
@@ -21,7 +26,8 @@ const createViewer = async ({ circleBody = null, memberOf = [], permissions = []
     return { viewer, token: token.value };
 };
 
-const get = (url, token) => request({ path: url, method: 'GET', headers: { 'X-Auth-Token': token } });
+const get = (url, token) =>
+    request({ path: url, method: 'GET', headers: { 'X-Auth-Token': token } });
 
 describe('User details picture', () => {
     beforeAll(async () => {
@@ -39,7 +45,11 @@ describe('User details picture', () => {
 
     test('should be shown to a member of the same body', async () => {
         const body = await generator.createBody();
-        const { token } = await createViewer({ circleBody: body, memberOf: [body], permissions: [['local', 'view', 'member']] });
+        const { token } = await createViewer({
+            circleBody: body,
+            memberOf: [body],
+            permissions: [['local', 'view', 'member']],
+        });
         const other = await generator.createUser({ image: 'other.jpg' });
         await generator.createBodyMembership(body, other);
 
@@ -51,7 +61,11 @@ describe('User details picture', () => {
 
     test('should be shown to the board of a body the member asked to join', async () => {
         const body = await generator.createBody();
-        const { token } = await createViewer({ circleBody: body, memberOf: [body], permissions: [['join_request', 'view', 'member']] });
+        const { token } = await createViewer({
+            circleBody: body,
+            memberOf: [body],
+            permissions: [['join_request', 'view', 'member']],
+        });
         const applicant = await generator.createUser({ image: 'applicant.jpg' });
         await generator.createJoinRequest(body, applicant);
 
@@ -65,7 +79,10 @@ describe('User details picture', () => {
     test('should be in the short answer only for someone who shares a body with the member', async () => {
         const body = await generator.createBody();
         const otherBody = await generator.createBody();
-        const { token } = await createViewer({ memberOf: [body], permissions: [['global', 'view_members', 'body']] });
+        const { token } = await createViewer({
+            memberOf: [body],
+            permissions: [['global', 'view_members', 'body']],
+        });
         const sameBody = await generator.createUser({ image: 'same.jpg' });
         await generator.createBodyMembership(body, sameBody);
         const elsewhere = await generator.createUser({ image: 'elsewhere.jpg' });
@@ -112,7 +129,7 @@ describe('User details picture', () => {
             path: '/members/' + other.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token },
-            body: { about_me: 'Likes trains' }
+            body: { about_me: 'Likes trains' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -122,23 +139,34 @@ describe('User details picture', () => {
 
     test('only serves a private, revalidated WebP while the viewer shares a body', async () => {
         const body = await generator.createBody({ type: 'commission' });
-        const { token } = await createViewer({ memberOf: [body], permissions: [['global', 'view_members', 'body']] });
+        const { token } = await createViewer({
+            memberOf: [body],
+            permissions: [['global', 'view_members', 'body']],
+        });
         const { viewer: member, token: ownerToken } = await createViewer();
         const membership = await generator.createBodyMembership(body, member);
-        const original = await sharp({ create: { width: 1200, height: 600, channels: 3, background: 'blue' } })
-            .jpeg().withMetadata({ orientation: 6 }).toBuffer();
+        const original = await sharp({
+            create: { width: 1200, height: 600, channels: 3, background: 'blue' },
+        })
+            .jpeg()
+            .withMetadata({ orientation: 6 })
+            .toBuffer();
         const uploaded = await request({
             path: '/members/me/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': ownerToken },
-            files: { head_image: { buffer: original, filename: 'private.jpg' } }
+            files: { head_image: { buffer: original, filename: 'private.jpg' } },
         });
         expect(uploaded.statusCode).toEqual(200);
         const file = path.join(config.media_dir, 'headimages', uploaded.body.data);
         expect(await fs.readFile(file)).toEqual(original);
 
         const url = '/members/' + member.id + '/image';
-        const picture = await request({ path: url, headers: { 'X-Auth-Token': token }, responseType: 'buffer' });
+        const picture = await request({
+            path: url,
+            headers: { 'X-Auth-Token': token },
+            responseType: 'buffer',
+        });
         expect(picture.statusCode).toEqual(200);
         expect(picture.headers['cache-control']).toEqual('private, no-cache');
         expect(picture.body).toEqual(await fs.readFile(file + '.webp'));
@@ -146,7 +174,11 @@ describe('User details picture', () => {
         expect(metadata).toMatchObject({ format: 'webp', width: 256, height: 512 });
         expect(metadata.exif).toBeUndefined();
 
-        const headers = { 'X-Auth-Token': token, 'If-None-Match': picture.headers.etag, 'Cache-Control': 'max-age=0' };
+        const headers = {
+            'X-Auth-Token': token,
+            'If-None-Match': picture.headers.etag,
+            'Cache-Control': 'max-age=0',
+        };
         expect((await request({ path: url, headers })).statusCode).toEqual(304);
         await membership.destroy();
         expect((await request({ path: url, headers })).statusCode).toEqual(403);
@@ -156,7 +188,10 @@ describe('User details picture', () => {
 
     test('converts an existing file on first access and rechecks withdrawn join requests', async () => {
         const body = await generator.createBody();
-        const { token } = await createViewer({ circleBody: body, permissions: [['join_request', 'view', 'member']] });
+        const { token } = await createViewer({
+            circleBody: body,
+            permissions: [['join_request', 'view', 'member']],
+        });
         const applicant = await generator.createUser({ image: 'legacy.png' });
         const join = await generator.createJoinRequest(body, applicant);
         const folder = path.join(config.media_dir, 'headimages');
@@ -164,7 +199,11 @@ describe('User details picture', () => {
         const file = path.join(folder, applicant.image);
         await fs.copyFile('./test/assets/valid_image.png', file);
         const url = '/members/' + applicant.id + '/image';
-        const res = await request({ path: url, headers: { 'X-Auth-Token': token }, responseType: 'buffer' });
+        const res = await request({
+            path: url,
+            headers: { 'X-Auth-Token': token },
+            responseType: 'buffer',
+        });
         expect(res.statusCode).toEqual(200);
         expect(res.body).toEqual(await fs.readFile(file + '.webp'));
         expect(await fs.readFile(file)).toEqual(await fs.readFile('./test/assets/valid_image.png'));
@@ -175,7 +214,10 @@ describe('User details picture', () => {
     test('requires profile access even for a shared body and handles missing pictures', async () => {
         const body = await generator.createBody();
         const { token } = await createViewer({ memberOf: [body] });
-        const { viewer: member, token: ownerToken } = await createViewer({ memberOf: [body], image: 'missing.png' });
+        const { viewer: member, token: ownerToken } = await createViewer({
+            memberOf: [body],
+            image: 'missing.png',
+        });
         expect((await get('/members/' + member.id + '/image', token)).statusCode).toEqual(403);
         expect((await get('/members/me/image', token)).statusCode).toEqual(404);
         expect((await get('/members/me/image', ownerToken)).statusCode).toEqual(404);
@@ -188,7 +230,7 @@ describe('User details picture', () => {
             path: '/members/me/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': token },
-            files: { head_image: { buffer, filename: 'truncated.png' } }
+            files: { head_image: { buffer, filename: 'truncated.png' } },
         });
         expect(res.statusCode).toEqual(422);
         expect(await fs.readdir(path.join(config.media_dir, 'headimages'))).toEqual([]);

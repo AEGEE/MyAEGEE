@@ -8,7 +8,8 @@ const generator = require('../scripts/generator');
 const regularUser = require('../assets/core-valid.json').data;
 
 // Only the delegates and envoys whose application is accepted and not cancelled take part.
-const createApplication = (fields, event) => generator.createApplication({ status: 'accepted', ...fields }, event);
+const createApplication = (fields, event) =>
+    generator.createApplication({ status: 'accepted', ...fields }, event);
 
 describe('Plenaries exports', () => {
     beforeAll(async () => {
@@ -36,7 +37,7 @@ describe('Plenaries exports', () => {
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -47,27 +48,36 @@ describe('Plenaries exports', () => {
 
     test('should return right amount of sheets and sort plenaries', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createPlenary({
-            name: 'Test plenary 1',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(2, 'week').toDate(),
-        }, event);
-        await generator.createPlenary({
-            name: 'Test plenary 3',
-            starts: moment().add(5, 'week').toDate(),
-            ends: moment().add(6, 'week').toDate(),
-        }, event);
-        await generator.createPlenary({
-            name: 'Test plenary 2',
-            starts: moment().add(3, 'week').toDate(),
-            ends: moment().add(4, 'week').toDate(),
-        }, event);
+        await generator.createPlenary(
+            {
+                name: 'Test plenary 1',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(2, 'week').toDate(),
+            },
+            event,
+        );
+        await generator.createPlenary(
+            {
+                name: 'Test plenary 3',
+                starts: moment().add(5, 'week').toDate(),
+                ends: moment().add(6, 'week').toDate(),
+            },
+            event,
+        );
+        await generator.createPlenary(
+            {
+                name: 'Test plenary 2',
+                starts: moment().add(3, 'week').toDate(),
+                ends: moment().add(4, 'week').toDate(),
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -83,17 +93,20 @@ describe('Plenaries exports', () => {
 
     test('should return right plenary details', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const plenary = await generator.createPlenary({
-            name: 'Test plenary',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
+        const plenary = await generator.createPlenary(
+            {
+                name: 'Test plenary',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -106,46 +119,63 @@ describe('Plenaries exports', () => {
 
         const plenarySheetData = plenaryDetailsSheet.data;
         expect(plenarySheetData[0][1]).toEqual(plenary.name); // B1
-        expect(plenarySheetData[1][1]).toEqual(moment(plenary.starts).format('YYYY-MM-DD HH:mm:ss')); // B2
+        expect(plenarySheetData[1][1]).toEqual(
+            moment(plenary.starts).format('YYYY-MM-DD HH:mm:ss'),
+        ); // B2
         expect(plenarySheetData[2][1]).toEqual(moment(plenary.ends).format('YYYY-MM-DD HH:mm:ss')); // B3
-        expect(plenarySheetData[3][1]).toEqual(3600.0.toFixed(2)); // B4
+        expect(plenarySheetData[3][1]).toEqual((3600).toFixed(2)); // B4
     });
 
     test('should return right attendances details for plenary', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const plenary = await generator.createPlenary({
-            name: 'Test plenary',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
-        const application = await createApplication({ participant_type: 'delegate', status: 'accepted', participant_order: 1 }, event);
+        const plenary = await generator.createPlenary(
+            {
+                name: 'Test plenary',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
+        const application = await createApplication(
+            { participant_type: 'delegate', status: 'accepted', participant_order: 1 },
+            event,
+        );
 
         // second attendance in list, all the time should be tracked
-        const secondAttendance = await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.starts).add(1, 'minute').toDate(),
-            ends: moment(plenary.starts).add(3, 'minute').toDate(),
-        }, plenary);
+        const secondAttendance = await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.starts).add(1, 'minute').toDate(),
+                ends: moment(plenary.starts).add(3, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         // first attendance in list, only 1 minute should be tracked
-        const firstAttendance = await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.starts).subtract(1, 'minute').toDate(),
-            ends: moment(plenary.starts).add(1, 'minute').toDate(),
-        }, plenary);
+        const firstAttendance = await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.starts).subtract(1, 'minute').toDate(),
+                ends: moment(plenary.starts).add(1, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         // third attendance in list, only 1 minute should be tracked
-        const thirdAttendance = await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.ends).subtract(1, 'minute').toDate(),
-            ends: moment(plenary.ends).add(1, 'minute').toDate(),
-        }, plenary);
+        const thirdAttendance = await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.ends).subtract(1, 'minute').toDate(),
+                ends: moment(plenary.ends).add(1, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -157,43 +187,64 @@ describe('Plenaries exports', () => {
         const plenarySheetData = plenaryDetailsSheet.data;
         expect(plenarySheetData.length).toEqual(9); // 4 plenary details, empty line, headers, 3 attendances
 
-        expect(plenarySheetData[6][3]).toEqual(moment(firstAttendance.starts).format('YYYY-MM-DD HH:mm:ss'));
-        expect(plenarySheetData[6][4]).toEqual(moment(firstAttendance.ends).format('YYYY-MM-DD HH:mm:ss'));
-        expect(plenarySheetData[6][5]).toEqual(60.0.toFixed(2)); // only 60 seconds tracked
+        expect(plenarySheetData[6][3]).toEqual(
+            moment(firstAttendance.starts).format('YYYY-MM-DD HH:mm:ss'),
+        );
+        expect(plenarySheetData[6][4]).toEqual(
+            moment(firstAttendance.ends).format('YYYY-MM-DD HH:mm:ss'),
+        );
+        expect(plenarySheetData[6][5]).toEqual((60).toFixed(2)); // only 60 seconds tracked
         expect(plenarySheetData[6][6]).toEqual(((60 / 3600) * 100).toFixed(2) + '%');
 
-        expect(plenarySheetData[7][3]).toEqual(moment(secondAttendance.starts).format('YYYY-MM-DD HH:mm:ss'));
-        expect(plenarySheetData[7][4]).toEqual(moment(secondAttendance.ends).format('YYYY-MM-DD HH:mm:ss'));
-        expect(plenarySheetData[7][5]).toEqual(120.0.toFixed(2)); // all 2 minutes tracked
+        expect(plenarySheetData[7][3]).toEqual(
+            moment(secondAttendance.starts).format('YYYY-MM-DD HH:mm:ss'),
+        );
+        expect(plenarySheetData[7][4]).toEqual(
+            moment(secondAttendance.ends).format('YYYY-MM-DD HH:mm:ss'),
+        );
+        expect(plenarySheetData[7][5]).toEqual((120).toFixed(2)); // all 2 minutes tracked
         expect(plenarySheetData[7][6]).toEqual(((120 / 3600) * 100).toFixed(2) + '%');
 
-        expect(plenarySheetData[8][3]).toEqual(moment(thirdAttendance.starts).format('YYYY-MM-DD HH:mm:ss'));
-        expect(plenarySheetData[8][4]).toEqual(moment(thirdAttendance.ends).format('YYYY-MM-DD HH:mm:ss'));
-        expect(plenarySheetData[8][5]).toEqual(60.0.toFixed(2)); // 60 seconds tracked
+        expect(plenarySheetData[8][3]).toEqual(
+            moment(thirdAttendance.starts).format('YYYY-MM-DD HH:mm:ss'),
+        );
+        expect(plenarySheetData[8][4]).toEqual(
+            moment(thirdAttendance.ends).format('YYYY-MM-DD HH:mm:ss'),
+        );
+        expect(plenarySheetData[8][5]).toEqual((60).toFixed(2)); // 60 seconds tracked
         expect(plenarySheetData[8][6]).toEqual(((60 / 3600) * 100).toFixed(2) + '%');
     });
 
-    test('should return 0 for attendance length if it\'s not finished', async () => {
+    test("should return 0 for attendance length if it's not finished", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const plenary = await generator.createPlenary({
-            name: 'Test plenary',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
-        const application = await createApplication({ participant_type: 'delegate', status: 'accepted', participant_order: 1 }, event);
+        const plenary = await generator.createPlenary(
+            {
+                name: 'Test plenary',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
+        const application = await createApplication(
+            { participant_type: 'delegate', status: 'accepted', participant_order: 1 },
+            event,
+        );
 
         // second attendance in list, all the time should be tracked
-        const attendance = await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.starts).add(1, 'minute').toDate(),
-            ends: null
-        }, plenary);
+        const attendance = await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.starts).add(1, 'minute').toDate(),
+                ends: null,
+            },
+            plenary,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -205,33 +256,44 @@ describe('Plenaries exports', () => {
         const plenarySheetData = plenaryDetailsSheet.data;
         expect(plenarySheetData.length).toEqual(7); // 4 plenary details, empty line, headers, 1 attendance
 
-        expect(plenarySheetData[6][3]).toEqual(moment(attendance.starts).format('YYYY-MM-DD HH:mm:ss'));
+        expect(plenarySheetData[6][3]).toEqual(
+            moment(attendance.starts).format('YYYY-MM-DD HH:mm:ss'),
+        );
         expect(plenarySheetData[6][4]).toBeUndefined();
         expect(plenarySheetData[6][5]).toEqual('0.00'); // only 60 seconds tracked
         expect(plenarySheetData[6][6]).toEqual('0.00%');
     });
 
-    test('should return 0 for attendance length if it\'s not overlapping plenary', async () => {
+    test("should return 0 for attendance length if it's not overlapping plenary", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const plenary = await generator.createPlenary({
-            name: 'Test plenary',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
-        const application = await createApplication({ participant_type: 'delegate', status: 'accepted', participant_order: 1 }, event);
+        const plenary = await generator.createPlenary(
+            {
+                name: 'Test plenary',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
+        const application = await createApplication(
+            { participant_type: 'delegate', status: 'accepted', participant_order: 1 },
+            event,
+        );
 
         // second attendance in list, all the time should be tracked
-        const attendance = await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.starts).subtract(2, 'minute').toDate(),
-            ends: moment(plenary.starts).subtract(1, 'minute').toDate(),
-        }, plenary);
+        const attendance = await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.starts).subtract(2, 'minute').toDate(),
+                ends: moment(plenary.starts).subtract(1, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -243,55 +305,80 @@ describe('Plenaries exports', () => {
         const plenarySheetData = plenaryDetailsSheet.data;
         expect(plenarySheetData.length).toEqual(7); // 4 plenary details, empty line, headers, 1 attendance
 
-        expect(plenarySheetData[6][3]).toEqual(moment(attendance.starts).format('YYYY-MM-DD HH:mm:ss'));
-        expect(plenarySheetData[6][4]).toEqual(moment(attendance.ends).format('YYYY-MM-DD HH:mm:ss'));
+        expect(plenarySheetData[6][3]).toEqual(
+            moment(attendance.starts).format('YYYY-MM-DD HH:mm:ss'),
+        );
+        expect(plenarySheetData[6][4]).toEqual(
+            moment(attendance.ends).format('YYYY-MM-DD HH:mm:ss'),
+        );
         expect(plenarySheetData[6][5]).toEqual('0.00'); // only 60 seconds tracked
         expect(plenarySheetData[6][6]).toEqual('0.00%');
     });
 
     test('should calculate the total time for single plenary correctly', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const plenary = await generator.createPlenary({
-            name: 'Test plenary',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
-        const application = await createApplication({ participant_type: 'delegate', status: 'accepted', participant_order: 1 }, event);
+        const plenary = await generator.createPlenary(
+            {
+                name: 'Test plenary',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
+        const application = await createApplication(
+            { participant_type: 'delegate', status: 'accepted', participant_order: 1 },
+            event,
+        );
 
         // not tracked
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.starts).subtract(2, 'minute').toDate(),
-            ends: moment(plenary.starts).subtract(1, 'minute').toDate(),
-        }, plenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.starts).subtract(2, 'minute').toDate(),
+                ends: moment(plenary.starts).subtract(1, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         // tracked 1 minute
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.starts).subtract(1, 'minute').toDate(),
-            ends: moment(plenary.starts).add(1, 'minute').toDate(),
-        }, plenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.starts).subtract(1, 'minute').toDate(),
+                ends: moment(plenary.starts).add(1, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         // tracked 3 minute
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.starts).add(1, 'minute').toDate(),
-            ends: moment(plenary.starts).add(4, 'minute').toDate(),
-        }, plenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.starts).add(1, 'minute').toDate(),
+                ends: moment(plenary.starts).add(4, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         // tracked 1 minute
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.ends).subtract(1, 'minute').toDate(),
-            ends: moment(plenary.ends).add(1, 'minute').toDate(),
-        }, plenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.ends).subtract(1, 'minute').toDate(),
+                ends: moment(plenary.ends).add(1, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         // not tracked
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.ends).add(1, 'minute').toDate(),
-            ends: moment(plenary.ends).add(2, 'minute').toDate(),
-        }, plenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.ends).add(1, 'minute').toDate(),
+                ends: moment(plenary.ends).add(2, 'minute').toDate(),
+            },
+            plenary,
+        );
 
         // total: 1 + 3 + 1 = 5 minutes
 
@@ -299,7 +386,7 @@ describe('Plenaries exports', () => {
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -315,47 +402,67 @@ describe('Plenaries exports', () => {
         expect(firstApplicationSheet.length).toEqual(6); // application ID, first/last name, body name, plenary seconds, total, avg
 
         expect(firstApplicationSheet[0]).toEqual(application.id);
-        expect(firstApplicationSheet[1]).toEqual(application.first_name + ' ' + application.last_name);
+        expect(firstApplicationSheet[1]).toEqual(
+            application.first_name + ' ' + application.last_name,
+        );
         expect(firstApplicationSheet[2]).toEqual(application.body_name);
-        expect(firstApplicationSheet[3]).toEqual(300.0.toFixed(2)); // 5 minutes
+        expect(firstApplicationSheet[3]).toEqual((300).toFixed(2)); // 5 minutes
         expect(firstApplicationSheet[4]).toEqual(((300 / 3600) * 100).toFixed(2) + '%'); // same in percents
         expect(firstApplicationSheet[5]).toEqual(((300 / 3600) * 100).toFixed(2) + '%'); // the avg for single plenary should be the same
     });
 
     test('should calculate the average time for all plenaries correctly', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const firstPlenary = await generator.createPlenary({
-            name: 'First',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
+        const firstPlenary = await generator.createPlenary(
+            {
+                name: 'First',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
 
-        const secondPlenary = await generator.createPlenary({
-            name: 'Second',
-            starts: moment().add(2, 'week').toDate(),
-            ends: moment().add(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
+        const secondPlenary = await generator.createPlenary(
+            {
+                name: 'Second',
+                starts: moment().add(2, 'week').toDate(),
+                ends: moment().add(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
 
-        await generator.createPlenary({
-            name: 'Third',
-            starts: moment().add(2, 'week').toDate(),
-            ends: moment().add(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
-        const application = await createApplication({ participant_type: 'delegate', status: 'accepted', participant_order: 1 }, event);
+        await generator.createPlenary(
+            {
+                name: 'Third',
+                starts: moment().add(2, 'week').toDate(),
+                ends: moment().add(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
+        const application = await createApplication(
+            { participant_type: 'delegate', status: 'accepted', participant_order: 1 },
+            event,
+        );
 
         // first plenary is fully attended
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(firstPlenary.starts).subtract(1, 'minute').toDate(),
-            ends: moment(firstPlenary.ends).add(1, 'minute').toDate(),
-        }, firstPlenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(firstPlenary.starts).subtract(1, 'minute').toDate(),
+                ends: moment(firstPlenary.ends).add(1, 'minute').toDate(),
+            },
+            firstPlenary,
+        );
 
         // second as well
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(secondPlenary.starts).subtract(1, 'minute').toDate(),
-            ends: moment(secondPlenary.ends).add(1, 'minute').toDate(),
-        }, secondPlenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(secondPlenary.starts).subtract(1, 'minute').toDate(),
+                ends: moment(secondPlenary.ends).add(1, 'minute').toDate(),
+            },
+            secondPlenary,
+        );
 
         // third is not attended at all.
         // total: 66.67%
@@ -364,7 +471,7 @@ describe('Plenaries exports', () => {
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -380,86 +487,115 @@ describe('Plenaries exports', () => {
         expect(firstApplicationSheet.length).toEqual(10); // application ID, first/last name, body name, 3 plenary seconds, 3 plenary total, avg
 
         expect(firstApplicationSheet[0]).toEqual(application.id);
-        expect(firstApplicationSheet[1]).toEqual(application.first_name + ' ' + application.last_name);
+        expect(firstApplicationSheet[1]).toEqual(
+            application.first_name + ' ' + application.last_name,
+        );
         expect(firstApplicationSheet[2]).toEqual(application.body_name);
-        expect(firstApplicationSheet[3]).toEqual(3600.0.toFixed(2)); // first plenary in seconds
-        expect(firstApplicationSheet[4]).toEqual(3600.0.toFixed(2)); // second plenary in seconds
-        expect(firstApplicationSheet[5]).toEqual(0.0.toFixed(2)); // third plenary in seconds
+        expect(firstApplicationSheet[3]).toEqual((3600).toFixed(2)); // first plenary in seconds
+        expect(firstApplicationSheet[4]).toEqual((3600).toFixed(2)); // second plenary in seconds
+        expect(firstApplicationSheet[5]).toEqual((0).toFixed(2)); // third plenary in seconds
         expect(firstApplicationSheet[6]).toEqual('100.00%'); // first plenary in percents
-        expect(firstApplicationSheet[7]).toEqual('100.00%');// second plenary in percents
+        expect(firstApplicationSheet[7]).toEqual('100.00%'); // second plenary in percents
         expect(firstApplicationSheet[8]).toEqual('0.00%'); // third plenary in percents
         expect(firstApplicationSheet[9]).toEqual('66.67%'); // average
     });
 
     test('should calculate the average time for bodies', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const firstPlenary = await generator.createPlenary({
-            name: 'First',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
+        const firstPlenary = await generator.createPlenary(
+            {
+                name: 'First',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(1, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
 
-        const secondPlenary = await generator.createPlenary({
-            name: 'Second',
-            starts: moment().add(2, 'week').toDate(),
-            ends: moment().add(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
+        const secondPlenary = await generator.createPlenary(
+            {
+                name: 'Second',
+                starts: moment().add(2, 'week').toDate(),
+                ends: moment().add(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
 
-        const thirdPlenary = await generator.createPlenary({
-            name: 'Third',
-            starts: moment().add(2, 'week').toDate(),
-            ends: moment().add(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
-        }, event);
+        const thirdPlenary = await generator.createPlenary(
+            {
+                name: 'Third',
+                starts: moment().add(2, 'week').toDate(),
+                ends: moment().add(2, 'week').add(1, 'hour').toDate(), // so the plenary is 3600 seconds
+            },
+            event,
+        );
 
         // 3 applications from body, one attended everything, 2nd and 3rd - nothing
-        const application = await createApplication({
-            participant_type: 'delegate',
-            status: 'accepted',
-            participant_order: 1,
-            user_id: regularUser.id,
-            body_id: regularUser.bodies[0].id
-        }, event);
+        const application = await createApplication(
+            {
+                participant_type: 'delegate',
+                status: 'accepted',
+                participant_order: 1,
+                user_id: regularUser.id,
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
-        await createApplication({
-            participant_type: 'delegate',
-            status: 'accepted',
-            participant_order: 2,
-            user_id: 1337,
-            body_id: regularUser.bodies[0].id
-        }, event);
+        await createApplication(
+            {
+                participant_type: 'delegate',
+                status: 'accepted',
+                participant_order: 2,
+                user_id: 1337,
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
-        await createApplication({
-            participant_type: 'delegate',
-            status: 'accepted',
-            participant_order: 3,
-            user_id: 1338,
-            body_id: regularUser.bodies[0].id
-        }, event);
+        await createApplication(
+            {
+                participant_type: 'delegate',
+                status: 'accepted',
+                participant_order: 3,
+                user_id: 1338,
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
         // all plenaries are fully attended
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(firstPlenary.starts).subtract(1, 'minute').toDate(),
-            ends: moment(firstPlenary.ends).add(1, 'minute').toDate(),
-        }, firstPlenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(firstPlenary.starts).subtract(1, 'minute').toDate(),
+                ends: moment(firstPlenary.ends).add(1, 'minute').toDate(),
+            },
+            firstPlenary,
+        );
 
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(secondPlenary.starts).subtract(1, 'minute').toDate(),
-            ends: moment(secondPlenary.ends).add(1, 'minute').toDate(),
-        }, secondPlenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(secondPlenary.starts).subtract(1, 'minute').toDate(),
+                ends: moment(secondPlenary.ends).add(1, 'minute').toDate(),
+            },
+            secondPlenary,
+        );
 
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(secondPlenary.starts).subtract(1, 'minute').toDate(),
-            ends: moment(secondPlenary.ends).add(1, 'minute').toDate(),
-        }, thirdPlenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(secondPlenary.starts).subtract(1, 'minute').toDate(),
+                ends: moment(secondPlenary.ends).add(1, 'minute').toDate(),
+            },
+            thirdPlenary,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -480,40 +616,49 @@ describe('Plenaries exports', () => {
         expect(row[2]).toEqual(regularUser.bodies[0].name);
         expect(row[3]).toEqual(regularUser.bodies[0].type);
         expect(row[4]).toEqual(3); // 3 delegates
-        expect(row[5]).toEqual(33.33.toFixed(2) + '%'); // avg% for all
-        expect(row[6]).toEqual(100.0.toFixed(2) + '%'); // avg% for 1st delegate (100%)
-        expect(row[7]).toEqual(0.0.toFixed(2) + '%'); // avg% for 2st delegate (0%)
-        expect(row[8]).toEqual(0.0.toFixed(2) + '%'); // avg% for 3st delegate (0%)
+        expect(row[5]).toEqual((33.33).toFixed(2) + '%'); // avg% for all
+        expect(row[6]).toEqual((100).toFixed(2) + '%'); // avg% for 1st delegate (100%)
+        expect(row[7]).toEqual((0).toFixed(2) + '%'); // avg% for 2st delegate (0%)
+        expect(row[8]).toEqual((0).toFixed(2) + '%'); // avg% for 3st delegate (0%)
     });
 
     test('should count unfinished attendances as 0 for bodies', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const plenary = await generator.createPlenary({
-            name: 'First',
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(1, 'week').add(1, 'hour').toDate(),
-        }, event);
+        const plenary = await generator.createPlenary(
+            {
+                name: 'First',
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(1, 'week').add(1, 'hour').toDate(),
+            },
+            event,
+        );
 
-        const application = await createApplication({
-            participant_type: 'delegate',
-            status: 'accepted',
-            participant_order: 1,
-            user_id: regularUser.id,
-            body_id: regularUser.bodies[0].id
-        }, event);
+        const application = await createApplication(
+            {
+                participant_type: 'delegate',
+                status: 'accepted',
+                participant_order: 1,
+                user_id: regularUser.id,
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
         // the attendance has started during the plenary but has no end
-        await generator.createAttendance({
-            application_id: application.id,
-            starts: moment(plenary.starts).add(1, 'minute').toDate(),
-            ends: null,
-        }, plenary);
+        await generator.createAttendance(
+            {
+                application_id: application.id,
+                starts: moment(plenary.starts).add(1, 'minute').toDate(),
+                ends: null,
+            },
+            plenary,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -521,8 +666,8 @@ describe('Plenaries exports', () => {
         const data = xlsx.parse(res.body);
         const row = data[1].data.find((r) => r[2] === regularUser.bodies[0].name);
         expect(row).toBeTruthy();
-        expect(row[5]).toEqual(0.0.toFixed(2) + '%'); // avg% for all
-        expect(row[6]).toEqual(0.0.toFixed(2) + '%'); // avg% for the delegate
+        expect(row[5]).toEqual((0).toFixed(2) + '%'); // avg% for all
+        expect(row[6]).toEqual((0).toFixed(2) + '%'); // avg% for the delegate
     });
 
     test('should not display non A/CAs on bodies stats', async () => {
@@ -532,7 +677,7 @@ describe('Plenaries exports', () => {
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -555,7 +700,7 @@ describe('Plenaries exports', () => {
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
             responseType: 'buffer', // make response body to Buffer.
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -577,7 +722,7 @@ describe('Plenaries exports', () => {
         expect(row[2]).toEqual(regularUser.bodies[0].name);
         expect(row[3]).toEqual(regularUser.bodies[0].type);
         expect(row[4]).toEqual(0); // 3 delegates
-        expect(row[5]).toEqual(0.0.toFixed(2) + '%'); // avg% for all
+        expect(row[5]).toEqual((0).toFixed(2) + '%'); // avg% for all
     });
 
     describe('envoys and events without plenaries', () => {
@@ -586,7 +731,7 @@ describe('Plenaries exports', () => {
                 path: '/events/' + event.id + '/plenaries/stats',
                 method: 'GET',
                 responseType: 'buffer', // make response body to Buffer.
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -595,24 +740,33 @@ describe('Plenaries exports', () => {
 
         test('should include an envoy who attended a plenary', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const plenary = await generator.createPlenary({
-                name: 'First',
-                starts: moment().add(1, 'week').toDate(),
-                ends: moment().add(1, 'week').add(1, 'hour').toDate()
-            }, event);
-            const envoy = await createApplication({
-                participant_type: 'envoy',
-                status: 'accepted',
-                participant_order: 1,
-                first_name: 'Eve',
-                last_name: 'Envoy',
-                body_id: regularUser.bodies[0].id
-            }, event);
-            await generator.createAttendance({
-                application_id: envoy.id,
-                starts: plenary.starts,
-                ends: plenary.ends
-            }, plenary);
+            const plenary = await generator.createPlenary(
+                {
+                    name: 'First',
+                    starts: moment().add(1, 'week').toDate(),
+                    ends: moment().add(1, 'week').add(1, 'hour').toDate(),
+                },
+                event,
+            );
+            const envoy = await createApplication(
+                {
+                    participant_type: 'envoy',
+                    status: 'accepted',
+                    participant_order: 1,
+                    first_name: 'Eve',
+                    last_name: 'Envoy',
+                    body_id: regularUser.bodies[0].id,
+                },
+                event,
+            );
+            await generator.createAttendance(
+                {
+                    application_id: envoy.id,
+                    starts: plenary.starts,
+                    ends: plenary.ends,
+                },
+                plenary,
+            );
 
             const [general, bodies, plenarySheet] = await getStats(event);
 
@@ -636,23 +790,32 @@ describe('Plenaries exports', () => {
 
         test('should list the attendance of somebody who is not a delegate or an envoy any more', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const plenary = await generator.createPlenary({
-                name: 'First',
-                starts: moment().add(1, 'week').toDate(),
-                ends: moment().add(1, 'week').add(1, 'hour').toDate()
-            }, event);
+            const plenary = await generator.createPlenary(
+                {
+                    name: 'First',
+                    starts: moment().add(1, 'week').toDate(),
+                    ends: moment().add(1, 'week').add(1, 'hour').toDate(),
+                },
+                event,
+            );
             // Was a delegate when the attendance was marked.
-            const visitor = await createApplication({
-                participant_type: 'visitor',
-                participant_order: 1,
-                first_name: 'Vic',
-                last_name: 'Visitor'
-            }, event);
-            await generator.createAttendance({
-                application_id: visitor.id,
-                starts: plenary.starts,
-                ends: plenary.ends
-            }, plenary);
+            const visitor = await createApplication(
+                {
+                    participant_type: 'visitor',
+                    participant_order: 1,
+                    first_name: 'Vic',
+                    last_name: 'Visitor',
+                },
+                event,
+            );
+            await generator.createAttendance(
+                {
+                    application_id: visitor.id,
+                    starts: plenary.starts,
+                    ends: plenary.ends,
+                },
+                plenary,
+            );
 
             const [general, , plenarySheet] = await getStats(event);
 
@@ -666,12 +829,15 @@ describe('Plenaries exports', () => {
 
         test('should display 0% for an event without plenaries', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const delegate = await createApplication({
-                participant_type: 'delegate',
-                status: 'accepted',
-                participant_order: 1,
-                body_id: regularUser.bodies[0].id
-            }, event);
+            const delegate = await createApplication(
+                {
+                    participant_type: 'delegate',
+                    status: 'accepted',
+                    participant_order: 1,
+                    body_id: regularUser.bodies[0].id,
+                },
+                event,
+            );
 
             const data = await getStats(event);
             expect(data.length).toEqual(2); // general and bodies
@@ -693,7 +859,7 @@ describe('Plenaries exports', () => {
                 path: '/events/' + event.id + '/plenaries/stats',
                 method: 'GET',
                 responseType: 'buffer', // make response body to Buffer.
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -702,11 +868,14 @@ describe('Plenaries exports', () => {
 
         test('should shorten the name of a plenary to what a sheet name can hold', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            await generator.createPlenary({
-                name: 'Opening plenary and reports of the Comité Directeur',
-                starts: moment().add(1, 'week').toDate(),
-                ends: moment().add(2, 'week').toDate()
-            }, event);
+            await generator.createPlenary(
+                {
+                    name: 'Opening plenary and reports of the Comité Directeur',
+                    starts: moment().add(1, 'week').toDate(),
+                    ends: moment().add(2, 'week').toDate(),
+                },
+                event,
+            );
 
             const names = await getSheetNames(event);
 
@@ -717,11 +886,14 @@ describe('Plenaries exports', () => {
 
         test('should replace the characters a sheet name cannot hold', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            await generator.createPlenary({
-                name: 'Q&A: CD/JC [part 1]?*\\',
-                starts: moment().add(1, 'week').toDate(),
-                ends: moment().add(2, 'week').toDate()
-            }, event);
+            await generator.createPlenary(
+                {
+                    name: 'Q&A: CD/JC [part 1]?*\\',
+                    starts: moment().add(1, 'week').toDate(),
+                    ends: moment().add(2, 'week').toDate(),
+                },
+                event,
+            );
 
             const names = await getSheetNames(event);
 
@@ -736,7 +908,7 @@ describe('Plenaries exports', () => {
         const res = await request({
             path: '/events/' + event.id + '/plenaries/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -746,30 +918,51 @@ describe('Plenaries exports', () => {
     });
 
     describe('who may export the statistics', () => {
-        test.each([
-            'global:see_plenaries:agora',
-            'global:manage_plenaries:agora'
-        ])('lets a holder of %s alone download the file plenary.xlsx', async (permission) => {
-            mock.mockAll({ mainPermissions: { permissions: [permission] } });
-            const event = await generator.createEvent({ type: 'agora', applications: [] });
+        test.each(['global:see_plenaries:agora', 'global:manage_plenaries:agora'])(
+            'lets a holder of %s alone download the file plenary.xlsx',
+            async (permission) => {
+                mock.mockAll({ mainPermissions: { permissions: [permission] } });
+                const event = await generator.createEvent({ type: 'agora', applications: [] });
 
-            const res = await request({
-                path: '/events/' + event.id + '/plenaries/stats',
-                method: 'GET',
-                responseType: 'buffer',
-                headers: { 'X-Auth-Token': 'blablabla' }
-            });
+                const res = await request({
+                    path: '/events/' + event.id + '/plenaries/stats',
+                    method: 'GET',
+                    responseType: 'buffer',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.headers['content-type']).toContain('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-            expect(res.headers['content-disposition']).toEqual('attachment; filename=plenary.xlsx');
-            expect(xlsx.parse(res.body).map((sheet) => sheet.name)).toEqual(['Stats (general)', 'Stats (bodies)']);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.headers['content-type']).toContain(
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                );
+                expect(res.headers['content-disposition']).toEqual(
+                    'attachment; filename=plenary.xlsx',
+                );
+                expect(xlsx.parse(res.body).map((sheet) => sheet.name)).toEqual([
+                    'Stats (general)',
+                    'Stats (bodies)',
+                ]);
+            },
+        );
 
         test.each([
             ['the permission to mark attendance', ['global:mark_attendance:agora']],
-            ['the permissions named after another event type', ['global:see_plenaries:epm', 'global:manage_plenaries:epm', 'global:see_plenaries:spm']],
-            ['the other permissions for an Agora', ['global:manage_event:agora', 'global:manage_applications:agora', 'global:manage_incoming:agora']]
+            [
+                'the permissions named after another event type',
+                [
+                    'global:see_plenaries:epm',
+                    'global:manage_plenaries:epm',
+                    'global:see_plenaries:spm',
+                ],
+            ],
+            [
+                'the other permissions for an Agora',
+                [
+                    'global:manage_event:agora',
+                    'global:manage_applications:agora',
+                    'global:manage_incoming:agora',
+                ],
+            ],
         ])('refuses %s', async (description, permissions) => {
             mock.mockAll({ mainPermissions: { permissions } });
             const event = await generator.createEvent({ type: 'agora', applications: [] });
@@ -777,7 +970,7 @@ describe('Plenaries exports', () => {
             const res = await request({
                 path: '/events/' + event.id + '/plenaries/stats',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -802,7 +995,7 @@ describe('Plenaries exports', () => {
                 path: '/events/' + targetEvent.id + '/plenaries/stats',
                 method: 'GET',
                 responseType: 'buffer',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -818,11 +1011,23 @@ describe('Plenaries exports', () => {
             const [general, bodies, plenarySheet] = await getSheets();
 
             expect(general.data[0]).toEqual([
-                'Application ID', 'First and last name', 'Body name', 'Opening (seconds)', 'Opening (%)', 'Total percent'
+                'Application ID',
+                'First and last name',
+                'Body name',
+                'Opening (seconds)',
+                'Opening (%)',
+                'Total percent',
             ]);
             expect(bodies.data[0]).toEqual([
-                'Body ID', 'Body code', 'Body name', 'Body type', 'Amount of delegates/envoys', 'Average attendance %',
-                'Delegate/envoy 1 %', 'Delegate/envoy 2 %', 'Delegate/envoy 3 %'
+                'Body ID',
+                'Body code',
+                'Body name',
+                'Body type',
+                'Amount of delegates/envoys',
+                'Average attendance %',
+                'Delegate/envoy 1 %',
+                'Delegate/envoy 2 %',
+                'Delegate/envoy 3 %',
             ]);
             expect(plenarySheet.name).toEqual('1 - Opening');
             expect(plenarySheet.data).toEqual([
@@ -831,134 +1036,265 @@ describe('Plenaries exports', () => {
                 ['Ends at', shown(ENDS)],
                 ['Duration in seconds', '7200.00'],
                 [],
-                ['Application ID', 'First and last name', 'Body name', 'Starts', 'Ends', 'Time in seconds', 'Time in percent']
+                [
+                    'Application ID',
+                    'First and last name',
+                    'Body name',
+                    'Starts',
+                    'Ends',
+                    'Time in seconds',
+                    'Time in percent',
+                ],
             ]);
         });
 
         test('counts an attendance that started before the plenary and ended after it as the whole plenary', async () => {
-            const plenary = await generator.createPlenary({ name: 'Opening', starts: STARTS, ends: ENDS }, event);
-            const delegate = await createApplication({
-                participant_type: 'delegate', participant_order: 1, first_name: 'Dee', last_name: 'Delegate', body_name: 'Example body'
-            }, event);
-            const attendance = await generator.createAttendance({
-                application_id: delegate.id,
-                starts: new Date('2030-03-01T09:30:00.000Z'),
-                ends: new Date('2030-03-01T12:45:00.000Z')
-            }, plenary);
+            const plenary = await generator.createPlenary(
+                { name: 'Opening', starts: STARTS, ends: ENDS },
+                event,
+            );
+            const delegate = await createApplication(
+                {
+                    participant_type: 'delegate',
+                    participant_order: 1,
+                    first_name: 'Dee',
+                    last_name: 'Delegate',
+                    body_name: 'Example body',
+                },
+                event,
+            );
+            const attendance = await generator.createAttendance(
+                {
+                    application_id: delegate.id,
+                    starts: new Date('2030-03-01T09:30:00.000Z'),
+                    ends: new Date('2030-03-01T12:45:00.000Z'),
+                },
+                plenary,
+            );
 
             const [general, , plenarySheet] = await getSheets();
 
-            expect(general.data[1]).toEqual([delegate.id, 'Dee Delegate', 'Example body', '7200.00', '100.00%', '100.00%']);
+            expect(general.data[1]).toEqual([
+                delegate.id,
+                'Dee Delegate',
+                'Example body',
+                '7200.00',
+                '100.00%',
+                '100.00%',
+            ]);
             // The sheet of the plenary shows when the member really came and went.
             expect(plenarySheet.data[6]).toEqual([
-                delegate.id, 'Dee Delegate', 'Example body', shown(attendance.starts), shown(attendance.ends), '7200.00', '100.00%'
+                delegate.id,
+                'Dee Delegate',
+                'Example body',
+                shown(attendance.starts),
+                shown(attendance.ends),
+                '7200.00',
+                '100.00%',
             ]);
         });
 
         test('adds up the attendances of one member at a plenary', async () => {
-            const plenary = await generator.createPlenary({ name: 'Opening', starts: STARTS, ends: ENDS }, event);
-            const delegate = await createApplication({
-                participant_type: 'delegate', participant_order: 1, first_name: 'Dee', last_name: 'Delegate', body_name: 'Example body'
-            }, event);
+            const plenary = await generator.createPlenary(
+                { name: 'Opening', starts: STARTS, ends: ENDS },
+                event,
+            );
+            const delegate = await createApplication(
+                {
+                    participant_type: 'delegate',
+                    participant_order: 1,
+                    first_name: 'Dee',
+                    last_name: 'Delegate',
+                    body_name: 'Example body',
+                },
+                event,
+            );
             // 30 minutes and 15 minutes of the 120.
-            await generator.createAttendance({
-                application_id: delegate.id,
-                starts: new Date('2030-03-01T10:00:00.000Z'),
-                ends: new Date('2030-03-01T10:30:00.000Z')
-            }, plenary);
-            await generator.createAttendance({
-                application_id: delegate.id,
-                starts: new Date('2030-03-01T11:00:00.000Z'),
-                ends: new Date('2030-03-01T11:15:00.000Z')
-            }, plenary);
+            await generator.createAttendance(
+                {
+                    application_id: delegate.id,
+                    starts: new Date('2030-03-01T10:00:00.000Z'),
+                    ends: new Date('2030-03-01T10:30:00.000Z'),
+                },
+                plenary,
+            );
+            await generator.createAttendance(
+                {
+                    application_id: delegate.id,
+                    starts: new Date('2030-03-01T11:00:00.000Z'),
+                    ends: new Date('2030-03-01T11:15:00.000Z'),
+                },
+                plenary,
+            );
 
             const [general, , plenarySheet] = await getSheets();
 
-            expect(general.data[1]).toEqual([delegate.id, 'Dee Delegate', 'Example body', '2700.00', '37.50%', '37.50%']);
+            expect(general.data[1]).toEqual([
+                delegate.id,
+                'Dee Delegate',
+                'Example body',
+                '2700.00',
+                '37.50%',
+                '37.50%',
+            ]);
             expect(plenarySheet.data.slice(6).map((row) => [row[5], row[6]])).toEqual([
                 ['1800.00', '25.00%'],
-                ['900.00', '12.50%']
+                ['900.00', '12.50%'],
             ]);
         });
 
         test('gives a body the average of its delegates and envoys over all plenaries', async () => {
-            const first = await generator.createPlenary({ name: 'Opening', starts: STARTS, ends: ENDS }, event);
-            const second = await generator.createPlenary({
-                name: 'Closing',
-                starts: new Date('2030-03-02T10:00:00.000Z'),
-                ends: new Date('2030-03-02T12:00:00.000Z')
-            }, event);
+            const first = await generator.createPlenary(
+                { name: 'Opening', starts: STARTS, ends: ENDS },
+                event,
+            );
+            const second = await generator.createPlenary(
+                {
+                    name: 'Closing',
+                    starts: new Date('2030-03-02T10:00:00.000Z'),
+                    ends: new Date('2030-03-02T12:00:00.000Z'),
+                },
+                event,
+            );
             // The delegate was at both plenaries from start to end, the envoy at half of the first.
-            const delegate = await createApplication({ participant_type: 'delegate', participant_order: 1, body_id: body.id }, event);
-            const envoy = await createApplication({ participant_type: 'envoy', participant_order: 1, body_id: body.id }, event);
+            const delegate = await createApplication(
+                { participant_type: 'delegate', participant_order: 1, body_id: body.id },
+                event,
+            );
+            const envoy = await createApplication(
+                { participant_type: 'envoy', participant_order: 1, body_id: body.id },
+                event,
+            );
             // An observer of the body does not count.
-            await createApplication({ participant_type: 'observer', participant_order: 1, body_id: body.id }, event);
-            await generator.createAttendance({ application_id: delegate.id, starts: first.starts, ends: first.ends }, first);
-            await generator.createAttendance({ application_id: delegate.id, starts: second.starts, ends: second.ends }, second);
-            await generator.createAttendance({
-                application_id: envoy.id,
-                starts: new Date('2030-03-01T10:00:00.000Z'),
-                ends: new Date('2030-03-01T11:00:00.000Z')
-            }, first);
+            await createApplication(
+                { participant_type: 'observer', participant_order: 1, body_id: body.id },
+                event,
+            );
+            await generator.createAttendance(
+                { application_id: delegate.id, starts: first.starts, ends: first.ends },
+                first,
+            );
+            await generator.createAttendance(
+                { application_id: delegate.id, starts: second.starts, ends: second.ends },
+                second,
+            );
+            await generator.createAttendance(
+                {
+                    application_id: envoy.id,
+                    starts: new Date('2030-03-01T10:00:00.000Z'),
+                    ends: new Date('2030-03-01T11:00:00.000Z'),
+                },
+                first,
+            );
 
             const [general, bodies] = await getSheets();
 
             expect(general.data.slice(1).map((row) => [row[0], ...row.slice(3)])).toEqual([
                 [delegate.id, '7200.00', '7200.00', '100.00%', '100.00%', '100.00%'],
-                [envoy.id, '3600.00', '0.00', '50.00%', '0.00%', '25.00%']
+                [envoy.id, '3600.00', '0.00', '50.00%', '0.00%', '25.00%'],
             ]);
             expect(bodies.data.find((row) => row[0] === body.id)).toEqual([
-                body.id, body.code, body.name, body.type, 2, '62.50%', '100.00%', '25.00%'
+                body.id,
+                body.code,
+                body.name,
+                body.type,
+                2,
+                '62.50%',
+                '100.00%',
+                '25.00%',
             ]);
         });
 
         test('leaves out the plenaries, the applicants and the attendances of another Agora', async () => {
             const otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
-            const otherPlenary = await generator.createPlenary({ name: 'Elsewhere', starts: STARTS, ends: ENDS }, otherEvent);
-            const otherDelegate = await createApplication({ participant_type: 'delegate', participant_order: 1, body_id: body.id }, otherEvent);
-            await generator.createAttendance({ application_id: otherDelegate.id, starts: STARTS, ends: ENDS }, otherPlenary);
+            const otherPlenary = await generator.createPlenary(
+                { name: 'Elsewhere', starts: STARTS, ends: ENDS },
+                otherEvent,
+            );
+            const otherDelegate = await createApplication(
+                { participant_type: 'delegate', participant_order: 1, body_id: body.id },
+                otherEvent,
+            );
+            await generator.createAttendance(
+                { application_id: otherDelegate.id, starts: STARTS, ends: ENDS },
+                otherPlenary,
+            );
 
             const sheets = await getSheets();
 
-            expect(sheets.map((sheet) => sheet.name)).toEqual(['Stats (general)', 'Stats (bodies)']);
+            expect(sheets.map((sheet) => sheet.name)).toEqual([
+                'Stats (general)',
+                'Stats (bodies)',
+            ]);
             // The header only.
             expect(sheets[0].data.length).toEqual(1);
             expect(sheets[1].data.find((row) => row[0] === body.id)[4]).toEqual(0);
         });
 
         test('gives two plenaries with the same name a sheet each, the first to take place first', async () => {
-            await generator.createPlenary({
-                name: 'Plenary',
-                starts: new Date('2030-03-02T10:00:00.000Z'),
-                ends: new Date('2030-03-02T11:00:00.000Z')
-            }, event);
+            await generator.createPlenary(
+                {
+                    name: 'Plenary',
+                    starts: new Date('2030-03-02T10:00:00.000Z'),
+                    ends: new Date('2030-03-02T11:00:00.000Z'),
+                },
+                event,
+            );
             await generator.createPlenary({ name: 'Plenary', starts: STARTS, ends: ENDS }, event);
 
             const sheets = await getSheets();
 
-            expect(sheets.map((sheet) => sheet.name)).toEqual(['Stats (general)', 'Stats (bodies)', '1 - Plenary', '2 - Plenary']);
+            expect(sheets.map((sheet) => sheet.name)).toEqual([
+                'Stats (general)',
+                'Stats (bodies)',
+                '1 - Plenary',
+                '2 - Plenary',
+            ]);
             expect(sheets[2].data[3]).toEqual(['Duration in seconds', '7200.00']);
             expect(sheets[3].data[3]).toEqual(['Duration in seconds', '3600.00']);
         });
 
         // Only the applications that take part: accepted and not cancelled.
         test('leaves out a delegate whose application is rejected and cancelled', async () => {
-            const plenary = await generator.createPlenary({ name: 'Opening', starts: STARTS, ends: ENDS }, event);
-            const delegate = await createApplication({
-                participant_type: 'delegate', participant_order: 1, body_id: body.id, status: 'accepted'
-            }, event);
-            const cancelled = await createApplication({
-                participant_type: 'delegate', participant_order: 2, body_id: body.id, status: 'rejected', cancelled: true
-            }, event);
-            await generator.createAttendance({ application_id: delegate.id, starts: STARTS, ends: ENDS }, plenary);
+            const plenary = await generator.createPlenary(
+                { name: 'Opening', starts: STARTS, ends: ENDS },
+                event,
+            );
+            const delegate = await createApplication(
+                {
+                    participant_type: 'delegate',
+                    participant_order: 1,
+                    body_id: body.id,
+                    status: 'accepted',
+                },
+                event,
+            );
+            const cancelled = await createApplication(
+                {
+                    participant_type: 'delegate',
+                    participant_order: 2,
+                    body_id: body.id,
+                    status: 'rejected',
+                    cancelled: true,
+                },
+                event,
+            );
+            await generator.createAttendance(
+                { application_id: delegate.id, starts: STARTS, ends: ENDS },
+                plenary,
+            );
 
             const [general, bodies] = await getSheets();
 
             expect(general.data.slice(1).map((row) => [row[0], row[5]])).toEqual([
-                [delegate.id, '100.00%']
+                [delegate.id, '100.00%'],
             ]);
             expect(general.data.slice(1).map((row) => row[0])).not.toContain(cancelled.id);
-            expect(bodies.data.find((row) => row[0] === body.id).slice(4)).toEqual([1, '100.00%', '100.00%']);
+            expect(bodies.data.find((row) => row[0] === body.id).slice(4)).toEqual([
+                1,
+                '100.00%',
+                '100.00%',
+            ]);
         });
     });
 });

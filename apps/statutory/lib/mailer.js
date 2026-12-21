@@ -8,7 +8,7 @@ const Bugsnag = require('./bugsnag');
 const failedMails = new Counter({
     name: 'statutory_mails_failed_total',
     help: 'Mails about a saved change that could not be sent',
-    labelNames: ['template']
+    labelNames: ['template'],
 });
 
 module.exports.sendMail = async (options) => {
@@ -21,10 +21,10 @@ module.exports.sendMail = async (options) => {
             subject: options.subject,
             template: options.template,
             parameters: options.parameters,
-            reply_to: options.reply_to
+            reply_to: options.reply_to,
         },
         fullResponse: true,
-        timeout: config.mailer.timeout
+        timeout: config.mailer.timeout,
     });
 
     const mailerBody = response.body;
@@ -47,12 +47,15 @@ module.exports.sendMail = async (options) => {
 module.exports.sendMailAfterSave = async ({ template, ids }, send) => {
     try {
         await send();
-    } catch (err) {
+    } catch (error) {
         failedMails.inc({ template });
-        logger.error({ err, template, ...ids }, 'Could not send a mail about a saved change');
+        logger.error(
+            { err: error, template, ...ids },
+            'Could not send a mail about a saved change',
+        );
 
         if (process.env.NODE_ENV !== 'test') {
-            Bugsnag.notify(err, (event) => {
+            Bugsnag.notify(error, (event) => {
                 event.addMetadata('mail', { template, ...ids });
             });
         }

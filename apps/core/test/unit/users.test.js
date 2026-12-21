@@ -21,11 +21,11 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ first_name: '\t\t\n\n\t' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('Validation error');
-            expect(err.errors[0].path).toEqual('first_name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('Validation error');
+            expect(error.errors[0].path).toEqual('first_name');
         }
     });
 
@@ -33,11 +33,11 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ first_name: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('notNull Violation');
-            expect(err.errors[0].path).toEqual('first_name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('notNull Violation');
+            expect(error.errors[0].path).toEqual('first_name');
         }
     });
 
@@ -49,11 +49,11 @@ describe('Users testing', () => {
             await User.create(user);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('notNull Violation');
-            expect(err.errors[0].path).toEqual('first_name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('notNull Violation');
+            expect(error.errors[0].path).toEqual('first_name');
         }
     });
 
@@ -61,11 +61,11 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ last_name: '\t\t\n\n\t' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('Validation error');
-            expect(err.errors[0].path).toEqual('last_name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('Validation error');
+            expect(error.errors[0].path).toEqual('last_name');
         }
     });
 
@@ -73,11 +73,11 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ last_name: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('notNull Violation');
-            expect(err.errors[0].path).toEqual('last_name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('notNull Violation');
+            expect(error.errors[0].path).toEqual('last_name');
         }
     });
 
@@ -89,16 +89,19 @@ describe('Users testing', () => {
             await User.create(user);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('notNull Violation');
-            expect(err.errors[0].path).toEqual('last_name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('notNull Violation');
+            expect(error.errors[0].path).toEqual('last_name');
         }
     });
 
     test('should return gsuite id', async () => {
-        const user = await generator.createUser({ gsuite_id: 'example-test@aegee.eu', primary_email: 'gsuite' });
+        const user = await generator.createUser({
+            gsuite_id: 'example-test@aegee.eu',
+            primary_email: 'gsuite',
+        });
         expect(user.notification_email).toEqual('example-test@aegee.eu');
     });
 
@@ -106,9 +109,9 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ gsuite_id: 'not-an-email' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.map((error) => error.path)).toContain('gsuite_id');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.map((item) => item.path)).toContain('gsuite_id');
         }
     });
 
@@ -116,11 +119,11 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ gsuite_id: 'test@example.com' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('Validation error');
-            expect(err.errors[0].path).toEqual('gsuite_id');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('Validation error');
+            expect(error.errors[0].path).toEqual('gsuite_id');
         }
     });
 
@@ -128,10 +131,10 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ gsuite_id: 'test@notaegee.eu' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('gsuite_id');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('gsuite_id');
         }
     });
 
@@ -152,11 +155,11 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ email: 'example-test@aegee.eu' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('Validation error');
-            expect(err.errors[0].path).toEqual('email');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('Validation error');
+            expect(error.errors[0].path).toEqual('email');
         }
     });
 
@@ -164,11 +167,11 @@ describe('Users testing', () => {
         try {
             await generator.createUser({ email: 'example-test@aegee.org' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('Validation error');
-            expect(err.errors[0].path).toEqual('email');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('Validation error');
+            expect(error.errors[0].path).toEqual('email');
         }
     });
 
@@ -187,16 +190,16 @@ describe('Users testing', () => {
     test('should fail with date_of_birth in the future', async () => {
         try {
             const user = generator.generateUser({
-                date_of_birth: moment().add(1, 'year').toDate()
+                date_of_birth: moment().add(1, 'year').toDate(),
             });
             await User.create(user);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].type).toEqual('Validation error');
-            expect(err.errors[0].path).toEqual('date_of_birth');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].type).toEqual('Validation error');
+            expect(error.errors[0].path).toEqual('date_of_birth');
         }
     });
 
@@ -209,7 +212,7 @@ describe('Users testing', () => {
             email: '\t\tTEST@test.io   ',
             phone: '\t123    ',
             address: '\t\t\t123  ',
-            about_me: '\t\t\t\t\t'
+            about_me: '\t\t\t\t\t',
         });
 
         const user = await User.create(data);
@@ -227,7 +230,7 @@ describe('Users testing', () => {
             gender: null,
             phone: null,
             address: null,
-            about_me: null
+            about_me: null,
         });
 
         const user = await User.create(data);
@@ -242,11 +245,11 @@ describe('Users testing', () => {
         const validationErrors = async (fields) => {
             try {
                 await User.create(generator.generateUser(fields));
-            } catch (err) {
-                expect(err.name).toMatch(/^Sequelize(Validation|UniqueConstraint)Error$/);
+            } catch (error_) {
+                expect(error_.name).toMatch(/^Sequelize(Validation|UniqueConstraint)Error$/);
 
                 const messages = {};
-                for (const error of err.errors) {
+                for (const error of error_.errors) {
                     messages[error.path] = [...(messages[error.path] || []), error.message].sort();
                 }
                 return messages;
@@ -258,16 +261,32 @@ describe('Users testing', () => {
         test.each([
             ['username', '', ['Username should be set.']],
             ['username', null, ['Username should be set.']],
-            ['username', 'user name', ['Username should only contain letters, numbers, dots, underscores and dashes.']],
-            ['username', 'üser', ['Username should only contain letters, numbers, dots, underscores and dashes.']],
+            [
+                'username',
+                'user name',
+                ['Username should only contain letters, numbers, dots, underscores and dashes.'],
+            ],
+            [
+                'username',
+                'üser',
+                ['Username should only contain letters, numbers, dots, underscores and dashes.'],
+            ],
             ['username', '12.34_5-6', ['Username should have at least 1 letter.']],
             ['email', '', ['Email should be set.', 'Email should be valid.']],
             ['email', null, ['Email should be set.']],
             ['email', 'not-an-email', ['Email should be valid.']],
             ['email', 'some.one@', ['Email should be valid.']],
             ['email', 'some one@example.com', ['Email should be valid.']],
-            ['email', 'example-some.one@aegee.eu', ['Email can not be in one of the following domains: aegee.org, aegee.eu.']],
-            ['password', '', ['Password should be at least 8 characters long.', 'Password should be set.']],
+            [
+                'email',
+                'example-some.one@aegee.eu',
+                ['Email can not be in one of the following domains: aegee.org, aegee.eu.'],
+            ],
+            [
+                'password',
+                '',
+                ['Password should be at least 8 characters long.', 'Password should be set.'],
+            ],
             ['password', null, ['Password should be set.']],
             ['password', '1234567', ['Password should be at least 8 characters long.']],
             ['first_name', '', ['First name should be set.']],
@@ -279,15 +298,29 @@ describe('Users testing', () => {
             ['privacy_consent', 'abc', ['Privacy consent should be a valid date.']],
             ['active', 'abc', ['Active should be valid.']],
             ['superadmin', 'abc', ['Superadmin should be valid.']],
-            ['primary_email', 'work', ['Primary email should be one of these: "personal", "gsuite".']],
+            [
+                'primary_email',
+                'work',
+                ['Primary email should be one of these: "personal", "gsuite".'],
+            ],
             ['primary_email', '', ['Primary email should be one of these: "personal", "gsuite".']],
-            ['gsuite_id', 'not-an-email', [
-                'GSuite ID should be a valid email.',
-                'GSuite ID should be in one of the following domains: aegee.org, aegee.eu.'
-            ]],
-            ['gsuite_id', 'some.one@example.com', ['GSuite ID should be in one of the following domains: aegee.org, aegee.eu.']]
+            [
+                'gsuite_id',
+                'not-an-email',
+                [
+                    'GSuite ID should be a valid email.',
+                    'GSuite ID should be in one of the following domains: aegee.org, aegee.eu.',
+                ],
+            ],
+            [
+                'gsuite_id',
+                'some.one@example.com',
+                ['GSuite ID should be in one of the following domains: aegee.org, aegee.eu.'],
+            ],
         ])('should refuse %s %j', async (field, value, messages) => {
-            expect(await validationErrors({ [field]: value })).toEqual({ [field]: [...messages].sort() });
+            expect(await validationErrors({ [field]: value })).toEqual({
+                [field]: [...messages].sort(),
+            });
             expect(await User.count()).toEqual(0);
         });
 
@@ -295,10 +328,10 @@ describe('Users testing', () => {
             ['username', 'some.one_2-b'],
             ['email', 'some.one+tag@sub.example.com'],
             ['password', '12345678'],
-            ['first_name', 'Anne-Marie d\'Été'],
+            ['first_name', "Anne-Marie d'Été"],
             ['last_name', 'van der Ångström Jr.'],
             ['date_of_birth', '1995-03-17'],
-            ['primary_email', 'personal']
+            ['primary_email', 'personal'],
         ])('should accept %s %j', async (field, value) => {
             const user = await User.create(generator.generateUser({ [field]: value }));
 
@@ -306,17 +339,26 @@ describe('Users testing', () => {
         });
 
         test('should name every field that is wrong at once', async () => {
-            expect(await validationErrors({ username: '1', email: 'x', first_name: '1', primary_email: 'x' })).toEqual({
+            expect(
+                await validationErrors({
+                    username: '1',
+                    email: 'x',
+                    first_name: '1',
+                    primary_email: 'x',
+                }),
+            ).toEqual({
                 username: ['Username should have at least 1 letter.'],
                 email: ['Email should be valid.'],
                 first_name: ['First name should only contain letters, spaces and dashes.'],
-                primary_email: ['Primary email should be one of these: "personal", "gsuite".']
+                primary_email: ['Primary email should be one of these: "personal", "gsuite".'],
             });
         });
 
         test('should refuse the Google Workspace account as primary email only in the routes, not in the model', async () => {
             // The routes check it, so that a member who is stored like this can still be edited.
-            const user = await User.create(generator.generateUser({ primary_email: 'gsuite', gsuite_id: null }));
+            const user = await User.create(
+                generator.generateUser({ primary_email: 'gsuite', gsuite_id: null }),
+            );
 
             expect(user.primary_email).toEqual('gsuite');
             expect(user.notification_email).toBeNull();
@@ -325,13 +367,18 @@ describe('Users testing', () => {
         test.each([
             ['the same', 'example-taken@aegee.eu'],
             ['in another case', 'example-Taken@AEGEE.eu'],
-            ['with spaces around it', '\t example-taken@aegee.eu ']
-        ])('should refuse a Google Workspace account that another member has (%s)', async (name, value) => {
-            await generator.createUser({ gsuite_id: 'example-taken@aegee.eu' });
+            ['with spaces around it', '\t example-taken@aegee.eu '],
+        ])(
+            'should refuse a Google Workspace account that another member has (%s)',
+            async (name, value) => {
+                await generator.createUser({ gsuite_id: 'example-taken@aegee.eu' });
 
-            expect(await validationErrors({ gsuite_id: value })).toEqual({ gsuite_id: ['gsuite_id must be unique'] });
-            expect(await User.count()).toEqual(1);
-        });
+                expect(await validationErrors({ gsuite_id: value })).toEqual({
+                    gsuite_id: ['gsuite_id must be unique'],
+                });
+                expect(await User.count()).toEqual(1);
+            },
+        );
 
         test('should accept several members without a Google Workspace account', async () => {
             await generator.createUser({ gsuite_id: null });
@@ -346,7 +393,9 @@ describe('Users testing', () => {
             await generator.createUser({ email: 'some.one@example.com' });
 
             expect(await validationErrors({ gsuite_id: 'some.one@example.com' })).toEqual({
-                gsuite_id: ['GSuite ID should be in one of the following domains: aegee.org, aegee.eu.']
+                gsuite_id: [
+                    'GSuite ID should be in one of the following domains: aegee.org, aegee.eu.',
+                ],
             });
         });
     });
@@ -367,7 +416,9 @@ describe('Users testing', () => {
             const firstHash = stored.password;
 
             await stored.update({ first_name: 'Changed' });
-            expect((await User.scope('withPassword').findByPk(user.id)).password).toEqual(firstHash);
+            expect((await User.scope('withPassword').findByPk(user.id)).password).toEqual(
+                firstHash,
+            );
 
             await stored.update({ password: 'another-password' });
             const changed = await User.scope('withPassword').findByPk(user.id);
@@ -386,7 +437,10 @@ describe('Users testing', () => {
 
     describe('notification email', () => {
         test('should be the login email by default', async () => {
-            const user = await generator.createUser({ email: 'some.one@example.com', gsuite_id: 'example-some.one@aegee.eu' });
+            const user = await generator.createUser({
+                email: 'some.one@example.com',
+                gsuite_id: 'example-some.one@aegee.eu',
+            });
 
             expect(user.primary_email).toEqual('personal');
             expect(user.notification_email).toEqual('some.one@example.com');
@@ -395,7 +449,9 @@ describe('Users testing', () => {
         test('should be in the JSON of a member', async () => {
             const user = await generator.createUser({ email: 'some.one@example.com' });
 
-            expect(JSON.parse(JSON.stringify(user)).notification_email).toEqual('some.one@example.com');
+            expect(JSON.parse(JSON.stringify(user)).notification_email).toEqual(
+                'some.one@example.com',
+            );
         });
     });
 });
