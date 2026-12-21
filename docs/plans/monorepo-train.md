@@ -421,9 +421,13 @@ Local close-out on 2026-12-20, on Node 26.13.1 with existing Postgres volumes ke
   `summeruniversity/`, `frontend/`, `mailer/`, `e2e/`, `packages/`, and
   `dispatcher/` are gone. Compose hardcodes `apps/<name>/` paths, so stale
   `PATH_*` values in an existing `.env` do not break startup.
-- Playwright suites were not run. CI has not run on this branch. Phase 6 still
-  owns the broader contributor rewrite. Testing docs that pointed at deleted
-  folders were updated with the new paths.
+- On 2026-12-21, all 121 real-stack Playwright tests passed on Windows with one
+  worker and a disposable Postgres container; 16 focused mocked desktop and
+  mobile tests passed. Windows Compose config and the discounts amd64 image
+  smoke check passed. The review fixed coverage-gate CI invocations and enabled
+  Windows CI on phase branches. The full mocked suite, combined frontend coverage,
+  and the current hosted CI runs remain open. Phase 6 still owns the broader
+  contributor rewrite.
 
 Exit: deployables live under `apps/` or `tests/e2e/`, shared packages live under
 `libs/`, and `dispatcher/` is gone. No app imports another app by relative path.
