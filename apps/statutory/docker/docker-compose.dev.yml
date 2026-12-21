@@ -6,7 +6,9 @@ services:
         condition: service_healthy
     build:
       context: .
-      dockerfile: ./apps/statutory/docker/statutory/Dockerfile
+      dockerfile: ./infra/docker/node-service/Dockerfile
+      args:
+        APP: statutory
     image: aegee/statutory:dev
     command: "sh -c 'sh /usr/app/scripts/bootstrap.sh && npm run nodemon-start | bunyan'"
     volumes:

@@ -321,7 +321,8 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/core:$PACKAGE_VERSION \
               --tag aegee/core:latest \
-              -f apps/core/docker/core/Dockerfile \
+              --build-arg APP=core \
+              -f infra/docker/node-service/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -581,7 +582,8 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/discounts:$PACKAGE_VERSION \
               --tag aegee/discounts:latest \
-              -f apps/discounts/docker/discounts/Dockerfile \
+              --build-arg APP=discounts \
+              -f infra/docker/node-service/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -862,7 +864,8 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/events:$PACKAGE_VERSION \
               --tag aegee/events:latest \
-              -f apps/events/docker/events/Dockerfile \
+              --build-arg APP=events \
+              -f infra/docker/node-service/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -1628,7 +1631,8 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/network:$PACKAGE_VERSION \
               --tag aegee/network:latest \
-              -f apps/network/docker/network/Dockerfile \
+              --build-arg APP=network \
+              -f infra/docker/node-service/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -1889,7 +1893,8 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/statutory:$PACKAGE_VERSION \
               --tag aegee/statutory:latest \
-              -f apps/statutory/docker/statutory/Dockerfile \
+              --build-arg APP=statutory \
+              -f infra/docker/node-service/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass
@@ -2170,7 +2175,8 @@ jobs:
               --build-arg PACKAGE_VERSION=$PACKAGE_VERSION \
               --tag aegee/summeruniversity:$PACKAGE_VERSION \
               --tag aegee/summeruniversity:latest \
-              -f apps/summeruniversity/docker/summeruniversity/Dockerfile \
+              --build-arg APP=summeruniversity \
+              -f infra/docker/node-service/Dockerfile \
               --output type=registry,oci-mediatypes=false .
       - slack/notify:
           event: pass

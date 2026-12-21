@@ -6,7 +6,9 @@ services:
         condition: service_healthy
     build:
       context: .
-      dockerfile: ./apps/discounts/docker/discounts/Dockerfile
+      dockerfile: ./infra/docker/node-service/Dockerfile
+      args:
+        APP: discounts
     image: aegee/discounts:dev
     volumes:
       - ./apps/discounts/config:/usr/app/src/config
