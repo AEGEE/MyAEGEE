@@ -6,7 +6,9 @@ services:
                 condition: service_healthy
         build:
             context: .
-            dockerfile: ./apps/summeruniversity/docker/summeruniversity/Dockerfile
+            dockerfile: ./infra/docker/node-service/Dockerfile
+            args:
+                APP: summeruniversity
         image: aegee/summeruniversity:dev
         command: "sh -c 'sh /usr/app/scripts/bootstrap.sh && npm run nodemon-start | bunyan'"
         volumes:

@@ -6,7 +6,9 @@ services:
         condition: service_healthy
     build:
       context: .
-      dockerfile: ./apps/network/docker/network/Dockerfile
+      dockerfile: ./infra/docker/node-service/Dockerfile
+      args:
+        APP: network
     image: aegee/network:dev
     volumes:
       - ./apps/network/config:/usr/app/src/config

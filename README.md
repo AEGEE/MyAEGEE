@@ -68,7 +68,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -A
 For a production-style image build from the repository root, use for example:
 
 ```powershell
-docker build -f apps/core/docker/core/Dockerfile -t myaegee/core:local .
+docker build -f infra/docker/node-service/Dockerfile --build-arg APP=core -t myaegee/core:local .
 docker build -f apps/frontend/docker/Dockerfile -t myaegee/frontend:local .
 docker run --rm -p 127.0.0.1:8088:80 myaegee/frontend:local
 ```
