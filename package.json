@@ -20,9 +20,13 @@
     "@semantic-release/release-notes-generator": "^14.1.1",
     "conventional-changelog-conventionalcommits": "^9.3.1",
     "eslint": "^8.57.1",
+    "eslint-plugin-import": "2.32.0",
     "husky": "^9.1.7",
+    "lint-staged": "17.7.0",
     "nodemon": "3.1.4",
     "openapi-typescript": "7.13.0",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "semantic-release": "^26.0.1",
     "semantic-release-monorepo": "^8.0.2",
     "yaml": "^2.9.1"
@@ -35,11 +39,14 @@
     "prepare": "husky || true",
     "postinstall": "echo 'Workspace setup complete'",
     "test": "pnpm run test:backend",
-    "lint": "pnpm -r lint",
+    "lint": "pnpm run lint:ox && pnpm --filter frontend lint && pnpm --filter myaegee-e2e lint",
     "openapi:lint": "redocly lint && pnpm --filter @myaegee/backend-test-utils spec-lint",
     "openapi:types": "openapi-typescript",
     "openapi:types:check": "openapi-typescript && git diff --exit-code HEAD -- libs/api-types libs/backend-test-utils/test/fixtures/openapi.ts && node -e \"const r=require('child_process').execSync('git ls-files --others --exclude-standard -- libs/api-types libs/backend-test-utils/test/fixtures/openapi.ts',{encoding:'utf8'}); if(r.trim()){console.error(r); process.exit(1)}\"",
     "openapi:check": "redocly lint && pnpm --filter @myaegee/backend-test-utils spec-lint && pnpm run openapi:types:check && pnpm --filter @myaegee/backend-test-utils test",
-    "test:backend": "node scripts/test-backend.cjs"
+    "test:backend": "node scripts/test-backend.cjs",
+    "lint:ox": "oxlint apps/core apps/discounts apps/events apps/network apps/statutory apps/summeruniversity libs/backend-test-utils scripts apps/mailer/contract apps/mailer/commitlint.config.js .circleci/github-app-token.mjs lint-staged.config.cjs",
+    "format": "oxfmt apps/core apps/discounts apps/events apps/network apps/statutory apps/summeruniversity libs/backend-test-utils scripts apps/mailer/contract apps/mailer/commitlint.config.js .circleci/github-app-token.mjs lint-staged.config.cjs",
+    "format:check": "oxfmt --check apps/core apps/discounts apps/events apps/network apps/statutory apps/summeruniversity libs/backend-test-utils scripts apps/mailer/contract apps/mailer/commitlint.config.js .circleci/github-app-token.mjs lint-staged.config.cjs"
   }
 }
