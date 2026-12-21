@@ -23,7 +23,11 @@ describe('The member addressed as me', () => {
 
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'delete', object: 'member' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'delete',
+            object: 'member',
+        });
         await generator.createBodyMembership(body, user);
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -33,14 +37,17 @@ describe('The member addressed as me', () => {
         await generator.clearAll();
     });
 
-    const send = (path, options = {}) => request({ path, headers: { 'X-Auth-Token': token.value }, ...options });
+    const send = (path, options = {}) =>
+        request({ path, headers: { 'X-Auth-Token': token.value }, ...options });
 
     test('should have the same permissions as by their own id', async () => {
         const byId = await send('/members/' + user.id + '/my_permissions');
         const asMe = await send('/members/me/my_permissions');
 
         expect(byId.statusCode).toEqual(200);
-        expect(byId.body.data.map((permission) => permission.combined)).toEqual(['local:delete:member']);
+        expect(byId.body.data.map((permission) => permission.combined)).toEqual([
+            'local:delete:member',
+        ]);
         expect(asMe.statusCode).toEqual(200);
         expect(asMe.body).toEqual(byId.body);
     });

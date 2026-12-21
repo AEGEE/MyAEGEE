@@ -33,7 +33,7 @@ describe('Applications attendance', () => {
             path: '/events/' + event.id + '/applications/me/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true }
+            body: { attended: true },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -50,7 +50,7 @@ describe('Applications attendance', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true }
+            body: { attended: true },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -69,7 +69,7 @@ describe('Applications attendance', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true }
+            body: { attended: true },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -89,7 +89,7 @@ describe('Applications attendance', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true }
+            body: { attended: true },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -105,7 +105,7 @@ describe('Applications attendance', () => {
             path: '/events/' + event.id + '/applications/333/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true }
+            body: { attended: true },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -122,7 +122,7 @@ describe('Applications attendance', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: 'lalala' }
+            body: { attended: 'lalala' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -139,18 +139,21 @@ describe('Applications attendance', () => {
             ['global:update_memberslist_status:agora', 403],
             ['global:approve_members:agora', 403],
             ['global:manage_incoming:epm', 403],
-            ['global:manage_applications:epm', 403]
+            ['global:manage_applications:epm', 403],
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted', confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted', confirmed: true },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id + '/attended',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { attended: true }
+                body: { attended: true },
             });
 
             expect(res.statusCode).toEqual(status);

@@ -12,7 +12,7 @@ const mail = {
     to: RECIPIENT,
     subject: 'Subject',
     template: 'custom.html',
-    parameters: { email_body: 'Hello' }
+    parameters: { email_body: 'Hello' },
 };
 
 describe('Mailer client errors', () => {
@@ -20,14 +20,13 @@ describe('Mailer client errors', () => {
         nock.cleanAll();
     });
 
-    const mockMailer = (status, body) => nock(`${config.mailer.url}:${config.mailer.port}`)
-        .post('/')
-        .reply(status, body);
+    const mockMailer = (status, body) =>
+        nock(`${config.mailer.url}:${config.mailer.port}`).post('/').reply(status, body);
 
     test('should name only the status for an unsuccessful response', async () => {
         mockMailer(422, { success: false, message: `Could not deliver to ${RECIPIENT}` });
 
-        const err = await mailer.sendMail(mail).catch((e) => e);
+        const err = await mailer.sendMail(mail).catch((error) => error);
 
         expect(err).toBeInstanceOf(Error);
         expect(err.message).toEqual('Unsuccessful response from mailer (status 422)');
@@ -36,7 +35,7 @@ describe('Mailer client errors', () => {
     test('should name only the status for a malformed response', async () => {
         mockMailer(500, `Could not deliver to ${RECIPIENT}`);
 
-        const err = await mailer.sendMail(mail).catch((e) => e);
+        const err = await mailer.sendMail(mail).catch((error) => error);
 
         expect(err).toBeInstanceOf(Error);
         expect(err.message).toEqual('Malformed response from mailer (status 500)');
@@ -45,7 +44,7 @@ describe('Mailer client errors', () => {
     test('should name only the status for an empty response', async () => {
         mockMailer(502, '');
 
-        const err = await mailer.sendMail(mail).catch((e) => e);
+        const err = await mailer.sendMail(mail).catch((error) => error);
 
         expect(err).toBeInstanceOf(Error);
         expect(err.message).toEqual('Malformed response from mailer (status 502)');
@@ -75,7 +74,7 @@ describe('Mailer client errors', () => {
         });
 
         test('should wait 10 seconds for the mailer by default', () => {
-            expect(config.mailer.timeout).toEqual(10000);
+            expect(config.mailer.timeout).toEqual(10_000);
         });
 
         test('should fail when the mailer does not answer in time', async () => {
@@ -84,7 +83,7 @@ describe('Mailer client errors', () => {
             config.mailer.timeout = 200;
 
             const started = Date.now();
-            const err = await mailer.sendMail(mail).catch((e) => e);
+            const err = await mailer.sendMail(mail).catch((error) => error);
 
             // fetch rejects with a DOMException, which is not an Error of this realm.
             expect(err.name).toEqual('TimeoutError');

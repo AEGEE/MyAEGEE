@@ -41,7 +41,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/me',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -66,7 +66,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -86,7 +86,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         // Then re-mock with no permissions so the user can only edit their own application.
@@ -98,7 +98,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -121,7 +121,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -146,7 +146,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -168,7 +168,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         tk.travel(moment(event.application_period_ends).add(5, 'minutes').toDate());
@@ -179,7 +179,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -200,7 +200,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -223,7 +223,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { visa_required: 'nope' }
+            body: { visa_required: 'nope' },
         });
 
         tk.reset();
@@ -235,7 +235,9 @@ describe('Applications editing', () => {
     });
 
     test('should return 422 if questions amount is not the same as answers amount', async () => {
-        const event = await generator.createEvent({ questions: [generator.generateQuestionForEvent()] });
+        const event = await generator.createEvent({
+            questions: [generator.generateQuestionForEvent()],
+        });
         const application = await generator.createApplication({ answers: ['Test answer'] }, event);
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -244,7 +246,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { answers: [] }
+            body: { answers: [] },
         });
 
         tk.reset();
@@ -257,7 +259,9 @@ describe('Applications editing', () => {
     });
 
     test('should work okay if some questions were changed', async () => {
-        const event = await generator.createEvent({ questions: [generator.generateQuestionForEvent()] });
+        const event = await generator.createEvent({
+            questions: [generator.generateQuestionForEvent()],
+        });
         const application = await generator.createApplication({ answers: ['Test answer'] }, event);
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -266,7 +270,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { answers: ['Another test answer'] }
+            body: { answers: ['Another test answer'] },
         });
 
         tk.reset();
@@ -288,7 +292,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/me',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -308,7 +312,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/333',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: 555 }
+            body: { body_id: 555 },
         });
 
         tk.reset();
@@ -322,10 +326,13 @@ describe('Applications editing', () => {
     test('should remove any additional fields', async () => {
         const event = await generator.createEvent();
         const otherEvent = await generator.createEvent();
-        const application = await generator.createApplication({
-            participant_type: 'delegate',
-            body_id: regularUser.bodies[0].id
-        }, event);
+        const application = await generator.createApplication(
+            {
+                participant_type: 'delegate',
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
         application.event_id = otherEvent.id;
 
@@ -343,7 +350,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -370,9 +377,12 @@ describe('Applications editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent();
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+            },
+            event,
+        );
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
 
@@ -380,7 +390,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: 1337 }
+            body: { body_id: 1337 },
         });
 
         tk.reset();
@@ -401,15 +411,18 @@ describe('Applications editing', () => {
             delegate: 1,
             observer: 0,
             visitor: 0,
-            envoy: 0
+            envoy: 0,
         });
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            body_id: regularUser.bodies[0].id,
-            participant_type: 'envoy',
-            participant_order: 1,
-            board_comment: 'Awesome guy, accept'
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                body_id: regularUser.bodies[0].id,
+                participant_type: 'envoy',
+                participant_order: 1,
+                board_comment: 'Awesome guy, accept',
+            },
+            event,
+        );
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
 
@@ -417,7 +430,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[1].id }
+            body: { body_id: regularUser.bodies[1].id },
         });
 
         tk.reset();
@@ -446,15 +459,18 @@ describe('Applications editing', () => {
             delegate: 1,
             observer: 0,
             visitor: 0,
-            envoy: 0
+            envoy: 0,
         });
-        const application = await generator.createApplication({
-            user_id: 1337,
-            body_id: regularUser.bodies[0].id,
-            participant_type: 'envoy',
-            participant_order: 1,
-            board_comment: 'Awesome guy, accept'
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: 1337,
+                body_id: regularUser.bodies[0].id,
+                participant_type: 'envoy',
+                participant_order: 1,
+                board_comment: 'Awesome guy, accept',
+            },
+            event,
+        );
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
 
@@ -462,7 +478,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[1].id }
+            body: { body_id: regularUser.bodies[1].id },
         });
 
         tk.reset();
@@ -485,17 +501,20 @@ describe('Applications editing', () => {
         mock.mockAll();
 
         const event = await generator.createEvent();
-        const application = await generator.createApplication({
-            user_id: 1337,
-            body_id: regularUser.bodies[0].id
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: 1337,
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
         await generator.createPaxLimit({
             event_type: event.type,
             body_id: regularUser.bodies[1].id,
             delegate: 0,
             observer: 0,
             visitor: 0,
-            envoy: 0
+            envoy: 0,
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -504,7 +523,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[1].id }
+            body: { body_id: regularUser.bodies[1].id },
         });
 
         tk.reset();
@@ -530,7 +549,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -553,7 +572,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -576,7 +595,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: regularUser.bodies[0].id }
+            body: { body_id: regularUser.bodies[0].id },
         });
 
         tk.reset();
@@ -589,48 +608,58 @@ describe('Applications editing', () => {
 
     // The edit is saved first. The mails about it are sent afterwards: when one cannot be
     // sent, the edit stays and the failure is logged with the ids and the template and counted.
-    test.each(MAIL_FAILURES)('should save the edit and answer 200 when %s', async (description, failure) => {
-        mock.mockAll(failure);
-        const log = spyOnMailFailures();
+    test.each(MAIL_FAILURES)(
+        'should save the edit and answer 200 when %s',
+        async (description, failure) => {
+            mock.mockAll(failure);
+            const log = spyOnMailFailures();
 
-        const event = await generator.createEvent({ applications: [] });
-        const application = await generator.createApplication({ visa_required: true }, event);
+            const event = await generator.createEvent({ applications: [] });
+            const application = await generator.createApplication({ visa_required: true }, event);
 
-        tk.travel(moment(event.application_period_starts).subtract(5, 'minutes').toDate());
+            tk.travel(moment(event.application_period_starts).subtract(5, 'minutes').toDate());
 
-        const res = await request({
-            path: '/events/' + event.id + '/applications/' + application.id,
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { visa_required: false }
-        });
+            const res = await request({
+                path: '/events/' + event.id + '/applications/' + application.id,
+                method: 'PUT',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body: { visa_required: false },
+            });
 
-        tk.reset();
+            tk.reset();
 
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.data.visa_required).toEqual(false);
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.visa_required).toEqual(false);
 
-        const updated = await Application.findByPk(application.id);
-        expect(updated.visa_required).toEqual(false);
+            const updated = await Application.findByPk(application.id);
+            expect(updated.visa_required).toEqual(false);
 
-        const templates = failure.mailer
-            ? ['statutory_board_edited.html', 'statutory_edited.html']
-            : ['statutory_board_edited.html'];
-        expect(log.entries().map((entry) => entry.template).sort()).toEqual(templates);
-        for (const entry of log.entries()) {
-            expect(entry).toMatchObject({ application_id: application.id, event_id: event.id });
-        }
-        expect(log.text()).not.toContain('@');
+            const templates = failure.mailer
+                ? ['statutory_board_edited.html', 'statutory_edited.html']
+                : ['statutory_board_edited.html'];
+            expect(
+                log
+                    .entries()
+                    .map((entry) => entry.template)
+                    .sort(),
+            ).toEqual(templates);
+            for (const entry of log.entries()) {
+                expect(entry).toMatchObject({ application_id: application.id, event_id: event.id });
+            }
+            expect(log.text()).not.toContain('@');
 
-        for (const template of templates) {
-            expect(await countFailedMails(template)).toBeGreaterThanOrEqual(1);
-        }
-    });
+            for (const template of templates) {
+                expect(await countFailedMails(template)).toBeGreaterThanOrEqual(1);
+            }
+        },
+    );
 
     test('should skip mailing the board if no board', async () => {
         mock.mockAll({ bodyMembers: { empty: true } });
 
-        const event = await generator.createEvent({ questions: [generator.generateQuestionForEvent()] });
+        const event = await generator.createEvent({
+            questions: [generator.generateQuestionForEvent()],
+        });
         const application = await generator.createApplication({ answers: ['Test answer'] }, event);
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -639,7 +668,7 @@ describe('Applications editing', () => {
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { answers: ['Another test answer'] }
+            body: { answers: ['Another test answer'] },
         });
 
         tk.reset();
@@ -661,10 +690,13 @@ describe('Applications editing', () => {
             // An EPM, as the server sets the memberslist fields itself for an Agora.
             event = await generator.createEvent({ type: 'epm' });
             otherEvent = await generator.createEvent({ type: 'epm' });
-            application = await generator.createApplication({
-                user_id: regularUser.id,
-                body_id: regularUser.bodies[0].id
-            }, event);
+            application = await generator.createApplication(
+                {
+                    user_id: regularUser.id,
+                    body_id: regularUser.bodies[0].id,
+                },
+                event,
+            );
 
             tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
         });
@@ -687,8 +719,8 @@ describe('Applications editing', () => {
                     is_on_memberslist: true,
                     is_on_previous_memberslist: true,
                     created_at: '2000-01-01T00:00:00.000Z',
-                    allergies: 'Updated allergies'
-                }
+                    allergies: 'Updated allergies',
+                },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -719,7 +751,7 @@ describe('Applications editing', () => {
                 path: '/events/' + event.id + '/applications/me',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { registered: true, allergies: 'Updated allergies' }
+                body: { registered: true, allergies: 'Updated allergies' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -734,7 +766,7 @@ describe('Applications editing', () => {
             const fetched = await request({
                 path: '/events/' + event.id + '/applications/me',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(fetched.statusCode).toEqual(200);
@@ -745,7 +777,7 @@ describe('Applications editing', () => {
                 path: '/events/' + event.id + '/applications/me',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { ...fetched.body.data, meals: 'Vegan', allergies: 'Updated allergies' }
+                body: { ...fetched.body.data, meals: 'Vegan', allergies: 'Updated allergies' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -757,21 +789,29 @@ describe('Applications editing', () => {
             expect(applicationFromDb.allergies).toEqual('Updated allergies');
 
             // Everything else stays as it was, except for the fields taken from the member's profile.
-            const profileFields = ['first_name', 'last_name', 'gender', 'date_of_birth', 'body_name'];
-            const unchangedFields = Object.keys(application.toJSON())
-                .filter((field) => !['meals', 'allergies', 'updated_at', ...profileFields].includes(field));
+            const profileFields = [
+                'first_name',
+                'last_name',
+                'gender',
+                'date_of_birth',
+                'body_name',
+            ];
+            const unchangedFields = Object.keys(application.toJSON()).filter(
+                (field) => !['meals', 'allergies', 'updated_at', ...profileFields].includes(field),
+            );
             for (const field of unchangedFields) {
                 expect(applicationFromDb[field]).toEqual(application[field]);
             }
         });
     });
 
-    const edit = (event, applicationId, body = { allergies: 'Changed' }) => request({
-        path: '/events/' + event.id + '/applications/' + applicationId,
-        method: 'PUT',
-        headers: { 'X-Auth-Token': 'blablabla' },
-        body
-    });
+    const edit = (event, applicationId, body = { allergies: 'Changed' }) =>
+        request({
+            path: '/events/' + event.id + '/applications/' + applicationId,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body,
+        });
 
     const expectStored = async (application, changed) => {
         const applicationFromDb = await Application.findByPk(application.id);
@@ -781,15 +821,33 @@ describe('Applications editing', () => {
     // Applicants edit their application during the application period, both ends included.
     describe('the application period', () => {
         test.each([
-            ['refuses the applicant 1 ms before the period starts', 'application_period_starts', -1, 403],
-            ['lets the applicant edit exactly when the period starts (inclusive)', 'application_period_starts', 0, 200],
-            ['lets the applicant edit exactly when the period ends (inclusive)', 'application_period_ends', 0, 200],
-            ['refuses the applicant 1 ms after the period ends', 'application_period_ends', 1, 403]
+            [
+                'refuses the applicant 1 ms before the period starts',
+                'application_period_starts',
+                -1,
+                403,
+            ],
+            [
+                'lets the applicant edit exactly when the period starts (inclusive)',
+                'application_period_starts',
+                0,
+                200,
+            ],
+            [
+                'lets the applicant edit exactly when the period ends (inclusive)',
+                'application_period_ends',
+                0,
+                200,
+            ],
+            ['refuses the applicant 1 ms after the period ends', 'application_period_ends', 1, 403],
         ])('%s', async (name, field, offset, status) => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
             const event = await generator.createEvent({ applications: [] });
-            const application = await generator.createApplication({ user_id: regularUser.id, allergies: 'Before' }, event);
+            const application = await generator.createApplication(
+                { user_id: regularUser.id, allergies: 'Before' },
+                event,
+            );
 
             tk.freeze(moment(event[field]).add(offset, 'ms').toDate());
 
@@ -800,7 +858,10 @@ describe('Applications editing', () => {
             await expectStored(application, status === 200);
 
             if (status === 403) {
-                expect(res.body).toEqual({ success: false, message: 'You cannot edit this application.' });
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You cannot edit this application.',
+                });
             }
         });
 
@@ -810,20 +871,26 @@ describe('Applications editing', () => {
             ['global:apply:epm', 403],
             ['global:manage_applications:epm', 403],
             ['global:manage_incoming:agora', 403],
-            ['global:approve_members:agora', 403]
-        ])('%s alone answers the applicant with %i after the period of an Agora', async (permission, status) => {
-            mock.mockAll({ mainPermissions: { permissions: [permission] } });
+            ['global:approve_members:agora', 403],
+        ])(
+            '%s alone answers the applicant with %i after the period of an Agora',
+            async (permission, status) => {
+                mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
-            const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: regularUser.id, allergies: 'Before' }, event);
+                const event = await generator.createEvent({ type: 'agora', applications: [] });
+                const application = await generator.createApplication(
+                    { user_id: regularUser.id, allergies: 'Before' },
+                    event,
+                );
 
-            tk.freeze(moment(event.application_period_ends).add(1, 'ms').toDate());
+                tk.freeze(moment(event.application_period_ends).add(1, 'ms').toDate());
 
-            const res = await edit(event, 'me');
+                const res = await edit(event, 'me');
 
-            expect(res.statusCode).toEqual(status);
-            await expectStored(application, status === 200);
-        });
+                expect(res.statusCode).toEqual(status);
+                await expectStored(application, status === 200);
+            },
+        );
     });
 
     // Applicants edit their application until it is accepted.
@@ -832,30 +899,41 @@ describe('Applications editing', () => {
             ['pending', 200],
             ['waiting_list', 200],
             ['rejected', 200],
-            ['accepted', 403]
-        ])('answers the applicant of a "%s" application with %i within the period', async (applicationStatus, status) => {
-            mock.mockAll({ mainPermissions: { noPermissions: true } });
+            ['accepted', 403],
+        ])(
+            'answers the applicant of a "%s" application with %i within the period',
+            async (applicationStatus, status) => {
+                mock.mockAll({ mainPermissions: { noPermissions: true } });
 
-            const event = await generator.createEvent({ applications: [] });
-            const application = await generator.createApplication({
-                user_id: regularUser.id,
-                status: applicationStatus,
-                allergies: 'Before'
-            }, event);
+                const event = await generator.createEvent({ applications: [] });
+                const application = await generator.createApplication(
+                    {
+                        user_id: regularUser.id,
+                        status: applicationStatus,
+                        allergies: 'Before',
+                    },
+                    event,
+                );
 
-            tk.freeze(moment(event.application_period_starts).toDate());
+                tk.freeze(moment(event.application_period_starts).toDate());
 
-            const res = await edit(event, 'me');
+                const res = await edit(event, 'me');
 
-            expect(res.statusCode).toEqual(status);
-            await expectStored(application, status === 200);
-        });
+                expect(res.statusCode).toEqual(status);
+                await expectStored(application, status === 200);
+            },
+        );
 
         test('lets those who manage the applications edit an accepted application', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_applications:agora'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_applications:agora'] },
+            });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted', allergies: 'Before' }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted', allergies: 'Before' },
+                event,
+            );
 
             const res = await edit(event, application.id);
 
@@ -864,7 +942,7 @@ describe('Applications editing', () => {
         });
     });
 
-    describe('who may edit somebody else\'s application', () => {
+    describe("who may edit somebody else's application", () => {
         test.each([
             ['global:manage_applications:agora', 200],
             ['global:manage_applications:epm', 403],
@@ -872,13 +950,16 @@ describe('Applications editing', () => {
             ['global:manage_juridical:agora', 403],
             ['global:update_memberslist_status:agora', 403],
             ['global:approve_members:agora', 403],
-            ['global:apply:agora', 403]
+            ['global:apply:agora', 403],
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             // Accepted, so that the local organisers reach the application too.
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted', allergies: 'Before' }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted', allergies: 'Before' },
+                event,
+            );
 
             // Within the period, when applicants may edit their own.
             tk.freeze(moment(event.application_period_starts).toDate());
@@ -890,16 +971,19 @@ describe('Applications editing', () => {
             await expectStored(application, status === 200);
         });
 
-        test('should return 403 for a board member of the applicant\'s body', async () => {
+        test("should return 403 for a board member of the applicant's body", async () => {
             // The core mock makes the user a board member of their first body.
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({
-                user_id: 2,
-                body_id: regularUser.bodies[0].id,
-                allergies: 'Before'
-            }, event);
+            const application = await generator.createApplication(
+                {
+                    user_id: 2,
+                    body_id: regularUser.bodies[0].id,
+                    allergies: 'Before',
+                },
+                event,
+            );
 
             tk.freeze(moment(event.application_period_starts).toDate());
 
@@ -912,10 +996,13 @@ describe('Applications editing', () => {
 
     test.each([
         ['a decimal number', 1.5],
-        ['a number above the largest the column holds', 2147483648]
+        ['a number above the largest the column holds', 2_147_483_648],
     ])('should return 422 if number_of_events_visited is %s', async (description, value) => {
         const event = await generator.createEvent({ applications: [] });
-        const application = await generator.createApplication({ user_id: 2, number_of_events_visited: 3 }, event);
+        const application = await generator.createApplication(
+            { user_id: 2, number_of_events_visited: 3 },
+            event,
+        );
 
         const res = await edit(event, application.id, { number_of_events_visited: value });
 

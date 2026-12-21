@@ -23,19 +23,24 @@ describe('Events application creating', () => {
     });
 
     // A published event whose application period is open.
-    const openEvent = (fields = {}) => generator.createEvent({
-        application_starts: moment().subtract(1, 'week').toDate(),
-        application_ends: moment().add(1, 'week').toDate(),
-        status: 'published',
-        questions: [],
-        ...fields
-    });
-    const apply = (event, body = { body_id: user.bodies[0].id, answers: [], agreed_to_privacy_policy: true }) => request({
-        path: '/single/' + event.id + '/applications',
-        headers: { 'X-Auth-Token': 'foobar' },
-        method: 'POST',
-        body
-    });
+    const openEvent = (fields = {}) =>
+        generator.createEvent({
+            application_starts: moment().subtract(1, 'week').toDate(),
+            application_ends: moment().add(1, 'week').toDate(),
+            status: 'published',
+            questions: [],
+            ...fields,
+        });
+    const apply = (
+        event,
+        body = { body_id: user.bodies[0].id, answers: [], agreed_to_privacy_policy: true },
+    ) =>
+        request({
+            path: '/single/' + event.id + '/applications',
+            headers: { 'X-Auth-Token': 'foobar' },
+            method: 'POST',
+            body,
+        });
 
     it('should create the application with 200 and mail the applicant', async () => {
         const mails = mock.captureMails(mock.mockAll().omsMailerStub);
@@ -65,7 +70,11 @@ describe('Events application creating', () => {
 
     it('should return 422 if the member applied to the event already', async () => {
         const event = await openEvent();
-        await generator.createApplication(event, { user_id: user.id, body_id: user.bodies[0].id, answers: [] });
+        await generator.createApplication(event, {
+            user_id: user.id,
+            body_id: user.bodies[0].id,
+            answers: [],
+        });
 
         const res = await apply(event);
 
@@ -74,17 +83,23 @@ describe('Events application creating', () => {
         expect(await Application.count()).toEqual(1);
     });
 
-    test.each(['draft', 'submitted'])('should disallow applications to a %s event with an open application period', async (status) => {
-        const event = await openEvent({ status });
+    test.each(['draft', 'submitted'])(
+        'should disallow applications to a %s event with an open application period',
+        async (status) => {
+            const event = await openEvent({ status });
 
-        const res = await apply(event);
+            const res = await apply(event);
 
-        expect(res.statusCode).toEqual(403);
-        expect(await Application.count()).toEqual(0);
-    });
+            expect(res.statusCode).toEqual(403);
+            expect(await Application.count()).toEqual(0);
+        },
+    );
 
     it('should disallow applications before the application period starts', async () => {
-        const event = await openEvent({ application_starts: moment().add(1, 'day').toDate(), application_ends: moment().add(1, 'week').toDate() });
+        const event = await openEvent({
+            application_starts: moment().add(1, 'day').toDate(),
+            application_ends: moment().add(1, 'week').toDate(),
+        });
 
         const res = await apply(event);
 
@@ -106,7 +121,9 @@ describe('Events application creating', () => {
     });
 
     it('should accept applications from a member whose ban has ended', async () => {
-        callers.asSuperadminWith({ event_application_ban: { ban_until: moment().subtract(1, 'day').toDate() } });
+        callers.asSuperadminWith({
+            event_application_ban: { ban_until: moment().subtract(1, 'day').toDate() },
+        });
         const event = await openEvent();
 
         const res = await apply(event);
@@ -153,7 +170,7 @@ describe('Events application creating', () => {
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             applications: [],
-            questions: []
+            questions: [],
         });
 
         const res = await request({
@@ -163,8 +180,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -178,14 +195,14 @@ describe('Events application creating', () => {
             application_ends: moment().subtract(1, 'week').toDate(),
             status: 'published',
             questions: [],
-            applications: []
+            applications: [],
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: { body_id: user.bodies[0].id }
+            body: { body_id: user.bodies[0].id },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -201,7 +218,7 @@ describe('Events application creating', () => {
             status: 'published',
             deleted: true,
             questions: [],
-            applications: []
+            applications: [],
         });
 
         const res = await request({
@@ -211,8 +228,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -225,14 +242,14 @@ describe('Events application creating', () => {
         const event = await generator.createEvent({
             status: 'published',
             method: 'online',
-            has_applications: false
+            has_applications: false,
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: { body_id: user.bodies[0].id }
+            body: { body_id: user.bodies[0].id },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -247,12 +264,14 @@ describe('Events application creating', () => {
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             applications: [],
-            questions: [{
-                type: 'string',
-                name: 'test',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'string',
+                    name: 'test',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -262,8 +281,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: 1337,
                 answers: ['test'],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -278,7 +297,7 @@ describe('Events application creating', () => {
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             applications: [],
-            questions: []
+            questions: [],
         });
 
         const res = await request({
@@ -288,8 +307,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [],
-                agreed_to_privacy_policy: false
-            }
+                agreed_to_privacy_policy: false,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -305,11 +324,13 @@ describe('Events application creating', () => {
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             applications: [],
-            questions: [{
-                type: 'checkbox',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'checkbox',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -319,8 +340,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: false,
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -335,11 +356,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'checkbox',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'checkbox',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -349,8 +372,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -365,11 +388,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'string',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'string',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -379,8 +404,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [false],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -395,11 +420,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'text',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'text',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -409,8 +436,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [false],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -425,11 +452,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'string',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'string',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -439,8 +468,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [''],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -455,11 +484,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'text',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'text',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -469,8 +500,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [''],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -485,11 +516,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'number',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'number',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -499,8 +532,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [false],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -515,11 +548,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'number',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'number',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -529,8 +564,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [1],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -544,12 +579,14 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'select',
-                description: 'test',
-                required: true,
-                values: ['first']
-            }]
+            questions: [
+                {
+                    type: 'select',
+                    description: 'test',
+                    required: true,
+                    values: ['first'],
+                },
+            ],
         });
 
         const res = await request({
@@ -559,8 +596,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: ['second'],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -575,12 +612,14 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'select',
-                description: 'test',
-                required: true,
-                values: ['first', 'second']
-            }]
+            questions: [
+                {
+                    type: 'select',
+                    description: 'test',
+                    required: true,
+                    values: ['first', 'second'],
+                },
+            ],
         });
 
         const res = await request({
@@ -590,8 +629,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: ['first'],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -605,11 +644,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'checkbox',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'checkbox',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -619,8 +660,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: ['second'],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -635,11 +676,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'checkbox',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'checkbox',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -649,8 +692,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [false],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -665,11 +708,13 @@ describe('Events application creating', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{
-                type: 'checkbox',
-                description: 'test',
-                required: true
-            }]
+            questions: [
+                {
+                    type: 'checkbox',
+                    description: 'test',
+                    required: true,
+                },
+            ],
         });
 
         const res = await request({
@@ -679,8 +724,8 @@ describe('Events application creating', () => {
             body: {
                 body_id: user.bodies[0].id,
                 answers: [true],
-                agreed_to_privacy_policy: true
-            }
+                agreed_to_privacy_policy: true,
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -690,14 +735,14 @@ describe('Events application creating', () => {
     });
 
     it('should ignore the fields the applicant cannot set when applying', async () => {
-        mock.mockAll(({ mainPermissions: { noPermissions: true } }));
+        mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             applications: [],
-            questions: []
+            questions: [],
         });
 
         const res = await request({
@@ -712,8 +757,8 @@ describe('Events application creating', () => {
                 board_comment: 'Great!',
                 confirmed: true,
                 attended: true,
-                body_name: 'Fake body'
-            }
+                body_name: 'Fake body',
+            },
         });
 
         expect(res.statusCode).toEqual(200);

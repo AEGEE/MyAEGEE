@@ -7,7 +7,8 @@ const parseBody = async (response) => {
 
     try {
         return JSON.parse(text);
-    } catch (err) { // eslint-disable-line no-unused-vars
+    } catch {
+        // oxlint-disable-line no-unused-vars
         return text;
     }
 };
@@ -34,10 +35,10 @@ const appendQuery = (url, query) => {
 };
 
 module.exports.request = async (options) => {
-    const headers = { ...(options.headers || {}) };
+    const headers = { ...options.headers };
     const fetchOptions = {
         method: options.method || 'GET',
-        headers
+        headers,
     };
 
     // Milliseconds to wait for the answer; fetch then rejects with a TimeoutError.
@@ -46,7 +47,7 @@ module.exports.request = async (options) => {
     }
 
     if (options.body !== undefined) {
-        headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+        headers['Content-Type'] ||= 'application/json';
         fetchOptions.body = JSON.stringify(options.body);
     }
 
@@ -58,7 +59,7 @@ module.exports.request = async (options) => {
             statusCode: response.status,
             statusMessage: response.statusText,
             headers: Object.fromEntries(response.headers.entries()),
-            body
+            body,
         };
     }
 

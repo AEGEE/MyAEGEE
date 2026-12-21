@@ -30,11 +30,23 @@ describe('Stored rows in answers', () => {
             path: '/bodies/' + BODY_ID + '/boards',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateBoard({ body_id: BODY_ID, president: '7', secretary: '8', treasurer: '9', image_id: '3' })
+            body: generator.generateBoard({
+                body_id: BODY_ID,
+                president: '7',
+                secretary: '8',
+                treasurer: '9',
+                image_id: '3',
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data).toMatchObject({ body_id: BODY_ID, president: 7, secretary: 8, treasurer: 9, image_id: 3 });
+        expect(res.body.data).toMatchObject({
+            body_id: BODY_ID,
+            president: 7,
+            secretary: 8,
+            treasurer: 9,
+            image_id: 3,
+        });
     });
 
     test('updateBoard', async () => {
@@ -44,11 +56,16 @@ describe('Stored rows in answers', () => {
             path: '/bodies/' + BODY_ID + '/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { president: '7', image_id: '3', start_date: '2026-01-10T16:00:00.000Z' }
+            body: { president: '7', image_id: '3', start_date: '2026-01-10T16:00:00.000Z' },
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data).toMatchObject({ id: board.id, president: 7, image_id: 3, start_date: '2026-01-10' });
+        expect(res.body.data).toMatchObject({
+            id: board.id,
+            president: 7,
+            image_id: 3,
+            start_date: '2026-01-10',
+        });
     });
 
     test('setAntennaCriterion', async () => {
@@ -56,11 +73,21 @@ describe('Stored rows in answers', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { agora_id: '5', body_id: String(BODY_ID), antenna_criterion: 'events', value: 'true' }
+            body: {
+                agora_id: '5',
+                body_id: String(BODY_ID),
+                antenna_criterion: 'events',
+                value: 'true',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data).toMatchObject({ agora_id: 5, body_id: BODY_ID, antenna_criterion: 'events', value: 'true' });
+        expect(res.body.data).toMatchObject({
+            agora_id: 5,
+            body_id: BODY_ID,
+            antenna_criterion: 'events',
+            value: 'true',
+        });
     });
 
     test('setNetcomAssignment', async () => {
@@ -68,7 +95,7 @@ describe('Stored rows in answers', () => {
             path: '/netcom',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: String(BODY_ID), netcom_id: '6' }
+            body: { body_id: String(BODY_ID), netcom_id: '6' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -80,10 +107,14 @@ describe('Stored rows in answers', () => {
             path: '/mailComponent',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { agora_id: '5', mail_component: 'closing', text: 'Text' }
+            body: { agora_id: '5', mail_component: 'closing', text: 'Text' },
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data).toMatchObject({ agora_id: 5, mail_component: 'closing', text: 'Text' });
+        expect(res.body.data).toMatchObject({
+            agora_id: 5,
+            mail_component: 'closing',
+            text: 'Text',
+        });
     });
 });

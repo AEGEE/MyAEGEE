@@ -25,7 +25,7 @@ describe('Body campaigns listing', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -40,7 +40,11 @@ describe('Body campaigns listing', () => {
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'view', object: 'campaign' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'view',
+            object: 'campaign',
+        });
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
 
@@ -49,7 +53,7 @@ describe('Body campaigns listing', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -73,7 +77,7 @@ describe('Body campaigns listing', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -99,7 +103,7 @@ describe('Body campaigns listing', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -121,13 +125,19 @@ describe('Body campaigns listing', () => {
 
         await generator.createPermission({ scope: 'global', action: 'view', object: 'campaign' });
 
-        const firstCampaign = await generator.createCampaign({ autojoin_body_id: body.id, url: 'aaa' });
-        const secondCampaign = await generator.createCampaign({ autojoin_body_id: body.id, url: 'bbb' });
+        const firstCampaign = await generator.createCampaign({
+            autojoin_body_id: body.id,
+            url: 'aaa',
+        });
+        const secondCampaign = await generator.createCampaign({
+            autojoin_body_id: body.id,
+            url: 'bbb',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?sort=url&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -153,20 +163,20 @@ describe('Body campaigns listing', () => {
             name: 'AAA',
             url: 'test1',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
         await generator.createCampaign({
             autojoin_body_id: body.id,
             name: 'BBB',
             url: 'test2',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -189,20 +199,20 @@ describe('Body campaigns listing', () => {
             name: 'AAA',
             url: 'test1',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
         await generator.createCampaign({
             autojoin_body_id: body.id,
             name: 'BBB',
             url: 'test2',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -225,20 +235,20 @@ describe('Body campaigns listing', () => {
             name: 'AAA',
             url: 'TEST1',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
         await generator.createCampaign({
             autojoin_body_id: body.id,
             name: 'BBB',
             url: 'TEST2',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?query=TEST1',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -261,20 +271,20 @@ describe('Body campaigns listing', () => {
             name: 'AAA',
             url: 'test1',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
         await generator.createCampaign({
             autojoin_body_id: body.id,
             name: 'BBB',
             url: 'test2',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?query=test1',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -297,20 +307,20 @@ describe('Body campaigns listing', () => {
             name: 'AAA',
             url: 'url',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
         await generator.createCampaign({
             autojoin_body_id: body.id,
             name: 'BBB',
             url: 'url2',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?query=TEST1',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -333,20 +343,20 @@ describe('Body campaigns listing', () => {
             name: 'AAA',
             url: 'zzz1',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
         await generator.createCampaign({
             autojoin_body_id: body.id,
             name: 'BBB',
             url: 'zzz2',
             description_short: 'TEST2',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?query=test1',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -369,20 +379,20 @@ describe('Body campaigns listing', () => {
             name: 'AAA',
             url: 'url',
             description_short: 'ZZZ',
-            description_long: 'TEST1'
+            description_long: 'TEST1',
         });
         await generator.createCampaign({
             autojoin_body_id: body.id,
             name: 'BBB',
             url: 'url2',
             description_short: 'ZZZ',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?query=TEST1',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -405,20 +415,20 @@ describe('Body campaigns listing', () => {
             name: 'AAA',
             url: 'zzz1',
             description_short: 'zzz',
-            description_long: 'TEST1'
+            description_long: 'TEST1',
         });
         await generator.createCampaign({
             autojoin_body_id: body.id,
             name: 'BBB',
             url: 'zzz2',
             description_short: 'zzz',
-            description_long: 'zzz'
+            description_long: 'zzz',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns?query=test1',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

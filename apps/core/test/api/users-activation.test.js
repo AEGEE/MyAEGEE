@@ -20,13 +20,17 @@ describe('User activation', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_active',
+            object: 'user',
+        });
 
         const res = await request({
             path: '/members/2147483647/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -40,13 +44,17 @@ describe('User activation', () => {
         const token = await generator.createAccessToken(user);
         const otherUser = await generator.createUser();
 
-        await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_active',
+            object: 'user',
+        });
 
         const res = await request({
             path: '/members/' + otherUser.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: 'aaa' }
+            body: { active: 'aaa' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -61,13 +69,17 @@ describe('User activation', () => {
         const token = await generator.createAccessToken(user);
         const otherUser = await generator.createUser();
 
-        await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_active',
+            object: 'user',
+        });
 
         const res = await request({
             path: '/members/' + otherUser.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -85,7 +97,7 @@ describe('User activation', () => {
             path: '/members/' + user.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -99,7 +111,11 @@ describe('User activation', () => {
         const token = await generator.createAccessToken(user);
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({ scope: 'local', action: 'update_active', object: 'user' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'update_active',
+            object: 'user',
+        });
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
@@ -110,11 +126,13 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(403);
-        expect(res.body.message).toEqual('Permission global:update_active:user is required, but not present.');
+        expect(res.body.message).toEqual(
+            'Permission global:update_active:user is required, but not present.',
+        );
 
         const userFromDb = await User.findByPk(otherUser.id);
         expect(userFromDb.active).toEqual(true);
@@ -130,7 +148,7 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -144,7 +162,11 @@ describe('User activation', () => {
         const token = await generator.createAccessToken(user);
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+        const permission = await generator.createPermission({
+            scope: 'global',
+            action: 'update_active',
+            object: 'user',
+        });
         const circle = await generator.createCircle();
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -153,7 +175,7 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -168,7 +190,11 @@ describe('User activation', () => {
         const token = await generator.createAccessToken(user);
 
         const otherUser = await generator.createUser({ active: false });
-        const permission = await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+        const permission = await generator.createPermission({
+            scope: 'global',
+            action: 'update_active',
+            object: 'user',
+        });
         const circle = await generator.createCircle();
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -177,7 +203,7 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: true }
+            body: { active: true },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -189,7 +215,11 @@ describe('User activation', () => {
         const token = await generator.createAccessToken(user);
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({ scope: 'global', action: 'update_active', object: 'member' });
+        const permission = await generator.createPermission({
+            scope: 'global',
+            action: 'update_active',
+            object: 'member',
+        });
         const circle = await generator.createCircle();
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -198,11 +228,13 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(403);
-        expect(res.body.message).toEqual('Permission global:update_active:user is required, but not present.');
+        expect(res.body.message).toEqual(
+            'Permission global:update_active:user is required, but not present.',
+        );
 
         const userFromDb = await User.findByPk(otherUser.id);
         expect(userFromDb.active).toEqual(true);
@@ -213,7 +245,11 @@ describe('User activation', () => {
         const token = await generator.createAccessToken(user);
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({ scope: 'local', action: 'update_active', object: 'user' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'update_active',
+            object: 'user',
+        });
         const body = await generator.createBody();
         const otherBody = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
@@ -225,7 +261,7 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -237,30 +273,40 @@ describe('User activation', () => {
     test('should end the sessions of the suspended member at their next request', async () => {
         const admin = await generator.createUser({ superadmin: true });
         const adminToken = await generator.createAccessToken(admin);
-        await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_active',
+            object: 'user',
+        });
 
         const member = await generator.createUser();
         const memberToken = await generator.createAccessToken(member);
         const memberRefreshToken = await generator.createRefreshToken(member);
 
-        const before = await request({ path: '/members/me', headers: { 'X-Auth-Token': memberToken.value } });
+        const before = await request({
+            path: '/members/me',
+            headers: { 'X-Auth-Token': memberToken.value },
+        });
         expect(before.statusCode).toEqual(200);
 
         const res = await request({
             path: '/members/' + member.id + '/active',
             method: 'PUT',
             headers: { 'X-Auth-Token': adminToken.value },
-            body: { active: false }
+            body: { active: false },
         });
         expect(res.statusCode).toEqual(200);
 
-        const after = await request({ path: '/members/me', headers: { 'X-Auth-Token': memberToken.value } });
+        const after = await request({
+            path: '/members/me',
+            headers: { 'X-Auth-Token': memberToken.value },
+        });
         expect(after.statusCode).toEqual(401);
 
         const renewal = await request({
             path: '/renew',
             method: 'POST',
-            body: { refresh_token: memberRefreshToken.value }
+            body: { refresh_token: memberRefreshToken.value },
         });
         expect(renewal.statusCode).toEqual(403);
     });
@@ -269,19 +315,24 @@ describe('User activation', () => {
         const createSuspender = async () => {
             const user = await generator.createUser();
             const token = await generator.createAccessToken(user);
-            const permission = await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+            const permission = await generator.createPermission({
+                scope: 'global',
+                action: 'update_active',
+                object: 'user',
+            });
             const circle = await generator.createCircle();
             await generator.createCircleMembership(circle, user);
             await generator.createCirclePermission(circle, permission);
             return { user, token };
         };
 
-        const setActive = (token, userId, active) => request({
-            path: '/members/' + userId + '/active',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': token.value },
-            body: { active }
-        });
+        const setActive = (token, userId, active) =>
+            request({
+                path: '/members/' + userId + '/active',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: { active },
+            });
 
         test('should refuse suspending yourself', async () => {
             const { user, token } = await createSuspender();
@@ -327,7 +378,11 @@ describe('User activation', () => {
         test('should refuse a superadmin suspending themselves', async () => {
             const admin = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(admin);
-            await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'update_active',
+                object: 'user',
+            });
 
             const res = await setActive(token, admin.id, false);
 
@@ -346,7 +401,9 @@ describe('User activation', () => {
 
             expect(res.statusCode).toEqual(403);
             expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual('Only a superadmin can suspend or activate a superadmin.');
+            expect(res.body.message).toEqual(
+                'Only a superadmin can suspend or activate a superadmin.',
+            );
 
             const userFromDb = await User.findByPk(admin.id);
             expect(userFromDb.active).toEqual(true);
@@ -359,7 +416,9 @@ describe('User activation', () => {
             const res = await setActive(token, admin.id, true);
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual('Only a superadmin can suspend or activate a superadmin.');
+            expect(res.body.message).toEqual(
+                'Only a superadmin can suspend or activate a superadmin.',
+            );
 
             const userFromDb = await User.findByPk(admin.id);
             expect(userFromDb.active).toEqual(false);
@@ -368,7 +427,11 @@ describe('User activation', () => {
         test('should let a superadmin suspend another superadmin', async () => {
             const admin = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(admin);
-            await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'update_active',
+                object: 'user',
+            });
             const otherAdmin = await generator.createUser({ superadmin: true });
 
             const res = await setActive(token, otherAdmin.id, false);
@@ -384,7 +447,11 @@ describe('User activation', () => {
     describe('what is stored', () => {
         const createManager = async () => {
             const manager = await generator.createUser({ superadmin: true });
-            await generator.createPermission({ scope: 'global', action: 'update_active', object: 'user' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'update_active',
+                object: 'user',
+            });
 
             return generator.createAccessToken(manager);
         };
@@ -398,7 +465,7 @@ describe('User activation', () => {
                 path: '/members/' + member.id + '/active',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { active: false }
+                body: { active: false },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -418,7 +485,7 @@ describe('User activation', () => {
                 path: '/members/' + member.id + '/active',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: {}
+                body: {},
             });
 
             expect(res.statusCode).toEqual(200);
@@ -434,7 +501,7 @@ describe('User activation', () => {
                 path: '/members/' + member.id + '/active',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { active: false, superadmin: true, first_name: 'Changed' }
+                body: { active: false, superadmin: true, first_name: 'Changed' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -453,29 +520,38 @@ describe('User activation', () => {
                 path: '/members/' + member.id + '/active',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { active: 'aaa' }
+                body: { active: 'aaa' },
             });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({ success: false, errors: { active: ['Active should be valid.'] } });
-            expect((await User.findByPk(member.id)).active).toEqual(true);
-        });
-
-        test.each(['themselves', 'another member'])('should name the permission and keep the member active for %s without it', async (who) => {
-            const user = await generator.createUser();
-            const token = await generator.createAccessToken(user);
-            const member = who === 'themselves' ? user : await generator.createUser();
-
-            const res = await request({
-                path: '/members/' + member.id + '/active',
-                method: 'PUT',
-                headers: { 'X-Auth-Token': token.value },
-                body: { active: false }
+            expect(res.body).toEqual({
+                success: false,
+                errors: { active: ['Active should be valid.'] },
             });
-
-            expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({ success: false, message: 'Permission global:update_active:user is required, but not present.' });
             expect((await User.findByPk(member.id)).active).toEqual(true);
         });
+
+        test.each(['themselves', 'another member'])(
+            'should name the permission and keep the member active for %s without it',
+            async (who) => {
+                const user = await generator.createUser();
+                const token = await generator.createAccessToken(user);
+                const member = who === 'themselves' ? user : await generator.createUser();
+
+                const res = await request({
+                    path: '/members/' + member.id + '/active',
+                    method: 'PUT',
+                    headers: { 'X-Auth-Token': token.value },
+                    body: { active: false },
+                });
+
+                expect(res.statusCode).toEqual(403);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'Permission global:update_active:user is required, but not present.',
+                });
+                expect((await User.findByPk(member.id)).active).toEqual(true);
+            },
+        );
     });
 });

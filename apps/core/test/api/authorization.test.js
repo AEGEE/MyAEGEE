@@ -26,8 +26,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: 'non-existant@test.io',
-                password: 'aaaa'
-            }
+                password: 'aaaa',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -44,8 +44,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: user.email,
-                password: 'test2'
-            }
+                password: 'test2',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -62,8 +62,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: '',
-                password: 'test2'
-            }
+                password: 'test2',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -80,8 +80,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: user.email,
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -118,8 +118,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: user.email,
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -137,8 +137,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: 'admin',
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -156,8 +156,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: '\t\t   \t\t    \t' + user.email + '\t\t   \t\t    \t',
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -175,8 +175,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: 'ADMIN@EXAMPLE.COM',
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -194,8 +194,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: 'ADMIN',
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -206,15 +206,18 @@ describe('Authorization', () => {
     });
 
     test('should find by the Google Workspace account', async () => {
-        const user = await generator.createUser({ password: 'testtest', gsuite_id: 'example-member@aegee.eu' });
+        const user = await generator.createUser({
+            password: 'testtest',
+            gsuite_id: 'example-member@aegee.eu',
+        });
         const res = await request({
             path: '/login/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: 'example-Member@aegee.eu',
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -228,9 +231,12 @@ describe('Authorization', () => {
         // Saved without validation, like a value from before the domain rule.
         await User.create(
             generator.generateUser({ password: 'firstfirst', gsuite_id: 'shared@example.com' }),
-            { validate: false }
+            { validate: false },
         );
-        const user = await generator.createUser({ password: 'testtest', email: 'shared@example.com' });
+        const user = await generator.createUser({
+            password: 'testtest',
+            email: 'shared@example.com',
+        });
 
         const res = await request({
             path: '/login/',
@@ -238,8 +244,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: 'shared@example.com',
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -250,10 +256,13 @@ describe('Authorization', () => {
     });
 
     test('should identify an account by the login email first, whichever account is older', async () => {
-        const user = await generator.createUser({ password: 'testtest', email: 'shared@example.com' });
+        const user = await generator.createUser({
+            password: 'testtest',
+            email: 'shared@example.com',
+        });
         await User.create(
             generator.generateUser({ password: 'secondsecond', gsuite_id: 'shared@example.com' }),
-            { validate: false }
+            { validate: false },
         );
 
         const res = await request({
@@ -262,8 +271,8 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: 'shared@example.com',
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -274,11 +283,12 @@ describe('Authorization', () => {
     });
 
     describe('answers and exact lookups', () => {
-        const login = (username, password) => request({
-            path: '/login/',
-            method: 'POST',
-            body: { username, password }
-        });
+        const login = (username, password) =>
+            request({
+                path: '/login/',
+                method: 'POST',
+                body: { username, password },
+            });
 
         test('should answer the same for an unknown account and a wrong password', async () => {
             const user = await generator.createUser({ password: 'testtest' });
@@ -299,8 +309,16 @@ describe('Authorization', () => {
             const user = await generator.createUser({ password: 'testtest' });
 
             const wrongPassword = await login(user.email, 'wrong-password');
-            const noPasswordForAccount = await request({ path: '/login/', method: 'POST', body: { username: user.email } });
-            const noPasswordForUnknown = await request({ path: '/login/', method: 'POST', body: { username: 'nobody@example.com' } });
+            const noPasswordForAccount = await request({
+                path: '/login/',
+                method: 'POST',
+                body: { username: user.email },
+            });
+            const noPasswordForUnknown = await request({
+                path: '/login/',
+                method: 'POST',
+                body: { username: 'nobody@example.com' },
+            });
 
             expect(noPasswordForAccount.statusCode).toEqual(403);
             expect(noPasswordForAccount.body).toEqual(wrongPassword.body);
@@ -309,7 +327,10 @@ describe('Authorization', () => {
         });
 
         test('should answer the same for a wrong password on an account that is not confirmed', async () => {
-            const user = await generator.createUser({ password: 'testtest', mail_confirmed_at: null });
+            const user = await generator.createUser({
+                password: 'testtest',
+                mail_confirmed_at: null,
+            });
 
             const unknown = await login('nobody@example.com', 'testtest');
             const wrongPassword = await login(user.email, 'wrong-password');
@@ -337,13 +358,20 @@ describe('Authorization', () => {
                 username: 'someone',
                 email: 'someone@example.com',
                 gsuite_id: 'example-someone@aegee.eu',
-                password: 'testtest'
+                password: 'testtest',
             });
 
             const querySpy = jest.spyOn(sequelize, 'query');
             try {
                 for (const password of ['testtest', 'wrong-password']) {
-                    for (const username of ['someone@example.com', 'someone', 'example-someone@aegee.eu', 'nobody', 'nobody@example.com', '']) {
+                    for (const username of [
+                        'someone@example.com',
+                        'someone',
+                        'example-someone@aegee.eu',
+                        'nobody',
+                        'nobody@example.com',
+                        '',
+                    ]) {
                         querySpy.mockClear();
                         await login(username, password);
 
@@ -381,7 +409,7 @@ describe('Authorization', () => {
             await generator.createUser({ password: 'testtest' });
 
             const unknown = await login('nobody@example.com', 'testtest');
-            for (const username of ['\' OR \'\'=\'', '\\\' OR 1=1 --', '\\', '"']) {
+            for (const username of ["' OR ''='", String.raw`\' OR 1=1 --`, '\\', '"']) {
                 const res = await login(username, 'testtest');
 
                 expect(res.statusCode).toEqual(403);
@@ -409,18 +437,25 @@ describe('Authorization', () => {
             expect(res.statusCode).toEqual(200);
             expect(res.body.success).toEqual(true);
 
-            const tokenFromDb = await AccessToken.findOne({ where: { value: res.body.access_token } });
+            const tokenFromDb = await AccessToken.findOne({
+                where: { value: res.body.access_token },
+            });
             expect(tokenFromDb.user_id).toEqual(user.id);
         });
 
         test('should find an email with a dollar sign', async () => {
-            const user = await generator.createUser({ password: 'testtest', email: 'some$one@example.com' });
+            const user = await generator.createUser({
+                password: 'testtest',
+                email: 'some$one@example.com',
+            });
 
             const res = await login('some$one@example.com', 'testtest');
 
             expect(res.statusCode).toEqual(200);
 
-            const tokenFromDb = await AccessToken.findOne({ where: { value: res.body.access_token } });
+            const tokenFromDb = await AccessToken.findOne({
+                where: { value: res.body.access_token },
+            });
             expect(tokenFromDb.user_id).toEqual(user.id);
         });
 
@@ -428,14 +463,16 @@ describe('Authorization', () => {
             // An address from before emails were saved in lowercase.
             const user = await User.create(
                 generator.generateUser({ password: 'testtest', email: 'Mixed.Case@Example.com' }),
-                { validate: false }
+                { validate: false },
             );
 
             const res = await login('mixed.case@example.com', 'testtest');
 
             expect(res.statusCode).toEqual(200);
 
-            const tokenFromDb = await AccessToken.findOne({ where: { value: res.body.access_token } });
+            const tokenFromDb = await AccessToken.findOne({
+                where: { value: res.body.access_token },
+            });
             expect(tokenFromDb.user_id).toEqual(user.id);
         });
     });
@@ -449,14 +486,16 @@ describe('Authorization', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
                 username: user.email,
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
 
         const tokensFromDb = await RefreshToken.findAll({ where: { user_id: user.id } });
-        expect(tokensFromDb.map((t) => t.value).sort()).toEqual([otherSession.value, res.body.refresh_token].sort());
+        expect(tokensFromDb.map((t) => t.value).sort()).toEqual(
+            [otherSession.value, res.body.refresh_token].sort(),
+        );
     });
 
     test('should not log in a suspended member', async () => {
@@ -466,8 +505,8 @@ describe('Authorization', () => {
             method: 'POST',
             body: {
                 username: user.email,
-                password: 'testtest'
-            }
+                password: 'testtest',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -488,12 +527,12 @@ describe('Authorization', () => {
         const wrongPassword = await request({
             path: '/login/',
             method: 'POST',
-            body: { username: user.email, password: 'testtest2' }
+            body: { username: user.email, password: 'testtest2' },
         });
         const unknownAccount = await request({
             path: '/login/',
             method: 'POST',
-            body: { username: 'nobody@example.com', password: 'testtest2' }
+            body: { username: 'nobody@example.com', password: 'testtest2' },
         });
 
         expect(wrongPassword.statusCode).toEqual(403);
@@ -507,7 +546,7 @@ describe('Authorization', () => {
         const res = await request({
             path: '/login/',
             method: 'POST',
-            body: { username: user.email, password: 'testtest' }
+            body: { username: user.email, password: 'testtest' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -522,11 +561,15 @@ describe('Authorization', () => {
             const res = await request({
                 path: '/login',
                 method: 'POST',
-                body: { username: user.email, password: 'testtest' }
+                body: { username: user.email, password: 'testtest' },
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(Object.keys(res.body).sort()).toEqual(['access_token', 'refresh_token', 'success']);
+            expect(Object.keys(res.body).sort()).toEqual([
+                'access_token',
+                'refresh_token',
+                'success',
+            ]);
             expect(res.body.success).toEqual(true);
             expect(res.body.access_token.length).toEqual(constants.TOKEN_LENGTH.ACCESS_TOKEN);
             expect(res.body.refresh_token.length).toEqual(constants.TOKEN_LENGTH.REFRESH_TOKEN);
@@ -535,8 +578,12 @@ describe('Authorization', () => {
             expect(accessTokens.length).toEqual(1);
             expect(accessTokens[0].value).toEqual(res.body.access_token);
             expect(accessTokens[0].user_id).toEqual(user.id);
-            expect(accessTokens[0].expires_at.getTime()).toBeGreaterThanOrEqual(before + ((config.ttl.access_token - 1) * 1000));
-            expect(accessTokens[0].expires_at.getTime()).toBeLessThanOrEqual(Date.now() + (config.ttl.access_token * 1000));
+            expect(accessTokens[0].expires_at.getTime()).toBeGreaterThanOrEqual(
+                before + (config.ttl.access_token - 1) * 1000,
+            );
+            expect(accessTokens[0].expires_at.getTime()).toBeLessThanOrEqual(
+                Date.now() + config.ttl.access_token * 1000,
+            );
 
             const refreshTokens = await RefreshToken.findAll();
             expect(refreshTokens.length).toEqual(1);
@@ -555,13 +602,13 @@ describe('Authorization', () => {
             const login = await request({
                 path: '/login',
                 method: 'POST',
-                body: { username: user.username, password: 'testtest' }
+                body: { username: user.username, password: 'testtest' },
             });
 
             const res = await request({
                 path: '/members/me',
                 method: 'GET',
-                headers: { 'X-Auth-Token': login.body.access_token }
+                headers: { 'X-Auth-Token': login.body.access_token },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -574,40 +621,68 @@ describe('Authorization', () => {
             const login = await request({
                 path: '/login',
                 method: 'POST',
-                body: { username: user.email, password: 'testtest' }
+                body: { username: user.email, password: 'testtest' },
             });
 
             const renewed = await request({
                 path: '/renew',
                 method: 'POST',
-                body: { refresh_token: login.body.refresh_token }
+                body: { refresh_token: login.body.refresh_token },
             });
             expect(renewed.statusCode).toEqual(200);
 
             const loggedOut = await request({
                 path: '/logout',
                 method: 'POST',
-                body: { refresh_token: renewed.body.refresh_token }
+                body: { refresh_token: renewed.body.refresh_token },
             });
             expect(loggedOut.statusCode).toEqual(200);
         });
 
         test.each([
-            ['an unknown account', { username: 'nobody@example.com', password: 'testtest' }, 'Username or password is not valid.'],
-            ['a wrong password', { username: 'some.one@example.com', password: 'testtest2' }, 'Username or password is not valid.'],
-            ['the password in another case', { username: 'some.one@example.com', password: 'TESTTEST' }, 'Username or password is not valid.'],
-            ['the password with a space after it', { username: 'some.one@example.com', password: 'testtest ' }, 'Username or password is not valid.'],
-            ['no password', { username: 'some.one@example.com' }, 'Username or password is not valid.'],
+            [
+                'an unknown account',
+                { username: 'nobody@example.com', password: 'testtest' },
+                'Username or password is not valid.',
+            ],
+            [
+                'a wrong password',
+                { username: 'some.one@example.com', password: 'testtest2' },
+                'Username or password is not valid.',
+            ],
+            [
+                'the password in another case',
+                { username: 'some.one@example.com', password: 'TESTTEST' },
+                'Username or password is not valid.',
+            ],
+            [
+                'the password with a space after it',
+                { username: 'some.one@example.com', password: 'testtest ' },
+                'Username or password is not valid.',
+            ],
+            [
+                'no password',
+                { username: 'some.one@example.com' },
+                'Username or password is not valid.',
+            ],
             ['no username', { password: 'testtest' }, 'Username or password is not valid.'],
-            ['an account that is not confirmed', { username: 'not.confirmed@example.com', password: 'testtest' }, 'Please confirm your mail first.']
+            [
+                'an account that is not confirmed',
+                { username: 'not.confirmed@example.com', password: 'testtest' },
+                'Please confirm your mail first.',
+            ],
         ])('should store no tokens and no login for %s', async (name, body, message) => {
             await generator.createUser({ email: 'some.one@example.com', password: 'testtest' });
-            await generator.createUser({ email: 'not.confirmed@example.com', password: 'testtest', mail_confirmed_at: null });
+            await generator.createUser({
+                email: 'not.confirmed@example.com',
+                password: 'testtest',
+                mail_confirmed_at: null,
+            });
 
             const res = await request({
                 path: '/login',
                 method: 'POST',
-                body
+                body,
             });
 
             expect(res.statusCode).toEqual(403);
@@ -622,11 +697,12 @@ describe('Authorization', () => {
 
         test('should give every login a session of its own', async () => {
             const user = await generator.createUser({ password: 'testtest' });
-            const login = () => request({
-                path: '/login',
-                method: 'POST',
-                body: { username: user.email, password: 'testtest' }
-            });
+            const login = () =>
+                request({
+                    path: '/login',
+                    method: 'POST',
+                    body: { username: user.email, password: 'testtest' },
+                });
 
             const first = await login();
             const second = await login();

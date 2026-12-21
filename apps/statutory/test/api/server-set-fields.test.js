@@ -12,7 +12,7 @@ const {
     QuestionLine,
     Question,
     MembersList,
-    PaxLimit
+    PaxLimit,
 } = require('../../models');
 
 // The ID, the timestamps, the parent and the status of a record are set by the service.
@@ -22,7 +22,7 @@ describe('Fields that the service sets itself', () => {
     let otherEvent;
 
     const LONG_AGO = '2001-01-01T00:00:00.000Z';
-    const serverSet = { id: 987654, created_at: LONG_AGO, updated_at: LONG_AGO };
+    const serverSet = { id: 987_654, created_at: LONG_AGO, updated_at: LONG_AGO };
 
     beforeAll(async () => {
         await startServer();
@@ -39,7 +39,7 @@ describe('Fields that the service sets itself', () => {
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
             application_period_ends: moment().add(1, 'week').toDate(),
-            applications: []
+            applications: [],
         });
         otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
     });
@@ -49,12 +49,13 @@ describe('Fields that the service sets itself', () => {
         mock.cleanAll();
     });
 
-    const send = (method, path, body) => request({
-        path,
-        method,
-        headers: { 'X-Auth-Token': 'blablabla' },
-        body
-    });
+    const send = (method, path, body) =>
+        request({
+            path,
+            method,
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body,
+        });
 
     // The record was stored just now, under an ID of the service's own.
     const expectServerSet = (record) => {
@@ -71,19 +72,29 @@ describe('Fields that the service sets itself', () => {
 
         beforeEach(async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            application = await generator.createApplication({ user_id: regularUser.id, confirmed: true }, event);
-            otherApplication = await generator.createApplication({ user_id: 1337, confirmed: true }, event);
+            application = await generator.createApplication(
+                { user_id: regularUser.id, confirmed: true },
+                event,
+            );
+            otherApplication = await generator.createApplication(
+                { user_id: 1337, confirmed: true },
+                event,
+            );
             questionLine = await generator.createQuestionLine({}, event);
             otherQuestionLine = await generator.createQuestionLine({}, event);
         });
 
         test('should ask a question as the applicant, in the line of the URL, now', async () => {
-            const res = await send('POST', '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions', {
-                ...serverSet,
-                text: 'A question',
-                application_id: otherApplication.id,
-                question_line_id: otherQuestionLine.id
-            });
+            const res = await send(
+                'POST',
+                '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions',
+                {
+                    ...serverSet,
+                    text: 'A question',
+                    application_id: otherApplication.id,
+                    question_line_id: otherQuestionLine.id,
+                },
+            );
 
             expect(res.statusCode).toEqual(200);
 
@@ -95,24 +106,39 @@ describe('Fields that the service sets itself', () => {
         });
 
         test('should keep the next question working after one that carried an ID', async () => {
-            const path = '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions';
+            const path =
+                '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions';
             const first = await send('POST', path, { text: 'First' });
             const second = await send('POST', path, { text: 'Second', id: first.body.data.id + 1 });
             const third = await send('POST', path, { text: 'Third' });
 
-            expect([first.statusCode, second.statusCode, third.statusCode]).toEqual([200, 200, 200]);
+            expect([first.statusCode, second.statusCode, third.statusCode]).toEqual([
+                200, 200, 200,
+            ]);
             expect(await Question.count()).toEqual(3);
         });
 
         test('should only change the text when a question is edited', async () => {
-            const question = await generator.createQuestion({ application_id: application.id, text: 'Before' }, questionLine);
+            const question = await generator.createQuestion(
+                { application_id: application.id, text: 'Before' },
+                questionLine,
+            );
 
-            const res = await send('PUT', '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id, {
-                ...serverSet,
-                text: 'After',
-                application_id: otherApplication.id,
-                question_line_id: otherQuestionLine.id
-            });
+            const res = await send(
+                'PUT',
+                '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
+                {
+                    ...serverSet,
+                    text: 'After',
+                    application_id: otherApplication.id,
+                    question_line_id: otherQuestionLine.id,
+                },
+            );
 
             expect(res.statusCode).toEqual(200);
 
@@ -130,7 +156,7 @@ describe('Fields that the service sets itself', () => {
                 ...serverSet,
                 name: 'Prytanium',
                 event_id: otherEvent.id,
-                status: 'closed'
+                status: 'closed',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -145,12 +171,16 @@ describe('Fields that the service sets itself', () => {
         test('should only change the name when a question line is edited', async () => {
             const questionLine = await generator.createQuestionLine({ name: 'Before' }, event);
 
-            const res = await send('PUT', '/events/' + event.id + '/question-lines/' + questionLine.id, {
-                ...serverSet,
-                name: 'After',
-                event_id: otherEvent.id,
-                status: 'closed'
-            });
+            const res = await send(
+                'PUT',
+                '/events/' + event.id + '/question-lines/' + questionLine.id,
+                {
+                    ...serverSet,
+                    name: 'After',
+                    event_id: otherEvent.id,
+                    status: 'closed',
+                },
+            );
 
             expect(res.statusCode).toEqual(200);
 
@@ -167,7 +197,7 @@ describe('Fields that the service sets itself', () => {
             const res = await send('POST', '/events/' + event.id + '/plenaries', {
                 ...serverSet,
                 ...generator.generatePlenary({ name: 'Opening plenary' }),
-                event_id: otherEvent.id
+                event_id: otherEvent.id,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -184,7 +214,7 @@ describe('Fields that the service sets itself', () => {
             const res = await send('PUT', '/events/' + event.id + '/plenaries/' + plenary.id, {
                 ...serverSet,
                 name: 'After',
-                event_id: otherEvent.id
+                event_id: otherEvent.id,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -197,7 +227,10 @@ describe('Fields that the service sets itself', () => {
     });
 
     describe('positions', () => {
-        const period = { starts: moment().add(1, 'week').toDate(), ends: moment().add(2, 'week').toDate() };
+        const period = {
+            starts: moment().add(1, 'week').toDate(),
+            ends: moment().add(2, 'week').toDate(),
+        };
 
         test('should add a position to the event of the URL, not deleted, now', async () => {
             const res = await send('POST', '/events/' + event.id + '/positions', {
@@ -205,7 +238,7 @@ describe('Fields that the service sets itself', () => {
                 ...generator.generatePosition({ name: 'President', ...period }),
                 event_id: otherEvent.id,
                 deleted: true,
-                status: 'open'
+                status: 'open',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -227,7 +260,7 @@ describe('Fields that the service sets itself', () => {
                 name: 'After',
                 event_id: otherEvent.id,
                 deleted: true,
-                status: 'open'
+                status: 'open',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -250,7 +283,7 @@ describe('Fields that the service sets itself', () => {
                 publication_date: LONG_AGO,
                 application_status_revealed_at: LONG_AGO,
                 previous_agora_id: event.id,
-                image_id: 1
+                image_id: 1,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -272,7 +305,7 @@ describe('Fields that the service sets itself', () => {
                 status: 'draft',
                 publication_date: LONG_AGO,
                 previous_agora_id: otherEvent.id,
-                image_id: 1
+                image_id: 1,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -300,7 +333,7 @@ describe('Fields that the service sets itself', () => {
                 body_id: 1337,
                 user_id: 1337,
                 conversion_rate: 1000,
-                fee_paid: 500
+                fee_paid: 500,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -320,7 +353,7 @@ describe('Fields that the service sets itself', () => {
             const res = await send('POST', '/limits/agora', {
                 ...serverSet,
                 ...generator.generatePaxLimit({ body_id: 34 }),
-                event_type: 'epm'
+                event_type: 'epm',
             });
 
             expect(res.statusCode).toEqual(200);

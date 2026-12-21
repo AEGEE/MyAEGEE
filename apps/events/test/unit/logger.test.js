@@ -19,9 +19,9 @@ describe('Logger level', () => {
     const levelWith = (logger) => {
         let level;
         jest.isolateModules(() => {
-            const config = require('../../config'); // eslint-disable-line global-require
+            const config = require('../../config'); // oxlint-disable-line global-require
             Object.assign(config.logger, logger);
-            level = require('../../lib/logger').level(); // eslint-disable-line global-require
+            level = require('../../lib/logger').level(); // oxlint-disable-line global-require
         });
         return level;
     };

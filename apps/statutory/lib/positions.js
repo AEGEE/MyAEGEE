@@ -17,8 +17,8 @@ exports.findPosition = async (req, res, next) => {
         where: {
             id: Number(req.params.position_id),
             event_id: req.event.id,
-            deleted: false
-        }
+            deleted: false,
+        },
     });
 
     if (!position) {
@@ -27,7 +27,7 @@ exports.findPosition = async (req, res, next) => {
 
     req.permissions = helpers.getPositionPermissions({
         permissions: req.permissions,
-        position
+        position,
     });
 
     req.position = position;
@@ -38,11 +38,14 @@ exports.listAllPositions = async (req, res) => {
     const positions = await Position.findAll({
         where: { event_id: req.event.id, deleted: false },
         // By ID for rows that were created in the same millisecond.
-        order: [['created_at', 'ASC'], ['id', 'ASC']]
+        order: [
+            ['created_at', 'ASC'],
+            ['id', 'ASC'],
+        ],
     });
     return res.json({
         success: true,
-        data: positions
+        data: positions,
     });
 };
 
@@ -57,30 +60,35 @@ exports.listPositionsWithAllCandidates = async (req, res) => {
             ['created_at', 'ASC'],
             ['id', 'ASC'],
             [Candidate, 'created_at', 'ASC'],
-            [Candidate, 'id', 'ASC']
+            [Candidate, 'id', 'ASC'],
         ],
-        include: [{
-            model: Candidate,
-            include: Image
-        }]
+        include: [
+            {
+                model: Candidate,
+                include: Image,
+            },
+        ],
     });
 
     // TODO: use core.getMails for this, fetching the notification_email of the candidates of all positions together
-    positions = await Promise.all(positions.map(async (position) => {
-        position.candidates = await Promise.all(position.candidates
-            .map(async (candidate) => {
-                const user = await core.fetchApplicationUser(candidate.user_id);
+    positions = await Promise.all(
+        positions.map(async (position) => {
+            position.candidates = await Promise.all(
+                position.candidates.map(async (candidate) => {
+                    const user = await core.fetchApplicationUser(candidate.user_id);
 
-                candidate.dataValues.notification_email = user.notification_email;
+                    candidate.dataValues.notification_email = user.notification_email;
 
-                return candidate;
-            }));
-        return position;
-    }));
+                    return candidate;
+                }),
+            );
+            return position;
+        }),
+    );
 
     return res.json({
         success: true,
-        data: positions
+        data: positions,
     });
 };
 
@@ -91,26 +99,31 @@ exports.listPositionsWithApprovedCandidates = async (req, res) => {
             ['created_at', 'ASC'],
             ['id', 'ASC'],
             [Candidate, 'created_at', 'ASC'],
-            [Candidate, 'id', 'ASC']
+            [Candidate, 'id', 'ASC'],
         ],
-        include: [{
-            model: Candidate,
-            include: Image
-        }]
+        include: [
+            {
+                model: Candidate,
+                include: Image,
+            },
+        ],
     });
 
     // TODO: use core.getMails for this, fetching the notification_email of the candidates of all positions together
-    positions = await Promise.all(positions.map(async (position) => {
-        position.candidates = await Promise.all(position.candidates
-            .map(async (candidate) => {
-                const user = await core.fetchApplicationUser(candidate.user_id);
+    positions = await Promise.all(
+        positions.map(async (position) => {
+            position.candidates = await Promise.all(
+                position.candidates.map(async (candidate) => {
+                    const user = await core.fetchApplicationUser(candidate.user_id);
 
-                candidate.dataValues.notification_email = user.notification_email;
+                    candidate.dataValues.notification_email = user.notification_email;
 
-                return candidate;
-            }));
-        return position;
-    }));
+                    return candidate;
+                }),
+            );
+            return position;
+        }),
+    );
 
     // Only returning these candidatures which are approved.
     // For those pending (rejected would be filtered out),
@@ -124,10 +137,16 @@ exports.listPositionsWithApprovedCandidates = async (req, res) => {
             .filter((candidate) => candidate.status !== 'rejected')
             .map((candidate) => {
                 if (candidate.status === 'approved') {
-                    return helpers.blacklistObject(candidate.toJSON(), ['email', 'notification_email']); // the email should be visible to JC only
+                    return helpers.blacklistObject(candidate.toJSON(), [
+                        'email',
+                        'notification_email',
+                    ]); // the email should be visible to JC only
                 }
 
-                return helpers.whitelistObject(candidate.toJSON(), constants.ALLOWED_PENDING_CANDIDATE_FIELDS);
+                return helpers.whitelistObject(
+                    candidate.toJSON(),
+                    constants.ALLOWED_PENDING_CANDIDATE_FIELDS,
+                );
             });
 
         return jsonPosition;
@@ -135,7 +154,7 @@ exports.listPositionsWithApprovedCandidates = async (req, res) => {
 
     return res.json({
         success: true,
-        data: filtered
+        data: filtered,
     });
 };
 
@@ -152,7 +171,7 @@ exports.createPosition = async (req, res) => {
 
     return res.json({
         success: true,
-        data: newPosition
+        data: newPosition,
     });
 };
 
@@ -166,12 +185,12 @@ exports.editPosition = async (req, res) => {
     // returning: the answer has the values as they were stored, not as they were sent.
     await req.position.update(req.body, {
         returning: true,
-        fields: helpers.changedFields(req.position, req.body, constants.PERIOD_FIELDS)
+        fields: helpers.changedFields(req.position, req.body, constants.PERIOD_FIELDS),
     });
 
     return res.json({
         success: true,
-        data: req.position
+        data: req.position,
     });
 };
 
@@ -184,7 +203,7 @@ exports.deletePosition = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'The position was deleted.'
+        message: 'The position was deleted.',
     });
 };
 
@@ -199,7 +218,7 @@ exports.updatePositionStatus = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.position
+        data: req.position,
     });
 };
 
@@ -218,7 +237,10 @@ exports.exportAll = async (req, res) => {
         req.query.filter = {};
     }
 
-    const filterError = helpers.getFilterError(req.query.filter, constants.ALLOWED_CANDIDATE_FILTER_FIELDS);
+    const filterError = helpers.getFilterError(
+        req.query.filter,
+        constants.ALLOWED_CANDIDATE_FILTER_FIELDS,
+    );
     if (filterError) {
         return errors.makeBadRequestError(res, filterError);
     }
@@ -237,11 +259,14 @@ exports.exportAll = async (req, res) => {
         where: {
             ...applicationsFilter,
             '$position.event_id$': req.event.id,
-            '$position.deleted$': false
+            '$position.deleted$': false,
         },
-        include: [{
-            model: Position, select: ['name', 'id', 'deleted']
-        }]
+        include: [
+            {
+                model: Position,
+                select: ['name', 'id', 'deleted'],
+            },
+        ],
     });
 
     let mails = [];
@@ -272,14 +297,14 @@ exports.exportAll = async (req, res) => {
     const resultBuffer = xlsx.build([
         {
             name: 'Candidates stats',
-            data: [
-                headers,
-                ...resultArray
-            ]
-        }
+            data: [headers, ...resultArray],
+        },
     ]);
 
-    res.setHeader('Content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader(
+        'Content-type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
     res.setHeader('Content-disposition', 'attachment; filename=stats.xlsx');
 
     return res.send(resultBuffer);

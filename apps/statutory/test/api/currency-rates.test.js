@@ -10,7 +10,8 @@ const { MembersList } = require('../../models');
 
 const UNAVAILABLE = {
     success: false,
-    message: 'The currency rates could not be fetched, so nothing was saved. Please try again later.'
+    message:
+        'The currency rates could not be fetched, so nothing was saved. Please try again later.',
 };
 
 // A members list takes its conversion rate from the European Commission's server. That
@@ -40,7 +41,10 @@ describe('Currency rates server that does not answer', () => {
 
     beforeEach(() => {
         mock.mockAll();
-        Object.assign(config.conversion_rate_api, { host: `http://127.0.0.1:${silentServer.address().port}`, timeout: 1000 });
+        Object.assign(config.conversion_rate_api, {
+            host: `http://127.0.0.1:${silentServer.address().port}`,
+            timeout: 1000,
+        });
     });
 
     afterEach(async () => {
@@ -49,12 +53,13 @@ describe('Currency rates server that does not answer', () => {
         mock.cleanAll();
     });
 
-    const upload = (event, members = [generator.generateMembersListMember()]) => request({
-        path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
-        method: 'POST',
-        headers: { 'X-Auth-Token': 'blablabla' },
-        body: { currency: 'EU', members }
-    });
+    const upload = (event, members = [generator.generateMembersListMember()]) =>
+        request({
+            path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
+            method: 'POST',
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body: { currency: 'EU', members },
+        });
 
     test('six uploads at once leave the other requests alone, and answer 503 with nothing saved', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
@@ -66,7 +71,11 @@ describe('Currency rates server that does not answer', () => {
             setTimeout(resolve, 200);
         });
         const started = Date.now();
-        const other = await request({ path: '/events/' + event.id, method: 'GET', headers: { 'X-Auth-Token': 'blablabla' } });
+        const other = await request({
+            path: '/events/' + event.id,
+            method: 'GET',
+            headers: { 'X-Auth-Token': 'blablabla' },
+        });
         expect(other.statusCode).toEqual(200);
         expect(Date.now() - started).toBeLessThan(700);
 
@@ -76,24 +85,32 @@ describe('Currency rates server that does not answer', () => {
             expect(res.body).toEqual(UNAVAILABLE);
         }
         expect(await MembersList.count()).toEqual(0);
-    }, 20000);
+    }, 20_000);
 
     test('an edit of a members list answers 503 and keeps the stored list', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         Object.assign(config.conversion_rate_api, originalRates);
-        const stored = await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
-        Object.assign(config.conversion_rate_api, { host: `http://127.0.0.1:${silentServer.address().port}`, timeout: 1000 });
+        const stored = await generator.createMembersList(
+            { body_id: regularUser.bodies[0].id },
+            event,
+        );
+        Object.assign(config.conversion_rate_api, {
+            host: `http://127.0.0.1:${silentServer.address().port}`,
+            timeout: 1000,
+        });
 
-        const res = await upload(event, [generator.generateMembersListMember({ first_name: 'Edited' })]);
+        const res = await upload(event, [
+            generator.generateMembersListMember({ first_name: 'Edited' }),
+        ]);
 
         expect(res.statusCode).toEqual(503);
         expect(res.body).toEqual(UNAVAILABLE);
         expect((await MembersList.findByPk(stored.id)).members).toEqual(stored.members);
-    }, 20000);
+    }, 20_000);
 
     test.each([
         ['a server error', { netError: true }],
-        ['an answer that is no list of rates', { badResponse: true }]
+        ['an answer that is no list of rates', { badResponse: true }],
     ])('the rates server that gives %s answers 503', async (description, conversion) => {
         Object.assign(config.conversion_rate_api, originalRates);
         mock.mockAll({ conversion });
@@ -113,7 +130,7 @@ describe('Currency rates server that does not answer', () => {
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { members: [generator.generateMembersListMember()] }
+            body: { members: [generator.generateMembersListMember()] },
         });
 
         expect(res.statusCode).toEqual(422);

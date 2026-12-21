@@ -41,18 +41,25 @@ describe('Candidates image upload', () => {
         await rimraf(config.images_dir);
     });
 
-    it('should create an upload folder if it doesn\'t exist', async () => {
+    it("should create an upload folder if it doesn't exist", async () => {
         await rimraf(config.images_dir);
 
         await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(fs.existsSync(config.images_dir)).toEqual(true);
@@ -60,14 +67,21 @@ describe('Candidates image upload', () => {
 
     it('should fail if the uploaded file is not an image (by extension)', async () => {
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/invalid_image.txt'
-                }
-            }
+                    path: './test/assets/invalid_image.txt',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -78,15 +92,22 @@ describe('Candidates image upload', () => {
 
     it('should fail if the uploaded file is not an image (by content)', async () => {
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
                     path: './test/assets/invalid_image.txt',
-                    filename: 'image.jpg'
-                }
-            }
+                    filename: 'image.jpg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -95,12 +116,19 @@ describe('Candidates image upload', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    it('should fail the \'image\' field is not specified', async () => {
+    it("should fail the 'image' field is not specified", async () => {
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: {}
+            files: {},
         });
 
         expect(res.statusCode).toEqual(422);
@@ -109,16 +137,23 @@ describe('Candidates image upload', () => {
         expect(res.body.message).toEqual('No image is specified.');
     });
 
-    it('should upload a file if it\'s valid', async () => {
+    it("should upload a file if it's valid", async () => {
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image_2.Png'
-                }
-            }
+                    path: './test/assets/valid_image_2.Png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -132,7 +167,7 @@ describe('Candidates image upload', () => {
             '..',
             '..',
             config.images_dir,
-            res.body.data.image.frontend_path
+            res.body.data.image.frontend_path,
         );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
@@ -140,14 +175,21 @@ describe('Candidates image upload', () => {
     it('should remove the old file', async () => {
         // Uploading
         const firstRequest = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -157,19 +199,26 @@ describe('Candidates image upload', () => {
             '..',
             '..',
             config.images_dir,
-            firstRequest.body.data.image.frontend_path
+            firstRequest.body.data.image.frontend_path,
         );
         const oldImgId = firstRequest.body.data.image.id;
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -187,14 +236,21 @@ describe('Candidates image upload', () => {
     it('should fail if no permissions', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -206,14 +262,21 @@ describe('Candidates image upload', () => {
     it('should not crash when the file deletion cannot be done', async () => {
         // Uploading
         const firstRequest = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -223,19 +286,26 @@ describe('Candidates image upload', () => {
             '..',
             '..',
             config.images_dir,
-            firstRequest.body.data.image.frontend_path
+            firstRequest.body.data.image.frontend_path,
         );
         await fs.promises.unlink(oldImgPath);
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -243,17 +313,25 @@ describe('Candidates image upload', () => {
         expect(res.body).toHaveProperty('data');
     });
 
-    const listUploadedFiles = () => (fs.existsSync(config.images_dir) ? fs.readdirSync(config.images_dir) : []);
+    const listUploadedFiles = () =>
+        fs.existsSync(config.images_dir) ? fs.readdirSync(config.images_dir) : [];
 
     it('should refuse the upload before storing anything if no permissions', async () => {
         const imagesBefore = await Image.count();
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { path: './test/assets/valid_image.png' } }
+            files: { image: { path: './test/assets/valid_image.png' } },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -264,10 +342,17 @@ describe('Candidates image upload', () => {
     it('should not leave a file with malformed content on disk', async () => {
         const imagesBefore = await Image.count();
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { path: './test/assets/invalid_image.txt', filename: 'image.jpg' } }
+            files: { image: { path: './test/assets/invalid_image.txt', filename: 'image.jpg' } },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -278,11 +363,18 @@ describe('Candidates image upload', () => {
 
     it('should return 422 if the form has fields but no file', async () => {
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {},
-            fields: { some_field: 'value' }
+            fields: { some_field: 'value' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -294,18 +386,26 @@ describe('Candidates image upload', () => {
         await candidate.update({ user_id: regularUser.id, status: 'approved' });
 
         const upload = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                candidate.id +
+                '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { path: './test/assets/valid_image.png' } }
+            files: { image: { path: './test/assets/valid_image.png' } },
         });
         expect(upload.statusCode).toEqual(200);
 
-        const get = (suffix) => request({
-            path: '/events/' + event.id + '/positions' + suffix,
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const get = (suffix) =>
+            request({
+                path: '/events/' + event.id + '/positions' + suffix,
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         const single = await get('/' + position.id + '/candidates/' + candidate.id);
         expect(single.statusCode).toEqual(200);
@@ -318,19 +418,29 @@ describe('Candidates image upload', () => {
         for (const suffix of ['/all', '/approved']) {
             const positions = await get(suffix);
             expect(positions.statusCode).toEqual(200);
-            expect(Object.keys(positions.body.data[0].candidates[0].image).sort()).toEqual(IMAGE_FIELDS);
+            expect(Object.keys(positions.body.data[0].candidates[0].image).sort()).toEqual(
+                IMAGE_FIELDS,
+            );
         }
     });
 
     describe('who may upload the image of a candidature', () => {
         const MANAGE = 'global:manage_candidates:agora';
 
-        const upload = (candidateId, targetEvent = event, targetPosition = position) => request({
-            path: '/events/' + targetEvent.id + '/positions/' + targetPosition.id + '/candidates/' + candidateId + '/image',
-            method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { path: './test/assets/valid_image.png' } }
-        });
+        const upload = (candidateId, targetEvent = event, targetPosition = position) =>
+            request({
+                path:
+                    '/events/' +
+                    targetEvent.id +
+                    '/positions/' +
+                    targetPosition.id +
+                    '/candidates/' +
+                    candidateId +
+                    '/image',
+                method: 'POST',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                files: { image: { path: './test/assets/valid_image.png' } },
+            });
 
         // The images table is not emptied between tests, so the tests count from where they start.
         let imagesBefore;
@@ -345,34 +455,80 @@ describe('Candidates image upload', () => {
         };
 
         test.each([
-            ['lets', 'a candidate without permissions', 'their own pending candidature', [], regularUser.id, 'pending', 200],
-            ['refuses', 'a candidate without permissions', 'their own approved candidature', [], regularUser.id, 'approved', 403],
-            ['refuses', 'a candidate without permissions', 'their own rejected candidature', [], regularUser.id, 'rejected', 403],
-            ['refuses', 'a holder of the permission for another event type', 'the pending candidature of someone else', ['global:manage_candidates:epm', 'global:manage_event:agora'], 1337, 'pending', 403],
-            ['lets', 'a holder of global:manage_candidates:agora alone', 'the approved candidature of someone else', [MANAGE], 1337, 'approved', 200]
-        ])('%s %s upload the image of %s', async (verb, who, what, permissions, userId, status, expected) => {
-            mock.mockAll({ mainPermissions: { permissions } });
-            await candidate.update({ user_id: userId, status });
+            [
+                'lets',
+                'a candidate without permissions',
+                'their own pending candidature',
+                [],
+                regularUser.id,
+                'pending',
+                200,
+            ],
+            [
+                'refuses',
+                'a candidate without permissions',
+                'their own approved candidature',
+                [],
+                regularUser.id,
+                'approved',
+                403,
+            ],
+            [
+                'refuses',
+                'a candidate without permissions',
+                'their own rejected candidature',
+                [],
+                regularUser.id,
+                'rejected',
+                403,
+            ],
+            [
+                'refuses',
+                'a holder of the permission for another event type',
+                'the pending candidature of someone else',
+                ['global:manage_candidates:epm', 'global:manage_event:agora'],
+                1337,
+                'pending',
+                403,
+            ],
+            [
+                'lets',
+                'a holder of global:manage_candidates:agora alone',
+                'the approved candidature of someone else',
+                [MANAGE],
+                1337,
+                'approved',
+                200,
+            ],
+        ])(
+            '%s %s upload the image of %s',
+            async (verb, who, what, permissions, userId, status, expected) => {
+                mock.mockAll({ mainPermissions: { permissions } });
+                await candidate.update({ user_id: userId, status });
 
-            const res = await upload(candidate.id);
+                const res = await upload(candidate.id);
 
-            expect(res.statusCode).toEqual(expected);
-            if (expected === 200) {
-                const image = await Image.findOne({ order: [['id', 'DESC']] });
-                expect(await Image.count()).toEqual(imagesBefore + 1);
-                expect(res.body.data.image.id).toEqual(image.id);
-                expect((await candidate.reload()).image_id).toEqual(image.id);
-                expect(listUploadedFiles()).toEqual([image.file_name]);
-            } else {
-                expect(res.body).toEqual({ success: false, message: 'You cannot edit this candidature.' });
-                expect((await candidate.reload()).image_id).toEqual(null);
-                await nothingStored();
-            }
-        });
+                expect(res.statusCode).toEqual(expected);
+                if (expected === 200) {
+                    const image = await Image.findOne({ order: [['id', 'DESC']] });
+                    expect(await Image.count()).toEqual(imagesBefore + 1);
+                    expect(res.body.data.image.id).toEqual(image.id);
+                    expect((await candidate.reload()).image_id).toEqual(image.id);
+                    expect(listUploadedFiles()).toEqual([image.file_name]);
+                } else {
+                    expect(res.body).toEqual({
+                        success: false,
+                        message: 'You cannot edit this candidature.',
+                    });
+                    expect((await candidate.reload()).image_id).toEqual(null);
+                    await nothingStored();
+                }
+            },
+        );
 
         test.each([
             ['an unknown candidate', '2147483647', 404, 'Candidate is not found.'],
-            ['a candidate id that is not a number', 'abc', 400, 'The candidate ID is invalid.']
+            ['a candidate id that is not a number', 'abc', 400, 'The candidate ID is invalid.'],
         ])('stores no file for %s', async (description, candidateId, status, message) => {
             const res = await upload(candidateId);
 
@@ -381,17 +537,28 @@ describe('Candidates image upload', () => {
             await nothingStored();
         });
 
-        test.each(['epm', 'spm'])('answers 400 for an %s event and stores no file', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] } });
-            const otherEvent = await generator.createEvent({ type });
-            const otherPosition = await generator.createPosition({}, otherEvent);
-            const otherCandidate = await generator.createCandidate({ user_id: regularUser.id }, otherPosition);
+        test.each(['epm', 'spm'])(
+            'answers 400 for an %s event and stores no file',
+            async (type) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] },
+                });
+                const otherEvent = await generator.createEvent({ type });
+                const otherPosition = await generator.createPosition({}, otherEvent);
+                const otherCandidate = await generator.createCandidate(
+                    { user_id: regularUser.id },
+                    otherPosition,
+                );
 
-            const res = await upload(otherCandidate.id, otherEvent, otherPosition);
+                const res = await upload(otherCandidate.id, otherEvent, otherPosition);
 
-            expect(res.statusCode).toEqual(400);
-            expect(res.body).toEqual({ success: false, message: 'You can only access memberslist for Agora.' });
-            await nothingStored();
-        });
+                expect(res.statusCode).toEqual(400);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You can only access memberslist for Agora.',
+                });
+                await nothingStored();
+            },
+        );
     });
 });

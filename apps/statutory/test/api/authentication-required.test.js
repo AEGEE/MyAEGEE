@@ -19,22 +19,24 @@ const {
     Plenary,
     Attendance,
     QuestionLine,
-    Question
+    Question,
 } = require('../../models');
 
 // Every operation of openapi.yaml, by what its `security` says. Statutory passes the token
 // on to core without looking at it, so a missing token and a rejected one are the same
 // case: core answers 401 on all four calls statutory makes with it.
-const withAuth = (auth) => operations
-    .filter((operation) => operation.auth === auth)
-    .map((operation) => [`${operation.method} ${operation.template}`, operation]);
+const withAuth = (auth) =>
+    operations
+        .filter((operation) => operation.auth === auth)
+        .map((operation) => [`${operation.method} ${operation.template}`, operation]);
 
-const rejectedToken = () => mock.mockAll({
-    core: { unauthorized: true },
-    mainPermissions: { unauthorized: true },
-    approvePermissions: { unauthorized: true },
-    memberslistPermissions: { unauthorized: true }
-});
+const rejectedToken = () =>
+    mock.mockAll({
+        core: { unauthorized: true },
+        mainPermissions: { unauthorized: true },
+        approvePermissions: { unauthorized: true },
+        memberslistPermissions: { unauthorized: true },
+    });
 
 // What the service stores, to show that a refused request changed nothing.
 const models = {
@@ -50,12 +52,12 @@ const models = {
     Plenary,
     Attendance,
     QuestionLine,
-    Question
+    Question,
 };
 
 const snapshot = async () => {
     const stored = {
-        files: fs.existsSync(config.images_dir) ? fs.readdirSync(config.images_dir).sort() : []
+        files: fs.existsSync(config.images_dir) ? fs.readdirSync(config.images_dir).sort() : [],
     };
     for (const [name, model] of Object.entries(models)) {
         stored[name] = await model.findAll({ order: [['id', 'ASC']], raw: true });
@@ -88,10 +90,11 @@ describe('Authentication required', () => {
     });
 
     test('leaves only the health check, the metrics and the public pages of an event open', () => {
-        const open = (auth) => operations
-            .filter((operation) => operation.auth === auth)
-            .map((operation) => operation.operationId)
-            .sort();
+        const open = (auth) =>
+            operations
+                .filter((operation) => operation.auth === auth)
+                .map((operation) => operation.operationId)
+                .sort();
 
         expect(open('none')).toEqual(['getHealthcheck', 'getMetrics', 'getRequestMetrics']);
         expect(open('optional')).toEqual([
@@ -99,28 +102,39 @@ describe('Authentication required', () => {
             'getCandidateFields',
             'getEvent',
             'getIncomingApplicationFields',
-            'listEvents'
+            'listEvents',
         ]);
     });
 
-    test.each(withAuth('required'))('%s answers 401 when core rejects the token and stores nothing', async (_, operation) => {
-        const { mailerStub } = rejectedToken();
-        const before = await snapshot();
+    test.each(withAuth('required'))(
+        '%s answers 401 when core rejects the token and stores nothing',
+        async (_, operation) => {
+            const { mailerStub } = rejectedToken();
+            const before = await snapshot();
 
-        const res = await requestFor(operation, fixtures, { headers: { 'X-Auth-Token': 'rejected' } });
+            const res = await requestFor(operation, fixtures, {
+                headers: { 'X-Auth-Token': 'rejected' },
+            });
 
-        expect(res.statusCode).toEqual(401);
-        expect(res.body).toEqual({ success: false, message: 'Error fetching data: user is not authenticated.' });
-        expect(mailerStub.isDone()).toEqual(false);
-        expect(await snapshot()).toEqual(before);
-    });
+            expect(res.statusCode).toEqual(401);
+            expect(res.body).toEqual({
+                success: false,
+                message: 'Error fetching data: user is not authenticated.',
+            });
+            expect(mailerStub.isDone()).toEqual(false);
+            expect(await snapshot()).toEqual(before);
+        },
+    );
 
-    test.each(withAuth('optional'))('%s answers 200 to an anonymous caller', async (_, operation) => {
-        rejectedToken();
+    test.each(withAuth('optional'))(
+        '%s answers 200 to an anonymous caller',
+        async (_, operation) => {
+            rejectedToken();
 
-        const res = await requestFor(operation, fixtures, { headers: {} });
+            const res = await requestFor(operation, fixtures, { headers: {} });
 
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.success).toEqual(true);
-    });
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.success).toEqual(true);
+        },
+    );
 });

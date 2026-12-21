@@ -14,7 +14,7 @@ describe('Bugsnag client', () => {
             start = jest.fn().mockReturnValue({});
             jest.doMock('@bugsnag/js', () => ({ start }));
 
-            require('../../lib/bugsnag'); // eslint-disable-line global-require
+            require('../../lib/bugsnag'); // oxlint-disable-line global-require
         });
 
         return start.mock.calls[0][0];

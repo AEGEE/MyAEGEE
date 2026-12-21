@@ -5,18 +5,20 @@ const INDEXES = [
     ['users', 'email'],
     ['users', 'username'],
     ['users', 'gsuite_id'],
-    ['bodies', 'code']
+    ['bodies', 'code'],
 ];
 
 module.exports = {
     up: async (queryInterface) => {
         for (const [table, column] of INDEXES) {
-            await queryInterface.sequelize.query(`CREATE INDEX IF NOT EXISTS ${table}_lower_${column} ON ${table} (lower(${column}))`);
+            await queryInterface.sequelize.query(
+                `CREATE INDEX IF NOT EXISTS ${table}_lower_${column} ON ${table} (lower(${column}))`,
+            );
         }
     },
     down: async (queryInterface) => {
         for (const [table, column] of INDEXES) {
             await queryInterface.sequelize.query(`DROP INDEX IF EXISTS ${table}_lower_${column}`);
         }
-    }
+    },
 };

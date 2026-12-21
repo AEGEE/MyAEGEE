@@ -31,7 +31,10 @@ describe('Applications creation', () => {
     });
 
     test('should return 403 when user has an active event application ban', async () => {
-        mock.mockAll({ core: { eventApplicationBanned: true }, mainPermissions: { noPermissions: true } });
+        mock.mockAll({
+            core: { eventApplicationBanned: true },
+            mainPermissions: { noPermissions: true },
+        });
         const event = await generator.createEvent({ applications: [] });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -40,9 +43,12 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateApplication({
-                body_id: regularUser.bodies[0].id
-            }, event)
+            body: generator.generateApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                },
+                event,
+            ),
         });
 
         tk.reset();
@@ -62,9 +68,12 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateApplication({
-                body_id: regularUser.bodies[0].id
-            }, event)
+            body: generator.generateApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                },
+                event,
+            ),
         });
 
         tk.reset();
@@ -80,9 +89,12 @@ describe('Applications creation', () => {
         mock.mockAll({ mainPermissions: { applyPermissions: true } });
 
         const event = await generator.createEvent({ applications: [], type: 'agora' });
-        const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id
-        }, event);
+        const application = generator.generateApplication(
+            {
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
         tk.travel(moment(event.application_period_ends).add(5, 'minutes').toDate());
 
@@ -90,7 +102,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -106,9 +118,12 @@ describe('Applications creation', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ applications: [] });
-        const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id
-        }, event);
+        const application = generator.generateApplication(
+            {
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
         tk.travel(moment(event.application_period_starts).subtract(5, 'minutes').toDate());
 
@@ -116,7 +131,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -133,11 +148,11 @@ describe('Applications creation', () => {
         const application = generator.generateApplication({
             user_id: regularUser.id,
             body_id: regularUser.bodies[0].id,
-            answers: ['Test']
+            answers: ['Test'],
         });
         const event = await generator.createEvent({
             applications: [application],
-            questions: [generator.generateQuestionForEvent({ type: 'string' })]
+            questions: [generator.generateQuestionForEvent({ type: 'string' })],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -146,7 +161,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -160,11 +175,13 @@ describe('Applications creation', () => {
     test('should return 422 if questions amount is not the same as answers amount', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
-        const event = await generator.createEvent({ questions: [generator.generateQuestionForEvent()] });
+        const event = await generator.createEvent({
+            questions: [generator.generateQuestionForEvent()],
+        });
         const application = generator.generateApplication({
             answers: [],
             body_id: regularUser.bodies[0].id,
-            user_id: null
+            user_id: null,
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -173,7 +190,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -188,9 +205,12 @@ describe('Applications creation', () => {
     test('should return 422 if questions amount if the answers are not set', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
-        const event = await generator.createEvent({ questions: [generator.generateQuestionForEvent()], applications: [] });
+        const event = await generator.createEvent({
+            questions: [generator.generateQuestionForEvent()],
+            applications: [],
+        });
         const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id
+            body_id: regularUser.bodies[0].id,
         });
         delete application.user_id;
         delete application.answers;
@@ -201,7 +221,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -216,11 +236,14 @@ describe('Applications creation', () => {
     test('should return 422 if some of answers are empty', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
-        const event = await generator.createEvent({ questions: [generator.generateQuestionForEvent()], applications: [] });
+        const event = await generator.createEvent({
+            questions: [generator.generateQuestionForEvent()],
+            applications: [],
+        });
         const application = generator.generateApplication({
             user_id: regularUser.id,
             body_id: regularUser.bodies[0].id,
-            answers: ['']
+            answers: [''],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -229,7 +252,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -244,11 +267,14 @@ describe('Applications creation', () => {
     test('should return 422 if answers is not an array', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
-        const event = await generator.createEvent({ questions: [generator.generateQuestionForEvent()], applications: [] });
+        const event = await generator.createEvent({
+            questions: [generator.generateQuestionForEvent()],
+            applications: [],
+        });
         const application = generator.generateApplication({
             user_id: regularUser.id,
             body_id: regularUser.bodies[0].id,
-            answers: 'Totally not an array.'
+            answers: 'Totally not an array.',
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -257,7 +283,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -273,9 +299,12 @@ describe('Applications creation', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ applications: [] });
-        const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id
-        }, event);
+        const application = generator.generateApplication(
+            {
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
         application.status = 'accepted';
         application.participant_type = 'envoy';
@@ -291,7 +320,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -318,11 +347,14 @@ describe('Applications creation', () => {
         // An EPM, as the server sets the memberslist fields itself for an Agora.
         const event = await generator.createEvent({ type: 'epm', applications: [] });
         const otherEvent = await generator.createEvent({ type: 'epm', applications: [] });
-        const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id
-        }, event);
+        const application = generator.generateApplication(
+            {
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
-        application.id = 123456;
+        application.id = 123_456;
         application.event_id = otherEvent.id;
         application.user_id = regularUser.id + 1000;
         application.body_name = 'Some other body name';
@@ -338,7 +370,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -376,9 +408,12 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateApplication({
-                body_id: 1337
-            }, event)
+            body: generator.generateApplication(
+                {
+                    body_id: 1337,
+                },
+                event,
+            ),
         });
 
         tk.reset();
@@ -394,11 +429,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'text' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: [true]
+            answers: [true],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -407,7 +442,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -424,11 +459,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'text' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: ['']
+            answers: [''],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -437,7 +472,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -454,11 +489,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'number' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: ['NaN']
+            answers: ['NaN'],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -467,7 +502,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -484,11 +519,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'select', values: ['valid'] })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: ['invalid']
+            answers: ['invalid'],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -497,7 +532,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -514,11 +549,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: ['invalid']
+            answers: ['invalid'],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -527,7 +562,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -544,11 +579,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'text' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: ['test']
+            answers: ['test'],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -557,7 +592,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -573,11 +608,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'number' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: [3]
+            answers: [3],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -586,7 +621,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -602,11 +637,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'select', values: ['valid'] })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: ['valid']
+            answers: ['valid'],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -615,7 +650,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -631,11 +666,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'checkbox', required: true })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: [false]
+            answers: [false],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -644,7 +679,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -661,11 +696,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'checkbox', required: false })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: [true]
+            answers: [true],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -674,7 +709,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -688,27 +723,26 @@ describe('Applications creation', () => {
     test('should fail if user_id is not a number', async () => {
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-            applications: []
+            applications: [],
         });
-        const applicationPromise = generator.createApplication({
-            body_id: regularUser.bodies[0].id,
-            answers: [true],
-            user_id: 'invalid'
-        }, event);
+        const applicationPromise = generator.createApplication(
+            {
+                body_id: regularUser.bodies[0].id,
+                answers: [true],
+                user_id: 'invalid',
+            },
+            event,
+        );
 
         expect.assertions(1);
         try {
             await applicationPromise;
-        } catch (err) {
+        } catch {
             expect(1).toEqual(1);
         }
     });
 
-    const requiredFields = [
-        'nationality',
-        'number_of_events_visited',
-        'meals'
-    ];
+    const requiredFields = ['nationality', 'number_of_events_visited', 'meals'];
 
     for (const field of requiredFields) {
         test(`should return 422 if ${field} is not set`, async () => {
@@ -716,11 +750,11 @@ describe('Applications creation', () => {
 
             const event = await generator.createEvent({
                 questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-                applications: []
+                applications: [],
             });
             const application = generator.generateApplication({
                 body_id: regularUser.bodies[0].id,
-                answers: [true]
+                answers: [true],
             });
             delete application[field];
 
@@ -730,7 +764,7 @@ describe('Applications creation', () => {
                 path: '/events/' + event.id + '/applications/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application
+                body: application,
             });
 
             tk.reset();
@@ -747,11 +781,11 @@ describe('Applications creation', () => {
 
             const event = await generator.createEvent({
                 questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-                applications: []
+                applications: [],
             });
             const application = generator.generateApplication({
                 body_id: regularUser.bodies[0].id,
-                answers: [true]
+                answers: [true],
             });
             application[field] = '';
 
@@ -761,7 +795,7 @@ describe('Applications creation', () => {
                 path: '/events/' + event.id + '/applications/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application
+                body: application,
             });
 
             tk.reset();
@@ -779,11 +813,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: [true]
+            answers: [true],
         });
         application.number_of_events_visited = false;
 
@@ -793,7 +827,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -810,11 +844,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: [true]
+            answers: [true],
         });
         application.number_of_events_visited = -1;
 
@@ -824,7 +858,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -841,11 +875,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: [true]
+            answers: [true],
         });
         application.meals = 'gluten-free';
 
@@ -855,7 +889,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -873,12 +907,15 @@ describe('Applications creation', () => {
         const event = await generator.createEvent({
             vegetarian: true,
             questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-            applications: []
+            applications: [],
         });
-        const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id,
-            answers: [true]
-        }, event);
+        const application = generator.generateApplication(
+            {
+                body_id: regularUser.bodies[0].id,
+                answers: [true],
+            },
+            event,
+        );
         application.meals = 'Meat-eater';
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -887,7 +924,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -903,11 +940,14 @@ describe('Applications creation', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ vegetarian: true, applications: [] });
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            body_id: regularUser.bodies[0].id,
-            meals: 'Vegetarian'
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                body_id: regularUser.bodies[0].id,
+                meals: 'Vegetarian',
+            },
+            event,
+        );
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
 
@@ -915,7 +955,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/me',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { meals: 'Meat-eater' }
+            body: { meals: 'Meat-eater' },
         });
 
         tk.reset();
@@ -938,7 +978,7 @@ describe('Applications creation', () => {
         'visa_street_and_house',
         'visa_postal_code',
         'visa_city',
-        'visa_country'
+        'visa_country',
     ];
 
     for (const visaField of visaFields) {
@@ -947,11 +987,11 @@ describe('Applications creation', () => {
 
             const event = await generator.createEvent({
                 questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-                applications: []
+                applications: [],
             });
             const application = generator.generateApplication({
                 body_id: regularUser.bodies[0].id,
-                answers: [true]
+                answers: [true],
             });
             delete application[visaField];
 
@@ -961,7 +1001,7 @@ describe('Applications creation', () => {
                 path: '/events/' + event.id + '/applications/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application
+                body: application,
             });
 
             tk.reset();
@@ -978,11 +1018,11 @@ describe('Applications creation', () => {
 
             const event = await generator.createEvent({
                 questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-                applications: []
+                applications: [],
             });
             const application = generator.generateApplication({
                 body_id: regularUser.bodies[0].id,
-                answers: [true]
+                answers: [true],
             });
             application[visaField] = null;
 
@@ -992,7 +1032,7 @@ describe('Applications creation', () => {
                 path: '/events/' + event.id + '/applications/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application
+                body: application,
             });
 
             tk.reset();
@@ -1009,11 +1049,11 @@ describe('Applications creation', () => {
 
             const event = await generator.createEvent({
                 questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-                applications: []
+                applications: [],
             });
             const application = generator.generateApplication({
                 body_id: regularUser.bodies[0].id,
-                answers: [true]
+                answers: [true],
             });
             application[visaField] = false;
 
@@ -1023,7 +1063,7 @@ describe('Applications creation', () => {
                 path: '/events/' + event.id + '/applications/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application
+                body: application,
             });
 
             tk.reset();
@@ -1040,11 +1080,11 @@ describe('Applications creation', () => {
 
             const event = await generator.createEvent({
                 questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-                applications: []
+                applications: [],
             });
             const application = generator.generateApplication({
                 body_id: regularUser.bodies[0].id,
-                answers: [true]
+                answers: [true],
             });
             application[visaField] = '';
 
@@ -1054,7 +1094,7 @@ describe('Applications creation', () => {
                 path: '/events/' + event.id + '/applications/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application
+                body: application,
             });
 
             tk.reset();
@@ -1070,50 +1110,61 @@ describe('Applications creation', () => {
     // The application is saved first. The mails about it are sent afterwards: when one
     // cannot be sent, the application stays, the member gets it back, and the failure is
     // logged with the ids and the template (no addresses) and counted.
-    test.each(MAIL_FAILURES)('should save the application and answer 200 when %s', async (description, failure) => {
-        mock.mockAll({ mainPermissions: { noPermissions: true }, ...failure });
-        const log = spyOnMailFailures();
+    test.each(MAIL_FAILURES)(
+        'should save the application and answer 200 when %s',
+        async (description, failure) => {
+            mock.mockAll({ mainPermissions: { noPermissions: true }, ...failure });
+            const log = spyOnMailFailures();
 
-        const event = await generator.createEvent({
-            questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-            applications: []
-        });
-        const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id,
-            answers: [true]
-        });
+            const event = await generator.createEvent({
+                questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
+                applications: [],
+            });
+            const application = generator.generateApplication({
+                body_id: regularUser.bodies[0].id,
+                answers: [true],
+            });
 
-        tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
+            tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
 
-        const res = await request({
-            path: '/events/' + event.id + '/applications/',
-            method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
-        });
+            const res = await request({
+                path: '/events/' + event.id + '/applications/',
+                method: 'POST',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body: application,
+            });
 
-        tk.reset();
+            tk.reset();
 
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.success).toEqual(true);
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.success).toEqual(true);
 
-        const applications = await Application.findAll({ where: { event_id: event.id } });
-        expect(applications.length).toEqual(1);
-        expect(res.body.data.id).toEqual(applications[0].id);
+            const applications = await Application.findAll({ where: { event_id: event.id } });
+            expect(applications.length).toEqual(1);
+            expect(res.body.data.id).toEqual(applications[0].id);
 
-        const templates = failure.mailer
-            ? ['statutory_applied.html', 'statutory_board_applied.html']
-            : ['statutory_board_applied.html'];
-        expect(log.entries().map((entry) => entry.template).sort()).toEqual(templates);
-        for (const entry of log.entries()) {
-            expect(entry).toMatchObject({ application_id: applications[0].id, event_id: event.id });
-        }
-        expect(log.text()).not.toContain(regularUser.notification_email);
+            const templates = failure.mailer
+                ? ['statutory_applied.html', 'statutory_board_applied.html']
+                : ['statutory_board_applied.html'];
+            expect(
+                log
+                    .entries()
+                    .map((entry) => entry.template)
+                    .sort(),
+            ).toEqual(templates);
+            for (const entry of log.entries()) {
+                expect(entry).toMatchObject({
+                    application_id: applications[0].id,
+                    event_id: event.id,
+                });
+            }
+            expect(log.text()).not.toContain(regularUser.notification_email);
 
-        for (const template of templates) {
-            expect(await countFailedMails(template)).toBeGreaterThanOrEqual(1);
-        }
-    });
+            for (const template of templates) {
+                expect(await countFailedMails(template)).toBeGreaterThanOrEqual(1);
+            }
+        },
+    );
 
     test('should skip sending mails to board if there is no board', async () => {
         mock.mockAll({
@@ -1123,11 +1174,11 @@ describe('Applications creation', () => {
 
         const event = await generator.createEvent({
             questions: [generator.generateQuestionForEvent({ type: 'checkbox' })],
-            applications: []
+            applications: [],
         });
         const application = generator.generateApplication({
             body_id: regularUser.bodies[0].id,
-            answers: [true]
+            answers: [true],
         });
 
         tk.travel(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -1136,7 +1187,7 @@ describe('Applications creation', () => {
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         tk.reset();
@@ -1148,20 +1199,28 @@ describe('Applications creation', () => {
     });
 
     describe('should update is_on_memberslist for user', () => {
-        test('should set is_on_memberslist = true if there\'s an ID match', async () => {
+        test("should set is_on_memberslist = true if there's an ID match", async () => {
             const event = await generator.createEvent({ type: 'agora' });
-            await generator.createMembersList({
-                body_id: regularUser.bodies[0].id,
-                members: [generator.generateMembersListMember({
-                    user_id: regularUser.id,
-                    first_name: 'testing',
-                    last_name: 'stuff'
-                })]
-            }, event);
+            await generator.createMembersList(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    members: [
+                        generator.generateMembersListMember({
+                            user_id: regularUser.id,
+                            first_name: 'testing',
+                            last_name: 'stuff',
+                        }),
+                    ],
+                },
+                event,
+            );
 
-            const application = generator.generateApplication({
-                body_id: regularUser.bodies[0].id
-            }, event);
+            const application = generator.generateApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                },
+                event,
+            );
 
             tk.travel(moment(event.application_period_starts).subtract(5, 'minutes').toDate());
 
@@ -1169,7 +1228,7 @@ describe('Applications creation', () => {
                 path: '/events/' + event.id + '/applications/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application
+                body: application,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1180,20 +1239,28 @@ describe('Applications creation', () => {
             expect(applicationFromDb.is_on_memberslist).toEqual(true);
         });
 
-        test('should set is_on_memberslist = false if there\'s the first/last name match', async () => {
+        test("should set is_on_memberslist = false if there's the first/last name match", async () => {
             const event = await generator.createEvent({ type: 'agora' });
-            await generator.createMembersList({
-                body_id: regularUser.bodies[0].id,
-                members: [generator.generateMembersListMember({
-                    user_id: 300,
-                    first_name: regularUser.first_name,
-                    last_name: regularUser.last_name
-                })]
-            }, event);
+            await generator.createMembersList(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    members: [
+                        generator.generateMembersListMember({
+                            user_id: 300,
+                            first_name: regularUser.first_name,
+                            last_name: regularUser.last_name,
+                        }),
+                    ],
+                },
+                event,
+            );
 
-            const application = generator.generateApplication({
-                body_id: regularUser.bodies[0].id
-            }, event);
+            const application = generator.generateApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                },
+                event,
+            );
 
             tk.travel(moment(event.application_period_starts).subtract(5, 'minutes').toDate());
 
@@ -1201,7 +1268,7 @@ describe('Applications creation', () => {
                 path: '/events/' + event.id + '/applications/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application
+                body: application,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1219,15 +1286,18 @@ describe('Applications creation', () => {
         // user with ID 2 applied first => statutory_id === XXX-0001
         // current user (with ID 1) applied second => statutory_id === XXX-0002
         const firstApplication = await generator.createApplication({ user_id: 2 }, event);
-        const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id,
-        }, event);
+        const application = generator.generateApplication(
+            {
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -1235,7 +1305,9 @@ describe('Applications creation', () => {
         expect(res.body).not.toHaveProperty('errors');
         expect(res.body).toHaveProperty('data');
 
-        expect(firstApplication.statutory_id).toEqual(event.id.toString().padStart(3, '0') + '-0001');
+        expect(firstApplication.statutory_id).toEqual(
+            event.id.toString().padStart(3, '0') + '-0001',
+        );
         expect(res.body.data.statutory_id).toEqual(event.id.toString().padStart(3, '0') + '-0002');
     });
 
@@ -1255,14 +1327,19 @@ describe('Applications creation', () => {
     test('should give different statutory_id to concurrent applications', async () => {
         const event = await generator.createEvent({ applications: [] });
 
-        const applications = await Promise.all([2, 3].map((userId) => sequelize.transaction((t) => Application.create(
-            generator.generateApplication({ user_id: userId }, event),
-            { transaction: t }
-        ))));
+        const applications = await Promise.all(
+            [2, 3].map((userId) =>
+                sequelize.transaction((t) =>
+                    Application.create(generator.generateApplication({ user_id: userId }, event), {
+                        transaction: t,
+                    }),
+                ),
+            ),
+        );
 
         expect(applications.map((application) => application.statutory_id).sort()).toEqual([
             event.id.toString().padStart(3, '0') + '-0001',
-            event.id.toString().padStart(3, '0') + '-0002'
+            event.id.toString().padStart(3, '0') + '-0002',
         ]);
     });
 
@@ -1274,18 +1351,21 @@ describe('Applications creation', () => {
             delegate: 0,
             observer: 0,
             visitor: 0,
-            envoy: 0
+            envoy: 0,
         });
 
-        const application = generator.generateApplication({
-            body_id: regularUser.bodies[0].id,
-        }, event);
+        const application = generator.generateApplication(
+            {
+                body_id: regularUser.bodies[0].id,
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: application
+            body: application,
         });
 
         expect(res.statusCode).toEqual(403);
@@ -1294,20 +1374,44 @@ describe('Applications creation', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    const apply = (event, fields = {}) => request({
-        path: '/events/' + event.id + '/applications',
-        method: 'POST',
-        headers: { 'X-Auth-Token': 'blablabla' },
-        body: { ...generator.generateApplication({ body_id: regularUser.bodies[0].id }, event), ...fields }
-    });
+    const apply = (event, fields = {}) =>
+        request({
+            path: '/events/' + event.id + '/applications',
+            method: 'POST',
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body: {
+                ...generator.generateApplication({ body_id: regularUser.bodies[0].id }, event),
+                ...fields,
+            },
+        });
 
     // Members apply during the application period, both ends included.
     describe('the application period', () => {
         test.each([
-            ['refuses an application 1 ms before the period starts', 'application_period_starts', -1, 403],
-            ['accepts an application exactly when the period starts (inclusive)', 'application_period_starts', 0, 200],
-            ['accepts an application exactly when the period ends (inclusive)', 'application_period_ends', 0, 200],
-            ['refuses an application 1 ms after the period ends', 'application_period_ends', 1, 403]
+            [
+                'refuses an application 1 ms before the period starts',
+                'application_period_starts',
+                -1,
+                403,
+            ],
+            [
+                'accepts an application exactly when the period starts (inclusive)',
+                'application_period_starts',
+                0,
+                200,
+            ],
+            [
+                'accepts an application exactly when the period ends (inclusive)',
+                'application_period_ends',
+                0,
+                200,
+            ],
+            [
+                'refuses an application 1 ms after the period ends',
+                'application_period_ends',
+                1,
+                403,
+            ],
         ])('%s', async (name, field, offset, status) => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
@@ -1318,10 +1422,14 @@ describe('Applications creation', () => {
 
             expect(res.statusCode).toEqual(status);
             expect(res.body.success).toEqual(status === 200);
-            expect(await Application.count({ where: { event_id: event.id } })).toEqual(status === 200 ? 1 : 0);
+            expect(await Application.count({ where: { event_id: event.id } })).toEqual(
+                status === 200 ? 1 : 0,
+            );
 
             if (status === 403) {
-                expect(res.body.message).toEqual('The deadline for applications has passed or the applications period hasn\'t started yet.');
+                expect(res.body.message).toEqual(
+                    "The deadline for applications has passed or the applications period hasn't started yet.",
+                );
             }
         });
 
@@ -1332,7 +1440,7 @@ describe('Applications creation', () => {
             ['global:manage_applications:epm', 403],
             ['global:manage_incoming:agora', 403],
             ['global:approve_members:agora', 403],
-            ['global:manage_event:agora', 403]
+            ['global:manage_event:agora', 403],
         ])('%s alone answers %i after the period of an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
@@ -1342,7 +1450,9 @@ describe('Applications creation', () => {
             const res = await apply(event);
 
             expect(res.statusCode).toEqual(status);
-            expect(await Application.count({ where: { event_id: event.id } })).toEqual(status === 200 ? 1 : 0);
+            expect(await Application.count({ where: { event_id: event.id } })).toEqual(
+                status === 200 ? 1 : 0,
+            );
         });
     });
 
@@ -1350,20 +1460,21 @@ describe('Applications creation', () => {
     describe('the end of an application ban', () => {
         const banUntil = moment().add(2, 'months').startOf('second');
 
-        const createEventAroundTheEndOfTheBan = () => generator.createEvent({
-            applications: [],
-            application_period_starts: moment(banUntil).subtract(1, 'week').toDate(),
-            application_period_ends: moment(banUntil).add(1, 'week').toDate()
-        });
+        const createEventAroundTheEndOfTheBan = () =>
+            generator.createEvent({
+                applications: [],
+                application_period_starts: moment(banUntil).subtract(1, 'week').toDate(),
+                application_period_ends: moment(banUntil).add(1, 'week').toDate(),
+            });
 
         test.each([
             ['refuses an application 1 ms before the ban ends', -1, 403],
             ['accepts an application exactly when the ban ends (exclusive)', 0, 200],
-            ['accepts an application 1 ms after the ban ended', 1, 200]
+            ['accepts an application 1 ms after the ban ended', 1, 200],
         ])('%s', async (name, offset, status) => {
             mock.mockAll({
                 core: { eventApplicationBanUntil: banUntil.toISOString() },
-                mainPermissions: { noPermissions: true }
+                mainPermissions: { noPermissions: true },
             });
 
             const event = await createEventAroundTheEndOfTheBan();
@@ -1372,38 +1483,45 @@ describe('Applications creation', () => {
             const res = await apply(event);
 
             expect(res.statusCode).toEqual(status);
-            expect(await Application.count({ where: { event_id: event.id } })).toEqual(status === 200 ? 1 : 0);
+            expect(await Application.count({ where: { event_id: event.id } })).toEqual(
+                status === 200 ? 1 : 0,
+            );
 
             if (status === 403) {
-                expect(res.body).toEqual({ success: false, message: 'You are temporarily banned from applying to events.' });
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You are temporarily banned from applying to events.',
+                });
             }
         });
 
-        test.each([
-            'global:apply:agora',
-            'global:manage_applications:agora'
-        ])('refuses a banned holder of %s too', async (permission) => {
-            mock.mockAll({
-                core: { eventApplicationBanUntil: banUntil.toISOString() },
-                mainPermissions: { permissions: [permission] }
-            });
+        test.each(['global:apply:agora', 'global:manage_applications:agora'])(
+            'refuses a banned holder of %s too',
+            async (permission) => {
+                mock.mockAll({
+                    core: { eventApplicationBanUntil: banUntil.toISOString() },
+                    mainPermissions: { permissions: [permission] },
+                });
 
-            // After the application period, when only these permissions let a member apply,
-            // and a week before the ban ends.
-            const event = await generator.createEvent({
-                type: 'agora',
-                applications: [],
-                application_period_starts: moment(banUntil).subtract(3, 'weeks').toDate(),
-                application_period_ends: moment(banUntil).subtract(1, 'week').toDate()
-            });
-            tk.freeze(moment(event.application_period_ends).add(1, 'ms').toDate());
+                // After the application period, when only these permissions let a member apply,
+                // and a week before the ban ends.
+                const event = await generator.createEvent({
+                    type: 'agora',
+                    applications: [],
+                    application_period_starts: moment(banUntil).subtract(3, 'weeks').toDate(),
+                    application_period_ends: moment(banUntil).subtract(1, 'week').toDate(),
+                });
+                tk.freeze(moment(event.application_period_ends).add(1, 'ms').toDate());
 
-            const res = await apply(event);
+                const res = await apply(event);
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual('You are temporarily banned from applying to events.');
-            expect(await Application.count({ where: { event_id: event.id } })).toEqual(0);
-        });
+                expect(res.statusCode).toEqual(403);
+                expect(res.body.message).toEqual(
+                    'You are temporarily banned from applying to events.',
+                );
+                expect(await Application.count({ where: { event_id: event.id } })).toEqual(0);
+            },
+        );
     });
 
     describe('the type of the values', () => {
@@ -1420,7 +1538,7 @@ describe('Applications creation', () => {
         test.each([
             ['a word', 'yes'],
             ['a number other than 0 and 1', 2],
-            ['null', null]
+            ['null', null],
         ])('should return 422 if visa_required is %s', async (description, value) => {
             const event = await createOpenEvent();
 
@@ -1446,7 +1564,7 @@ describe('Applications creation', () => {
                 visa_street_and_house: null,
                 visa_postal_code: null,
                 visa_city: null,
-                visa_country: null
+                visa_country: null,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1456,7 +1574,7 @@ describe('Applications creation', () => {
 
         test.each([
             ['a decimal number', 1.5],
-            ['a number above the largest the column holds', 2147483648]
+            ['a number above the largest the column holds', 2_147_483_648],
         ])('should return 422 if number_of_events_visited is %s', async (description, value) => {
             const event = await createOpenEvent();
 

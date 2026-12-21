@@ -48,27 +48,37 @@ describe('Request bodies', () => {
 
     test('every write with a JSON body is in the sweep', () => {
         expect(jsonWrites.map((op) => op.operationId).sort()).toEqual([
-            'createApplication', 'createEvent', 'setApplicationAttended', 'setApplicationBoardComment',
-            'setApplicationConfirmed', 'setApplicationStatus', 'setEventEuropeanStatus', 'setEventStatus',
-            'updateApplication', 'updateEvent'
+            'createApplication',
+            'createEvent',
+            'setApplicationAttended',
+            'setApplicationBoardComment',
+            'setApplicationConfirmed',
+            'setApplicationStatus',
+            'setEventEuropeanStatus',
+            'setEventStatus',
+            'updateApplication',
+            'updateEvent',
         ]);
     });
 
-    test.each(jsonWrites.map((op) => [`${op.method} ${op.template}`, op]))('%s answers 400 for a list as the body', async (_, op) => {
-        const fixtures = await table.createFixtures();
+    test.each(jsonWrites.map((op) => [`${op.method} ${op.template}`, op]))(
+        '%s answers 400 for a list as the body',
+        async (_, op) => {
+            const fixtures = await table.createFixtures();
 
-        const res = await request({
-            method: op.method,
-            path: table.paths[op.operationId](fixtures),
-            headers: { 'X-Auth-Token': 'foobar' },
-            body: [1, 2]
-        });
+            const res = await request({
+                method: op.method,
+                path: table.paths[op.operationId](fixtures),
+                headers: { 'X-Auth-Token': 'foobar' },
+                body: [1, 2],
+            });
 
-        expect(res.statusCode).toEqual(400);
-        expect(res.body).toEqual({ success: false, message: 'The body should be an object.' });
-        await table.unchanged[op.operationId](fixtures);
-        expect(mails).toEqual([]);
-    });
+            expect(res.statusCode).toEqual(400);
+            expect(res.body).toEqual({ success: false, message: 'The body should be an object.' });
+            await table.unchanged[op.operationId](fixtures);
+            expect(mails).toEqual([]);
+        },
+    );
 
     // Postgres refuses the character U+0000 in a JSON column (500), and a deeply nested body
     // made the validation run out of stack. Both are checked before any route runs, by walking
@@ -81,15 +91,38 @@ describe('Request bodies', () => {
         return body;
     };
     const BAD_BODIES = [
-        ['U+0000 in a string', { questions: [{ description: 'a\u0000b' }] }, 'The body should not contain the character U+0000.'],
-        ['U+0000 in a key', { locations: [{ 'name\u0000': 'x' }] }, 'The body should not contain the character U+0000.'],
-        ['65 levels', { name: nested(64, 'x') }, 'The body is nested too deeply.']
+        [
+            'U+0000 in a string',
+            { questions: [{ description: 'a\u0000b' }] },
+            'The body should not contain the character U+0000.',
+        ],
+        [
+            'U+0000 in a key',
+            { locations: [{ 'name\u0000': 'x' }] },
+            'The body should not contain the character U+0000.',
+        ],
+        ['65 levels', { name: nested(64, 'x') }, 'The body is nested too deeply.'],
     ];
 
-    test.each(jsonWrites.flatMap((op) => BAD_BODIES.map(([name, body, message]) => [`${op.method} ${op.template}`, name, op, body, message])))('%s answers 400 for a body with %s', async (_, _name, op, body, message) => {
+    test.each(
+        jsonWrites.flatMap((op) =>
+            BAD_BODIES.map(([name, body, message]) => [
+                `${op.method} ${op.template}`,
+                name,
+                op,
+                body,
+                message,
+            ]),
+        ),
+    )('%s answers 400 for a body with %s', async (_, _name, op, body, message) => {
         const fixtures = await table.createFixtures();
 
-        const res = await request({ method: op.method, path: table.paths[op.operationId](fixtures), headers: { 'X-Auth-Token': 'foobar' }, body });
+        const res = await request({
+            method: op.method,
+            path: table.paths[op.operationId](fixtures),
+            headers: { 'X-Auth-Token': 'foobar' },
+            body,
+        });
 
         expect(res.statusCode).toEqual(400);
         expect(res.body).toEqual({ success: false, message });
@@ -100,7 +133,12 @@ describe('Request bodies', () => {
     test('takes a body nested 64 levels deep to the route', async () => {
         const event = await generator.createEvent();
 
-        const res = await request({ method: 'PUT', path: '/single/' + event.id, headers: { 'X-Auth-Token': 'foobar' }, body: { name: nested(63, 'x') } });
+        const res = await request({
+            method: 'PUT',
+            path: '/single/' + event.id,
+            headers: { 'X-Auth-Token': 'foobar' },
+            body: { name: nested(63, 'x') },
+        });
 
         expect(res.statusCode).toEqual(422);
         expect(Object.keys(res.body.errors)).toEqual(['name']);
@@ -109,62 +147,106 @@ describe('Request bodies', () => {
     test.each([
         ['POST', '/', 'x'],
         ['PUT', '/single/:id', 'x'],
-        ['PUT', '/single/:id', 'a\u0000b']
-    ])('%s %s answers 400 for a body nested 10,000 levels deep (bottom %j), without running out of stack', async (method, template, bottom) => {
-        const event = await generator.createEvent();
+        ['PUT', '/single/:id', 'a\u0000b'],
+    ])(
+        '%s %s answers 400 for a body nested 10,000 levels deep (bottom %j), without running out of stack',
+        async (method, template, bottom) => {
+            const event = await generator.createEvent();
 
-        const res = await request({
-            method,
-            path: template.replace(':id', event.id),
-            headers: { 'X-Auth-Token': 'foobar', 'Content-Type': 'application/json' },
-            rawBody: `{"name": ${'['.repeat(10000)}${JSON.stringify(bottom)}${']'.repeat(10000)}}`
-        });
+            const res = await request({
+                method,
+                path: template.replace(':id', event.id),
+                headers: { 'X-Auth-Token': 'foobar', 'Content-Type': 'application/json' },
+                rawBody: `{"name": ${'['.repeat(10_000)}${JSON.stringify(bottom)}${']'.repeat(10_000)}}`,
+            });
 
-        expect(res.statusCode).toEqual(400);
-        expect(res.body.message).toEqual('The body is nested too deeply.');
-        expect(JSON.stringify(res.body)).not.toContain('Maximum call stack');
-    });
+            expect(res.statusCode).toEqual(400);
+            expect(res.body.message).toEqual('The body is nested too deeply.');
+            expect(JSON.stringify(res.body)).not.toContain('Maximum call stack');
+        },
+    );
 
     // Body-parser refuses these; they answered 500 with its message.
     const UNREADABLE = [
-        ['over 1 MB', 413, { 'Content-Type': 'application/json' }, () => JSON.stringify({ description: 'a'.repeat(1024 * 1024) })],
-        ['in another charset', 415, { 'Content-Type': 'application/json; charset=latin1' }, () => '{"description": "Changed"}']
+        [
+            'over 1 MB',
+            413,
+            { 'Content-Type': 'application/json' },
+            () => JSON.stringify({ description: 'a'.repeat(1024 * 1024) }),
+        ],
+        [
+            'in another charset',
+            415,
+            { 'Content-Type': 'application/json; charset=latin1' },
+            () => '{"description": "Changed"}',
+        ],
     ];
 
-    test.each(jsonWrites.flatMap((op) => UNREADABLE.map(([name, status, headers, body]) => [`${op.method} ${op.template}`, name, op, status, headers, body])))('%s answers its 4xx for a body %s', async (_, _name, op, status, headers, body) => {
+    test.each(
+        jsonWrites.flatMap((op) =>
+            UNREADABLE.map(([name, status, headers, body]) => [
+                `${op.method} ${op.template}`,
+                name,
+                op,
+                status,
+                headers,
+                body,
+            ]),
+        ),
+    )('%s answers its 4xx for a body %s', async (_, _name, op, status, headers, body) => {
         const fixtures = await table.createFixtures();
 
-        const res = await request({ method: op.method, path: table.paths[op.operationId](fixtures), headers: { 'X-Auth-Token': 'foobar', ...headers }, rawBody: body() });
+        const res = await request({
+            method: op.method,
+            path: table.paths[op.operationId](fixtures),
+            headers: { 'X-Auth-Token': 'foobar', ...headers },
+            rawBody: body(),
+        });
 
         expect(res.statusCode).toEqual(status);
-        expect(res.body).toEqual({ success: false, message: 'The request body could not be read.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'The request body could not be read.',
+        });
         await table.unchanged[op.operationId](fixtures);
         expect(mails).toEqual([]);
     });
 
     test.each([
         ['an unknown encoding', 415, 'br2', Buffer.from('{}')],
-        ['broken gzip', 400, 'gzip', Buffer.from('not gzip at all')]
+        ['broken gzip', 400, 'gzip', Buffer.from('not gzip at all')],
     ])('a body in %s answers %i', async (_name, status, encoding, body) => {
         const event = await generator.createEvent();
 
         const res = await request({
             method: 'PUT',
             path: '/single/' + event.id,
-            headers: { 'X-Auth-Token': 'foobar', 'Content-Type': 'application/json', 'Content-Encoding': encoding },
-            rawBody: body
+            headers: {
+                'X-Auth-Token': 'foobar',
+                'Content-Type': 'application/json',
+                'Content-Encoding': encoding,
+            },
+            rawBody: body,
         });
 
         expect(res.statusCode).toEqual(status);
-        expect(res.body).toEqual({ success: false, message: 'The request body could not be read.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'The request body could not be read.',
+        });
     });
 
     // The edit forms send every long text of an event in one request.
     test('takes an edit of 300 kB', async () => {
         const event = await generator.createEvent();
-        const description = 'Long description. '.repeat(17000);
+        const description = 'Long description. '.repeat(17_000);
 
-        const res = await request({ method: 'PUT', path: '/single/' + event.id, headers: { 'X-Auth-Token': 'foobar' }, body: { description } });
+        const res = await request({
+            method: 'PUT',
+            path: '/single/' + event.id,
+            headers: { 'X-Auth-Token': 'foobar' },
+            body: { description },
+        });
 
         expect(res.statusCode).toEqual(200);
         expect((await Event.findByPk(event.id)).description).toEqual(description);
@@ -173,29 +255,40 @@ describe('Request bodies', () => {
     // The routes read the body without checking that there is one (POST / answered 500).
     test.each([
         ['POST', '/', 403, 'User creating the event should be the organizers.'],
-        ['PUT', '/single/:id', 422, 'No valid field changes requested']
-    ])('%s %s without a body is a request with an empty one', async (method, template, status, message) => {
-        const event = await generator.createEvent();
+        ['PUT', '/single/:id', 422, 'No valid field changes requested'],
+    ])(
+        '%s %s without a body is a request with an empty one',
+        async (method, template, status, message) => {
+            const event = await generator.createEvent();
 
-        const res = await request({ method, path: template.replace(':id', event.id), headers: { 'X-Auth-Token': 'foobar' } });
+            const res = await request({
+                method,
+                path: template.replace(':id', event.id),
+                headers: { 'X-Auth-Token': 'foobar' },
+            });
 
-        expect(res.statusCode).toEqual(status);
-        expect(res.body.message).toEqual(message);
-        expect(await Event.count()).toEqual(1);
-        expect(mails).toEqual([]);
-    });
+            expect(res.statusCode).toEqual(status);
+            expect(res.body.message).toEqual(message);
+            expect(await Event.count()).toEqual(1);
+            expect(mails).toEqual([]);
+        },
+    );
 
     // JSON.parse makes these own keys of the body; Sequelize read them as setters and failed.
-    const PROTOTYPE_KEYS = '"__proto__": {"name": "x"}, "constructor": {"name": "x"}, "prototype": {"name": "x"}';
+    const PROTOTYPE_KEYS =
+        '"__proto__": {"name": "x"}, "constructor": {"name": "x"}, "prototype": {"name": "x"}';
 
     test('a new event ignores __proto__, constructor and prototype in the body', async () => {
-        const event = generator.generateEvent({ organizers: [{ user_id: user.id }], organizing_bodies: [{ body_id: user.bodies[0].id }] });
+        const event = generator.generateEvent({
+            organizers: [{ user_id: user.id }],
+            organizing_bodies: [{ body_id: user.bodies[0].id }],
+        });
 
         const res = await request({
             method: 'POST',
             path: '/',
             headers: { 'X-Auth-Token': 'foobar', 'Content-Type': 'application/json' },
-            rawBody: JSON.stringify(event).replace(/^\{/, `{${PROTOTYPE_KEYS}, `)
+            rawBody: JSON.stringify(event).replace(/^\{/, `{${PROTOTYPE_KEYS}, `),
         });
 
         expect(res.statusCode).toEqual(201);
@@ -209,7 +302,7 @@ describe('Request bodies', () => {
             method: 'PUT',
             path: '/single/' + event.id,
             headers: { 'X-Auth-Token': 'foobar', 'Content-Type': 'application/json' },
-            rawBody: `{${PROTOTYPE_KEYS}, "description": "Changed"}`
+            rawBody: `{${PROTOTYPE_KEYS}, "description": "Changed"}`,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -223,7 +316,7 @@ describe('Request bodies', () => {
             method: 'PUT',
             path: '/single/' + event.id,
             headers: { 'X-Auth-Token': 'foobar', 'Content-Type': 'application/json' },
-            rawBody: '{"__proto__": {"description": "x"}}'
+            rawBody: '{"__proto__": {"description": "x"}}',
         });
 
         expect(res.statusCode).toEqual(422);

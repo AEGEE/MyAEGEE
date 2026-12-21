@@ -35,8 +35,8 @@ describe('Events status editing', () => {
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                status: 'draft'
-            }
+                status: 'draft',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -55,8 +55,8 @@ describe('Events status editing', () => {
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                status: 'published'
-            }
+                status: 'published',
+            },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -71,7 +71,7 @@ describe('Events status editing', () => {
             path: '/events/' + event.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(400);
@@ -86,7 +86,7 @@ describe('Events status editing', () => {
             path: '/events/' + event.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'not-existant' }
+            body: { status: 'not-existant' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -105,7 +105,7 @@ describe('Events status editing', () => {
             path: '/events/' + event.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'published' }
+            body: { status: 'published' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -123,7 +123,7 @@ describe('Events status editing', () => {
             path: '/events/' + event.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'published' }
+            body: { status: 'published' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -141,7 +141,7 @@ describe('Events status editing', () => {
             path: '/events/' + event.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'draft' }
+            body: { status: 'draft' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -153,52 +153,70 @@ describe('Events status editing', () => {
     });
 
     describe('who may publish and unpublish an event', () => {
-        test.each(['agora', 'epm', 'spm'])('should let the holder of global:manage_event:%s alone publish such an event and make it a draft again', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
-            const event = await generator.createEvent({ type, status: 'draft' });
+        test.each(['agora', 'epm', 'spm'])(
+            'should let the holder of global:manage_event:%s alone publish such an event and make it a draft again',
+            async (type) => {
+                mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
+                const event = await generator.createEvent({ type, status: 'draft' });
 
-            const published = await request({
-                path: '/events/' + event.id + '/status',
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status: 'published' }
-            });
+                const published = await request({
+                    path: '/events/' + event.id + '/status',
+                    method: 'PUT',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: { status: 'published' },
+                });
 
-            expect(published.statusCode).toEqual(200);
-            expect(published.body).toEqual({ success: true, message: 'Event status was changed successfully.' });
-            expect((await Event.findByPk(event.id)).status).toEqual('published');
+                expect(published.statusCode).toEqual(200);
+                expect(published.body).toEqual({
+                    success: true,
+                    message: 'Event status was changed successfully.',
+                });
+                expect((await Event.findByPk(event.id)).status).toEqual('published');
 
-            const unpublished = await request({
-                path: '/events/' + event.id + '/status',
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status: 'draft' }
-            });
+                const unpublished = await request({
+                    path: '/events/' + event.id + '/status',
+                    method: 'PUT',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: { status: 'draft' },
+                });
 
-            expect(unpublished.statusCode).toEqual(200);
-            expect((await Event.findByPk(event.id)).status).toEqual('draft');
-        });
+                expect(unpublished.statusCode).toEqual(200);
+                expect((await Event.findByPk(event.id)).status).toEqual('draft');
+            },
+        );
 
         test.each([
             ['agora', ['global:manage_event:epm', 'global:manage_event:spm']],
             ['epm', ['global:manage_event:agora', 'global:manage_event:spm']],
             ['spm', ['global:manage_event:agora', 'global:manage_event:epm']],
-            ['agora', ['global:manage_applications:agora', 'global:manage_incoming:agora', 'global:approve_members:agora']]
-        ])('should refuse to make a published %s a draft for somebody with %j', async (type, permissions) => {
-            mock.mockAll({ mainPermissions: { permissions } });
-            const event = await generator.createEvent({ type, status: 'published' });
+            [
+                'agora',
+                [
+                    'global:manage_applications:agora',
+                    'global:manage_incoming:agora',
+                    'global:approve_members:agora',
+                ],
+            ],
+        ])(
+            'should refuse to make a published %s a draft for somebody with %j',
+            async (type, permissions) => {
+                mock.mockAll({ mainPermissions: { permissions } });
+                const event = await generator.createEvent({ type, status: 'published' });
 
-            const res = await request({
-                path: '/events/' + event.id + '/status',
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status: 'draft' }
-            });
+                const res = await request({
+                    path: '/events/' + event.id + '/status',
+                    method: 'PUT',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: { status: 'draft' },
+                });
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual('You are not allowed to change status for events of this type.');
-            expect((await Event.findByPk(event.id)).status).toEqual('published');
-        });
+                expect(res.statusCode).toEqual(403);
+                expect(res.body.message).toEqual(
+                    'You are not allowed to change status for events of this type.',
+                );
+                expect((await Event.findByPk(event.id)).status).toEqual('published');
+            },
+        );
 
         // The body is looked at before the permission.
         test('should answer 400 without a status, also to somebody without permissions', async () => {
@@ -209,7 +227,7 @@ describe('Events status editing', () => {
                 path: '/events/' + event.id + '/status',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: {}
+                body: {},
             });
 
             expect(res.statusCode).toEqual(400);
@@ -218,45 +236,54 @@ describe('Events status editing', () => {
     });
 
     describe('the status', () => {
-        test.each([null, '', 0, false])('should answer 400 for %p, which counts as no status', async (status) => {
-            const event = await generator.createEvent({ status: 'published' });
+        test.each([null, '', 0, false])(
+            'should answer 400 for %p, which counts as no status',
+            async (status) => {
+                const event = await generator.createEvent({ status: 'published' });
 
-            const res = await request({
-                path: '/events/' + event.id + '/status',
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status }
-            });
+                const res = await request({
+                    path: '/events/' + event.id + '/status',
+                    method: 'PUT',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: { status },
+                });
 
-            expect(res.statusCode).toEqual(400);
-            expect(res.body.message).toEqual('New status is not set.');
-            expect((await Event.findByPk(event.id)).status).toEqual('published');
-        });
+                expect(res.statusCode).toEqual(400);
+                expect(res.body.message).toEqual('New status is not set.');
+                expect((await Event.findByPk(event.id)).status).toEqual('published');
+            },
+        );
 
-        test.each(['PUBLISHED', 'deleted', 5, true, { status: 'draft' }])('should answer 422 for %p', async (status) => {
-            const event = await generator.createEvent({ status: 'published' });
+        test.each(['PUBLISHED', 'deleted', 5, true, { status: 'draft' }])(
+            'should answer 422 for %p',
+            async (status) => {
+                const event = await generator.createEvent({ status: 'published' });
 
-            const res = await request({
-                path: '/events/' + event.id + '/status',
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status }
-            });
+                const res = await request({
+                    path: '/events/' + event.id + '/status',
+                    method: 'PUT',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: { status },
+                });
 
-            expect(res.statusCode).toEqual(422);
-            expect(Object.keys(res.body.errors)).toEqual(['status']);
-            expect(res.body.errors.status).toContain('Event status should be one of these: "draft", "published".');
-            expect((await Event.findByPk(event.id)).status).toEqual('published');
-        });
+                expect(res.statusCode).toEqual(422);
+                expect(Object.keys(res.body.errors)).toEqual(['status']);
+                expect(res.body.errors.status).toContain(
+                    'Event status should be one of these: "draft", "published".',
+                );
+                expect((await Event.findByPk(event.id)).status).toEqual('published');
+            },
+        );
     });
 
     describe('publication_date', () => {
-        const setStatus = (event, status) => request({
-            path: '/events/' + event.id + '/status',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status }
-        });
+        const setStatus = (event, status) =>
+            request({
+                path: '/events/' + event.id + '/status',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body: { status },
+            });
 
         test('should be the moment the event is published', async () => {
             const event = await generator.createEvent({ status: 'draft' });

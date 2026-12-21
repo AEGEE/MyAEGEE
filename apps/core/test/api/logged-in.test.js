@@ -19,7 +19,7 @@ describe('Logged in middleware', () => {
     test('should fail if the token is not provided', async () => {
         const res = await request({
             path: '/members/me',
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(401);
@@ -63,7 +63,7 @@ describe('Logged in middleware', () => {
         const res = await request({
             path: '/members/me',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -80,7 +80,7 @@ describe('Logged in middleware', () => {
         const res = await request({
             path: '/members/me',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(401);
@@ -96,7 +96,7 @@ describe('Logged in middleware', () => {
         await request({
             path: '/members/me',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         const userFromDb = await User.findByPk(user.id);
@@ -106,7 +106,11 @@ describe('Logged in middleware', () => {
     test('should treat a suspended member as not logged in where logging in is optional', async () => {
         const user = await generator.createUser({ superadmin: true, active: false });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({ scope: 'global', action: 'view_deleted', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_deleted',
+            object: 'body',
+        });
         await generator.createBody({ type: 'antenna' });
         await generator.createBody({ type: 'working group' });
 
@@ -114,7 +118,7 @@ describe('Logged in middleware', () => {
         const list = await request({
             path: '/bodies',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(list.statusCode).toEqual(200);
@@ -123,7 +127,7 @@ describe('Logged in middleware', () => {
         const all = await request({
             path: '/bodies?all=true',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(all.statusCode).toEqual(401);
@@ -137,7 +141,7 @@ describe('Logged in middleware', () => {
         const res = await request({
             path: '/members/me',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -148,13 +152,20 @@ describe('Logged in middleware', () => {
 
         test('should get the same answer without a token, with an unknown one and with an expired one', async () => {
             const user = await generator.createUser();
-            const expired = await generator.createAccessToken(user, { expires_at: new Date(Date.now() - 1000) });
+            const expired = await generator.createAccessToken(user, {
+                expires_at: new Date(Date.now() - 1000),
+            });
 
-            for (const headers of [{}, { 'X-Auth-Token': '' }, { 'X-Auth-Token': 'blablabla' }, { 'X-Auth-Token': expired.value }]) {
+            for (const headers of [
+                {},
+                { 'X-Auth-Token': '' },
+                { 'X-Auth-Token': 'blablabla' },
+                { 'X-Auth-Token': expired.value },
+            ]) {
                 const res = await request({
                     path: '/members/me',
                     method: 'GET',
-                    headers
+                    headers,
                 });
 
                 expect(res.statusCode).toEqual(401);
@@ -164,12 +175,14 @@ describe('Logged in middleware', () => {
 
         test('should not count a request with an expired token as activity', async () => {
             const user = await generator.createUser();
-            const expired = await generator.createAccessToken(user, { expires_at: new Date(Date.now() - 1000) });
+            const expired = await generator.createAccessToken(user, {
+                expires_at: new Date(Date.now() - 1000),
+            });
 
             await request({
                 path: '/members/me',
                 method: 'GET',
-                headers: { 'X-Auth-Token': expired.value }
+                headers: { 'X-Auth-Token': expired.value },
             });
 
             const userFromDb = await User.findByPk(user.id);
@@ -183,7 +196,7 @@ describe('Logged in middleware', () => {
             const res = await request({
                 path: '/members/me',
                 method: 'GET',
-                headers: { 'X-Auth-Token': refreshToken.value }
+                headers: { 'X-Auth-Token': refreshToken.value },
             });
 
             expect(res.statusCode).toEqual(401);
@@ -197,7 +210,7 @@ describe('Logged in middleware', () => {
             const res = await request({
                 path: '/members/me',
                 method: 'GET',
-                headers: { Authorization: 'Bearer ' + token.value }
+                headers: { Authorization: 'Bearer ' + token.value },
             });
 
             expect(res.statusCode).toEqual(401);
@@ -208,11 +221,16 @@ describe('Logged in middleware', () => {
             const user = await generator.createUser();
             const token = await generator.createAccessToken(user, { value: 'abcdefgh12345678' });
 
-            for (const value of [token.value.slice(0, 8), token.value.toUpperCase(), token.value + ' x', '%']) {
+            for (const value of [
+                token.value.slice(0, 8),
+                token.value.toUpperCase(),
+                token.value + ' x',
+                '%',
+            ]) {
                 const res = await request({
                     path: '/members/me',
                     method: 'GET',
-                    headers: { 'X-Auth-Token': value }
+                    headers: { 'X-Auth-Token': value },
                 });
 
                 expect(res.statusCode).toEqual(401);
@@ -227,8 +245,16 @@ describe('Logged in middleware', () => {
             const token = await generator.createAccessToken(user);
             const otherToken = await generator.createAccessToken(otherUser);
 
-            const res = await request({ path: '/members/me', method: 'GET', headers: { 'X-Auth-Token': token.value } });
-            const otherRes = await request({ path: '/members/me', method: 'GET', headers: { 'X-Auth-Token': otherToken.value } });
+            const res = await request({
+                path: '/members/me',
+                method: 'GET',
+                headers: { 'X-Auth-Token': token.value },
+            });
+            const otherRes = await request({
+                path: '/members/me',
+                method: 'GET',
+                headers: { 'X-Auth-Token': otherToken.value },
+            });
 
             expect(res.body.data.id).toEqual(user.id);
             expect(otherRes.body.data.id).toEqual(otherUser.id);
@@ -240,9 +266,15 @@ describe('Logged in middleware', () => {
             const token = await generator.createAccessToken(user);
 
             const before = Date.now();
-            await request({ path: '/members/me', method: 'GET', headers: { 'X-Auth-Token': token.value } });
+            await request({
+                path: '/members/me',
+                method: 'GET',
+                headers: { 'X-Auth-Token': token.value },
+            });
 
-            expect((await User.findByPk(user.id)).last_active.getTime()).toBeGreaterThanOrEqual(before - 1000);
+            expect((await User.findByPk(user.id)).last_active.getTime()).toBeGreaterThanOrEqual(
+                before - 1000,
+            );
             expect((await User.findByPk(otherUser.id)).last_active).toBeNull();
         });
 
@@ -250,7 +282,11 @@ describe('Logged in middleware', () => {
             const user = await generator.createUser();
             const token = await generator.createAccessToken(user);
 
-            await request({ path: '/members/me', method: 'GET', headers: { 'X-Auth-Token': token.value } });
+            await request({
+                path: '/members/me',
+                method: 'GET',
+                headers: { 'X-Auth-Token': token.value },
+            });
 
             const tokens = await AccessToken.findAll();
             expect(tokens.length).toEqual(1);

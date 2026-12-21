@@ -13,7 +13,7 @@ const {
     Candidate,
     QuestionLine,
     Question,
-    Attendance
+    Attendance,
 } = require('../../models');
 
 // Plenaries, positions, candidates, question lines and questions are only reachable
@@ -61,7 +61,7 @@ describe('Nested resources belong to the event in the URL', () => {
                 path: '/events/' + event.id + '/plenaries/' + plenary.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { name: 'Changed' }
+                body: { name: 'Changed' },
             });
 
             expectNotFound(res, 'Plenary is not found.');
@@ -74,20 +74,23 @@ describe('Nested resources belong to the event in the URL', () => {
             const res = await request({
                 path: '/events/' + event.id + '/plenaries/' + plenary.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectNotFound(res, 'Plenary is not found.');
         });
 
         test('should not mark attendance on a plenary of another event', async () => {
-            const application = await generator.createApplication({ participant_type: 'delegate', participant_order: 1 }, event);
+            const application = await generator.createApplication(
+                { participant_type: 'delegate', participant_order: 1 },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/plenaries/' + plenary.id + '/attendance/mark',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { application_id: application.id }
+                body: { application_id: application.id },
             });
 
             expectNotFound(res, 'Plenary is not found.');
@@ -107,7 +110,7 @@ describe('Nested resources belong to the event in the URL', () => {
                 path: '/events/' + event.id + '/positions/' + position.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { name: 'Changed' }
+                body: { name: 'Changed' },
             });
 
             expectNotFound(res, 'Position is not found.');
@@ -121,7 +124,7 @@ describe('Nested resources belong to the event in the URL', () => {
                 path: '/events/' + event.id + '/positions/' + position.id + '/status',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status: 'closed' }
+                body: { status: 'closed' },
             });
 
             expectNotFound(res, 'Position is not found.');
@@ -134,7 +137,7 @@ describe('Nested resources belong to the event in the URL', () => {
             const res = await request({
                 path: '/events/' + event.id + '/positions/' + position.id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectNotFound(res, 'Position is not found.');
@@ -148,7 +151,7 @@ describe('Nested resources belong to the event in the URL', () => {
                 path: '/events/' + event.id + '/positions/' + position.id + '/candidates',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateCandidate({ body_id: regularUser.bodies[0].id })
+                body: generator.generateCandidate({ body_id: regularUser.bodies[0].id }),
             });
 
             expectNotFound(res, 'Position is not found.');
@@ -165,14 +168,23 @@ describe('Nested resources belong to the event in the URL', () => {
             // The other position is in the same event: the candidate has to belong to the position as well.
             position = await generator.createPosition({}, event);
             otherPosition = await generator.createPosition({}, event);
-            candidate = await generator.createCandidate({ user_id: regularUser.id, first_name: 'Original' }, otherPosition);
+            candidate = await generator.createCandidate(
+                { user_id: regularUser.id, first_name: 'Original' },
+                otherPosition,
+            );
         });
 
         test('should not display a candidate of another position', async () => {
             const res = await request({
-                path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/positions/' +
+                    position.id +
+                    '/candidates/' +
+                    candidate.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectNotFound(res, 'Candidate is not found.');
@@ -180,10 +192,16 @@ describe('Nested resources belong to the event in the URL', () => {
 
         test('should not edit a candidate of another position', async () => {
             const res = await request({
-                path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/positions/' +
+                    position.id +
+                    '/candidates/' +
+                    candidate.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { first_name: 'Changed' }
+                body: { first_name: 'Changed' },
             });
 
             expectNotFound(res, 'Candidate is not found.');
@@ -194,10 +212,17 @@ describe('Nested resources belong to the event in the URL', () => {
 
         test('should not change the status of a candidate of another position', async () => {
             const res = await request({
-                path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/status',
+                path:
+                    '/events/' +
+                    event.id +
+                    '/positions/' +
+                    position.id +
+                    '/candidates/' +
+                    candidate.id +
+                    '/status',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status: 'approved' }
+                body: { status: 'approved' },
             });
 
             expectNotFound(res, 'Candidate is not found.');
@@ -208,10 +233,17 @@ describe('Nested resources belong to the event in the URL', () => {
 
         test('should not store an image for a candidate of another position', async () => {
             const res = await request({
-                path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id + '/image',
+                path:
+                    '/events/' +
+                    event.id +
+                    '/positions/' +
+                    position.id +
+                    '/candidates/' +
+                    candidate.id +
+                    '/image',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                files: { image: { path: path.join(__dirname, '..', 'assets', 'valid_image.png') } }
+                files: { image: { path: path.join(__dirname, '..', 'assets', 'valid_image.png') } },
             });
 
             expectNotFound(res, 'Candidate is not found.');
@@ -223,9 +255,15 @@ describe('Nested resources belong to the event in the URL', () => {
 
         test('should not display a candidate through a position of another event', async () => {
             const res = await request({
-                path: '/events/' + otherEvent.id + '/positions/' + otherPosition.id + '/candidates/' + candidate.id,
+                path:
+                    '/events/' +
+                    otherEvent.id +
+                    '/positions/' +
+                    otherPosition.id +
+                    '/candidates/' +
+                    candidate.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectNotFound(res, 'Position is not found.');
@@ -244,7 +282,7 @@ describe('Nested resources belong to the event in the URL', () => {
                 path: '/events/' + event.id + '/question-lines/' + questionLine.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { name: 'Changed' }
+                body: { name: 'Changed' },
             });
 
             expectNotFound(res, 'Question line is not found.');
@@ -258,7 +296,7 @@ describe('Nested resources belong to the event in the URL', () => {
                 path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/status',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status: 'closed' }
+                body: { status: 'closed' },
             });
 
             expectNotFound(res, 'Question line is not found.');
@@ -271,7 +309,7 @@ describe('Nested resources belong to the event in the URL', () => {
             const res = await request({
                 path: '/events/' + event.id + '/question-lines/' + questionLine.id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectNotFound(res, 'Question line is not found.');
@@ -285,7 +323,7 @@ describe('Nested resources belong to the event in the URL', () => {
                 path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { text: 'A question' }
+                body: { text: 'A question' },
             });
 
             expectNotFound(res, 'Question line is not found.');
@@ -294,14 +332,16 @@ describe('Nested resources belong to the event in the URL', () => {
 
         test('should not edit a question line of an event type the permission is not for', async () => {
             // The permission is for EPM question lines, the question line belongs to an Agora.
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_question_lines:epm'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_question_lines:epm'] },
+            });
             const epm = await generator.createEvent({ type: 'epm', applications: [] });
 
             const res = await request({
                 path: '/events/' + epm.id + '/question-lines/' + questionLine.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { name: 'Changed' }
+                body: { name: 'Changed' },
             });
 
             expectNotFound(res, 'Question line is not found.');
@@ -318,17 +358,29 @@ describe('Nested resources belong to the event in the URL', () => {
 
         beforeEach(async () => {
             // The other question line is in the same event: the question has to belong to the line as well.
-            const application = await generator.createApplication({ user_id: regularUser.id, confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: regularUser.id, confirmed: true },
+                event,
+            );
             questionLine = await generator.createQuestionLine({ status: 'open' }, event);
             otherQuestionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-            question = await generator.createQuestion({ application_id: application.id, text: 'Original' }, otherQuestionLine);
+            question = await generator.createQuestion(
+                { application_id: application.id, text: 'Original' },
+                otherQuestionLine,
+            );
         });
 
         test('should not display a question of another question line', async () => {
             const res = await request({
-                path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectNotFound(res, 'Question is not found.');
@@ -336,10 +388,16 @@ describe('Nested resources belong to the event in the URL', () => {
 
         test('should not edit a question of another question line', async () => {
             const res = await request({
-                path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { text: 'Changed' }
+                body: { text: 'Changed' },
             });
 
             expectNotFound(res, 'Question is not found.');
@@ -350,9 +408,15 @@ describe('Nested resources belong to the event in the URL', () => {
 
         test('should not delete a question of another question line', async () => {
             const res = await request({
-                path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectNotFound(res, 'Question is not found.');
@@ -361,9 +425,15 @@ describe('Nested resources belong to the event in the URL', () => {
 
         test('should not display a question through a question line of another event', async () => {
             const res = await request({
-                path: '/events/' + otherEvent.id + '/question-lines/' + otherQuestionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    otherEvent.id +
+                    '/question-lines/' +
+                    otherQuestionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectNotFound(res, 'Question line is not found.');

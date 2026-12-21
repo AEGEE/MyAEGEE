@@ -8,63 +8,79 @@ exports.listAllPermissions = async (req, res) => {
     const result = await Permission.findAndCountAll({
         where: helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.PERMISSION),
         ...helpers.getPagination(req.query),
-        order: helpers.getSorting(req.query, Permission)
+        order: helpers.getSorting(req.query, Permission),
     });
 
     return res.json({
         success: true,
         data: result.rows,
-        meta: { count: result.count }
+        meta: { count: result.count },
     });
 };
 
 exports.getPermission = async (req, res) => {
     return res.json({
         success: true,
-        data: req.currentPermission
+        data: req.currentPermission,
     });
 };
 
 exports.createPermission = async (req, res) => {
     if (!req.permissions.hasPermission('global:create:permission')) {
-        return errors.makeForbiddenError(res, 'Permission global:create:permission is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:create:permission is required, but not present.',
+        );
     }
 
-    const permission = await Permission.create(helpers.whitelistObject(req.body, constants.FIELDS_TO_UPDATE.PERMISSION.CREATE));
+    const permission = await Permission.create(
+        helpers.whitelistObject(req.body, constants.FIELDS_TO_UPDATE.PERMISSION.CREATE),
+    );
     return res.json({
         success: true,
-        data: permission
+        data: permission,
     });
 };
 
 exports.updatePermission = async (req, res) => {
     if (!req.permissions.hasPermission('global:update:permission')) {
-        return errors.makeForbiddenError(res, 'Permission global:update:permission is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:update:permission is required, but not present.',
+        );
     }
 
-    await req.currentPermission.update(helpers.whitelistObject(req.body, constants.FIELDS_TO_UPDATE.PERMISSION.UPDATE));
+    await req.currentPermission.update(
+        helpers.whitelistObject(req.body, constants.FIELDS_TO_UPDATE.PERMISSION.UPDATE),
+    );
     await req.currentPermission.reload();
     return res.json({
         success: true,
-        data: req.currentPermission
+        data: req.currentPermission,
     });
 };
 
 exports.deletePermission = async (req, res) => {
     if (!req.permissions.hasPermission('global:delete:permission')) {
-        return errors.makeForbiddenError(res, 'Permission global:delete:permission is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:delete:permission is required, but not present.',
+        );
     }
 
     await req.currentPermission.destroy();
     return res.json({
         success: true,
-        message: 'Permission is deleted.'
+        message: 'Permission is deleted.',
     });
 };
 
 exports.getPermissionMembers = async (req, res) => {
     if (!req.permissions.hasPermission('global:view:member')) {
-        return errors.makeForbiddenError(res, 'Permission global:view:member is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:view:member is required, but not present.',
+        );
     }
 
     const permissionCircles = await req.permissions.fetchPermissionCircles(req.currentPermission);
@@ -76,18 +92,18 @@ exports.getPermissionMembers = async (req, res) => {
     // by member, and not by the rows of the tables that are joined to it.
     const holders = await CircleMembership.findAll({
         where: { circle_id: { [Sequelize.Op.in]: circleIds } },
-        attributes: ['user_id']
+        attributes: ['user_id'],
     });
     const holderIds = [...new Set(holders.map((membership) => membership.user_id))];
 
     const result = await User.scope('withoutImage').findAndCountAll({
         where: {
-            [Sequelize.Op.or]: [
-                { id: { [Sequelize.Op.in]: holderIds } },
-                { superadmin: true }
-            ],
+            [Sequelize.Op.or]: [{ id: { [Sequelize.Op.in]: holderIds } }, { superadmin: true }],
             // The circles have a `gsuite_id` too, so the fields are named with their table.
-            ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.MEMBER.map((field) => 'user.' + field))
+            ...helpers.filterBy(
+                req.query.query,
+                constants.FIELDS_TO_QUERY.MEMBER.map((field) => 'user.' + field),
+            ),
         },
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, User),
@@ -98,15 +114,15 @@ exports.getPermissionMembers = async (req, res) => {
                 model: CircleMembership,
                 where: { circle_id: { [Sequelize.Op.in]: circleIds } },
                 required: false,
-                separate: true
+                separate: true,
             },
-            { model: Circle, as: 'circles' }
-        ]
+            { model: Circle, as: 'circles' },
+        ],
     });
 
     return res.json({
         success: true,
         data: result.rows,
-        meta: { count: result.count }
+        meta: { count: result.count },
     });
 };

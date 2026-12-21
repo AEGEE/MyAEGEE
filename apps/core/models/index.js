@@ -51,8 +51,16 @@ Body.belongsTo(Circle, { foreignKey: 'shadow_circle_id', as: 'shadow_circle' });
 Circle.hasMany(Circle, { foreignKey: 'parent_circle_id', as: 'child_circles' });
 Circle.belongsTo(Circle, { foreignKey: 'parent_circle_id', as: 'parent_circle' });
 
-Circle.belongsToMany(Permission, { through: CirclePermission, foreignKey: 'circle_id', as: 'permissions' });
-Permission.belongsToMany(Circle, { through: CirclePermission, foreignKey: 'permission_id', as: 'circles' });
+Circle.belongsToMany(Permission, {
+    through: CirclePermission,
+    foreignKey: 'circle_id',
+    as: 'permissions',
+});
+Permission.belongsToMany(Circle, {
+    through: CirclePermission,
+    foreignKey: 'permission_id',
+    as: 'circles',
+});
 
 CirclePermission.belongsTo(Permission, { foreignKey: 'permission_id' });
 Permission.hasMany(CirclePermission, { foreignKey: 'permission_id' });
@@ -95,7 +103,11 @@ EventApplicationBan.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 EventApplicationBan.belongsTo(User, { foreignKey: 'banned_by_user_id', as: 'banned_by' });
 EventApplicationBan.belongsTo(User, { foreignKey: 'lifted_by_user_id', as: 'lifted_by' });
 
-ResourceCategory.hasMany(ResourceLink, { foreignKey: 'category_id', as: 'links', onDelete: 'RESTRICT' });
+ResourceCategory.hasMany(ResourceLink, {
+    foreignKey: 'category_id',
+    as: 'links',
+    onDelete: 'RESTRICT',
+});
 ResourceLink.belongsTo(ResourceCategory, { foreignKey: 'category_id', as: 'category' });
 
 const models = {

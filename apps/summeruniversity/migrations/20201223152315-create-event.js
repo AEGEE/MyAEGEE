@@ -5,180 +5,180 @@ module.exports = {
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true,
-                type: Sequelize.INTEGER
+                type: Sequelize.INTEGER,
             },
             name: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
             },
             url: {
                 type: Sequelize.STRING,
                 allowNull: true,
-                unique: true
+                unique: true,
             },
             image: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: true,
             },
             photos: {
                 type: Sequelize.JSONB,
-                allowNull: true
+                allowNull: true,
             },
             video: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: true,
             },
             description: {
                 type: Sequelize.TEXT,
-                allowNull: false
+                allowNull: false,
             },
             email: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
             },
             website: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: true,
             },
             social_media: {
                 type: Sequelize.JSONB,
-                allowNull: true
+                allowNull: true,
             },
             starts: {
                 type: Sequelize.DATE,
-                allowNull: false
+                allowNull: false,
             },
             ends: {
                 type: Sequelize.DATE,
-                allowNull: false
+                allowNull: false,
             },
             fee: {
                 type: Sequelize.DECIMAL,
-                allowNull: false
+                allowNull: false,
             },
             optional_fee: {
                 type: Sequelize.DECIMAL,
-                allowNull: true
+                allowNull: true,
             },
             organizing_bodies: {
                 type: Sequelize.JSONB,
-                allowNull: false
+                allowNull: false,
             },
             cooperation: {
                 type: Sequelize.JSONB,
-                allowNull: true
+                allowNull: true,
             },
             locations: {
                 type: Sequelize.JSONB,
-                allowNull: false
+                allowNull: false,
             },
             type: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
             },
             theme_category: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
             },
             theme: {
                 type: Sequelize.TEXT,
-                allowNull: false
+                allowNull: false,
             },
             theme_implementation: {
                 type: Sequelize.TEXT,
-                allowNull: false
+                allowNull: false,
             },
             learning_objectives: {
                 type: Sequelize.JSONB,
-                allowNull: true
+                allowNull: true,
             },
             status: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
             },
             deleted: {
                 type: Sequelize.BOOLEAN,
-                allowNull: false
+                allowNull: false,
             },
             organizers: {
                 type: Sequelize.JSONB,
-                allowNull: false
+                allowNull: false,
             },
             trainers: {
                 type: Sequelize.TEXT,
-                allowNull: true
+                allowNull: true,
             },
             questions: {
                 type: Sequelize.JSONB,
-                allowNull: true
+                allowNull: true,
             },
             pax_description: {
                 type: Sequelize.TEXT,
-                allowNull: true
+                allowNull: true,
             },
             pax_confirmation: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: true,
             },
             max_participants: {
                 type: Sequelize.INTEGER,
-                allowNull: true
+                allowNull: true,
             },
             budget: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: true,
             },
             programme_suct: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
             },
             programme: {
                 type: Sequelize.TEXT,
-                allowNull: true
+                allowNull: true,
             },
             activities_list: {
                 type: Sequelize.TEXT,
-                allowNull: true
+                allowNull: true,
             },
             optional_programme: {
                 type: Sequelize.TEXT,
-                allowNull: true
+                allowNull: true,
             },
             course_level: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: true,
             },
             courses: {
                 type: Sequelize.TEXT,
-                allowNull: true
+                allowNull: true,
             },
             accommodation_type: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
             },
             special_equipment: {
                 type: Sequelize.TEXT,
-                allowNull: true
+                allowNull: true,
             },
             university_support: {
                 type: Sequelize.BOOLEAN,
-                allowNull: true
+                allowNull: true,
             },
             agreed_to_su_terms: {
                 type: Sequelize.BOOLEAN,
-                allowNull: false
+                allowNull: false,
             },
             created_at: {
                 allowNull: false,
-                type: Sequelize.DATE
+                type: Sequelize.DATE,
             },
             updated_at: {
                 allowNull: false,
-                type: Sequelize.DATE
-            }
+                type: Sequelize.DATE,
+            },
         });
     },
     down: (queryInterface) => {
         return queryInterface.dropTable('Events');
-    }
+    },
 };

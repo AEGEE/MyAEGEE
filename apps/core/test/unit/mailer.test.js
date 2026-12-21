@@ -17,10 +17,10 @@ describe('Mailer', () => {
                 to: 'test@test.io',
                 subject: 'test',
                 template: 'custom.html',
-                parameters: { email_body: 'test' }
+                parameters: { email_body: 'test' },
             });
             expect(1).toEqual(0);
-        } catch (err) {
+        } catch {
             expect(1).toEqual(1);
         }
     });
@@ -32,10 +32,10 @@ describe('Mailer', () => {
                 to: 'test@test.io',
                 subject: 'test',
                 template: 'custom.html',
-                parameters: { email_body: 'test' }
+                parameters: { email_body: 'test' },
             });
             expect(1).toEqual(0);
-        } catch (err) {
+        } catch {
             expect(1).toEqual(1);
         }
     });
@@ -47,24 +47,30 @@ describe('Mailer', () => {
                 to: 'test@test.io',
                 subject: 'test',
                 template: 'custom.html',
-                parameters: { email_body: 'test' }
+                parameters: { email_body: 'test' },
             });
             expect(1).toEqual(0);
-        } catch (err) {
+        } catch {
             expect(1).toEqual(1);
         }
     });
 
     // The error handler answers a mail error with 503, as the route rolled back.
     test('should fail with a mail error', async () => {
-        for (const mailerMock of [{ netError: true }, { badResponse: true }, { unsuccessfulResponse: true }]) {
+        for (const mailerMock of [
+            { netError: true },
+            { badResponse: true },
+            { unsuccessfulResponse: true },
+        ]) {
             mock.mockAll({ mailer: mailerMock });
-            await expect(mailer.sendMail({
-                to: 'test@test.io',
-                subject: 'test',
-                template: 'custom.html',
-                parameters: { email_body: 'test' }
-            })).rejects.toMatchObject({ name: 'MailError' });
+            await expect(
+                mailer.sendMail({
+                    to: 'test@test.io',
+                    subject: 'test',
+                    template: 'custom.html',
+                    parameters: { email_body: 'test' },
+                }),
+            ).rejects.toMatchObject({ name: 'MailError' });
         }
     });
 
@@ -73,7 +79,7 @@ describe('Mailer', () => {
             to: 'test@test.io',
             subject: 'test',
             template: 'custom.html',
-            parameters: { email_body: 'test' }
+            parameters: { email_body: 'test' },
         });
 
         expect(1).toEqual(1);

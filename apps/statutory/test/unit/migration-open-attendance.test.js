@@ -18,7 +18,9 @@ describe('Migration: one open attendance per member and plenary', () => {
     });
 
     const attendances = async () => {
-        const [rows] = await sequelize.query('SELECT id, plenary_id, application_id, starts, ends FROM attendances ORDER BY id');
+        const [rows] = await sequelize.query(
+            'SELECT id, plenary_id, application_id, starts, ends FROM attendances ORDER BY id',
+        );
         return rows;
     };
 
@@ -31,7 +33,8 @@ describe('Migration: one open attendance per member and plenary', () => {
         const second = await generator.createApplication({}, event);
 
         const at = (minutes) => moment('2031-07-01T10:00:00Z').add(minutes, 'minutes').toDate();
-        const create = (application, starts, ends) => generator.createAttendance({ application_id: application.id, starts, ends }, plenary);
+        const create = (application, starts, ends) =>
+            generator.createAttendance({ application_id: application.id, starts, ends }, plenary);
 
         const kept = await create(first, at(0), null);
         await create(first, at(5), null);

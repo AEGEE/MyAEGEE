@@ -12,15 +12,19 @@ const { Image } = require('../models');
 const uploadFolderName = config.images_dir;
 const allowedExtensions = ['.png', '.jpg', '.jpeg'];
 
-const storage = multer.diskStorage({ // multers disk storage settings
+const storage = multer.diskStorage({
+    // multers disk storage settings
     destination(req, file, cb) {
         cb(null, uploadFolderName);
     },
 
     // Filename is 4 character random string and the current datetime to avoid collisions
     filename(req, file, cb) {
-        const prefix = Math.random().toString(36).replace(/[^a-z]+/g, '').substr(0, 4);
-        const date = (new Date()).getTime();
+        const prefix = Math.random()
+            .toString(36)
+            .replaceAll(/[^a-z]+/g, '')
+            .substr(0, 4);
+        const date = Date.now();
         const extension = path.extname(file.originalname).toLowerCase();
 
         cb(null, `${prefix}-${date}${extension}`);
@@ -62,18 +66,18 @@ exports.uploadImage = async (req, res, next) => {
 
     try {
         await uploadAsync(req, res);
-    } catch (err) {
-        log.error({ err }, 'Could not store image');
+    } catch (error) {
+        log.error({ err: error }, 'Could not store image');
 
-        if (err.code === 'LIMIT_FILE_SIZE') {
+        if (error.code === 'LIMIT_FILE_SIZE') {
             return errors.makeValidationError(res, 'The image should be at most 5 MB.');
         }
 
-        if (err.message === 'Unexpected end of form') {
+        if (error.message === 'Unexpected end of form') {
             return errors.makeValidationError(res, 'No image is specified.');
         }
 
-        return errors.makeValidationError(res, err);
+        return errors.makeValidationError(res, error);
     }
 
     // If the image field is missing, do nothing.
@@ -85,18 +89,26 @@ exports.uploadImage = async (req, res, next) => {
     const type = await fileTypeFromFile(req.file.path);
 
     // file-type reports every JPEG as 'jpg', so compare '.jpeg' uploads as '.jpg'.
-    const originalExtension = path.extname(req.file.originalname).toLowerCase().replace(/^\.jpeg$/, '.jpg');
-    const determinedExtension = (type && type.ext ? `.${type.ext}` : 'unknown');
+    const originalExtension = path
+        .extname(req.file.originalname)
+        .toLowerCase()
+        .replace(/^\.jpeg$/, '.jpg');
+    const determinedExtension = type && type.ext ? `.${type.ext}` : 'unknown';
 
-    if (originalExtension !== determinedExtension || !allowedExtensions.includes(determinedExtension)) {
-        await fs.promises.unlink(req.file.path).catch((err) => log.warn({ err }, 'Could not remove rejected image'));
+    if (
+        originalExtension !== determinedExtension ||
+        !allowedExtensions.includes(determinedExtension)
+    ) {
+        await fs.promises
+            .unlink(req.file.path)
+            .catch((error) => log.warn({ err: error }, 'Could not remove rejected image'));
         return errors.makeValidationError(res, 'Malformed file content.');
     }
 
     const image = await Image.create({
         user_id: req.user.id,
         file_name: req.file.filename,
-        file_folder: uploadFolderName
+        file_folder: uploadFolderName,
     });
 
     // Read back as clients get it, without the folder and the uploader.

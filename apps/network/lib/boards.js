@@ -14,10 +14,25 @@ const logger = require('./logger');
 
 // The fields a board manager sets; the rest (id, the body, the welcome mail mark,
 // timestamps) belongs to the service.
-const BOARD_FIELDS = ['elected_date', 'start_date', 'end_date', 'name', 'president', 'secretary', 'treasurer', 'other_members', 'message', 'image_id'];
+const BOARD_FIELDS = [
+    'elected_date',
+    'start_date',
+    'end_date',
+    'name',
+    'president',
+    'secretary',
+    'treasurer',
+    'other_members',
+    'message',
+    'image_id',
+];
 const pickBoardFields = (input) => lodash.pick(input || {}, BOARD_FIELDS);
 
-const OFFICERS = [['president', 'President'], ['secretary', 'Secretary'], ['treasurer', 'Treasurer']];
+const OFFICERS = [
+    ['president', 'President'],
+    ['secretary', 'Secretary'],
+    ['treasurer', 'Treasurer'],
+];
 
 // Looks up the members of a valid board in core: every member on creation, and on an edit
 // those the edit adds or changes (see changedMembers). Returns the positions with the
@@ -40,11 +55,15 @@ const lookUpMembers = async (boardData, token) => {
     for (const other of boardData.other_members || []) {
         const member = await core.fetchUser(other.user_id, token);
         if (member === core.FORBIDDEN) {
-            fieldErrors.other_members = ['You are not allowed to see the member of the position ' + other.function + '.'];
+            fieldErrors.other_members = [
+                'You are not allowed to see the member of the position ' + other.function + '.',
+            ];
         } else if (member) {
             positions.push({ function: other.function, name: member.name });
         } else {
-            fieldErrors.other_members = ['The member of the position ' + other.function + ' is not found.'];
+            fieldErrors.other_members = [
+                'The member of the position ' + other.function + ' is not found.',
+            ];
         }
     }
 
@@ -65,8 +84,10 @@ const changedMembers = (stored, board) => {
         }
     }
 
-    const storedOthers = (stored.other_members || []).map((other) => other.user_id);
-    changed.other_members = (board.other_members || []).filter((other) => !storedOthers.includes(other.user_id));
+    const storedOthers = new Set((stored.other_members || []).map((other) => other.user_id));
+    changed.other_members = (board.other_members || []).filter(
+        (other) => !storedOthers.has(other.user_id),
+    );
 
     return changed;
 };
@@ -78,7 +99,10 @@ exports.createBoard = async (req, res) => {
 
     const boardData = { ...pickBoardFields(req.body), body_id: Number(req.params.body_id) };
 
-    if (!req.permissions.manage_boards[boardData.body_id] && !req.permissions.manage_boards.global) {
+    if (
+        !req.permissions.manage_boards[boardData.body_id] &&
+        !req.permissions.manage_boards.global
+    ) {
         return errors.makeForbiddenError(res, 'You are not allowed to create boards.');
     }
 
@@ -113,19 +137,22 @@ exports.createBoard = async (req, res) => {
             parameters: {
                 board: boardData,
                 body_name: bodyName,
-                positions
-            }
+                positions,
+            },
         });
-    } catch (err) {
-        logger.error({ err, board_id: createdBoard.id }, 'Could not send the new board mail to NetCom');
+    } catch (error) {
+        logger.error(
+            { err: error, board_id: createdBoard.id },
+            'Could not send the new board mail to NetCom',
+        );
     }
 
     // Best-effort: a failed welcome mail doesn't fail the creation. The board stays
     // unmarked, so the daily job retries it.
     try {
         await this.sendNewBoardEmail(createdBoard.id);
-    } catch (err) {
-        logger.error({ err, board_id: createdBoard.id }, 'Could not send new board email');
+    } catch (error) {
+        logger.error({ err: error, board_id: createdBoard.id }, 'Could not send new board email');
     }
 
     // The welcome mail may have marked the board.
@@ -133,7 +160,7 @@ exports.createBoard = async (req, res) => {
 
     return res.json({
         success: true,
-        data: createdBoard
+        data: createdBoard,
     });
 };
 
@@ -143,29 +170,38 @@ exports.listAllBoards = async (req, res) => {
     }
 
     const boards = await Board.findAll({
-        order: helpers.getSorting(req.query)
+        order: helpers.getSorting(req.query),
     });
 
     return res.json({
         success: true,
-        data: boards
+        data: boards,
     });
 };
 
 // The day of a date or a timestamp, such as an Agora's end (2021-01-10T16:00:00.000Z),
 // as it is written.
-const parseEndsDay = (value) => (helpers.isDateOrTimestamp(value) ? moment(value.slice(0, 10), 'YYYY-MM-DD', true) : null);
+const parseEndsDay = (value) =>
+    helpers.isDateOrTimestamp(value) ? moment(value.slice(0, 10), 'YYYY-MM-DD', true) : null;
 
 exports.listMostRecentBoardsElected = async (req, res) => {
     if (!req.permissions.view_board) {
-        return errors.makeForbiddenError(res, 'You are not allowed to list recently elected boards.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to list recently elected boards.',
+        );
     }
 
     let endDate = moment().endOf('day').toDate();
     if (req.query.ends) {
         const ends = parseEndsDay(req.query.ends);
         if (!ends) {
-            return res.status(422).json({ success: false, errors: { ends: ['The end date should be a date (YYYY-MM-DD) or an ISO 8601 timestamp.'] } });
+            return res.status(422).json({
+                success: false,
+                errors: {
+                    ends: ['The end date should be a date (YYYY-MM-DD) or an ISO 8601 timestamp.'],
+                },
+            });
         }
 
         endDate = ends.endOf('day').toDate();
@@ -178,19 +214,22 @@ exports.listMostRecentBoardsElected = async (req, res) => {
         group: 'body_id',
         attributes: [
             'body_id',
-            [Sequelize.fn('MAX', Sequelize.col('elected_date')), 'latest_election']
-        ]
+            [Sequelize.fn('MAX', Sequelize.col('elected_date')), 'latest_election'],
+        ],
     });
 
     return res.json({
         success: true,
-        data: boards
+        data: boards,
     });
 };
 
 exports.listAllBoardsBody = async (req, res) => {
     if (!req.permissions.view_board) {
-        return errors.makeForbiddenError(res, 'You are not allowed to list all boards of this body.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to list all boards of this body.',
+        );
     }
 
     if (!helpers.isNumber(req.params.body_id)) {
@@ -198,18 +237,21 @@ exports.listAllBoardsBody = async (req, res) => {
     }
     const boards = await Board.findAll({
         where: { body_id: Number(req.params.body_id) },
-        order: helpers.getSorting(req.query)
+        order: helpers.getSorting(req.query),
     });
 
     return res.json({
         success: true,
-        data: boards
+        data: boards,
     });
 };
 
 exports.listCurrentBoardBody = async (req, res) => {
     if (!req.permissions.view_board) {
-        return errors.makeForbiddenError(res, 'You are not allowed to list the current board of this body.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to list the current board of this body.',
+        );
     }
 
     if (!helpers.isNumber(req.params.body_id)) {
@@ -222,12 +264,9 @@ exports.listCurrentBoardBody = async (req, res) => {
         where: {
             body_id: Number(req.params.body_id),
             start_date: { [Op.lte]: today },
-            [Op.or]: [
-                { end_date: { [Op.gte]: today } },
-                { end_date: null }
-            ]
+            [Op.or]: [{ end_date: { [Op.gte]: today } }, { end_date: null }],
         },
-        order: [['start_date', 'DESC']]
+        order: [['start_date', 'DESC']],
     });
 
     if (board.length === 0) {
@@ -236,7 +275,7 @@ exports.listCurrentBoardBody = async (req, res) => {
 
     return res.json({
         success: true,
-        data: board
+        data: board,
     });
 };
 
@@ -244,7 +283,9 @@ exports.listCurrentBoardBody = async (req, res) => {
 // body in the URL get this far, which is also who may see a single board; editing and
 // deleting check their own permission.
 exports.findBoard = async (req, res, next) => {
-    const managesBody = req.permissions.manage_boards.global || req.permissions.manage_boards[req.params.body_id] === true;
+    const managesBody =
+        req.permissions.manage_boards.global ||
+        req.permissions.manage_boards[req.params.body_id] === true;
     if (!req.permissions.view_board && !managesBody) {
         return errors.makeForbiddenError(res, 'You are not allowed to see this board.');
     }
@@ -259,8 +300,8 @@ exports.findBoard = async (req, res, next) => {
     const board = await Board.findOne({
         where: {
             id: Number(req.params.board_id),
-            body_id: Number(req.params.body_id)
-        }
+            body_id: Number(req.params.body_id),
+        },
     });
 
     if (!board) {
@@ -274,12 +315,15 @@ exports.findBoard = async (req, res, next) => {
 exports.getBoard = async (req, res) => {
     return res.json({
         success: true,
-        data: req.board
+        data: req.board,
     });
 };
 
 exports.updateBoard = async (req, res) => {
-    if (!req.permissions.manage_boards[req.board.body_id] && !req.permissions.manage_boards.global) {
+    if (
+        !req.permissions.manage_boards[req.board.body_id] &&
+        !req.permissions.manage_boards.global
+    ) {
         return errors.makeForbiddenError(res, 'You are not allowed to update boards.');
     }
 
@@ -293,7 +337,10 @@ exports.updateBoard = async (req, res) => {
     req.board.set(pickBoardFields(req.body));
     await req.board.validate();
 
-    const { fieldErrors } = await lookUpMembers(changedMembers(stored, req.board.get()), req.headers['x-auth-token']);
+    const { fieldErrors } = await lookUpMembers(
+        changedMembers(stored, req.board.get()),
+        req.headers['x-auth-token'],
+    );
     if (Object.keys(fieldErrors).length > 0) {
         return res.status(422).json({ success: false, errors: fieldErrors });
     }
@@ -304,20 +351,23 @@ exports.updateBoard = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.board
+        data: req.board,
     });
 };
 
 exports.deleteBoard = async (req, res) => {
     if (!req.permissions.manage_boards.global) {
-        return errors.makeForbiddenError(res, 'Deleting a board needs the global:manage_network:boards permission.');
+        return errors.makeForbiddenError(
+            res,
+            'Deleting a board needs the global:manage_network:boards permission.',
+        );
     }
 
     await req.board.destroy();
 
     return res.json({
         success: true,
-        data: req.board
+        data: req.board,
     });
 };
 
@@ -350,7 +400,7 @@ exports.sendNewBoardEmail = async (id) => {
         to: mails.map((member) => member.notification_email),
         subject: constants.MAIL_SUBJECTS.NEW_BOARD_EMAIL,
         template: 'network_board_welcome.html',
-        parameters: {}
+        parameters: {},
     });
 
     await board.update({ new_board_email_sent_at: new Date() });

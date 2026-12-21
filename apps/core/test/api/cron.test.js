@@ -54,7 +54,7 @@ describe('Cron testing', () => {
         expect(() => cron.cancelJob(1337)).not.toThrow();
     });
 
-    test('should not execute a job if it\'s not found', async () => {
+    test("should not execute a job if it's not found", async () => {
         expect(Object.keys(cron.jobs).length).toEqual(0);
         await cron.executeJob(1337);
     });
@@ -72,8 +72,12 @@ describe('Cron testing', () => {
             const userWithValidConfirmation = await generator.createUser();
             const userWithoutValidConfirmation = await generator.createUser();
 
-            await generator.createMailConfirmation(userWithValidConfirmation, { expires_at: moment().add(1, 'day') });
-            await generator.createMailConfirmation(userWithoutValidConfirmation, { expires_at: moment().subtract(1, 'day') });
+            await generator.createMailConfirmation(userWithValidConfirmation, {
+                expires_at: moment().add(1, 'day'),
+            });
+            await generator.createMailConfirmation(userWithoutValidConfirmation, {
+                expires_at: moment().subtract(1, 'day'),
+            });
 
             cron.addJob(cron.JOB_TYPES.DELETE_NOT_CONFIRMED_USERS);
             expect(Object.keys(cron.jobs).length).toEqual(1);
@@ -94,7 +98,9 @@ describe('Cron testing', () => {
     describe('DELETE_NOT_CONFIRMED_USERS logging', () => {
         test('should log the ids of deleted users, and not their emails', async () => {
             const user = await generator.createUser({ username: 'unconfirmed-log-marker' });
-            await generator.createMailConfirmation(user, { expires_at: moment().subtract(1, 'day') });
+            await generator.createMailConfirmation(user, {
+                expires_at: moment().subtract(1, 'day'),
+            });
 
             const written = [];
             jest.spyOn(logger, 'info').mockImplementation((...args) => {
@@ -119,17 +125,23 @@ describe('Cron testing', () => {
             const user = await generator.createUser();
             const notRotated = await generator.createRefreshToken(user);
             const withinGrace = await generator.createRefreshToken(user, {
-                rotated_at: moment().subtract(config.ttl.refresh_token_grace_period - 10, 'seconds').toDate()
+                rotated_at: moment()
+                    .subtract(config.ttl.refresh_token_grace_period - 10, 'seconds')
+                    .toDate(),
             });
             await generator.createRefreshToken(user, {
-                rotated_at: moment().subtract(config.ttl.refresh_token_grace_period + 10, 'seconds').toDate()
+                rotated_at: moment()
+                    .subtract(config.ttl.refresh_token_grace_period + 10, 'seconds')
+                    .toDate(),
             });
 
             const jobId = cron.addJob(cron.JOB_TYPES.DELETE_ROTATED_REFRESH_TOKENS);
             await cron.executeJob(jobId);
 
             const tokensFromDb = await RefreshToken.findAll();
-            expect(tokensFromDb.map((t) => t.id).sort()).toEqual([notRotated.id, withinGrace.id].sort());
+            expect(tokensFromDb.map((t) => t.id).sort()).toEqual(
+                [notRotated.id, withinGrace.id].sort(),
+            );
         });
     });
 
@@ -137,12 +149,16 @@ describe('Cron testing', () => {
         test('should only delete the email changes that are expired', async () => {
             const user = await generator.createUser();
             const otherUser = await generator.createUser();
-            const pending = await generator.createMailChange(user, { expires_at: moment().add(1, 'hour').toDate() });
-            await generator.createMailChange(user, { expires_at: moment().subtract(1, 'minute').toDate() });
+            const pending = await generator.createMailChange(user, {
+                expires_at: moment().add(1, 'hour').toDate(),
+            });
+            await generator.createMailChange(user, {
+                expires_at: moment().subtract(1, 'minute').toDate(),
+            });
             await generator.createMailChange(otherUser, {
                 expires_at: moment().subtract(3, 'days').toDate(),
                 old_value: 'old-token',
-                requested_by: user.id
+                requested_by: user.id,
             });
 
             const jobId = cron.addJob(cron.JOB_TYPES.DELETE_EXPIRED_MAIL_CHANGES);
@@ -156,7 +172,7 @@ describe('Cron testing', () => {
             const user = await generator.createUser();
             await generator.createMailChange(user, {
                 new_email: 'expired-change-marker@example.com',
-                expires_at: moment().subtract(1, 'minute').toDate()
+                expires_at: moment().subtract(1, 'minute').toDate(),
             });
 
             const written = [];

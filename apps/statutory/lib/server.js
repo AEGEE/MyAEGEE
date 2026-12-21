@@ -58,7 +58,7 @@ process.on('unhandledRejection', (err) => {
 });
 
 const corsOptions = {
-    origin: [/aegee\.eu|aegee\.org|app\.aegee-leiden\.nl/]
+    origin: [/aegee\.eu|aegee\.org|app\.aegee-leiden\.nl/],
 };
 
 GeneralRouter.get('/healthcheck', middlewares.healthcheck);
@@ -74,7 +74,11 @@ GeneralRouter.get('/applications/future/:user_id', applications.listFutureApplic
 
 GeneralRouter.get('/recents', events.listMostRecentEvents);
 
-PaxLimitsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, paxLimits.checkEventType);
+PaxLimitsRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    paxLimits.checkEventType,
+);
 PaxLimitsRouter.get('/defaults', paxLimits.listAllDefaultLimits);
 PaxLimitsRouter.get('/:body_id', paxLimits.getSingleLimit);
 PaxLimitsRouter.delete('/:body_id', paxLimits.deleteSingleLimit);
@@ -93,10 +97,14 @@ EventsRouter.post(
     '/image',
     imageserv.requirePermission('edit_event', 'You are not allowed to update events of this type.'),
     imageserv.uploadImage,
-    events.updateEventImage
+    events.updateEventImage,
 );
 
-ApplicationsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent);
+ApplicationsRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+);
 ApplicationsRouter.post('/', applications.postApplication);
 ApplicationsRouter.get('/all', applications.listAllApplications);
 ApplicationsRouter.get('/accepted', applications.listAcceptedApplications);
@@ -110,7 +118,12 @@ ApplicationsRouter.get('/export/:prefix', applications.exportAll);
 ApplicationsRouter.get('/boardview/:body_id', applications.listBoardView);
 ApplicationsRouter.post('/boardview/:body_id', applications.setBoardForBody);
 
-SingleApplicationRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, middlewares.fetchSingleApplication);
+SingleApplicationRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+    middlewares.fetchSingleApplication,
+);
 SingleApplicationRouter.put('/cancel', applications.setApplicationCancelled);
 SingleApplicationRouter.put('/attended', applications.setApplicationAttended);
 SingleApplicationRouter.put('/registered', applications.setApplicationRegistered);
@@ -123,7 +136,12 @@ SingleApplicationRouter.put('/board', applications.setApplicationBoard);
 SingleApplicationRouter.get('/', applications.getApplication);
 SingleApplicationRouter.put('/', applications.updateApplication);
 
-MembersListsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, memberslists.checkIfAgora);
+MembersListsRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+    memberslists.checkIfAgora,
+);
 MembersListsRouter.get('/', memberslists.getAllMemberslists);
 MembersListsRouter.get('/missing', memberslists.getMissingMemberslists);
 MembersListsRouter.get('/without_fee', memberslists.getMemberslistsWithoutFee);
@@ -131,15 +149,29 @@ MembersListsRouter.get('/:body_id', memberslists.getMemberslist);
 MembersListsRouter.post('/:body_id', memberslists.uploadMembersList);
 MembersListsRouter.put('/:body_id/fee_paid', memberslists.setMemberslistFeePaid);
 
-MassMailerRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent);
+MassMailerRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+);
 MassMailerRouter.post('/', massmailer.sendAll);
 
-VotesAmountRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, memberslists.checkIfAgora);
+VotesAmountRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+    memberslists.checkIfAgora,
+);
 VotesAmountRouter.get('/antenna', votesAmounts.getAllVotesPerAntenna);
 VotesAmountRouter.get('/delegate', votesAmounts.getAllVotesPerDelegate);
 VotesAmountRouter.get('/:body_id', votesAmounts.getVotesPerAntenna);
 
-PositionsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, memberslists.checkIfAgora);
+PositionsRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+    memberslists.checkIfAgora,
+);
 PositionsRouter.get('/', positions.listAllPositions);
 PositionsRouter.get('/export', positions.exportAll);
 PositionsRouter.get('/all', positions.listPositionsWithAllCandidates);
@@ -150,20 +182,47 @@ PositionsRouter.delete('/:position_id', positions.findPosition, positions.delete
 PositionsRouter.put('/:position_id', positions.findPosition, positions.editPosition);
 PositionsRouter.get('/candidates/mine', candidates.getMyCandidatures);
 
-QuestionLinesRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent);
+QuestionLinesRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+);
 QuestionLinesRouter.get('/', questionLines.listAllQuestionLines);
 QuestionLinesRouter.post('/', questionLines.createQuestionLine);
-QuestionLinesRouter.put('/:question_line_id/status', questionLines.findQuestionLine, questionLines.updateQuestionLineStatus);
-QuestionLinesRouter.put('/:question_line_id', questionLines.findQuestionLine, questionLines.editQuestionLine);
-QuestionLinesRouter.delete('/:question_line_id', questionLines.findQuestionLine, questionLines.deleteQuestionLine);
+QuestionLinesRouter.put(
+    '/:question_line_id/status',
+    questionLines.findQuestionLine,
+    questionLines.updateQuestionLineStatus,
+);
+QuestionLinesRouter.put(
+    '/:question_line_id',
+    questionLines.findQuestionLine,
+    questionLines.editQuestionLine,
+);
+QuestionLinesRouter.delete(
+    '/:question_line_id',
+    questionLines.findQuestionLine,
+    questionLines.deleteQuestionLine,
+);
 
-QuestionsRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, questionLines.findQuestionLine);
+QuestionsRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+    questionLines.findQuestionLine,
+);
 QuestionsRouter.post('/', questions.submitQuestion);
 QuestionsRouter.get('/:question_id', questions.findQuestion, questions.getQuestion);
 QuestionsRouter.put('/:question_id', questions.findQuestion, questions.editQuestion);
 QuestionsRouter.delete('/:question_id', questions.findQuestion, questions.deleteQuestion);
 
-CandidatesRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, memberslists.checkIfAgora, positions.findPosition);
+CandidatesRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+    memberslists.checkIfAgora,
+    positions.findPosition,
+);
 CandidatesRouter.post('/', candidates.submitYourCandidature);
 CandidatesRouter.get('/:candidate_id', candidates.findCandidate, candidates.getCandidature);
 CandidatesRouter.put('/:candidate_id', candidates.findCandidate, candidates.editCandidature);
@@ -172,31 +231,94 @@ CandidatesRouter.post(
     candidates.findCandidate,
     imageserv.requirePermission('edit_candidature', 'You cannot edit this candidature.'),
     imageserv.uploadImage,
-    candidates.updateCandidateImage
+    candidates.updateCandidateImage,
 );
-CandidatesRouter.put('/:candidate_id/status', candidates.findCandidate, candidates.setCandidatureStatus);
+CandidatesRouter.put(
+    '/:candidate_id/status',
+    candidates.findCandidate,
+    candidates.setCandidatureStatus,
+);
 
-PlenariesRouter.use(middlewares.authenticateUser, middlewares.ensureAuthorized, middlewares.fetchEvent, memberslists.checkIfAgora);
+PlenariesRouter.use(
+    middlewares.authenticateUser,
+    middlewares.ensureAuthorized,
+    middlewares.fetchEvent,
+    memberslists.checkIfAgora,
+);
 PlenariesRouter.get('/', plenaries.listAllPlenaries);
 PlenariesRouter.post('/', plenaries.createPlenary);
 PlenariesRouter.get('/stats', plenaries.listPlenariesStats);
 PlenariesRouter.put('/:plenary_id', plenaries.findPlenary, plenaries.editPlenary);
 PlenariesRouter.get('/:plenary_id', plenaries.findPlenaryWithAttendances);
-PlenariesRouter.post('/:plenary_id/attendance/mark', plenaries.findPlenary, plenaries.markPlenaryAttendance);
+PlenariesRouter.post(
+    '/:plenary_id/attendance/mark',
+    plenaries.findPlenary,
+    plenaries.markPlenaryAttendance,
+);
 
 server.use(endpointsMetrics.addEndpointMetrics);
-server.use('/events/:event_id/massmailer', endpointsMetrics.recordMountPath('/events/:event_id/massmailer'), MassMailerRouter);
-server.use('/events/:event_id/memberslists', endpointsMetrics.recordMountPath('/events/:event_id/memberslists'), MembersListsRouter);
-server.use('/events/:event_id/question-lines', endpointsMetrics.recordMountPath('/events/:event_id/question-lines'), QuestionLinesRouter);
-server.use('/events/:event_id/question-lines/:question_line_id/questions', endpointsMetrics.recordMountPath('/events/:event_id/question-lines/:question_line_id/questions'), QuestionsRouter);
-server.use('/events/:event_id/applications', endpointsMetrics.recordMountPath('/events/:event_id/applications'), ApplicationsRouter);
-server.use('/events/:event_id/applications/:application_id', endpointsMetrics.recordMountPath('/events/:event_id/applications/:application_id'), SingleApplicationRouter);
-server.use('/events/:event_id', endpointsMetrics.recordMountPath('/events/:event_id'), EventsRouter);
-server.use('/events/:event_id/votes-amounts', endpointsMetrics.recordMountPath('/events/:event_id/votes-amounts'), VotesAmountRouter);
-server.use('/events/:event_id/plenaries', endpointsMetrics.recordMountPath('/events/:event_id/plenaries'), PlenariesRouter);
-server.use('/events/:event_id/positions/:position_id/candidates', endpointsMetrics.recordMountPath('/events/:event_id/positions/:position_id/candidates'), CandidatesRouter);
-server.use('/events/:event_id/positions', endpointsMetrics.recordMountPath('/events/:event_id/positions'), PositionsRouter);
-server.use('/limits/:event_type', endpointsMetrics.recordMountPath('/limits/:event_type'), PaxLimitsRouter);
+server.use(
+    '/events/:event_id/massmailer',
+    endpointsMetrics.recordMountPath('/events/:event_id/massmailer'),
+    MassMailerRouter,
+);
+server.use(
+    '/events/:event_id/memberslists',
+    endpointsMetrics.recordMountPath('/events/:event_id/memberslists'),
+    MembersListsRouter,
+);
+server.use(
+    '/events/:event_id/question-lines',
+    endpointsMetrics.recordMountPath('/events/:event_id/question-lines'),
+    QuestionLinesRouter,
+);
+server.use(
+    '/events/:event_id/question-lines/:question_line_id/questions',
+    endpointsMetrics.recordMountPath(
+        '/events/:event_id/question-lines/:question_line_id/questions',
+    ),
+    QuestionsRouter,
+);
+server.use(
+    '/events/:event_id/applications',
+    endpointsMetrics.recordMountPath('/events/:event_id/applications'),
+    ApplicationsRouter,
+);
+server.use(
+    '/events/:event_id/applications/:application_id',
+    endpointsMetrics.recordMountPath('/events/:event_id/applications/:application_id'),
+    SingleApplicationRouter,
+);
+server.use(
+    '/events/:event_id',
+    endpointsMetrics.recordMountPath('/events/:event_id'),
+    EventsRouter,
+);
+server.use(
+    '/events/:event_id/votes-amounts',
+    endpointsMetrics.recordMountPath('/events/:event_id/votes-amounts'),
+    VotesAmountRouter,
+);
+server.use(
+    '/events/:event_id/plenaries',
+    endpointsMetrics.recordMountPath('/events/:event_id/plenaries'),
+    PlenariesRouter,
+);
+server.use(
+    '/events/:event_id/positions/:position_id/candidates',
+    endpointsMetrics.recordMountPath('/events/:event_id/positions/:position_id/candidates'),
+    CandidatesRouter,
+);
+server.use(
+    '/events/:event_id/positions',
+    endpointsMetrics.recordMountPath('/events/:event_id/positions'),
+    PositionsRouter,
+);
+server.use(
+    '/limits/:event_type',
+    endpointsMetrics.recordMountPath('/limits/:event_type'),
+    PaxLimitsRouter,
+);
 server.use('/', endpointsMetrics.recordMountPath('/'), GeneralRouter);
 
 server.use(middlewares.notFound);
@@ -206,10 +328,15 @@ let app;
 async function startServer() {
     return new Promise((res, rej) => {
         // Host, port and environment only: the configuration holds passwords and keys.
-        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
+        log.info(
+            { host: config.host, port: config.port, env: process.env.NODE_ENV },
+            'Starting server',
+        );
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
-            if (err) return rej(err);
+            if (err) {
+                return rej(err);
+            }
             app = localApp;
             log.info({ host: 'http://localhost:' + config.port }, 'Up and running, listening');
             await db.authenticate();
@@ -223,7 +350,9 @@ async function startServer() {
 async function stopServer() {
     log.info('Stopping server...');
     app.close();
-    if (process.env.NODE_ENV !== 'test') await db.close();
+    if (process.env.NODE_ENV !== 'test') {
+        await db.close();
+    }
     app = null;
 }
 
@@ -231,5 +360,5 @@ module.exports = {
     app,
     server,
     stopServer,
-    startServer
+    startServer,
 };

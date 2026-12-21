@@ -11,7 +11,7 @@ module.exports = {
         attended: 'Attended',
         board_comment: 'Board comment',
         created_at: 'Created at',
-        updated_at: 'Updated at'
+        updated_at: 'Updated at',
     },
     EVENT_PUBLIC_FIELDS: [
         'id',
@@ -41,8 +41,8 @@ module.exports = {
         'method',
         'has_applications',
         'created_at',
-        'updated_at'
+        'updated_at',
     ],
     EVENT_TYPES: ['training', 'nwm', 'conference', 'cultural', 'thematic'],
-    CURRENT_USER_PREFIX: 'me'
+    CURRENT_USER_PREFIX: 'me',
 };

@@ -8,13 +8,14 @@ const mock = require('./mock-core-registry');
 const user = require('../assets/oms-core-valid.json').data;
 const fullPermissions = require('../assets/oms-core-permissions-full.json').data;
 
-const NONEXISTENT_ID = 2147483647; // the largest INTEGER
+const NONEXISTENT_ID = 2_147_483_647; // the largest INTEGER
 
 // The override `o[key]` if given, else the fixture value.
-const pick = (o, key, fallback) => (o[key] !== undefined ? o[key] : fallback);
+const pick = (o, key, fallback) => (o[key] === undefined ? fallback : o[key]);
 
 const event = (f, o) => `/single/${pick(o, 'event_id', f.event.id)}`;
-const application = (f, o) => `${event(f, o)}/applications/${pick(o, 'application_id', f.application.id)}`;
+const application = (f, o) =>
+    `${event(f, o)}/applications/${pick(o, 'application_id', f.application.id)}`;
 const season = (f, o) => `/seasons/${pick(o, 'year', f.season.year)}`;
 
 const reload = (model, id) => model.findByPk(id);
@@ -27,7 +28,12 @@ module.exports = {
     // and an inactive season.
     createFixtures: async () => {
         const ev = await generator.createEvent();
-        const app = await generator.createApplication(ev, { user_id: 2, body_id: user.bodies[0].id, status: 'accepted', confirmed: true });
+        const app = await generator.createApplication(ev, {
+            user_id: 2,
+            body_id: user.bodies[0].id,
+            status: 'accepted',
+            confirmed: true,
+        });
         const s = await generator.createSeason({ year: 2030 });
         return { event: ev, application: app, season: s };
     },
@@ -39,7 +45,8 @@ module.exports = {
         listParticipatingEvents: () => '/mine/participating',
         listApprovableEvents: () => '/mine/approvable',
         listBodyApplications: (f, o = {}) => `/boardview/${pick(o, 'body_id', user.bodies[0].id)}`,
-        listFutureApplications: (f, o = {}) => `/applications/future/${pick(o, 'user_id', user.id)}`,
+        listFutureApplications: (f, o = {}) =>
+            `/applications/future/${pick(o, 'user_id', user.id)}`,
         getApplicationStats: () => '/applications',
         exportApplicationStats: () => '/applications/export?season=2026',
         listRecentEvents: () => '/recents',
@@ -145,39 +152,66 @@ module.exports = {
 
     // operationId -> the files of a multipart write that would succeed with a session.
     files: {
-        uploadEventImage: { head_image: { path: path.join(__dirname, '..', 'assets', 'valid_image.png') } },
+        uploadEventImage: {
+            head_image: { path: path.join(__dirname, '..', 'assets', 'valid_image.png') },
+        },
     },
 
     // operationId -> assertions that the write changed nothing (every write has one).
     unchanged: {
         createEvent: async () => expect(await Event.count()).toEqual(1),
-        updateEvent: async (f) => expect((await reload(Event, f.event.id)).description).toEqual(f.event.description),
+        updateEvent: async (f) =>
+            expect((await reload(Event, f.event.id)).description).toEqual(f.event.description),
         deleteEvent: async (f) => expect((await reload(Event, f.event.id)).deleted).toEqual(false),
-        setEventStatus: async (f) => expect((await reload(Event, f.event.id)).status).toEqual('second approval'),
-        uploadEventImage: async (f) => expect((await reload(Event, f.event.id)).image).toEqual(null),
-        setEventPublished: async (f) => expect((await reload(Event, f.event.id)).published).toEqual('full'),
-        setEventApplicationPeriod: async (f) => expect((await reload(Event, f.event.id)).application_ends).toEqual(f.event.application_ends),
-        setEventOpenCall: async (f) => expect((await reload(Event, f.event.id)).open_call).toEqual(false),
+        setEventStatus: async (f) =>
+            expect((await reload(Event, f.event.id)).status).toEqual('second approval'),
+        uploadEventImage: async (f) =>
+            expect((await reload(Event, f.event.id)).image).toEqual(null),
+        setEventPublished: async (f) =>
+            expect((await reload(Event, f.event.id)).published).toEqual('full'),
+        setEventApplicationPeriod: async (f) =>
+            expect((await reload(Event, f.event.id)).application_ends).toEqual(
+                f.event.application_ends,
+            ),
+        setEventOpenCall: async (f) =>
+            expect((await reload(Event, f.event.id)).open_call).toEqual(false),
         createSeason: async () => expect(await Season.count({ where: { year: 2031 } })).toEqual(0),
-        updateSeason: async (f) => expect((await reload(Season, f.season.id)).name).toEqual(f.season.name),
-        activateSeason: async (f) => expect((await reload(Season, f.season.id)).active).toEqual(false),
+        updateSeason: async (f) =>
+            expect((await reload(Season, f.season.id)).name).toEqual(f.season.name),
+        activateSeason: async (f) =>
+            expect((await reload(Season, f.season.id)).active).toEqual(false),
         createApplication: async () => expect(await Application.count()).toEqual(1),
-        updateApplication: async (f) => expect((await reload(Application, f.application.id)).motivation).toEqual(f.application.motivation),
-        setApplicationAttended: async (f) => expect((await reload(Application, f.application.id)).attended).toEqual(false),
-        setApplicationCancelled: async (f) => expect((await reload(Application, f.application.id)).cancelled).toEqual(false),
-        setApplicationConfirmed: async (f) => expect((await reload(Application, f.application.id)).confirmed).toEqual(true),
-        setApplicationStatus: async (f) => expect((await reload(Application, f.application.id)).status).toEqual('accepted'),
-        setApplicationComment: async (f) => expect((await reload(Application, f.application.id)).board_comment).toEqual(null),
+        updateApplication: async (f) =>
+            expect((await reload(Application, f.application.id)).motivation).toEqual(
+                f.application.motivation,
+            ),
+        setApplicationAttended: async (f) =>
+            expect((await reload(Application, f.application.id)).attended).toEqual(false),
+        setApplicationCancelled: async (f) =>
+            expect((await reload(Application, f.application.id)).cancelled).toEqual(false),
+        setApplicationConfirmed: async (f) =>
+            expect((await reload(Application, f.application.id)).confirmed).toEqual(true),
+        setApplicationStatus: async (f) =>
+            expect((await reload(Application, f.application.id)).status).toEqual('accepted'),
+        setApplicationComment: async (f) =>
+            expect((await reload(Application, f.application.id)).board_comment).toEqual(null),
     },
 
     // Makes the next request unauthenticated: core answers 401 to all three auth calls.
-    asAnonymous: () => mock.mockAll({
-        core: { unauthorized: true },
-        mainPermissions: { unauthorized: true },
-        approvePermissions: { unauthorized: true }
-    }),
+    asAnonymous: () =>
+        mock.mockAll({
+            core: { unauthorized: true },
+            mainPermissions: { unauthorized: true },
+            approvePermissions: { unauthorized: true },
+        }),
     // Full permissions for the 404 sweep (every Summer University permission, a board of body 34).
-    asFullPermissions: () => mock.mockAll({
-        mainPermissions: { permissions: [...fullPermissions.map((p) => p.combined), 'global:manage_seasons:summeruniversity'] }
-    }),
+    asFullPermissions: () =>
+        mock.mockAll({
+            mainPermissions: {
+                permissions: [
+                    ...fullPermissions.map((p) => p.combined),
+                    'global:manage_seasons:summeruniversity',
+                ],
+            },
+        }),
 };

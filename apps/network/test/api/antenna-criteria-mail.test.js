@@ -10,7 +10,7 @@ const validMail = (overrides = {}) => ({
     reply_to: 'network@aegee.eu',
     subject: 'Preliminary Antenna Criteria check',
     body: '<p>Dear board,</p>',
-    ...overrides
+    ...overrides,
 });
 
 describe('Antenna Criteria fulfilment mail', () => {
@@ -39,7 +39,7 @@ describe('Antenna Criteria fulfilment mail', () => {
             path: '/antennaCriteria/sendFulfilmentMail',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: validMail()
+            body: validMail(),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -54,7 +54,7 @@ describe('Antenna Criteria fulfilment mail', () => {
             reply_to: 'network@aegee.eu',
             subject: 'Preliminary Antenna Criteria check',
             template: 'custom.html',
-            parameters: { email_body: '<p>Dear board,</p>' }
+            parameters: { email_body: '<p>Dear board,</p>' },
         });
     });
 
@@ -65,7 +65,7 @@ describe('Antenna Criteria fulfilment mail', () => {
             path: '/antennaCriteria/sendFulfilmentMail',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: validMail()
+            body: validMail(),
         });
 
         expect(res.statusCode).toEqual(403);
@@ -80,7 +80,7 @@ describe('Antenna Criteria fulfilment mail', () => {
             path: '/antennaCriteria/sendFulfilmentMail',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: validMail()
+            body: validMail(),
         });
 
         expect(res.statusCode).toEqual(500);
@@ -91,7 +91,7 @@ describe('Antenna Criteria fulfilment mail', () => {
         const res = await request({
             path: '/antennaCriteria/sendFulfilmentMail',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -100,22 +100,21 @@ describe('Antenna Criteria fulfilment mail', () => {
     });
 
     describe('sender address', () => {
-        test.each([
-            'network@aegee.eu',
-            'netcom@aegee.eu',
-            'X@AEGEE.ORG'
-        ])('should accept %p, an address on the AEGEE mail domains', async (from) => {
-            const res = await request({
-                path: '/antennaCriteria/sendFulfilmentMail',
-                method: 'POST',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ from })
-            });
+        test.each(['network@aegee.eu', 'netcom@aegee.eu', 'X@AEGEE.ORG'])(
+            'should accept %p, an address on the AEGEE mail domains',
+            async (from) => {
+                const res = await request({
+                    path: '/antennaCriteria/sendFulfilmentMail',
+                    method: 'POST',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: validMail({ from }),
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(sendMailSpy).toHaveBeenCalledTimes(1);
-            expect(sendMailSpy.mock.calls[0][0].from).toEqual(from);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(sendMailSpy).toHaveBeenCalledTimes(1);
+                expect(sendMailSpy.mock.calls[0][0].from).toEqual(from);
+            },
+        );
 
         test.each([
             'x@example.org',
@@ -127,18 +126,18 @@ describe('Antenna Criteria fulfilment mail', () => {
             'a..b@aegee.eu',
             '.a@aegee.eu',
             'a.@aegee.eu',
-            'a\\@aegee.eu',
+            String.raw`a\@aegee.eu`,
             'x[]@aegee.eu',
             'x y@aegee.eu',
             'network@aegee.eu\r\nBcc: x@example.org',
             'network@aegee.eu\n',
-            42
+            42,
         ])('should reject %p, which is not an address on the AEGEE mail domains', async (from) => {
             const res = await request({
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ from })
+                body: validMail({ from }),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -150,13 +149,13 @@ describe('Antenna Criteria fulfilment mail', () => {
         test.each([
             ['missing', undefined],
             ['null', null],
-            ['empty', '']
+            ['empty', ''],
         ])('should send from network@aegee.eu if the sender is %s', async (_, from) => {
             const res = await request({
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ from })
+                body: validMail({ from }),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -180,13 +179,13 @@ describe('Antenna Criteria fulfilment mail', () => {
             ['body', ['<p>x</p>']],
             ['cc', 42],
             ['cc', [42]],
-            ['reply_to', ['network@aegee.eu']]
+            ['reply_to', ['network@aegee.eu']],
         ])('should reject %s set to %p', async (field, value) => {
             const res = await request({
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ [field]: value })
+                body: validMail({ [field]: value }),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -200,7 +199,7 @@ describe('Antenna Criteria fulfilment mail', () => {
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { from: 'x@example.org' }
+                body: { from: 'x@example.org' },
             });
 
             expect(res.statusCode).toEqual(422);
@@ -213,13 +212,13 @@ describe('Antenna Criteria fulfilment mail', () => {
             ['cc', ['netcom@aegee.eu', 'network@aegee.eu']],
             ['cc', undefined],
             ['reply_to', ''],
-            ['reply_to', undefined]
+            ['reply_to', undefined],
         ])('should accept %s set to %p', async (field, value) => {
             const res = await request({
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ [field]: value })
+                body: validMail({ [field]: value }),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -230,15 +229,23 @@ describe('Antenna Criteria fulfilment mail', () => {
 
     describe('lists of addresses separated by commas', () => {
         test.each([
-            ['to', 'board@example.org, president@example.org', ['board@example.org', 'president@example.org']],
-            ['to', ' board@example.org ,president@example.org ', ['board@example.org', 'president@example.org']],
-            ['cc', 'netcom@aegee.eu,network@aegee.eu', ['netcom@aegee.eu', 'network@aegee.eu']]
+            [
+                'to',
+                'board@example.org, president@example.org',
+                ['board@example.org', 'president@example.org'],
+            ],
+            [
+                'to',
+                ' board@example.org ,president@example.org ',
+                ['board@example.org', 'president@example.org'],
+            ],
+            ['cc', 'netcom@aegee.eu,network@aegee.eu', ['netcom@aegee.eu', 'network@aegee.eu']],
         ])('should accept %s set to %p and send it as a list', async (field, value, list) => {
             const res = await request({
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ [field]: value })
+                body: validMail({ [field]: value }),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -254,13 +261,13 @@ describe('Antenna Criteria fulfilment mail', () => {
             ['to', 'board@example.org,\r\nBcc: x@example.org'],
             ['to', 'board@example.org,\r\npresident@example.org'],
             ['cc', 'netcom@aegee.eu, '],
-            ['cc', 'netcom@aegee.eu, netcom']
+            ['cc', 'netcom@aegee.eu, netcom'],
         ])('should reject %s set to %p', async (field, value) => {
             const res = await request({
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ [field]: value })
+                body: validMail({ [field]: value }),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -276,7 +283,7 @@ describe('Antenna Criteria fulfilment mail', () => {
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ subject })
+                body: validMail({ subject }),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -288,11 +295,13 @@ describe('Antenna Criteria fulfilment mail', () => {
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ subject: 'S'.repeat(256) })
+                body: validMail({ subject: 'S'.repeat(256) }),
             });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toEqual({ subject: ['The subject must be at most 255 characters.'] });
+            expect(res.body.errors).toEqual({
+                subject: ['The subject must be at most 255 characters.'],
+            });
             expect(sendMailSpy).not.toHaveBeenCalled();
         });
     });
@@ -305,7 +314,18 @@ describe('Antenna Criteria fulfilment mail', () => {
             ['to', 'a..b@example.org'],
             ['to', 'board@example'],
             ['to', 'a'.repeat(65) + '@example.org'],
-            ['to', 'a@' + 'b'.repeat(63) + '.' + 'c'.repeat(63) + '.' + 'd'.repeat(63) + '.' + 'e'.repeat(60) + '.org'],
+            [
+                'to',
+                'a@' +
+                    'b'.repeat(63) +
+                    '.' +
+                    'c'.repeat(63) +
+                    '.' +
+                    'd'.repeat(63) +
+                    '.' +
+                    'e'.repeat(60) +
+                    '.org',
+            ],
             ['to', ['board@example.org', 'president@']],
             ['to', ['board@example.org', 'x@example.org\rBcc: y@example.org']],
             ['cc', 'netcom@aegee.eu\r\nBcc: x@example.org'],
@@ -316,13 +336,13 @@ describe('Antenna Criteria fulfilment mail', () => {
             ['reply_to', 'Network <network@aegee.eu>'],
             ['subject', 'Antenna Criteria\r\nBcc: x@example.org'],
             ['subject', 'Antenna Criteria\ncheck'],
-            ['subject', 'Antenna Criteria\rcheck']
+            ['subject', 'Antenna Criteria\rcheck'],
         ])('should reject %s set to %p', async (field, value) => {
             const res = await request({
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ [field]: value })
+                body: validMail({ [field]: value }),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -336,13 +356,13 @@ describe('Antenna Criteria fulfilment mail', () => {
             ['to', "o'brien@example.org"],
             ['cc', ['netcom@aegee.eu', 'Network.Director@AEGEE.org']],
             ['reply_to', 'network-director@aegee.eu'],
-            ['subject', 'Preliminary Antenna Criteria check: Agora Example 2026']
+            ['subject', 'Preliminary Antenna Criteria check: Agora Example 2026'],
         ])('should accept %s set to %p', async (field, value) => {
             const res = await request({
                 path: '/antennaCriteria/sendFulfilmentMail',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: validMail({ [field]: value })
+                body: validMail({ [field]: value }),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -358,8 +378,8 @@ describe('Antenna Criteria fulfilment mail', () => {
                     to: 'a@b.org\r\nBcc: x@example.org',
                     cc: 'netcom',
                     reply_to: 'network',
-                    subject: 'Antenna Criteria\ncheck'
-                })
+                    subject: 'Antenna Criteria\ncheck',
+                }),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -367,7 +387,7 @@ describe('Antenna Criteria fulfilment mail', () => {
                 to: ['The recipient must be an address, or several addresses separated by commas.'],
                 cc: ['Cc must be an address, or several addresses separated by commas.'],
                 reply_to: ['Reply-to must be an address.'],
-                subject: ['The subject must be one line.']
+                subject: ['The subject must be one line.'],
             });
         });
     });

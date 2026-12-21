@@ -5,13 +5,14 @@ const generator = require('./generator');
 const mock = require('./mock-core-registry');
 const user = require('../assets/oms-core-valid.json').data;
 
-const NONEXISTENT_ID = 2147483647; // the largest INTEGER
+const NONEXISTENT_ID = 2_147_483_647; // the largest INTEGER
 
 // The override `o[key]` if given, else the fixture value.
-const pick = (o, key, fallback) => (o[key] !== undefined ? o[key] : fallback);
+const pick = (o, key, fallback) => (o[key] === undefined ? fallback : o[key]);
 
 const event = (f, o) => `/single/${pick(o, 'event_id', f.event.id)}`;
-const application = (f, o) => `${event(f, o)}/applications/${pick(o, 'application_id', f.application.id)}`;
+const application = (f, o) =>
+    `${event(f, o)}/applications/${pick(o, 'application_id', f.application.id)}`;
 
 module.exports = {
     NONEXISTENT_ID,
@@ -26,10 +27,14 @@ module.exports = {
             application_ends: new Date(Date.now() + 24 * 60 * 60 * 1000),
             starts: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
             ends: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-            questions: [{ description: 'Why?', type: 'string', required: false }]
+            questions: [{ description: 'Why?', type: 'string', required: false }],
         });
         const app = await generator.createApplication(ev, {
-            user_id: 2, body_id: user.bodies[0].id, answers: ['Stored answer'], status: 'accepted', confirmed: true
+            user_id: 2,
+            body_id: user.bodies[0].id,
+            answers: ['Stored answer'],
+            status: 'accepted',
+            confirmed: true,
         });
         return { event: ev, application: app };
     },
@@ -41,7 +46,8 @@ module.exports = {
         listMyAppliedEvents: () => '/mine/participating',
         listApprovableEvents: () => '/mine/approvable',
         listBodyApplications: (f, o = {}) => `/boardview/${pick(o, 'body_id', user.bodies[0].id)}`,
-        listFutureApplicationsForUser: (f, o = {}) => `/applications/future/${pick(o, 'user_id', user.id)}`,
+        listFutureApplicationsForUser: (f, o = {}) =>
+            `/applications/future/${pick(o, 'user_id', user.id)}`,
         listMostRecentEuropeanEvents: () => '/recents',
         getEvent: (f, o = {}) => event(f, o),
         updateEvent: (f, o = {}) => event(f, o),
@@ -102,11 +108,18 @@ module.exports = {
 
     // operationId -> a body that would succeed with a session (writes only).
     bodies: {
-        createEvent: generator.generateEvent({ organizers: [{ user_id: user.id }], organizing_bodies: [{ body_id: user.bodies[0].id }] }),
+        createEvent: generator.generateEvent({
+            organizers: [{ user_id: user.id }],
+            organizing_bodies: [{ body_id: user.bodies[0].id }],
+        }),
         updateEvent: { description: 'Changed by the sweep' },
         setEventStatus: { status: 'submitted' },
         setEventEuropeanStatus: { is_european_event: false },
-        createApplication: { body_id: user.bodies[0].id, answers: ['Because'], agreed_to_privacy_policy: true },
+        createApplication: {
+            body_id: user.bodies[0].id,
+            answers: ['Because'],
+            agreed_to_privacy_policy: true,
+        },
         updateApplication: { answers: ['Changed by the sweep'] },
         setApplicationAttended: { attended: true },
         setApplicationConfirmed: { confirmed: false },
@@ -117,25 +130,37 @@ module.exports = {
     // operationId -> assertions that the write changed nothing.
     unchanged: {
         createEvent: async () => expect(await Event.count()).toEqual(1),
-        updateEvent: async (f) => expect((await Event.findByPk(f.event.id)).description).toEqual(f.event.description),
+        updateEvent: async (f) =>
+            expect((await Event.findByPk(f.event.id)).description).toEqual(f.event.description),
         deleteEvent: async (f) => expect((await Event.findByPk(f.event.id)).deleted).toEqual(false),
-        setEventStatus: async (f) => expect((await Event.findByPk(f.event.id)).status).toEqual('published'),
-        uploadEventImage: async (f) => expect((await Event.findByPk(f.event.id)).image).toEqual(f.event.image),
-        setEventEuropeanStatus: async (f) => expect((await Event.findByPk(f.event.id)).is_european_event).toEqual(true),
+        setEventStatus: async (f) =>
+            expect((await Event.findByPk(f.event.id)).status).toEqual('published'),
+        uploadEventImage: async (f) =>
+            expect((await Event.findByPk(f.event.id)).image).toEqual(f.event.image),
+        setEventEuropeanStatus: async (f) =>
+            expect((await Event.findByPk(f.event.id)).is_european_event).toEqual(true),
         createApplication: async () => expect(await Application.count()).toEqual(1),
-        updateApplication: async (f) => expect((await Application.findByPk(f.application.id)).answers).toEqual(['Stored answer']),
-        setApplicationAttended: async (f) => expect((await Application.findByPk(f.application.id)).attended).toEqual(false),
-        setApplicationConfirmed: async (f) => expect((await Application.findByPk(f.application.id)).confirmed).toEqual(true),
-        setApplicationStatus: async (f) => expect((await Application.findByPk(f.application.id)).status).toEqual('accepted'),
-        setApplicationBoardComment: async (f) => expect((await Application.findByPk(f.application.id)).board_comment).toEqual(null),
+        updateApplication: async (f) =>
+            expect((await Application.findByPk(f.application.id)).answers).toEqual([
+                'Stored answer',
+            ]),
+        setApplicationAttended: async (f) =>
+            expect((await Application.findByPk(f.application.id)).attended).toEqual(false),
+        setApplicationConfirmed: async (f) =>
+            expect((await Application.findByPk(f.application.id)).confirmed).toEqual(true),
+        setApplicationStatus: async (f) =>
+            expect((await Application.findByPk(f.application.id)).status).toEqual('accepted'),
+        setApplicationBoardComment: async (f) =>
+            expect((await Application.findByPk(f.application.id)).board_comment).toEqual(null),
     },
 
     // Makes the next request unauthenticated: core answers 401 to all three auth calls.
-    asAnonymous: () => mock.mockAll({
-        core: { unauthorized: true },
-        mainPermissions: { unauthorized: true },
-        approvePermissions: { unauthorized: true }
-    }),
+    asAnonymous: () =>
+        mock.mockAll({
+            core: { unauthorized: true },
+            mainPermissions: { unauthorized: true },
+            approvePermissions: { unauthorized: true },
+        }),
     // Full permissions for the 404 sweep.
     asFullPermissions: () => mock.mockAll(),
 };

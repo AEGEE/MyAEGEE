@@ -32,13 +32,13 @@ describe('Event application bans testing', () => {
                 user_id: user.id,
                 banned_by_user_id: banner.id,
                 ban_until: moment().add(1, 'month').toDate(),
-                ...fields
+                ...fields,
             });
-        } catch (err) {
-            expect(err.name).toEqual('SequelizeValidationError');
+        } catch (error_) {
+            expect(error_.name).toEqual('SequelizeValidationError');
 
             const messages = {};
-            for (const error of err.errors) {
+            for (const error of error_.errors) {
                 messages[error.path] = [...(messages[error.path] || []), error.message].sort();
             }
             return messages;
@@ -54,7 +54,7 @@ describe('Event application bans testing', () => {
             const ban = await EventApplicationBan.create({
                 user_id: user.id,
                 banned_by_user_id: banner.id,
-                ban_until: banUntil
+                ban_until: banUntil,
             });
 
             const stored = await EventApplicationBan.findByPk(ban.id);
@@ -68,17 +68,17 @@ describe('Event application bans testing', () => {
         test.each([
             ['yesterday', () => moment().subtract(1, 'day').toDate()],
             ['a second ago', () => moment().subtract(1, 'second').toDate()],
-            ['a past date as a text', () => '2001-01-01T00:00:00.000Z']
+            ['a past date as a text', () => '2001-01-01T00:00:00.000Z'],
         ])('should refuse a ban that ended %s', async (name, banUntil) => {
             expect(await validationErrors({ ban_until: banUntil() })).toEqual({
-                ban_until: ['Ban end date should be in the future.']
+                ban_until: ['Ban end date should be in the future.'],
             });
             expect(await EventApplicationBan.count()).toEqual(0);
         });
 
         test('should refuse a ban without an end date', async () => {
             expect(await validationErrors({ ban_until: null })).toEqual({
-                ban_until: ['event_application_ban.ban_until cannot be null']
+                ban_until: ['event_application_ban.ban_until cannot be null'],
             });
             expect(await EventApplicationBan.count()).toEqual(0);
         });
@@ -94,7 +94,7 @@ describe('Event application bans testing', () => {
         test.each([
             ['user_id', 'User ID should be a number.'],
             ['banned_by_user_id', 'Banning user ID should be a number.'],
-            ['lifted_by_user_id', 'Lifting user ID should be a number.']
+            ['lifted_by_user_id', 'Lifting user ID should be a number.'],
         ])('should refuse a %s that is not a number', async (field, message) => {
             const errors = await validationErrors({ [field]: 'abc' });
 
@@ -105,7 +105,7 @@ describe('Event application bans testing', () => {
 
         test.each([
             ['user_id', 'event_application_ban.user_id cannot be null'],
-            ['banned_by_user_id', 'event_application_ban.banned_by_user_id cannot be null']
+            ['banned_by_user_id', 'event_application_ban.banned_by_user_id cannot be null'],
         ])('should refuse a ban without a %s', async (field, message) => {
             expect(await validationErrors({ [field]: null })).toEqual({ [field]: [message] });
             expect(await EventApplicationBan.count()).toEqual(0);
@@ -120,13 +120,19 @@ describe('Event application bans testing', () => {
 
         test('should let a ban that has ended be marked as lifted', async () => {
             // The end date is checked when it is set, not on every later change of the ban.
-            const ban = await EventApplicationBan.create({
-                user_id: user.id,
-                banned_by_user_id: banner.id,
-                ban_until: moment().subtract(1, 'day').toDate()
-            }, { validate: false });
+            const ban = await EventApplicationBan.create(
+                {
+                    user_id: user.id,
+                    banned_by_user_id: banner.id,
+                    ban_until: moment().subtract(1, 'day').toDate(),
+                },
+                { validate: false },
+            );
 
-            await ban.update({ lifted_at: new Date(), lifted_by_user_id: banner.id }, { fields: ['lifted_at', 'lifted_by_user_id'] });
+            await ban.update(
+                { lifted_at: new Date(), lifted_by_user_id: banner.id },
+                { fields: ['lifted_at', 'lifted_by_user_id'] },
+            );
 
             const stored = await EventApplicationBan.findByPk(ban.id);
             expect(stored.lifted_by_user_id).toEqual(banner.id);
@@ -139,7 +145,9 @@ describe('Event application bans testing', () => {
         });
 
         test('should find the ban that runs', async () => {
-            const ban = await generator.createEventApplicationBan(user, banner, { ban_until: moment().add(1, 'month').toDate() });
+            const ban = await generator.createEventApplicationBan(user, banner, {
+                ban_until: moment().add(1, 'month').toDate(),
+            });
 
             const active = await EventApplicationBan.findActiveForUser(user.id);
             expect(active.id).toEqual(ban.id);
@@ -149,24 +157,29 @@ describe('Event application bans testing', () => {
             await generator.createEventApplicationBan(user, banner, {
                 ban_until: moment().add(1, 'month').toDate(),
                 lifted_at: new Date(),
-                lifted_by_user_id: banner.id
+                lifted_by_user_id: banner.id,
             });
 
             expect(await EventApplicationBan.findActiveForUser(user.id)).toBeNull();
         });
 
         test('should not find a ban that has ended', async () => {
-            await EventApplicationBan.create({
-                user_id: user.id,
-                banned_by_user_id: banner.id,
-                ban_until: moment().subtract(1, 'minute').toDate()
-            }, { validate: false });
+            await EventApplicationBan.create(
+                {
+                    user_id: user.id,
+                    banned_by_user_id: banner.id,
+                    ban_until: moment().subtract(1, 'minute').toDate(),
+                },
+                { validate: false },
+            );
 
             expect(await EventApplicationBan.findActiveForUser(user.id)).toBeNull();
         });
 
         test('should not find the ban of another member', async () => {
-            await generator.createEventApplicationBan(banner, user, { ban_until: moment().add(1, 'month').toDate() });
+            await generator.createEventApplicationBan(banner, user, {
+                ban_until: moment().add(1, 'month').toDate(),
+            });
 
             expect(await EventApplicationBan.findActiveForUser(user.id)).toBeNull();
         });
@@ -175,16 +188,21 @@ describe('Event application bans testing', () => {
             await generator.createEventApplicationBan(user, banner, {
                 ban_until: moment().add(2, 'months').toDate(),
                 lifted_at: new Date(),
-                lifted_by_user_id: banner.id
+                lifted_by_user_id: banner.id,
             });
-            await EventApplicationBan.create({
-                user_id: user.id,
-                banned_by_user_id: banner.id,
-                ban_until: moment().subtract(1, 'day').toDate(),
-                lifted_at: new Date(),
-                lifted_by_user_id: banner.id
-            }, { validate: false });
-            const ban = await generator.createEventApplicationBan(user, banner, { ban_until: moment().add(1, 'month').toDate() });
+            await EventApplicationBan.create(
+                {
+                    user_id: user.id,
+                    banned_by_user_id: banner.id,
+                    ban_until: moment().subtract(1, 'day').toDate(),
+                    lifted_at: new Date(),
+                    lifted_by_user_id: banner.id,
+                },
+                { validate: false },
+            );
+            const ban = await generator.createEventApplicationBan(user, banner, {
+                ban_until: moment().add(1, 'month').toDate(),
+            });
 
             const active = await EventApplicationBan.findActiveForUser(user.id);
             expect(active.id).toEqual(ban.id);
@@ -193,31 +211,46 @@ describe('Event application bans testing', () => {
 
     describe('one ban that is not lifted per member', () => {
         test('should refuse a second one next to a ban that runs', async () => {
-            await generator.createEventApplicationBan(user, banner, { ban_until: moment().add(1, 'month').toDate() });
+            await generator.createEventApplicationBan(user, banner, {
+                ban_until: moment().add(1, 'month').toDate(),
+            });
 
-            await expect(generator.createEventApplicationBan(user, banner, { ban_until: moment().add(2, 'months').toDate() }))
-                .rejects.toMatchObject({ name: 'SequelizeUniqueConstraintError' });
+            await expect(
+                generator.createEventApplicationBan(user, banner, {
+                    ban_until: moment().add(2, 'months').toDate(),
+                }),
+            ).rejects.toMatchObject({ name: 'SequelizeUniqueConstraintError' });
 
             expect(await EventApplicationBan.count()).toEqual(1);
         });
 
         test('should refuse a second one next to a ban that has ended and was not lifted', async () => {
             // The route lifts whatever is not lifted before it stores a new ban.
-            await EventApplicationBan.create({
-                user_id: user.id,
-                banned_by_user_id: banner.id,
-                ban_until: moment().subtract(1, 'day').toDate()
-            }, { validate: false });
+            await EventApplicationBan.create(
+                {
+                    user_id: user.id,
+                    banned_by_user_id: banner.id,
+                    ban_until: moment().subtract(1, 'day').toDate(),
+                },
+                { validate: false },
+            );
 
-            await expect(generator.createEventApplicationBan(user, banner, { ban_until: moment().add(1, 'month').toDate() }))
-                .rejects.toMatchObject({ name: 'SequelizeUniqueConstraintError' });
+            await expect(
+                generator.createEventApplicationBan(user, banner, {
+                    ban_until: moment().add(1, 'month').toDate(),
+                }),
+            ).rejects.toMatchObject({ name: 'SequelizeUniqueConstraintError' });
 
             expect(await EventApplicationBan.count()).toEqual(1);
         });
 
         test('should accept one for every member', async () => {
-            await generator.createEventApplicationBan(user, banner, { ban_until: moment().add(1, 'month').toDate() });
-            await generator.createEventApplicationBan(banner, user, { ban_until: moment().add(1, 'month').toDate() });
+            await generator.createEventApplicationBan(user, banner, {
+                ban_until: moment().add(1, 'month').toDate(),
+            });
+            await generator.createEventApplicationBan(banner, user, {
+                ban_until: moment().add(1, 'month').toDate(),
+            });
 
             expect(await EventApplicationBan.count()).toEqual(2);
         });
@@ -225,11 +258,13 @@ describe('Event application bans testing', () => {
 
     describe('linked members', () => {
         test('should refuse a ban for a member who does not exist', async () => {
-            await expect(EventApplicationBan.create({
-                user_id: 2147483647,
-                banned_by_user_id: banner.id,
-                ban_until: moment().add(1, 'month').toDate()
-            })).rejects.toMatchObject({ name: 'SequelizeForeignKeyConstraintError' });
+            await expect(
+                EventApplicationBan.create({
+                    user_id: 2_147_483_647,
+                    banned_by_user_id: banner.id,
+                    ban_until: moment().add(1, 'month').toDate(),
+                }),
+            ).rejects.toMatchObject({ name: 'SequelizeForeignKeyConstraintError' });
 
             expect(await EventApplicationBan.count()).toEqual(0);
         });

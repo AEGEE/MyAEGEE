@@ -26,17 +26,26 @@ const CLIENTS = new Set(SERVICES.map((service) => `${serviceDir(service)}/lib/ma
 const SHORTHAND = [/^\s*template\s*,?\s*$/, /[{,]\s*template\s*[,}]/];
 // Lines where `template` is a name being declared, not a property passed on: destructuring
 // assignments and destructured parameters.
-const DECLARATION = [/^\s*(const|let|var)\s*\{/, /\}\s*=(?![=>])/, /\(\s*\{[^}]*\}\s*\)\s*=>/, /function\b[^(]*\(\s*\{/];
+const DECLARATION = [
+    /^\s*(const|let|var)\s*\{/,
+    /\}\s*=(?![=>])/,
+    /\(\s*\{[^}]*\}\s*\)\s*=>/,
+    /function\b[^(]*\(\s*\{/,
+];
 
 function isComment(text) {
     return /^\s*(\/\/|\*|\/\*)/.test(text);
 }
 
 function listJs(dir) {
-    if (!fs.existsSync(dir)) return [];
+    if (!fs.existsSync(dir)) {
+        return [];
+    }
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : listJs(full);
+        if (entry.isDirectory()) {
+            return entry.name === 'node_modules' ? [] : listJs(full);
+        }
         return entry.name.endsWith('.js') ? [full] : [];
     });
 }
@@ -47,7 +56,9 @@ function eachSource(root, fn) {
         for (const dir of SOURCE_DIRS) {
             for (const full of listJs(path.join(root, serviceDir(service), dir))) {
                 const file = path.relative(root, full).split(path.sep).join('/');
-                if (!CLIENTS.has(file)) fn(file, fs.readFileSync(full, 'utf8').split('\n'));
+                if (!CLIENTS.has(file)) {
+                    fn(file, fs.readFileSync(full, 'utf8').split('\n'));
+                }
             }
         }
     }
@@ -59,7 +70,9 @@ function scanSenders(root = REPO_ROOT) {
     const found = [];
     eachSource(root, (file, lines) => {
         lines.forEach((text, index) => {
-            if (isComment(text)) return;
+            if (isComment(text)) {
+                return;
+            }
             const match = /(?:^|[\s{,])template\s*:\s*(.*)$/.exec(text);
             if (match) {
                 const literal = /^(['"`])([\w.-]+)\1\s*,?\s*(\/\/.*)?$/.exec(match[1].trim());
@@ -67,9 +80,12 @@ function scanSenders(root = REPO_ROOT) {
                     file,
                     line: index + 1,
                     template: literal ? templateName(literal[2]) : undefined,
-                    source: match[1].trim()
+                    source: match[1].trim(),
                 });
-            } else if (SHORTHAND.some((re) => re.test(text)) && !DECLARATION.some((re) => re.test(text))) {
+            } else if (
+                SHORTHAND.some((re) => re.test(text)) &&
+                !DECLARATION.some((re) => re.test(text))
+            ) {
                 found.push({ file, line: index + 1, template: undefined, source: 'template' });
             }
         });
@@ -82,7 +98,9 @@ function scanClientUses(root = REPO_ROOT) {
     const found = [];
     eachSource(root, (file, lines) => {
         lines.forEach((text, index) => {
-            if (isComment(text)) return;
+            if (isComment(text)) {
+                return;
+            }
             for (const match of text.matchAll(/\bsendMail\b/g)) {
                 const before = text.slice(0, match.index);
                 const after = text.slice(match.index + match[0].length);
@@ -101,25 +119,35 @@ function checkSenders(manifest = loadManifest(), root = REPO_ROOT) {
     const sentBy = new Map();
 
     for (const use of scanClientUses(root)) {
-        problems.push(`${use.file}:${use.line}: sendMail is used other than as <client>.sendMail(...) (${use.source}); `
-            + 'the jest mail contract hook only sees calls through the client module: '
-            + "require it as a module (const mailer = require('./mailer')) and call mailer.sendMail(...)");
+        problems.push(
+            `${use.file}:${use.line}: sendMail is used other than as <client>.sendMail(...) (${use.source}); ` +
+                'the jest mail contract hook only sees calls through the client module: ' +
+                "require it as a module (const mailer = require('./mailer')) and call mailer.sendMail(...)",
+        );
     }
 
     for (const site of sent) {
         if (!site.template) {
-            problems.push(`${site.file}:${site.line}: template is not a string literal (${site.source}); the contract check can't follow it: write template: '<name>.html'`);
+            problems.push(
+                `${site.file}:${site.line}: template is not a string literal (${site.source}); the contract check can't follow it: write template: '<name>.html'`,
+            );
             continue;
         }
         const entry = manifest.templates[site.template];
         if (!entry) {
-            problems.push(`${site.file}:${site.line}: unknown template "${site.template}"; add it to apps/mailer/contract/mail-templates.json and both renderers`);
+            problems.push(
+                `${site.file}:${site.line}: unknown template "${site.template}"; add it to apps/mailer/contract/mail-templates.json and both renderers`,
+            );
             continue;
         }
         if (!(entry.senders || []).includes(site.file)) {
-            problems.push(`${site.file}:${site.line}: sends "${site.template}", but the file is not in that template's senders`);
+            problems.push(
+                `${site.file}:${site.line}: sends "${site.template}", but the file is not in that template's senders`,
+            );
         }
-        if (!sentBy.has(site.template)) sentBy.set(site.template, new Set());
+        if (!sentBy.has(site.template)) {
+            sentBy.set(site.template, new Set());
+        }
         sentBy.get(site.template).add(site.file);
     }
 
@@ -144,10 +172,14 @@ function checkSenders(manifest = loadManifest(), root = REPO_ROOT) {
 if (require.main === module) {
     const { sites, problems } = checkSenders();
     if (problems.length > 0) {
-        for (const problem of problems) console.log(`FAIL: ${problem}`);
+        for (const problem of problems) {
+            console.log(`FAIL: ${problem}`);
+        }
         process.exit(1);
     }
-    console.log(`ok: ${sites.length} mail call sites, every template in apps/mailer/contract/mail-templates.json`);
+    console.log(
+        `ok: ${sites.length} mail call sites, every template in apps/mailer/contract/mail-templates.json`,
+    );
 }
 
 module.exports = { scanSenders, scanClientUses, checkSenders, SERVICES };

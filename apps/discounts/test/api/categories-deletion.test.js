@@ -25,7 +25,7 @@ describe('Categories deletion', () => {
         const res = await request({
             path: '/categories/' + category.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -37,7 +37,7 @@ describe('Categories deletion', () => {
         const res = await request({
             path: '/categories/' + category.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -53,7 +53,7 @@ describe('Categories deletion', () => {
         const res = await request({
             path: '/categories/1337',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -66,7 +66,7 @@ describe('Categories deletion', () => {
         const res = await request({
             path: '/categories/false',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);

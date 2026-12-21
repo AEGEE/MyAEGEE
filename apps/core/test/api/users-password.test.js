@@ -26,7 +26,7 @@ describe('User activation', () => {
             path: '/members/2147483647/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -45,7 +45,7 @@ describe('User activation', () => {
             path: '/members/' + user.id + '/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'not right', password: 'short' }
+            body: { old_password: 'not right', password: 'short' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -64,7 +64,7 @@ describe('User activation', () => {
             path: '/members/' + user.id + '/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'short' }
+            body: { old_password: 'testtest', password: 'short' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -84,7 +84,7 @@ describe('User activation', () => {
             path: '/members/' + user.id + '/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -104,7 +104,7 @@ describe('User activation', () => {
             path: '/members/' + user.id + '/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -122,7 +122,11 @@ describe('User activation', () => {
 
         const otherUser = await generator.createUser({ password: 'testtest', superadmin: true });
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'member' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'update',
+            object: 'member',
+        });
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
@@ -133,7 +137,7 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -155,7 +159,7 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -169,7 +173,7 @@ describe('User activation', () => {
         ['is a number', { old_password: 5 }],
         ['is a list', { old_password: ['testtest'] }],
         ['is an object', { old_password: { a: 1 } }],
-        ['is null', { old_password: null }]
+        ['is null', { old_password: null }],
     ])('should fail if the old password %s', async (name, fields) => {
         const user = await generator.createUser({ password: 'testtest' });
         const token = await generator.createAccessToken(user);
@@ -178,7 +182,7 @@ describe('User activation', () => {
             path: '/members/me/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ...fields, password: 'testtest2' }
+            body: { ...fields, password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -189,10 +193,10 @@ describe('User activation', () => {
     });
 
     test.each([
-        ['a number', 12345678],
+        ['a number', 12_345_678],
         ['a list', ['testtest2']],
         ['an object', { a: 'testtest2' }],
-        ['a boolean', true]
+        ['a boolean', true],
     ])('should fail if the new password is %s', async (name, value) => {
         const user = await generator.createUser({ password: 'testtest' });
         const token = await generator.createAccessToken(user);
@@ -201,7 +205,7 @@ describe('User activation', () => {
             path: '/members/me/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: value }
+            body: { old_password: 'testtest', password: value },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -220,7 +224,7 @@ describe('User activation', () => {
             path: '/members/me/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -240,21 +244,25 @@ describe('User activation', () => {
             path: '/members/me/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
-        const login = (password) => request({
-            path: '/login',
-            method: 'POST',
-            body: { username: user.email, password }
-        });
+        const login = (password) =>
+            request({
+                path: '/login',
+                method: 'POST',
+                body: { username: user.email, password },
+            });
 
         expect((await login('testtest')).statusCode).toEqual(403);
         expect((await login('testtest2')).statusCode).toEqual(200);
     });
 
     test('should need the password of the member, not the one of who asks', async () => {
-        const manager = await generator.createUser({ password: 'the-own-password', superadmin: true });
+        const manager = await generator.createUser({
+            password: 'the-own-password',
+            superadmin: true,
+        });
         const token = await generator.createAccessToken(manager);
         await generator.createPermission({ scope: 'global', action: 'update', object: 'member' });
 
@@ -264,7 +272,7 @@ describe('User activation', () => {
             path: '/members/' + member.id + '/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'the-own-password', password: 'testtest2' }
+            body: { old_password: 'the-own-password', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -286,7 +294,7 @@ describe('User activation', () => {
             path: '/members/me/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -297,26 +305,29 @@ describe('User activation', () => {
 
     test.each([
         ['too short', 'short', 'Password should be at least 8 characters long.'],
-        ['empty', '', 'Password should be set.']
-    ])('should name the rule for a new password that is %s, and keep the old one', async (name, password, message) => {
-        const user = await generator.createUser({ password: 'testtest' });
-        const token = await generator.createAccessToken(user);
+        ['empty', '', 'Password should be set.'],
+    ])(
+        'should name the rule for a new password that is %s, and keep the old one',
+        async (name, password, message) => {
+            const user = await generator.createUser({ password: 'testtest' });
+            const token = await generator.createAccessToken(user);
 
-        const res = await request({
-            path: '/members/me/password',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password }
-        });
+            const res = await request({
+                path: '/members/me/password',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: { old_password: 'testtest', password },
+            });
 
-        expect(res.statusCode).toEqual(422);
-        expect(Object.keys(res.body).sort()).toEqual(['errors', 'success']);
-        expect(Object.keys(res.body.errors)).toEqual(['password']);
-        expect(res.body.errors.password).toContain(message);
+            expect(res.statusCode).toEqual(422);
+            expect(Object.keys(res.body).sort()).toEqual(['errors', 'success']);
+            expect(Object.keys(res.body.errors)).toEqual(['password']);
+            expect(res.body.errors.password).toContain(message);
 
-        const userFromDb = await User.scope('withPassword').findByPk(user.id);
-        expect(await userFromDb.checkPassword('testtest')).toEqual(true);
-    });
+            const userFromDb = await User.scope('withPassword').findByPk(user.id);
+            expect(await userFromDb.checkPassword('testtest')).toEqual(true);
+        },
+    );
 
     test('should name the permission and keep the password for another member without it', async () => {
         const user = await generator.createUser();
@@ -327,11 +338,14 @@ describe('User activation', () => {
             path: '/members/' + otherUser.id + '/password',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { old_password: 'testtest', password: 'testtest2' }
+            body: { old_password: 'testtest', password: 'testtest2' },
         });
 
         expect(res.statusCode).toEqual(403);
-        expect(res.body).toEqual({ success: false, message: 'Permission update:member is required, but not present.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'Permission update:member is required, but not present.',
+        });
 
         const otherFromDb = await User.scope('withPassword').findByPk(otherUser.id);
         expect(await otherFromDb.checkPassword('testtest')).toEqual(true);

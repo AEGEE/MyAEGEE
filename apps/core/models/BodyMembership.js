@@ -6,27 +6,33 @@ const Circle = require('./Circle');
 const JoinRequest = require('./JoinRequest');
 const CircleMembership = require('./CircleMembership');
 
-const BodyMembership = sequelize.define('body_membership', {
-    id: {
-        allowNull: false,
-        autoIncrement: true,
-        primaryKey: true,
-        type: Sequelize.INTEGER
+const BodyMembership = sequelize.define(
+    'body_membership',
+    {
+        id: {
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+            type: Sequelize.INTEGER,
+        },
+        comment: {
+            type: Sequelize.TEXT,
+            allowNull: true,
+        },
     },
-    comment: {
-        type: Sequelize.TEXT,
-        allowNull: true
-    }
-}, {
-    underscored: true,
-    tableName: 'body_memberships',
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-});
+    {
+        underscored: true,
+        tableName: 'body_memberships',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
+    },
+);
 
 BodyMembership.beforeValidate(async (membership) => {
     // skipping these fields if they are unset, will catch it later.
-    if (typeof membership.comment === 'string') membership.comment = membership.comment.trim();
+    if (typeof membership.comment === 'string') {
+        membership.comment = membership.comment.trim();
+    }
 });
 
 // Adding a person to a shadow circle after joining the body.
@@ -37,15 +43,21 @@ BodyMembership.afterCreate(async (membership, options) => {
         return;
     }
 
-    logger.info({
-        membership_id: membership.id,
-        shadow_circle_id: body.shadow_circle_id,
-        body_id: body.id
-    }, 'Adding person to shadow circle of body');
-    await CircleMembership.create({
-        circle_id: body.shadow_circle_id,
-        user_id: membership.user_id
-    }, { transaction: options.transaction });
+    logger.info(
+        {
+            membership_id: membership.id,
+            shadow_circle_id: body.shadow_circle_id,
+            body_id: body.id,
+        },
+        'Adding person to shadow circle of body',
+    );
+    await CircleMembership.create(
+        {
+            circle_id: body.shadow_circle_id,
+            user_id: membership.user_id,
+        },
+        { transaction: options.transaction },
+    );
 });
 
 // Deleting all the circle memberships after leaving the body.
@@ -56,8 +68,8 @@ BodyMembership.afterDestroy(async (membership) => {
     await CircleMembership.destroy({
         where: {
             user_id: membership.user_id,
-            circle_id: { [Sequelize.Op.in]: ids }
-        }
+            circle_id: { [Sequelize.Op.in]: ids },
+        },
     });
 });
 
@@ -66,8 +78,8 @@ BodyMembership.afterDestroy(async (membership) => {
     await JoinRequest.destroy({
         where: {
             user_id: membership.user_id,
-            body_id: membership.body_id
-        }
+            body_id: membership.body_id,
+        },
     });
 });
 

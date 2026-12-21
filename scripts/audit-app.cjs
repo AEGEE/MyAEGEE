@@ -16,7 +16,7 @@ if (!fs.existsSync(manifest) || JSON.parse(fs.readFileSync(manifest, 'utf8')).na
 
 const result = spawnSync('pnpm', ['audit', '--prod', '--json'], {
     encoding: 'utf8',
-    shell: process.platform === 'win32'
+    shell: process.platform === 'win32',
 });
 
 if (result.error) {
@@ -27,7 +27,7 @@ if (result.error) {
 let report;
 try {
     report = JSON.parse(result.stdout);
-} catch (error) {
+} catch {
     process.stderr.write(result.stderr || '');
     process.stdout.write(result.stdout || '');
     console.error('pnpm audit did not return JSON');
@@ -39,13 +39,22 @@ for (const advisory of Object.values(report.advisories || {})) {
     const paths = [];
     for (const finding of advisory.findings || []) {
         for (const depPath of finding.paths || []) {
-            if (depPath === app || depPath.startsWith(`${app}>`) || depPath === `apps__${app}` || depPath.startsWith(`apps__${app}>`)) paths.push(depPath);
+            if (
+                depPath === app ||
+                depPath.startsWith(`${app}>`) ||
+                depPath === `apps__${app}` ||
+                depPath.startsWith(`apps__${app}>`)
+            ) {
+                paths.push(depPath);
+            }
         }
     }
-    if (paths.length) matches.push({ advisory, paths });
+    if (paths.length > 0) {
+        matches.push({ advisory, paths });
+    }
 }
 
-if (!matches.length) {
+if (matches.length === 0) {
     console.log(`No production advisories for ${app}.`);
     process.exit(0);
 }
@@ -54,8 +63,12 @@ for (const { advisory, paths } of matches) {
     console.log(`${advisory.severity}: ${advisory.title}`);
     console.log(`  ${advisory.module_name} ${advisory.vulnerable_versions}`);
     console.log(`  ${advisory.url}`);
-    for (const depPath of paths) console.log(`  ${depPath}`);
+    for (const depPath of paths) {
+        console.log(`  ${depPath}`);
+    }
 }
 
-console.log(`${matches.length} production ${matches.length === 1 ? 'advisory' : 'advisories'} for ${app}.`);
+console.log(
+    `${matches.length} production ${matches.length === 1 ? 'advisory' : 'advisories'} for ${app}.`,
+);
 process.exit(1);

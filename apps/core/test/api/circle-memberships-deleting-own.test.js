@@ -24,7 +24,7 @@ describe('Circle memberships deleting own', () => {
         const res = await request({
             path: '/circles/' + circle.id + '/members',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -42,7 +42,7 @@ describe('Circle memberships deleting own', () => {
         const res = await request({
             path: '/circles/' + circle.id + '/members',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

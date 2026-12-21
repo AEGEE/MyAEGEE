@@ -18,13 +18,13 @@ describe('Currency conversion rates host', () => {
     const loadConfig = () => {
         let loaded;
         jest.isolateModules(() => {
-            // eslint-disable-next-line global-require
+            // oxlint-disable-next-line global-require
             loaded = require('../../config');
         });
         return loaded;
     };
 
-    test('should be the European Commission\'s server by default', () => {
+    test("should be the European Commission's server by default", () => {
         expect(loadConfig().conversion_rate_api.host).toEqual('https://ec.europa.eu');
     });
 
@@ -47,6 +47,8 @@ describe('Currency conversion rates host', () => {
 
         expect(stub.isDone()).toEqual(true);
         expect(options.fields).toContain('conversion_rate');
-        expect(memberslist.conversion_rate).toEqual(conversionRates.find((rate) => rate.isoA2Code === 'BE').value);
+        expect(memberslist.conversion_rate).toEqual(
+            conversionRates.find((rate) => rate.isoA2Code === 'BE').value,
+        );
     });
 });

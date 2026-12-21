@@ -14,7 +14,10 @@ const operations = OPERATIONS.filter((operation) => {
 });
 
 const UNREADABLE = { success: false, message: 'The request body could not be read.' };
-const WITH_NUL = { success: false, message: 'Texts in the request body cannot contain the character U+0000.' };
+const WITH_NUL = {
+    success: false,
+    message: 'Texts in the request body cannot contain the character U+0000.',
+};
 
 describe('Request bodies that the server cannot read', () => {
     beforeAll(async () => {
@@ -26,49 +29,63 @@ describe('Request bodies that the server cannot read', () => {
     });
 
     // The ids do not matter: nothing gets as far as looking them up.
-    const send = (operation, options) => request({
-        path: operation.template.replace(/\{\w+\}/g, '1'),
-        method: operation.method,
-        ...options
-    });
+    const send = (operation, options) =>
+        request({
+            path: operation.template.replaceAll(/\{\w+\}/g, '1'),
+            method: operation.method,
+            ...options,
+        });
 
     test('covers every operation with a JSON body', () => {
         expect(operations.length).toEqual(47);
     });
 
     test.each(operations)('$title answers 413 for a body over 100 kB', async (operation) => {
-        const res = await send(operation, { rawBody: JSON.stringify({ text: 'x'.repeat(101 * 1024) }) });
+        const res = await send(operation, {
+            rawBody: JSON.stringify({ text: 'x'.repeat(101 * 1024) }),
+        });
 
         expect(res.statusCode).toEqual(413);
         expect(res.body).toEqual(UNREADABLE);
     });
 
-    test.each(operations)('$title answers 415 for another charset and for an unknown encoding', async (operation) => {
-        const charset = await send(operation, {
-            headers: { 'Content-Type': 'application/json; charset=latin1' },
-            rawBody: '{}'
-        });
-        const encoding = await send(operation, {
-            headers: { 'Content-Encoding': 'compress' },
-            rawBody: '{}'
-        });
+    test.each(operations)(
+        '$title answers 415 for another charset and for an unknown encoding',
+        async (operation) => {
+            const charset = await send(operation, {
+                headers: { 'Content-Type': 'application/json; charset=latin1' },
+                rawBody: '{}',
+            });
+            const encoding = await send(operation, {
+                headers: { 'Content-Encoding': 'compress' },
+                rawBody: '{}',
+            });
 
-        expect([charset.statusCode, charset.body]).toEqual([415, UNREADABLE]);
-        expect([encoding.statusCode, encoding.body]).toEqual([415, UNREADABLE]);
-    });
+            expect([charset.statusCode, charset.body]).toEqual([415, UNREADABLE]);
+            expect([encoding.statusCode, encoding.body]).toEqual([415, UNREADABLE]);
+        },
+    );
 
-    test.each(operations)('$title answers 400 for a text with the character U+0000', async (operation) => {
-        const res = await send(operation, { body: { text: 'a\u0000b' } });
+    test.each(operations)(
+        '$title answers 400 for a text with the character U+0000',
+        async (operation) => {
+            const res = await send(operation, { body: { text: 'a\u0000b' } });
 
-        expect(res.statusCode).toEqual(400);
-        expect(res.body).toEqual(WITH_NUL);
-    });
+            expect(res.statusCode).toEqual(400);
+            expect(res.body).toEqual(WITH_NUL);
+        },
+    );
 
-    test.each(operations)('$title answers 400 for the character U+0000 at the bottom of a body nested 10,000 levels deep', async (operation) => {
-        const depth = 10000;
-        const res = await send(operation, { rawBody: '{"a":'.repeat(depth) + '"a\\u0000b"' + '}'.repeat(depth) });
+    test.each(operations)(
+        '$title answers 400 for the character U+0000 at the bottom of a body nested 10,000 levels deep',
+        async (operation) => {
+            const depth = 10_000;
+            const res = await send(operation, {
+                rawBody: '{"a":'.repeat(depth) + String.raw`"a\u0000b"` + '}'.repeat(depth),
+            });
 
-        expect(res.statusCode).toEqual(400);
-        expect(res.body).toEqual(WITH_NUL);
-    });
+            expect(res.statusCode).toEqual(400);
+            expect(res.body).toEqual(WITH_NUL);
+        },
+    );
 });

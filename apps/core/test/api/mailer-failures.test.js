@@ -16,10 +16,13 @@ const {
     JoinRequest,
     MailChange,
     MailConfirmation,
-    PasswordReset
+    PasswordReset,
 } = require('../../models');
 
-const MAIL_ERROR = { success: false, message: 'The mail could not be sent, so nothing was saved. Please try again later.' };
+const MAIL_ERROR = {
+    success: false,
+    message: 'The mail could not be sent, so nothing was saved. Please try again later.',
+};
 
 // What each route that sends a mail does when the mailer fails. A mailer that takes longer
 // than the timeout fails like any other mailer error, so the routes are tested with a mailer
@@ -75,7 +78,7 @@ describe('A mailer that fails', () => {
         const res = await request({
             path: '/signup/' + campaign.url,
             method: 'POST',
-            body: generator.generateUser()
+            body: generator.generateUser(),
         });
 
         expectMailError(res);
@@ -83,7 +86,7 @@ describe('A mailer that fails', () => {
         expectReported('Could not send the confirmation of a signup', {
             template: 'confirm_email.html',
             user_id: expect.any(Number),
-            campaign_id: campaign.id
+            campaign_id: campaign.id,
         });
     });
 
@@ -93,27 +96,44 @@ describe('A mailer that fails', () => {
         const body = await generator.createBody();
         const shadowCircle = await generator.createCircle({ body_id: body.id });
         await body.update({ shadow_circle_id: shadowCircle.id });
-        const campaign = await generator.createCampaign({ active: true, autojoin_body_id: body.id });
+        const campaign = await generator.createCampaign({
+            active: true,
+            autojoin_body_id: body.id,
+        });
         const member = generator.generateUser();
         const failuresBefore = (await metrics.signupMailFailures.get()).values[0].value;
 
-        const res = await request({ path: '/signup/' + campaign.url, method: 'POST', body: member });
+        const res = await request({
+            path: '/signup/' + campaign.url,
+            method: 'POST',
+            body: member,
+        });
 
         expectMailError(res);
         expect(await User.count()).toEqual(0);
         expect(await MailConfirmation.count()).toEqual(0);
         expect(await BodyMembership.count()).toEqual(0);
         expect(await CircleMembership.count()).toEqual(0);
-        expect((await metrics.signupMailFailures.get()).values[0].value).toEqual(failuresBefore + 1);
+        expect((await metrics.signupMailFailures.get()).values[0].value).toEqual(
+            failuresBefore + 1,
+        );
         expect(notifySpy).toHaveBeenCalledTimes(1);
         expect(errorSpy).toHaveBeenCalledWith(
-            expect.objectContaining({ campaign_id: campaign.id, user_id: expect.any(Number), err: expect.any(Error) }),
-            'Could not send the confirmation of a signup'
+            expect.objectContaining({
+                campaign_id: campaign.id,
+                user_id: expect.any(Number),
+                err: expect.any(Error),
+            }),
+            'Could not send the confirmation of a signup',
         );
 
         mock.cleanAll();
         mock.mockAll();
-        const again = await request({ path: '/signup/' + campaign.url, method: 'POST', body: member });
+        const again = await request({
+            path: '/signup/' + campaign.url,
+            method: 'POST',
+            body: member,
+        });
 
         expect(again.statusCode).toEqual(200);
         expect(again.body.data.username).toEqual(member.username.toLowerCase());
@@ -130,12 +150,16 @@ describe('A mailer that fails', () => {
             path: '/members/me/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'new@example.com' }
+            body: { new_email: 'new@example.com' },
         });
 
         expectMailError(res);
         expect(await MailChange.count()).toEqual(0);
-        expectReported('Could not send a mail', { template: 'mail_change.html', user_id: user.id, member_id: user.id });
+        expectReported('Could not send a mail', {
+            template: 'mail_change.html',
+            user_id: user.id,
+            member_id: user.id,
+        });
     });
 
     test('confirming an email change answers 503 and changes nothing', async () => {
@@ -145,7 +169,7 @@ describe('A mailer that fails', () => {
         const res = await request({
             path: '/confirm-email-change',
             method: 'POST',
-            body: { token: mailChange.value }
+            body: { token: mailChange.value },
         });
 
         expectMailError(res);
@@ -160,7 +184,7 @@ describe('A mailer that fails', () => {
         const res = await request({
             path: '/password_reset',
             method: 'POST',
-            body: { email: user.email }
+            body: { email: user.email },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -170,7 +194,7 @@ describe('A mailer that fails', () => {
         expectReported('Could not send a password reset', {
             template: 'password_reset.html',
             user_id: user.id,
-            password_reset_id: expect.any(Number)
+            password_reset_id: expect.any(Number),
         });
     });
 
@@ -185,12 +209,16 @@ describe('A mailer that fails', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { user_id: member.id }
+            body: { user_id: member.id },
         });
 
         expectMailError(res);
         expect(await BodyMembership.count()).toEqual(0);
-        expectReported('Could not send a mail', { template: 'new_member.html', user_id: admin.id, body_id: body.id });
+        expectReported('Could not send a mail', {
+            template: 'new_member.html',
+            user_id: admin.id,
+            body_id: body.id,
+        });
     });
 
     // The mail to the board carries no token: the request is kept and the failure reported.
@@ -203,7 +231,7 @@ describe('A mailer that fails', () => {
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'Motivation' }
+            body: { motivation: 'Motivation' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -215,7 +243,7 @@ describe('A mailer that fails', () => {
             template: 'member_joined.html',
             user_id: user.id,
             body_id: body.id,
-            join_request_id: res.body.data.id
+            join_request_id: res.body.data.id,
         });
     });
 
@@ -229,7 +257,7 @@ describe('A mailer that fails', () => {
             path: `/bodies/${body.id}/join-requests/${joinRequest.id}`,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'New' }
+            body: { motivation: 'New' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -240,14 +268,18 @@ describe('A mailer that fails', () => {
             template: 'join_request_updated.html',
             user_id: user.id,
             body_id: body.id,
-            join_request_id: joinRequest.id
+            join_request_id: joinRequest.id,
         });
     });
 
     test('approving a join request answers 503 and leaves it pending', async () => {
         const admin = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(admin);
-        await generator.createPermission({ scope: 'global', action: 'process', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'process',
+            object: 'join_request',
+        });
         const body = await generator.createBody();
         const applicant = await generator.createUser();
         const joinRequest = await generator.createJoinRequest(body, applicant);
@@ -256,7 +288,7 @@ describe('A mailer that fails', () => {
             path: '/bodies/' + body.id + '/join-requests/' + joinRequest.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'approved' }
+            body: { status: 'approved' },
         });
 
         expectMailError(res);
@@ -266,22 +298,27 @@ describe('A mailer that fails', () => {
             template: 'new_member.html',
             user_id: admin.id,
             body_id: body.id,
-            join_request_id: joinRequest.id
+            join_request_id: joinRequest.id,
         });
     });
 
     // The two removals tell the Workspace administrators after the membership is gone. That
     // notice is best effort: the removal answers as usual and the failure is logged.
     describe('removing a membership', () => {
-        const expectReportedFailure = (userId) => expectReported(
-            'Could not tell the Workspace administrators about a member without a body',
-            { template: 'workspace_deleted_member.html', user_id: userId }
-        );
+        const expectReportedFailure = (userId) =>
+            expectReported(
+                'Could not tell the Workspace administrators about a member without a body',
+                { template: 'workspace_deleted_member.html', user_id: userId },
+            );
 
         test('removing a member from their last body answers 200 and reports the failure', async () => {
             const admin = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(admin);
-            await generator.createPermission({ scope: 'global', action: 'delete_member', object: 'body' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'delete_member',
+                object: 'body',
+            });
             const body = await generator.createBody();
             const member = await generator.createUser();
             const membership = await generator.createBodyMembership(body, member);
@@ -289,7 +326,7 @@ describe('A mailer that fails', () => {
             const res = await request({
                 path: '/bodies/' + body.id + '/members/' + membership.id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -307,7 +344,7 @@ describe('A mailer that fails', () => {
             const res = await request({
                 path: '/bodies/' + body.id + '/members',
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -341,7 +378,7 @@ describe('A mailer that fails', () => {
             const res = await request({
                 path: '/signup/' + campaign.url,
                 method: 'POST',
-                body: generator.generateUser()
+                body: generator.generateUser(),
             });
 
             expectMailError(res);
@@ -355,7 +392,7 @@ describe('A mailer that fails', () => {
             const res = await request({
                 path: '/password_reset',
                 method: 'POST',
-                body: { email: user.email }
+                body: { email: user.email },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -377,7 +414,7 @@ describe('A mailer that fails', () => {
                 path: '/bodies/' + body.id + '/join-requests',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: { motivation: 'Motivation' }
+                body: { motivation: 'Motivation' },
             });
             const took = Date.now() - started;
 
@@ -391,9 +428,9 @@ describe('A mailer that fails', () => {
                 template: 'member_joined.html',
                 user_id: user.id,
                 body_id: body.id,
-                join_request_id: res.body.data.id
+                join_request_id: res.body.data.id,
             });
-        }, 20000);
+        }, 20_000);
 
         // A signup is stored and committed before its mail is sent, so a mailer that hangs
         // holds no database connection.
@@ -403,21 +440,27 @@ describe('A mailer that fails', () => {
             const otherUser = await generator.createUser();
             const otherToken = await generator.createAccessToken(otherUser);
 
-            const signups = Promise.all([1, 2, 3, 4, 5, 6].map(() => request({
-                path: '/signup/' + campaign.url,
-                method: 'POST',
-                body: generator.generateUser()
-            })));
+            const signups = Promise.all(
+                [1, 2, 3, 4, 5, 6].map(() =>
+                    request({
+                        path: '/signup/' + campaign.url,
+                        method: 'POST',
+                        body: generator.generateUser(),
+                    }),
+                ),
+            );
 
             // Until all six signups wait for the mailer.
             for (let i = 0; i < 100 && silentMailer.requests < 6; i++) {
-                await new Promise((resolve) => { setTimeout(resolve, 20); });
+                await new Promise((resolve) => {
+                    setTimeout(resolve, 20);
+                });
             }
 
             const started = Date.now();
             const res = await request({
                 path: '/members/me',
-                headers: { 'X-Auth-Token': otherToken.value }
+                headers: { 'X-Auth-Token': otherToken.value },
             });
             const took = Date.now() - started;
 
@@ -426,10 +469,14 @@ describe('A mailer that fails', () => {
             expect(took).toBeLessThan(1000);
 
             const answers = await signups;
-            expect(answers.map((answer) => answer.statusCode)).toEqual([503, 503, 503, 503, 503, 503]);
-            expect(answers.map((answer) => answer.body)).toEqual(Array(6).fill(MAIL_ERROR));
+            expect(answers.map((answer) => answer.statusCode)).toEqual([
+                503, 503, 503, 503, 503, 503,
+            ]);
+            expect(answers.map((answer) => answer.body)).toEqual(
+                Array.from({ length: 6 }, () => ({ ...MAIL_ERROR })),
+            );
             expect(await User.count()).toEqual(1);
-        }, 20000);
+        }, 20_000);
 
         // A reset is stored and committed before its mail is sent, so a mailer that hangs
         // holds no database connection and no lock.
@@ -439,22 +486,28 @@ describe('A mailer that fails', () => {
             const otherUser = await generator.createUser();
             const otherToken = await generator.createAccessToken(otherUser);
 
-            const resets = await Promise.all([1, 2, 3, 4, 5, 6].map(() => request({
-                path: '/password_reset',
-                method: 'POST',
-                body: { email: user.email }
-            })));
+            const resets = await Promise.all(
+                [1, 2, 3, 4, 5, 6].map(() =>
+                    request({
+                        path: '/password_reset',
+                        method: 'POST',
+                        body: { email: user.email },
+                    }),
+                ),
+            );
             expect(resets.map((res) => res.statusCode)).toEqual([200, 200, 200, 200, 200, 200]);
 
             // Until all six resets wait for the mailer.
             for (let i = 0; i < 100 && silentMailer.requests < 6; i++) {
-                await new Promise((resolve) => { setTimeout(resolve, 20); });
+                await new Promise((resolve) => {
+                    setTimeout(resolve, 20);
+                });
             }
 
             const started = Date.now();
             const res = await request({
                 path: '/members/me',
-                headers: { 'X-Auth-Token': otherToken.value }
+                headers: { 'X-Auth-Token': otherToken.value },
             });
             const took = Date.now() - started;
 
@@ -464,6 +517,6 @@ describe('A mailer that fails', () => {
 
             await login.waitForPasswordResets();
             expect(await PasswordReset.count()).toEqual(0);
-        }, 20000);
+        }, 20_000);
     });
 });

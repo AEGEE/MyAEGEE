@@ -22,7 +22,7 @@ describe('Users image upload', () => {
         await rimraf(config.media_dir);
     });
 
-    it('should create an upload folder if it doesn\'t exist', async () => {
+    it("should create an upload folder if it doesn't exist", async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
@@ -32,9 +32,9 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(fs.existsSync(config.media_dir)).toEqual(true);
@@ -50,13 +50,16 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/invalid_image.txt'
-                }
-            }
+                    path: './test/assets/invalid_image.txt',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
-        expect(res.body).toEqual({ success: false, message: 'Allowed extensions: \'.png\', \'.jpg\', \'.jpeg\'.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: "Allowed extensions: '.png', '.jpg', '.jpeg'.",
+        });
     });
 
     it('should answer 500 without the text of the error if the image cannot be stored', async () => {
@@ -73,13 +76,16 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(500);
-        expect(res.body).toEqual({ success: false, message: 'Something went wrong on the server.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'Something went wrong on the server.',
+        });
 
         const userFromDb = await User.findByPk(user.id);
         expect(userFromDb.image).toEqual(user.image);
@@ -96,9 +102,9 @@ describe('Users image upload', () => {
             files: {
                 head_image: {
                     path: './test/assets/invalid_image.txt',
-                    filename: 'image.jpg'
-                }
-            }
+                    filename: 'image.jpg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -107,7 +113,7 @@ describe('Users image upload', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    it('should fail the \'head_image\' field is not specified', async () => {
+    it("should fail the 'head_image' field is not specified", async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
@@ -115,7 +121,7 @@ describe('Users image upload', () => {
             path: '/members/' + user.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            files: {}
+            files: {},
         });
 
         expect(res.statusCode).toEqual(422);
@@ -124,7 +130,7 @@ describe('Users image upload', () => {
         expect(res.body.message).toEqual('No head_image is specified.');
     });
 
-    it('should upload a file if it\'s valid', async () => {
+    it("should upload a file if it's valid", async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
@@ -134,9 +140,9 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -145,7 +151,14 @@ describe('Users image upload', () => {
 
         const userFromDb = await User.findByPk(user.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            userFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
 
@@ -159,9 +172,9 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.jpg'
-                }
-            }
+                    path: './test/assets/valid_image.jpg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -170,7 +183,14 @@ describe('Users image upload', () => {
 
         const userFromDb = await User.findByPk(user.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            userFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
 
@@ -184,9 +204,9 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.jpeg'
-                }
-            }
+                    path: './test/assets/valid_image.jpeg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -195,11 +215,18 @@ describe('Users image upload', () => {
 
         const userFromDb = await User.findByPk(user.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            userFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
 
-    it('should upload a file if it\'s valid, but has extension in capital letters', async () => {
+    it("should upload a file if it's valid, but has extension in capital letters", async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
@@ -209,9 +236,9 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_second_image.PNG'
-                }
-            }
+                    path: './test/assets/valid_second_image.PNG',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -220,7 +247,14 @@ describe('Users image upload', () => {
 
         const userFromDb = await User.findByPk(user.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            userFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
 
@@ -235,9 +269,9 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -250,16 +284,23 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
         expect(res.body).toHaveProperty('message');
 
-        const oldImgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
+        const oldImgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            userFromDb.image,
+        );
         expect(fs.existsSync(oldImgPath)).toEqual(false);
         expect(fs.existsSync(oldImgPath + '.webp')).toEqual(false);
     });
@@ -277,9 +318,9 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -292,9 +333,9 @@ describe('Users image upload', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_second_image.PNG'
-                }
-            }
+                    path: './test/assets/valid_second_image.PNG',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -303,24 +344,39 @@ describe('Users image upload', () => {
 
         const userFromDb = await User.findByPk(user.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            userFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
 
         const adminFromDb = await User.findByPk(admin.id);
 
         expect(adminFromDbBeforeChange.image).toEqual(adminFromDb.image);
 
-        const adminImgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', adminFromDb.image);
+        const adminImgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            adminFromDb.image,
+        );
         expect(fs.existsSync(adminImgPath)).toEqual(true);
     });
 
     const uploadFolder = path.join(config.media_dir, 'headimages');
-    const upload = (userId, token, file = './test/assets/valid_image.png', filename = undefined) => request({
-        path: '/members/' + userId + '/upload',
-        method: 'POST',
-        headers: { 'X-Auth-Token': token.value },
-        files: { head_image: { path: file, filename } }
-    });
+    const upload = (userId, token, file = './test/assets/valid_image.png', filename) =>
+        request({
+            path: '/members/' + userId + '/upload',
+            method: 'POST',
+            headers: { 'X-Auth-Token': token.value },
+            files: { head_image: { path: file, filename } },
+        });
 
     it('should let a user upload their own image', async () => {
         const user = await generator.createUser();
@@ -336,7 +392,9 @@ describe('Users image upload', () => {
     it('cleans up a preview that could not be stored', async () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
-        const rename = jest.spyOn(fs.promises, 'rename').mockRejectedValueOnce(Object.assign(new Error('Disk full'), { code: 'ENOSPC' }));
+        const rename = jest
+            .spyOn(fs.promises, 'rename')
+            .mockRejectedValueOnce(Object.assign(new Error('Disk full'), { code: 'ENOSPC' }));
         try {
             const res = await upload(user.id, token);
             expect(res.statusCode).toEqual(500);
@@ -350,7 +408,9 @@ describe('Users image upload', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
         const hook = (member) => {
-            if (member.changed('image')) throw new Error('Failed to store picture');
+            if (member.changed('image')) {
+                throw new Error('Failed to store picture');
+            }
         };
         User.addHook('beforeUpdate', 'rejectPicture', hook);
         try {
@@ -367,7 +427,11 @@ describe('Users image upload', () => {
         const token = await generator.createAccessToken(user);
         await generator.createPermission({ scope: 'global', action: 'delete', object: 'member' });
         expect((await upload(user.id, token)).statusCode).toEqual(200);
-        const res = await request({ path: '/members/me', method: 'DELETE', headers: { 'X-Auth-Token': token.value } });
+        const res = await request({
+            path: '/members/me',
+            method: 'DELETE',
+            headers: { 'X-Auth-Token': token.value },
+        });
         expect(res.statusCode).toEqual(200);
         expect(fs.readdirSync(uploadFolder)).toEqual([]);
     });
@@ -392,7 +456,11 @@ describe('Users image upload', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({ scope: 'global', action: 'update', object: 'member' });
+        const permission = await generator.createPermission({
+            scope: 'global',
+            action: 'update',
+            object: 'member',
+        });
         const circle = await generator.createCircle();
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -409,7 +477,11 @@ describe('Users image upload', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'member' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'update',
+            object: 'member',
+        });
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
@@ -441,7 +513,9 @@ describe('Users image upload', () => {
             path: '/members/' + user.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            files: { head_image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' } }
+            files: {
+                head_image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -468,7 +542,7 @@ describe('Users image upload', () => {
             path: '/members/' + user.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            files: { wrong_field: { path: './test/assets/valid_image.png' } }
+            files: { wrong_field: { path: './test/assets/valid_image.png' } },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -484,7 +558,7 @@ describe('Users image upload', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
             files: {},
-            fields: { some_field: 'value' }
+            fields: { some_field: 'value' },
         });
 
         expect(res.statusCode).toEqual(422);

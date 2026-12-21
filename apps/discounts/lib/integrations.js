@@ -12,7 +12,8 @@ const { lockIntegration } = require('./code-management');
 
 // An ISO 8601 date-time with seconds, a valid clock time and an explicit zone.
 // Moment checks the calendar date separately (including leap years).
-const zonedDateTime = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
+const zonedDateTime =
+    /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
 // Claim and My codes expose expiry while preserving the original member response fields.
 const memberCodeFields = { exclude: ['archived_at', 'claimed_at'] };
 
@@ -25,7 +26,7 @@ exports.createIntegration = async (req, res) => {
 
     return res.json({
         success: true,
-        data: integration
+        data: integration,
     });
 };
 
@@ -34,7 +35,7 @@ exports.listAllIntegrations = async (req, res) => {
 
     return res.json({
         success: true,
-        data: integrations
+        data: integrations,
     });
 };
 
@@ -58,7 +59,7 @@ exports.findIntegration = async (req, res, next) => {
 exports.getIntegration = async (req, res) => {
     return res.json({
         success: true,
-        data: req.integration
+        data: req.integration,
     });
 };
 
@@ -73,7 +74,7 @@ exports.updateIntegration = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.integration
+        data: req.integration,
     });
 };
 
@@ -89,11 +90,15 @@ exports.deleteIntegration = async (req, res) => {
         }
 
         // Codes keep their integration so members can see their claims under "My codes".
-        const codesCount = await Code.count({ where: { integration_id: integration.id }, transaction });
+        const codesCount = await Code.count({
+            where: { integration_id: integration.id },
+            transaction,
+        });
         if (codesCount > 0) {
             return {
                 status: 409,
-                message: 'The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays.'
+                message:
+                    'The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays.',
             };
         }
 
@@ -112,7 +117,9 @@ exports.addCodesToIntegration = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to populate codes.');
     }
 
-    const { codes: input, expires_at: expiry = null } = Array.isArray(req.body) ? { codes: req.body } : Object(req.body);
+    const { codes: input, expires_at: expiry = null } = Array.isArray(req.body)
+        ? { codes: req.body }
+        : (req.body ?? {});
     if (!Array.isArray(input)) {
         return errors.makeBadRequestError(res, 'Provide a codes array.');
     }
@@ -134,12 +141,18 @@ exports.addCodesToIntegration = async (req, res) => {
 
     let expiresAt = null;
     if (expiry !== null) {
-        const parsed = typeof expiry === 'string' && zonedDateTime.test(expiry)
-            ? moment.parseZone(expiry, moment.ISO_8601, true)
-            : moment.invalid();
+        const parsed =
+            typeof expiry === 'string' && zonedDateTime.test(expiry)
+                ? moment.parseZone(expiry, moment.ISO_8601, true)
+                : moment.invalid();
         if (!parsed.isValid() || parsed.valueOf() <= Date.now()) {
-            const message = 'Expiry must be a future ISO 8601 date and time with Z or an explicit offset.';
-            const item = new Sequelize.ValidationErrorItem(message, 'Validation error', 'expires_at');
+            const message =
+                'Expiry must be a future ISO 8601 date and time with Z or an explicit offset.';
+            const item = new Sequelize.ValidationErrorItem(
+                message,
+                'Validation error',
+                'expires_at',
+            );
             return errors.makeValidationError(res, new Sequelize.ValidationError(message, [item]));
         }
         expiresAt = parsed.toDate();
@@ -151,15 +164,17 @@ exports.addCodesToIntegration = async (req, res) => {
 
     const storedCodes = await sequelize.transaction(async (transaction) => {
         const integration = await lockIntegration(req.integration.id, transaction);
-        if (!integration) return null;
+        if (!integration) {
+            return null;
+        }
 
         const existing = await Code.findAll({
             attributes: ['value'],
             where: {
                 integration_id: req.integration.id,
-                value: uniqueCodes
+                value: uniqueCodes,
             },
-            transaction
+            transaction,
         });
 
         if (existing.length > 0) {
@@ -167,11 +182,14 @@ exports.addCodesToIntegration = async (req, res) => {
             return uniqueCodes.filter((code) => existingValues.has(code));
         }
 
-        await Code.bulkCreate(uniqueCodes.map((code) => ({
-            integration_id: req.integration.id,
-            value: code,
-            expires_at: expiresAt
-        })), { validate: true, transaction });
+        await Code.bulkCreate(
+            uniqueCodes.map((code) => ({
+                integration_id: req.integration.id,
+                value: code,
+                expires_at: expiresAt,
+            })),
+            { validate: true, transaction },
+        );
 
         return [];
     });
@@ -181,18 +199,24 @@ exports.addCodesToIntegration = async (req, res) => {
     }
 
     if (storedCodes.length > 0) {
-        return errors.makeValidationError(res, `These codes are stored for this integration already: ${storedCodes.join(', ')}.`);
+        return errors.makeValidationError(
+            res,
+            `These codes are stored for this integration already: ${storedCodes.join(', ')}.`,
+        );
     }
 
     return res.json({
         success: true,
-        message: 'Codes are populated.'
+        message: 'Codes are populated.',
     });
 };
 
 exports.claimCode = async (req, res) => {
     if (!helpers.canClaimCodes(req.user)) {
-        return errors.makeForbiddenError(res, 'Only members of an antenna, contact antenna or contact can claim codes.');
+        return errors.makeForbiddenError(
+            res,
+            'Only members of an antenna, contact antenna or contact can claim codes.',
+        );
     }
 
     // One transaction per claim, holding a lock on the integration's row: claims of one
@@ -200,67 +224,88 @@ exports.claimCode = async (req, res) => {
     // see every claim made before them.
     // The wait for the lock is limited (config.claim.lockTimeout), because every waiting
     // claim holds a database connection.
-    const result = await sequelize.transaction(async (transaction) => {
-        await sequelize.query(`SET LOCAL lock_timeout = ${Number(config.claim.lockTimeout)}`, { transaction });
+    const result = await sequelize
+        .transaction(async (transaction) => {
+            await sequelize.query(`SET LOCAL lock_timeout = ${Number(config.claim.lockTimeout)}`, {
+                transaction,
+            });
 
-        const integration = await lockIntegration(req.integration.id, transaction);
+            const integration = await lockIntegration(req.integration.id, transaction);
 
-        if (!integration) {
-            return { status: 404, message: 'The integration is not found.' };
-        }
+            if (!integration) {
+                return { status: 404, message: 'The integration is not found.' };
+            }
 
-        // Checking if a user has already claimed more codes than available.
-        const claimedAt = new Date();
-        const startPeriod = moment(claimedAt).startOf(integration.quota_period).toDate();
-        const nextPeriod = moment(startPeriod).add(1, integration.quota_period).toDate();
+            // Checking if a user has already claimed more codes than available.
+            const claimedAt = new Date();
+            const startPeriod = moment(claimedAt).startOf(integration.quota_period).toDate();
+            const nextPeriod = moment(startPeriod).add(1, integration.quota_period).toDate();
 
-        const existingCodes = await Code.count({
-            where: {
-                claimed_by: req.user.id,
-                integration_id: integration.id,
-                // Older service versions only wrote updated_at when issuing a code.
-                [Sequelize.Op.and]: Sequelize.where(
-                    Sequelize.fn('COALESCE', Sequelize.col('claimed_at'), Sequelize.col('updated_at')),
-                    { [Sequelize.Op.gte]: startPeriod, [Sequelize.Op.lt]: nextPeriod }
-                )
-            },
-            transaction
+            const existingCodes = await Code.count({
+                where: {
+                    claimed_by: req.user.id,
+                    integration_id: integration.id,
+                    // Older service versions only wrote updated_at when issuing a code.
+                    [Sequelize.Op.and]: Sequelize.where(
+                        Sequelize.fn(
+                            'COALESCE',
+                            Sequelize.col('claimed_at'),
+                            Sequelize.col('updated_at'),
+                        ),
+                        { [Sequelize.Op.gte]: startPeriod, [Sequelize.Op.lt]: nextPeriod },
+                    ),
+                },
+                transaction,
+            });
+
+            if (existingCodes >= integration.quota_amount) {
+                return { status: 403, message: 'Your quota is exceeded for this integration.' };
+            }
+
+            // Use the same claim instant for the quota period and expiry check.
+            const freeCode = await Code.findOne({
+                attributes: memberCodeFields,
+                where: {
+                    claimed_by: null,
+                    archived_at: null,
+                    integration_id: integration.id,
+                    [Sequelize.Op.or]: [
+                        { expires_at: null },
+                        { expires_at: { [Sequelize.Op.gt]: claimedAt } },
+                    ],
+                },
+                order: [
+                    ['expires_at', 'ASC NULLS LAST'],
+                    ['id', 'ASC'],
+                ],
+                transaction,
+            });
+
+            // There can be cases when there are no free codes anymore.
+            if (!freeCode) {
+                return {
+                    status: 403,
+                    message: 'There are no codes left. Wait for CD to add them.',
+                };
+            }
+
+            await freeCode.update(
+                { claimed_by: req.user.id, claimed_at: claimedAt },
+                { transaction },
+            );
+            return { code: freeCode };
+        })
+        .catch((error) => {
+            // Postgres answers lock_not_available (55P03) when the lock timeout runs out.
+            if (error.parent && error.parent.code === '55P03') {
+                return {
+                    status: 503,
+                    message:
+                        'Other claims of this integration are being processed. Please try again in a moment.',
+                };
+            }
+            throw error;
         });
-
-        if (existingCodes >= integration.quota_amount) {
-            return { status: 403, message: 'Your quota is exceeded for this integration.' };
-        }
-
-        // Use the same claim instant for the quota period and expiry check.
-        const freeCode = await Code.findOne({
-            attributes: memberCodeFields,
-            where: {
-                claimed_by: null,
-                archived_at: null,
-                integration_id: integration.id,
-                [Sequelize.Op.or]: [
-                    { expires_at: null },
-                    { expires_at: { [Sequelize.Op.gt]: claimedAt } }
-                ]
-            },
-            order: [['expires_at', 'ASC NULLS LAST'], ['id', 'ASC']],
-            transaction
-        });
-
-        // There can be cases when there are no free codes anymore.
-        if (!freeCode) {
-            return { status: 403, message: 'There are no codes left. Wait for CD to add them.' };
-        }
-
-        await freeCode.update({ claimed_by: req.user.id, claimed_at: claimedAt }, { transaction });
-        return { code: freeCode };
-    }).catch((err) => {
-        // Postgres answers lock_not_available (55P03) when the lock timeout runs out.
-        if (err.parent && err.parent.code === '55P03') {
-            return { status: 503, message: 'Other claims of this integration are being processed. Please try again in a moment.' };
-        }
-        throw err;
-    });
 
     if (!result.code) {
         return errors.makeError(res, result.status, result.message);
@@ -278,12 +323,15 @@ exports.claimCode = async (req, res) => {
                 email_body: helpers.getMailText({
                     user: req.user,
                     integration: req.integration,
-                    code: codeToClaim
-                })
-            }
+                    code: codeToClaim,
+                }),
+            },
         });
-    } catch (err) {
-        logger.error({ err, code_id: codeToClaim.id, integration_id: req.integration.id }, 'Could not send the claimed code mail');
+    } catch (error) {
+        logger.error(
+            { err: error, code_id: codeToClaim.id, integration_id: req.integration.id },
+            'Could not send the claimed code mail',
+        );
     }
 
     const data = codeToClaim.toJSON();
@@ -295,16 +343,14 @@ exports.getMyCodes = async (req, res) => {
     const myCodes = await Code.findAll({
         attributes: memberCodeFields,
         where: {
-            claimed_by: req.user.id
+            claimed_by: req.user.id,
         },
         include: [Integration],
-        order: [
-            ['updated_at', 'DESC'],
-        ]
+        order: [['updated_at', 'DESC']],
     });
 
     return res.json({
         success: true,
-        data: myCodes
+        data: myCodes,
     });
 };

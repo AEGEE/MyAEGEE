@@ -27,19 +27,31 @@ describe('Questions editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            confirmed: true
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                confirmed: true,
+            },
+            event,
+        );
 
         const questionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+            path:
+                '/events/' +
+                event.id +
+                '/question-lines/' +
+                questionLine.id +
+                '/questions/' +
+                question.id,
             method: 'PUT',
             body: { first_name: 'Different' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -58,7 +70,7 @@ describe('Questions editing', () => {
             path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/1337',
             method: 'PUT',
             body: { first_name: 'Different' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -77,7 +89,7 @@ describe('Questions editing', () => {
             path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/false',
             method: 'PUT',
             body: { text: 'new' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -90,19 +102,31 @@ describe('Questions editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            confirmed: true
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                confirmed: true,
+            },
+            event,
+        );
 
         const questionLine = await generator.createQuestionLine({ status: 'open' }, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+            path:
+                '/events/' +
+                event.id +
+                '/question-lines/' +
+                questionLine.id +
+                '/questions/' +
+                question.id,
             method: 'PUT',
             body: { text: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -113,18 +137,30 @@ describe('Questions editing', () => {
 
     test('should succeed if you have the global permission', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({
-            user_id: 1337,
-            confirmed: true
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: 1337,
+                confirmed: true,
+            },
+            event,
+        );
         const questionLine = await generator.createQuestionLine({ status: 'open' }, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+            path:
+                '/events/' +
+                event.id +
+                '/question-lines/' +
+                questionLine.id +
+                '/questions/' +
+                question.id,
             method: 'PUT',
             body: { text: 'Different' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -133,23 +169,35 @@ describe('Questions editing', () => {
         expect(res.body).not.toHaveProperty('errors');
     });
 
-    test('should return 403 when trying to edit other user\'s question', async () => {
+    test("should return 403 when trying to edit other user's question", async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({
-            user_id: 1337,
-            confirmed: true
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: 1337,
+                confirmed: true,
+            },
+            event,
+        );
 
         const questionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+            path:
+                '/events/' +
+                event.id +
+                '/question-lines/' +
+                questionLine.id +
+                '/questions/' +
+                question.id,
             method: 'PUT',
             body: { first_name: 'Different' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -163,38 +211,66 @@ describe('Questions editing', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: regularUser.id, confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: regularUser.id, confirmed: true },
+                event,
+            );
             const questionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-            const question = await generator.createQuestion({ application_id: application.id, text: 'Original' }, questionLine);
+            const question = await generator.createQuestion(
+                { application_id: application.id, text: 'Original' },
+                questionLine,
+            );
 
             const res = await request({
-                path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'PUT',
                 body: { text: 'Changed' },
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(403);
             expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual('The question line is closed, you cannot edit questions now.');
+            expect(res.body.message).toEqual(
+                'The question line is closed, you cannot edit questions now.',
+            );
 
             const questionFromDb = await Question.findByPk(question.id);
             expect(questionFromDb.text).toEqual('Original');
         });
 
         test('should let a question lines manager edit the question', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_question_lines:agora'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_question_lines:agora'] },
+            });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 1337, confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: 1337, confirmed: true },
+                event,
+            );
             const questionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-            const question = await generator.createQuestion({ application_id: application.id, text: 'Original' }, questionLine);
+            const question = await generator.createQuestion(
+                { application_id: application.id, text: 'Original' },
+                questionLine,
+            );
 
             const res = await request({
-                path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'PUT',
                 body: { text: 'Changed' },
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -206,18 +282,32 @@ describe('Questions editing', () => {
         });
 
         test('should not let a question lines manager of another event type edit the question', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_question_lines:epm'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_question_lines:epm'] },
+            });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 1337, confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: 1337, confirmed: true },
+                event,
+            );
             const questionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-            const question = await generator.createQuestion({ application_id: application.id, text: 'Original' }, questionLine);
+            const question = await generator.createQuestion(
+                { application_id: application.id, text: 'Original' },
+                questionLine,
+            );
 
             const res = await request({
-                path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'PUT',
                 body: { text: 'Changed' },
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -240,18 +330,37 @@ describe('Questions editing', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             event = await generator.createEvent({ type: 'agora', applications: [] });
             questionLine = await generator.createQuestionLine({ status: 'open' }, event);
-            myApplication = await generator.createApplication({ user_id: regularUser.id, status: 'accepted', confirmed: true }, event);
-            theirApplication = await generator.createApplication({ status: 'accepted', confirmed: true }, event);
-            myQuestion = await generator.createQuestion({ application_id: myApplication.id, text: 'My question' }, questionLine);
-            theirQuestion = await generator.createQuestion({ application_id: theirApplication.id, text: 'Their question' }, questionLine);
+            myApplication = await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted', confirmed: true },
+                event,
+            );
+            theirApplication = await generator.createApplication(
+                { status: 'accepted', confirmed: true },
+                event,
+            );
+            myQuestion = await generator.createQuestion(
+                { application_id: myApplication.id, text: 'My question' },
+                questionLine,
+            );
+            theirQuestion = await generator.createQuestion(
+                { application_id: theirApplication.id, text: 'Their question' },
+                questionLine,
+            );
         });
 
-        const edit = (question, body = { text: 'Changed' }) => request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
-            method: 'PUT',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const edit = (question, body = { text: 'Changed' }) =>
+            request({
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
+                method: 'PUT',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('lets the member who asked it edit it, and answers with the stored question and their application', async () => {
             const res = await edit(myQuestion);
@@ -261,7 +370,7 @@ describe('Questions editing', () => {
                 id: myQuestion.id,
                 question_line_id: questionLine.id,
                 application_id: myApplication.id,
-                text: 'Changed'
+                text: 'Changed',
             });
             expect(res.body.data.application.id).toEqual(myApplication.id);
             expect(res.body.data.application.user_id).toEqual(regularUser.id);
@@ -271,7 +380,9 @@ describe('Questions editing', () => {
         });
 
         test('lets a holder of global:manage_question_lines:agora alone edit the question of somebody else', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_question_lines:agora'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_question_lines:agora'] },
+            });
 
             const res = await edit(theirQuestion);
 
@@ -285,16 +396,30 @@ describe('Questions editing', () => {
         test.each([
             ['another member with a confirmed application', []],
             ['the permission to see question lines', ['global:see_question_lines:agora']],
-            ['the permissions for another event type', ['global:manage_question_lines:epm', 'global:see_question_lines:epm', 'global:manage_question_lines:spm', 'global:see_question_lines:spm']]
-        ])('refuses %s for the question of somebody else, and changes nothing', async (description, permissions) => {
-            mock.mockAll({ mainPermissions: { permissions } });
+            [
+                'the permissions for another event type',
+                [
+                    'global:manage_question_lines:epm',
+                    'global:see_question_lines:epm',
+                    'global:manage_question_lines:spm',
+                    'global:see_question_lines:spm',
+                ],
+            ],
+        ])(
+            'refuses %s for the question of somebody else, and changes nothing',
+            async (description, permissions) => {
+                mock.mockAll({ mainPermissions: { permissions } });
 
-            const res = await edit(theirQuestion);
+                const res = await edit(theirQuestion);
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({ success: false, message: 'You cannot edit this question.' });
-            expect((await Question.findByPk(theirQuestion.id)).text).toEqual('Their question');
-        });
+                expect(res.statusCode).toEqual(403);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You cannot edit this question.',
+                });
+                expect((await Question.findByPk(theirQuestion.id)).text).toEqual('Their question');
+            },
+        );
 
         test('lets the member who asked it edit it when their application is not confirmed any more', async () => {
             await myApplication.update({ confirmed: false });
@@ -318,18 +443,37 @@ describe('Questions editing', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             event = await generator.createEvent({ type: 'agora', applications: [] });
             questionLine = await generator.createQuestionLine({ status: 'open' }, event);
-            myApplication = await generator.createApplication({ user_id: regularUser.id, status: 'accepted', confirmed: true }, event);
-            theirApplication = await generator.createApplication({ status: 'accepted', confirmed: true }, event);
-            myQuestion = await generator.createQuestion({ application_id: myApplication.id, text: 'My question' }, questionLine);
-            theirQuestion = await generator.createQuestion({ application_id: theirApplication.id, text: 'Their question' }, questionLine);
+            myApplication = await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted', confirmed: true },
+                event,
+            );
+            theirApplication = await generator.createApplication(
+                { status: 'accepted', confirmed: true },
+                event,
+            );
+            myQuestion = await generator.createQuestion(
+                { application_id: myApplication.id, text: 'My question' },
+                questionLine,
+            );
+            theirQuestion = await generator.createQuestion(
+                { application_id: theirApplication.id, text: 'Their question' },
+                questionLine,
+            );
         });
 
-        const edit = (body) => request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + myQuestion.id,
-            method: 'PUT',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const edit = (body) =>
+            request({
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    myQuestion.id,
+                method: 'PUT',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('changes the text only: the application, the question line, the id and the creation time in the body are ignored', async () => {
             const otherQuestionLine = await generator.createQuestionLine({ status: 'open' }, event);
@@ -341,7 +485,7 @@ describe('Questions editing', () => {
                 question_line_id: otherQuestionLine.id,
                 id: 4242,
                 created_at: '2001-01-01T00:00:00.000Z',
-                status: 'closed'
+                status: 'closed',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -350,7 +494,7 @@ describe('Questions editing', () => {
                 question_line_id: questionLine.id,
                 application_id: myApplication.id,
                 text: 'Changed',
-                created_at: createdAt.toISOString()
+                created_at: createdAt.toISOString(),
             });
 
             expect(await Question.count()).toEqual(2);
@@ -366,7 +510,11 @@ describe('Questions editing', () => {
             ['an empty text', '', 'Question text should be set.'],
             ['a text of spaces only', '   ', 'Question text should be set.'],
             ['no text (null)', null, 'question.text cannot be null'],
-            ['a list as text', ['Changed'], ['text cannot be an array or an object', 'The value should be a text.']]
+            [
+                'a list as text',
+                ['Changed'],
+                ['text cannot be an array or an object', 'The value should be a text.'],
+            ],
         ])('answers 422 for %s and changes nothing', async (description, text, message) => {
             const res = await edit({ text });
 

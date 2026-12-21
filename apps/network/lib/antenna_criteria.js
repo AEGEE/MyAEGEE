@@ -44,7 +44,7 @@ const toAddressList = (value) => {
         return [value];
     }
 
-    return value.split(',').map((address) => address.replace(/^[ \t]+|[ \t]+$/g, ''));
+    return value.split(',').map((address) => address.replaceAll(/^[ \t]+|[ \t]+$/g, ''));
 };
 
 const isAddressList = (value) => {
@@ -73,12 +73,12 @@ exports.listCriteria = async (req, res) => {
     }
 
     const criteria = await AntennaCriterion.findAll({
-        where: { agora_id: Number(req.params.agora_id) }
+        where: { agora_id: Number(req.params.agora_id) },
     });
 
     return res.json({
         success: true,
-        data: criteria
+        data: criteria,
     });
 };
 
@@ -88,23 +88,50 @@ exports.setCriterion = async (req, res) => {
     }
 
     const input = req.body || {};
-    if (!['communication', 'board election', 'members list', 'membership fee', 'events', 'agora attendance', 'development plan', 'fulfilment report'].includes(input.antenna_criterion)) {
+    if (
+        ![
+            'communication',
+            'board election',
+            'members list',
+            'membership fee',
+            'events',
+            'agora attendance',
+            'development plan',
+            'fulfilment report',
+        ].includes(input.antenna_criterion)
+    ) {
         return errors.makeValidationError(res, 'This is not a valid criterion.');
     }
 
-    const criterion = input.antenna_criterion.replace(/ /g, '_');
+    const criterion = input.antenna_criterion.replaceAll(' ', '_');
 
     if (!req.permissions.antenna_criteria[criterion]) {
-        return errors.makeForbiddenError(res, 'You are not allowed to set fulfilment of the criterion ' + criterion + '.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to set fulfilment of the criterion ' + criterion + '.',
+        );
     }
 
-    if (input.antenna_criterion === 'communication' && input.value === 'exception' && !req.permissions.antenna_criteria.communication_exception) {
-        return errors.makeForbiddenError(res, 'You are not allowed to give exceptions to the Antenna Criterion `communication`.');
+    if (
+        input.antenna_criterion === 'communication' &&
+        input.value === 'exception' &&
+        !req.permissions.antenna_criteria.communication_exception
+    ) {
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to give exceptions to the Antenna Criterion `communication`.',
+        );
     }
 
     // Only the criterion's fields; the timestamps belong to the service. upsert checks
     // only the fields it gets, so the whole row is checked first.
-    const criterionData = lodash.pick(input, ['agora_id', 'body_id', 'antenna_criterion', 'value', 'comment']);
+    const criterionData = lodash.pick(input, [
+        'agora_id',
+        'body_id',
+        'antenna_criterion',
+        'value',
+        'comment',
+    ]);
     await AntennaCriterion.build(criterionData).validate();
 
     // The `.upsert()` method returns an object [result, created],
@@ -113,7 +140,7 @@ exports.setCriterion = async (req, res) => {
 
     return res.json({
         success: true,
-        data: result[0]
+        data: result[0],
     });
 };
 
@@ -126,11 +153,17 @@ const validateFulfilmentMail = (input) => {
     const fieldErrors = {};
 
     if (!isEmpty(input.from) && !isAegeeAddress(input.from)) {
-        fieldErrors.from = ['The sender must be an address on one of these domains: ' + constants.AEGEE_MAIL_DOMAINS.join(', ') + '.'];
+        fieldErrors.from = [
+            'The sender must be an address on one of these domains: ' +
+                constants.AEGEE_MAIL_DOMAINS.join(', ') +
+                '.',
+        ];
     }
 
     if (!isAddressList(input.to)) {
-        fieldErrors.to = ['The recipient must be an address, or several addresses separated by commas.'];
+        fieldErrors.to = [
+            'The recipient must be an address, or several addresses separated by commas.',
+        ];
     }
 
     if (!isEmpty(input.cc) && !isAddressList(input.cc)) {
@@ -158,7 +191,10 @@ const validateFulfilmentMail = (input) => {
 
 exports.sendFulfilmentMail = async (req, res) => {
     if (!req.permissions.send_mails) {
-        return errors.makeForbiddenError(res, 'You are not allowed to send Antenna Criteria fulfilment mails.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to send Antenna Criteria fulfilment mails.',
+        );
     }
 
     if (!helpers.isBodyObject(req.body)) {
@@ -178,7 +214,7 @@ exports.sendFulfilmentMail = async (req, res) => {
         subject: input.subject,
         template: 'custom.html',
         reply_to: input.reply_to,
-        parameters: { email_body: input.body }
+        parameters: { email_body: input.body },
     });
 
     return res.json({

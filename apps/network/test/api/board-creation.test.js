@@ -35,7 +35,7 @@ describe('Board creation', () => {
     test('should fail if no permissions', async () => {
         mock.mockAll({
             mainPermissions: { noPermissions: true },
-            managePermissions: { noPermissions: true }
+            managePermissions: { noPermissions: true },
         });
 
         const board = generator.generateBoard();
@@ -44,7 +44,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -58,7 +58,7 @@ describe('Board creation', () => {
             path: '/bodies/lalala/boards',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: board
+            body: board,
         });
 
         expect(res.statusCode).toEqual(400);
@@ -76,7 +76,7 @@ describe('Board creation', () => {
             path: '/bodies/1337/boards',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: board
+            body: board,
         });
 
         expect(res.statusCode).toEqual(403);
@@ -92,7 +92,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: board
+            body: board,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -105,21 +105,21 @@ describe('Board creation', () => {
 
     test('should store only the board fields of the request', async () => {
         const board = generator.generateBoard({
-            id: 999999,
+            id: 999_999,
             start_date: moment().add(1, 'week').format('YYYY-MM-DD'),
             new_board_email_sent_at: '2020-01-01T00:00:00.000Z',
-            created_at: '2020-01-01T00:00:00.000Z'
+            created_at: '2020-01-01T00:00:00.000Z',
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data.id).not.toEqual(999999);
+        expect(res.body.data.id).not.toEqual(999_999);
         expect(res.body.data.new_board_email_sent_at).toEqual(null);
         expect(res.body.data.created_at).not.toEqual('2020-01-01T00:00:00.000Z');
     });
@@ -131,7 +131,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -142,13 +142,15 @@ describe('Board creation', () => {
     });
 
     test('should fail if elected_date is in the future', async () => {
-        const board = generator.generateBoard({ elected_date: moment().add(30, 'days').format('YYYY-MM-DD') });
+        const board = generator.generateBoard({
+            elected_date: moment().add(30, 'days').format('YYYY-MM-DD'),
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -166,7 +168,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -175,13 +177,15 @@ describe('Board creation', () => {
     });
 
     test('should fail if elected_date is tomorrow', async () => {
-        const board = generator.generateBoard({ elected_date: moment().add(1, 'day').format('YYYY-MM-DD') });
+        const board = generator.generateBoard({
+            elected_date: moment().add(1, 'day').format('YYYY-MM-DD'),
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -195,7 +199,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -212,7 +216,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -229,7 +233,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -239,33 +243,39 @@ describe('Board creation', () => {
         expect(res.body.errors).toHaveProperty('image_id');
     });
 
-    test.each(['president', 'secretary', 'treasurer'])('should fail with 422 if the %s is not set', async (field) => {
-        const board = generator.generateBoard({ [field]: null });
+    test.each(['president', 'secretary', 'treasurer'])(
+        'should fail with 422 if the %s is not set',
+        async (field) => {
+            const board = generator.generateBoard({ [field]: null });
 
-        const res = await request({
-            path: '/bodies/' + body.id + '/boards',
-            method: 'POST',
-            body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+            const res = await request({
+                path: '/bodies/' + body.id + '/boards',
+                method: 'POST',
+                body: board,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expect(res.statusCode).toEqual(422);
-        expect(res.body.success).toEqual(false);
-        expect(res.body.errors).toHaveProperty(field);
-        expect(await Board.count()).toEqual(0);
-    });
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.success).toEqual(false);
+            expect(res.body.errors).toHaveProperty(field);
+            expect(await Board.count()).toEqual(0);
+        },
+    );
 
     test('should list every message of a field that fails two rules', async () => {
         const res = await request({
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: generator.generateBoard({ president: '' }),
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
         expect(Object.keys(res.body.errors)).toEqual(['president']);
-        expect(res.body.errors.president.sort()).toEqual(['President should be a number.', 'President should be selected.']);
+        expect(res.body.errors.president.sort()).toEqual([
+            'President should be a number.',
+            'President should be selected.',
+        ]);
     });
 
     test('should fail with 422 if the president is not a number', async () => {
@@ -275,7 +285,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -287,7 +297,7 @@ describe('Board creation', () => {
         ['a list of strings', ['x']],
         ['a member without a user', [{ function: 'Comms' }]],
         ['a member without a function', [{ user_id: 1 }]],
-        ['a member with a user that is not a number', [{ function: 'Comms', user_id: 'abc' }]]
+        ['a member with a user that is not a number', [{ function: 'Comms', user_id: 'abc' }]],
     ])('should fail with 422 if other_members is %s', async (_, otherMembers) => {
         const board = generator.generateBoard({ other_members: otherMembers });
 
@@ -295,7 +305,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -311,7 +321,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -328,7 +338,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -338,13 +348,15 @@ describe('Board creation', () => {
 
     test('should fail with 422 if core does not know one of the other members', async () => {
         mock.mockAll({ member: { notFound: [99] } });
-        const board = generator.generateBoard({ other_members: [{ function: 'Comms', user_id: 99 }] });
+        const board = generator.generateBoard({
+            other_members: [{ function: 'Comms', user_id: 99 }],
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -360,7 +372,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -370,17 +382,21 @@ describe('Board creation', () => {
 
     test('should fail with 422 if the caller may not see one of the other members', async () => {
         mock.mockAll({ member: { forbidden: [99] } });
-        const board = generator.generateBoard({ other_members: [{ function: 'Comms', user_id: 99 }] });
+        const board = generator.generateBoard({
+            other_members: [{ function: 'Comms', user_id: 99 }],
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
-        expect(res.body.errors).toEqual({ other_members: ['You are not allowed to see the member of the position Comms.'] });
+        expect(res.body.errors).toEqual({
+            other_members: ['You are not allowed to see the member of the position Comms.'],
+        });
         expect(await Board.count()).toEqual(0);
     });
 
@@ -392,7 +408,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -408,7 +424,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -424,7 +440,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -440,7 +456,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -456,7 +472,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -472,7 +488,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -487,7 +503,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -509,7 +525,7 @@ describe('Board creation', () => {
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -522,13 +538,15 @@ describe('Board creation', () => {
     });
 
     test('should succeed for more positions if everything is okay', async () => {
-        const board = generator.generateBoard({ other_members: [{ function: 'Test', user_id: user.id }] });
+        const board = generator.generateBoard({
+            other_members: [{ function: 'Test', user_id: user.id }],
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
             body: board,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -544,7 +562,7 @@ describe('Board creation', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/boards',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -554,19 +572,23 @@ describe('Board creation', () => {
 
     test('should tell NetCom about the new board', async () => {
         const sendMailSpy = jest.spyOn(mailer, 'sendMail');
-        const board = generator.generateBoard({ other_members: [{ function: 'Comms', user_id: user.id }] });
+        const board = generator.generateBoard({
+            other_members: [{ function: 'Comms', user_id: user.id }],
+        });
 
         try {
             const res = await request({
                 path: '/bodies/' + body.id + '/boards',
                 method: 'POST',
                 body: board,
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
 
-            const notifications = sendMailSpy.mock.calls.filter(([options]) => options.template === 'network_new_board.html');
+            const notifications = sendMailSpy.mock.calls.filter(
+                ([options]) => options.template === 'network_new_board.html',
+            );
             expect(notifications.length).toEqual(1);
             const name = user.first_name + ' ' + user.last_name;
             expect(notifications[0][0]).toMatchObject({
@@ -577,11 +599,14 @@ describe('Board creation', () => {
                         { function: 'President', name },
                         { function: 'Secretary', name },
                         { function: 'Treasurer', name },
-                        { function: 'Comms', name }
-                    ]
-                }
+                        { function: 'Comms', name },
+                    ],
+                },
             });
-            expect(notifications[0][0].parameters.board).toMatchObject({ body_id: body.id, president: board.president });
+            expect(notifications[0][0].parameters.board).toMatchObject({
+                body_id: body.id,
+                president: board.president,
+            });
         } finally {
             sendMailSpy.mockRestore();
         }
@@ -590,7 +615,10 @@ describe('Board creation', () => {
     describe('welcome mail', () => {
         const daysFromNow = (days) => moment().add(days, 'days').format('YYYY-MM-DD');
         let sendMailSpy;
-        const welcomeMails = () => sendMailSpy.mock.calls.filter(([options]) => options.template === 'network_board_welcome.html');
+        const welcomeMails = () =>
+            sendMailSpy.mock.calls.filter(
+                ([options]) => options.template === 'network_board_welcome.html',
+            );
 
         beforeEach(() => {
             sendMailSpy = jest.spyOn(mailer, 'sendMail');
@@ -600,12 +628,13 @@ describe('Board creation', () => {
             sendMailSpy.mockRestore();
         });
 
-        const createBoard = (options) => request({
-            path: '/bodies/' + body.id + '/boards',
-            method: 'POST',
-            body: generator.generateBoard(options),
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const createBoard = (options) =>
+            request({
+                path: '/bodies/' + body.id + '/boards',
+                method: 'POST',
+                body: generator.generateBoard(options),
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('should send it and mark the board if the term has started', async () => {
             const res = await createBoard({ start_date: daysFromNow(0) });
@@ -645,7 +674,10 @@ describe('Board creation', () => {
         });
 
         test('should not send it if the term has ended', async () => {
-            const res = await createBoard({ start_date: daysFromNow(-10), end_date: daysFromNow(-1) });
+            const res = await createBoard({
+                start_date: daysFromNow(-10),
+                end_date: daysFromNow(-1),
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(welcomeMails()).toHaveLength(0);
@@ -656,7 +688,10 @@ describe('Board creation', () => {
 
     describe('mail to NetCom', () => {
         let errorSpy;
-        const netcomMailErrors = () => errorSpy.mock.calls.filter(([, message]) => message === 'Could not send the new board mail to NetCom');
+        const netcomMailErrors = () =>
+            errorSpy.mock.calls.filter(
+                ([, message]) => message === 'Could not send the new board mail to NetCom',
+            );
 
         beforeEach(() => {
             errorSpy = jest.spyOn(logger, 'error');
@@ -666,12 +701,15 @@ describe('Board creation', () => {
             errorSpy.mockRestore();
         });
 
-        const createBoard = () => request({
-            path: '/bodies/' + body.id + '/boards',
-            method: 'POST',
-            body: generator.generateBoard({ start_date: moment().add(1, 'days').format('YYYY-MM-DD') }),
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const createBoard = () =>
+            request({
+                path: '/bodies/' + body.id + '/boards',
+                method: 'POST',
+                body: generator.generateBoard({
+                    start_date: moment().add(1, 'days').format('YYYY-MM-DD'),
+                }),
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('should send it with the new board', async () => {
             const sendMailSpy = jest.spyOn(mailer, 'sendMail');
@@ -680,7 +718,9 @@ describe('Board creation', () => {
                 const res = await createBoard();
 
                 expect(res.statusCode).toEqual(200);
-                const netcomMails = sendMailSpy.mock.calls.filter(([options]) => options.template === 'network_new_board.html');
+                const netcomMails = sendMailSpy.mock.calls.filter(
+                    ([options]) => options.template === 'network_new_board.html',
+                );
                 expect(netcomMails).toHaveLength(1);
                 expect(netcomMails[0][0].to).toEqual(config.new_board_notifications);
             } finally {
@@ -709,7 +749,9 @@ describe('Board creation', () => {
         test('should still create the board if the mailer does not answer in time', async () => {
             // A local mailer that accepts the request and never answers.
             const server = http.createServer(() => {});
-            await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+            await new Promise((resolve) => {
+                server.listen(0, '127.0.0.1', resolve);
+            });
             const { url, port, timeout } = config.mailer;
 
             try {
@@ -723,13 +765,17 @@ describe('Board creation', () => {
                 const board = await Board.findByPk(res.body.data.id);
                 expect(board).not.toBeNull();
                 expect(netcomMailErrors()).toHaveLength(1);
-                expect(netcomMailErrors()[0][0].err.message).toEqual('The mailer did not answer within 50 ms');
+                expect(netcomMailErrors()[0][0].err.message).toEqual(
+                    'The mailer did not answer within 50 ms',
+                );
             } finally {
                 config.mailer.url = url;
                 config.mailer.port = port;
                 config.mailer.timeout = timeout;
                 server.closeAllConnections();
-                await new Promise((resolve) => { server.close(resolve); });
+                await new Promise((resolve) => {
+                    server.close(resolve);
+                });
             }
         });
     });

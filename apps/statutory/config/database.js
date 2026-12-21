@@ -1,7 +1,7 @@
 const config = require('./index');
 
 // Workaround for running Sequelize migrations
-process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+process.env.NODE_ENV ||= 'development';
 const env = process.env.NODE_ENV;
 
 const object = config.postgres;

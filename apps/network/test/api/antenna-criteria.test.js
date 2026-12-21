@@ -28,7 +28,7 @@ describe('Antenna Criteria', () => {
         const res = await request({
             path: '/antennaCriteria/1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -42,7 +42,7 @@ describe('Antenna Criteria', () => {
         const res = await request({
             path: '/antennaCriteria/1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -59,7 +59,7 @@ describe('Antenna Criteria', () => {
         const res = await request({
             path: '/antennaCriteria/1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -77,7 +77,7 @@ describe('Antenna Criteria', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -87,13 +87,16 @@ describe('Antenna Criteria', () => {
     test('should fail setting a criterion with the permission for another criterion', async () => {
         mock.mockAll({ mainPermissions: { combined: ['global:manage_network:communication'] } });
 
-        const criterion = generator.generateAntennaCriterion({ antenna_criterion: 'fulfilment report', value: 'true' });
+        const criterion = generator.generateAntennaCriterion({
+            antenna_criterion: 'fulfilment report',
+            value: 'true',
+        });
 
         const res = await request({
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -104,13 +107,16 @@ describe('Antenna Criteria', () => {
     test('should succeed setting a criterion with the permission for that criterion', async () => {
         mock.mockAll({ mainPermissions: { combined: ['global:manage_network:communication'] } });
 
-        const criterion = generator.generateAntennaCriterion({ antenna_criterion: 'communication', value: 'true' });
+        const criterion = generator.generateAntennaCriterion({
+            antenna_criterion: 'communication',
+            value: 'true',
+        });
 
         const res = await request({
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -120,13 +126,16 @@ describe('Antenna Criteria', () => {
     test('should fail giving a `communication` exception without the exception permission', async () => {
         mock.mockAll({ mainPermissions: { combined: ['global:manage_network:communication'] } });
 
-        const criterion = generator.generateAntennaCriterion({ antenna_criterion: 'communication', value: 'exception' });
+        const criterion = generator.generateAntennaCriterion({
+            antenna_criterion: 'communication',
+            value: 'exception',
+        });
 
         const res = await request({
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -135,15 +144,25 @@ describe('Antenna Criteria', () => {
     });
 
     test('should succeed giving a `communication` exception with the exception permission', async () => {
-        mock.mockAll({ mainPermissions: { combined: ['global:manage_network:communication', 'global:manage_network:communication_exception'] } });
+        mock.mockAll({
+            mainPermissions: {
+                combined: [
+                    'global:manage_network:communication',
+                    'global:manage_network:communication_exception',
+                ],
+            },
+        });
 
-        const criterion = generator.generateAntennaCriterion({ antenna_criterion: 'communication', value: 'exception' });
+        const criterion = generator.generateAntennaCriterion({
+            antenna_criterion: 'communication',
+            value: 'exception',
+        });
 
         const res = await request({
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -153,13 +172,15 @@ describe('Antenna Criteria', () => {
     test('should check the criterion before the permission (documented order)', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
-        const criterion = generator.generateAntennaCriterion({ antenna_criterion: 'not a criterion' });
+        const criterion = generator.generateAntennaCriterion({
+            antenna_criterion: 'not a criterion',
+        });
 
         const res = await request({
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -173,7 +194,7 @@ describe('Antenna Criteria', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -181,13 +202,16 @@ describe('Antenna Criteria', () => {
     });
 
     test('should accept a criterion without a value', async () => {
-        const criterion = generator.generateAntennaCriterion({ value: null, comment: 'not checked yet' });
+        const criterion = generator.generateAntennaCriterion({
+            value: null,
+            comment: 'not checked yet',
+        });
 
         const res = await request({
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -202,7 +226,7 @@ describe('Antenna Criteria', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -219,7 +243,7 @@ describe('Antenna Criteria', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -236,7 +260,7 @@ describe('Antenna Criteria', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -251,7 +275,7 @@ describe('Antenna Criteria', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -266,7 +290,7 @@ describe('Antenna Criteria', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -283,7 +307,7 @@ describe('Antenna Criteria', () => {
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -296,14 +320,26 @@ describe('Antenna Criteria', () => {
     });
 
     test('should update Antenna Criterion if everything is okay', async () => {
-        await generator.createAntennaCriterion({ agora_id: 1, body_id: 2, antenna_criterion: 'communication', value: 'false', comment: 'No communication' });
-        const criterion = generator.generateAntennaCriterion({ agora_id: 1, body_id: 2, antenna_criterion: 'communication', value: 'true', comment: 'They are responding!' });
+        await generator.createAntennaCriterion({
+            agora_id: 1,
+            body_id: 2,
+            antenna_criterion: 'communication',
+            value: 'false',
+            comment: 'No communication',
+        });
+        const criterion = generator.generateAntennaCriterion({
+            agora_id: 1,
+            body_id: 2,
+            antenna_criterion: 'communication',
+            value: 'true',
+            comment: 'They are responding!',
+        });
 
         const res = await request({
             path: '/antennaCriteria',
             method: 'PUT',
             body: criterion,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -326,7 +362,7 @@ describe('Antenna Criteria', () => {
         const res = await request({
             path: '/antennaCriteria/lalala',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);

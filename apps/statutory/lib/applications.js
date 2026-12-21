@@ -17,7 +17,7 @@ const locks = require('./locks');
 // the keys the application form needs, not everything core sends about a body.
 async function getEditableBodiesForUser(req, user) {
     const limits = await Promise.all(
-        user.bodies.map((body) => PaxLimit.fetchOrUseDefaultForBody(body, req.event.type))
+        user.bodies.map((body) => PaxLimit.fetchOrUseDefaultForBody(body, req.event.type)),
     );
 
     return user.bodies
@@ -29,22 +29,30 @@ async function getEditableBodiesForUser(req, user) {
 }
 
 function hasManageApplicationsPermission(corePermissions) {
-    return Array.isArray(corePermissions)
-        && corePermissions.some((permission) => permission.combined.match(/^global:manage_applications:(agora|epm|spm)$/));
+    return (
+        Array.isArray(corePermissions) &&
+        corePermissions.some((permission) =>
+            permission.combined.match(/^global:manage_applications:(agora|epm|spm)$/),
+        )
+    );
 }
 
 function canListFutureApplicationsForBan(corePermissions) {
-    return Array.isArray(corePermissions)
-        && corePermissions.some((permission) => permission.combined === 'global:update_application_ban:member');
+    return (
+        Array.isArray(corePermissions) &&
+        corePermissions.some(
+            (permission) => permission.combined === 'global:update_application_ban:member',
+        )
+    );
 }
 
 // The board comment is for those who select the participants: the board of the applicant's
 // body, those who approve members of all bodies and those who manage applications.
 function canSeeBoardComment(req, application) {
     return Boolean(
-        req.permissions.manage_applications
-        || req.permissions.see_boardview.global
-        || req.permissions.see_boardview[application.body_id]
+        req.permissions.manage_applications ||
+        req.permissions.see_boardview.global ||
+        req.permissions.see_boardview[application.body_id],
     );
 }
 
@@ -72,7 +80,7 @@ const FLAG_OFFICER_FIELDS = {
     attended: INCOMING_OFFICER_FIELDS,
     registered: constants.ALLOWED_JURIDICAL_LIST_FIELDS,
     departed: constants.ALLOWED_JURIDICAL_LIST_FIELDS,
-    is_on_memberslist: constants.ALLOWED_NETWORK_LIST_FIELDS
+    is_on_memberslist: constants.ALLOWED_NETWORK_LIST_FIELDS,
 };
 
 // The application as the caller may see it after setting one of its flags: the whole
@@ -82,7 +90,11 @@ function presentApplicationAfterFlag(req, application, key) {
     const presented = presentApplication(req, application);
     const officerFields = FLAG_OFFICER_FIELDS[key];
 
-    if (!officerFields || req.permissions.manage_applications || application.user_id === req.user.id) {
+    if (
+        !officerFields ||
+        req.permissions.manage_applications ||
+        application.user_id === req.user.id
+    ) {
         return presented;
     }
 
@@ -95,7 +107,12 @@ function presentApplicationAfterFlag(req, application, key) {
 function getListQueryError(query, fields = Object.keys(Application.rawAttributes)) {
     for (const key of ['limit', 'offset']) {
         const value = query[key];
-        if (helpers.isDefined(value) && (typeof value !== 'string' || !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))) {
+        if (
+            helpers.isDefined(value) &&
+            (typeof value !== 'string' ||
+                !/^\d+$/.test(value) ||
+                !Number.isSafeInteger(Number(value)))
+        ) {
             return `The "${key}" parameter should be a whole number, zero or higher.`;
         }
     }
@@ -105,11 +122,18 @@ function getListQueryError(query, fields = Object.keys(Application.rawAttributes
     }
 
     // The supported fields are listed in the description of the API.
-    if (helpers.isDefined(query.sort.field) && (typeof query.sort.field !== 'string' || !fields.includes(query.sort.field))) {
+    if (
+        helpers.isDefined(query.sort.field) &&
+        (typeof query.sort.field !== 'string' || !fields.includes(query.sort.field))
+    ) {
         return 'Sorting by this field is not supported.';
     }
 
-    if (helpers.isDefined(query.sort.order) && (typeof query.sort.order !== 'string' || !['asc', 'desc'].includes(query.sort.order.toLowerCase()))) {
+    if (
+        helpers.isDefined(query.sort.order) &&
+        (typeof query.sort.order !== 'string' ||
+            !['asc', 'desc'].includes(query.sort.order.toLowerCase()))
+    ) {
         return 'The sorting order should be "asc" or "desc".';
     }
 
@@ -117,11 +141,16 @@ function getListQueryError(query, fields = Object.keys(Application.rawAttributes
 }
 
 function isApplicationBanActive(user) {
-    return user.event_application_ban && new Date(user.event_application_ban.ban_until) > new Date();
+    return (
+        user.event_application_ban && new Date(user.event_application_ban.ban_until) > new Date()
+    );
 }
 
 exports.listFutureApplicationsForUser = async (req, res) => {
-    if (!canListFutureApplicationsForBan(req.corePermissions) && !hasManageApplicationsPermission(req.corePermissions)) {
+    if (
+        !canListFutureApplicationsForBan(req.corePermissions) &&
+        !hasManageApplicationsPermission(req.corePermissions)
+    ) {
         return errors.makeForbiddenError(res, 'You are not allowed to see future applications.');
     }
 
@@ -133,17 +162,19 @@ exports.listFutureApplicationsForUser = async (req, res) => {
         where: {
             user_id: Number(req.params.user_id),
             cancelled: false,
-            status: { [Sequelize.Op.in]: ['pending', 'waiting_list', 'accepted'] }
+            status: { [Sequelize.Op.in]: ['pending', 'waiting_list', 'accepted'] },
         },
-        include: [{
-            model: Event,
-            required: true,
-            where: {
-                starts: { [Sequelize.Op.gt]: new Date() },
-                status: 'published'
-            }
-        }],
-        order: [[Event, 'starts', 'ASC']]
+        include: [
+            {
+                model: Event,
+                required: true,
+                where: {
+                    starts: { [Sequelize.Op.gt]: new Date() },
+                    status: 'published',
+                },
+            },
+        ],
+        order: [[Event, 'starts', 'ASC']],
     });
 
     return res.json({
@@ -155,8 +186,8 @@ exports.listFutureApplicationsForUser = async (req, res) => {
             event_id: application.event.id,
             event_name: application.event.name,
             event_type: application.event.type,
-            event_starts: application.event.starts
-        }))
+            event_starts: application.event.starts,
+        })),
     });
 };
 
@@ -172,7 +203,7 @@ exports.listAllApplications = async (req, res) => {
 
     const applications = await Application.findWithParams({
         where: { event_id: req.event.id },
-        query: req.query
+        query: req.query,
     });
 
     if (applications.rows.length > 0) {
@@ -195,8 +226,8 @@ exports.listAllApplications = async (req, res) => {
         success: true,
         data: applications.rows,
         meta: {
-            count: applications.count
-        }
+            count: applications.count,
+        },
     });
 };
 
@@ -213,7 +244,7 @@ exports.listIncomingApplications = async (req, res) => {
     const applications = await Application.findWithParams({
         where: { event_id: req.event.id, cancelled: false, status: 'accepted' },
         attributes: constants.ALLOWED_INCOMING_FIELDS,
-        query: req.query
+        query: req.query,
     });
 
     if (applications.rows.length > 0) {
@@ -236,8 +267,8 @@ exports.listIncomingApplications = async (req, res) => {
         success: true,
         data: applications.rows,
         meta: {
-            count: applications.count
-        }
+            count: applications.count,
+        },
     });
 };
 
@@ -252,13 +283,13 @@ exports.listAcceptedApplications = async (req, res) => {
         order: [
             ['body_name', 'ASC'],
             ['participant_type', 'ASC NULLS LAST'],
-            ['participant_order', 'ASC NULLS LAST']
-        ]
+            ['participant_order', 'ASC NULLS LAST'],
+        ],
     });
 
     return res.json({
         success: true,
-        data: applications
+        data: applications,
     });
 };
 
@@ -275,15 +306,15 @@ exports.listJCApplications = async (req, res) => {
     const applications = await Application.findWithParams({
         where: { event_id: req.event.id, cancelled: false, status: 'accepted', confirmed: true },
         attributes: constants.ALLOWED_JURIDICAL_LIST_FIELDS,
-        query: req.query
+        query: req.query,
     });
 
     return res.json({
         success: true,
         data: applications.rows,
         meta: {
-            count: applications.count
-        }
+            count: applications.count,
+        },
     });
 };
 
@@ -300,15 +331,15 @@ exports.listNetworkApplications = async (req, res) => {
     const applications = await Application.findWithParams({
         where: { event_id: req.event.id, cancelled: false },
         attributes: constants.ALLOWED_NETWORK_LIST_FIELDS,
-        query: req.query
+        query: req.query,
     });
 
     return res.json({
         success: true,
         data: applications.rows,
         meta: {
-            count: applications.count
-        }
+            count: applications.count,
+        },
     });
 };
 
@@ -317,39 +348,60 @@ exports.getStats = async (req, res) => {
         by_date: [],
         by_date_cumulative: [],
         by_body: [],
-        by_type: []
+        by_type: [],
     };
 
     const applications = await Application.findAll({
-        where: { event_id: req.event.id }
+        where: { event_id: req.event.id },
     });
 
     // Those who manage applications see the statuses, as on a single application.
-    if (helpers.shouldHideApplicationStatus(req.event, { change_status: req.permissions.manage_applications })) {
+    if (
+        helpers.shouldHideApplicationStatus(req.event, {
+            change_status: req.permissions.manage_applications,
+        })
+    ) {
         statsObject.numbers = {
             total: applications.length,
             accepted: 0,
             rejected: 0,
-            pending: applications.length - applications.filter((app) => helpers.filterObject(app, { cancelled: true })).length,
+            pending:
+                applications.length -
+                applications.filter((app) => helpers.filterObject(app, { cancelled: true })).length,
             waiting_list: 0,
-            cancelled: applications.filter((app) => helpers.filterObject(app, { cancelled: true })).length,
+            cancelled: applications.filter((app) => helpers.filterObject(app, { cancelled: true }))
+                .length,
             confirmed: 0,
             registered: 0,
             attended: 0,
-            departed: 0
+            departed: 0,
         };
     } else {
         statsObject.numbers = {
             total: applications.length,
-            accepted: applications.filter((app) => helpers.filterObject(app, { cancelled: false, status: 'accepted' })).length,
-            rejected: applications.filter((app) => helpers.filterObject(app, { cancelled: false, status: 'rejected' })).length,
-            pending: applications.filter((app) => helpers.filterObject(app, { cancelled: false, status: 'pending' })).length,
-            waiting_list: applications.filter((app) => helpers.filterObject(app, { cancelled: false, status: 'waiting_list' })).length,
-            cancelled: applications.filter((app) => helpers.filterObject(app, { cancelled: true })).length,
-            confirmed: applications.filter((app) => helpers.filterObject(app, { confirmed: true })).length,
-            registered: applications.filter((app) => helpers.filterObject(app, { registered: true })).length,
-            attended: applications.filter((app) => helpers.filterObject(app, { attended: true })).length,
-            departed: applications.filter((app) => helpers.filterObject(app, { departed: true })).length
+            accepted: applications.filter((app) =>
+                helpers.filterObject(app, { cancelled: false, status: 'accepted' }),
+            ).length,
+            rejected: applications.filter((app) =>
+                helpers.filterObject(app, { cancelled: false, status: 'rejected' }),
+            ).length,
+            pending: applications.filter((app) =>
+                helpers.filterObject(app, { cancelled: false, status: 'pending' }),
+            ).length,
+            waiting_list: applications.filter((app) =>
+                helpers.filterObject(app, { cancelled: false, status: 'waiting_list' }),
+            ).length,
+            cancelled: applications.filter((app) => helpers.filterObject(app, { cancelled: true }))
+                .length,
+            confirmed: applications.filter((app) => helpers.filterObject(app, { confirmed: true }))
+                .length,
+            registered: applications.filter((app) =>
+                helpers.filterObject(app, { registered: true }),
+            ).length,
+            attended: applications.filter((app) => helpers.filterObject(app, { attended: true }))
+                .length,
+            departed: applications.filter((app) => helpers.filterObject(app, { departed: true }))
+                .length,
         };
     }
 
@@ -358,19 +410,24 @@ exports.getStats = async (req, res) => {
     statsObject.quorum = getQuorumStats(applications, req.event);
 
     // By date
-    const dates = notCancelledApplications.map((app) => moment(app.created_at).format('YYYY-MM-DD'))
+    const dates = notCancelledApplications
+        .map((app) => moment(app.created_at).format('YYYY-MM-DD'))
         .filter((elt, index, array) => array.indexOf(elt) === index)
         .sort();
     const startDate = dates[0];
-    const endDate = dates[dates.length - 1];
+    const endDate = dates.at(-1);
     let cumulativeSum = 0;
 
     // Iterating through dates from the first one to the last one incrementing by day.
-    for (let date = moment(startDate, 'YYYY-MM-DD'); date.isSameOrBefore(moment(endDate, 'YYYY-MM-DD')); date = date.add(1, 'day')) {
+    for (
+        let date = moment(startDate, 'YYYY-MM-DD');
+        date.isSameOrBefore(moment(endDate, 'YYYY-MM-DD'));
+        date = date.add(1, 'day')
+    ) {
         const dateFormatted = moment(date).format('YYYY-MM-DD');
-        const applicationsAmount = notCancelledApplications
-            .filter((elt) => moment(elt.created_at).format('YYYY-MM-DD') === dateFormatted)
-            .length;
+        const applicationsAmount = notCancelledApplications.filter(
+            (elt) => moment(elt.created_at).format('YYYY-MM-DD') === dateFormatted,
+        ).length;
 
         cumulativeSum += applicationsAmount;
         statsObject.by_date.push({ date: dateFormatted, value: applicationsAmount });
@@ -395,7 +452,7 @@ exports.getStats = async (req, res) => {
 
     return res.json({
         success: true,
-        data: statsObject
+        data: statsObject,
     });
 };
 
@@ -404,8 +461,14 @@ exports.listBoardView = async (req, res) => {
         return errors.makeBadRequestError(res, 'Body ID should be a number.');
     }
 
-    if (!req.permissions.see_boardview.global && !req.permissions.see_boardview[req.params.body_id]) {
-        return errors.makeForbiddenError(res, 'You are not allowed to see the boardview of this body.');
+    if (
+        !req.permissions.see_boardview.global &&
+        !req.permissions.see_boardview[req.params.body_id]
+    ) {
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to see the boardview of this body.',
+        );
     }
 
     // 'zzzzz' is used to be last, 'unset' won't do
@@ -431,7 +494,9 @@ exports.listBoardView = async (req, res) => {
 
     const sortedApplications = applications.sort((a, b) => {
         // first, comparing by participant type
-        const compareByType = (a.participant_type || 'zzzzzz').localeCompare(b.participant_type || 'zzzzzz');
+        const compareByType = (a.participant_type || 'zzzzzz').localeCompare(
+            b.participant_type || 'zzzzzz',
+        );
         if (compareByType !== 0) {
             return compareByType;
         }
@@ -448,7 +513,7 @@ exports.listBoardView = async (req, res) => {
 
     return res.json({
         success: true,
-        data: sortedApplications
+        data: sortedApplications,
     });
 };
 
@@ -461,9 +526,10 @@ exports.getApplication = async (req, res) => {
     application.editable_bodies = [];
 
     if (req.permissions.edit_application) {
-        const user = req.user.id === req.application.user_id
-            ? req.user
-            : await core.getMember(req, req.application.user_id);
+        const user =
+            req.user.id === req.application.user_id
+                ? req.user
+                : await core.getMember(req, req.application.user_id);
 
         application.editable_bodies = await getEditableBodiesForUser(req, user);
     }
@@ -472,7 +538,7 @@ exports.getApplication = async (req, res) => {
 
     return res.json({
         success: true,
-        data: application
+        data: application,
     });
 };
 
@@ -482,15 +548,23 @@ exports.updateApplication = async (req, res) => {
     }
 
     const user = await core.getMember(req, req.application.user_id);
-    const requestedBody = req.body.body_id ? user.bodies.find((body) => req.body.body_id === body.id) : null;
+    const requestedBody = req.body.body_id
+        ? user.bodies.find((body) => req.body.body_id === body.id)
+        : null;
     if (req.body.body_id && !helpers.isMemberOf(user, req.body.body_id)) {
-        return errors.makeForbiddenError(res, 'You cannot apply on behalf of the body you are not a member of.');
+        return errors.makeForbiddenError(
+            res,
+            'You cannot apply on behalf of the body you are not a member of.',
+        );
     }
 
     if (requestedBody && req.body.body_id !== req.application.body_id) {
         const limit = await PaxLimit.fetchOrUseDefaultForBody(requestedBody, req.event.type);
         if (!limit.hasAnyLimits()) {
-            return errors.makeForbiddenError(res, 'You cannot apply as this body cannot send any participants.');
+            return errors.makeForbiddenError(
+                res,
+                'You cannot apply as this body cannot send any participants.',
+            );
         }
     }
 
@@ -537,44 +611,54 @@ exports.updateApplication = async (req, res) => {
     const ids = { application_id: req.application.id, event_id: req.event.id };
     // Both at once: a mailer that does not answer delays the answer by one timeout, not two.
     await Promise.all([
-        mailer.sendMailAfterSave({
-            template: 'statutory_edited.html',
-            ids
-        }, () => mailer.sendMail({
-            to: user.notification_email,
-            subject: `Your application for ${req.event.name} was updated`,
-            template: 'statutory_edited.html',
-            parameters: {
-                application: req.application,
-                event: req.event
-            }
-        })),
-        mailer.sendMailAfterSave({
-            template: 'statutory_board_edited.html',
-            ids
-        }, async () => {
-            const boardMembers = await core.getBodyUsersForPermission({
-                action: 'approve_members',
-                object: req.event.type
-            }, req.application.body_id);
-
-            if (boardMembers.length > 0) {
-                await mailer.sendMail({
-                    to: boardMembers.map((member) => member.user.notification_email),
-                    subject: `One of your body members changed the application to ${req.event.name}`,
-                    template: 'statutory_board_edited.html',
+        mailer.sendMailAfterSave(
+            {
+                template: 'statutory_edited.html',
+                ids,
+            },
+            () =>
+                mailer.sendMail({
+                    to: user.notification_email,
+                    subject: `Your application for ${req.event.name} was updated`,
+                    template: 'statutory_edited.html',
                     parameters: {
                         application: req.application,
-                        event: req.event
-                    }
-                });
-            }
-        })
+                        event: req.event,
+                    },
+                }),
+        ),
+        mailer.sendMailAfterSave(
+            {
+                template: 'statutory_board_edited.html',
+                ids,
+            },
+            async () => {
+                const boardMembers = await core.getBodyUsersForPermission(
+                    {
+                        action: 'approve_members',
+                        object: req.event.type,
+                    },
+                    req.application.body_id,
+                );
+
+                if (boardMembers.length > 0) {
+                    await mailer.sendMail({
+                        to: boardMembers.map((member) => member.user.notification_email),
+                        subject: `One of your body members changed the application to ${req.event.name}`,
+                        template: 'statutory_board_edited.html',
+                        parameters: {
+                            application: req.application,
+                            event: req.event,
+                        },
+                    });
+                }
+            },
+        ),
     ]);
 
     return res.json({
         success: true,
-        data: presentApplication(req, req.application)
+        data: presentApplication(req, req.application),
     });
 };
 
@@ -582,14 +666,17 @@ function setApplicationBoolean(key) {
     return async (req, res) => {
         // Only 'cancelled' can work with '/me' postfix.
         if (key !== 'cancelled' && req.params.application_id === constants.CURRENT_USER_PREFIX) {
-            return errors.makeForbiddenError(res, `You cannot change the "${key}" attribute through this endpoint.`);
+            return errors.makeForbiddenError(
+                res,
+                `You cannot change the "${key}" attribute through this endpoint.`,
+            );
         }
 
         // Either the current user or this user who has permission to see it is allowed.
         if (!req.permissions['set_application_' + key]) {
             return errors.makeForbiddenError(
                 res,
-                `You don't have permissions to change the "${key}" attribute of this application.`
+                `You don't have permissions to change the "${key}" attribute of this application.`,
             );
         }
 
@@ -598,18 +685,23 @@ function setApplicationBoolean(key) {
 
         // The flag and the votes per delegate for this antenna change together, or not at all.
         const dbResult = await locks.transaction(async (t) => {
-            const updated = await req.application.update(
-                toUpdate,
-                { returning: ['*'], hooks: false, transaction: t }
-            );
+            const updated = await req.application.update(toUpdate, {
+                returning: ['*'],
+                hooks: false,
+                transaction: t,
+            });
 
-            await VotesPerAntenna.recalculateVotesForDelegates(req.event, req.application.body_id, t);
+            await VotesPerAntenna.recalculateVotesForDelegates(
+                req.event,
+                req.application.body_id,
+                t,
+            );
             return updated;
         });
 
         return res.json({
             success: true,
-            data: presentApplicationAfterFlag(req, dbResult, key)
+            data: presentApplicationAfterFlag(req, dbResult, key),
         });
     };
 }
@@ -631,7 +723,7 @@ exports.setApplicationStatus = async (req, res) => {
     if (!req.permissions.change_status) {
         return errors.makeForbiddenError(
             res,
-            'You don\'t have permissions to change the "status" attribute of this application.'
+            'You don\'t have permissions to change the "status" attribute of this application.',
         );
     }
 
@@ -639,7 +731,7 @@ exports.setApplicationStatus = async (req, res) => {
     const dbResult = await locks.transaction(async (t) => {
         const updated = await req.application.update(
             { status: req.body.status },
-            { returning: ['*'], transaction: t }
+            { returning: ['*'], transaction: t },
         );
 
         await VotesPerAntenna.recalculateVotesForDelegates(req.event, req.application.body_id, t);
@@ -648,24 +740,27 @@ exports.setApplicationStatus = async (req, res) => {
 
     return res.json({
         success: true,
-        data: dbResult
+        data: dbResult,
     });
 };
 
 // For single application
 exports.setApplicationBoard = async (req, res) => {
     if (req.params.application_id === constants.CURRENT_USER_PREFIX) {
-        return errors.makeForbiddenError(res, 'You cannot edit board comment or participant type of yourself.');
+        return errors.makeForbiddenError(
+            res,
+            'You cannot edit board comment or participant type of yourself.',
+        );
     }
 
     // Either the current user or this user who has permission to see it is allowed.
     if (
-        !req.permissions.set_board_comment_and_participant_type[req.application.body_id]
-        && !req.permissions.set_board_comment_and_participant_type.global
+        !req.permissions.set_board_comment_and_participant_type[req.application.body_id] &&
+        !req.permissions.set_board_comment_and_participant_type.global
     ) {
         return errors.makeForbiddenError(
             res,
-            'You don\'t have permissions to change the board comment or participant type of this application.'
+            "You don't have permissions to change the board comment or participant type of this application.",
         );
     }
 
@@ -676,9 +771,15 @@ exports.setApplicationBoard = async (req, res) => {
     }
 
     const toUpdate = {};
-    if (helpers.isDefined(req.body.participant_type)) toUpdate.participant_type = req.body.participant_type;
-    if (helpers.isDefined(req.body.participant_order)) toUpdate.participant_order = req.body.participant_order;
-    if (helpers.isDefined(req.body.board_comment)) toUpdate.board_comment = req.body.board_comment;
+    if (helpers.isDefined(req.body.participant_type)) {
+        toUpdate.participant_type = req.body.participant_type;
+    }
+    if (helpers.isDefined(req.body.participant_order)) {
+        toUpdate.participant_order = req.body.participant_order;
+    }
+    if (helpers.isDefined(req.body.board_comment)) {
+        toUpdate.board_comment = req.body.board_comment;
+    }
 
     // Well, this is tricky.
     // Simplest way possible: executing it, then checking how many people
@@ -692,35 +793,42 @@ exports.setApplicationBoard = async (req, res) => {
             // First, saving the application.
             // If we've passed after this one, there's no duplicated, validations
             // and constraint take care about it.
-            const updated = await req.application.update(toUpdate, { returning: ['*'], transaction: t });
+            const updated = await req.application.update(toUpdate, {
+                returning: ['*'],
+                transaction: t,
+            });
 
             // Recalculating votes per delegate for this antenna.
-            await VotesPerAntenna.recalculateVotesForDelegates(req.event, req.application.body_id, t);
+            await VotesPerAntenna.recalculateVotesForDelegates(
+                req.event,
+                req.application.body_id,
+                t,
+            );
 
             // Checking is done in a helper.
             await helpers.checkApplicationBoardviewValidity({
                 body,
                 event: req.event,
                 application: updated,
-                transaction: t
+                transaction: t,
             });
 
             return updated;
         });
-    } catch (err) {
+    } catch (error) {
         // The transaction was rolled back. What the participants limits of the body do not
         // allow is refused; any other error (validation, a lock, the database) is answered as such.
-        if (err instanceof helpers.BoardChangeRefused) {
-            return errors.makeForbiddenError(res, err.message);
+        if (error instanceof helpers.BoardChangeRefused) {
+            return errors.makeForbiddenError(res, error.message);
         }
 
-        throw err;
+        throw error;
     }
 
     // The change is committed.
     return res.json({
         success: true,
-        data: application
+        data: application,
     });
 };
 
@@ -732,12 +840,12 @@ exports.setBoardForBody = async (req, res) => {
     }
 
     if (
-        !req.permissions.set_board_comment_and_participant_type[req.params.body_id]
-        && !req.permissions.set_board_comment_and_participant_type.global
+        !req.permissions.set_board_comment_and_participant_type[req.params.body_id] &&
+        !req.permissions.set_board_comment_and_participant_type.global
     ) {
         return errors.makeForbiddenError(
             res,
-            'You don\'t have permissions to change the board comment or participant type of this body.'
+            "You don't have permissions to change the board comment or participant type of this body.",
         );
     }
 
@@ -756,11 +864,17 @@ exports.setBoardForBody = async (req, res) => {
         }
 
         if (typeof entry.participant_type !== 'string') {
-            return errors.makeBadRequestError(res, `Entry ${index + 1}: participant type is not a string.`);
+            return errors.makeBadRequestError(
+                res,
+                `Entry ${index + 1}: participant type is not a string.`,
+            );
         }
 
         if (typeof entry.participant_order !== 'number') {
-            return errors.makeBadRequestError(res, `Entry ${index + 1}: participant order is not a number.`);
+            return errors.makeBadRequestError(
+                res,
+                `Entry ${index + 1}: participant order is not a number.`,
+            );
         }
     }
 
@@ -779,16 +893,16 @@ exports.setBoardForBody = async (req, res) => {
                 {
                     participant_type: null,
                     participant_order: null,
-                    board_comment: null
+                    board_comment: null,
                 },
                 {
                     where: {
                         event_id: req.event.id,
-                        body_id: body.id
+                        body_id: body.id,
                     },
                     transaction: t,
-                    hooks: false // apparently event_id is not there yet somehow, and anyway it's not needed
-                }
+                    hooks: false, // apparently event_id is not there yet somehow, and anyway it's not needed
+                },
             );
 
             // Then iterating through entries.
@@ -798,20 +912,24 @@ exports.setBoardForBody = async (req, res) => {
                     where: {
                         user_id: entry.user_id,
                         event_id: req.event.id,
-                        body_id: body.id
+                        body_id: body.id,
                     },
-                    transaction: t
+                    transaction: t,
                 });
 
                 if (!application) {
-                    throw new helpers.BoardChangeRefused(`Entry ${index + 1}: this user has no application from this body.`);
+                    throw new helpers.BoardChangeRefused(
+                        `Entry ${index + 1}: this user has no application from this body.`,
+                    );
                 }
 
                 const toUpdate = {
                     participant_type: entry.participant_type,
-                    participant_order: entry.participant_order
+                    participant_order: entry.participant_order,
                 };
-                if (helpers.isTruthy(entry.board_comment)) toUpdate.board_comment = entry.board_comment;
+                if (helpers.isTruthy(entry.board_comment)) {
+                    toUpdate.board_comment = entry.board_comment;
+                }
 
                 // First, saving the application.
                 // If we've passed after this one, there's no duplications, validations
@@ -823,7 +941,7 @@ exports.setBoardForBody = async (req, res) => {
                     body,
                     event: req.event,
                     application,
-                    transaction: t
+                    transaction: t,
                 });
             }
 
@@ -831,38 +949,50 @@ exports.setBoardForBody = async (req, res) => {
             // We only do it once, because a lot of applications are changed.
             await VotesPerAntenna.recalculateVotesForDelegates(req.event, req.params.body_id, t);
         });
-    } catch (err) {
+    } catch (error) {
         // The transaction was rolled back. What the participants limits of the body do not
         // allow is refused; any other error (validation, a lock, the database) is answered as such.
-        if (err instanceof helpers.BoardChangeRefused) {
-            return errors.makeForbiddenError(res, err.message);
+        if (error instanceof helpers.BoardChangeRefused) {
+            return errors.makeForbiddenError(res, error.message);
         }
 
-        throw err;
+        throw error;
     }
 
     // If we got here, everything is okay.
     return res.json({
         success: true,
-        message: 'Board information was updated.'
+        message: 'Board information was updated.',
     });
 };
 
 exports.postApplication = async (req, res) => {
     if (req.event.status !== 'published') {
-        return errors.makeForbiddenError(res, 'You cannot apply to this event, as it is not published yet.');
+        return errors.makeForbiddenError(
+            res,
+            'You cannot apply to this event, as it is not published yet.',
+        );
     }
 
     if (!req.permissions.apply) {
-        return errors.makeForbiddenError(res, 'The deadline for applications has passed or the applications period hasn\'t started yet.');
+        return errors.makeForbiddenError(
+            res,
+            "The deadline for applications has passed or the applications period hasn't started yet.",
+        );
     }
 
     if (isApplicationBanActive(req.user)) {
-        return errors.makeForbiddenError(res, 'You are temporarily banned from applying to events.');
+        return errors.makeForbiddenError(
+            res,
+            'You are temporarily banned from applying to events.',
+        );
     }
 
     if (!helpers.isMemberOf(req.user, req.body.body_id)) {
-        return errors.makeForbiddenError(res, 'You cannot apply on behalf of the body you are not a member of.');
+        return errors.makeForbiddenError(
+            res,
+            'You cannot apply on behalf of the body you are not a member of.',
+        );
     }
 
     // need to fetch body to get its body type
@@ -874,7 +1004,10 @@ exports.postApplication = async (req, res) => {
     // Do not allow applying if the limit for a body is not set.
     const limit = await PaxLimit.fetchOrUseDefaultForBody(body, req.event.type);
     if (!limit.hasAnyLimits()) {
-        return errors.makeForbiddenError(res, 'You cannot apply as this body cannot send any participants.');
+        return errors.makeForbiddenError(
+            res,
+            'You cannot apply as this body cannot send any participants.',
+        );
     }
 
     // Only the fields of the application form are saved, anything else in the request is ignored.
@@ -891,7 +1024,9 @@ exports.postApplication = async (req, res) => {
     fields.date_of_birth = req.user.date_of_birth;
 
     // In a transaction for the lock of the statutory ID (see the model).
-    const newApplication = await locks.transaction((t) => Application.create(fields, { transaction: t }));
+    const newApplication = await locks.transaction((t) =>
+        Application.create(fields, { transaction: t }),
+    );
 
     // We don't need to recalculate the votes amount, as the pax type is not set here.
 
@@ -899,44 +1034,54 @@ exports.postApplication = async (req, res) => {
     const ids = { application_id: newApplication.id, event_id: req.event.id };
     // Both at once: a mailer that does not answer delays the answer by one timeout, not two.
     await Promise.all([
-        mailer.sendMailAfterSave({
-            template: 'statutory_applied.html',
-            ids
-        }, () => mailer.sendMail({
-            to: req.user.notification_email,
-            subject: `You've successfully applied for ${req.event.name}`,
-            template: 'statutory_applied.html',
-            parameters: {
-                application: newApplication,
-                event: req.event
-            }
-        })),
-        mailer.sendMailAfterSave({
-            template: 'statutory_board_applied.html',
-            ids
-        }, async () => {
-            const boardMembers = await core.getBodyUsersForPermission({
-                action: 'approve_members',
-                object: req.event.type
-            }, newApplication.body_id);
-
-            if (boardMembers.length > 0) {
-                await mailer.sendMail({
-                    to: boardMembers.map((member) => member.user.notification_email),
-                    subject: `One of your body members has applied to ${req.event.name}`,
-                    template: 'statutory_board_applied.html',
+        mailer.sendMailAfterSave(
+            {
+                template: 'statutory_applied.html',
+                ids,
+            },
+            () =>
+                mailer.sendMail({
+                    to: req.user.notification_email,
+                    subject: `You've successfully applied for ${req.event.name}`,
+                    template: 'statutory_applied.html',
                     parameters: {
                         application: newApplication,
-                        event: req.event
-                    }
-                });
-            }
-        })
+                        event: req.event,
+                    },
+                }),
+        ),
+        mailer.sendMailAfterSave(
+            {
+                template: 'statutory_board_applied.html',
+                ids,
+            },
+            async () => {
+                const boardMembers = await core.getBodyUsersForPermission(
+                    {
+                        action: 'approve_members',
+                        object: req.event.type,
+                    },
+                    newApplication.body_id,
+                );
+
+                if (boardMembers.length > 0) {
+                    await mailer.sendMail({
+                        to: boardMembers.map((member) => member.user.notification_email),
+                        subject: `One of your body members has applied to ${req.event.name}`,
+                        template: 'statutory_board_applied.html',
+                        parameters: {
+                            application: newApplication,
+                            event: req.event,
+                        },
+                    });
+                }
+            },
+        ),
     ]);
 
     return res.json({
         success: true,
-        data: presentApplication(req, newApplication)
+        data: presentApplication(req, newApplication),
     });
 };
 
@@ -958,7 +1103,7 @@ exports.exportOpenslides = async (req, res) => {
     });
 
     // A CSV field in quotes; a quote inside the value is doubled.
-    const wrap = (value) => '"' + String(value).replace(/"/g, '""') + '"';
+    const wrap = (value) => '"' + String(value).replaceAll('"', '""') + '"';
 
     const headers = [
         'Title',
@@ -972,7 +1117,7 @@ exports.exportOpenslides = async (req, res) => {
         'Is present',
         'Is committee',
         'Initial password',
-        'Email'
+        'Email',
     ];
 
     let mails = [];
@@ -982,34 +1127,41 @@ exports.exportOpenslides = async (req, res) => {
         mails = await core.getMails(req, userIds);
     }
 
-    const applicationsString = await Promise.all(applications.map(async (application) => {
-        // Generating random pw for a user.
-        const password = crypto.randomBytes(5).toString('hex');
+    const applicationsString = await Promise.all(
+        applications.map(async (application) => {
+            // Generating random pw for a user.
+            const password = crypto.randomBytes(5).toString('hex');
 
-        const user = mails.find((m) => application.user_id === m.id);
+            const user = mails.find((m) => application.user_id === m.id);
 
-        if (!user) {
-            logger.warn({ user_id: application.user_id }, 'Could not find user');
-        }
+            if (!user) {
+                logger.warn({ user_id: application.user_id }, 'Could not find user');
+            }
 
-        return [
-            '', // Title
-            application.first_name,
-            application.last_name,
-            '', // Structure level
-            application.id, // Participant number
-            application.participant_type,
-            `Body ID: ${application.body_id} (${application.body_name}). User ID: ${application.user_id}`, // Comment
-            1, // Is active
-            1, // Is present
-            0, // Is committee
-            password,
-            user ? user.notification_email : ''
-        ].map(wrap).join(',');
-    }));
+            return [
+                '', // Title
+                application.first_name,
+                application.last_name,
+                '', // Structure level
+                application.id, // Participant number
+                application.participant_type,
+                `Body ID: ${application.body_id} (${application.body_name}). User ID: ${application.user_id}`, // Comment
+                1, // Is active
+                1, // Is present
+                0, // Is committee
+                password,
+                user ? user.notification_email : '',
+            ]
+                .map(wrap)
+                .join(',');
+        }),
+    );
 
     // Returns a CSV string
-    const exportString = headers.map(wrap).join(',') + '\n' + applicationsString.filter((line) => line.length > 0).join('\n');
+    const exportString =
+        headers.map(wrap).join(',') +
+        '\n' +
+        applicationsString.filter((line) => line.length > 0).join('\n');
 
     res.setHeader('Content-type', 'text/csv');
     res.setHeader('Content-disposition', 'attachment; filename=openslides.csv');
@@ -1039,11 +1191,16 @@ exports.exportAll = async (req, res) => {
     // If prefix is /incoming, only specific fields are allowed.
     // If prefix is /all, all fields are available.
     if (req.params.prefix !== 'all') {
-        req.query.select = req.query.select.filter((field) => constants.ALLOWED_INCOMING_FIELDS.includes(field));
+        req.query.select = req.query.select.filter((field) =>
+            constants.ALLOWED_INCOMING_FIELDS.includes(field),
+        );
         req.query.filter = { status: 'accepted' };
     }
 
-    const filterError = helpers.getFilterError(req.query.filter, constants.ALLOWED_APPLICATION_FILTER_FIELDS);
+    const filterError = helpers.getFilterError(
+        req.query.filter,
+        constants.ALLOWED_APPLICATION_FILTER_FIELDS,
+    );
     if (filterError) {
         return errors.makeBadRequestError(res, filterError);
     }
@@ -1058,7 +1215,9 @@ exports.exportAll = async (req, res) => {
     const headers = req.query.select.map((field) => headersNames[field]);
 
     // The export is always for this event only.
-    const applications = await Application.findAll({ where: { ...applicationsFilter, event_id: req.event.id } });
+    const applications = await Application.findAll({
+        where: { ...applicationsFilter, event_id: req.event.id },
+    });
 
     if (applications.length > 0) {
         const userIds = applications.map((application) => application.user_id).toString();
@@ -1086,15 +1245,18 @@ exports.exportAll = async (req, res) => {
     const resultBuffer = xlsx.build([
         {
             name: 'Participants export',
-            data: [
-                headers,
-                ...resultArray
-            ]
-        }
+            data: [headers, ...resultArray],
+        },
     ]);
 
-    res.setHeader('Content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-disposition', 'attachment; filename=participants_' + new Date().toISOString() + '.xlsx');
+    res.setHeader(
+        'Content-type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader(
+        'Content-disposition',
+        'attachment; filename=participants_' + new Date().toISOString() + '.xlsx',
+    );
 
     return res.send(resultBuffer);
 };
@@ -1105,7 +1267,14 @@ exports.exportDelegatesJc = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to export delegates for JC.');
     }
 
-    const applications = await Application.findAll({ where: { event_id: req.event.id, cancelled: false, status: 'accepted', participant_type: 'delegate' } });
+    const applications = await Application.findAll({
+        where: {
+            event_id: req.event.id,
+            cancelled: false,
+            status: 'accepted',
+            participant_type: 'delegate',
+        },
+    });
 
     let mails = [];
 
@@ -1117,28 +1286,33 @@ exports.exportDelegatesJc = async (req, res) => {
     const bodies = await core.getBodies(req);
 
     // Returns a CSV string
-    const exportString = await Promise.all(applications.map(async (application) => {
-        const user = mails.find((m) => application.user_id === m.id);
-        const body = bodies.find((b) => application.body_id === b.id);
-        // The import of this file takes plain letters, dashes and spaces in names;
-        // everything else, the field separator included, is replaced.
-        const regex = /[^a-zA-Z\- ]/g;
-        application.first_name = application.first_name.replace(regex, '?');
-        application.last_name = application.last_name.replace(regex, '?');
+    const exportString = await Promise.all(
+        applications.map(async (application) => {
+            const user = mails.find((m) => application.user_id === m.id);
+            const body = bodies.find((b) => application.body_id === b.id);
+            // The import of this file takes plain letters, dashes and spaces in names;
+            // everything else, the field separator included, is replaced.
+            const regex = /[^a-zA-Z\- ]/g;
+            application.first_name = application.first_name.replaceAll(regex, '?');
+            application.last_name = application.last_name.replaceAll(regex, '?');
 
-        return [
-            application.statutory_id,
-            user ? user.notification_email : '',
-            application.first_name,
-            application.last_name,
-            body ? body.code : '',
-            application.participant_type
-        ].join(';');
-    }));
+            return [
+                application.statutory_id,
+                user ? user.notification_email : '',
+                application.first_name,
+                application.last_name,
+                body ? body.code : '',
+                application.participant_type,
+            ].join(';');
+        }),
+    );
     const resultString = exportString.filter((line) => line.length > 0).join('\n');
 
     res.setHeader('Content-type', 'text/csv');
-    res.setHeader('Content-disposition', 'attachment; filename=delegates_jc_' + new Date().toISOString() + '.csv');
+    res.setHeader(
+        'Content-disposition',
+        'attachment; filename=delegates_jc_' + new Date().toISOString() + '.csv',
+    );
 
     return res.send(resultString);
 };

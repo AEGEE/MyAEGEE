@@ -19,7 +19,7 @@ describe('Healthcheck', () => {
     test('should name the service and its version', async () => {
         const res = await request({
             path: '/healthcheck',
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -28,8 +28,8 @@ describe('Healthcheck', () => {
             data: {
                 name: 'core',
                 description: packageInfo.description,
-                version: packageInfo.version
-            }
+                version: packageInfo.version,
+            },
         });
         expect(res.body.data.version).toMatch(/^\d+\.\d+\.\d+/);
     });
@@ -38,7 +38,7 @@ describe('Healthcheck', () => {
         const res = await request({
             path: '/healthcheck',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -52,7 +52,7 @@ describe('Healthcheck', () => {
         const res = await request({
             path: '/healthcheck',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -67,7 +67,7 @@ describe('Healthcheck', () => {
         const res = await request({
             path: '/metrics/requests',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);

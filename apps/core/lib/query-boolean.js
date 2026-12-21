@@ -5,11 +5,19 @@
 // property; code that adjusts req.query afterwards keeps its changes.
 
 function parseValue(value) {
-    if (value === 'true') return true;
-    if (value === 'false') return false;
-    if (Array.isArray(value)) return value.map(parseValue);
+    if (value === 'true') {
+        return true;
+    }
+    if (value === 'false') {
+        return false;
+    }
+    if (Array.isArray(value)) {
+        return value.map(parseValue);
+    }
     if (value !== null && typeof value === 'object') {
-        return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, parseValue(item)]));
+        return Object.fromEntries(
+            Object.entries(value).map(([key, item]) => [key, parseValue(item)]),
+        );
     }
     return value;
 }

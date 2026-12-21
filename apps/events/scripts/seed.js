@@ -4,12 +4,12 @@ const moment = require('moment');
 
 const { authenticate, close } = require('../lib/sequelize');
 const logger = require('../lib/logger');
-const {
-    Application,
-    Event
-} = require('../models');
+const { Application, Event } = require('../models');
 
-const seedStatePath = path.resolve(__dirname, '../state/.seed-executed-' + (process.env.NODE_ENV || 'development'));
+const seedStatePath = path.resolve(
+    __dirname,
+    '../state/.seed-executed-' + (process.env.NODE_ENV || 'development'),
+);
 
 const data = {};
 
@@ -24,19 +24,25 @@ async function createEvents() {
     events.publishedWithLongTitle = await Event.create({
         name: 'Published Event With A Long Title That Does Not Really Make Sense 2: The Sequel Event To A Long Tradition',
         url: 'published-long-title',
-        description: 'This is a published event with a long title.\n## This is a markdown header\nAnd this is **highlighted**',
+        description:
+            'This is a published event with a long title.\n## This is a markdown header\nAnd this is **highlighted**',
         application_starts: moment().subtract(2, 'weeks').toDate(),
         application_ends: moment().subtract(1, 'week').toDate(),
         starts: moment().add(2, 'weeks').toDate(),
         ends: moment().add(3, 'weeks').toDate(),
-        fee: 50.00,
-        optional_fee: 10.00,
-        organizing_bodies: [{ body_id: 1, body_name: 'AEGEE-Antenna' }, { body_id: 12, body_name: 'Network Commission' }],
+        fee: 50,
+        optional_fee: 10,
+        organizing_bodies: [
+            { body_id: 1, body_name: 'AEGEE-Antenna' },
+            { body_id: 12, body_name: 'Network Commission' },
+        ],
         locations: [{ name: 'Location', position: { lat: 50.8503396, lng: 4.3517103 } }],
         type: 'nwm',
         status: 'published',
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
-        questions: [{ description: 'Why do you want to participate?', type: 'text', required: false }],
+        questions: [
+            { description: 'Why do you want to participate?', type: 'text', required: false },
+        ],
         meals_per_day: 2,
         vegetarian: true,
         accommodation_type: 'none',
@@ -52,18 +58,20 @@ async function createEvents() {
         application_ends: moment().add(1, 'week').toDate(),
         starts: moment().add(2, 'weeks').toDate(),
         ends: moment().add(2, 'weeks').add(1, 'hour').toDate(),
-        fee: 50.00,
+        fee: 50,
         organizing_bodies: [{ body_id: 1, body_name: 'AEGEE-Antenna' }],
         locations: [{ name: 'Location', position: { lat: 50.8503396, lng: 4.3517103 } }],
         type: 'conference',
         status: 'published',
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
-        questions: [{ description: 'Why do you want to participate?', type: 'text', required: false }],
+        questions: [
+            { description: 'Why do you want to participate?', type: 'text', required: false },
+        ],
         meals_per_day: 2,
         accommodation_type: 'none',
         budget: 'https://online-event.example.com',
         programme: 'https://online-event.example.com',
-        method: 'in person'
+        method: 'in person',
     });
 
     events.publishedEventWithoutFee = await Event.create({
@@ -79,7 +87,9 @@ async function createEvents() {
         type: 'training',
         status: 'published',
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
-        questions: [{ description: 'Why do you want to participate?', type: 'text', required: false }],
+        questions: [
+            { description: 'Why do you want to participate?', type: 'text', required: false },
+        ],
         accommodation_type: 'none',
         budget: 'https://online-event.example.com',
         programme: 'https://online-event.example.com',
@@ -93,13 +103,15 @@ async function createEvents() {
         application_ends: moment().add(1, 'week').toDate(),
         starts: moment().add(2, 'weeks').toDate(),
         ends: moment().add(3, 'weeks').toDate(),
-        fee: 50.00,
+        fee: 50,
         organizing_bodies: [{ body_id: 1, body_name: 'AEGEE-Antenna' }],
         locations: [{ name: 'Location', position: { lat: 50.8503396, lng: 4.3517103 } }],
         type: 'cultural',
         status: 'published',
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
-        questions: [{ description: 'Why do you want to participate?', type: 'text', required: false }],
+        questions: [
+            { description: 'Why do you want to participate?', type: 'text', required: false },
+        ],
         meals_per_day: 2,
         accommodation_type: 'none',
         budget: 'https://online-event.example.com',
@@ -114,13 +126,15 @@ async function createEvents() {
         application_ends: moment().subtract(4, 'weeks').toDate(),
         starts: moment().subtract(3, 'weeks').toDate(),
         ends: moment().subtract(2, 'weeks').toDate(),
-        fee: 50.00,
+        fee: 50,
         organizing_bodies: [{ body_id: 1, body_name: 'AEGEE-Antenna' }],
         locations: [{ name: 'Location', position: { lat: 50.8503396, lng: 4.3517103 } }],
         type: 'cultural',
         status: 'published',
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
-        questions: [{ description: 'Why do you want to participate?', type: 'text', required: false }],
+        questions: [
+            { description: 'Why do you want to participate?', type: 'text', required: false },
+        ],
         meals_per_day: 2,
         accommodation_type: 'none',
         budget: 'https://online-event.example.com',
@@ -135,13 +149,15 @@ async function createEvents() {
         application_ends: moment().add(1, 'week').toDate(),
         starts: moment().add(2, 'weeks').toDate(),
         ends: moment().add(3, 'weeks').toDate(),
-        fee: 50.00,
+        fee: 50,
         organizing_bodies: [{ body_id: 1, body_name: 'AEGEE-Antenna' }],
         locations: [{ name: 'Location', position: { lat: 50.8503396, lng: 4.3517103 } }],
         type: 'cultural',
         status: 'draft',
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
-        questions: [{ description: 'Why do you want to participate?', type: 'text', required: false }],
+        questions: [
+            { description: 'Why do you want to participate?', type: 'text', required: false },
+        ],
         meals_per_day: 2,
         accommodation_type: 'none',
     });
@@ -154,13 +170,15 @@ async function createEvents() {
         application_ends: moment().add(1, 'week').toDate(),
         starts: moment().add(2, 'weeks').toDate(),
         ends: moment().add(3, 'weeks').toDate(),
-        fee: 50.00,
+        fee: 50,
         organizing_bodies: [{ body_id: 1, body_name: 'AEGEE-Antenna' }],
         locations: [{ name: 'Location', position: { lat: 50.8503396, lng: 4.3517103 } }],
         type: 'cultural',
         status: 'submitted',
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
-        questions: [{ description: 'Why do you want to participate?', type: 'text', required: false }],
+        questions: [
+            { description: 'Why do you want to participate?', type: 'text', required: false },
+        ],
         meals_per_day: 2,
         accommodation_type: 'none',
         budget: 'https://online-event.example.com',
@@ -180,7 +198,7 @@ async function createEvents() {
         status: 'published',
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
         programme: 'https://online-event.example.com',
-        method: 'online'
+        method: 'online',
     });
 
     events.publishedOnlineEventWithoutApplications = await Event.create({
@@ -197,7 +215,7 @@ async function createEvents() {
         organizers: [{ user_id: 1, first_name: 'Admin', last_name: 'Admin' }],
         programme: 'https://online-event.example.com',
         method: 'online',
-        has_applications: false
+        has_applications: false,
     });
 
     return events;
@@ -233,27 +251,29 @@ if (process.env.NODE_ENV === 'production') {
     process.exit(0);
 }
 
-authenticate().then(async () => {
-    logger.info('[seeds         ]: DB connected');
+authenticate()
+    .then(async () => {
+        logger.info('[seeds         ]: DB connected');
 
-    const existingEvents = await Event.count();
-    if (existingEvents > 0) {
-        logger.info('[seeds         ]: Seed data already exists, marking seed as executed.');
+        const existingEvents = await Event.count();
+        if (existingEvents > 0) {
+            logger.info('[seeds         ]: Seed data already exists, marking seed as executed.');
+            markSeedExecuted();
+            await close();
+            process.exit(0);
+        }
+
+        logger.info('[seeds         ]: Create events');
+        data.events = await createEvents();
+
+        logger.info('[seeds         ]: Create applications');
+        data.applications = await createApplications();
+
         markSeedExecuted();
+
         await close();
-        process.exit(0);
-    }
-
-    logger.info('[seeds         ]: Create events');
-    data.events = await createEvents();
-
-    logger.info('[seeds         ]: Create applications');
-    data.applications = await createApplications();
-
-    markSeedExecuted();
-
-    await close();
-}).catch((err) => {
-    logger.error(`[seeds         ]: Seed creation error: ${err}`);
-    process.exit(1);
-});
+    })
+    .catch((error) => {
+        logger.error(`[seeds         ]: Seed creation error: ${error}`);
+        process.exit(1);
+    });

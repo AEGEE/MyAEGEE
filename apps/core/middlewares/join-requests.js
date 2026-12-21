@@ -10,7 +10,10 @@ const config = require('../config');
 
 exports.listAllJoinRequests = async (req, res) => {
     if (!req.permissions.hasPermission('view:join_request')) {
-        return errors.makeForbiddenError(res, 'Permission view:join_request is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission view:join_request is required, but not present.',
+        );
     }
 
     const result = await JoinRequest.findAndCountAll({
@@ -21,13 +24,13 @@ exports.listAllJoinRequests = async (req, res) => {
         },
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, JoinRequest),
-        include: [User.scope('withoutImage')]
+        include: [User.scope('withoutImage')],
     });
 
     return res.json({
         success: true,
         data: result.rows,
-        meta: { count: result.count }
+        meta: { count: result.count },
     });
 };
 
@@ -46,8 +49,8 @@ const findBoardRecipients = async (body, permissions) => {
         where: {
             scope: 'local',
             action: 'process',
-            object: 'join_request'
-        }
+            object: 'join_request',
+        },
     });
 
     if (!permission) {
@@ -58,18 +61,24 @@ const findBoardRecipients = async (body, permissions) => {
     const circles = await permissions.fetchPermissionCircles(permission);
     const localCircles = circles.filter((circle) => circle.body_id === body.id);
 
-    if (!localCircles.length) {
+    if (localCircles.length === 0) {
         logger.debug('No local circles, only sending mail to body email.');
         return recipients;
     }
 
     const members = await User.findAll({
-        where: { '$circle_memberships.circle_id$': { [Sequelize.Op.in]: localCircles.map((circle) => circle.id) } },
-        include: [CircleMembership]
+        where: {
+            '$circle_memberships.circle_id$': {
+                [Sequelize.Op.in]: localCircles.map((circle) => circle.id),
+            },
+        },
+        include: [CircleMembership],
     });
 
-    if (!members.length) {
-        logger.debug('No members with local:process:join_request permission, only sending mail to body email.');
+    if (members.length === 0) {
+        logger.debug(
+            'No members with local:process:join_request permission, only sending mail to body email.',
+        );
     }
 
     recipients.push(...members.map((member) => member.notification_email));
@@ -83,11 +92,11 @@ const tellBoardLater = ({ body, user, permissions }, request, failureMessage, se
     const job = (async () => {
         try {
             await send(await findBoardRecipients(body, permissions));
-        } catch (err) {
-            reportMailFailure(err, failureMessage, {
+        } catch (error) {
+            reportMailFailure(error, failureMessage, {
                 user_id: user.id,
                 body_id: body.id,
-                join_request_id: request.id
+                join_request_id: request.id,
             });
         }
     })().finally(() => pendingBoardMails.delete(job));
@@ -98,12 +107,15 @@ const mailParameters = ({ body, user }) => ({
     member_firstname: user.first_name,
     member_lastname: user.last_name,
     body_name: body.name,
-    body_id: body.id
+    body_id: body.id,
 });
 
 exports.createJoinRequest = async (req, res) => {
     if (req.currentBody.status === 'deleted') {
-        return errors.makeValidationError(res, 'This body is deleted and does not take join requests.');
+        return errors.makeValidationError(
+            res,
+            'This body is deleted and does not take join requests.',
+        );
     }
 
     if (req.user.bodies.some((body) => body.id === req.currentBody.id)) {
@@ -115,27 +127,36 @@ exports.createJoinRequest = async (req, res) => {
     const request = await sequelize.transaction(async (t) => {
         await JoinRequest.destroy({
             where: { user_id: req.user.id, body_id: req.currentBody.id, status: 'withdrawn' },
-            transaction: t
+            transaction: t,
         });
 
-        return JoinRequest.create({
-            user_id: req.user.id,
-            body_id: req.currentBody.id,
-            motivation: req.body.motivation
-        }, { transaction: t });
+        return JoinRequest.create(
+            {
+                user_id: req.user.id,
+                body_id: req.currentBody.id,
+                motivation: req.body.motivation,
+            },
+            { transaction: t },
+        );
     });
 
     const context = { body: req.currentBody, user: req.user, permissions: req.permissions };
-    tellBoardLater(context, request, 'Could not tell the board about a join request', (recipients) => mailer.sendMail({
-        to: recipients,
-        subject: constants.MAIL_SUBJECTS.NEW_JOIN_REQUEST,
-        template: 'member_joined.html',
-        parameters: mailParameters(context)
-    }));
+    tellBoardLater(
+        context,
+        request,
+        'Could not tell the board about a join request',
+        (recipients) =>
+            mailer.sendMail({
+                to: recipients,
+                subject: constants.MAIL_SUBJECTS.NEW_JOIN_REQUEST,
+                template: 'member_joined.html',
+                parameters: mailParameters(context),
+            }),
+    );
 
     return res.json({
         success: true,
-        data: request
+        data: request,
     });
 };
 
@@ -161,7 +182,7 @@ exports.updateJoinRequest = async (req, res) => {
 
     const oldMotivation = req.currentJoinRequest.motivation;
     await req.currentJoinRequest.update({
-        motivation: typeof req.body.motivation === 'undefined' ? null : req.body.motivation
+        motivation: req.body.motivation === undefined ? null : req.body.motivation,
     });
     // A number is stored as a text: answer with what is stored.
     await req.currentJoinRequest.reload();
@@ -169,17 +190,23 @@ exports.updateJoinRequest = async (req, res) => {
     // The board hears about a new motivation, not about a save that changed nothing.
     if (req.currentJoinRequest.motivation !== oldMotivation) {
         const context = { body: req.currentBody, user: req.user, permissions: req.permissions };
-        tellBoardLater(context, req.currentJoinRequest, 'Could not tell the board about an updated join request', (recipients) => mailer.sendMail({
-            to: recipients,
-            subject: constants.MAIL_SUBJECTS.JOIN_REQUEST_UPDATED,
-            template: 'join_request_updated.html',
-            parameters: mailParameters(context)
-        }));
+        tellBoardLater(
+            context,
+            req.currentJoinRequest,
+            'Could not tell the board about an updated join request',
+            (recipients) =>
+                mailer.sendMail({
+                    to: recipients,
+                    subject: constants.MAIL_SUBJECTS.JOIN_REQUEST_UPDATED,
+                    template: 'join_request_updated.html',
+                    parameters: mailParameters(context),
+                }),
+        );
     }
 
     return res.json({
         success: true,
-        data: req.currentJoinRequest
+        data: req.currentJoinRequest,
     });
 };
 
@@ -194,13 +221,16 @@ exports.withdrawJoinRequest = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.currentJoinRequest
+        data: req.currentJoinRequest,
     });
 };
 
 exports.changeRequestStatus = async (req, res) => {
     if (!req.permissions.hasPermission('process:join_request')) {
-        return errors.makeForbiddenError(res, 'Permission process:join_request is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission process:join_request is required, but not present.',
+        );
     }
 
     if (!['approved', 'rejected'].includes(req.body.status)) {
@@ -220,12 +250,17 @@ exports.changeRequestStatus = async (req, res) => {
         // but store the join request (for history)
         // if a join request is rejected, just delete it so a person can reapply.
         if (req.body.status === 'approved') {
-            const bodyCount = await BodyMembership.count({ where: { user_id: req.currentJoinRequest.user_id } });
+            const bodyCount = await BodyMembership.count({
+                where: { user_id: req.currentJoinRequest.user_id },
+            });
 
-            await BodyMembership.create({
-                user_id: req.currentJoinRequest.user_id,
-                body_id: req.currentBody.id
-            }, { transaction: t });
+            await BodyMembership.create(
+                {
+                    user_id: req.currentJoinRequest.user_id,
+                    body_id: req.currentBody.id,
+                },
+                { transaction: t },
+            );
 
             if (bodyCount === 0) {
                 const user = await User.findByPk(req.currentJoinRequest.user_id);
@@ -238,8 +273,8 @@ exports.changeRequestStatus = async (req, res) => {
                         member_firstname: user.first_name,
                         member_lastname: user.last_name,
                         body_name: req.currentBody.name,
-                        body_id: req.currentBody.id
-                    }
+                        body_id: req.currentBody.id,
+                    },
                 });
 
                 await mailer.sendMail({
@@ -250,8 +285,8 @@ exports.changeRequestStatus = async (req, res) => {
                         member_firstname: user.first_name,
                         member_lastname: user.last_name,
                         user_id: user.id,
-                        member_email: user.email
-                    }
+                        member_email: user.email,
+                    },
                 });
             }
 
@@ -263,6 +298,6 @@ exports.changeRequestStatus = async (req, res) => {
 
     return res.json({
         success: true,
-        message: `The join request was changed to "${req.body.status}".`
+        message: `The join request was changed to "${req.body.status}".`,
     });
 };

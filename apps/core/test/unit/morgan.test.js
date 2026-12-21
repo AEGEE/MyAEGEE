@@ -26,16 +26,16 @@ describe('Request log', () => {
                 first_name: MARKER,
                 last_name: MARKER,
                 email: EMAIL,
-                notification_email: EMAIL
+                notification_email: EMAIL,
             };
             next();
         });
 
         // Mounted like the services' routers, with a lookup middleware in front of the routes.
         const MemberRouter = express.Router({ mergeParams: true });
-        MemberRouter.use((req, res, next) => (req.params.user_id === 'missing'
-            ? res.status(404).json({ success: false })
-            : next()));
+        MemberRouter.use((req, res, next) =>
+            req.params.user_id === 'missing' ? res.status(404).json({ success: false }) : next(),
+        );
         MemberRouter.put('/', (req, res) => res.json({ success: true }));
         MemberRouter.get('/things/:thing_id', (req, res) => res.json({ success: true }));
         MemberRouter.get('/broken', (req, res, next) => next(new Error('broken')));
@@ -47,7 +47,13 @@ describe('Request log', () => {
         app.use('/members/:user_id', recordMountPath('/members/:user_id'), MemberRouter);
         app.use('/', recordMountPath('/'), GeneralRouter);
         app.use((req, res) => res.status(404).json({ success: false }));
-        app.use((err, req, res, next) => res.status(500).json({ success: false })); // eslint-disable-line no-unused-vars
+        app.use((err, req, res, next) => {
+            if (err) {
+                res.status(500).json({ success: false });
+                return;
+            }
+            next();
+        });
 
         await new Promise((resolve) => {
             server = app.listen(0, '127.0.0.1', resolve);
@@ -55,9 +61,12 @@ describe('Request log', () => {
         baseUrl = `http://127.0.0.1:${server.address().port}`;
     });
 
-    afterAll(() => new Promise((resolve) => {
-        server.close(resolve);
-    }));
+    afterAll(
+        () =>
+            new Promise((resolve) => {
+                server.close(resolve);
+            }),
+    );
 
     afterEach(() => {
         jest.restoreAllMocks();
@@ -73,9 +82,12 @@ describe('Request log', () => {
             headers: {
                 'Content-Type': 'application/json',
                 'X-Auth-Token': MARKER,
-                'X-Caller-Email': EMAIL
+                'X-Caller-Email': EMAIL,
             },
-            body: method === 'GET' ? undefined : JSON.stringify({ passport_number: MARKER, email: EMAIL })
+            body:
+                method === 'GET'
+                    ? undefined
+                    : JSON.stringify({ passport_number: MARKER, email: EMAIL }),
         });
         expect(res.status).toEqual(expectedStatus);
 

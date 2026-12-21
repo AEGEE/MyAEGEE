@@ -4,43 +4,51 @@ const MembersList = require('./MembersList');
 const VotesPerDelegate = require('./VotesPerDelegate');
 const Application = require('./Application');
 
-const VotesPerAntenna = sequelize.define('VotesPerAntenna', {
-    event_id: {
-        allowNull: false,
-        type: Sequelize.INTEGER,
-        defaultValue: '',
-        validate: {
-            notEmpty: { msg: 'Event ID should be set.' },
-            isInt: { msg: 'Event ID should be a number.' }
+const VotesPerAntenna = sequelize.define(
+    'VotesPerAntenna',
+    {
+        event_id: {
+            allowNull: false,
+            type: Sequelize.INTEGER,
+            defaultValue: '',
+            validate: {
+                notEmpty: { msg: 'Event ID should be set.' },
+                isInt: { msg: 'Event ID should be a number.' },
+            },
+        },
+        body_id: {
+            allowNull: false,
+            type: Sequelize.INTEGER,
+            defaultValue: '',
+            validate: {
+                notEmpty: { msg: 'Body ID should be set.' },
+                isInt: { msg: 'Body ID should be a number.' },
+            },
+        },
+        votes: {
+            allowNull: false,
+            type: Sequelize.INTEGER,
+            defaultValue: '',
+            validate: {
+                notEmpty: { msg: 'Votes per antenna should be set.' },
+                isNumeric: { msg: 'Votes per antenna should be valid.' },
+                min: { args: [0], msg: 'Votes per antenna cannot be negative' },
+            },
         },
     },
-    body_id: {
-        allowNull: false,
-        type: Sequelize.INTEGER,
-        defaultValue: '',
-        validate: {
-            notEmpty: { msg: 'Body ID should be set.' },
-            isInt: { msg: 'Body ID should be a number.' }
-        },
+    {
+        underscored: true,
+        tableName: 'votes_per_antenna',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
     },
-    votes: {
-        allowNull: false,
-        type: Sequelize.INTEGER,
-        defaultValue: '',
-        validate: {
-            notEmpty: { msg: 'Votes per antenna should be set.' },
-            isNumeric: { msg: 'Votes per antenna should be valid.' },
-            min: { args: [0], msg: 'Votes per antenna cannot be negative' }
-        }
-    }
-}, {
-    underscored: true,
-    tableName: 'votes_per_antenna',
-    createdAt: 'created_at',
-    updatedAt: 'updated_at'
-});
+);
 
-VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForAntenna(body, event, transaction = null) {
+VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForAntenna(
+    body,
+    event,
+    transaction = null,
+) {
     if (!transaction) {
         await sequelize.transaction(async (t) => {
             await this.recalculateVotesForAntenna(body, event, t);
@@ -59,9 +67,9 @@ VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForA
     const memberslist = await MembersList.findOne({
         where: {
             event_id: event.id,
-            body_id: body.id
+            body_id: body.id,
         },
-        transaction
+        transaction,
     });
 
     // If no memberslist is provided, no votes.
@@ -92,20 +100,35 @@ VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForA
     if (memberslist && body.type === 'antenna') {
         const members = memberslist.members.length;
 
-        if (members >= 1 && members <= 20) votesAmount = 1;
-        else if (members >= 21 && members <= 50) votesAmount = 2;
-        else if (members >= 51 && members <= 100) votesAmount = 3;
-        else if (members >= 101 && members <= 150) votesAmount = 4;
-        else if (members >= 151 && members <= 200) votesAmount = 5;
-        else if (members >= 201 && members <= 250) votesAmount = 6;
-        else if (members >= 251 && members <= 350) votesAmount = 7;
-        else if (members >= 351 && members <= 450) votesAmount = 8;
-        else if (members >= 451 && members <= 550) votesAmount = 9;
-        else if (members >= 551 && members <= 650) votesAmount = 10;
-        else if (members >= 651 && members <= 750) votesAmount = 11;
-        else if (members >= 751 && members <= 850) votesAmount = 12;
-        else if (members >= 851 && members <= 950) votesAmount = 13;
-        else votesAmount = 14 + Math.floor((members - 950) / 250);
+        if (members >= 1 && members <= 20) {
+            votesAmount = 1;
+        } else if (members >= 21 && members <= 50) {
+            votesAmount = 2;
+        } else if (members >= 51 && members <= 100) {
+            votesAmount = 3;
+        } else if (members >= 101 && members <= 150) {
+            votesAmount = 4;
+        } else if (members >= 151 && members <= 200) {
+            votesAmount = 5;
+        } else if (members >= 201 && members <= 250) {
+            votesAmount = 6;
+        } else if (members >= 251 && members <= 350) {
+            votesAmount = 7;
+        } else if (members >= 351 && members <= 450) {
+            votesAmount = 8;
+        } else if (members >= 451 && members <= 550) {
+            votesAmount = 9;
+        } else if (members >= 551 && members <= 650) {
+            votesAmount = 10;
+        } else if (members >= 651 && members <= 750) {
+            votesAmount = 11;
+        } else if (members >= 751 && members <= 850) {
+            votesAmount = 12;
+        } else if (members >= 851 && members <= 950) {
+            votesAmount = 13;
+        } else {
+            votesAmount = 14 + Math.floor((members - 950) / 250);
+        }
     }
 
     // Upsert somehow doesn't work, so we're doing it with 2 requests. The votes of the body
@@ -114,20 +137,23 @@ VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForA
     const existingVotes = await this.findOne({
         where: {
             event_id: event.id,
-            body_id: body.id
+            body_id: body.id,
         },
         lock: transaction.LOCK.UPDATE,
-        transaction
+        transaction,
     });
 
     if (existingVotes) {
         await existingVotes.update({ votes: votesAmount }, { transaction });
     } else {
-        await this.create({
-            event_id: event.id,
-            body_id: body.id,
-            votes: votesAmount
-        }, { transaction });
+        await this.create(
+            {
+                event_id: event.id,
+                body_id: body.id,
+                votes: votesAmount,
+            },
+            { transaction },
+        );
     }
 
     // Also recalculating votes per delegate for this antenna.
@@ -143,7 +169,11 @@ VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForA
 // - probably more places, TODO: investigate.
 //
 // We don't need the whole body there, just the body ID.
-VotesPerAntenna.recalculateVotesForDelegates = async function recalculateVotesForDelegates(event, bodyId, transaction = null) {
+VotesPerAntenna.recalculateVotesForDelegates = async function recalculateVotesForDelegates(
+    event,
+    bodyId,
+    transaction = null,
+) {
     if (!transaction) {
         await sequelize.transaction(async (t) => {
             await this.recalculateVotesForDelegates(event, bodyId, t);
@@ -157,10 +187,10 @@ VotesPerAntenna.recalculateVotesForDelegates = async function recalculateVotesFo
     const votesAmountPerAntenna = await this.findOne({
         where: {
             event_id: event.id,
-            body_id: bodyId
+            body_id: bodyId,
         },
         lock: transaction.LOCK.UPDATE,
-        transaction
+        transaction,
     });
 
     if (!votesAmountPerAntenna) {
@@ -172,7 +202,7 @@ VotesPerAntenna.recalculateVotesForDelegates = async function recalculateVotesFo
     // 2) on-event, where the votes are distributed between those who are on spot but did not leave yet
     const distributions = [
         { type: 'off-event', filter: { confirmed: true } },
-        { type: 'on-event', filter: { confirmed: true, registered: true, departed: false } }
+        { type: 'on-event', filter: { confirmed: true, registered: true, departed: false } },
     ];
 
     // Removing all VotesPerDelegate for this body for this event,
@@ -180,9 +210,9 @@ VotesPerAntenna.recalculateVotesForDelegates = async function recalculateVotesFo
     await VotesPerDelegate.destroy({
         where: {
             event_id: event.id,
-            body_id: bodyId
+            body_id: bodyId,
         },
-        transaction
+        transaction,
     });
 
     // Iterating through all vote distributions.
@@ -193,7 +223,7 @@ VotesPerAntenna.recalculateVotesForDelegates = async function recalculateVotesFo
             event_id: event.id,
             body_id: bodyId,
             participant_type: 'delegate',
-            cancelled: false
+            cancelled: false,
         };
 
         // Then applying our custom filter for each distribution.
@@ -204,7 +234,7 @@ VotesPerAntenna.recalculateVotesForDelegates = async function recalculateVotesFo
         const delegates = await Application.findAll({
             where: customFilter,
             order: [['participant_order', 'ASC']], // We'll need it sorted by pax order increasing.
-            transaction
+            transaction,
         });
 
         // If no delegates, we don't need to distribute votes (they are destroyed
@@ -234,16 +264,20 @@ VotesPerAntenna.recalculateVotesForDelegates = async function recalculateVotesFo
             // Also notice the 'type' property, it's taken from the
             // distribution type.
             const delegate = delegates[index];
-            const votesForThisDelegate = (index < votesLeft) ? (votesPerDelegate + 1) : votesPerDelegate;
+            const votesForThisDelegate =
+                index < votesLeft ? votesPerDelegate + 1 : votesPerDelegate;
 
-            await VotesPerDelegate.create({
-                event_id: event.id,
-                body_id: bodyId,
-                user_id: delegate.user_id,
-                type: distribution.type,
-                application_id: delegate.id,
-                votes: votesForThisDelegate
-            }, { transaction });
+            await VotesPerDelegate.create(
+                {
+                    event_id: event.id,
+                    body_id: bodyId,
+                    user_id: delegate.user_id,
+                    type: distribution.type,
+                    application_id: delegate.id,
+                    votes: votesForThisDelegate,
+                },
+                { transaction },
+            );
         }
     }
 };

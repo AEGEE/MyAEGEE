@@ -35,7 +35,7 @@ describe('Application statistics before the statuses are revealed', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/stats',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);

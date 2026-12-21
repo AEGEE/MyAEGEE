@@ -23,7 +23,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -42,7 +42,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -67,7 +67,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,7 +86,7 @@ describe('Users list', () => {
         const firstUser = await generator.createUser({
             first_name: 'aaa',
             mail_confirmed_at: new Date(),
-            superadmin: true
+            superadmin: true,
         });
         const token = await generator.createAccessToken(firstUser);
 
@@ -98,7 +98,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search?sort=first_name&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -113,17 +113,27 @@ describe('Users list', () => {
     });
 
     test('should find by first_name', async () => {
-        const user = await generator.createUser({ superadmin: true, first_name: 'aaa', last_name: 'bbb', email: 'ccc@test.io' });
+        const user = await generator.createUser({
+            superadmin: true,
+            first_name: 'aaa',
+            last_name: 'bbb',
+            email: 'ccc@test.io',
+        });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'search', object: 'member' });
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
-        await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'zzz', email: 'zzz@test.io' });
+        await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'zzz@test.io',
+        });
 
         const res = await request({
             path: '/members_search?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -136,17 +146,27 @@ describe('Users list', () => {
     });
 
     test('should find by last_name', async () => {
-        const user = await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'aaa', email: 'ccc@test.io' });
+        const user = await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'aaa',
+            email: 'ccc@test.io',
+        });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'search', object: 'member' });
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
-        await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'zzz', email: 'zzz@test.io' });
+        await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'zzz@test.io',
+        });
 
         const res = await request({
             path: '/members_search?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -159,17 +179,27 @@ describe('Users list', () => {
     });
 
     test('should find by email', async () => {
-        const user = await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'zzz', email: 'aaa@test.io' });
+        const user = await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'aaa@test.io',
+        });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'search', object: 'member' });
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
-        await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'zzz', email: 'zzz@test.io' });
+        await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'zzz@test.io',
+        });
 
         const res = await request({
             path: '/members_search?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -182,7 +212,10 @@ describe('Users list', () => {
     });
 
     test('should return contact fields to view:member holders (with GSuite ID)', async () => {
-        const user = await generator.createUser({ superadmin: true, gsuite_id: 'example-test@aegee.eu' });
+        const user = await generator.createUser({
+            superadmin: true,
+            gsuite_id: 'example-test@aegee.eu',
+        });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'search', object: 'member' });
@@ -191,7 +224,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         const expectedOutput = {
@@ -200,7 +233,7 @@ describe('Users list', () => {
             last_name: user.last_name,
             username: user.username,
             email: user.email,
-            gsuite_id: user.gsuite_id
+            gsuite_id: user.gsuite_id,
         };
 
         expect(res.statusCode).toEqual(200);
@@ -222,7 +255,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         const expectedOutput = {
@@ -231,7 +264,7 @@ describe('Users list', () => {
             last_name: user.last_name,
             username: user.username,
             email: user.email,
-            gsuite_id: user.gsuite_id
+            gsuite_id: user.gsuite_id,
         };
 
         expect(res.statusCode).toEqual(200);
@@ -259,7 +292,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search?body_id=' + body.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -291,7 +324,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search?body_id=' + body1.id + ',' + body2.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -319,7 +352,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search?body_id=' + body1.id + ',' + body2.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -346,7 +379,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search?body_id=' + body.id + '&query=TestSearchName',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -366,7 +399,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members_search?body_id=invalid,nonsense',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         // With all invalid IDs filtered out, it should behave like no body_id filter (return all)
@@ -382,7 +415,11 @@ describe('Users list', () => {
         const createSearcher = async (options = {}) => {
             const user = await generator.createUser(options);
             const circle = await generator.createCircle();
-            const permission = await generator.createPermission({ scope: 'global', action: 'search', object: 'member' });
+            const permission = await generator.createPermission({
+                scope: 'global',
+                action: 'search',
+                object: 'member',
+            });
             await generator.createCirclePermission(circle, permission);
             await generator.createCircleMembership(circle, user);
             return { user, token: await generator.createAccessToken(user) };
@@ -394,11 +431,13 @@ describe('Users list', () => {
             const res = await request({
                 path: '/members_search?query=Searcher',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toEqual([{ id: user.id, first_name: user.first_name, last_name: user.last_name }]);
+            expect(res.body.data).toEqual([
+                { id: user.id, first_name: user.first_name, last_name: user.last_name },
+            ]);
         });
 
         test('should return nothing for queries shorter than the minimum', async () => {
@@ -408,7 +447,7 @@ describe('Users list', () => {
                 const res = await request({
                     path: '/members_search?query=' + encodeURIComponent(query),
                     method: 'GET',
-                    headers: { 'X-Auth-Token': token.value }
+                    headers: { 'X-Auth-Token': token.value },
                 });
 
                 expect(res.statusCode).toEqual(200);
@@ -422,11 +461,14 @@ describe('Users list', () => {
                 await generator.createUser({ first_name: 'Capped' });
             }
 
-            for (const path of ['/members_search?query=Capped', '/members_search?query=Capped&limit=1000']) {
+            for (const path of [
+                '/members_search?query=Capped',
+                '/members_search?query=Capped&limit=1000',
+            ]) {
                 const res = await request({
                     path,
                     method: 'GET',
-                    headers: { 'X-Auth-Token': token.value }
+                    headers: { 'X-Auth-Token': token.value },
                 });
 
                 expect(res.statusCode).toEqual(200);
@@ -437,14 +479,18 @@ describe('Users list', () => {
 
         test('should not match on parts of the email', async () => {
             const { token } = await createSearcher({ first_name: 'Searcher', last_name: 'Smith' });
-            await generator.createUser({ first_name: 'Target', last_name: 'Person', email: 'secret.address@test.io' });
+            await generator.createUser({
+                first_name: 'Target',
+                last_name: 'Person',
+                email: 'secret.address@test.io',
+            });
 
             // Neither an email substring nor "last name + start of the email" should match.
             for (const query of ['secret', 'test.io', 'Person s', 'Person secret']) {
                 const res = await request({
                     path: '/members_search?query=' + encodeURIComponent(query),
                     method: 'GET',
-                    headers: { 'X-Auth-Token': token.value }
+                    headers: { 'X-Auth-Token': token.value },
                 });
 
                 expect(res.statusCode).toEqual(200);
@@ -459,22 +505,24 @@ describe('Users list', () => {
             const res = await request({
                 path: '/members_search?query=Exact.Address@test.io',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toEqual([{ id: target.id, first_name: target.first_name, last_name: target.last_name }]);
+            expect(res.body.data).toEqual([
+                { id: target.id, first_name: target.first_name, last_name: target.last_name },
+            ]);
         });
 
         test('should treat LIKE wildcards literally', async () => {
             const { token } = await createSearcher({ first_name: 'Searcher' });
             await generator.createUser({ first_name: 'Someone' });
 
-            for (const query of ['%%', '__', '%_', '\\%']) {
+            for (const query of ['%%', '__', '%_', String.raw`\%`]) {
                 const res = await request({
                     path: '/members_search?query=' + encodeURIComponent(query),
                     method: 'GET',
-                    headers: { 'X-Auth-Token': token.value }
+                    headers: { 'X-Auth-Token': token.value },
                 });
 
                 expect(res.statusCode).toEqual(200);
@@ -483,13 +531,19 @@ describe('Users list', () => {
         });
 
         test('should ignore sorting by fields that are not returned', async () => {
-            const { user, token } = await createSearcher({ first_name: 'Sorted', email: 'zzz@test.io' });
-            const other = await generator.createUser({ first_name: 'Sorted', email: 'aaa@test.io' });
+            const { user, token } = await createSearcher({
+                first_name: 'Sorted',
+                email: 'zzz@test.io',
+            });
+            const other = await generator.createUser({
+                first_name: 'Sorted',
+                email: 'aaa@test.io',
+            });
 
             const res = await request({
                 path: '/members_search?query=Sorted&sort=email',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             // Sorted by id instead of email, so the searcher (created first) comes first.
@@ -511,11 +565,17 @@ describe('Users list', () => {
             const res = await request({
                 path: '/members_search?query=Colleague&body_id=' + body.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toEqual([{ id: colleague.id, first_name: colleague.first_name, last_name: colleague.last_name }]);
+            expect(res.body.data).toEqual([
+                {
+                    id: colleague.id,
+                    first_name: colleague.first_name,
+                    last_name: colleague.last_name,
+                },
+            ]);
             expect(res.body.data.map((u) => u.id)).not.toContain(outsider.id);
         });
 
@@ -529,9 +589,13 @@ describe('Users list', () => {
             const token = await generator.createAccessToken(user);
 
             const res = await request({
-                path: '/members_search?query=CoOrganizer&body_id=' + ownBody.id + ',' + coOrganizingBody.id,
+                path:
+                    '/members_search?query=CoOrganizer&body_id=' +
+                    ownBody.id +
+                    ',' +
+                    coOrganizingBody.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -548,7 +612,7 @@ describe('Users list', () => {
             const res = await request({
                 path: '/members_search?query=anything&body_id=' + otherBody.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -560,22 +624,37 @@ describe('Users list', () => {
             const body = await generator.createBody();
             const user = await generator.createUser();
             // Fixed last name: "Colleague c" must only be able to match through the email.
-            const colleague = await generator.createUser({ first_name: 'Colleague', last_name: 'Smith', email: 'colleague@test.io' });
+            const colleague = await generator.createUser({
+                first_name: 'Colleague',
+                last_name: 'Smith',
+                email: 'colleague@test.io',
+            });
             await generator.createBodyMembership(body, user);
             await generator.createBodyMembership(body, colleague);
             const token = await generator.createAccessToken(user);
 
             for (const query of ['colleague@test.io', 'Colleague c', 'test.io']) {
                 const res = await request({
-                    path: '/members_search?query=' + encodeURIComponent(query) + '&body_id=' + body.id,
+                    path:
+                        '/members_search?query=' +
+                        encodeURIComponent(query) +
+                        '&body_id=' +
+                        body.id,
                     method: 'GET',
-                    headers: { 'X-Auth-Token': token.value }
+                    headers: { 'X-Auth-Token': token.value },
                 });
 
                 expect(res.statusCode).toEqual(200);
-                const expected = query === 'colleague@test.io'
-                    ? [{ id: colleague.id, first_name: colleague.first_name, last_name: colleague.last_name }]
-                    : [];
+                const expected =
+                    query === 'colleague@test.io'
+                        ? [
+                              {
+                                  id: colleague.id,
+                                  first_name: colleague.first_name,
+                                  last_name: colleague.last_name,
+                              },
+                          ]
+                        : [];
                 expect(res.body.data).toEqual(expected);
                 expect(res.body.meta).not.toHaveProperty('count');
             }
@@ -587,12 +666,15 @@ describe('Users list', () => {
             await generator.createBodyMembership(body, user);
             const token = await generator.createAccessToken(user);
 
-            const otherIds = Array.from({ length: constants.MEMBERS_SEARCH.MAX_BODIES }, (value, index) => body.id + index + 1);
+            const otherIds = Array.from(
+                { length: constants.MEMBERS_SEARCH.MAX_BODIES },
+                (value, index) => body.id + index + 1,
+            );
 
             const res = await request({
                 path: '/members_search?query=anything&body_id=' + [body.id, ...otherIds].join(','),
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(400);
@@ -608,7 +690,7 @@ describe('Users list', () => {
             const res = await request({
                 path: '/members_search?query=anything&body_id=' + body.id + '&body_id=' + body.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(400);
@@ -624,7 +706,7 @@ describe('Users list', () => {
             const res = await request({
                 path: '/members_search?query=anything&body_id=invalid,nonsense',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(403);

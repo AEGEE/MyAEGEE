@@ -21,7 +21,8 @@ describe('Error reporting outside tests', () => {
     });
 
     test('should report an unhandled rejection to Bugsnag', () => {
-        const handler = process.listeners('unhandledRejection')
+        const handler = process
+            .listeners('unhandledRejection')
             .find((listener) => String(listener).includes('Unhandled rejection'));
         const err = new Error('Query failed');
 

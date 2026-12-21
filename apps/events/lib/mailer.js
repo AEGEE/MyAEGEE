@@ -2,19 +2,20 @@ const { request } = require('./http');
 
 const config = require('../config');
 
-const send = (body) => request({
-    url: config.mailer.url + ':' + config.mailer.port + '/',
-    method: 'POST',
-    body,
-    fullResponse: true,
-    timeout: config.mailer.timeout
-}).catch((err) => {
-    if (err && err.name === 'TimeoutError') {
-        throw new Error(`No answer from mailer within ${config.mailer.timeout} ms`);
-    }
+const send = (body) =>
+    request({
+        url: config.mailer.url + ':' + config.mailer.port + '/',
+        method: 'POST',
+        body,
+        fullResponse: true,
+        timeout: config.mailer.timeout,
+    }).catch((error) => {
+        if (error && error.name === 'TimeoutError') {
+            throw new Error(`No answer from mailer within ${config.mailer.timeout} ms`);
+        }
 
-    throw err;
-});
+        throw error;
+    });
 
 module.exports.sendMail = async (options) => {
     const response = await send({
@@ -24,7 +25,7 @@ module.exports.sendMail = async (options) => {
         subject: options.subject,
         template: options.template,
         parameters: options.parameters,
-        reply_to: options.reply_to
+        reply_to: options.reply_to,
     });
 
     const mailerBody = response.body;

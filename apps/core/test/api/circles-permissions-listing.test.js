@@ -15,7 +15,7 @@ describe('Circle permissions', () => {
         await generator.clearAll();
     });
 
-    test('should display the permission if it\'s directly attached', async () => {
+    test("should display the permission if it's directly attached", async () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
@@ -26,7 +26,7 @@ describe('Circle permissions', () => {
         const res = await request({
             path: '/circles/' + circle.id + '/permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -37,7 +37,7 @@ describe('Circle permissions', () => {
         expect(res.body.data[0].id).toEqual(permission.id);
     });
 
-    test('should display the permission if it\'s indirectly attached', async () => {
+    test("should display the permission if it's indirectly attached", async () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
@@ -50,7 +50,7 @@ describe('Circle permissions', () => {
         const res = await request({
             path: '/circles/' + thirdCircle.id + '/permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -76,14 +76,18 @@ describe('Circle permissions', () => {
         const res = await request({
             path: '/circles/' + circle.id + '/permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data.map((row) => row.id).sort()).toEqual([permission.id, otherPermission.id].sort());
+        expect(res.body.data.map((row) => row.id).sort()).toEqual(
+            [permission.id, otherPermission.id].sort(),
+        );
         expect(res.body.meta.count).toEqual(2);
 
         const row = res.body.data.find((item) => item.id === permission.id);
-        expect(row.circle_permissions.map((item) => item.circle_id).sort()).toEqual([circle.id, parentCircle.id].sort());
+        expect(row.circle_permissions.map((item) => item.circle_id).sort()).toEqual(
+            [circle.id, parentCircle.id].sort(),
+        );
     });
 });

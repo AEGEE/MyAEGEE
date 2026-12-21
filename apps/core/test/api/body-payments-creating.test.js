@@ -26,13 +26,13 @@ describe('Body payments creating', () => {
 
         await generator.createPermission({ scope: 'global', action: 'create', object: 'payment' });
 
-        const payment = generator.generatePayment({}, {}, { user_id: 2147483647 });
+        const payment = generator.generatePayment({}, {}, { user_id: 2_147_483_647 });
 
         const res = await request({
             path: '/bodies/' + body.id + '/payments',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: payment
+            body: payment,
         });
 
         expect(res.statusCode).toEqual(404);
@@ -56,7 +56,7 @@ describe('Body payments creating', () => {
             path: '/bodies/' + body.id + '/payments',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: payment
+            body: payment,
         });
 
         expect(res.statusCode).toEqual(403);
@@ -79,7 +79,7 @@ describe('Body payments creating', () => {
             path: '/bodies/' + body.id + '/payments',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: payment
+            body: payment,
         });
 
         expect(res.statusCode).toEqual(403);
@@ -104,7 +104,7 @@ describe('Body payments creating', () => {
             path: '/bodies/' + body.id + '/payments',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: payment
+            body: payment,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -118,7 +118,11 @@ describe('Body payments creating', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'create', object: 'payment' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'create',
+            object: 'payment',
+        });
 
         const body = await generator.createBody();
         const otherUser = await generator.createUser();
@@ -134,7 +138,7 @@ describe('Body payments creating', () => {
             path: '/bodies/' + body.id + '/payments',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: payment
+            body: payment,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -152,7 +156,7 @@ describe('Body payments creating', () => {
 
         const body = await generator.createBody();
         const otherUser = await generator.createUser();
-        await generator.createBodyMembership(body, otherUser, { body_id: 2147483647 });
+        await generator.createBodyMembership(body, otherUser, { body_id: 2_147_483_647 });
 
         const payment = generator.generatePayment(body, otherUser);
 
@@ -160,14 +164,14 @@ describe('Body payments creating', () => {
             path: '/bodies/' + body.id + '/payments',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: payment
+            body: payment,
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
         expect(res.body).not.toHaveProperty('errors');
         expect(res.body).toHaveProperty('data');
-        expect(res.body.data.body_id).not.toEqual(2147483647);
+        expect(res.body.data.body_id).not.toEqual(2_147_483_647);
     });
 
     test('should ignore fields that are not allowed', async () => {
@@ -180,18 +184,21 @@ describe('Body payments creating', () => {
         const otherUser = await generator.createUser();
         await generator.createBodyMembership(body, otherUser);
 
-        const payment = generator.generatePayment(body, otherUser, { id: 2147483647, comment: 'Some comment' });
+        const payment = generator.generatePayment(body, otherUser, {
+            id: 2_147_483_647,
+            comment: 'Some comment',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/payments',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: payment
+            body: payment,
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
-        expect(res.body.data.id).not.toEqual(2147483647);
+        expect(res.body.data.id).not.toEqual(2_147_483_647);
 
         const paymentFromDb = await Payment.findByPk(res.body.data.id);
         expect(paymentFromDb.comment).toEqual('Some comment');
@@ -207,7 +214,7 @@ describe('Body payments creating', () => {
         ['an object', { id: 1 }],
         ['a fraction', 1.5],
         ['a boolean', true],
-        ['null', null]
+        ['null', null],
     ])('should return 400 if the user id is %s', async (name, value) => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
@@ -218,7 +225,7 @@ describe('Body payments creating', () => {
             path: '/bodies/' + body.id + '/payments',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { ...generator.generatePayment(), user_id: value }
+            body: { ...generator.generatePayment(), user_id: value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -230,20 +237,56 @@ describe('Body payments creating', () => {
         const valid = { starts: '2026-03-01', expires: '2027-03-01', amount: 30, currency: 'EUR' };
 
         test.each([
-            ['an end before the start', { expires: '2026-02-28' }, { expires: ['Expiration date should be after the start date.'] }],
-            ['an end on the day of the start', { expires: '2026-03-01' }, { expires: ['Expiration date should be after the start date.'] }],
-            ['an end that is not a date', { expires: 'abc' }, { expires: ['Expiration date should be valid.'] }],
-            ['a start that is not a date', { starts: 'abc' }, { starts: ['Starts date should be valid.'] }],
-            ['no start', { starts: undefined }, { starts: ['Starts date should be valid.', 'Starts date should be set.'] }],
-            ['an amount that is not a number', { amount: 'abc' }, { amount: ['Amount should be valid.'] }],
-            ['an amount with a comma', { amount: '12,50' }, { amount: ['Amount should be valid.'] }],
+            [
+                'an end before the start',
+                { expires: '2026-02-28' },
+                { expires: ['Expiration date should be after the start date.'] },
+            ],
+            [
+                'an end on the day of the start',
+                { expires: '2026-03-01' },
+                { expires: ['Expiration date should be after the start date.'] },
+            ],
+            [
+                'an end that is not a date',
+                { expires: 'abc' },
+                { expires: ['Expiration date should be valid.'] },
+            ],
+            [
+                'a start that is not a date',
+                { starts: 'abc' },
+                { starts: ['Starts date should be valid.'] },
+            ],
+            [
+                'no start',
+                { starts: undefined },
+                { starts: ['Starts date should be valid.', 'Starts date should be set.'] },
+            ],
+            [
+                'an amount that is not a number',
+                { amount: 'abc' },
+                { amount: ['Amount should be valid.'] },
+            ],
+            [
+                'an amount with a comma',
+                { amount: '12,50' },
+                { amount: ['Amount should be valid.'] },
+            ],
             ['an amount below zero', { amount: -1 }, { amount: ['Amount cannot be negative.'] }],
-            ['no amount', { amount: undefined }, { amount: ['Amount should be set.', 'Amount should be valid.'] }],
-            ['an empty currency', { currency: '   ' }, { currency: ['Currency should be set.'] }]
+            [
+                'no amount',
+                { amount: undefined },
+                { amount: ['Amount should be set.', 'Amount should be valid.'] },
+            ],
+            ['an empty currency', { currency: '   ' }, { currency: ['Currency should be set.'] }],
         ])('should fail for %s, and store no payment', async (name, fields, errors) => {
             const user = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(user);
-            await generator.createPermission({ scope: 'global', action: 'create', object: 'payment' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'create',
+                object: 'payment',
+            });
 
             const body = await generator.createBody();
             const member = await generator.createUser();
@@ -253,7 +296,7 @@ describe('Body payments creating', () => {
                 path: '/bodies/' + body.id + '/payments',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: { ...valid, ...fields, user_id: member.id }
+                body: { ...valid, ...fields, user_id: member.id },
             });
 
             expect(res.statusCode).toEqual(422);
@@ -264,7 +307,11 @@ describe('Body payments creating', () => {
         test('should store an amount with cents', async () => {
             const user = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(user);
-            await generator.createPermission({ scope: 'global', action: 'create', object: 'payment' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'create',
+                object: 'payment',
+            });
 
             const body = await generator.createBody();
             const member = await generator.createUser();
@@ -274,7 +321,7 @@ describe('Body payments creating', () => {
                 path: '/bodies/' + body.id + '/payments',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: { ...valid, amount: '12.50', user_id: member.id }
+                body: { ...valid, amount: '12.50', user_id: member.id },
             });
 
             expect(res.statusCode).toEqual(200);

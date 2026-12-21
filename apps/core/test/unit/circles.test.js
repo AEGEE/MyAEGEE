@@ -19,10 +19,10 @@ describe('Cirrcle testing', () => {
         try {
             await generator.createCircle({ name: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('name');
         }
     });
 
@@ -34,10 +34,10 @@ describe('Cirrcle testing', () => {
             await Circle.create(circle);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('name');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('name');
         }
     });
 
@@ -45,10 +45,10 @@ describe('Cirrcle testing', () => {
         try {
             await generator.createCircle({ description: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('description');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('description');
         }
     });
 
@@ -60,10 +60,10 @@ describe('Cirrcle testing', () => {
             await Circle.create(circle);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('description');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('description');
         }
     });
 
@@ -81,7 +81,12 @@ describe('Cirrcle testing', () => {
     test('should fail with a gsuite_id that is not an email address', async () => {
         await expect(generator.createCircle({ gsuite_id: 'test' })).rejects.toMatchObject({
             name: 'SequelizeValidationError',
-            errors: [expect.objectContaining({ path: 'gsuite_id', message: 'GSuite ID should be a valid email.' })]
+            errors: [
+                expect.objectContaining({
+                    path: 'gsuite_id',
+                    message: 'GSuite ID should be a valid email.',
+                }),
+            ],
         });
         expect(await Circle.count()).toEqual(0);
     });
@@ -89,9 +94,11 @@ describe('Cirrcle testing', () => {
     test('should fail with the gsuite_id of another circle in another case', async () => {
         await generator.createCircle({ gsuite_id: 'example-test@aegee.eu' });
 
-        await expect(generator.createCircle({ gsuite_id: '\t example-Test@AEGEE.eu ' })).rejects.toMatchObject({
+        await expect(
+            generator.createCircle({ gsuite_id: '\t example-Test@AEGEE.eu ' }),
+        ).rejects.toMatchObject({
             name: 'SequelizeUniqueConstraintError',
-            errors: [expect.objectContaining({ path: 'gsuite_id', type: 'unique violation' })]
+            errors: [expect.objectContaining({ path: 'gsuite_id', type: 'unique violation' })],
         });
         expect(await Circle.count()).toEqual(1);
     });

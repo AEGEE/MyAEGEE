@@ -23,9 +23,9 @@ exports.listEvents = async (req, res) => {
     const queryObj = merge(defaultQueryObj, {
         where: {
             deleted: false,
-            status: 'published'
+            status: 'published',
         },
-        attributes: constants.EVENT_PUBLIC_FIELDS
+        attributes: constants.EVENT_PUBLIC_FIELDS,
     });
 
     const events = await Event.findAll(queryObj);
@@ -35,8 +35,8 @@ exports.listEvents = async (req, res) => {
         data: events,
         meta: {
             offset: queryObj.offset,
-            limit: queryObj.limit
-        }
+            limit: queryObj.limit,
+        },
     });
 };
 
@@ -51,22 +51,28 @@ exports.listMostRecentEuropeanEvents = async (req, res) => {
         where: {
             deleted: false,
             status: 'published',
-            is_european_event: true
+            is_european_event: true,
         },
         group: 'organizing_bodies',
         attributes: [
             'organizing_bodies',
-            [Sequelize.fn('MAX', Sequelize.col('ends')), 'latest_event']
-        ]
+            [Sequelize.fn('MAX', Sequelize.col('ends')), 'latest_event'],
+        ],
     };
 
-    if (req.query.ends) queryObj.where[Sequelize.Op.and] = { ends: { [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate() } };
+    if (req.query.ends) {
+        queryObj.where[Sequelize.Op.and] = {
+            ends: {
+                [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate(),
+            },
+        };
+    }
 
     const events = await Event.findAll(queryObj);
 
     return res.json({
         success: true,
-        data: events
+        data: events,
     });
 };
 
@@ -85,7 +91,7 @@ exports.listBodyApplications = async (req, res) => {
     // A board needs to know which event an application is for, not its internal fields.
     const applications = await Application.findAll({
         where: { body_id: bodyId },
-        include: [{ model: Event, attributes: constants.EVENT_PUBLIC_FIELDS }]
+        include: [{ model: Event, attributes: constants.EVENT_PUBLIC_FIELDS }],
     });
 
     return res.json({
@@ -105,8 +111,8 @@ exports.listUserOrganizedEvents = async (req, res) => {
     const queryObj = merge(defaultQueryObj, {
         where: {
             deleted: false,
-            organizers: { [Sequelize.Op.contains]: [{ user_id: req.user.id }] }
-        }
+            organizers: { [Sequelize.Op.contains]: [{ user_id: req.user.id }] },
+        },
     });
 
     const events = await Event.findAll(queryObj);
@@ -128,15 +134,17 @@ exports.listUserAppliedEvents = async (req, res) => {
     const queryObj = merge(defaultQueryObj, {
         where: {
             deleted: false,
-            '$applications.user_id$': req.user.id
+            '$applications.user_id$': req.user.id,
         },
         attributes: constants.EVENT_PUBLIC_FIELDS,
         subQuery: false,
-        include: [{
-            model: Application,
-            attributes: ['user_id', 'status'], // pass along user_id, as well as the status of the application
-            required: true
-        }]
+        include: [
+            {
+                model: Application,
+                attributes: ['user_id', 'status'], // pass along user_id, as well as the status of the application
+                required: true,
+            },
+        ],
     });
 
     // The subQuery: false line is super important as if we'll remove it,
@@ -153,15 +161,16 @@ exports.listUserAppliedEvents = async (req, res) => {
 };
 
 exports.listApprovableEvents = async (req, res) => {
-    const allowedEventTypes = Object.keys(req.permissions.approve_event)
-        .filter((key) => req.permissions.approve_event[key]);
+    const allowedEventTypes = Object.keys(req.permissions.approve_event).filter(
+        (key) => req.permissions.approve_event[key],
+    );
 
     const events = await Event.findAll({
         where: {
             deleted: false,
             status: { [Sequelize.Op.ne]: 'published' },
-            type: { [Sequelize.Op.in]: allowedEventTypes }
-        }
+            type: { [Sequelize.Op.in]: allowedEventTypes },
+        },
     });
 
     return res.json({
@@ -173,9 +182,8 @@ exports.listApprovableEvents = async (req, res) => {
 const MAX_ORGANIZERS = 50;
 
 // Whether the user may manage events of all the given types (e.g. the old and the new type).
-const canManageTypes = (permissions, types) => types
-    .filter(Boolean)
-    .every((type) => permissions.manage_event[type] === true);
+const canManageTypes = (permissions, types) =>
+    types.filter(Boolean).every((type) => permissions.manage_event[type] === true);
 
 // Fetches the organizers from core and checks that they are members of one of the
 // organizing bodies. Only organizers that aren't in `existingOrganizers` are checked,
@@ -186,11 +194,18 @@ const canManageTypes = (permissions, types) => types
 // Only ids, names and comments are stored on the event: anyone can make anyone an
 // organizer of an event they create, so contact details must not end up in it.
 // Returns { organizers } on success or { error } with a message for the user.
-async function resolveOrganizers({ organizers, organizingBodies, existingOrganizers = [], canManage, checkBodies = false }) {
-    const isValidOrganizer = (organizer) => typeof organizer === 'object'
-        && organizer !== null
-        && Number.isSafeInteger(organizer.user_id)
-        && organizer.user_id > 0;
+async function resolveOrganizers({
+    organizers,
+    organizingBodies,
+    existingOrganizers = [],
+    canManage,
+    checkBodies = false,
+}) {
+    const isValidOrganizer = (organizer) =>
+        typeof organizer === 'object' &&
+        organizer !== null &&
+        Number.isSafeInteger(organizer.user_id) &&
+        organizer.user_id > 0;
     if (!organizers.every(isValidOrganizer)) {
         return { error: 'Every organizer should have a valid user_id.' };
     }
@@ -205,22 +220,33 @@ async function resolveOrganizers({ organizers, organizingBodies, existingOrganiz
     }
 
     const adminToken = await core.getAdminToken();
-    const fetched = await Promise.all(organizers.map((organizer) => core.fetchUser(organizer, adminToken)));
+    const fetched = await Promise.all(
+        organizers.map((organizer) => core.fetchUser(organizer, adminToken)),
+    );
 
     if (!canManage) {
-        const bodyIds = organizingBodies.map((body) => body.body_id);
-        const existingIds = existingOrganizers.map((organizer) => organizer.user_id);
-        const outside = fetched.filter((organizer) => !existingIds.includes(organizer.user_id)
-            && !organizer.body_ids.some((id) => bodyIds.includes(id)));
+        const bodyIds = new Set(organizingBodies.map((body) => body.body_id));
+        const existingIds = new Set(existingOrganizers.map((organizer) => organizer.user_id));
+        const outside = fetched.filter(
+            (organizer) =>
+                !existingIds.has(organizer.user_id) &&
+                !organizer.body_ids.some((id) => bodyIds.has(id)),
+        );
 
         if (outside.length > 0) {
             const ids = outside.map((organizer) => organizer.user_id).join(', ');
-            return { error: `Organizers should be members of one of the organizing bodies (user ID ${ids}).` };
+            return {
+                error: `Organizers should be members of one of the organizing bodies (user ID ${ids}).`,
+            };
         }
 
-        const anyInBody = fetched.some((organizer) => organizer.body_ids.some((id) => bodyIds.includes(id)));
+        const anyInBody = fetched.some((organizer) =>
+            organizer.body_ids.some((id) => bodyIds.has(id)),
+        );
         if (checkBodies && !anyInBody) {
-            return { error: 'At least one organizer should be a member of one of the organizing bodies.' };
+            return {
+                error: 'At least one organizer should be a member of one of the organizing bodies.',
+            };
         }
     }
 
@@ -229,15 +255,17 @@ async function resolveOrganizers({ organizers, organizingBodies, existingOrganiz
             user_id: organizer.user_id,
             first_name: organizer.first_name,
             last_name: organizer.last_name,
-            ...(typeof organizer.comment === 'string' && { comment: organizer.comment })
-        }))
+            ...(typeof organizer.comment === 'string' && { comment: organizer.comment }),
+        })),
     };
 }
 
 // Notification emails of the organizers, fetched with the service account when mailing them.
 async function fetchOrganizerEmails(organizers) {
     const adminToken = await core.getAdminToken();
-    const fetched = await Promise.all(organizers.map((organizer) => core.fetchUser(organizer, adminToken)));
+    const fetched = await Promise.all(
+        organizers.map((organizer) => core.fetchUser(organizer, adminToken)),
+    );
     return fetched.map((organizer) => organizer.notification_email);
 }
 
@@ -252,7 +280,9 @@ const sameIds = (a, b) => {
 // entries (null among them) are kept as they are, for the Event model to refuse.
 async function fetchBodies(bodies, token) {
     const fetched = await Promise.all(bodies.map((body) => core.fetchBody(body, token)));
-    const missing = bodies.filter((body, index) => body !== null && fetched[index] === null).map((body) => body.body_id);
+    const missing = bodies
+        .filter((body, index) => body !== null && fetched[index] === null)
+        .map((body) => body.body_id);
     return { bodies: fetched, missing };
 }
 
@@ -305,7 +335,10 @@ exports.addEvent = async (req, res) => {
 
     if (Array.isArray(event.organizers)) {
         if (!event.organizers.some((org) => org.user_id === req.user.id)) {
-            return errors.makeForbiddenError(res, 'User creating the event should be the organizers.');
+            return errors.makeForbiddenError(
+                res,
+                'User creating the event should be the organizers.',
+            );
         }
 
         // Without a valid list of organizing bodies, the Event model validation reports the problem.
@@ -313,7 +346,7 @@ exports.addEvent = async (req, res) => {
             const result = await resolveOrganizers({
                 organizers: event.organizers,
                 organizingBodies: event.organizing_bodies,
-                canManage: canManageTypes(req.permissions, [event.type])
+                canManage: canManageTypes(req.permissions, [event.type]),
             });
             if (result.error) {
                 return makeOrganizersError(res, result.error);
@@ -334,8 +367,8 @@ exports.addEvent = async (req, res) => {
             subject: 'The event was created',
             template: 'events_event_created.html',
             parameters: {
-                event
-            }
+                event,
+            },
         });
 
         // Sending SPC information email to organizers.
@@ -346,8 +379,8 @@ exports.addEvent = async (req, res) => {
             subject: 'MyAEGEE: Make your event a safer space',
             template: 'events_spc_info.html',
             parameters: {
-                event
-            }
+                event,
+            },
         });
     });
 
@@ -366,16 +399,18 @@ exports.eventDetails = async (req, res) => {
     let event = req.event.toJSON();
 
     // Some fields shouldn't be public and only should be displayed to EQAC/CD/admins/organizers.
-    if (!helpers.isOrganizer(event, req.user)
-        && !req.permissions.manage_event[event.type]
-        && !req.permissions.approve_event[event.type]) {
+    if (
+        !helpers.isOrganizer(event, req.user) &&
+        !req.permissions.manage_event[event.type] &&
+        !req.permissions.approve_event[event.type]
+    ) {
         event = helpers.whitelistObject(event, constants.EVENT_PUBLIC_FIELDS);
     }
 
     return res.json({
         success: true,
         data: event,
-        permissions: req.permissions
+        permissions: req.permissions,
     });
 };
 
@@ -410,19 +445,29 @@ exports.editEvent = async (req, res) => {
     const newBodies = Array.isArray(data.organizing_bodies) ? data.organizing_bodies : null;
     const newOrganizers = Array.isArray(data.organizers) ? data.organizers : null;
     // Invalid entries are left to resolveOrganizers and the model validation.
-    const bodiesChange = newBodies !== null && newBodies.every((body) => body && typeof body === 'object')
-        && !sameIds(newBodies.map((body) => body.body_id), event.organizing_bodies.map((body) => body.body_id));
-    const organizersChange = newOrganizers !== null && newOrganizers.every((organizer) => organizer && typeof organizer === 'object')
-        && !sameIds(newOrganizers.map((organizer) => organizer.user_id), event.organizers.map((organizer) => organizer.user_id));
+    const bodiesChange =
+        newBodies !== null &&
+        newBodies.every((body) => body && typeof body === 'object') &&
+        !sameIds(
+            newBodies.map((body) => body.body_id),
+            event.organizing_bodies.map((body) => body.body_id),
+        );
+    const organizersChange =
+        newOrganizers !== null &&
+        newOrganizers.every((organizer) => organizer && typeof organizer === 'object') &&
+        !sameIds(
+            newOrganizers.map((organizer) => organizer.user_id),
+            event.organizers.map((organizer) => organizer.user_id),
+        );
 
     if (newOrganizers !== null || bodiesChange) {
         const result = await resolveOrganizers({
-            organizers: newOrganizers !== null ? newOrganizers : event.organizers,
-            organizingBodies: newBodies !== null ? newBodies : event.organizing_bodies,
+            organizers: newOrganizers === null ? event.organizers : newOrganizers,
+            organizingBodies: newBodies === null ? event.organizing_bodies : newBodies,
             existingOrganizers: event.organizers,
             // When the type changes, the override needs both the old and the new type.
             canManage: canManageTypes(req.permissions, [event.type, data.type]),
-            checkBodies: bodiesChange || organizersChange
+            checkBodies: bodiesChange || organizersChange,
         });
         if (result.error) {
             return makeOrganizersError(res, result.error);
@@ -443,8 +488,8 @@ exports.editEvent = async (req, res) => {
             subject: 'The event was updated',
             template: 'events_event_updated.html',
             parameters: {
-                event
-            }
+                event,
+            },
         });
     });
 
@@ -453,7 +498,7 @@ exports.editEvent = async (req, res) => {
 
     return res.json({
         success: true,
-        data: event.toJSON()
+        data: event.toJSON(),
     });
 };
 
@@ -475,7 +520,10 @@ const EVENT_STATUSES = ['draft', 'submitted', 'published'];
 
 exports.setApprovalStatus = async (req, res) => {
     if (!EVENT_STATUSES.includes(req.body.status)) {
-        return errors.makeValidationError(res, `The status should be one of: ${EVENT_STATUSES.join(', ')}.`);
+        return errors.makeValidationError(
+            res,
+            `The status should be one of: ${EVENT_STATUSES.join(', ')}.`,
+        );
     }
 
     if (!req.permissions.change_status[req.body.status]) {
@@ -492,12 +540,12 @@ exports.setApprovalStatus = async (req, res) => {
         // Send email to all organizers.
         await mailer.sendMail({
             to: organizerEmails,
-            subject: 'Your event\'s status was changed',
+            subject: "Your event's status was changed",
             template: 'events_status_changed.html',
             parameters: {
                 event: req.event,
-                old_status: oldStatus
-            }
+                old_status: oldStatus,
+            },
         });
 
         if (req.event.status === 'published') {
@@ -513,13 +561,13 @@ exports.setApprovalStatus = async (req, res) => {
         await mailer.sendMail({
             to: [
                 ...config.new_event_notifications,
-                ...(config.new_event_notifications_per_type[req.event.type] || [])
+                ...(config.new_event_notifications_per_type[req.event.type] || []),
             ],
             subject: 'A new event was submitted.',
             template: 'events_submitted.html',
             parameters: {
-                event: req.event
-            }
+                event: req.event,
+            },
         });
     });
 
@@ -531,13 +579,19 @@ exports.setApprovalStatus = async (req, res) => {
 
 exports.setEuropeanEventStatus = async (req, res) => {
     if (!req.permissions.change_european_event_status[req.event.type]) {
-        return errors.makeForbiddenError(res, 'You are not allowed to change the European Event status.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to change the European Event status.',
+        );
     }
 
     const wasEuropean = req.event.is_european_event;
 
     await sequelize.transaction(async (t) => {
-        await req.event.update({ is_european_event: req.body.is_european_event }, { transaction: t });
+        await req.event.update(
+            { is_european_event: req.body.is_european_event },
+            { transaction: t },
+        );
 
         // The organizers hear about it only when the event becomes European.
         if (req.body.is_european_event !== true || wasEuropean) {
@@ -549,11 +603,11 @@ exports.setEuropeanEventStatus = async (req, res) => {
         // Send email to all organizers.
         await mailer.sendMail({
             to: organizerEmails,
-            subject: 'Your event\'s status was changed',
+            subject: "Your event's status was changed",
             template: 'events_european_status_changed.html',
             parameters: {
                 event: req.event,
-            }
+            },
         });
     });
 

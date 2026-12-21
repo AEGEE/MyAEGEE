@@ -29,15 +29,18 @@ describe('Notification emails that core does not give', () => {
 
     beforeEach(async () => {
         event = await generator.createEvent({ type: 'agora', applications: [] });
-        application = await generator.createApplication({
-            user_id: 2,
-            body_id: regularUser.bodies[0].id,
-            first_name: 'Anna',
-            last_name: 'Applicant',
-            status: 'accepted',
-            participant_type: 'delegate',
-            participant_order: 1
-        }, event);
+        application = await generator.createApplication(
+            {
+                user_id: 2,
+                body_id: regularUser.bodies[0].id,
+                first_name: 'Anna',
+                last_name: 'Applicant',
+                status: 'accepted',
+                participant_type: 'delegate',
+                participant_order: 1,
+            },
+            event,
+        );
     });
 
     afterEach(async () => {
@@ -45,17 +48,18 @@ describe('Notification emails that core does not give', () => {
         mock.cleanAll();
     });
 
-    const get = (path, options = {}) => request({
-        path: '/events/' + event.id + path,
-        method: 'GET',
-        headers: { 'X-Auth-Token': 'blablabla' },
-        ...options
-    });
+    const get = (path, options = {}) =>
+        request({
+            path: '/events/' + event.id + path,
+            method: 'GET',
+            headers: { 'X-Auth-Token': 'blablabla' },
+            ...options,
+        });
 
     describe.each([
         ['refuses the lookup', { forbidden: true }],
         ['does not know the users', { empty: true }],
-        ['answers with an error', { unsuccessfulResponse: true }]
+        ['answers with an error', { unsuccessfulResponse: true }],
     ])('when core %s', (description, mails) => {
         beforeEach(() => {
             mock.mockAll({ mails });
@@ -64,7 +68,7 @@ describe('Notification emails that core does not give', () => {
         test.each([
             '/applications/all',
             '/applications/incoming',
-            '/applications/boardview/' + regularUser.bodies[0].id
+            '/applications/boardview/' + regularUser.bodies[0].id,
         ])('should list %s without the addresses', async (path) => {
             const res = await get(path);
 
@@ -87,7 +91,7 @@ describe('Notification emails that core does not give', () => {
                 path: '/events/' + event.id + '/applications/' + application.id + '/confirmed',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { confirmed: true }
+                body: { confirmed: true },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -97,7 +101,7 @@ describe('Notification emails that core does not give', () => {
         test('should export the applications with an empty address', async () => {
             const res = await get('/applications/export/all', {
                 responseType: 'buffer',
-                query: { select: ['first_name', 'notification_email'] }
+                query: { select: ['first_name', 'notification_email'] },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -114,7 +118,7 @@ describe('Notification emails that core does not give', () => {
 
             const res = await get('/positions/export', {
                 responseType: 'buffer',
-                query: { select: ['first_name', 'notification_email'] }
+                query: { select: ['first_name', 'notification_email'] },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -140,7 +144,9 @@ describe('Notification emails that core does not give', () => {
             const res = await get('/applications/export/delegates_jc', { responseType: 'text' });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body).toEqual(`${application.statutory_id};;Anna;Applicant;${bodyCode};delegate`);
+            expect(res.body).toEqual(
+                `${application.statutory_id};;Anna;Applicant;${bodyCode};delegate`,
+            );
         });
 
         test('should not send a mass mail and say why', async () => {
@@ -148,12 +154,14 @@ describe('Notification emails that core does not give', () => {
                 path: '/events/' + event.id + '/massmailer',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { subject: 'Testing', text: 'Testing mail sending.' }
+                body: { subject: 'Testing', text: 'Testing mail sending.' },
             });
 
             expect(res.statusCode).toEqual(500);
             expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual('Could not find the email addresses of the users matching this filter.');
+            expect(res.body.message).toEqual(
+                'Could not find the email addresses of the users matching this filter.',
+            );
         });
     });
 
@@ -163,6 +171,8 @@ describe('Notification emails that core does not give', () => {
         const res = await get('/applications/export/delegates_jc', { responseType: 'text' });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body).toEqual(`${application.statutory_id};${applicantMail};Anna;Applicant;;delegate`);
+        expect(res.body).toEqual(
+            `${application.statutory_id};${applicantMail};Anna;Applicant;;delegate`,
+        );
     });
 });

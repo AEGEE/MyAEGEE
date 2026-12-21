@@ -19,10 +19,10 @@ describe('Bodies testing', () => {
         try {
             await generator.createBody({ code: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('code');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('code');
         }
     });
 
@@ -30,10 +30,10 @@ describe('Bodies testing', () => {
         try {
             await generator.createBody({ code: 'Ts3' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('code');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('code');
         }
     });
 
@@ -41,10 +41,10 @@ describe('Bodies testing', () => {
         try {
             await generator.createBody({ code: 'testtest' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('code');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('code');
         }
     });
 
@@ -52,10 +52,10 @@ describe('Bodies testing', () => {
         try {
             await generator.createBody({ code: 'ts' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('code');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('code');
         }
     });
 
@@ -67,10 +67,10 @@ describe('Bodies testing', () => {
             await Body.create(body);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('code');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('code');
         }
     });
 
@@ -78,10 +78,10 @@ describe('Bodies testing', () => {
         try {
             await generator.createBody({ email: null });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('email');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('email');
         }
     });
 
@@ -89,10 +89,10 @@ describe('Bodies testing', () => {
         try {
             await generator.createBody({ email: 'test' });
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('email');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('email');
         }
     });
 
@@ -104,10 +104,10 @@ describe('Bodies testing', () => {
             await Body.create(body);
 
             expect(1).toEqual(0);
-        } catch (err) {
-            expect(err).toHaveProperty('errors');
-            expect(err.errors.length).toEqual(1);
-            expect(err.errors[0].path).toEqual('email');
+        } catch (error) {
+            expect(error).toHaveProperty('errors');
+            expect(error.errors.length).toEqual(1);
+            expect(error.errors[0].path).toEqual('email');
         }
     });
 
@@ -126,16 +126,31 @@ describe('Bodies testing', () => {
         ['null name', { name: null }, 'name', 'body.name cannot be null'],
         ['empty name', { name: '' }, 'name', 'Name must be set.'],
         ['name of spaces', { name: '  \t ' }, 'name', 'Name must be set.'],
-        ['null description', { description: null }, 'description', 'body.description cannot be null'],
+        [
+            'null description',
+            { description: null },
+            'description',
+            'body.description cannot be null',
+        ],
         ['empty description', { description: '' }, 'description', 'Description must be set.'],
         ['empty phone', { phone: '' }, 'phone', 'Phone must be set.'],
         ['empty address', { address: '' }, 'address', 'Address must be set.'],
-        ['type that does not exist', { type: 'club' }, 'type', expect.stringMatching(/^Type must be one of these: /)],
-        ['status that does not exist', { status: 'gone' }, 'status', 'Status must be one of these: "active", "deleted".']
+        [
+            'type that does not exist',
+            { type: 'club' },
+            'type',
+            expect.stringMatching(/^Type must be one of these: /),
+        ],
+        [
+            'status that does not exist',
+            { status: 'gone' },
+            'status',
+            'Status must be one of these: "active", "deleted".',
+        ],
     ])('should fail with %s', async (name, fields, path, message) => {
         await expect(generator.createBody(fields)).rejects.toMatchObject({
             name: 'SequelizeValidationError',
-            errors: [expect.objectContaining({ path, message })]
+            errors: [expect.objectContaining({ path, message })],
         });
         expect(await Body.count()).toEqual(0);
     });
@@ -146,7 +161,9 @@ describe('Bodies testing', () => {
 
         await expect(Body.create(body)).rejects.toMatchObject({
             name: 'SequelizeValidationError',
-            errors: [expect.objectContaining({ path: field, message: `body.${field} cannot be null` })]
+            errors: [
+                expect.objectContaining({ path: field, message: `body.${field} cannot be null` }),
+            ],
         });
     });
 

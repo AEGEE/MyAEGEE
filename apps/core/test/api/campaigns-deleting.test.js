@@ -25,7 +25,7 @@ describe('Campaigns deleting', () => {
         const res = await request({
             path: '/campaigns/2147483647',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -43,7 +43,7 @@ describe('Campaigns deleting', () => {
         const res = await request({
             path: '/campaigns/' + campaign.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -63,7 +63,7 @@ describe('Campaigns deleting', () => {
         const res = await request({
             path: '/campaigns/' + campaign.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

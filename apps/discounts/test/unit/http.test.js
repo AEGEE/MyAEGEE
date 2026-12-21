@@ -37,7 +37,7 @@ describe('HTTP client', () => {
             method: 'POST',
             headers: { 'Content-Type': 'application/vnd.test+json' },
             body: { value: 1 },
-            fullResponse: true
+            fullResponse: true,
         });
 
         expect(res.statusCode).toEqual(200);

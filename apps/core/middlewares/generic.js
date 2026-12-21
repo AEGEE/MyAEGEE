@@ -3,14 +3,7 @@ const moment = require('moment');
 const errors = require('../lib/errors');
 const logger = require('../lib/logger');
 const { reportMailFailure } = require('../lib/mail-failures');
-const {
-    User,
-    AccessToken,
-    Circle,
-    Body,
-    BodyMembership,
-    JoinRequest,
-} = require('../models');
+const { User, AccessToken, Circle, Body, BodyMembership, JoinRequest } = require('../models');
 const packageInfo = require('../package.json');
 const PermissionManager = require('../lib/permissions-manager');
 
@@ -24,16 +17,18 @@ exports.maybeAuthorize = async (req, res, next) => {
         where: {
             value: authToken,
         },
-        include: [{
-            model: User,
-            include: [
-                { model: Body, as: 'bodies' },
-                { model: Body, as: 'primary_body' },
-                { model: BodyMembership, as: 'body_memberships' },
-                { model: JoinRequest, as: 'join_requests' },
-                { model: Circle, as: 'circles' }
-            ]
-        }]
+        include: [
+            {
+                model: User,
+                include: [
+                    { model: Body, as: 'bodies' },
+                    { model: Body, as: 'primary_body' },
+                    { model: BodyMembership, as: 'body_memberships' },
+                    { model: JoinRequest, as: 'join_requests' },
+                    { model: Circle, as: 'circles' },
+                ],
+            },
+        ],
     });
 
     if (!accessToken) {
@@ -70,7 +65,7 @@ exports.ensureAuthorized = async (req, res, next) => {
     if (!req.user) {
         return res.status(401).json({
             success: false,
-            message: 'You are not authorized.'
+            message: 'You are not authorized.',
         });
     }
 
@@ -83,14 +78,18 @@ exports.healthcheck = (req, res) => {
         data: {
             name: packageInfo.name,
             description: packageInfo.description,
-            version: packageInfo.version
-        }
+            version: packageInfo.version,
+        },
     });
 };
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 // The query is left out: it is the client's input, and can carry a token.
-exports.notFound = (req, res, next) => errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl.split('?')[0]);
+exports.notFound = (req, res, next) =>
+    errors.makeNotFoundError(
+        res,
+        'No such API endpoint: ' + req.method + ' ' + req.originalUrl.split('?')[0],
+    );
 
 // The ids of what a request is about, as far as the routes found it: who sent it, the member,
 // the body and the join request.
@@ -99,13 +98,13 @@ const requestIds = (req) => {
         user_id: req.user && req.user.id,
         member_id: req.currentUser && req.currentUser.id,
         body_id: req.currentBody && req.currentBody.id,
-        join_request_id: req.currentJoinRequest && req.currentJoinRequest.id
+        join_request_id: req.currentJoinRequest && req.currentJoinRequest.id,
     };
 
     return Object.fromEntries(Object.entries(ids).filter(([, id]) => id !== undefined));
 };
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
     // Handling invalid JSON
     if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
@@ -135,7 +134,10 @@ exports.errorHandler = (err, req, res, next) => {
     }
 
     // Handling validation errors
-    if (err.name && ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)) {
+    if (
+        err.name &&
+        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
+    ) {
         return errors.makeValidationError(res, err);
     }
 

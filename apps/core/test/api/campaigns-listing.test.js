@@ -24,7 +24,7 @@ describe('Campaigns list', () => {
         const res = await request({
             path: '/campaigns',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -44,7 +44,7 @@ describe('Campaigns list', () => {
         const res = await request({
             path: '/campaigns',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -69,7 +69,7 @@ describe('Campaigns list', () => {
         const res = await request({
             path: '/campaigns?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -96,7 +96,7 @@ describe('Campaigns list', () => {
         const res = await request({
             path: '/campaigns?sort=url&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -120,20 +120,20 @@ describe('Campaigns list', () => {
             name: 'AAA',
             url: 'url1',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         await generator.createCampaign({
             name: 'BBB',
             url: 'url2',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -155,20 +155,20 @@ describe('Campaigns list', () => {
             name: 'aaa',
             url: 'url1',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         await generator.createCampaign({
             name: 'BBB',
             url: 'url2',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -190,20 +190,20 @@ describe('Campaigns list', () => {
             name: 'test',
             url: 'AAA',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         await generator.createCampaign({
             name: 'test',
             url: 'BBB',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -225,20 +225,20 @@ describe('Campaigns list', () => {
             name: 'test',
             url: 'aaa',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         await generator.createCampaign({
             name: 'test',
             url: 'bbb',
             description_short: 'TEST1',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -260,20 +260,20 @@ describe('Campaigns list', () => {
             name: 'test',
             url: 'test1',
             description_short: 'AAA',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         await generator.createCampaign({
             name: 'test',
             url: 'test2',
             description_short: 'BBB',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -295,20 +295,20 @@ describe('Campaigns list', () => {
             name: 'test1',
             url: 'test1',
             description_short: 'aaa',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         await generator.createCampaign({
             name: 'test2',
             url: 'test2',
             description_short: 'bbb',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -330,20 +330,20 @@ describe('Campaigns list', () => {
             name: 'test',
             url: 'test1',
             description_short: 'test',
-            description_long: 'AAA'
+            description_long: 'AAA',
         });
 
         await generator.createCampaign({
             name: 'test',
             url: 'test2',
             description_short: 'test',
-            description_long: 'ZZZ'
+            description_long: 'ZZZ',
         });
 
         const res = await request({
             path: '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -365,20 +365,20 @@ describe('Campaigns list', () => {
             name: 'test1',
             url: 'test1',
             description_short: 'test',
-            description_long: 'aaa'
+            description_long: 'aaa',
         });
 
         await generator.createCampaign({
             name: 'test2',
             url: 'test2',
             description_short: 'test',
-            description_long: 'bbb'
+            description_long: 'bbb',
         });
 
         const res = await request({
             path: '/campaigns?query=AAA',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

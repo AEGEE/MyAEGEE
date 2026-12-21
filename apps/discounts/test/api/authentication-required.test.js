@@ -20,14 +20,14 @@ const bodies = {
     changeIntegrationCodeArchive: () => ({ values: ['NEW-CODE'], archived: true }),
     updateIntegration: () => ({ name: 'New name' }),
     createCategory: () => generator.generateCategory(),
-    updateCategory: () => ({ name: 'New name' })
+    updateCategory: () => ({ name: 'New name' }),
 };
 
 // What the service stores, to show that a refused request changed nothing.
 const snapshot = async () => ({
     integrations: await Integration.findAll({ order: [['id', 'ASC']], raw: true }),
     codes: await Code.findAll({ order: [['id', 'ASC']], raw: true }),
-    categories: await Category.findAll({ order: [['id', 'ASC']], raw: true })
+    categories: await Category.findAll({ order: [['id', 'ASC']], raw: true }),
 });
 
 describe('Authentication required', () => {
@@ -37,7 +37,10 @@ describe('Authentication required', () => {
         mock.mockAll();
         await startServer();
 
-        const integration = await generator.createIntegration({ code: 'existing', quota_amount: 1 });
+        const integration = await generator.createIntegration({
+            code: 'existing',
+            quota_amount: 1,
+        });
         await generator.createCode({}, integration);
         const category = await generator.createCategory();
         pathValues = { integration_id: integration.id, category_id: category.id };
@@ -51,13 +54,13 @@ describe('Authentication required', () => {
     });
 
     const requestFor = (operation, headers) => {
-        const urlPath = operation.template.replace(/\{(\w+)\}/g, (_, name) => pathValues[name]);
+        const urlPath = operation.template.replaceAll(/\{(\w+)\}/g, (_, name) => pathValues[name]);
         const body = bodies[operation.operationId];
         return request({
             path: urlPath,
             method: operation.method,
             headers,
-            body: body ? body() : undefined
+            body: body ? body() : undefined,
         });
     };
 
@@ -77,39 +80,37 @@ describe('Authentication required', () => {
             'listIntegrations',
             'listMyCodes',
             'updateCategory',
-            'updateIntegration'
+            'updateIntegration',
         ]);
     });
 
-    test.each(operations.map((operation) => [`${operation.method} ${operation.template}`, operation]))(
-        '%s answers 401 without a token and does not ask core',
-        async (_, operation) => {
-            const { omsCoreStub, omsMainPermissionsStub } = mock.mockAll();
-            const before = await snapshot();
+    test.each(
+        operations.map((operation) => [`${operation.method} ${operation.template}`, operation]),
+    )('%s answers 401 without a token and does not ask core', async (_, operation) => {
+        const { omsCoreStub, omsMainPermissionsStub } = mock.mockAll();
+        const before = await snapshot();
 
-            const res = await requestFor(operation, {});
+        const res = await requestFor(operation, {});
 
-            expect(res.statusCode).toEqual(401);
-            expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual('No auth token provided');
-            expect(omsCoreStub.isDone()).toEqual(false);
-            expect(omsMainPermissionsStub.isDone()).toEqual(false);
-            expect(await snapshot()).toEqual(before);
-        }
-    );
+        expect(res.statusCode).toEqual(401);
+        expect(res.body.success).toEqual(false);
+        expect(res.body.message).toEqual('No auth token provided');
+        expect(omsCoreStub.isDone()).toEqual(false);
+        expect(omsMainPermissionsStub.isDone()).toEqual(false);
+        expect(await snapshot()).toEqual(before);
+    });
 
-    test.each(operations.map((operation) => [`${operation.method} ${operation.template}`, operation]))(
-        '%s answers 401 when core rejects the token',
-        async (_, operation) => {
-            mock.mockAll({ core: { unauthorized: true } });
-            const before = await snapshot();
+    test.each(
+        operations.map((operation) => [`${operation.method} ${operation.template}`, operation]),
+    )('%s answers 401 when core rejects the token', async (_, operation) => {
+        mock.mockAll({ core: { unauthorized: true } });
+        const before = await snapshot();
 
-            const res = await requestFor(operation, { 'X-Auth-Token': 'rejected' });
+        const res = await requestFor(operation, { 'X-Auth-Token': 'rejected' });
 
-            expect(res.statusCode).toEqual(401);
-            expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual('Error fetching user: user is not authenticated.');
-            expect(await snapshot()).toEqual(before);
-        }
-    );
+        expect(res.statusCode).toEqual(401);
+        expect(res.body.success).toEqual(false);
+        expect(res.body.message).toEqual('Error fetching user: user is not authenticated.');
+        expect(await snapshot()).toEqual(before);
+    });
 });

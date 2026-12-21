@@ -1,43 +1,53 @@
 const { Sequelize, sequelize } = require('../lib/sequelize');
 
-const Circle = sequelize.define('circle', {
-    name: {
-        type: Sequelize.STRING,
-        allowNull: false,
-        defaultValue: '',
-        validate: {
-            notEmpty: { msg: 'Name should be set.' },
-        }
-    },
-    description: {
-        type: Sequelize.TEXT,
-        allowNull: false,
-        defaultValue: '',
-        validate: {
-            notEmpty: { msg: 'Description should be set.' },
+const Circle = sequelize.define(
+    'circle',
+    {
+        name: {
+            type: Sequelize.STRING,
+            allowNull: false,
+            defaultValue: '',
+            validate: {
+                notEmpty: { msg: 'Name should be set.' },
+            },
+        },
+        description: {
+            type: Sequelize.TEXT,
+            allowNull: false,
+            defaultValue: '',
+            validate: {
+                notEmpty: { msg: 'Description should be set.' },
+            },
+        },
+        gsuite_id: {
+            type: Sequelize.STRING,
+            allowNull: true,
+            validate: {
+                isEmail: { msg: 'GSuite ID should be a valid email.' },
+            },
+            unique: true,
         },
     },
-    gsuite_id: {
-        type: Sequelize.STRING,
-        allowNull: true,
-        validate: {
-            isEmail: { msg: 'GSuite ID should be a valid email.' }
-        },
-        unique: true
-    }
-}, {
-    underscored: true,
-    tableName: 'circles',
-    createdAt: 'created_at',
-    updatedAt: 'updated_at',
-});
+    {
+        underscored: true,
+        tableName: 'circles',
+        createdAt: 'created_at',
+        updatedAt: 'updated_at',
+    },
+);
 
 Circle.beforeValidate(async (circle) => {
     // skipping these fields if they are unset, will catch it later.
-    if (typeof circle.gsuite_id === 'string') circle.gsuite_id = circle.gsuite_id.toLowerCase().trim();
+    if (typeof circle.gsuite_id === 'string') {
+        circle.gsuite_id = circle.gsuite_id.toLowerCase().trim();
+    }
 
-    if (typeof circle.name === 'string') circle.name = circle.name.trim();
-    if (typeof circle.description === 'string') circle.description = circle.description.trim();
+    if (typeof circle.name === 'string') {
+        circle.name = circle.name.trim();
+    }
+    if (typeof circle.description === 'string') {
+        circle.description = circle.description.trim();
+    }
 });
 
 // Checking if there isn't a loop inside circles (so no circle1 -> circle2 -> circle1).

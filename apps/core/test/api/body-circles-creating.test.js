@@ -30,7 +30,7 @@ describe('Body circles creating', () => {
             path: '/bodies/' + body.id + '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle
+            body: circle,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -54,7 +54,7 @@ describe('Body circles creating', () => {
             path: '/bodies/' + body.id + '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle
+            body: circle,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -70,7 +70,11 @@ describe('Body circles creating', () => {
 
         const body = await generator.createBody();
         const bodyCircle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'create', object: 'circle' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'create',
+            object: 'circle',
+        });
         await generator.createCirclePermission(bodyCircle, permission);
         await generator.createCircleMembership(bodyCircle, user);
 
@@ -80,7 +84,7 @@ describe('Body circles creating', () => {
             path: '/bodies/' + body.id + '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle
+            body: circle,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -101,7 +105,7 @@ describe('Body circles creating', () => {
             path: '/bodies/' + body.id + '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle
+            body: circle,
         });
 
         expect(res.statusCode).toEqual(403);
@@ -110,27 +114,27 @@ describe('Body circles creating', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    test('should replace body_id with body\'s one', async () => {
+    test("should replace body_id with body's one", async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'create', object: 'circle' });
 
         const body = await generator.createBody();
-        const circle = generator.generateCircle({ body_id: 2147483647 });
+        const circle = generator.generateCircle({ body_id: 2_147_483_647 });
 
         const res = await request({
             path: '/bodies/' + body.id + '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle
+            body: circle,
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
         expect(res.body).not.toHaveProperty('errors');
         expect(res.body).toHaveProperty('data');
-        expect(res.body.data.body_id).not.toEqual(2147483647);
+        expect(res.body.data.body_id).not.toEqual(2_147_483_647);
     });
 
     test('should ignore fields that are not allowed', async () => {
@@ -141,13 +145,16 @@ describe('Body circles creating', () => {
 
         const body = await generator.createBody();
         const parentCircle = await generator.createCircle();
-        const circle = generator.generateCircle({ parent_circle_id: parentCircle.id, gsuite_id: 'example-circle@aegee.eu' });
+        const circle = generator.generateCircle({
+            parent_circle_id: parentCircle.id,
+            gsuite_id: 'example-circle@aegee.eu',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle
+            body: circle,
         });
 
         expect(res.statusCode).toEqual(200);

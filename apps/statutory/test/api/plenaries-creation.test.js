@@ -32,7 +32,7 @@ describe('Plenaries creation', () => {
             path: '/events/' + event.id + '/plenaries/',
             method: 'POST',
             body: plenary,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -50,7 +50,7 @@ describe('Plenaries creation', () => {
             path: '/events/' + event.id + '/plenaries/',
             method: 'POST',
             body: plenary,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -64,14 +64,14 @@ describe('Plenaries creation', () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const plenary = generator.generatePlenary({
             starts: moment().add(1, 'week').toDate(),
-            ends: moment().subtract(1, 'week')
+            ends: moment().subtract(1, 'week'),
         });
 
         const res = await request({
             path: '/events/' + event.id + '/plenaries/',
             method: 'POST',
             body: plenary,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -91,7 +91,7 @@ describe('Plenaries creation', () => {
             path: '/events/' + event.id + '/plenaries/',
             method: 'POST',
             body: plenary,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -100,7 +100,7 @@ describe('Plenaries creation', () => {
         expect(res.body).not.toHaveProperty('data');
     });
 
-    test('should succeed if everything\'s okay', async () => {
+    test("should succeed if everything's okay", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const plenary = generator.generatePlenary({});
 
@@ -108,7 +108,7 @@ describe('Plenaries creation', () => {
             path: '/events/' + event.id + '/plenaries/',
             method: 'POST',
             body: plenary,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -125,7 +125,7 @@ describe('Plenaries creation', () => {
             path: '/events/' + event.id + '/plenaries',
             method: 'POST',
             body: generator.generatePlenary({}),
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -139,7 +139,7 @@ describe('Plenaries creation', () => {
         const body = {
             name: 'Opening plenary',
             starts: '2030-03-01T10:00:00.000Z',
-            ends: '2030-03-01T12:00:00.000Z'
+            ends: '2030-03-01T12:00:00.000Z',
         };
         let event;
 
@@ -147,12 +147,13 @@ describe('Plenaries creation', () => {
             event = await generator.createEvent({ type: 'agora', applications: [] });
         });
 
-        const create = () => request({
-            path: '/events/' + event.id + '/plenaries',
-            method: 'POST',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const create = () =>
+            request({
+                path: '/events/' + event.id + '/plenaries',
+                method: 'POST',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('lets a holder of global:manage_plenaries:agora alone add one, and answers with its duration in seconds', async () => {
             mock.mockAll({ mainPermissions: { permissions: ['global:manage_plenaries:agora'] } });
@@ -174,8 +175,18 @@ describe('Plenaries creation', () => {
         test.each([
             ['the permission to see plenaries', ['global:see_plenaries:agora']],
             ['the permission to mark attendance', ['global:mark_attendance:agora']],
-            ['the permissions named after another event type', ['global:manage_plenaries:epm', 'global:manage_plenaries:spm']],
-            ['the other permissions for an Agora', ['global:manage_event:agora', 'global:manage_applications:agora', 'global:manage_candidates:agora']]
+            [
+                'the permissions named after another event type',
+                ['global:manage_plenaries:epm', 'global:manage_plenaries:spm'],
+            ],
+            [
+                'the other permissions for an Agora',
+                [
+                    'global:manage_event:agora',
+                    'global:manage_applications:agora',
+                    'global:manage_candidates:agora',
+                ],
+            ],
         ])('refuses %s and stores nothing', async (description, permissions) => {
             mock.mockAll({ mainPermissions: { permissions } });
 
@@ -195,12 +206,13 @@ describe('Plenaries creation', () => {
             event = await generator.createEvent({ type: 'agora', applications: [] });
         });
 
-        const create = (body) => request({
-            path: '/events/' + event.id + '/plenaries',
-            method: 'POST',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const create = (body) =>
+            request({
+                path: '/events/' + event.id + '/plenaries',
+                method: 'POST',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('adds the plenary to the Agora in the URL, whatever event the body names', async () => {
             const otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
@@ -209,7 +221,7 @@ describe('Plenaries creation', () => {
                 name: 'Opening plenary',
                 starts: '2030-03-01T10:00:00.000Z',
                 ends: '2030-03-01T12:00:00.000Z',
-                event_id: otherEvent.id
+                event_id: otherEvent.id,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -220,12 +232,19 @@ describe('Plenaries creation', () => {
         test.each([
             ['an empty name', { name: '' }],
             ['a name of spaces only', { name: '   ' }],
-            ['no name at all', {}]
+            ['no name at all', {}],
         ])('answers 422 for %s and stores nothing', async (description, name) => {
-            const res = await create({ starts: '2030-03-01T10:00:00.000Z', ends: '2030-03-01T12:00:00.000Z', ...name });
+            const res = await create({
+                starts: '2030-03-01T10:00:00.000Z',
+                ends: '2030-03-01T12:00:00.000Z',
+                ...name,
+            });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({ success: false, errors: { name: ['Plenary name should be set.'] } });
+            expect(res.body).toEqual({
+                success: false,
+                errors: { name: ['Plenary name should be set.'] },
+            });
             expect(await Plenary.count()).toEqual(0);
         });
 
@@ -233,7 +252,11 @@ describe('Plenaries creation', () => {
             const STARTS = '2030-03-01T10:00:00.000Z';
 
             test('accepts an end 1 ms after the start', async () => {
-                const res = await create({ name: 'Shortest plenary', starts: STARTS, ends: '2030-03-01T10:00:00.001Z' });
+                const res = await create({
+                    name: 'Shortest plenary',
+                    starts: STARTS,
+                    ends: '2030-03-01T10:00:00.001Z',
+                });
 
                 expect(res.statusCode).toEqual(200);
                 expect(res.body.data.duration).toEqual(0.001);
@@ -243,21 +266,25 @@ describe('Plenaries creation', () => {
             test.each([
                 ['at the moment of the start (the start is not a valid end)', STARTS],
                 ['1 ms before the start', '2030-03-01T09:59:59.999Z'],
-                ['a day before the start', '2030-02-28T10:00:00.000Z']
+                ['a day before the start', '2030-02-28T10:00:00.000Z'],
             ])('answers 422 for an end %s and stores nothing', async (description, ends) => {
                 const res = await create({ name: 'Opening plenary', starts: STARTS, ends });
 
                 expect(res.statusCode).toEqual(422);
                 expect(res.body).toEqual({
                     success: false,
-                    errors: { ends: ['Plenary cannot start after or at the same time it ends.'] }
+                    errors: { ends: ['Plenary cannot start after or at the same time it ends.'] },
                 });
                 expect(await Plenary.count()).toEqual(0);
             });
         });
 
         test('accepts a plenary that is over already', async () => {
-            const res = await create({ name: 'Yesterday', starts: '2020-03-01T10:00:00.000Z', ends: '2020-03-01T12:00:00.000Z' });
+            const res = await create({
+                name: 'Yesterday',
+                starts: '2020-03-01T10:00:00.000Z',
+                ends: '2020-03-01T12:00:00.000Z',
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(await Plenary.count()).toEqual(1);

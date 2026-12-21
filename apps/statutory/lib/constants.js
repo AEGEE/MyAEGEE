@@ -11,7 +11,7 @@ module.exports = {
         'participant_order',
         'first_name',
         'last_name',
-        'is_on_memberslist'
+        'is_on_memberslist',
     ],
     ALLOWED_JURIDICAL_LIST_FIELDS: [
         'id',
@@ -30,7 +30,7 @@ module.exports = {
         'last_name',
         'status',
         'created_at',
-        'updated_at'
+        'updated_at',
     ],
     ALLOWED_INCOMING_FIELDS: [
         'id',
@@ -61,7 +61,7 @@ module.exports = {
         'visa_city',
         'visa_country',
         'created_at',
-        'updated_at'
+        'updated_at',
     ],
     ALLOWED_PARTICIPANTS_LIST_FIELDS: [
         'id',
@@ -79,7 +79,7 @@ module.exports = {
         'first_name',
         'last_name',
         'created_at',
-        'updated_at'
+        'updated_at',
     ],
     ALLOWED_PLENARY_ATTENDANCE_FIELDS: [
         'id',
@@ -89,7 +89,7 @@ module.exports = {
         'participant_type',
         'participant_order',
         'body_id',
-        'body_name'
+        'body_name',
     ],
     ALLOWED_PENDING_CANDIDATE_FIELDS: [
         'id',
@@ -98,7 +98,7 @@ module.exports = {
         'first_name',
         'last_name',
         'body_name',
-        'created_at'
+        'created_at',
     ],
     ALLOWED_QUESTION_LINE_APPLICATION_FIELDS: [
         'id',
@@ -109,13 +109,9 @@ module.exports = {
         'participant_type',
         'participant_order',
         'body_id',
-        'body_name'
+        'body_name',
     ],
-    ALLOWED_VOTES_APPLICATION_FIELDS: [
-        'statutory_id',
-        'user_id',
-        'body_id'
-    ],
+    ALLOWED_VOTES_APPLICATION_FIELDS: ['statutory_id', 'user_id', 'body_id'],
     // The fields the filters support, with the values each of them accepts:
     // either a list of values or 'boolean'.
     ALLOWED_APPLICATION_FILTER_FIELDS: {
@@ -123,10 +119,10 @@ module.exports = {
         cancelled: 'boolean',
         confirmed: 'boolean',
         incoming: 'boolean',
-        participant_type: ['delegate', 'observer', 'envoy', 'visitor']
+        participant_type: ['delegate', 'observer', 'envoy', 'visitor'],
     },
     ALLOWED_CANDIDATE_FILTER_FIELDS: {
-        status: ['approved', 'rejected', 'pending']
+        status: ['approved', 'rejected', 'pending'],
     },
     // The fields of the application form, the only ones
     // that are saved from the request when applying or editing an application.
@@ -147,7 +143,7 @@ module.exports = {
         'number_of_events_visited',
         'meals',
         'allergies',
-        'answers'
+        'answers',
     ],
     // The fields of the other forms. As for applications, a request saves these and nothing
     // else: the ID, the timestamps, the parent and the status of a record are set by the service.
@@ -172,7 +168,7 @@ module.exports = {
         'locations',
         'questions',
         'fee',
-        'vegetarian'
+        'vegetarian',
     ],
     // The dates whose rules compare them with each other. An edit that changes one of them
     // is checked against the others as they are stored.
@@ -188,10 +184,19 @@ module.exports = {
         'final_proposal_deadline',
         'candidature_deadline',
         'booklet_publication_deadline',
-        'updated_booklet_publication_deadline'
+        'updated_booklet_publication_deadline',
     ],
     PERIOD_FIELDS: ['starts', 'ends'],
-    POSITION_FORM_FIELDS: ['name', 'places', 'starts', 'ends', 'start_term', 'end_term', 'body_id', 'requirements'],
+    POSITION_FORM_FIELDS: [
+        'name',
+        'places',
+        'starts',
+        'ends',
+        'start_term',
+        'end_term',
+        'body_id',
+        'requirements',
+    ],
     PLENARY_FORM_FIELDS: ['name', 'starts', 'ends'],
     QUESTION_LINE_FORM_FIELDS: ['name'],
     QUESTION_FORM_FIELDS: ['text'],
@@ -236,7 +241,7 @@ module.exports = {
         date_of_birth: 'Date of birth',
         number_of_events_visited: 'Number of Agora/EPM visited',
         meals: 'Meals',
-        allergies: 'Allergies'
+        allergies: 'Allergies',
     },
     CANDIDATE_FIELDS: {
         id: 'ID',
@@ -264,13 +269,13 @@ module.exports = {
         program: 'Program',
         related_experience: 'Related experience',
         agreed_to_privacy_policy: 'Agreed to privacy policy?',
-        status: 'Status'
+        status: 'Status',
     },
     // The host is a configuration value (conversion_rate_api.host).
     CONVERSION_RATE_API: {
         path: '/budg/inforeuro/api/public/monthly-rates',
     },
     CONVERSION_RATE_MAP: {
-        EU: 'BE'
-    }
+        EU: 'BE',
+    },
 };

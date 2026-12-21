@@ -31,19 +31,21 @@ describe('Memberslist fee_paid editing', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
         await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id + '/fee_paid',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { fee_paid: 300 }
+            body: { fee_paid: 300 },
         });
 
         expect(res.statusCode).toEqual(403);
         expect(res.body.success).toEqual(false);
-        expect(res.body.message).toEqual('You are not allowed to set the paid fee of this memberslist.');
+        expect(res.body.message).toEqual(
+            'You are not allowed to set the paid fee of this memberslist.',
+        );
         expect(res.body).not.toHaveProperty('data');
     });
 
@@ -51,14 +53,14 @@ describe('Memberslist fee_paid editing', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
         await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id + '/fee_paid',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { fee_paid: 300 }
+            body: { fee_paid: 300 },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -73,18 +75,21 @@ describe('Memberslist fee_paid editing', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
-        await generator.createMembersList({
-            body_id: regularUser.bodies[0].id,
-            currency: 'EU',
-            members: [generator.generateMembersListMember({ fee: 16 })]
-        }, event);
+        await generator.createMembersList(
+            {
+                body_id: regularUser.bodies[0].id,
+                currency: 'EU',
+                members: [generator.generateMembersListMember({ fee: 16 })],
+            },
+            event,
+        );
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id + '/fee_paid',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { fee_paid: 1.996 }
+            body: { fee_paid: 1.996 },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -97,18 +102,21 @@ describe('Memberslist fee_paid editing', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
-        await generator.createMembersList({
-            body_id: regularUser.bodies[0].id,
-            currency: 'EU',
-            members: [generator.generateMembersListMember({ fee: 16 })]
-        }, event);
+        await generator.createMembersList(
+            {
+                body_id: regularUser.bodies[0].id,
+                currency: 'EU',
+                members: [generator.generateMembersListMember({ fee: 16 })],
+            },
+            event,
+        );
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id + '/fee_paid',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { fee_paid: 2.004 }
+            body: { fee_paid: 2.004 },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -121,13 +129,13 @@ describe('Memberslist fee_paid editing', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337/fee_paid',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { fee_paid: 300 }
+            body: { fee_paid: 300 },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -140,13 +148,13 @@ describe('Memberslist fee_paid editing', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/false/fee_paid',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { fee_paid: 300 }
+            body: { fee_paid: 300 },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -160,21 +168,26 @@ describe('Memberslist fee_paid editing', () => {
         let event;
 
         beforeEach(async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:set_memberslists_fee_paid:agora'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:set_memberslists_fee_paid:agora'] },
+            });
 
             event = await generator.createEvent({ type: 'agora' });
             await generator.createMembersList({ body_id: bodyId, fee_paid: 12 }, event);
         });
 
-        const setFeePaid = (body, targetEvent = event) => request({
-            path: '/events/' + targetEvent.id + '/memberslists/' + bodyId + '/fee_paid',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body
-        });
+        const setFeePaid = (body, targetEvent = event) =>
+            request({
+                path: '/events/' + targetEvent.id + '/memberslists/' + bodyId + '/fee_paid',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body,
+            });
 
         const storedFeePaid = async () => {
-            const memberslist = await MembersList.findOne({ where: { event_id: event.id, body_id: bodyId } });
+            const memberslist = await MembersList.findOne({
+                where: { event_id: event.id, body_id: bodyId },
+            });
             return Number(memberslist.fee_paid);
         };
 
@@ -194,22 +207,25 @@ describe('Memberslist fee_paid editing', () => {
                         'global:set_memberslists_fee_paid:epm',
                         'global:manage_memberslist:agora',
                         'global:see_memberslists:agora',
-                        'global:edit_memberslist_between_deadlines:agora'
-                    ]
-                }
+                        'global:edit_memberslist_between_deadlines:agora',
+                    ],
+                },
             });
 
             const res = await setFeePaid({ fee_paid: 300 });
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({ success: false, message: 'You are not allowed to set the paid fee of this memberslist.' });
+            expect(res.body).toEqual({
+                success: false,
+                message: 'You are not allowed to set the paid fee of this memberslist.',
+            });
             expect(await storedFeePaid()).toEqual(12);
         });
 
         test.each([
             ['a zero', 0, 0],
             ['a number with cents', 12.34, 12.34],
-            ['a number as a string', '12.5', 12.5]
+            ['a number as a string', '12.5', 12.5],
         ])('accepts %s', async (description, value, expected) => {
             const res = await setFeePaid({ fee_paid: value });
 
@@ -219,11 +235,18 @@ describe('Memberslist fee_paid editing', () => {
         });
 
         test.each([
-            ['a word', 'abc', ['Fee paid should be a number.', 'The value should be an amount with at most 10 digits before the decimal point and 4 after it.']],
+            [
+                'a word',
+                'abc',
+                [
+                    'Fee paid should be a number.',
+                    'The value should be an amount with at most 10 digits before the decimal point and 4 after it.',
+                ],
+            ],
             ['an empty string', '', 'Fee paid should be a number.'],
             ['a boolean', true, 'Fee paid should be a number.'],
             ['a negative number', -1, 'Fee paid should be positive.'],
-            ['a negative number as a string', '-0.01', 'Fee paid should be positive.']
+            ['a negative number as a string', '-0.01', 'Fee paid should be positive.'],
         ])('answers 422 for %s and stores nothing', async (description, value, message) => {
             const res = await setFeePaid({ fee_paid: value });
 
@@ -237,7 +260,10 @@ describe('Memberslist fee_paid editing', () => {
             const res = await setFeePaid({ fee_paid: null });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({ success: false, errors: { fee_paid: ['Fee paid should be set.'] } });
+            expect(res.body).toEqual({
+                success: false,
+                errors: { fee_paid: ['Fee paid should be set.'] },
+            });
             expect(await storedFeePaid()).toEqual(12);
         });
 
@@ -251,7 +277,12 @@ describe('Memberslist fee_paid editing', () => {
 
         test.each(['epm', 'spm'])('answers 400 for an %s event', async (type) => {
             mock.mockAll({
-                mainPermissions: { permissions: ['global:set_memberslists_fee_paid:agora', `global:set_memberslists_fee_paid:${type}`] }
+                mainPermissions: {
+                    permissions: [
+                        'global:set_memberslists_fee_paid:agora',
+                        `global:set_memberslists_fee_paid:${type}`,
+                    ],
+                },
             });
             const otherEvent = await generator.createEvent({ type });
             await generator.createMembersList({ body_id: bodyId, fee_paid: 12 }, otherEvent);
@@ -259,9 +290,14 @@ describe('Memberslist fee_paid editing', () => {
             const res = await setFeePaid({ fee_paid: 300 }, otherEvent);
 
             expect(res.statusCode).toEqual(400);
-            expect(res.body).toEqual({ success: false, message: 'You can only access memberslist for Agora.' });
+            expect(res.body).toEqual({
+                success: false,
+                message: 'You can only access memberslist for Agora.',
+            });
 
-            const memberslist = await MembersList.findOne({ where: { event_id: otherEvent.id, body_id: bodyId } });
+            const memberslist = await MembersList.findOne({
+                where: { event_id: otherEvent.id, body_id: bodyId },
+            });
             expect(Number(memberslist.fee_paid)).toEqual(12);
         });
     });
@@ -270,7 +306,7 @@ describe('Memberslist fee_paid editing', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
         await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
 
@@ -287,7 +323,7 @@ describe('Memberslist fee_paid editing', () => {
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id + '/fee_paid',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { fee_paid: 300 }
+            body: { fee_paid: 300 },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -296,7 +332,7 @@ describe('Memberslist fee_paid editing', () => {
             'GET /members/me',
             'GET /my_permissions',
             'POST /my_permissions',
-            'POST /my_permissions'
+            'POST /my_permissions',
         ]);
     });
 
@@ -304,20 +340,23 @@ describe('Memberslist fee_paid editing', () => {
         ['null', null],
         ['a list', [1]],
         ['an object', { amount: 1 }],
-        ['true', true]
+        ['true', true],
     ])('should return 422 if the paid fee is %s', async (description, value) => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
-        await generator.createMembersList({ body_id: regularUser.bodies[0].id, fee_paid: 12 }, event);
+        await generator.createMembersList(
+            { body_id: regularUser.bodies[0].id, fee_paid: 12 },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id + '/fee_paid',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { fee_paid: value }
+            body: { fee_paid: value },
         });
 
         expect(res.statusCode).toEqual(422);

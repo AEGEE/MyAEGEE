@@ -29,12 +29,13 @@ describe('Applications incoming', () => {
         mock.cleanAll();
     });
 
-    const setIncoming = (applicationId, body) => request({
-        path: '/events/' + event.id + '/applications/' + applicationId + '/incoming',
-        method: 'PUT',
-        headers: { 'X-Auth-Token': 'blablabla' },
-        body
-    });
+    const setIncoming = (applicationId, body) =>
+        request({
+            path: '/events/' + event.id + '/applications/' + applicationId + '/incoming',
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body,
+        });
 
     const expectForbidden = (res) => {
         expect(res.statusCode).toEqual(403);
@@ -48,8 +49,11 @@ describe('Applications incoming', () => {
         expect(applicationFromDb.incoming).toEqual(incoming);
     };
 
-    test('should set it for somebody else\'s application when the permissions are okay', async () => {
-        const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
+    test("should set it for somebody else's application when the permissions are okay", async () => {
+        const application = await generator.createApplication(
+            { user_id: 2, status: 'accepted' },
+            event,
+        );
 
         const res = await setIncoming(application.id, { incoming: true });
 
@@ -62,7 +66,10 @@ describe('Applications incoming', () => {
     });
 
     test('should unset it', async () => {
-        const application = await generator.createApplication({ user_id: 2, status: 'accepted', incoming: true }, event);
+        const application = await generator.createApplication(
+            { user_id: 2, status: 'accepted', incoming: true },
+            event,
+        );
 
         const res = await setIncoming(application.id, { incoming: false });
 
@@ -72,7 +79,10 @@ describe('Applications incoming', () => {
     });
 
     test('should find the application by its statutory ID', async () => {
-        const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
+        const application = await generator.createApplication(
+            { user_id: 2, status: 'accepted' },
+            event,
+        );
 
         const res = await setIncoming(application.statutory_id, { incoming: true });
 
@@ -82,7 +92,10 @@ describe('Applications incoming', () => {
     });
 
     test('should change nothing when the request has no "incoming"', async () => {
-        const application = await generator.createApplication({ user_id: 2, status: 'accepted', incoming: true }, event);
+        const application = await generator.createApplication(
+            { user_id: 2, status: 'accepted', incoming: true },
+            event,
+        );
 
         const res = await setIncoming(application.id, {});
 
@@ -99,10 +112,13 @@ describe('Applications incoming', () => {
             ['global:update_memberslist_status:agora', 403],
             ['global:approve_members:agora', 403],
             ['global:manage_incoming:epm', 403],
-            ['global:manage_applications:epm', 403]
+            ['global:manage_applications:epm', 403],
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted' },
+                event,
+            );
 
             const res = await setIncoming(application.id, { incoming: true });
 
@@ -113,17 +129,25 @@ describe('Applications incoming', () => {
 
         test('should answer the local organisers with the fields of their own list', async () => {
             mock.mockAll({ mainPermissions: { permissions: ['global:manage_incoming:agora'] } });
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted' },
+                event,
+            );
 
             const res = await setIncoming(application.id, { incoming: true });
 
             expect(res.statusCode).toEqual(200);
-            expect(Object.keys(res.body.data).sort()).toEqual([...constants.ALLOWED_INCOMING_FIELDS, 'notification_email'].sort());
+            expect(Object.keys(res.body.data).sort()).toEqual(
+                [...constants.ALLOWED_INCOMING_FIELDS, 'notification_email'].sort(),
+            );
         });
 
         test('should return 403 for a member without permissions', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted' },
+                event,
+            );
 
             const res = await setIncoming(application.id, { incoming: true });
 
@@ -133,7 +157,10 @@ describe('Applications incoming', () => {
 
         test('should return 403 for the applicant', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            const application = await generator.createApplication({ user_id: regularUser.id, status: 'accepted' }, event);
+            const application = await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted' },
+                event,
+            );
 
             const res = await setIncoming(application.id, { incoming: true });
 
@@ -143,12 +170,17 @@ describe('Applications incoming', () => {
 
         // "me" is only for cancelling: not even those who manage applications set the flag through it.
         test('should return 403 through "me", also with every permission', async () => {
-            const application = await generator.createApplication({ user_id: regularUser.id, status: 'accepted' }, event);
+            const application = await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted' },
+                event,
+            );
 
             const res = await setIncoming('me', { incoming: true });
 
             expectForbidden(res);
-            expect(res.body.message).toEqual('You cannot change the "incoming" attribute through this endpoint.');
+            expect(res.body.message).toEqual(
+                'You cannot change the "incoming" attribute through this endpoint.',
+            );
             await expectStored(application, false);
         });
 
@@ -157,22 +189,30 @@ describe('Applications incoming', () => {
             ['pending', { status: 'pending' }],
             ['rejected', { status: 'rejected' }],
             ['on the waiting list', { status: 'waiting_list' }],
-            ['accepted but cancelled', { status: 'accepted', cancelled: true }]
-        ])('should return 404 to the local organisers for an application that is %s', async (description, fields) => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_incoming:agora'] } });
-            const application = await generator.createApplication({ user_id: 2, ...fields }, event);
+            ['accepted but cancelled', { status: 'accepted', cancelled: true }],
+        ])(
+            'should return 404 to the local organisers for an application that is %s',
+            async (description, fields) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: ['global:manage_incoming:agora'] },
+                });
+                const application = await generator.createApplication(
+                    { user_id: 2, ...fields },
+                    event,
+                );
 
-            const res = await setIncoming(application.id, { incoming: true });
+                const res = await setIncoming(application.id, { incoming: true });
 
-            expect(res.statusCode).toEqual(404);
-            expect(res.body.success).toEqual(false);
-            expect(res.body).toHaveProperty('message');
-            await expectStored(application, false);
-        });
+                expect(res.statusCode).toEqual(404);
+                expect(res.body.success).toEqual(false);
+                expect(res.body).toHaveProperty('message');
+                await expectStored(application, false);
+            },
+        );
     });
 
     test('should return 404 if the application is not found', async () => {
-        const res = await setIncoming(2147483647, { incoming: true });
+        const res = await setIncoming(2_147_483_647, { incoming: true });
 
         expect(res.statusCode).toEqual(404);
         expect(res.body.success).toEqual(false);
@@ -182,7 +222,10 @@ describe('Applications incoming', () => {
 
     test('should return 404 for an application to another event', async () => {
         const otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, otherEvent);
+        const application = await generator.createApplication(
+            { user_id: 2, status: 'accepted' },
+            otherEvent,
+        );
 
         const res = await setIncoming(application.id, { incoming: true });
 
@@ -196,9 +239,12 @@ describe('Applications incoming', () => {
             ['a number other than 0 and 1', 2],
             ['null', null],
             ['a list', [true]],
-            ['an object', { value: true }]
+            ['an object', { value: true }],
         ])('should return 422 if "incoming" is %s', async (description, value) => {
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted' },
+                event,
+            );
 
             const res = await setIncoming(application.id, { incoming: value });
 
@@ -210,18 +256,26 @@ describe('Applications incoming', () => {
         });
 
         test('should return 422 when setting it on a cancelled application', async () => {
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted', cancelled: true }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted', cancelled: true },
+                event,
+            );
 
             const res = await setIncoming(application.id, { incoming: true });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.success).toEqual(false);
-            expect(res.body.errors.incoming).toEqual(['This application is cancelled, you cannot mark it as incoming.']);
+            expect(res.body.errors.incoming).toEqual([
+                'This application is cancelled, you cannot mark it as incoming.',
+            ]);
             await expectStored(application, false);
         });
 
         test('should unset it on a cancelled application', async () => {
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted', incoming: true }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted', incoming: true },
+                event,
+            );
             await application.update({ cancelled: true }, { hooks: false, validate: false });
 
             const res = await setIncoming(application.id, { incoming: false });
@@ -231,24 +285,32 @@ describe('Applications incoming', () => {
         });
 
         test('should return 422 when unsetting it on an application that is marked as attended', async () => {
-            const application = await generator.createApplication({
-                user_id: 2,
-                status: 'accepted',
-                confirmed: true,
-                incoming: true,
-                attended: true
-            }, event);
+            const application = await generator.createApplication(
+                {
+                    user_id: 2,
+                    status: 'accepted',
+                    confirmed: true,
+                    incoming: true,
+                    attended: true,
+                },
+                event,
+            );
 
             const res = await setIncoming(application.id, { incoming: false });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.success).toEqual(false);
-            expect(res.body.errors.incoming).toEqual(['This application is marked as attended, you cannot mark it as not incoming.']);
+            expect(res.body.errors.incoming).toEqual([
+                'This application is marked as attended, you cannot mark it as not incoming.',
+            ]);
             await expectStored(application, true);
         });
 
         test('should set it on an application that is not confirmed yet', async () => {
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted', confirmed: false }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted', confirmed: false },
+                event,
+            );
 
             const res = await setIncoming(application.id, { incoming: true });
 

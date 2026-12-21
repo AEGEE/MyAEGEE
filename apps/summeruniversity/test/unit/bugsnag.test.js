@@ -7,7 +7,7 @@ const loadWith = (environment) => {
     try {
         jest.isolateModules(() => {
             jest.doMock('@bugsnag/js', () => ({ start }));
-            require('../../lib/bugsnag'); // eslint-disable-line global-require
+            require('../../lib/bugsnag'); // oxlint-disable-line global-require
         });
     } finally {
         process.env.NODE_ENV = previous;

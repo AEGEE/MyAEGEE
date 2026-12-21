@@ -12,7 +12,8 @@ const constants = require('../lib/constants');
 const config = require('../config');
 
 const INVALID_CREDENTIALS = 'Username or password is not valid.';
-const PASSWORD_RESET_REQUESTED = 'If this email belongs to an account, a password reset was sent to it.';
+const PASSWORD_RESET_REQUESTED =
+    'If this email belongs to an account, a password reset was sent to it.';
 
 // The hash that the password is compared with when there's no account, so that answering takes
 // as long as for an account with another password. It is made with the cost that the stored
@@ -20,7 +21,8 @@ const PASSWORD_RESET_REQUESTED = 'If this email belongs to an account, a passwor
 let placeholderHash;
 const checkPlaceholderPassword = async (password) => {
     if (!placeholderHash) {
-        placeholderHash = helpers.getRandomBytes(constants.TOKEN_LENGTH.PASSWORD_RESET)
+        placeholderHash = helpers
+            .getRandomBytes(constants.TOKEN_LENGTH.PASSWORD_RESET)
             .then((random) => bcrypt.hash(random, config.salt_rounds));
         // A hash that could not be made is made again at the next login.
         placeholderHash.catch(() => {
@@ -39,9 +41,10 @@ module.exports.login = async (req, res) => {
 
     // The login email identifies an account before the username and the Google Workspace account.
     // All three lookups run for every request, whichever of them finds the account.
-    const findBy = (field) => User.scope('withPassword').findOne({
-        where: helpers.equalsIgnoreCase(field, username)
-    });
+    const findBy = (field) =>
+        User.scope('withPassword').findOne({
+            where: helpers.equalsIgnoreCase(field, username),
+        });
     const byEmail = await findBy('email');
     const byUsername = await findBy('username');
     const byWorkspaceAccount = await findBy('gsuite_id');
@@ -70,13 +73,13 @@ module.exports.login = async (req, res) => {
 
     await user.update({
         last_logged_in: new Date(),
-        last_active: new Date()
+        last_active: new Date(),
     });
 
     return res.json({
         success: true,
         access_token: accessToken.value,
-        refresh_token: refreshToken.value
+        refresh_token: refreshToken.value,
     });
 };
 
@@ -84,53 +87,61 @@ module.exports.renew = async (req, res) => {
     // No token, or something that can't be one, is answered like a token that doesn't exist.
     const value = helpers.stringOrEmpty(req.body.refresh_token);
 
-    const tokens = value && await sequelize.transaction(async (t) => {
-        await helpers.setLockTimeout(t);
+    const tokens =
+        value &&
+        (await sequelize.transaction(async (t) => {
+            await helpers.setLockTimeout(t);
 
-        // Locking the row so parallel renews with the same token are processed one by one.
-        const token = await RefreshToken.findOne({
-            where: { value },
-            lock: t.LOCK.UPDATE,
-            transaction: t
-        });
+            // Locking the row so parallel renews with the same token are processed one by one.
+            const token = await RefreshToken.findOne({
+                where: { value },
+                lock: t.LOCK.UPDATE,
+                transaction: t,
+            });
 
-        if (!token) {
-            return null;
-        }
-
-        // The tokens of a suspended member are answered like tokens that don't exist.
-        const user = await User.findByPk(token.user_id, { attributes: ['id', 'active'], transaction: t });
-        if (!user || !user.active) {
-            return null;
-        }
-
-        // A rotated token keeps working for a short grace period, so parallel renews both succeed.
-        if (token.rotated_at) {
-            const graceEnd = moment(token.rotated_at).add(config.ttl.refresh_token_grace_period, 'seconds');
-            if (graceEnd.isBefore(moment())) {
+            if (!token) {
                 return null;
             }
-        } else {
-            await token.update({ rotated_at: new Date() }, { transaction: t });
-        }
 
-        return {
-            accessToken: await AccessToken.createForUser(token.user_id, t),
-            refreshToken: await RefreshToken.createForUser(token.user_id, t)
-        };
-    });
+            // The tokens of a suspended member are answered like tokens that don't exist.
+            const user = await User.findByPk(token.user_id, {
+                attributes: ['id', 'active'],
+                transaction: t,
+            });
+            if (!user || !user.active) {
+                return null;
+            }
+
+            // A rotated token keeps working for a short grace period, so parallel renews both succeed.
+            if (token.rotated_at) {
+                const graceEnd = moment(token.rotated_at).add(
+                    config.ttl.refresh_token_grace_period,
+                    'seconds',
+                );
+                if (graceEnd.isBefore(moment())) {
+                    return null;
+                }
+            } else {
+                await token.update({ rotated_at: new Date() }, { transaction: t });
+            }
+
+            return {
+                accessToken: await AccessToken.createForUser(token.user_id, t),
+                refreshToken: await RefreshToken.createForUser(token.user_id, t),
+            };
+        }));
 
     if (!tokens) {
         return res.status(403).json({
             success: false,
-            message: 'Token is not found.'
+            message: 'Token is not found.',
         });
     }
 
     return res.json({
         success: true,
         access_token: tokens.accessToken.value,
-        refresh_token: tokens.refreshToken.value
+        refresh_token: tokens.refreshToken.value,
     });
 };
 
@@ -143,11 +154,14 @@ const endEarlierPasswordResets = async (userId, resetId) => {
             await helpers.lockMailChanges(userId, t);
             await PasswordReset.destroy({
                 where: { user_id: userId, id: { [Sequelize.Op.lt]: resetId } },
-                transaction: t
+                transaction: t,
             });
         });
-    } catch (err) {
-        reportMailFailure(err, 'Could not end the earlier password resets', { user_id: userId, password_reset_id: resetId });
+    } catch (error) {
+        reportMailFailure(error, 'Could not end the earlier password resets', {
+            user_id: userId,
+            password_reset_id: resetId,
+        });
     }
 };
 
@@ -173,8 +187,10 @@ const sendPasswordReset = async (email) => {
             // reset only goes out if the account still has the address it was asked for.
             await helpers.lockMailChanges(user.id, t);
             const current = await User.findOne({
-                where: { [Sequelize.Op.and]: [{ id: user.id }, helpers.equalsIgnoreCase('email', email)] },
-                transaction: t
+                where: {
+                    [Sequelize.Op.and]: [{ id: user.id }, helpers.equalsIgnoreCase('email', email)],
+                },
+                transaction: t,
             });
             if (!current) {
                 return null;
@@ -196,15 +212,15 @@ const sendPasswordReset = async (email) => {
             subject: constants.MAIL_SUBJECTS.PASSWORD_RESET,
             template: 'password_reset.html',
             parameters: {
-                token: reset.value
-            }
+                token: reset.value,
+            },
         });
-    } catch (err) {
+    } catch (error) {
         // Nobody is waiting for the result anymore, so a failure only shows up here:
         // in the log, in the error tracker and in the counter on /metrics.
-        reportMailFailure(err, 'Could not send a password reset', {
+        reportMailFailure(error, 'Could not send a password reset', {
             user_id: user ? user.id : null,
-            password_reset_id: reset ? reset.id : null
+            password_reset_id: reset ? reset.id : null,
         });
         metrics.passwordResetFailures.inc();
 
@@ -228,7 +244,11 @@ module.exports.waitForPasswordResets = () => Promise.all(pendingPasswordResets);
 // the answer nor the time it takes tell whether the address belongs to an account.
 module.exports.passwordReset = async (req, res) => {
     // No email is answered like an address without an account; a value that can't be an address is refused.
-    if (req.body.email !== undefined && req.body.email !== null && typeof req.body.email !== 'string') {
+    if (
+        req.body.email !== undefined &&
+        req.body.email !== null &&
+        typeof req.body.email !== 'string'
+    ) {
         return errors.makeBadRequestError(res, 'Email should be a string.');
     }
 
@@ -239,14 +259,14 @@ module.exports.passwordReset = async (req, res) => {
 
     return res.json({
         success: true,
-        message: PASSWORD_RESET_REQUESTED
+        message: PASSWORD_RESET_REQUESTED,
     });
 };
 
 module.exports.passwordConfirm = async (req, res) => {
     const token = await PasswordReset.findOne({
         where: { value: helpers.stringOrEmpty(req.body.token).trim() },
-        include: [User]
+        include: [User],
     });
 
     // The link of a suspended member does not work, as if it did not exist.
@@ -267,7 +287,7 @@ module.exports.passwordConfirm = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'Password was changed successfully.'
+        message: 'Password was changed successfully.',
     });
 };
 
@@ -278,7 +298,7 @@ module.exports.logout = async (req, res) => {
     }
 
     const token = await RefreshToken.findOne({
-        where: { value }
+        where: { value },
     });
 
     if (!token) {
@@ -289,6 +309,6 @@ module.exports.logout = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'You are now logged out.'
+        message: 'You are now logged out.',
     });
 };

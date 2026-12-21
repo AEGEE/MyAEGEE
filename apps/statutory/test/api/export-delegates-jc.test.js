@@ -32,7 +32,7 @@ describe('Export Delegates JC', () => {
             path: '/events/' + event.id + '/applications/export/delegates_jc',
             method: 'GET',
             responseType: 'text',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -42,14 +42,23 @@ describe('Export Delegates JC', () => {
     });
 
     test('should return nothing if only cancelled, not accepted or non-delegate applications', async () => {
-        await generator.createApplication({ cancelled: true, status: 'accepted', user_id: 1 }, event);
-        await generator.createApplication({ cancelled: false, status: 'rejected', user_id: 2 }, event);
-        await generator.createApplication({ cancelled: false, status: 'accepted', participant_type: 'visitor', user_id: 3 }, event);
+        await generator.createApplication(
+            { cancelled: true, status: 'accepted', user_id: 1 },
+            event,
+        );
+        await generator.createApplication(
+            { cancelled: false, status: 'rejected', user_id: 2 },
+            event,
+        );
+        await generator.createApplication(
+            { cancelled: false, status: 'accepted', participant_type: 'visitor', user_id: 3 },
+            event,
+        );
         const res = await request({
             path: '/events/' + event.id + '/applications/export/delegates_jc',
             method: 'GET',
             responseType: 'text',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -59,12 +68,20 @@ describe('Export Delegates JC', () => {
     });
 
     test('should return the application if it is not cancelled, accepted and a delegate', async () => {
-        await generator.createApplication({ user_id: regularUser.id, status: 'accepted', participant_type: 'delegate', body_id: 34 }, event);
+        await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                status: 'accepted',
+                participant_type: 'delegate',
+                body_id: 34,
+            },
+            event,
+        );
         const res = await request({
             path: '/events/' + event.id + '/applications/export/delegates_jc',
             method: 'GET',
             responseType: 'text',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -81,27 +98,30 @@ describe('Export Delegates JC', () => {
             path: '/events/' + event.id + '/applications/export/delegates_jc',
             method: 'GET',
             responseType: 'text',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
     });
 
     test('should replace every character of a name that is not a letter, a dash or a space', async () => {
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            status: 'accepted',
-            participant_type: 'delegate',
-            body_id: regularUser.bodies[0].id,
-            first_name: 'Zoë-Añna; [x]',
-            last_name: 'O\'Neil_^`\\ Jr'
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                status: 'accepted',
+                participant_type: 'delegate',
+                body_id: regularUser.bodies[0].id,
+                first_name: 'Zoë-Añna; [x]',
+                last_name: "O'Neil_^`\\ Jr",
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/export/delegates_jc',
             method: 'GET',
             responseType: 'text',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -115,7 +135,7 @@ describe('Export Delegates JC', () => {
             'Zo?-A?na? ?x?',
             'O?Neil???? Jr',
             bodies.find((body) => body.id === regularUser.bodies[0].id).code,
-            'delegate'
+            'delegate',
         ]);
     });
 
@@ -124,12 +144,14 @@ describe('Export Delegates JC', () => {
             path: '/events/' + event.id + '/applications/export/delegates_jc',
             method: 'GET',
             responseType: 'text',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.headers['content-type']).toMatch(/^text\/csv/);
-        expect(res.headers['content-disposition']).toMatch(/^attachment; filename=delegates_jc_\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\.csv$/);
+        expect(res.headers['content-disposition']).toMatch(
+            /^attachment; filename=delegates_jc_\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\.csv$/,
+        );
     });
 
     describe('who may export', () => {
@@ -141,38 +163,43 @@ describe('Export Delegates JC', () => {
             ['global:manage_incoming:agora', 403],
             ['global:update_memberslist_status:agora', 403],
             ['global:approve_members:agora', 403],
-            ['global:manage_juridical:epm', 403]
+            ['global:manage_juridical:epm', 403],
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
             const agora = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({
-                user_id: 2,
-                status: 'accepted',
-                participant_type: 'delegate',
-                body_id: 34,
-                first_name: 'Anna',
-                last_name: 'Applicant'
-            }, agora);
+            const application = await generator.createApplication(
+                {
+                    user_id: 2,
+                    status: 'accepted',
+                    participant_type: 'delegate',
+                    body_id: 34,
+                    first_name: 'Anna',
+                    last_name: 'Applicant',
+                },
+                agora,
+            );
 
             const res = await request({
                 path: '/events/' + agora.id + '/applications/export/delegates_jc',
                 method: 'GET',
                 responseType: 'text',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(status);
 
             if (status === 200) {
-                expect(res.body).toEqual([
-                    application.statutory_id,
-                    'test@example.com',
-                    'Anna',
-                    'Applicant',
-                    'ALC',
-                    'delegate'
-                ].join(';'));
+                expect(res.body).toEqual(
+                    [
+                        application.statutory_id,
+                        'test@example.com',
+                        'Anna',
+                        'Applicant',
+                        'ALC',
+                        'delegate',
+                    ].join(';'),
+                );
             } else {
                 // No delegate in the refusal.
                 expect(JSON.parse(res.body).success).toEqual(false);

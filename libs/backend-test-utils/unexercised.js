@@ -24,7 +24,9 @@ function findUnexercised(spec, hitLines) {
             const key = `${method.toUpperCase()} ${template} ${status}`;
             const exempt = exemptions.has(key);
             if (exempt && hits.has(key)) {
-                problems.push(`${key}: x-untested is stale, a test produced this response; remove the exemption`);
+                problems.push(
+                    `${key}: x-untested is stale, a test produced this response; remove the exemption`,
+                );
             } else if (!exempt && !hits.has(key)) {
                 missing.push(`${key}  (${op.operationId})`);
             }
@@ -35,7 +37,13 @@ function findUnexercised(spec, hitLines) {
 
 // Lines starting with # (the run header) are not hits.
 function readHits(hitFiles) {
-    return hitFiles.flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')));
+    return hitFiles.flatMap((f) =>
+        fs
+            .readFileSync(f, 'utf8')
+            .split('\n')
+            .map((l) => l.trim())
+            .filter((l) => l && !l.startsWith('#')),
+    );
 }
 
 if (require.main === module) {
@@ -53,12 +61,16 @@ if (require.main === module) {
         process.exit(1);
     }
     const { missing, problems } = findUnexercised(spec, hitLines);
-    if (problems.length) console.log(`Spec problems:\n  ${problems.join('\n  ')}`);
-    console.log(missing.length
-        ? 'Documented but never exercised (write the test, or exempt the response on its operation with '
-            + `x-untested: {'<status>': '<reason>'}):\n  ${missing.join('\n  ')}`
-        : 'Every documented response was exercised.');
-    process.exit(missing.length || problems.length ? 1 : 0);
+    if (problems.length > 0) {
+        console.log(`Spec problems:\n  ${problems.join('\n  ')}`);
+    }
+    console.log(
+        missing.length > 0
+            ? 'Documented but never exercised (write the test, or exempt the response on its operation with ' +
+                  `x-untested: {'<status>': '<reason>'}):\n  ${missing.join('\n  ')}`
+            : 'Every documented response was exercised.',
+    );
+    process.exit(missing.length > 0 || problems.length > 0 ? 1 : 0);
 }
 
 module.exports = { findUnexercised, readHits };

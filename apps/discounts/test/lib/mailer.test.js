@@ -9,7 +9,7 @@ const mail = {
     to: 'to@example.org',
     subject: 'Subject',
     template: 'custom.html',
-    parameters: { email_body: 'Hello' }
+    parameters: { email_body: 'Hello' },
 };
 
 describe('Mailer client', () => {
@@ -28,7 +28,7 @@ describe('Mailer client', () => {
             method: 'POST',
             body: mail,
             fullResponse: true,
-            timeout: 10000
+            timeout: 10_000,
         });
     });
 

@@ -17,47 +17,74 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 function gitRunner(cwd) {
-    return (...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    return (...args) =>
+        execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
 function thresholdsOf(manifestText) {
     const manifest = JSON.parse(manifestText);
-    return (manifest.jest && manifest.jest.coverageThreshold && manifest.jest.coverageThreshold.global) || undefined;
+    return (
+        (manifest.jest &&
+            manifest.jest.coverageThreshold &&
+            manifest.jest.coverageThreshold.global) ||
+        undefined
+    );
 }
 
 function coverallsMinimum(text) {
     const options = JSON.parse(text).coverage_options || {};
-    return typeof options.minimum_coverage === 'number' ? { lines: options.minimum_coverage } : undefined;
+    return typeof options.minimum_coverage === 'number'
+        ? { lines: options.minimum_coverage }
+        : undefined;
 }
 
 const RATCHETS = [
     { file: 'package.json', read: thresholdsOf },
-    { file: 'coveralls.json', read: coverallsMinimum }
+    { file: 'coveralls.json', read: coverallsMinimum },
 ];
 
 function findLowered(before, after) {
-    if (!before) return [];
+    if (!before) {
+        return [];
+    }
     return Object.keys(before)
-        .filter((m) => typeof before[m] === 'number' && !(typeof (after || {})[m] === 'number' && after[m] >= before[m]))
+        .filter(
+            (m) =>
+                typeof before[m] === 'number' &&
+                !(typeof (after || {})[m] === 'number' && after[m] >= before[m]),
+        )
         .map((m) => ({ metric: m, from: before[m], to: after ? after[m] : undefined }));
 }
 
 function overrideReason(commitMessages, service) {
     const pattern = /^Coverage-lowered:[ \t]*([\w./-]+):[ \t]*(.*\S)[ \t]*$/gim;
-    const names = new Set([service, service.startsWith('apps/') ? service.slice('apps/'.length) : service]);
+    const names = new Set([
+        service,
+        service.startsWith('apps/') ? service.slice('apps/'.length) : service,
+    ]);
     for (const match of commitMessages.matchAll(pattern)) {
-        if (names.has(match[1])) return match[2];
+        if (names.has(match[1])) {
+            return match[2];
+        }
     }
-    return undefined;
+    return;
 }
 
 // Returns { lines, failed }.
-function checkCoverageLowered({ repoRoot, service, base = 'origin/stable', git = gitRunner(repoRoot) }) {
+function checkCoverageLowered({
+    repoRoot,
+    service,
+    base = 'origin/stable',
+    git = gitRunner(repoRoot),
+}) {
     let mergeBase;
     try {
         mergeBase = git('merge-base', 'HEAD', base).trim();
-    } catch (err) {
-        throw new Error(`No merge base with ${base} (fetch it first: git fetch origin stable): ${err.message.split('\n')[0]}`);
+    } catch (error) {
+        throw new Error(
+            `No merge base with ${base} (fetch it first: git fetch origin stable): ${error.message.split('\n')[0]}`,
+            { cause: error },
+        );
     }
     let manifest;
     let before;
@@ -65,7 +92,8 @@ function checkCoverageLowered({ repoRoot, service, base = 'origin/stable', git =
     for (const candidate of RATCHETS) {
         try {
             before = candidate.read(git('show', `${mergeBase}:${service}/${candidate.file}`));
-        } catch (err) { // eslint-disable-line no-unused-vars
+        } catch {
+            // oxlint-disable-line no-unused-vars
             before = undefined; // not this kind of service, or a new one
         }
         // A folder move keeps the ratchet: the merge base still has the old path.
@@ -73,7 +101,8 @@ function checkCoverageLowered({ repoRoot, service, base = 'origin/stable', git =
             const previous = service.slice('apps/'.length);
             try {
                 before = candidate.read(git('show', `${mergeBase}:${previous}/${candidate.file}`));
-            } catch (err) { // eslint-disable-line no-unused-vars
+            } catch {
+                // oxlint-disable-line no-unused-vars
                 before = undefined;
             }
         }
@@ -83,29 +112,44 @@ function checkCoverageLowered({ repoRoot, service, base = 'origin/stable', git =
             break;
         }
     }
-    if (!before) return { failed: false, lines: [`${service}: no coverage ratchet at the merge base, nothing to compare`] };
+    if (!before) {
+        return {
+            failed: false,
+            lines: [`${service}: no coverage ratchet at the merge base, nothing to compare`],
+        };
+    }
 
     let after;
     try {
         after = ratchet.read(git('show', `HEAD:${manifest}`));
-    } catch (err) { // eslint-disable-line no-unused-vars
+    } catch {
+        // oxlint-disable-line no-unused-vars
         after = undefined; // the file is gone
     }
     const lowered = findLowered(before, after);
-    if (lowered.length === 0) return { failed: false, lines: [`${service}: the coverage ratchet was not lowered`] };
+    if (lowered.length === 0) {
+        return { failed: false, lines: [`${service}: the coverage ratchet was not lowered`] };
+    }
 
-    const list = lowered.map((l) => `${l.metric} ${l.from} -> ${l.to === undefined ? 'removed' : l.to}`).join(', ');
+    const list = lowered
+        .map((l) => `${l.metric} ${l.from} -> ${l.to === undefined ? 'removed' : l.to}`)
+        .join(', ');
     const reason = overrideReason(git('log', '--format=%B', `${mergeBase}..HEAD`), service);
     if (reason) {
-        return { failed: false, lines: [`${service}: coverage ratchet lowered (${list}), approved by a commit trailer: ${reason}`] };
+        return {
+            failed: false,
+            lines: [
+                `${service}: coverage ratchet lowered (${list}), approved by a commit trailer: ${reason}`,
+            ],
+        };
     }
     return {
         failed: true,
         lines: [
             `${service}: this branch lowers the coverage ratchet in ${manifest}: ${list}.`,
-            'Raise the coverage back, or, with the maintainer\'s approval, add this trailer to a commit message on the branch:',
-            `  Coverage-lowered: ${service.startsWith('apps/') ? service.slice('apps/'.length) : service}: <why>`
-        ]
+            "Raise the coverage back, or, with the maintainer's approval, add this trailer to a commit message on the branch:",
+            `  Coverage-lowered: ${service.startsWith('apps/') ? service.slice('apps/'.length) : service}: <why>`,
+        ],
     };
 }
 
@@ -113,10 +157,15 @@ function parseArgs(argv) {
     const services = [];
     let base;
     for (let i = 0; i < argv.length; i++) {
-        if (argv[i] === '--base') base = argv[++i];
-        else services.push(argv[i]);
+        if (argv[i] === '--base') {
+            base = argv[++i];
+        } else {
+            services.push(argv[i]);
+        }
     }
-    if (services.length === 0) throw new Error('Usage: check-coverage-lowered.js [--base <ref>] <service>...');
+    if (services.length === 0) {
+        throw new Error('Usage: check-coverage-lowered.js [--base <ref>] <service>...');
+    }
     return { services, base };
 }
 
@@ -127,14 +176,17 @@ if (require.main === module) {
         let failed = false;
         for (const service of services) {
             // The service directory relative to the repository root, as git show needs it.
-            const serviceDir = path.relative(repoRoot, path.resolve(service)).split(path.sep).join('/');
+            const serviceDir = path
+                .relative(repoRoot, path.resolve(service))
+                .split(path.sep)
+                .join('/');
             const result = checkCoverageLowered({ repoRoot, service: serviceDir, base });
             console.log(result.lines.join('\n'));
-            failed = failed || result.failed;
+            failed ||= result.failed;
         }
         process.exit(failed ? 1 : 0);
-    } catch (err) {
-        console.error(err.message);
+    } catch (error) {
+        console.error(error.message);
         process.exit(1);
     }
 }

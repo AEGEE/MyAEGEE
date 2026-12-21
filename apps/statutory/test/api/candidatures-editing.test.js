@@ -12,7 +12,7 @@ const { Candidate } = require('../../models');
 const otherUser = {
     ...regularUser,
     id: regularUser.id + 1,
-    bodies: [{ ...regularUser.bodies[0], id: 1337, name: 'AEGEE-Elsewhere' }]
+    bodies: [{ ...regularUser.bodies[0], id: 1337, name: 'AEGEE-Elsewhere' }],
 };
 
 describe('Candidates editing', () => {
@@ -37,19 +37,28 @@ describe('Candidates editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(2, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: regularUser.id, status: 'approved' })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(2, 'week').toDate(),
+                candidates: [
+                    generator.generateCandidate({ user_id: regularUser.id, status: 'approved' }),
+                ],
+            },
+            event,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { first_name: 'Different' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -62,16 +71,19 @@ describe('Candidates editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(2, 'week').toDate()
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(2, 'week').toDate(),
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id + '/candidates/1337',
             method: 'PUT',
             body: { first_name: 'Different' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -84,16 +96,19 @@ describe('Candidates editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(2, 'week').toDate()
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(2, 'week').toDate(),
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id + '/candidates/false',
             method: 'PUT',
             body: { first_name: 'Different' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -106,19 +121,26 @@ describe('Candidates editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: regularUser.id })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(),
+                candidates: [generator.generateCandidate({ user_id: regularUser.id })],
+            },
+            event,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { first_name: 'Different', body_id: regularUser.bodies[0].id },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -131,19 +153,32 @@ describe('Candidates editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: regularUser.id, body_id: 34, body_name: 'AEGEE-Alicante' })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(),
+                candidates: [
+                    generator.generateCandidate({
+                        user_id: regularUser.id,
+                        body_id: 34,
+                        body_name: 'AEGEE-Alicante',
+                    }),
+                ],
+            },
+            event,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { first_name: 'Different', body_name: 'Made up body' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -159,19 +194,32 @@ describe('Candidates editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: regularUser.id, body_id: 34, body_name: 'AEGEE-Alicante' })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(),
+                candidates: [
+                    generator.generateCandidate({
+                        user_id: regularUser.id,
+                        body_id: 34,
+                        body_name: 'AEGEE-Alicante',
+                    }),
+                ],
+            },
+            event,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { body_id: 1337 },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -192,24 +240,37 @@ describe('Candidates editing', () => {
         return paths;
     };
 
-    test('should use the candidate\'s body name when someone else edits the candidature', async () => {
+    test("should use the candidate's body name when someone else edits the candidature", async () => {
         // Logged in as regularUser, with permissions to manage candidates.
         const memberRequests = trackMemberRequests(mock.mockAll({ member: { user: otherUser } }));
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: otherUser.id, body_id: 34, body_name: 'AEGEE-Alicante' })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(),
+                candidates: [
+                    generator.generateCandidate({
+                        user_id: otherUser.id,
+                        body_id: 34,
+                        body_name: 'AEGEE-Alicante',
+                    }),
+                ],
+            },
+            event,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { body_id: 1337 },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -227,20 +288,33 @@ describe('Candidates editing', () => {
         const memberRequests = trackMemberRequests(mock.mockAll({ member: { user: otherUser } }));
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: otherUser.id, body_id: 1337, body_name: 'AEGEE-Elsewhere' })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(),
+                candidates: [
+                    generator.generateCandidate({
+                        user_id: otherUser.id,
+                        body_id: 1337,
+                        body_name: 'AEGEE-Elsewhere',
+                    }),
+                ],
+            },
+            event,
+        );
 
         // The frontend sends the whole candidature, including the current body.
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { first_name: 'Fixed typo', body_id: '1337' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -256,24 +330,34 @@ describe('Candidates editing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: regularUser.id })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(),
+                candidates: [generator.generateCandidate({ user_id: regularUser.id })],
+            },
+            event,
+        );
         // A position with a deadline that has passed.
-        const otherPosition = await generator.createPosition({
-            starts: moment().subtract(2, 'week').toDate(),
-            ends: moment().subtract(1, 'week').toDate()
-        }, event);
+        const otherPosition = await generator.createPosition(
+            {
+                starts: moment().subtract(2, 'week').toDate(),
+                ends: moment().subtract(1, 'week').toDate(),
+            },
+            event,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { position_id: otherPosition.id },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -286,20 +370,33 @@ describe('Candidates editing', () => {
         mock.mockAll({ member: { user: otherUser } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: otherUser.id, body_id: 1337, body_name: 'AEGEE-Elsewhere' })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(),
+                candidates: [
+                    generator.generateCandidate({
+                        user_id: otherUser.id,
+                        body_id: 1337,
+                        body_name: 'AEGEE-Elsewhere',
+                    }),
+                ],
+            },
+            event,
+        );
 
         // Body 34 is a body of the logged in user, not of the candidate.
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { body_id: 34 },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -317,41 +414,126 @@ describe('Candidates editing', () => {
             'global:manage_event:agora',
             'global:manage_applications:agora',
             'global:manage_plenaries:agora',
-            'global:manage_question_lines:agora'
+            'global:manage_question_lines:agora',
         ];
         let event;
         let position;
 
         beforeEach(async () => {
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            position = await generator.createPosition({
-                starts: moment().subtract(1, 'week').toDate(),
-                ends: moment().add(1, 'week').toDate() // status = open
-            }, event);
+            position = await generator.createPosition(
+                {
+                    starts: moment().subtract(1, 'week').toDate(),
+                    ends: moment().add(1, 'week').toDate(), // status = open
+                },
+                event,
+            );
         });
 
-        const edit = (candidate, body, targetEvent = event, targetPosition = position) => request({
-            path: '/events/' + targetEvent.id + '/positions/' + targetPosition.id + '/candidates/' + candidate.id,
-            method: 'PUT',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const edit = (candidate, body, targetEvent = event, targetPosition = position) =>
+            request({
+                path:
+                    '/events/' +
+                    targetEvent.id +
+                    '/positions/' +
+                    targetPosition.id +
+                    '/candidates/' +
+                    candidate.id,
+                method: 'PUT',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         const storedName = async (candidate) => (await Candidate.findByPk(candidate.id)).first_name;
 
         test.each([
-            ['lets', 'a candidate without permissions', 'their own pending candidature', [], regularUser.id, 'pending', 200],
-            ['refuses', 'a candidate without permissions', 'their own approved candidature', [], regularUser.id, 'approved', 403],
-            ['refuses', 'a candidate without permissions', 'their own rejected candidature', [], regularUser.id, 'rejected', 403],
-            ['refuses', 'a member without permissions', 'the pending candidature of someone else', [], 1337, 'pending', 403],
-            ['refuses', 'a holder of the permission for another event type', 'the pending candidature of someone else', OTHER_PERMISSIONS, 1337, 'pending', 403],
-            ['lets', 'a holder of global:manage_candidates:agora alone', 'the pending candidature of someone else', [MANAGE], 1337, 'pending', 200],
-            ['lets', 'a holder of global:manage_candidates:agora alone', 'the approved candidature of someone else', [MANAGE], 1337, 'approved', 200],
-            ['lets', 'a holder of global:manage_candidates:agora alone', 'the rejected candidature of someone else', [MANAGE], 1337, 'rejected', 200],
-            ['lets', 'a holder of global:manage_candidates:agora', 'their own approved candidature', [MANAGE], regularUser.id, 'approved', 200]
+            [
+                'lets',
+                'a candidate without permissions',
+                'their own pending candidature',
+                [],
+                regularUser.id,
+                'pending',
+                200,
+            ],
+            [
+                'refuses',
+                'a candidate without permissions',
+                'their own approved candidature',
+                [],
+                regularUser.id,
+                'approved',
+                403,
+            ],
+            [
+                'refuses',
+                'a candidate without permissions',
+                'their own rejected candidature',
+                [],
+                regularUser.id,
+                'rejected',
+                403,
+            ],
+            [
+                'refuses',
+                'a member without permissions',
+                'the pending candidature of someone else',
+                [],
+                1337,
+                'pending',
+                403,
+            ],
+            [
+                'refuses',
+                'a holder of the permission for another event type',
+                'the pending candidature of someone else',
+                OTHER_PERMISSIONS,
+                1337,
+                'pending',
+                403,
+            ],
+            [
+                'lets',
+                'a holder of global:manage_candidates:agora alone',
+                'the pending candidature of someone else',
+                [MANAGE],
+                1337,
+                'pending',
+                200,
+            ],
+            [
+                'lets',
+                'a holder of global:manage_candidates:agora alone',
+                'the approved candidature of someone else',
+                [MANAGE],
+                1337,
+                'approved',
+                200,
+            ],
+            [
+                'lets',
+                'a holder of global:manage_candidates:agora alone',
+                'the rejected candidature of someone else',
+                [MANAGE],
+                1337,
+                'rejected',
+                200,
+            ],
+            [
+                'lets',
+                'a holder of global:manage_candidates:agora',
+                'their own approved candidature',
+                [MANAGE],
+                regularUser.id,
+                'approved',
+                200,
+            ],
         ])('%s %s edit %s', async (verb, who, what, permissions, userId, status, expected) => {
             mock.mockAll({ mainPermissions: { permissions } });
-            const candidate = await generator.createCandidate({ user_id: userId, status, first_name: 'Before' }, position);
+            const candidate = await generator.createCandidate(
+                { user_id: userId, status, first_name: 'Before' },
+                position,
+            );
 
             const res = await edit(candidate, { first_name: 'After' });
 
@@ -361,18 +543,27 @@ describe('Candidates editing', () => {
                 expect(res.body.data.status).toEqual(status);
                 expect(await storedName(candidate)).toEqual('After');
             } else {
-                expect(res.body).toEqual({ success: false, message: 'You cannot edit this candidature.' });
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You cannot edit this candidature.',
+                });
                 expect(await storedName(candidate)).toEqual('Before');
             }
         });
 
         test('lets a candidate edit a pending candidature after the position closed', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            const closedPosition = await generator.createPosition({
-                starts: moment().subtract(2, 'weeks').toDate(),
-                ends: moment().subtract(1, 'week').toDate() // status = closed
-            }, event);
-            const candidate = await generator.createCandidate({ user_id: regularUser.id, first_name: 'Before' }, closedPosition);
+            const closedPosition = await generator.createPosition(
+                {
+                    starts: moment().subtract(2, 'weeks').toDate(),
+                    ends: moment().subtract(1, 'week').toDate(), // status = closed
+                },
+                event,
+            );
+            const candidate = await generator.createCandidate(
+                { user_id: regularUser.id, first_name: 'Before' },
+                closedPosition,
+            );
 
             const res = await edit(candidate, { first_name: 'After' }, event, closedPosition);
 
@@ -386,14 +577,29 @@ describe('Candidates editing', () => {
             ['an empty language', { languages: ['English', ' '] }, 'languages'],
             ['an empty first name', { first_name: '' }, 'first_name'],
             ['an empty last name', { last_name: '' }, 'last_name'],
-            ['a date of birth that is not a date', { date_of_birth: 'not a date' }, 'date_of_birth'],
-            ['a membership date that is not a date', { member_since: 'not a date' }, 'member_since'],
+            [
+                'a date of birth that is not a date',
+                { date_of_birth: 'not a date' },
+                'date_of_birth',
+            ],
+            [
+                'a membership date that is not a date',
+                { member_since: 'not a date' },
+                'member_since',
+            ],
             ['an empty motivation', { motivation: '' }, 'motivation'],
             ['studies set to null', { studies: null }, 'studies'],
-            ['a privacy policy that is not agreed to', { agreed_to_privacy_policy: false }, 'agreed_to_privacy_policy']
+            [
+                'a privacy policy that is not agreed to',
+                { agreed_to_privacy_policy: false },
+                'agreed_to_privacy_policy',
+            ],
         ])('answers 422 for %s and changes nothing', async (description, change, field) => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            const candidate = await generator.createCandidate({ user_id: regularUser.id, first_name: 'Before' }, position);
+            const candidate = await generator.createCandidate(
+                { user_id: regularUser.id, first_name: 'Before' },
+                position,
+            );
             const before = (await Candidate.findByPk(candidate.id)).toJSON();
 
             const res = await edit(candidate, { first_name: 'After', ...change });
@@ -406,14 +612,17 @@ describe('Candidates editing', () => {
 
         test('ignores the status, the user, the mail address and the image in the body', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            const candidate = await generator.createCandidate({ user_id: regularUser.id }, position);
+            const candidate = await generator.createCandidate(
+                { user_id: regularUser.id },
+                position,
+            );
 
             const res = await edit(candidate, {
                 first_name: 'After',
                 status: 'approved',
                 user_id: 1337,
                 email: 'someone@example.org',
-                image_id: 1337
+                image_id: 1337,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -422,22 +631,38 @@ describe('Candidates editing', () => {
                 status: 'pending',
                 user_id: regularUser.id,
                 email: null,
-                image_id: null
+                image_id: null,
             });
         });
 
-        test.each(['epm', 'spm'])('answers 400 for an %s event and changes nothing', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] } });
-            const otherEvent = await generator.createEvent({ type, applications: [] });
-            const otherPosition = await generator.createPosition({}, otherEvent);
-            const candidate = await generator.createCandidate({ user_id: regularUser.id, first_name: 'Before' }, otherPosition);
+        test.each(['epm', 'spm'])(
+            'answers 400 for an %s event and changes nothing',
+            async (type) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] },
+                });
+                const otherEvent = await generator.createEvent({ type, applications: [] });
+                const otherPosition = await generator.createPosition({}, otherEvent);
+                const candidate = await generator.createCandidate(
+                    { user_id: regularUser.id, first_name: 'Before' },
+                    otherPosition,
+                );
 
-            const res = await edit(candidate, { first_name: 'After' }, otherEvent, otherPosition);
+                const res = await edit(
+                    candidate,
+                    { first_name: 'After' },
+                    otherEvent,
+                    otherPosition,
+                );
 
-            expect(res.statusCode).toEqual(400);
-            expect(res.body).toEqual({ success: false, message: 'You can only access memberslist for Agora.' });
-            expect(await storedName(candidate)).toEqual('Before');
-        });
+                expect(res.statusCode).toEqual(400);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You can only access memberslist for Agora.',
+                });
+                expect(await storedName(candidate)).toEqual('Before');
+            },
+        );
     });
 
     test('should refuse a new body when core gives the candidate without their bodies', async () => {
@@ -447,19 +672,32 @@ describe('Candidates editing', () => {
         mock.mockAll({ member: { user: withoutBodies } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(),
-            candidates: [
-                generator.generateCandidate({ user_id: withoutBodies.id, body_id: 1337, body_name: 'AEGEE-Elsewhere' })
-            ]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(),
+                candidates: [
+                    generator.generateCandidate({
+                        user_id: withoutBodies.id,
+                        body_id: 1337,
+                        body_name: 'AEGEE-Elsewhere',
+                    }),
+                ],
+            },
+            event,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/positions/' + position.id + '/candidates/' + position.candidates[0].id,
+            path:
+                '/events/' +
+                event.id +
+                '/positions/' +
+                position.id +
+                '/candidates/' +
+                position.candidates[0].id,
             method: 'PUT',
             body: { body_id: regularUser.bodies[0].id },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);

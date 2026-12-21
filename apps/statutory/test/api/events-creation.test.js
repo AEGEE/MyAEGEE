@@ -33,7 +33,7 @@ describe('Events creation', () => {
             path: '/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { }
+            body: {},
         });
 
         expect(res.statusCode).toEqual(403);
@@ -47,7 +47,7 @@ describe('Events creation', () => {
             path: '/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -74,14 +74,18 @@ describe('Events creation', () => {
     });
 
     test('should ignore the image_id from the body', async () => {
-        const otherImage = await Image.create({ user_id: 1337, file_name: 'other.png', file_folder: 'test' });
+        const otherImage = await Image.create({
+            user_id: 1337,
+            file_name: 'other.png',
+            file_folder: 'test',
+        });
         const event = generator.generateEvent({ image_id: otherImage.id });
 
         const res = await request({
             path: '/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -95,8 +99,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                url: 'not a valid url with spaces'
-            })
+                url: 'not a valid url with spaces',
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -111,8 +115,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                url: '12345'
-            })
+                url: '12345',
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -128,8 +132,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                url: 12345
-            })
+                url: 12_345,
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -142,14 +146,14 @@ describe('Events creation', () => {
         await generator.createEvent({ url: 'non-unique-url' });
 
         const event = generator.generateEvent({
-            url: 'non-unique-URL'
+            url: 'non-unique-URL',
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -175,8 +179,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(7, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -202,8 +206,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -224,8 +228,8 @@ describe('Events creation', () => {
                 board_approve_deadline: moment().add(4, 'months').toDate(),
                 memberslist_submission_deadline: moment().add(5, 'months').toDate(),
                 participants_list_publish_deadline: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -245,8 +249,8 @@ describe('Events creation', () => {
                 participants_list_publish_deadline: moment().add(4, 'months').toDate(),
                 memberslist_submission_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -266,8 +270,8 @@ describe('Events creation', () => {
                 participants_list_publish_deadline: moment().add(3, 'months').toDate(),
                 memberslist_submission_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -287,8 +291,8 @@ describe('Events creation', () => {
                 participants_list_publish_deadline: moment().subtract(2, 'months').toDate(),
                 memberslist_submission_deadline: moment().subtract(1, 'months').toDate(),
                 starts: moment().add(1, 'months').toDate(),
-                ends: moment().add(2, 'months').toDate()
-            })
+                ends: moment().add(2, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -308,8 +312,8 @@ describe('Events creation', () => {
                 participants_list_publish_deadline: moment().add(5, 'months').toDate(),
                 memberslist_submission_deadline: moment().add(6, 'months').toDate(),
                 starts: moment().add(4, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -334,8 +338,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(3, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 starts: moment().add(5, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -362,8 +366,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -390,8 +394,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -416,8 +420,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -443,8 +447,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(3, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 starts: moment().add(5, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -472,8 +476,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -500,8 +504,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -526,8 +530,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -553,8 +557,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(3, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 starts: moment().add(5, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -581,8 +585,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -609,8 +613,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -635,8 +639,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -662,8 +666,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(3, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 starts: moment().add(5, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -689,8 +693,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(3, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 starts: moment().add(5, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -717,8 +721,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -745,8 +749,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -771,8 +775,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -798,8 +802,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(7, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 starts: moment().add(5, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -827,8 +831,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: null,
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -855,8 +859,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: null,
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -881,8 +885,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: 'test',
                 updated_booklet_publication_deadline: moment().add(5, 'months').toDate(),
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -908,8 +912,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(3, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(7, 'months').toDate(),
                 starts: moment().add(5, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -936,8 +940,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: null,
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -964,8 +968,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: null,
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -990,8 +994,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: 'test',
                 starts: moment().add(6, 'months').toDate(),
-                ends: moment().add(7, 'months').toDate()
-            })
+                ends: moment().add(7, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1017,8 +1021,8 @@ describe('Events creation', () => {
                 booklet_publication_deadline: moment().add(4, 'months').toDate(),
                 updated_booklet_publication_deadline: moment().add(3, 'months').toDate(),
                 starts: moment().add(5, 'months').toDate(),
-                ends: moment().add(6, 'months').toDate()
-            })
+                ends: moment().add(6, 'months').toDate(),
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1033,8 +1037,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: []
-            })
+                questions: [],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1048,8 +1052,8 @@ describe('Events creation', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
                 questions: {},
-                applications: []
-            })
+                applications: [],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1062,8 +1066,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: ['']
-            })
+                questions: [''],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1076,8 +1080,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ description: null })]
-            })
+                questions: [generator.generateQuestionForEvent({ description: null })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1090,8 +1094,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ description: { test: 'test' } })]
-            })
+                questions: [generator.generateQuestionForEvent({ description: { test: 'test' } })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1104,8 +1108,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ required: null })]
-            })
+                questions: [generator.generateQuestionForEvent({ required: null })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1118,8 +1122,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ required: { test: 'test' } })]
-            })
+                questions: [generator.generateQuestionForEvent({ required: { test: 'test' } })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1132,8 +1136,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ values: null, type: 'select' })]
-            })
+                questions: [generator.generateQuestionForEvent({ values: null, type: 'select' })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1146,8 +1150,13 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ values: [{ test: 'test' }], type: 'select' })]
-            })
+                questions: [
+                    generator.generateQuestionForEvent({
+                        values: [{ test: 'test' }],
+                        type: 'select',
+                    }),
+                ],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1160,8 +1169,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ type: null })]
-            })
+                questions: [generator.generateQuestionForEvent({ type: null })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1174,8 +1183,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ type: 'test' })]
-            })
+                questions: [generator.generateQuestionForEvent({ type: 'test' })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1188,8 +1197,8 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ values: [''], type: 'select' })]
-            })
+                questions: [generator.generateQuestionForEvent({ values: [''], type: 'select' })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1202,8 +1211,10 @@ describe('Events creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateEvent({
-                questions: [generator.generateQuestionForEvent({ values: ['test'], type: 'select' })]
-            })
+                questions: [
+                    generator.generateQuestionForEvent({ values: ['test'], type: 'select' }),
+                ],
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -1217,7 +1228,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1233,7 +1244,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1249,7 +1260,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1265,7 +1276,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1281,7 +1292,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1297,7 +1308,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1307,13 +1318,15 @@ describe('Events creation', () => {
     });
 
     it('should return 422 if the locations.position[].position.lat is invalid', async () => {
-        const event = generator.generateEvent({ locations: [{ name: 'test', position: { lat: false, lng: 1 } }] });
+        const event = generator.generateEvent({
+            locations: [{ name: 'test', position: { lat: false, lng: 1 } }],
+        });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1323,13 +1336,15 @@ describe('Events creation', () => {
     });
 
     it('should return 422 if the locations.position[].position.lat is invalid', async () => {
-        const event = generator.generateEvent({ locations: [{ name: 'test', position: { lat: 1, lng: false } }] });
+        const event = generator.generateEvent({
+            locations: [{ name: 'test', position: { lat: 1, lng: false } }],
+        });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1339,13 +1354,15 @@ describe('Events creation', () => {
     });
 
     it('should return 200 if locations is valid', async () => {
-        const event = generator.generateEvent({ locations: [{ name: 'test', position: { lat: 1, lng: 1 } }] });
+        const event = generator.generateEvent({
+            locations: [{ name: 'test', position: { lat: 1, lng: 1 } }],
+        });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -1360,28 +1377,38 @@ describe('Events creation', () => {
             tk.freeze(BEFORE_EVERYTHING);
         });
 
-        test.each(['agora', 'epm', 'spm'])('should let the holder of global:manage_event:%s alone create such an event', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
+        test.each(['agora', 'epm', 'spm'])(
+            'should let the holder of global:manage_event:%s alone create such an event',
+            async (type) => {
+                mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
 
-            const res = await request({
-                path: '/',
-                method: 'POST',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type, ...fixedDates() })
-            });
+                const res = await request({
+                    path: '/',
+                    method: 'POST',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: generator.generateEvent({ type, ...fixedDates() }),
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.type).toEqual(type);
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.type).toEqual(type);
 
-            const eventFromDb = await Event.findByPk(res.body.data.id);
-            expect(eventFromDb.type).toEqual(type);
-        });
+                const eventFromDb = await Event.findByPk(res.body.data.id);
+                expect(eventFromDb.type).toEqual(type);
+            },
+        );
 
         test.each([
             ['agora', ['global:manage_event:epm', 'global:manage_event:spm']],
             ['epm', ['global:manage_event:agora', 'global:manage_event:spm']],
             ['spm', ['global:manage_event:agora', 'global:manage_event:epm']],
-            ['agora', ['global:manage_applications:agora', 'global:manage_incoming:agora', 'global:approve_members:agora']]
+            [
+                'agora',
+                [
+                    'global:manage_applications:agora',
+                    'global:manage_incoming:agora',
+                    'global:approve_members:agora',
+                ],
+            ],
         ])('should refuse a new %s from somebody with %j', async (type, permissions) => {
             mock.mockAll({ mainPermissions: { permissions } });
 
@@ -1389,7 +1416,7 @@ describe('Events creation', () => {
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type, ...fixedDates() })
+                body: generator.generateEvent({ type, ...fixedDates() }),
             });
 
             expect(res.statusCode).toEqual(403);
@@ -1405,23 +1432,34 @@ describe('Events creation', () => {
             ['a type that does not exist', 'conference'],
             ['a type in capitals', 'AGORA'],
             ['no type', undefined],
-            ['null as the type', null]
-        ])('should answer 403 for %s, also to somebody who may create every type', async (description, type) => {
-            mock.mockAll({
-                mainPermissions: { permissions: ['global:manage_event:agora', 'global:manage_event:epm', 'global:manage_event:spm'] }
-            });
+            ['null as the type', null],
+        ])(
+            'should answer 403 for %s, also to somebody who may create every type',
+            async (description, type) => {
+                mock.mockAll({
+                    mainPermissions: {
+                        permissions: [
+                            'global:manage_event:agora',
+                            'global:manage_event:epm',
+                            'global:manage_event:spm',
+                        ],
+                    },
+                });
 
-            const res = await request({
-                path: '/',
-                method: 'POST',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { ...generator.generateEvent(fixedDates()), type }
-            });
+                const res = await request({
+                    path: '/',
+                    method: 'POST',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    body: { ...generator.generateEvent(fixedDates()), type },
+                });
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual('You are not allowed to create events of this type.');
-            expect(await Event.count()).toEqual(0);
-        });
+                expect(res.statusCode).toEqual(403);
+                expect(res.body.message).toEqual(
+                    'You are not allowed to create events of this type.',
+                );
+                expect(await Event.count()).toEqual(0);
+            },
+        );
     });
 
     describe('what the body cannot set', () => {
@@ -1436,7 +1474,11 @@ describe('Events creation', () => {
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type: 'epm', status: 'published', ...fixedDates() })
+                body: generator.generateEvent({
+                    type: 'epm',
+                    status: 'published',
+                    ...fixedDates(),
+                }),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1452,12 +1494,12 @@ describe('Events creation', () => {
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { ...generator.generateEvent({ type: 'epm', ...fixedDates() }), id: 424242 }
+                body: { ...generator.generateEvent({ type: 'epm', ...fixedDates() }), id: 424_242 },
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data.id).not.toEqual(424242);
-            expect(await Event.findByPk(424242)).toEqual(null);
+            expect(res.body.data.id).not.toEqual(424_242);
+            expect(await Event.findByPk(424_242)).toEqual(null);
             expect(await Event.count()).toEqual(1);
         });
     });
@@ -1484,16 +1526,28 @@ describe('Events creation', () => {
             ['a body that is not a number', 'body_id', { body_id: 'abc' }],
             ['null as the body', 'body_id', { body_id: null }],
             ['no questions', 'questions', { questions: [] }],
-            // eslint-disable-next-line no-script-url
-            ['a booklet folder that is a script', 'booklet_folder', { booklet_folder: 'javascript:alert(1)' }],
-            ['a booklet folder on another protocol', 'booklet_folder', { booklet_folder: 'ftp://example.org/booklet' }],
-            ['a booklet folder that is not a link', 'booklet_folder', { booklet_folder: 'not a url' }]
+            [
+                'a booklet folder that is a script',
+                'booklet_folder',
+                // oxlint-disable-next-line no-script-url
+                { booklet_folder: 'javascript:alert(1)' },
+            ],
+            [
+                'a booklet folder on another protocol',
+                'booklet_folder',
+                { booklet_folder: 'ftp://example.org/booklet' },
+            ],
+            [
+                'a booklet folder that is not a link',
+                'booklet_folder',
+                { booklet_folder: 'not a url' },
+            ],
         ])('should refuse an event with %s', async (description, field, values) => {
             const res = await request({
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type: 'epm', ...fixedDates(), ...values })
+                body: generator.generateEvent({ type: 'epm', ...fixedDates(), ...values }),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -1515,13 +1569,13 @@ describe('Events creation', () => {
             'body_id',
             'questions',
             'fee',
-            'url'
+            'url',
         ])('should refuse an event without %s', async (field) => {
             const res = await request({
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: withoutField(field)
+                body: withoutField(field),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -1535,7 +1589,7 @@ describe('Events creation', () => {
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type: 'epm', ...fixedDates(), questions: [null] })
+                body: generator.generateEvent({ type: 'epm', ...fixedDates(), questions: [null] }),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -1548,7 +1602,11 @@ describe('Events creation', () => {
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type: 'epm', ...fixedDates(), booklet_folder: 'https://example.org/booklet' })
+                body: generator.generateEvent({
+                    type: 'epm',
+                    ...fixedDates(),
+                    booklet_folder: 'https://example.org/booklet',
+                }),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1559,23 +1617,47 @@ describe('Events creation', () => {
         // moment are refused everywhere.
         test.each([
             ['the end at the moment of the start', 'ends', { ends: at('starts') }],
-            ['the application period ending at the moment it starts', 'application_period_ends', { application_period_ends: at('application_period_starts') }],
-            ['the application period ending at the moment the event starts', 'application_period_ends', {
-                application_period_ends: at('starts'),
-                board_approve_deadline: at('starts', 1),
-                starts: at('starts'),
-                ends: at('ends')
-            }],
-            ['the board approve deadline at the moment the application period ends', 'board_approve_deadline', { board_approve_deadline: at('application_period_ends') }],
-            ['the board approve deadline at the moment the event starts', 'board_approve_deadline', { board_approve_deadline: at('starts') }],
-            ['the board approve deadline 1 ms after the event starts', 'board_approve_deadline', { board_approve_deadline: at('starts', 1) }],
-            ['the participants list deadline at the moment the event starts', 'participants_list_publish_deadline', { participants_list_publish_deadline: at('starts') }]
+            [
+                'the application period ending at the moment it starts',
+                'application_period_ends',
+                { application_period_ends: at('application_period_starts') },
+            ],
+            [
+                'the application period ending at the moment the event starts',
+                'application_period_ends',
+                {
+                    application_period_ends: at('starts'),
+                    board_approve_deadline: at('starts', 1),
+                    starts: at('starts'),
+                    ends: at('ends'),
+                },
+            ],
+            [
+                'the board approve deadline at the moment the application period ends',
+                'board_approve_deadline',
+                { board_approve_deadline: at('application_period_ends') },
+            ],
+            [
+                'the board approve deadline at the moment the event starts',
+                'board_approve_deadline',
+                { board_approve_deadline: at('starts') },
+            ],
+            [
+                'the board approve deadline 1 ms after the event starts',
+                'board_approve_deadline',
+                { board_approve_deadline: at('starts', 1) },
+            ],
+            [
+                'the participants list deadline at the moment the event starts',
+                'participants_list_publish_deadline',
+                { participants_list_publish_deadline: at('starts') },
+            ],
         ])('should refuse %s', async (description, field, dates) => {
             const res = await request({
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type: 'epm', ...fixedDates(dates) })
+                body: generator.generateEvent({ type: 'epm', ...fixedDates(dates) }),
             });
 
             expect(res.statusCode).toEqual(422);
@@ -1585,17 +1667,35 @@ describe('Events creation', () => {
 
         test.each([
             ['the end 1 ms after the start', { ends: at('starts', 1) }],
-            ['the application period ending 1 ms after it starts', { application_period_ends: at('application_period_starts', 1) }],
-            ['the board approve deadline 1 ms after the application period ends', { board_approve_deadline: at('application_period_ends', 1) }],
-            ['the board approve deadline 1 ms before the event starts', { board_approve_deadline: at('starts', -1) }],
-            ['the participants list deadline 1 ms before the event starts', { participants_list_publish_deadline: at('starts', -1) }],
-            ['the application period ending 1 ms before the event starts', { application_period_ends: at('starts', -2), board_approve_deadline: at('starts', -1) }]
+            [
+                'the application period ending 1 ms after it starts',
+                { application_period_ends: at('application_period_starts', 1) },
+            ],
+            [
+                'the board approve deadline 1 ms after the application period ends',
+                { board_approve_deadline: at('application_period_ends', 1) },
+            ],
+            [
+                'the board approve deadline 1 ms before the event starts',
+                { board_approve_deadline: at('starts', -1) },
+            ],
+            [
+                'the participants list deadline 1 ms before the event starts',
+                { participants_list_publish_deadline: at('starts', -1) },
+            ],
+            [
+                'the application period ending 1 ms before the event starts',
+                {
+                    application_period_ends: at('starts', -2),
+                    board_approve_deadline: at('starts', -1),
+                },
+            ],
         ])('should accept %s', async (description, dates) => {
             const res = await request({
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type: 'epm', ...fixedDates(dates) })
+                body: generator.generateEvent({ type: 'epm', ...fixedDates(dates) }),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1612,12 +1712,13 @@ describe('Events creation', () => {
             tk.freeze(BEFORE_EVERYTHING);
         });
 
-        const create = () => request({
-            path: '/',
-            method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateEvent({ type: 'epm', ...fixedDates() })
-        });
+        const create = () =>
+            request({
+                path: '/',
+                method: 'POST',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body: generator.generateEvent({ type: 'epm', ...fixedDates() }),
+            });
 
         test('should stay empty when the event is created 1 ms before the participants list deadline', async () => {
             tk.freeze(at('participants_list_publish_deadline', -1));
@@ -1633,18 +1734,21 @@ describe('Events creation', () => {
 
         test.each([
             ['exactly at the participants list deadline (inclusive)', 0],
-            ['1 ms after the participants list deadline', 1]
-        ])('should be set to the moment of creation when the event is created %s', async (description, offset) => {
-            const now = at('participants_list_publish_deadline', offset);
-            tk.freeze(now);
+            ['1 ms after the participants list deadline', 1],
+        ])(
+            'should be set to the moment of creation when the event is created %s',
+            async (description, offset) => {
+                const now = at('participants_list_publish_deadline', offset);
+                tk.freeze(now);
 
-            const res = await create();
+                const res = await create();
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.application_status_revealed_at).toEqual(now.toISOString());
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.application_status_revealed_at).toEqual(now.toISOString());
 
-            const eventFromDb = await Event.findByPk(res.body.data.id);
-            expect(eventFromDb.application_status_revealed_at).toEqual(now);
-        });
+                const eventFromDb = await Event.findByPk(res.body.data.id);
+                expect(eventFromDb.application_status_revealed_at).toEqual(now);
+            },
+        );
     });
 });

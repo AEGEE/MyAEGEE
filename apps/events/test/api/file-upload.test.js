@@ -14,7 +14,9 @@ describe('File upload', () => {
     let event;
 
     beforeEach(async () => {
-        event = await generator.createEvent({ organizers: [{ first_name: 'test', last_name: 'test', user_id: user.id }] });
+        event = await generator.createEvent({
+            organizers: [{ first_name: 'test', last_name: 'test', user_id: user.id }],
+        });
         mock.mockAll();
         await startServer();
     });
@@ -28,7 +30,9 @@ describe('File upload', () => {
     });
 
     it('should save the new image even if the old image file cannot be removed', async () => {
-        const unlink = jest.spyOn(fs.promises, 'unlink').mockRejectedValue(new Error('EACCES: permission denied'));
+        const unlink = jest
+            .spyOn(fs.promises, 'unlink')
+            .mockRejectedValue(new Error('EACCES: permission denied'));
         await event.update({ image: 'old-image.png' });
 
         try {
@@ -36,18 +40,22 @@ describe('File upload', () => {
                 path: '/single/' + event.id + '/upload',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                files: { head_image: { path: path.join(__dirname, '..', 'assets', 'valid_image.png') } }
+                files: {
+                    head_image: { path: path.join(__dirname, '..', 'assets', 'valid_image.png') },
+                },
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(unlink).toHaveBeenCalledWith(path.join(config.media_dir, 'headimages', 'old-image.png'));
+            expect(unlink).toHaveBeenCalledWith(
+                path.join(config.media_dir, 'headimages', 'old-image.png'),
+            );
             expect((await Event.findByPk(event.id)).image).toEqual(res.body.data);
         } finally {
             unlink.mockRestore();
         }
     });
 
-    it('should create an upload folder if it doesn\'t exist', async () => {
+    it("should create an upload folder if it doesn't exist", async () => {
         await rimraf(config.media_dir);
 
         await request({
@@ -56,9 +64,9 @@ describe('File upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(fs.existsSync(config.media_dir)).toEqual(true);
@@ -71,9 +79,9 @@ describe('File upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 head_image: {
-                    path: './test/assets/invalid_image.txt'
-                }
-            }
+                    path: './test/assets/invalid_image.txt',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -90,9 +98,9 @@ describe('File upload', () => {
             files: {
                 head_image: {
                     path: './test/assets/invalid_image.txt',
-                    filename: 'image.jpg'
-                }
-            }
+                    filename: 'image.jpg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -101,12 +109,12 @@ describe('File upload', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    it('should fail the \'head_image\' field is not specified', async () => {
+    it("should fail the 'head_image' field is not specified", async () => {
         const res = await request({
             path: '/single/' + event.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: {}
+            files: {},
         });
 
         expect(res.statusCode).toEqual(422);
@@ -115,16 +123,16 @@ describe('File upload', () => {
         expect(res.body.message).toEqual('No head_image is specified.');
     });
 
-    it('should upload a file if it\'s valid', async () => {
+    it("should upload a file if it's valid", async () => {
         const res = await request({
             path: '/single/' + event.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -133,7 +141,14 @@ describe('File upload', () => {
 
         const eventFromDb = await Event.findByPk(event.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', eventFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            eventFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
 
@@ -144,9 +159,9 @@ describe('File upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.jpg'
-                }
-            }
+                    path: './test/assets/valid_image.jpg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -155,7 +170,14 @@ describe('File upload', () => {
 
         const eventFromDb = await Event.findByPk(event.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', eventFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            eventFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
 
@@ -166,9 +188,9 @@ describe('File upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.jpeg'
-                }
-            }
+                    path: './test/assets/valid_image.jpeg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -177,20 +199,27 @@ describe('File upload', () => {
 
         const eventFromDb = await Event.findByPk(event.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', eventFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            eventFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
 
-    it('should upload a file if it\'s valid, but has extension in capital letters', async () => {
+    it("should upload a file if it's valid, but has extension in capital letters", async () => {
         const res = await request({
             path: '/single/' + event.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 head_image: {
-                    path: './test/assets/valid_second_image.PNG'
-                }
-            }
+                    path: './test/assets/valid_second_image.PNG',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -199,7 +228,14 @@ describe('File upload', () => {
 
         const eventFromDb = await Event.findByPk(event.id);
 
-        const imgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', eventFromDb.image);
+        const imgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            eventFromDb.image,
+        );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
 
@@ -211,9 +247,9 @@ describe('File upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -226,25 +262,33 @@ describe('File upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
         expect(res.body).toHaveProperty('message');
 
-        const oldImgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', eventFromDb.image);
+        const oldImgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            eventFromDb.image,
+        );
         expect(fs.existsSync(oldImgPath)).toEqual(false);
     });
 
-    const upload = (eventId, file = './test/assets/valid_image.png', filename = undefined) => request({
-        path: '/single/' + eventId + '/upload',
-        method: 'POST',
-        headers: { 'X-Auth-Token': 'blablabla' },
-        files: { head_image: { path: file, filename } }
-    });
+    const upload = (eventId, file = './test/assets/valid_image.png', filename) =>
+        request({
+            path: '/single/' + eventId + '/upload',
+            method: 'POST',
+            headers: { 'X-Auth-Token': 'blablabla' },
+            files: { head_image: { path: file, filename } },
+        });
     const uploadFolder = path.join(config.media_dir, 'headimages');
 
     it('should save the new image even if the old image file is missing', async () => {
@@ -263,7 +307,9 @@ describe('File upload', () => {
             path: '/single/' + event.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { head_image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' } }
+            files: {
+                head_image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -291,7 +337,7 @@ describe('File upload', () => {
             path: '/single/' + event.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { wrong_field: { path: './test/assets/valid_image.png' } }
+            files: { wrong_field: { path: './test/assets/valid_image.png' } },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -304,7 +350,7 @@ describe('File upload', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {},
-            fields: { some_field: 'value' }
+            fields: { some_field: 'value' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -313,7 +359,9 @@ describe('File upload', () => {
 
     it('should return 403 for a user who is neither an organizer nor a manager', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
-        const notMineEvent = await generator.createEvent({ organizers: [{ first_name: 'test', last_name: 'test', user_id: 333 }] });
+        const notMineEvent = await generator.createEvent({
+            organizers: [{ first_name: 'test', last_name: 'test', user_id: 333 }],
+        });
 
         const res = await upload(notMineEvent.id);
 
@@ -347,7 +395,10 @@ describe('File upload', () => {
     });
 
     it('should allow a manager who is not an organizer to upload an image to a published event', async () => {
-        const notMineEvent = await generator.createEvent({ status: 'published', organizers: [{ first_name: 'test', last_name: 'test', user_id: 333 }] });
+        const notMineEvent = await generator.createEvent({
+            status: 'published',
+            organizers: [{ first_name: 'test', last_name: 'test', user_id: 333 }],
+        });
 
         const res = await upload(notMineEvent.id);
 

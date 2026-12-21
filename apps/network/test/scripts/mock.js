@@ -83,7 +83,10 @@ exports.mockCoreMainPermissions = (options) => {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get('/my_permissions')
-            .reply(200, { success: true, data: options.combined.map((combined) => ({ combined })) });
+            .reply(200, {
+                success: true,
+                data: options.combined.map((combined) => ({ combined })),
+            });
     }
 
     if (options.viewOnly) {
@@ -138,7 +141,10 @@ exports.mockCoreManagePermissions = (options) => {
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .post('/my_permissions')
-        .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-manage-permissions-full.json'));
+        .replyWithFile(
+            200,
+            path.join(__dirname, '..', 'assets', 'core-manage-permissions-full.json'),
+        );
 };
 
 exports.mockCoreBody = (options) => {
@@ -207,8 +213,15 @@ exports.mockCoreMember = (options) => {
             .reply((mockRequest) => {
                 const uri = new URL(mockRequest.url).pathname;
                 const id = Number(uri.split('/').pop());
-                if ((options.notFound || []).includes(id)) return [404, { success: false, message: 'User is not found.' }];
-                if ((options.forbidden || []).includes(id)) return [403, { success: false, message: 'You are not allowed to see this user.' }];
+                if ((options.notFound || []).includes(id)) {
+                    return [404, { success: false, message: 'User is not found.' }];
+                }
+                if ((options.forbidden || []).includes(id)) {
+                    return [
+                        403,
+                        { success: false, message: 'You are not allowed to see this user.' },
+                    ];
+                }
                 return [200, { success: true, data: user }];
             });
     }
@@ -307,7 +320,9 @@ exports.mockAll = (options = {}) => {
     nock.cleanAll();
     const omsCoreStub = exports.mockCore(options.core || {});
     const omsMainPermissionsStub = exports.mockCoreMainPermissions(options.mainPermissions || {});
-    const omsManagePermissionsStub = exports.mockCoreManagePermissions(options.managePermissions || {});
+    const omsManagePermissionsStub = exports.mockCoreManagePermissions(
+        options.managePermissions || {},
+    );
     const omsCoreBodyStub = exports.mockCoreBody(options.body || {});
     const omsCoreMemberStub = exports.mockCoreMember(options.member || {});
     const coreLoginStub = exports.mockCoreLogin(options.login || {});
@@ -322,6 +337,6 @@ exports.mockAll = (options = {}) => {
         omsCoreMemberStub,
         coreLoginStub,
         coreMailsStub,
-        omsMailerStub
+        omsMailerStub,
     };
 };

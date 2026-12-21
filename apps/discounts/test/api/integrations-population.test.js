@@ -27,7 +27,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['first', 'second', 'third']
+            body: ['first', 'second', 'third'],
         });
 
         expect(res.statusCode).toEqual(403);
@@ -40,7 +40,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['first', 'second', 'third']
+            body: ['first', 'second', 'third'],
         });
 
         expect(res.statusCode).toEqual(200);
@@ -58,7 +58,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(400);
@@ -73,7 +73,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: []
+            body: [],
         });
 
         expect(res.statusCode).toEqual(400);
@@ -87,7 +87,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/1337/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['first']
+            body: ['first'],
         });
 
         expect(res.statusCode).toEqual(404);
@@ -101,14 +101,14 @@ describe('Integrations codes population', () => {
         ['a number', ['first', 123]],
         ['an object', ['first', {}]],
         ['null', ['first', null]],
-        ['an array', ['first', ['second']]]
+        ['an array', ['first', ['second']]],
     ])('should fail with 422 and store no codes if a code is %s', async (_, body) => {
         const integration = await generator.createIntegration({ code: 'first' });
         const res = await request({
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body
+            body,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -126,7 +126,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['first', 'a'.repeat(256)]
+            body: ['first', 'a'.repeat(256)],
         });
 
         expect(res.statusCode).toEqual(422);
@@ -143,7 +143,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['a'.repeat(255)]
+            body: ['a'.repeat(255)],
         });
 
         expect(res.statusCode).toEqual(200);
@@ -158,12 +158,15 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['  first  ', '\tsecond\r', 'third code']
+            body: ['  first  ', '\tsecond\r', 'third code'],
         });
 
         expect(res.statusCode).toEqual(200);
 
-        const codesFromDb = await Code.findAll({ where: { integration_id: integration.id }, order: [['id', 'ASC']] });
+        const codesFromDb = await Code.findAll({
+            where: { integration_id: integration.id },
+            order: [['id', 'ASC']],
+        });
         expect(codesFromDb.map((code) => code.value)).toEqual(['first', 'second', 'third code']);
     });
 
@@ -173,7 +176,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: [' ' + 'a'.repeat(255) + ' ']
+            body: [' ' + 'a'.repeat(255) + ' '],
         });
 
         expect(res.statusCode).toEqual(200);
@@ -189,12 +192,15 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['first', 'second', 'first']
+            body: ['first', 'second', 'first'],
         });
 
         expect(res.statusCode).toEqual(200);
 
-        const codesFromDb = await Code.findAll({ where: { integration_id: integration.id }, order: [['id', 'ASC']] });
+        const codesFromDb = await Code.findAll({
+            where: { integration_id: integration.id },
+            order: [['id', 'ASC']],
+        });
         expect(codesFromDb.map((code) => code.value)).toEqual(['first', 'second']);
     });
 
@@ -204,12 +210,15 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['ABC', 'ABC\r', ' ABC ', 'DEF\r']
+            body: ['ABC', 'ABC\r', ' ABC ', 'DEF\r'],
         });
 
         expect(res.statusCode).toEqual(200);
 
-        const codesFromDb = await Code.findAll({ where: { integration_id: integration.id }, order: [['id', 'ASC']] });
+        const codesFromDb = await Code.findAll({
+            where: { integration_id: integration.id },
+            order: [['id', 'ASC']],
+        });
         expect(codesFromDb.map((code) => code.value)).toEqual(['ABC', 'DEF']);
     });
 
@@ -222,14 +231,19 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: [' first\r', 'second', 'third', 'third']
+            body: [' first\r', 'second', 'third', 'third'],
         });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.success).toEqual(false);
-        expect(res.body.message).toEqual('These codes are stored for this integration already: first, third.');
+        expect(res.body.message).toEqual(
+            'These codes are stored for this integration already: first, third.',
+        );
 
-        const codesFromDb = await Code.findAll({ where: { integration_id: integration.id }, order: [['id', 'ASC']] });
+        const codesFromDb = await Code.findAll({
+            where: { integration_id: integration.id },
+            order: [['id', 'ASC']],
+        });
         expect(codesFromDb.map((code) => code.value)).toEqual(['first', 'third']);
     });
 
@@ -242,7 +256,7 @@ describe('Integrations codes population', () => {
             path: '/integrations/' + integration.id + '/codes',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['first']
+            body: ['first'],
         });
 
         expect(res.statusCode).toEqual(200);
@@ -251,12 +265,13 @@ describe('Integrations codes population', () => {
 
     test('should store a code once if two requests add it at the same time', async () => {
         const integration = await generator.createIntegration({ code: 'first' });
-        const add = () => request({
-            path: '/integrations/' + integration.id + '/codes',
-            method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: ['same']
-        });
+        const add = () =>
+            request({
+                path: '/integrations/' + integration.id + '/codes',
+                method: 'POST',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body: ['same'],
+            });
 
         const responses = await Promise.all([add(), add()]);
 

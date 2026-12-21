@@ -22,7 +22,7 @@ module.exports = {
         'published',
         'application_status',
         'created_at',
-        'updated_at'
+        'updated_at',
     ],
     EVENT_FULL_FIELDS: [
         'id',
@@ -67,7 +67,7 @@ module.exports = {
         'application_starts',
         'application_ends',
         'created_at',
-        'updated_at'
+        'updated_at',
     ],
     APPLICATION_FIELD_NAMES: {
         first_name: 'First name',
@@ -91,5 +91,5 @@ module.exports = {
         motivation: 'Motivation',
     },
     EVENT_TYPES: ['regular', 'pilot'],
-    CURRENT_USER_PREFIX: 'me'
+    CURRENT_USER_PREFIX: 'me',
 };

@@ -10,7 +10,7 @@ module.exports.confirmEmail = async (req, res) => {
 
     const confirmation = await MailConfirmation.findOne({
         where: { value: token },
-        include: [User]
+        include: [User],
     });
 
     if (!confirmation) {
@@ -26,6 +26,6 @@ module.exports.confirmEmail = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'Your profile is activated.'
+        message: 'Your profile is activated.',
     });
 };

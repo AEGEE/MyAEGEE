@@ -10,6 +10,8 @@ module.exports = () => {
         process.env.FAKER_SEED = String(Math.floor(Math.random() * 2 ** 31));
     }
 
-    // eslint-disable-next-line no-console
-    console.log(`\nfaker seed: ${process.env.FAKER_SEED} (replay with FAKER_SEED=${process.env.FAKER_SEED})\n`);
+    // oxlint-disable-next-line no-console
+    console.log(
+        `\nfaker seed: ${process.env.FAKER_SEED} (replay with FAKER_SEED=${process.env.FAKER_SEED})\n`,
+    );
 };

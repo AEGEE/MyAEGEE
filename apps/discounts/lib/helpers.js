@@ -1,7 +1,7 @@
 const { CLAIM_BODY_TYPES } = require('./constants');
 
 // The largest Postgres INTEGER, which is the type of the IDs.
-const MAX_ID = 2147483647;
+const MAX_ID = 2_147_483_647;
 
 // Figure out if the value is an integer or a string containing only digits, within the ID range
 exports.isNumber = (value) => {
@@ -25,11 +25,13 @@ const brusselsTimeFormat = new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-    timeZoneName: 'short'
+    timeZoneName: 'short',
 });
 
 const formatBrusselsTime = (date) => {
-    const parts = Object.fromEntries(brusselsTimeFormat.formatToParts(new Date(date)).map(({ type, value }) => [type, value]));
+    const parts = Object.fromEntries(
+        brusselsTimeFormat.formatToParts(new Date(date)).map(({ type, value }) => [type, value]),
+    );
     return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ${parts.timeZoneName}`;
 };
 
@@ -41,8 +43,12 @@ You've claimed the code for the discount, here are the details.<br/>
 Partner: ${integration.name}<br/>
 Code: ${code.value}<br/>
 Claimed on: ${formatBrusselsTime(code.updated_at)}<br/>
-${code.expires_at ? `This code is valid until ${formatBrusselsTime(code.expires_at)}.<br/>
-` : ''}<br/>
+${
+    code.expires_at
+        ? `This code is valid until ${formatBrusselsTime(code.expires_at)}.<br/>
+`
+        : ''
+}<br/>
 ${integration.description}<br/>
 <br/>
 Sincerely yours,<br/>
@@ -56,9 +62,9 @@ exports.canClaimCodes = (user) => {
         return false;
     }
 
-    return user.bodies.some((body) => body
-        && CLAIM_BODY_TYPES.includes(body.type)
-        && body.status !== 'deleted');
+    return user.bodies.some(
+        (body) => body && CLAIM_BODY_TYPES.includes(body.type) && body.status !== 'deleted',
+    );
 };
 
 // A helper to determine if user has permission.
@@ -67,14 +73,17 @@ function hasPermission(permissionsList, combinedPermission) {
         return false;
     }
 
-    return permissionsList.some((permission) => permission
-        && typeof permission.combined === 'string'
-        && permission.combined.endsWith(combinedPermission));
+    return permissionsList.some(
+        (permission) =>
+            permission &&
+            typeof permission.combined === 'string' &&
+            permission.combined.endsWith(combinedPermission),
+    );
 }
 
 exports.getPermissions = (user, corePermissions) => {
     return {
-        manage_discounts: hasPermission(corePermissions, 'manage:discounts')
+        manage_discounts: hasPermission(corePermissions, 'manage:discounts'),
     };
 };
 
@@ -85,10 +94,7 @@ exports.addGaugeData = (gauge, array) => {
 
     // and set it with values
     for (const element of array) {
-        const {
-            value,
-            ...data
-        } = element;
+        const { value, ...data } = element;
 
         gauge.set(data, value);
     }

@@ -27,12 +27,18 @@ const requireBoolean = (res, body, field) => {
 };
 
 function isApplicationBanActive(user) {
-    return user.event_application_ban && new Date(user.event_application_ban.ban_until) > new Date();
+    return (
+        user.event_application_ban && new Date(user.event_application_ban.ban_until) > new Date()
+    );
 }
 
 function canListFutureApplicationsForBan(corePermissions) {
-    return Array.isArray(corePermissions)
-        && corePermissions.some((permission) => permission.combined === 'global:update_application_ban:member');
+    return (
+        Array.isArray(corePermissions) &&
+        corePermissions.some(
+            (permission) => permission.combined === 'global:update_application_ban:member',
+        )
+    );
 }
 
 // Reloads an application after an update, so that the answer has what was stored and not the
@@ -47,7 +53,9 @@ exports.listFutureApplicationsForUser = async (req, res) => {
     // People who manage application bans see everything, people who manage
     // events of some types only see applications for events of those types.
     const canSeeAllTypes = canListFutureApplicationsForBan(req.corePermissions);
-    const managedTypes = Object.keys(req.permissions.manage_event).filter((type) => req.permissions.manage_event[type]);
+    const managedTypes = Object.keys(req.permissions.manage_event).filter(
+        (type) => req.permissions.manage_event[type],
+    );
 
     if (!canSeeAllTypes && managedTypes.length === 0) {
         return errors.makeForbiddenError(res, 'You are not allowed to see future applications.');
@@ -60,18 +68,20 @@ exports.listFutureApplicationsForUser = async (req, res) => {
     const applications = await Application.findAll({
         where: {
             user_id: Number(req.params.user_id),
-            status: { [Sequelize.Op.in]: ['pending', 'accepted'] }
+            status: { [Sequelize.Op.in]: ['pending', 'accepted'] },
         },
-        include: [{
-            model: Event,
-            required: true,
-            where: {
-                starts: { [Sequelize.Op.gt]: new Date() },
-                deleted: false,
-                ...(!canSeeAllTypes && { type: { [Sequelize.Op.in]: managedTypes } })
-            }
-        }],
-        order: [[Event, 'starts', 'ASC']]
+        include: [
+            {
+                model: Event,
+                required: true,
+                where: {
+                    starts: { [Sequelize.Op.gt]: new Date() },
+                    deleted: false,
+                    ...(!canSeeAllTypes && { type: { [Sequelize.Op.in]: managedTypes } }),
+                },
+            },
+        ],
+        order: [[Event, 'starts', 'ASC']],
     });
 
     return res.json({
@@ -83,8 +93,8 @@ exports.listFutureApplicationsForUser = async (req, res) => {
             event_id: application.event.id,
             event_name: application.event.name,
             event_type: application.event.type,
-            event_starts: application.event.starts
-        }))
+            event_starts: application.event.starts,
+        })),
     });
 };
 
@@ -95,7 +105,7 @@ exports.listAllApplications = async (req, res) => {
 
     const applications = await Application.findAll({
         where: { event_id: req.event.id },
-        order: [['created_at', 'ASC']]
+        order: [['created_at', 'ASC']],
     });
 
     return res.json({
@@ -122,7 +132,10 @@ exports.createApplication = async (req, res) => {
     }
 
     if (isApplicationBanActive(req.user)) {
-        return errors.makeForbiddenError(res, 'You are temporarily banned from applying to events.');
+        return errors.makeForbiddenError(
+            res,
+            'You are temporarily banned from applying to events.',
+        );
     }
 
     const body = req.user.bodies.find((b) => b.id === Number(req.body.body_id));
@@ -137,7 +150,7 @@ exports.createApplication = async (req, res) => {
         body_id: body.id,
         body_name: body.name,
         user_id: req.user.id,
-        event_id: req.event.id
+        event_id: req.event.id,
     };
 
     let newApplication;
@@ -153,8 +166,8 @@ exports.createApplication = async (req, res) => {
             template: 'events_applied.html',
             parameters: {
                 application: newApplication,
-                event: req.event
-            }
+                event: req.event,
+            },
         });
     });
 
@@ -179,8 +192,13 @@ exports.updateApplication = async (req, res) => {
     application.last_name = applicant.last_name;
 
     // Only a new body is checked: the applicant may have left the body they applied with.
-    if (application.body_id !== undefined && Number(application.body_id) !== req.application.body_id) {
-        const applicantBody = applicant.bodies.find((body) => body.id === Number(application.body_id));
+    if (
+        application.body_id !== undefined &&
+        Number(application.body_id) !== req.application.body_id
+    ) {
+        const applicantBody = applicant.bodies.find(
+            (body) => body.id === Number(application.body_id),
+        );
         if (!applicantBody) {
             return errors.makeForbiddenError(res, 'The applicant is not a member of this body.');
         }
@@ -200,8 +218,8 @@ exports.updateApplication = async (req, res) => {
             template: 'events_edited.html',
             parameters: {
                 application: req.application,
-                event: req.event
-            }
+                event: req.event,
+            },
         });
     });
 
@@ -216,60 +234,73 @@ exports.updateApplication = async (req, res) => {
 
 exports.setApplicationConfirmed = async (req, res) => {
     if (!req.permissions.set_participants_confirmed) {
-        return errors.makeForbiddenError(res, 'You don\'t have permissions to change this application.');
+        return errors.makeForbiddenError(
+            res,
+            "You don't have permissions to change this application.",
+        );
     }
 
     if (!requireBoolean(res, req.body, 'confirmed')) {
-        return undefined;
+        return;
     }
 
     const dbResult = await req.application.update(
         { confirmed: req.body.confirmed },
-        { returning: ['*'] }
+        { returning: ['*'] },
     );
 
     return res.json({
         success: true,
-        data: dbResult
+        data: dbResult,
     });
 };
 
 exports.setApplicationAttended = async (req, res) => {
     if (!req.permissions.set_participants_attended) {
-        return errors.makeForbiddenError(res, 'You don\'t have permissions to change this application.');
+        return errors.makeForbiddenError(
+            res,
+            "You don't have permissions to change this application.",
+        );
     }
 
     if (!requireBoolean(res, req.body, 'attended')) {
-        return undefined;
+        return;
     }
 
     const dbResult = await req.application.update(
         { attended: req.body.attended },
-        { returning: ['*'] }
+        { returning: ['*'] },
     );
 
     return res.json({
         success: true,
-        data: dbResult
+        data: dbResult,
     });
 };
 
 exports.setApplicationStatus = async (req, res) => {
     // Check user permissions
     if (!req.permissions.approve_participants) {
-        return errors.makeForbiddenError(res, 'You are not allowed to accept or reject participants');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to accept or reject participants',
+        );
     }
 
     // Without this, a missing status changed nothing and a null one failed in Postgres.
     if (!APPLICATION_STATUSES.includes(req.body.status)) {
-        return helpers.makeFieldError(res, 'status', `The status should be one of: ${APPLICATION_STATUSES.join(', ')}.`);
+        return helpers.makeFieldError(
+            res,
+            'status',
+            `The status should be one of: ${APPLICATION_STATUSES.join(', ')}.`,
+        );
     }
 
     await req.application.update({ status: req.body.status });
 
     return res.json({
         success: true,
-        data: req.application
+        data: req.application,
     });
 };
 
@@ -280,7 +311,11 @@ exports.setApplicationComment = async (req, res) => {
     }
 
     if (typeof req.body.board_comment !== 'string' && req.body.board_comment !== null) {
-        return helpers.makeFieldError(res, 'board_comment', 'board_comment should be a text or null.');
+        return helpers.makeFieldError(
+            res,
+            'board_comment',
+            'board_comment should be a text or null.',
+        );
     }
 
     // Save changes
@@ -288,7 +323,7 @@ exports.setApplicationComment = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.application
+        data: req.application,
     });
 };
 
@@ -305,14 +340,15 @@ exports.exportAll = async (req, res) => {
 
     // One service login for all applicants.
     const adminToken = applications.length > 0 ? await core.getAdminToken() : null;
-    applications = await Promise.all(applications
-        .map(async (application) => {
+    applications = await Promise.all(
+        applications.map(async (application) => {
             const user = await core.fetchApplicationUser(application.user_id, adminToken);
 
             application.dataValues.notification_email = user.notification_email;
 
             return application;
-        }));
+        }),
+    );
 
     const resultArray = applications
         .map((application) => application.toJSON())
@@ -324,14 +360,14 @@ exports.exportAll = async (req, res) => {
     const resultBuffer = xlsx.build([
         {
             name: 'Application stats',
-            data: [
-                headers,
-                ...resultArray
-            ]
-        }
+            data: [headers, ...resultArray],
+        },
     ]);
 
-    res.setHeader('Content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader(
+        'Content-type',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
     res.setHeader('Content-disposition', 'attachment; filename=stats.xlsx');
 
     return res.send(resultBuffer);

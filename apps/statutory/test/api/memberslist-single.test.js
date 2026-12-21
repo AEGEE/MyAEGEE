@@ -23,14 +23,18 @@ describe('Memberslist displaying', () => {
     });
 
     test('should fail if user has no permissions at all', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true }, memberslistPermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { noPermissions: true },
+            approvePermissions: { noPermissions: true },
+            memberslistPermissions: { noPermissions: true },
+        });
 
         const event = await generator.createEvent({ type: 'agora' });
         await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -47,7 +51,7 @@ describe('Memberslist displaying', () => {
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -80,7 +84,7 @@ describe('Memberslist displaying', () => {
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -89,14 +93,17 @@ describe('Memberslist displaying', () => {
     });
 
     test('should fail to view memberslist if user has only approve_members but not manage_memberslist', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true }, memberslistPermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { noPermissions: true },
+            memberslistPermissions: { noPermissions: true },
+        });
 
         const event = await generator.createEvent({ type: 'agora' });
         await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -105,14 +112,17 @@ describe('Memberslist displaying', () => {
     });
 
     test('should succeed to view memberslist if user has manage_memberslist but not approve_members', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { noPermissions: true },
+            approvePermissions: { noPermissions: true },
+        });
 
         const event = await generator.createEvent({ type: 'agora' });
         await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -120,28 +130,28 @@ describe('Memberslist displaying', () => {
         expect(res.body).toHaveProperty('data');
     });
 
-    test.each([
-        'global:manage_memberslist:agora',
-        'global:see_memberslists:agora'
-    ])('lets a holder of %s alone see the members list of any body', async (permission) => {
-        mock.mockAll({
-            mainPermissions: { permissions: [permission] },
-            approvePermissions: { noPermissions: true },
-            memberslistPermissions: { noPermissions: true }
-        });
+    test.each(['global:manage_memberslist:agora', 'global:see_memberslists:agora'])(
+        'lets a holder of %s alone see the members list of any body',
+        async (permission) => {
+            mock.mockAll({
+                mainPermissions: { permissions: [permission] },
+                approvePermissions: { noPermissions: true },
+                memberslistPermissions: { noPermissions: true },
+            });
 
-        const event = await generator.createEvent({ type: 'agora' });
-        await generator.createMembersList({ body_id: 1337 }, event);
-        const res = await request({
-            path: '/events/' + event.id + '/memberslists/1337',
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+            const event = await generator.createEvent({ type: 'agora' });
+            await generator.createMembersList({ body_id: 1337 }, event);
+            const res = await request({
+                path: '/events/' + event.id + '/memberslists/1337',
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.data.body_id).toEqual(1337);
-        expect(res.body.data.event_id).toEqual(event.id);
-    });
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.body_id).toEqual(1337);
+            expect(res.body.data.event_id).toEqual(event.id);
+        },
+    );
 
     test('refuses the members list of another body to the board of a local with the permissions for another event type', async () => {
         // The default mocks make the caller a board member of their first body, not of body 1337.
@@ -152,9 +162,9 @@ describe('Memberslist displaying', () => {
                     'global:see_memberslists:epm',
                     'global:see_missing_memberslists:agora',
                     'global:see_memberslists_without_fee:agora',
-                    'global:set_memberslists_fee_paid:agora'
-                ]
-            }
+                    'global:set_memberslists_fee_paid:agora',
+                ],
+            },
         });
 
         const event = await generator.createEvent({ type: 'agora' });
@@ -162,11 +172,14 @@ describe('Memberslist displaying', () => {
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
-        expect(res.body).toEqual({ success: false, message: 'You are not allowed to see this memberslist.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'You are not allowed to see this memberslist.',
+        });
     });
 
     test('shows the board of a local its members list of this Agora, not the one of another Agora', async () => {
@@ -179,7 +192,7 @@ describe('Memberslist displaying', () => {
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -192,7 +205,7 @@ describe('Memberslist displaying', () => {
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337abc',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -207,7 +220,7 @@ describe('Memberslist displaying', () => {
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -220,7 +233,7 @@ describe('Memberslist displaying', () => {
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -234,7 +247,7 @@ describe('Memberslist displaying', () => {
         const res = await request({
             path: '/events/' + event.id + '/memberslists/invalid',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);

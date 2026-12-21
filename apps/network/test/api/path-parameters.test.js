@@ -14,11 +14,23 @@ const operations = listOperations(spec);
 
 const notFoundRows = operations
     .filter((op) => op.statuses.includes('404'))
-    .flatMap((op) => (table.lookups[op.operationId] || []).map((param) => [`${op.method} ${op.template} with an unknown ${param}`, op, param]));
+    .flatMap((op) =>
+        (table.lookups[op.operationId] || []).map((param) => [
+            `${op.method} ${op.template} with an unknown ${param}`,
+            op,
+            param,
+        ]),
+    );
 
 const badRequestRows = operations
     .filter((op) => op.statuses.includes('400'))
-    .flatMap((op) => op.pathParams.map((param) => [`${op.method} ${op.template} with a non-numeric ${param}`, op, param]));
+    .flatMap((op) =>
+        op.pathParams.map((param) => [
+            `${op.method} ${op.template} with a non-numeric ${param}`,
+            op,
+            param,
+        ]),
+    );
 
 describe('Path parameters', () => {
     let sendMailSpy;
@@ -66,13 +78,18 @@ describe('Path parameters', () => {
             method: op.method,
             path: table.paths[op.operationId](fixtures, { [param]: table.NONEXISTENT_ID }),
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: table.bodies[op.operationId]
+            body: table.bodies[op.operationId],
         });
 
         expect(res.statusCode).toEqual(404);
-        expect(res.body).toEqual({ success: false, message: table.notFoundMessages[op.operationId] });
+        expect(res.body).toEqual({
+            success: false,
+            message: table.notFoundMessages[op.operationId],
+        });
         expect(sendMailSpy).not.toHaveBeenCalled();
-        if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
+        if (table.unchanged[op.operationId]) {
+            await table.unchanged[op.operationId](fixtures);
+        }
     });
 
     test.each(badRequestRows)('%s answers 400', async (_, op, param) => {
@@ -82,12 +99,14 @@ describe('Path parameters', () => {
             method: op.method,
             path: table.paths[op.operationId](fixtures, { [param]: 'abc' }),
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: table.bodies[op.operationId]
+            body: table.bodies[op.operationId],
         });
 
         expect(res.statusCode).toEqual(400);
         expect(res.body.success).toEqual(false);
         expect(sendMailSpy).not.toHaveBeenCalled();
-        if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
+        if (table.unchanged[op.operationId]) {
+            await table.unchanged[op.operationId](fixtures);
+        }
     });
 });

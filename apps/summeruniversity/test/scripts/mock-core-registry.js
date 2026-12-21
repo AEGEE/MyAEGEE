@@ -64,7 +64,7 @@ const intercept = (baseUrl, method, endpoint, options, defaultReply) => {
         return interceptor.replyWithFile(200, asset('oms-core-empty.json'));
     }
 
-    if (typeof options.data !== 'undefined') {
+    if (options.data !== undefined) {
         return interceptor.reply(200, { success: true, data: options.data });
     }
 
@@ -73,22 +73,27 @@ const intercept = (baseUrl, method, endpoint, options, defaultReply) => {
 
 // Converts a list of combined permissions (e.g. 'global:apply:summeruniversity')
 // to the format returned by core's GET /my_permissions.
-exports.permissionsList = (combinedList) => combinedList.map((combined, index) => {
-    const [scope, action, object] = combined.split(':');
-    return { id: index + 1, scope, action, object, combined, filters: [] };
-});
+exports.permissionsList = (combinedList) =>
+    combinedList.map((combined, index) => {
+        const [scope, action, object] = combined.split(':');
+        return { id: index + 1, scope, action, object, combined, filters: [] };
+    });
 
 exports.mockCore = (options) => {
     if (options.notSuperadmin) {
-        return intercept(coreUrl, 'get', '/members/me', {}, (i) => i.replyWithFile(200, asset('oms-core-valid-not-superadmin.json')));
+        return intercept(coreUrl, 'get', '/members/me', {}, (i) =>
+            i.replyWithFile(200, asset('oms-core-valid-not-superadmin.json')),
+        );
     }
 
     if (options.eventApplicationBanned) {
         return intercept(coreUrl, 'get', '/members/me', {
             data: {
                 ...regularUser,
-                event_application_ban: { ban_until: new Date(Date.now() + 10 * 365 * 24 * 60 * 60 * 1000) }
-            }
+                event_application_ban: {
+                    ban_until: new Date(Date.now() + 10 * 365 * 24 * 60 * 60 * 1000),
+                },
+            },
         });
     }
 
@@ -96,12 +101,14 @@ exports.mockCore = (options) => {
         return intercept(coreUrl, 'get', '/members/me', {
             data: {
                 ...regularUser,
-                event_application_ban: { ban_until: new Date(Date.now() - 24 * 60 * 60 * 1000) }
-            }
+                event_application_ban: { ban_until: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+            },
         });
     }
 
-    return intercept(coreUrl, 'get', '/members/me', options, (i) => i.replyWithFile(200, asset('oms-core-valid.json')));
+    return intercept(coreUrl, 'get', '/members/me', options, (i) =>
+        i.replyWithFile(200, asset('oms-core-valid.json')),
+    );
 };
 
 // GET /my_permissions: the global permissions of the user.
@@ -110,39 +117,57 @@ exports.mockCoreMainPermissions = (options) => {
     const opts = Array.isArray(options.permissions)
         ? { data: exports.permissionsList(options.permissions) }
         : options;
-    return intercept(coreUrl, 'get', '/my_permissions', opts, (i) => i.replyWithFile(200, asset('oms-core-permissions-full.json')));
+    return intercept(coreUrl, 'get', '/my_permissions', opts, (i) =>
+        i.replyWithFile(200, asset('oms-core-permissions-full.json')),
+    );
 };
 
 // POST /my_permissions: the bodies where the user has approve_members:summeruniversity.
-exports.mockCoreApprovePermissions = (options) => intercept(coreUrl, 'post', '/my_permissions', options, (i) => i.replyWithFile(200, asset('oms-core-approve-permissions-full.json')));
+exports.mockCoreApprovePermissions = (options) =>
+    intercept(coreUrl, 'post', '/my_permissions', options, (i) =>
+        i.replyWithFile(200, asset('oms-core-approve-permissions-full.json')),
+    );
 
 // GET /members/:id
 // Pass `bodiesById: { [userId]: [bodyId, ...] }` to reply with the requested user and these
 // bodies (users that aren't listed keep the bodies of the default user).
 exports.mockCoreMember = (options) => {
     if (options.bodiesById) {
-        return nock(coreUrl).persist().get(/^\/members\/[0-9]+/).query(true)
+        return nock(coreUrl)
+            .persist()
+            .get(/^\/members\/[0-9]+/)
+            .query(true)
             .reply((mockRequest) => {
                 const uri = new URL(mockRequest.url).pathname;
                 const id = Number(uri.match(/^\/members\/([0-9]+)/)[1]);
                 const bodyIds = options.bodiesById[id];
-                const bodies = bodyIds ? bodyIds.map((bodyId) => ({ ...body, id: bodyId })) : regularUser.bodies;
+                const bodies = bodyIds
+                    ? bodyIds.map((bodyId) => ({ ...body, id: bodyId }))
+                    : regularUser.bodies;
                 return [200, { success: true, data: { ...regularUser, id, bodies } }];
             });
     }
 
-    return intercept(coreUrl, 'get', /^\/members\/[0-9]+/, options, (i) => i.reply(200, { success: true, data: regularUser }));
+    return intercept(coreUrl, 'get', /^\/members\/[0-9]+/, options, (i) =>
+        i.reply(200, { success: true, data: regularUser }),
+    );
 };
 
 // GET /bodies/:id/members - board members to notify about applications.
 // Registered before the generic /bodies/:id mock so that nock matches it first.
-exports.mockCoreBodyMembers = (options) => intercept(coreUrl, 'get', /^\/bodies\/[0-9]+\/members/, options, (i) => i.replyWithFile(200, asset('oms-core-body-members.json')));
+exports.mockCoreBodyMembers = (options) =>
+    intercept(coreUrl, 'get', /^\/bodies\/[0-9]+\/members/, options, (i) =>
+        i.replyWithFile(200, asset('oms-core-body-members.json')),
+    );
 
 // GET /bodies/:id
 // Pass `echoId: true` to reply with the requested body id instead of the default body's.
 exports.mockCoreBody = (options) => {
     if (options.echoId) {
-        return nock(coreUrl).persist().get(/^\/bodies\/[0-9]+$/).query(true)
+        return nock(coreUrl)
+            .persist()
+            .get(/^\/bodies\/[0-9]+$/)
+            .query(true)
             .reply((mockRequest) => {
                 const uri = new URL(mockRequest.url).pathname;
                 const id = Number(uri.match(/^\/bodies\/([0-9]+)/)[1]);
@@ -150,13 +175,19 @@ exports.mockCoreBody = (options) => {
             });
     }
 
-    return intercept(coreUrl, 'get', /^\/bodies\/[0-9]+$/, options, (i) => i.reply(200, { success: true, data: body }));
+    return intercept(coreUrl, 'get', /^\/bodies\/[0-9]+$/, options, (i) =>
+        i.reply(200, { success: true, data: body }),
+    );
 };
 
 // POST /login - used to get the admin token.
-exports.mockCoreLogin = (options) => intercept(coreUrl, 'post', '/login', options, (i) => i.reply(200, { success: true, access_token: '1', refresh_token: '1' }));
+exports.mockCoreLogin = (options) =>
+    intercept(coreUrl, 'post', '/login', options, (i) =>
+        i.reply(200, { success: true, access_token: '1', refresh_token: '1' }),
+    );
 
-exports.mockMailer = (options) => intercept(mailerUrl, 'post', '/', options, (i) => i.reply(200, { success: true }));
+exports.mockMailer = (options) =>
+    intercept(mailerUrl, 'post', '/', options, (i) => i.reply(200, { success: true }));
 
 exports.mockAll = (options = {}) => {
     nock.cleanAll();
@@ -164,12 +195,14 @@ exports.mockAll = (options = {}) => {
     return {
         omscoreStub: exports.mockCore(options.core || {}),
         omsMainPermissionsStub: exports.mockCoreMainPermissions(options.mainPermissions || {}),
-        omsApprovePermissionsStub: exports.mockCoreApprovePermissions(options.approvePermissions || {}),
+        omsApprovePermissionsStub: exports.mockCoreApprovePermissions(
+            options.approvePermissions || {},
+        ),
         omsCoreMemberStub: exports.mockCoreMember(options.member || {}),
         omsCoreBodyMembersStub: exports.mockCoreBodyMembers(options.bodyMembers || {}),
         omsCoreBodyStub: exports.mockCoreBody(options.body || {}),
         omsCoreLoginStub: exports.mockCoreLogin(options.login || {}),
-        omsMailerStub: exports.mockMailer(options.mailer || {})
+        omsMailerStub: exports.mockMailer(options.mailer || {}),
     };
 };
 
@@ -183,6 +216,8 @@ exports.captureRequests = (stub) => {
 // Collects the bodies of all the mails sent through the given mailer stub.
 exports.captureMails = (mailerStub) => {
     const mails = [];
-    mailerStub.on('request', (req, interceptor, requestBody) => mails.push(JSON.parse(requestBody)));
+    mailerStub.on('request', (req, interceptor, requestBody) =>
+        mails.push(JSON.parse(requestBody)),
+    );
     return mails;
 };

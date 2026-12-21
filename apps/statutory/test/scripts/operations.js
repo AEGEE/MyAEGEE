@@ -46,7 +46,7 @@ exports.ALL_PERMISSIONS = [
     'global:manage_question_lines:agora',
     'global:see_question_lines:agora',
     'global:see_background_tasks:statutory',
-    'global:update_application_ban:member'
+    'global:update_application_ban:member',
 ];
 
 const image = () => ({ files: { image: { path: './test/assets/valid_image.png' } } });
@@ -55,14 +55,24 @@ const image = () => ({ files: { image: { path: './test/assets/valid_image.png' }
 // operation accepts from a caller who may use it. Operations without an entry take none.
 const requests = {
     createEvent: () => ({ body: generator.generateEvent({ type: 'agora' }) }),
-    setPaxLimit: (fixtures) => ({ body: { body_id: fixtures.body.id, delegate: 3, envoy: 0, observer: 0, visitor: 10 } }),
+    setPaxLimit: (fixtures) => ({
+        body: { body_id: fixtures.body.id, delegate: 3, envoy: 0, observer: 0, visitor: 10 },
+    }),
     updateEvent: () => ({ body: { name: 'A new name' } }),
     setEventStatus: () => ({ body: { status: 'draft' } }),
     uploadEventImage: image,
-    submitApplication: (fixtures) => ({ body: generator.generateApplication({ body_id: fixtures.body.id }, fixtures.event) }),
+    submitApplication: (fixtures) => ({
+        body: generator.generateApplication({ body_id: fixtures.body.id }, fixtures.event),
+    }),
     exportApplications: () => ({ query: { select: ['first_name', 'last_name'] } }),
     setBoardviewApplications: (fixtures) => ({
-        body: [{ user_id: fixtures.application.user_id, participant_type: 'delegate', participant_order: 1 }]
+        body: [
+            {
+                user_id: fixtures.application.user_id,
+                participant_type: 'delegate',
+                participant_order: 1,
+            },
+        ],
     }),
     setApplicationCancelled: () => ({ body: { cancelled: true } }),
     setApplicationAttended: () => ({ body: { attended: true } }),
@@ -74,7 +84,9 @@ const requests = {
     setApplicationStatus: () => ({ body: { status: 'accepted' } }),
     setApplicationBoard: () => ({ body: { board_comment: 'A new comment' } }),
     updateApplication: () => ({ body: { nationality: 'A new nationality' } }),
-    uploadMemberslist: () => ({ body: { currency: 'EU', members: [generator.generateMembersListMember()] } }),
+    uploadMemberslist: () => ({
+        body: { currency: 'EU', members: [generator.generateMembersListMember()] },
+    }),
     setMemberslistFeePaid: () => ({ body: { fee_paid: 10 } }),
     sendMassMail: () => ({ body: { subject: 'A subject', text: 'Dear {first_name}' } }),
     createPosition: () => ({ body: generator.generatePosition() }),
@@ -85,13 +97,15 @@ const requests = {
     updateQuestionLine: () => ({ body: { name: 'A new name' } }),
     submitQuestion: () => ({ body: generator.generateQuestion() }),
     updateQuestion: () => ({ body: generator.generateQuestion() }),
-    submitCandidature: (fixtures) => ({ body: generator.generateCandidate({ body_id: fixtures.body.id }) }),
+    submitCandidature: (fixtures) => ({
+        body: generator.generateCandidate({ body_id: fixtures.body.id }),
+    }),
     updateCandidature: () => ({ body: { first_name: 'A new name' } }),
     uploadCandidateImage: image,
     setCandidatureStatus: () => ({ body: { status: 'approved' } }),
     createPlenary: () => ({ body: generator.generatePlenary() }),
     updatePlenary: () => ({ body: { name: 'A new name' } }),
-    markPlenaryAttendance: (fixtures) => ({ body: { application_id: fixtures.application.id } })
+    markPlenaryAttendance: (fixtures) => ({ body: { application_id: fixtures.application.id } }),
 };
 
 // One of everything a path can name, around a published Agora that is open for
@@ -113,34 +127,46 @@ exports.createFixtures = async () => {
         participants_list_publish_deadline: moment().add(3, 'weeks').toDate(),
         memberslist_submission_deadline: moment().add(4, 'weeks').toDate(),
         starts: moment().add(3, 'months').toDate(),
-        ends: moment().add(3, 'months').add(5, 'days').toDate()
+        ends: moment().add(3, 'months').add(5, 'days').toDate(),
     });
-    const application = await generator.createApplication({
-        user_id: regularUser.id,
-        body_id: body.id,
-        status: 'accepted',
-        confirmed: true,
-        participant_type: 'delegate',
-        participant_order: 1
-    }, event);
+    const application = await generator.createApplication(
+        {
+            user_id: regularUser.id,
+            body_id: body.id,
+            status: 'accepted',
+            confirmed: true,
+            participant_type: 'delegate',
+            participant_order: 1,
+        },
+        event,
+    );
     await generator.createMembersList({ body_id: body.id }, event);
     await generator.createPaxLimit({ body_id: body.id, event_type: 'agora' });
 
-    const position = await generator.createPosition({
-        starts: moment().subtract(1, 'week').toDate(),
-        ends: moment().add(1, 'week').toDate()
-    }, event);
+    const position = await generator.createPosition(
+        {
+            starts: moment().subtract(1, 'week').toDate(),
+            ends: moment().add(1, 'week').toDate(),
+        },
+        event,
+    );
     const candidate = await generator.createCandidate({ body_id: body.id }, position);
 
     // The statistics export names a sheet after each plenary, and a sheet name is short.
-    const plenary = await generator.createPlenary({
-        name: 'Opening plenary',
-        starts: moment().subtract(1, 'hour').toDate(),
-        ends: moment().add(1, 'hour').toDate()
-    }, event);
+    const plenary = await generator.createPlenary(
+        {
+            name: 'Opening plenary',
+            starts: moment().subtract(1, 'hour').toDate(),
+            ends: moment().add(1, 'hour').toDate(),
+        },
+        event,
+    );
 
     const questionLine = await generator.createQuestionLine({}, event);
-    const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+    const question = await generator.createQuestion(
+        { application_id: application.id },
+        questionLine,
+    );
 
     return {
         event,
@@ -159,15 +185,17 @@ exports.createFixtures = async () => {
             image: 'image',
             plenary_id: plenary.id,
             question_line_id: questionLine.id,
-            question_id: question.id
-        }
+            question_id: question.id,
+        },
     };
 };
 
 // The path of an operation with the values of the fixtures, some of them replaced.
 exports.pathFor = (operation, fixtures, pathValues = {}) => {
     const values = { ...fixtures.pathValues, ...pathValues };
-    return operation.template.replace(/\{(\w+)\}/g, (_, name) => encodeURIComponent(values[name]));
+    return operation.template.replaceAll(/\{(\w+)\}/g, (_, name) =>
+        encodeURIComponent(values[name]),
+    );
 };
 
 // What the valid request of an operation sends besides its path.
@@ -177,14 +205,20 @@ exports.validRequestOf = (operation, fixtures) => {
 };
 
 // Sends the valid request of an operation, with some path values replaced.
-exports.requestFor = (operation, fixtures, { pathValues = {}, headers = { 'X-Auth-Token': 'blablabla' } } = {}) => {
+exports.requestFor = (
+    operation,
+    fixtures,
+    { pathValues = {}, headers = { 'X-Auth-Token': 'blablabla' } } = {},
+) => {
     const values = { ...fixtures.pathValues, ...pathValues };
     const build = requests[operation.operationId];
 
     return request({
-        path: operation.template.replace(/\{(\w+)\}/g, (_, name) => encodeURIComponent(values[name])),
+        path: operation.template.replaceAll(/\{(\w+)\}/g, (_, name) =>
+            encodeURIComponent(values[name]),
+        ),
         method: operation.method,
         headers,
-        ...(build ? build(fixtures) : {})
+        ...(build ? build(fixtures) : {}),
     });
 };

@@ -20,12 +20,19 @@ const ERROR_RESPONSE = {
     type: 'object',
     additionalProperties: false,
     required: ['success', 'message'],
-    properties: { success: { const: false }, message: { type: 'string' } }
+    properties: { success: { const: false }, message: { type: 'string' } },
 };
 
 // A minimal OpenAPI 3.1 document with one operation, GET /x, whose 200 response has
 // the given JSON schema (or the given content), for specs that break one rule each.
-function minimalSpec({ schema, content, responses, schemas = {}, operation = {}, extra = {} } = {}) {
+function minimalSpec({
+    schema,
+    content,
+    responses,
+    schemas = {},
+    operation = {},
+    extra = {},
+} = {}) {
     return {
         openapi: '3.1.1',
         info: { title: 'x', version: '1' },
@@ -34,14 +41,17 @@ function minimalSpec({ schema, content, responses, schemas = {}, operation = {},
                 get: {
                     operationId: 'getX',
                     responses: responses || {
-                        200: { description: 'ok', content: content || { 'application/json': { schema } } }
+                        200: {
+                            description: 'ok',
+                            content: content || { 'application/json': { schema } },
+                        },
                     },
-                    ...operation
-                }
-            }
+                    ...operation,
+                },
+            },
         },
         components: { schemas: { ErrorResponse: ERROR_RESPONSE, ...schemas } },
-        ...extra
+        ...extra,
     };
 }
 
@@ -52,4 +62,13 @@ function writeSpec(spec) {
     return dir;
 }
 
-module.exports = { ERROR_RESPONSE, REPO_ROOT, REQUIRE_FROM, FIXTURES, requireFromService, tmpDir, minimalSpec, writeSpec };
+module.exports = {
+    ERROR_RESPONSE,
+    REPO_ROOT,
+    REQUIRE_FROM,
+    FIXTURES,
+    requireFromService,
+    tmpDir,
+    minimalSpec,
+    writeSpec,
+};

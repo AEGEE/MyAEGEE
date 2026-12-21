@@ -33,7 +33,7 @@ describe('Question line edition', () => {
             path: '/events/' + event.id + '/question-lines/' + questionLine.id,
             method: 'PUT',
             body: { name: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -51,7 +51,7 @@ describe('Question line edition', () => {
             path: '/events/' + event.id + '/question-lines/1337',
             method: 'PUT',
             body: { name: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -68,7 +68,7 @@ describe('Question line edition', () => {
             path: '/events/' + event.id + '/question-lines/NaN',
             method: 'PUT',
             body: { name: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -77,7 +77,7 @@ describe('Question line edition', () => {
         expect(res.body).not.toHaveProperty('data');
     });
 
-    test('should succeed if everything\'s okay', async () => {
+    test("should succeed if everything's okay", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const questionLine = await generator.createQuestionLine({}, event);
 
@@ -85,7 +85,7 @@ describe('Question line edition', () => {
             path: '/events/' + event.id + '/question-lines/' + questionLine.id,
             method: 'PUT',
             body: { name: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -103,7 +103,7 @@ describe('Question line edition', () => {
             path: '/events/' + event.id + '/question-lines/' + questionLine.id,
             method: 'PUT',
             body: { name: null },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -114,29 +114,53 @@ describe('Question line edition', () => {
     });
 
     describe('who may rename a question line', () => {
-        const rename = (event, questionLine, body = { name: 'New name' }) => request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id,
-            method: 'PUT',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const rename = (event, questionLine, body = { name: 'New name' }) =>
+            request({
+                path: '/events/' + event.id + '/question-lines/' + questionLine.id,
+                method: 'PUT',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        test.each(['agora', 'epm', 'spm'])('lets a holder of global:manage_question_lines:%s alone rename one of an event of that type', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: [`global:manage_question_lines:${type}`] } });
-            const event = await generator.createEvent({ type, applications: [] });
-            const questionLine = await generator.createQuestionLine({ name: 'Old name' }, event);
+        test.each(['agora', 'epm', 'spm'])(
+            'lets a holder of global:manage_question_lines:%s alone rename one of an event of that type',
+            async (type) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: [`global:manage_question_lines:${type}`] },
+                });
+                const event = await generator.createEvent({ type, applications: [] });
+                const questionLine = await generator.createQuestionLine(
+                    { name: 'Old name' },
+                    event,
+                );
 
-            const res = await rename(event, questionLine);
+                const res = await rename(event, questionLine);
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toMatchObject({ id: questionLine.id, event_id: event.id, name: 'New name', status: 'open' });
-            expect((await QuestionLine.findByPk(questionLine.id)).name).toEqual('New name');
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data).toMatchObject({
+                    id: questionLine.id,
+                    event_id: event.id,
+                    name: 'New name',
+                    status: 'open',
+                });
+                expect((await QuestionLine.findByPk(questionLine.id)).name).toEqual('New name');
+            },
+        );
 
         test.each([
-            ['the permission for another event type', ['global:manage_question_lines:epm', 'global:manage_question_lines:spm']],
+            [
+                'the permission for another event type',
+                ['global:manage_question_lines:epm', 'global:manage_question_lines:spm'],
+            ],
             ['the permission to see question lines', ['global:see_question_lines:agora']],
-            ['the other permissions for an Agora', ['global:manage_event:agora', 'global:manage_applications:agora', 'global:manage_plenaries:agora']]
+            [
+                'the other permissions for an Agora',
+                [
+                    'global:manage_event:agora',
+                    'global:manage_applications:agora',
+                    'global:manage_plenaries:agora',
+                ],
+            ],
         ])('refuses %s and changes nothing', async (description, permissions) => {
             mock.mockAll({ mainPermissions: { permissions } });
             const event = await generator.createEvent({ type: 'agora', applications: [] });
@@ -145,7 +169,10 @@ describe('Question line edition', () => {
             const res = await rename(event, questionLine);
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({ success: false, message: 'You cannot manage question lines.' });
+            expect(res.body).toEqual({
+                success: false,
+                message: 'You cannot manage question lines.',
+            });
             expect((await QuestionLine.findByPk(questionLine.id)).name).toEqual('Old name');
         });
 
@@ -153,12 +180,18 @@ describe('Question line edition', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const questionLine = await generator.createQuestionLine({ name: 'Old name' }, event);
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted', confirmed: true }, event);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted', confirmed: true },
+                event,
+            );
 
             const res = await rename(event, questionLine);
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({ success: false, message: 'You cannot manage question lines.' });
+            expect(res.body).toEqual({
+                success: false,
+                message: 'You cannot manage question lines.',
+            });
             expect((await QuestionLine.findByPk(questionLine.id)).name).toEqual('Old name');
         });
     });
@@ -168,21 +201,27 @@ describe('Question line edition', () => {
         let questionLine;
 
         beforeEach(async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_question_lines:agora'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_question_lines:agora'] },
+            });
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            questionLine = await generator.createQuestionLine({
-                name: 'Old name',
-                status: 'open',
-                created_at: new Date('2030-01-01T12:00:00.000Z')
-            }, event);
+            questionLine = await generator.createQuestionLine(
+                {
+                    name: 'Old name',
+                    status: 'open',
+                    created_at: new Date('2030-01-01T12:00:00.000Z'),
+                },
+                event,
+            );
         });
 
-        const edit = (body) => request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id,
-            method: 'PUT',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const edit = (body) =>
+            request({
+                path: '/events/' + event.id + '/question-lines/' + questionLine.id,
+                method: 'PUT',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('changes the name only: the status, the id, the event and the creation time in the body are ignored', async () => {
             const otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
@@ -192,7 +231,7 @@ describe('Question line edition', () => {
                 status: 'closed',
                 id: 4242,
                 event_id: otherEvent.id,
-                created_at: '2001-01-01T00:00:00.000Z'
+                created_at: '2001-01-01T00:00:00.000Z',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -201,7 +240,7 @@ describe('Question line edition', () => {
                 event_id: event.id,
                 name: 'New name',
                 status: 'open',
-                created_at: '2030-01-01T12:00:00.000Z'
+                created_at: '2030-01-01T12:00:00.000Z',
             });
 
             expect(await QuestionLine.count()).toEqual(1);
@@ -224,7 +263,11 @@ describe('Question line edition', () => {
         test.each([
             ['an empty name', '', 'Question line name should be set.'],
             ['a name of spaces only', '   ', 'Question line name should be set.'],
-            ['a list as name', ['Questions'], ['name cannot be an array or an object', 'The value should be a text.']]
+            [
+                'a list as name',
+                ['Questions'],
+                ['name cannot be an array or an object', 'The value should be a text.'],
+            ],
         ])('answers 422 for %s and changes nothing', async (description, name, message) => {
             const res = await edit({ name });
 

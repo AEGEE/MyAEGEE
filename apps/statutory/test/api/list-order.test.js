@@ -33,7 +33,9 @@ describe('Order of rows that were created at the same moment', () => {
     const sameMomentInAnotherOrder = async (table, rows) => {
         await sequelize.query(`UPDATE ${table} SET created_at = '2031-07-01T10:00:00.000Z'`);
         for (const row of rows.slice(0, -1)) {
-            await sequelize.query(`UPDATE ${table} SET updated_at = now() WHERE id = :id`, { replacements: { id: row.id } });
+            await sequelize.query(`UPDATE ${table} SET updated_at = now() WHERE id = :id`, {
+                replacements: { id: row.id },
+            });
         }
     };
 
@@ -41,7 +43,7 @@ describe('Order of rows that were created at the same moment', () => {
         const res = await request({
             path: '/events/' + event.id + path,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -51,14 +53,19 @@ describe('Order of rows that were created at the same moment', () => {
     const ids = (rows) => rows.map((row) => row.id);
 
     test('should list question lines and their questions by ID', async () => {
-        const application = await generator.createApplication({ user_id: regularUser.id, confirmed: true }, event);
+        const application = await generator.createApplication(
+            { user_id: regularUser.id, confirmed: true },
+            event,
+        );
         const lines = [];
         for (let index = 0; index < 4; index++) {
             lines.push(await generator.createQuestionLine({}, event));
         }
         const questions = [];
         for (let index = 0; index < 4; index++) {
-            questions.push(await generator.createQuestion({ application_id: application.id }, lines[0]));
+            questions.push(
+                await generator.createQuestion({ application_id: application.id }, lines[0]),
+            );
         }
         await sameMomentInAnotherOrder('question_lines', lines);
         await sameMomentInAnotherOrder('questions', questions);
@@ -79,23 +86,31 @@ describe('Order of rows that were created at the same moment', () => {
         expect(ids(await get('/plenaries'))).toEqual(ids(plenaries));
     });
 
-    test.each(['', '/all', '/approved'])('should list positions and their candidates by ID on /positions%s', async (suffix) => {
-        const positions = [];
-        for (let index = 0; index < 4; index++) {
-            positions.push(await generator.createPosition({}, event));
-        }
-        const candidates = [];
-        for (let index = 0; index < 4; index++) {
-            candidates.push(await generator.createCandidate({ user_id: index + 1, status: 'approved' }, positions[0]));
-        }
-        await sameMomentInAnotherOrder('positions', positions);
-        await sameMomentInAnotherOrder('candidates', candidates);
+    test.each(['', '/all', '/approved'])(
+        'should list positions and their candidates by ID on /positions%s',
+        async (suffix) => {
+            const positions = [];
+            for (let index = 0; index < 4; index++) {
+                positions.push(await generator.createPosition({}, event));
+            }
+            const candidates = [];
+            for (let index = 0; index < 4; index++) {
+                candidates.push(
+                    await generator.createCandidate(
+                        { user_id: index + 1, status: 'approved' },
+                        positions[0],
+                    ),
+                );
+            }
+            await sameMomentInAnotherOrder('positions', positions);
+            await sameMomentInAnotherOrder('candidates', candidates);
 
-        const data = await get('/positions' + suffix);
+            const data = await get('/positions' + suffix);
 
-        expect(ids(data)).toEqual(ids(positions));
-        if (suffix) {
-            expect(ids(data[0].candidates)).toEqual(ids(candidates));
-        }
-    });
+            expect(ids(data)).toEqual(ids(positions));
+            if (suffix) {
+                expect(ids(data[0].candidates)).toEqual(ids(candidates));
+            }
+        },
+    );
 });

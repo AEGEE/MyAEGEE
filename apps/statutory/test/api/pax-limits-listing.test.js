@@ -9,16 +9,16 @@ const bodies = require('../assets/core-bodies.json').data;
 const DEFAULTS = {
     agora: [
         { body_id: 34, delegate: 3, envoy: 0, observer: 0, visitor: 30 },
-        { body_id: 9, delegate: 0, envoy: 3, observer: 0, visitor: 30 }
+        { body_id: 9, delegate: 0, envoy: 3, observer: 0, visitor: 30 },
     ],
     epm: [
         { body_id: 34, delegate: 0, envoy: null, observer: 0, visitor: 0 },
-        { body_id: 9, delegate: 0, envoy: 0, observer: 0, visitor: 0 }
+        { body_id: 9, delegate: 0, envoy: 0, observer: 0, visitor: 0 },
     ],
     spm: [
         { body_id: 34, delegate: 0, envoy: null, observer: 0, visitor: 0 },
-        { body_id: 9, delegate: 0, envoy: 0, observer: 0, visitor: 0 }
-    ]
+        { body_id: 9, delegate: 0, envoy: 0, observer: 0, visitor: 0 },
+    ],
 };
 
 const asDefault = (limit, type) => ({ ...limit, id: null, event_type: type, default: true });
@@ -45,7 +45,7 @@ describe('Pax limits listing', () => {
         const res = await request({
             path: '/limits/agora',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -66,7 +66,7 @@ describe('Pax limits listing', () => {
         const res = await request({
             path: '/limits/agora',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -83,7 +83,7 @@ describe('Pax limits listing', () => {
         const res = await request({
             path: '/limits/invalid',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -97,7 +97,7 @@ describe('Pax limits listing', () => {
         const res = await request({
             path: '/limits/agora',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -111,7 +111,7 @@ describe('Pax limits listing', () => {
         const res = await request({
             path: '/limits/agora',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -125,7 +125,7 @@ describe('Pax limits listing', () => {
         const res = await request({
             path: '/limits/agora',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -138,22 +138,46 @@ describe('Pax limits listing', () => {
         const res = await request({
             path: '/limits/' + type,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
         return res.body.data;
     };
 
-    test.each(['agora', 'epm', 'spm'])('should give every body of core its default limit for %s when nothing is stored', async (type) => {
-        expect(await list(type)).toEqual(DEFAULTS[type].map((limit) => asDefault(limit, type)));
-    });
+    test.each(['agora', 'epm', 'spm'])(
+        'should give every body of core its default limit for %s when nothing is stored',
+        async (type) => {
+            expect(await list(type)).toEqual(DEFAULTS[type].map((limit) => asDefault(limit, type)));
+        },
+    );
 
     test('should give the stored limit of a body and the default of the others', async () => {
-        const stored = await generator.createPaxLimit({ body_id: 9, event_type: 'agora', delegate: 1, envoy: null, observer: 2, visitor: 0 });
+        const stored = await generator.createPaxLimit({
+            body_id: 9,
+            event_type: 'agora',
+            delegate: 1,
+            envoy: null,
+            observer: 2,
+            visitor: 0,
+        });
         // Neither of these counts for an Agora.
-        await generator.createPaxLimit({ body_id: 34, event_type: 'epm', delegate: 7, envoy: 7, observer: 7, visitor: 7 });
-        await generator.createPaxLimit({ body_id: 34, event_type: 'spm', delegate: 8, envoy: 8, observer: 8, visitor: 8 });
+        await generator.createPaxLimit({
+            body_id: 34,
+            event_type: 'epm',
+            delegate: 7,
+            envoy: 7,
+            observer: 7,
+            visitor: 7,
+        });
+        await generator.createPaxLimit({
+            body_id: 34,
+            event_type: 'spm',
+            delegate: 8,
+            envoy: 8,
+            observer: 8,
+            visitor: 8,
+        });
 
         const limits = await list('agora');
 
@@ -167,7 +191,7 @@ describe('Pax limits listing', () => {
             envoy: null,
             observer: 2,
             visitor: 0,
-            default: false
+            default: false,
         });
     });
 

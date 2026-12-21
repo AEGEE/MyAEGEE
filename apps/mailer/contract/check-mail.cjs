@@ -13,8 +13,16 @@ const path = require('node:path');
 const MANIFEST_PATH = path.join(__dirname, 'mail-templates.json');
 
 const KNOWN_KEYWORDS = new Set([
-    'type', 'properties', 'required', 'additionalProperties', 'items', 'enum',
-    'minLength', 'minItems', '$ref', 'description'
+    'type',
+    'properties',
+    'required',
+    'additionalProperties',
+    'items',
+    'enum',
+    'minLength',
+    'minItems',
+    '$ref',
+    'description',
 ]);
 
 let cachedManifest;
@@ -32,9 +40,15 @@ function templateName(name) {
 }
 
 function typeOf(value) {
-    if (value === null) return 'null';
-    if (Array.isArray(value)) return 'array';
-    if (typeof value === 'number') return Number.isInteger(value) ? 'integer' : 'number';
+    if (value === null) {
+        return 'null';
+    }
+    if (Array.isArray(value)) {
+        return 'array';
+    }
+    if (typeof value === 'number') {
+        return Number.isInteger(value) ? 'integer' : 'number';
+    }
     return typeof value;
 }
 
@@ -51,7 +65,9 @@ function resolve(schema, manifest) {
         if (!match || !manifest.$defs || !manifest.$defs[match[1]]) {
             throw new Error(`Unresolvable $ref ${JSON.stringify(current.$ref)}`);
         }
-        if (seen.has(current.$ref)) throw new Error(`Circular $ref ${current.$ref}`);
+        if (seen.has(current.$ref)) {
+            throw new Error(`Circular $ref ${current.$ref}`);
+        }
         seen.add(current.$ref);
         current = manifest.$defs[match[1]];
     }
@@ -59,17 +75,23 @@ function resolve(schema, manifest) {
 }
 
 function join(parent, key) {
-    if (parent === '') return String(key);
+    if (parent === '') {
+        return String(key);
+    }
     return typeof key === 'number' ? `${parent}[${key}]` : `${parent}.${key}`;
 }
 
 // Pushes one "<path>: <problem>" string per problem into `errors`.
 function validate(value, schemaOrRef, at, manifest, errors) {
     const schema = resolve(schemaOrRef, manifest);
-    if (!schema || typeof schema !== 'object') return;
+    if (!schema || typeof schema !== 'object') {
+        return;
+    }
 
     for (const keyword of Object.keys(schema)) {
-        if (!KNOWN_KEYWORDS.has(keyword)) throw new Error(`Unsupported schema keyword "${keyword}" at ${at || '(root)'}`);
+        if (!KNOWN_KEYWORDS.has(keyword)) {
+            throw new Error(`Unsupported schema keyword "${keyword}" at ${at || '(root)'}`);
+        }
     }
 
     const label = at || '(root)';
@@ -77,16 +99,24 @@ function validate(value, schemaOrRef, at, manifest, errors) {
     if (schema.type !== undefined) {
         const types = Array.isArray(schema.type) ? schema.type : [schema.type];
         if (!types.some((type) => typeMatches(value, type))) {
-            errors.push(`${label}: expected ${types.join(' or ')}, got ${value === undefined ? 'nothing' : typeOf(value)}`);
+            errors.push(
+                `${label}: expected ${types.join(' or ')}, got ${value === undefined ? 'nothing' : typeOf(value)}`,
+            );
             return;
         }
     }
 
     if (schema.enum && !schema.enum.some((allowed) => allowed === value)) {
-        errors.push(`${label}: expected one of ${schema.enum.map((v) => JSON.stringify(v)).join(', ')}, got ${JSON.stringify(value)}`);
+        errors.push(
+            `${label}: expected one of ${schema.enum.map((v) => JSON.stringify(v)).join(', ')}, got ${JSON.stringify(value)}`,
+        );
     }
 
-    if (typeof value === 'string' && typeof schema.minLength === 'number' && value.length < schema.minLength) {
+    if (
+        typeof value === 'string' &&
+        typeof schema.minLength === 'number' &&
+        value.length < schema.minLength
+    ) {
         errors.push(`${label}: expected at least ${schema.minLength} character(s)`);
     }
 
@@ -95,18 +125,24 @@ function validate(value, schemaOrRef, at, manifest, errors) {
             errors.push(`${label}: expected at least ${schema.minItems} item(s)`);
         }
         if (schema.items) {
-            value.forEach((item, index) => validate(item, schema.items, join(at, index), manifest, errors));
+            value.forEach((item, index) =>
+                validate(item, schema.items, join(at, index), manifest, errors),
+            );
         }
     }
 
     if (typeOf(value) === 'object') {
         for (const key of schema.required || []) {
-            if (value[key] === undefined) errors.push(`${join(at, key)}: missing`);
+            if (value[key] === undefined) {
+                errors.push(`${join(at, key)}: missing`);
+            }
         }
         const properties = schema.properties || {};
         for (const [key, child] of Object.entries(value)) {
             if (properties[key]) {
-                if (child !== undefined) validate(child, properties[key], join(at, key), manifest, errors);
+                if (child !== undefined) {
+                    validate(child, properties[key], join(at, key), manifest, errors);
+                }
             } else if (schema.additionalProperties === false) {
                 errors.push(`${join(at, key)}: not allowed`);
             }
@@ -132,19 +168,30 @@ function checkMail(envelope, manifest = loadManifest()) {
     const template = templateName(sent && sent.template);
     const entry = typeof template === 'string' ? manifest.templates[template] : undefined;
     if (typeof template === 'string' && !entry) {
-        return { ok: false, template, unknownTemplate: true, errors: [`unknown template "${template}"`, ...errors] };
+        return {
+            ok: false,
+            template,
+            unknownTemplate: true,
+            errors: [`unknown template "${template}"`, ...errors],
+        };
     }
 
     if (entry && sent && sent.parameters !== undefined && sent.parameters !== null) {
         if (Array.isArray(sent.parameters)) {
-            if (!entry.per_recipient_parameters) {
-                errors.push(`parameters: template "${template}" takes one parameter object, not a list`);
-            } else {
+            if (entry.per_recipient_parameters) {
                 const recipients = Array.isArray(sent.to) ? sent.to.length : 1;
                 if (!Array.isArray(sent.to) || sent.parameters.length !== recipients) {
-                    errors.push(`parameters: ${sent.parameters.length} parameter object(s) for ${recipients} recipient(s); a list needs one per address in "to"`);
+                    errors.push(
+                        `parameters: ${sent.parameters.length} parameter object(s) for ${recipients} recipient(s); a list needs one per address in "to"`,
+                    );
                 }
-                sent.parameters.forEach((item, index) => validate(item, entry.parameters, `parameters[${index}]`, manifest, errors));
+                sent.parameters.forEach((item, index) =>
+                    validate(item, entry.parameters, `parameters[${index}]`, manifest, errors),
+                );
+            } else {
+                errors.push(
+                    `parameters: template "${template}" takes one parameter object, not a list`,
+                );
             }
         } else {
             validate(sent.parameters, entry.parameters, 'parameters', manifest, errors);
@@ -157,7 +204,9 @@ function checkMail(envelope, manifest = loadManifest()) {
 // Every dotted path a schema declares; list items are "<path>.[]".
 function declaredPaths(schemaOrRef, manifest = loadManifest(), prefix = '', out = new Set()) {
     const schema = resolve(schemaOrRef, manifest);
-    if (!schema) return out;
+    if (!schema) {
+        return out;
+    }
     for (const [key, child] of Object.entries(schema.properties || {})) {
         const at = prefix ? `${prefix}.${key}` : key;
         out.add(at);
@@ -174,12 +223,16 @@ function declaredPaths(schemaOrRef, manifest = loadManifest(), prefix = '', out 
 // Required dotted paths: a path counts when it and every object above it are required.
 function requiredPaths(schemaOrRef, manifest = loadManifest(), prefix = '', out = new Set()) {
     const schema = resolve(schemaOrRef, manifest);
-    if (!schema) return out;
+    if (!schema) {
+        return out;
+    }
     const properties = schema.properties || {};
     for (const key of schema.required || []) {
         const at = prefix ? `${prefix}.${key}` : key;
         out.add(at);
-        if (properties[key]) requiredPaths(properties[key], manifest, at, out);
+        if (properties[key]) {
+            requiredPaths(properties[key], manifest, at, out);
+        }
     }
     if (schema.items) {
         const at = prefix ? `${prefix}.[]` : '[]';
@@ -192,7 +245,9 @@ function requiredPaths(schemaOrRef, manifest = loadManifest(), prefix = '', out 
 // The example with only the keys the schema requires, recursively.
 function prune(value, schemaOrRef, manifest = loadManifest()) {
     const schema = resolve(schemaOrRef, manifest);
-    if (!schema) return value;
+    if (!schema) {
+        return value;
+    }
     if (Array.isArray(value)) {
         return schema.items ? value.map((item) => prune(item, schema.items, manifest)) : value;
     }
@@ -200,9 +255,10 @@ function prune(value, schemaOrRef, manifest = loadManifest()) {
         const result = {};
         for (const key of schema.required || []) {
             if (value[key] !== undefined) {
-                result[key] = schema.properties && schema.properties[key]
-                    ? prune(value[key], schema.properties[key], manifest)
-                    : value[key];
+                result[key] =
+                    schema.properties && schema.properties[key]
+                        ? prune(value[key], schema.properties[key], manifest)
+                        : value[key];
             }
         }
         return result;
@@ -218,15 +274,21 @@ function allowsNull(schema) {
 // The example with every value the schema allows to be null set to null.
 function nulls(value, schemaOrRef, manifest = loadManifest()) {
     const schema = resolve(schemaOrRef, manifest);
-    if (!schema) return value;
-    if (value !== undefined && schema.type !== undefined && allowsNull(schema)) return null;
+    if (!schema) {
+        return value;
+    }
+    if (value !== undefined && schema.type !== undefined && allowsNull(schema)) {
+        return null;
+    }
     if (Array.isArray(value)) {
         return schema.items ? value.map((item) => nulls(item, schema.items, manifest)) : value;
     }
     if (typeOf(value) === 'object') {
         const result = { ...value };
         for (const [key, child] of Object.entries(schema.properties || {})) {
-            if (result[key] !== undefined) result[key] = nulls(result[key], child, manifest);
+            if (result[key] !== undefined) {
+                result[key] = nulls(result[key], child, manifest);
+            }
         }
         return result;
     }
@@ -242,5 +304,5 @@ module.exports = {
     declaredPaths,
     requiredPaths,
     prune,
-    nulls
+    nulls,
 };

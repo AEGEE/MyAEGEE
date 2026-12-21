@@ -11,12 +11,13 @@ const future = new Date('2099-07-01T10:00:00.000Z');
 describe('Integration code management', () => {
     let integration;
 
-    const call = (method, body, suffix = '', id = integration.id) => request({
-        method,
-        path: `/integrations/${id}/codes${suffix}`,
-        headers: { 'X-Auth-Token': 'blablabla' },
-        body
-    });
+    const call = (method, body, suffix = '', id = integration.id) =>
+        request({
+            method,
+            path: `/integrations/${id}/codes${suffix}`,
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body,
+        });
 
     beforeEach(async () => {
         mock.mockAll();
@@ -31,12 +32,22 @@ describe('Integration code management', () => {
     });
 
     test('stores one UTC expiry for the batch, and permits null and a legacy array', async () => {
-        expect((await call('POST', { codes: ['FIRST', 'SECOND'], expires_at: '2099-07-01T12:00:00+02:00' })).statusCode).toBe(200);
+        expect(
+            (
+                await call('POST', {
+                    codes: ['FIRST', 'SECOND'],
+                    expires_at: '2099-07-01T12:00:00+02:00',
+                })
+            ).statusCode,
+        ).toBe(200);
         expect((await call('POST', { codes: ['THIRD'], expires_at: null })).statusCode).toBe(200);
         expect((await call('POST', ['FOURTH'])).statusCode).toBe(200);
         expect((await call('POST', { codes: ['FIFTH'] })).statusCode).toBe(200);
 
-        const codes = await Code.findAll({ where: { integration_id: integration.id }, order: [['id', 'ASC']] });
+        const codes = await Code.findAll({
+            where: { integration_id: integration.id },
+            order: [['id', 'ASC']],
+        });
         expect(codes.map((code) => code.expires_at)).toEqual([future, future, null, null, null]);
     });
 
@@ -46,9 +57,14 @@ describe('Integration code management', () => {
 
     test('refuses a duplicate even after it was archived, without adding the rest of the batch', async () => {
         await generator.createCode({ value: 'USED', archived_at: past }, integration);
-        const duplicate = await call('POST', { codes: ['NEW', 'USED'], expires_at: future.toISOString() });
+        const duplicate = await call('POST', {
+            codes: ['NEW', 'USED'],
+            expires_at: future.toISOString(),
+        });
         expect(duplicate.statusCode).toBe(422);
-        expect(duplicate.body.message).toBe('These codes are stored for this integration already: USED.');
+        expect(duplicate.body.message).toBe(
+            'These codes are stored for this integration already: USED.',
+        );
         expect(await Code.count()).toBe(1);
     });
 
@@ -57,7 +73,7 @@ describe('Integration code management', () => {
         '2099-02-30T12:00:00Z',
         '2099-07-01T12:00:00+24:00',
         '2020-07-01T10:00:00Z',
-        123
+        123,
     ])('refuses invalid expiry %s with a field message', async (expiry) => {
         const response = await call('POST', { codes: ['FIRST'], expires_at: expiry });
         expect(response.statusCode).toBe(422);
@@ -80,34 +96,60 @@ describe('Integration code management', () => {
         const plain = await generator.createCode({ value: 'PLAIN' }, integration);
         await generator.createCode({ value: 'Z-SOON', expires_at: future }, integration);
         await generator.createCode({ value: 'USED', claimed_by: user.id }, integration);
-        const expired = await generator.createCode({ value: 'EXPIRED', expires_at: past }, integration);
-        const legacy = await generator.createCode({
-            value: 'LEGACY', expires_at: past, claimed_by: user.id, claimed_at: null
-        }, integration);
-        await generator.createCode({ value: 'ARCHIVED', archived_at: past, expires_at: past }, integration);
+        const expired = await generator.createCode(
+            { value: 'EXPIRED', expires_at: past },
+            integration,
+        );
+        const legacy = await generator.createCode(
+            {
+                value: 'LEGACY',
+                expires_at: past,
+                claimed_by: user.id,
+                claimed_at: null,
+            },
+            integration,
+        );
+        await generator.createCode(
+            { value: 'ARCHIVED', archived_at: past, expires_at: past },
+            integration,
+        );
         await generator.createCode({ value: 'OTHER' }, await generator.createIntegration());
 
         const all = await call('GET', undefined, '?sort=value&direction=desc&limit=1&page=2');
         expect(all.statusCode).toBe(200);
-        expect(all.body.meta).toEqual({ counts: { free: 2, claimed: 2, expired: 1, archived: 1 }, page: 2, total_pages: 6 });
+        expect(all.body.meta).toEqual({
+            counts: { free: 2, claimed: 2, expired: 1, archived: 1 },
+            page: 2,
+            total_pages: 6,
+        });
         expect(all.body.data.map((code) => code.value)).toEqual(['USED']);
 
         const filtered = await call('GET', undefined, '?state=free&sort=expires_at&limit=1&page=2');
         expect(filtered.body.meta).toEqual({ ...all.body.meta, total_pages: 2 });
-        expect(filtered.body.data).toEqual([{
-            id: plain.id, value: 'PLAIN', state: 'free', claimed: false, expires_at: null, archived_at: null, claimed_at: null
-        }]);
+        expect(filtered.body.data).toEqual([
+            {
+                id: plain.id,
+                value: 'PLAIN',
+                state: 'free',
+                claimed: false,
+                expires_at: null,
+                archived_at: null,
+                claimed_at: null,
+            },
+        ]);
 
         const expiredList = await call('GET', undefined, '?state=expired');
-        expect(expiredList.body.data).toEqual([{
-            id: expired.id,
-            value: 'EXPIRED',
-            state: 'expired',
-            claimed: false,
-            expires_at: past.toISOString(),
-            archived_at: null,
-            claimed_at: null
-        }]);
+        expect(expiredList.body.data).toEqual([
+            {
+                id: expired.id,
+                value: 'EXPIRED',
+                state: 'expired',
+                claimed: false,
+                expires_at: past.toISOString(),
+                archived_at: null,
+                claimed_at: null,
+            },
+        ]);
         const claimedList = await call('GET', undefined, '?state=claimed');
         expect(claimedList.body.data).toContainEqual({
             id: legacy.id,
@@ -116,7 +158,7 @@ describe('Integration code management', () => {
             claimed: true,
             expires_at: past.toISOString(),
             archived_at: null,
-            claimed_at: null
+            claimed_at: null,
         });
 
         const empty = await call('GET', undefined, '?state=free&limit=1&page=3');
@@ -141,18 +183,30 @@ describe('Integration code management', () => {
         expect(code.archived_at).toEqual(archivedAt);
         expect((await call('PATCH', { id: code.id, archived: false })).body.data.count).toBe(1);
         const list = await call('GET');
-        expect(list.body.data[0]).toMatchObject({ state: 'expired', archived_at: null, expires_at: past.toISOString() });
+        expect(list.body.data[0]).toMatchObject({
+            state: 'expired',
+            archived_at: null,
+            expires_at: past.toISOString(),
+        });
     });
 
     test('changes every legacy duplicate by value, only within the integration', async () => {
         const first = await generator.createCode({ value: 'DUPLICATE' }, integration);
         const second = await generator.createCode({ value: 'DUPLICATE' }, integration);
-        const other = await generator.createCode({ value: 'DUPLICATE' }, await generator.createIntegration());
-        expect((await call('PATCH', { values: [' DUPLICATE ', 'DUPLICATE'], archived: true })).body.data.count).toBe(2);
+        const other = await generator.createCode(
+            { value: 'DUPLICATE' },
+            await generator.createIntegration(),
+        );
+        expect(
+            (await call('PATCH', { values: [' DUPLICATE ', 'DUPLICATE'], archived: true })).body
+                .data.count,
+        ).toBe(2);
         expect((await other.reload()).archived_at).toBeNull();
         expect((await first.reload()).archived_at).toBeInstanceOf(Date);
         expect((await second.reload()).archived_at).toBeInstanceOf(Date);
-        expect((await call('PATCH', { values: ['DUPLICATE'], archived: false })).body.data.count).toBe(2);
+        expect(
+            (await call('PATCH', { values: ['DUPLICATE'], archived: false })).body.data.count,
+        ).toBe(2);
         expect((await first.reload()).archived_at).toBeNull();
         expect((await second.reload()).archived_at).toBeNull();
     });
@@ -160,9 +214,18 @@ describe('Integration code management', () => {
     test('changes nothing if any value is missing or any matching duplicate is claimed', async () => {
         const free = await generator.createCode({ value: 'READY' }, integration);
         await generator.createCode({ value: 'USED' }, integration);
-        const used = await generator.createCode({ value: 'USED', claimed_by: user.id }, integration);
-        const archived = await generator.createCode({ value: 'ARCHIVED', archived_at: past }, integration);
-        const archive = await call('PATCH', { values: ['READY', 'USED', 'UNKNOWN'], archived: true });
+        const used = await generator.createCode(
+            { value: 'USED', claimed_by: user.id },
+            integration,
+        );
+        const archived = await generator.createCode(
+            { value: 'ARCHIVED', archived_at: past },
+            integration,
+        );
+        const archive = await call('PATCH', {
+            values: ['READY', 'USED', 'UNKNOWN'],
+            archived: true,
+        });
         expect(archive.statusCode).toBe(422);
         expect(archive.body.message).toBe('Codes not found: UNKNOWN. Codes already claimed: USED.');
         expect((await free.reload()).archived_at).toBeNull();
@@ -179,7 +242,10 @@ describe('Integration code management', () => {
     test('archives every free or expired unclaimed code and returns the number changed', async () => {
         const free = await generator.createCode({}, integration);
         const expired = await generator.createCode({ expires_at: past }, integration);
-        const used = await generator.createCode({ claimed_by: user.id, expires_at: past }, integration);
+        const used = await generator.createCode(
+            { claimed_by: user.id, expires_at: past },
+            integration,
+        );
         const archived = await generator.createCode({ archived_at: past }, integration);
         const response = await call('PATCH', { all_unclaimed: true, archived: true });
         expect(response.statusCode).toBe(200);
@@ -191,8 +257,12 @@ describe('Integration code management', () => {
     });
 
     test('refuses ambiguous or unsafe selectors', async () => {
-        expect((await call('PATCH', { all_unclaimed: true, archived: false })).statusCode).toBe(422);
-        expect((await call('PATCH', { id: 1, values: ['FIRST'], archived: true })).statusCode).toBe(422);
+        expect((await call('PATCH', { all_unclaimed: true, archived: false })).statusCode).toBe(
+            422,
+        );
+        expect((await call('PATCH', { id: 1, values: ['FIRST'], archived: true })).statusCode).toBe(
+            422,
+        );
         expect((await call('PATCH', { id: '1', archived: true })).statusCode).toBe(422);
     });
 });

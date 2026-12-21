@@ -26,7 +26,7 @@ describe('Codes claiming', () => {
         const res = await request({
             path: '/integrations/1337/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -38,7 +38,7 @@ describe('Codes claiming', () => {
     test('should fail if the user claimed codes already', async () => {
         const integration = await generator.createIntegration({
             quota_period: 'month',
-            quota_amount: 1
+            quota_amount: 1,
         });
 
         // The user has claimed the code.
@@ -47,7 +47,7 @@ describe('Codes claiming', () => {
         const res = await request({
             path: '/integrations/' + integration.id + '/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -56,32 +56,35 @@ describe('Codes claiming', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    test.each(['day', 'year'])('should fail if the user claimed codes already for the %s quota', async (quotaPeriod) => {
-        const integration = await generator.createIntegration({
-            quota_period: quotaPeriod,
-            quota_amount: 1
-        });
+    test.each(['day', 'year'])(
+        'should fail if the user claimed codes already for the %s quota',
+        async (quotaPeriod) => {
+            const integration = await generator.createIntegration({
+                quota_period: quotaPeriod,
+                quota_amount: 1,
+            });
 
-        await generator.createCode({ claimed_by: user.id }, integration);
-        // A free code is available, so only the quota can block the claim.
-        await generator.createCode({}, integration);
+            await generator.createCode({ claimed_by: user.id }, integration);
+            // A free code is available, so only the quota can block the claim.
+            await generator.createCode({}, integration);
 
-        const res = await request({
-            path: '/integrations/' + integration.id + '/claim',
-            method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+            const res = await request({
+                path: '/integrations/' + integration.id + '/claim',
+                method: 'POST',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expect(res.statusCode).toEqual(403);
-        expect(res.body.success).toEqual(false);
-        expect(res.body).not.toHaveProperty('data');
-        expect(res.body.message).toContain('quota');
-    });
+            expect(res.statusCode).toEqual(403);
+            expect(res.body.success).toEqual(false);
+            expect(res.body).not.toHaveProperty('data');
+            expect(res.body.message).toContain('quota');
+        },
+    );
 
     test('should succeed if the user is still under the quota', async () => {
         const integration = await generator.createIntegration({
             quota_period: 'month',
-            quota_amount: 2
+            quota_amount: 2,
         });
 
         await generator.createCode({ claimed_by: user.id }, integration);
@@ -90,7 +93,7 @@ describe('Codes claiming', () => {
         const res = await request({
             path: '/integrations/' + integration.id + '/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -102,19 +105,34 @@ describe('Codes claiming', () => {
     test('skips archived and expired codes and claims in expiry order, with undated codes last', async () => {
         const integration = await generator.createIntegration({ quota_amount: 5 });
         const undated = await generator.createCode({}, integration);
-        const later = await generator.createCode({ expires_at: new Date('2099-01-02T10:00:00Z') }, integration);
-        const soon = await generator.createCode({ expires_at: new Date('2099-01-01T10:00:00Z') }, integration);
+        const later = await generator.createCode(
+            { expires_at: new Date('2099-01-02T10:00:00Z') },
+            integration,
+        );
+        const soon = await generator.createCode(
+            { expires_at: new Date('2099-01-01T10:00:00Z') },
+            integration,
+        );
         const same = await generator.createCode({ expires_at: soon.expires_at }, integration);
         await generator.createCode({ expires_at: new Date('2020-01-01T10:00:00Z') }, integration);
-        await generator.createCode({
-            expires_at: new Date('2098-01-01T10:00:00Z'),
-            archived_at: new Date()
-        }, integration);
+        await generator.createCode(
+            {
+                expires_at: new Date('2098-01-01T10:00:00Z'),
+                archived_at: new Date(),
+            },
+            integration,
+        );
 
-        const claim = () => request({
-            path: `/integrations/${integration.id}/claim`, method: 'POST', headers: { 'X-Auth-Token': 'blablabla' }
+        const claim = () =>
+            request({
+                path: `/integrations/${integration.id}/claim`,
+                method: 'POST',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
+        expect((await claim()).body.data).toMatchObject({
+            id: soon.id,
+            expires_at: soon.expires_at.toISOString(),
         });
-        expect((await claim()).body.data).toMatchObject({ id: soon.id, expires_at: soon.expires_at.toISOString() });
         expect((await claim()).body.data.id).toBe(same.id);
         expect((await claim()).body.data.id).toBe(later.id);
         expect((await claim()).body.data).toMatchObject({ id: undated.id, expires_at: null });
@@ -126,14 +144,21 @@ describe('Codes claiming', () => {
     test('counts a claimed expired code by claimed_at, regardless of when it was updated', async () => {
         const integration = await generator.createIntegration({ quota_amount: 1 });
         const past = new Date('2020-01-01T10:00:00Z');
-        const used = await generator.createCode({ claimed_by: user.id, expires_at: past }, integration);
+        const used = await generator.createCode(
+            { claimed_by: user.id, expires_at: past },
+            integration,
+        );
         const available = await generator.createCode({}, integration);
-        const setUpdatedAt = () => sequelize.query('UPDATE codes SET updated_at = :past WHERE id = :id', {
-            replacements: { past, id: used.id }
-        });
-        const claim = () => request({
-            path: `/integrations/${integration.id}/claim`, method: 'POST', headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const setUpdatedAt = () =>
+            sequelize.query('UPDATE codes SET updated_at = :past WHERE id = :id', {
+                replacements: { past, id: used.id },
+            });
+        const claim = () =>
+            request({
+                path: `/integrations/${integration.id}/claim`,
+                method: 'POST',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
         await setUpdatedAt();
         expect((await claim()).body.message).toBe('Your quota is exceeded for this integration.');
 
@@ -142,13 +167,21 @@ describe('Codes claiming', () => {
     });
 
     test('counts an older-service claim by updated_at when claimed_at is null', async () => {
-        const integration = await generator.createIntegration({ quota_period: 'year', quota_amount: 1 });
-        const legacy = await generator.createCode({ claimed_by: user.id, claimed_at: null }, integration);
+        const integration = await generator.createIntegration({
+            quota_period: 'year',
+            quota_amount: 1,
+        });
+        const legacy = await generator.createCode(
+            { claimed_by: user.id, claimed_at: null },
+            integration,
+        );
         await generator.createCode({}, integration);
         expect(legacy.claimed_at).toBeNull();
 
         const result = await request({
-            path: `/integrations/${integration.id}/claim`, method: 'POST', headers: { 'X-Auth-Token': 'blablabla' }
+            path: `/integrations/${integration.id}/claim`,
+            method: 'POST',
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
         expect(result.statusCode).toBe(403);
         expect(result.body.message).toBe('Your quota is exceeded for this integration.');
@@ -159,19 +192,33 @@ describe('Codes claiming', () => {
         const nextPeriod = new Date(2027, 6, 1);
         let integration;
 
-        const call = (action, method) => request({
-            path: `/integrations/${integration.id}/${action}`, method, headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const call = (action, method) =>
+            request({
+                path: `/integrations/${integration.id}/${action}`,
+                method,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         beforeEach(async () => {
             jest.useFakeTimers({
                 now,
                 doNotFake: [
-                    'hrtime', 'nextTick', 'performance', 'queueMicrotask', 'setImmediate', 'clearImmediate',
-                    'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'
-                ]
+                    'hrtime',
+                    'nextTick',
+                    'performance',
+                    'queueMicrotask',
+                    'setImmediate',
+                    'clearImmediate',
+                    'setTimeout',
+                    'clearTimeout',
+                    'setInterval',
+                    'clearInterval',
+                ],
             });
-            integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+            integration = await generator.createIntegration({
+                quota_period: 'month',
+                quota_amount: 1,
+            });
         });
 
         afterEach(() => {
@@ -182,8 +229,15 @@ describe('Codes claiming', () => {
             const code = await generator.createCode({ expires_at: now }, integration);
 
             const listed = await call('codes', 'GET');
-            expect(listed.body.data).toEqual([expect.objectContaining({ id: code.id, state: 'expired' })]);
-            expect(listed.body.meta.counts).toEqual({ free: 0, claimed: 0, expired: 1, archived: 0 });
+            expect(listed.body.data).toEqual([
+                expect.objectContaining({ id: code.id, state: 'expired' }),
+            ]);
+            expect(listed.body.meta.counts).toEqual({
+                free: 0,
+                claimed: 0,
+                expired: 1,
+                archived: 0,
+            });
 
             const claimed = await call('claim', 'POST');
             expect(claimed.statusCode).toBe(403);
@@ -191,7 +245,10 @@ describe('Codes claiming', () => {
         });
 
         test('midnight at the start of the next month belongs only to the next quota', async () => {
-            await generator.createCode({ claimed_by: user.id, claimed_at: nextPeriod }, integration);
+            await generator.createCode(
+                { claimed_by: user.id, claimed_at: nextPeriod },
+                integration,
+            );
             const available = await generator.createCode({}, integration);
 
             const prior = await call('claim', 'POST');
@@ -209,14 +266,14 @@ describe('Codes claiming', () => {
     test('should fail if there are no codes', async () => {
         const integration = await generator.createIntegration({
             quota_period: 'month',
-            quota_amount: 1
+            quota_amount: 1,
         });
         // no codes
 
         const res = await request({
             path: '/integrations/' + integration.id + '/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -228,7 +285,7 @@ describe('Codes claiming', () => {
     test('should succeed and return code if available', async () => {
         const integration = await generator.createIntegration({
             quota_period: 'month',
-            quota_amount: 1
+            quota_amount: 1,
         });
 
         // 1 code available
@@ -237,7 +294,7 @@ describe('Codes claiming', () => {
         const res = await request({
             path: '/integrations/' + integration.id + '/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -261,24 +318,31 @@ describe('Codes claiming', () => {
             name: 'Flixbus',
             quota_period: 'month',
             quota_amount: 1,
-            description: 'Ride cheaper'
+            description: 'Ride cheaper',
         });
-        const code = await generator.createCode({ value: 'CLAIM-ME', expires_at: new Date('2099-01-31T23:59:00Z') }, integration);
+        const code = await generator.createCode(
+            { value: 'CLAIM-ME', expires_at: new Date('2099-01-31T23:59:00Z') },
+            integration,
+        );
 
         const mailerScope = nock(`${config.mailer.url}:${config.mailer.port}`)
-            .post('/', (body) => body.to === 'admin@aegee.org'
-                && body.subject === 'Your Flixbus discount code'
-                && body.template === 'custom.html'
-                && body.parameters.email_body.includes('Partner: Flixbus')
-                && body.parameters.email_body.includes('Code: CLAIM-ME')
-                && body.parameters.email_body.includes('valid until 2099-02-01 00:59 CET.')
-                && body.parameters.email_body.includes('Ride cheaper'))
+            .post(
+                '/',
+                (body) =>
+                    body.to === 'admin@aegee.org' &&
+                    body.subject === 'Your Flixbus discount code' &&
+                    body.template === 'custom.html' &&
+                    body.parameters.email_body.includes('Partner: Flixbus') &&
+                    body.parameters.email_body.includes('Code: CLAIM-ME') &&
+                    body.parameters.email_body.includes('valid until 2099-02-01 00:59 CET.') &&
+                    body.parameters.email_body.includes('Ride cheaper'),
+            )
             .reply(200, { success: true });
 
         const res = await request({
             path: '/integrations/' + integration.id + '/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -291,14 +355,14 @@ describe('Codes claiming', () => {
         const integration = await generator.createIntegration({
             code: 'flixbus',
             quota_period: 'month',
-            quota_amount: 1
+            quota_amount: 1,
         });
         const code = await generator.createCode({}, integration);
 
         const res = await request({
             path: '/integrations/flixbus/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -310,38 +374,41 @@ describe('Codes claiming', () => {
     test.each([
         ['a network error', { netError: true }],
         ['a response that is not JSON', { badResponse: true }],
-        ['an unsuccessful response', { unsuccessfulResponse: true }]
-    ])('should keep the claim and answer 200 when the mailer returns %s', async (_, mailerOptions) => {
-        mock.mockAll({ mailer: mailerOptions });
-        const integration = await generator.createIntegration({
-            quota_period: 'month',
-            quota_amount: 1
-        });
+        ['an unsuccessful response', { unsuccessfulResponse: true }],
+    ])(
+        'should keep the claim and answer 200 when the mailer returns %s',
+        async (_, mailerOptions) => {
+            mock.mockAll({ mailer: mailerOptions });
+            const integration = await generator.createIntegration({
+                quota_period: 'month',
+                quota_amount: 1,
+            });
 
-        // 1 code available
-        const code = await generator.createCode({}, integration);
+            // 1 code available
+            const code = await generator.createCode({}, integration);
 
-        const res = await request({
-            path: '/integrations/' + integration.id + '/claim',
-            method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+            const res = await request({
+                path: '/integrations/' + integration.id + '/claim',
+                method: 'POST',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.success).toEqual(true);
-        expect(res.body.data.id).toEqual(code.id);
-        expect(res.body.data.claimed_by).toEqual(user.id);
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.success).toEqual(true);
+            expect(res.body.data.id).toEqual(code.id);
+            expect(res.body.data.claimed_by).toEqual(user.id);
 
-        // The code is the member's: "My codes" shows it.
-        const myCodes = await request({
-            path: '/codes/mine',
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+            // The code is the member's: "My codes" shows it.
+            const myCodes = await request({
+                path: '/codes/mine',
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expect(myCodes.statusCode).toEqual(200);
-        expect(myCodes.body.data.map((myCode) => myCode.id)).toEqual([code.id]);
-    });
+            expect(myCodes.statusCode).toEqual(200);
+            expect(myCodes.body.data.map((myCode) => myCode.id)).toEqual([code.id]);
+        },
+    );
 });
 
 describe('Codes claiming: who may claim', () => {
@@ -355,13 +422,16 @@ describe('Codes claiming: who may claim', () => {
         mock.mockCoreMainPermissions({});
         mock.mockCoreMailer({});
 
-        const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        const integration = await generator.createIntegration({
+            quota_period: 'month',
+            quota_amount: 1,
+        });
         const code = await generator.createCode({}, integration);
 
         const res = await request({
             path: '/integrations/' + integration.id + '/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         return { res, code };
@@ -379,13 +449,16 @@ describe('Codes claiming: who may claim', () => {
         await generator.clearAll();
     });
 
-    test.each(['antenna', 'contact antenna', 'contact'])('should let a member of a body of type %s claim a code', async (type) => {
-        const { res, code } = await claimAs([makeBody(1, type)]);
+    test.each(['antenna', 'contact antenna', 'contact'])(
+        'should let a member of a body of type %s claim a code',
+        async (type) => {
+            const { res, code } = await claimAs([makeBody(1, type)]);
 
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.success).toEqual(true);
-        expect(res.body.data.id).toEqual(code.id);
-    });
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.success).toEqual(true);
+            expect(res.body.data.id).toEqual(code.id);
+        },
+    );
 
     test.each([
         'interest group',
@@ -395,7 +468,7 @@ describe('Codes claiming: who may claim', () => {
         'project',
         'partner',
         'external',
-        'other'
+        'other',
     ])('should not let a member of only a body of type %s claim a code', async (type) => {
         const { res, code } = await claimAs([makeBody(1, type)]);
 
@@ -419,14 +492,17 @@ describe('Codes claiming: who may claim', () => {
     });
 
     test('should not let a user claim a code when core sends no bodies', async () => {
-        const { res } = await claimAs(undefined);
+        const { res } = await claimAs();
 
         expect(res.statusCode).toEqual(403);
         expect(res.body.message).toEqual(CLAIM_MESSAGE);
     });
 
     test('should not count a membership of a deleted antenna', async () => {
-        const { res, code } = await claimAs([makeBody(1, 'antenna', 'deleted'), makeBody(2, 'working group')]);
+        const { res, code } = await claimAs([
+            makeBody(1, 'antenna', 'deleted'),
+            makeBody(2, 'working group'),
+        ]);
 
         expect(res.statusCode).toEqual(403);
         expect(res.body.message).toEqual(CLAIM_MESSAGE);
@@ -436,7 +512,10 @@ describe('Codes claiming: who may claim', () => {
     });
 
     test('should let a member of a deleted antenna and an active contact claim a code', async () => {
-        const { res, code } = await claimAs([makeBody(1, 'antenna', 'deleted'), makeBody(2, 'contact')]);
+        const { res, code } = await claimAs([
+            makeBody(1, 'antenna', 'deleted'),
+            makeBody(2, 'contact'),
+        ]);
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.id).toEqual(code.id);
@@ -457,7 +536,7 @@ describe('Codes claiming: who may claim', () => {
         const res = await request({
             path: '/integrations/1337/claim',
             method: 'POST',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -470,16 +549,23 @@ describe('Codes claiming: parallel claims', () => {
     // Every token answers as its own user: token-3 is the user with id 1003.
     const mockUsersByToken = () => {
         mock.cleanAll();
-        mock.mockCore({ userByToken: (token) => ({ id: 1000 + Number(token.replace('token-', '')) }) });
+        mock.mockCore({
+            userByToken: (token) => ({ id: 1000 + Number(token.replace('token-', '')) }),
+        });
         mock.mockCoreMainPermissions({});
         mock.mockCoreMailer({});
     };
 
-    const claimInParallel = (integration, tokens) => Promise.all(tokens.map((token) => request({
-        path: '/integrations/' + integration.id + '/claim',
-        method: 'POST',
-        headers: { 'X-Auth-Token': token }
-    })));
+    const claimInParallel = (integration, tokens) =>
+        Promise.all(
+            tokens.map((token) =>
+                request({
+                    path: '/integrations/' + integration.id + '/claim',
+                    method: 'POST',
+                    headers: { 'X-Auth-Token': token },
+                }),
+            ),
+        );
 
     // A short pause after each read of the codes widens the window between reading and
     // claiming, so that the parallel requests overlap on every run.
@@ -487,7 +573,9 @@ describe('Codes claiming: parallel claims', () => {
         const original = Code[method].bind(Code);
         return jest.spyOn(Code, method).mockImplementation(async (...args) => {
             const result = await original(...args);
-            await new Promise((resolve) => { setTimeout(resolve, 25); });
+            await new Promise((resolve) => {
+                setTimeout(resolve, 25);
+            });
             return result;
         });
     };
@@ -508,7 +596,10 @@ describe('Codes claiming: parallel claims', () => {
     });
 
     test('should give the last free code to exactly one of several members claiming at once', async () => {
-        const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        const integration = await generator.createIntegration({
+            quota_period: 'month',
+            quota_amount: 1,
+        });
         const code = await generator.createCode({}, integration);
 
         const tokens = Array.from({ length: PARALLEL }, (_, index) => `token-${index}`);
@@ -525,7 +616,10 @@ describe('Codes claiming: parallel claims', () => {
     });
 
     test('should give each member claiming at once a different code', async () => {
-        const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        const integration = await generator.createIntegration({
+            quota_period: 'month',
+            quota_amount: 1,
+        });
         for (let index = 0; index < PARALLEL / 2; index += 1) {
             await generator.createCode({}, integration);
         }
@@ -548,7 +642,10 @@ describe('Codes claiming: parallel claims', () => {
     });
 
     test('should give a member at most their quota when their claims run at once', async () => {
-        const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        const integration = await generator.createIntegration({
+            quota_period: 'month',
+            quota_amount: 1,
+        });
         for (let index = 0; index < PARALLEL; index += 1) {
             await generator.createCode({}, integration);
         }
@@ -562,19 +659,26 @@ describe('Codes claiming: parallel claims', () => {
         expect(refused).toHaveLength(PARALLEL - 1);
         refused.forEach((res) => expect(res.body.message).toContain('quota'));
 
-        const claimedCount = await Code.count({ where: { integration_id: integration.id, claimed_by: 1001 } });
+        const claimedCount = await Code.count({
+            where: { integration_id: integration.id, claimed_by: 1001 },
+        });
         expect(claimedCount).toEqual(1);
     });
 });
 
 describe('Codes claiming: waiting for other claims of the integration', () => {
-    const BUSY_MESSAGE = 'Other claims of this integration are being processed. Please try again in a moment.';
+    const BUSY_MESSAGE =
+        'Other claims of this integration are being processed. Please try again in a moment.';
     let originalClaimConfig;
 
     // Holds the integration's row lock, as a running claim does, until `release` is called.
     const holdIntegrationLock = async (integration) => {
         const transaction = await sequelize.transaction();
-        await Integration.findOne({ where: { id: integration.id }, lock: transaction.LOCK.UPDATE, transaction });
+        await Integration.findOne({
+            where: { id: integration.id },
+            lock: transaction.LOCK.UPDATE,
+            transaction,
+        });
         return { release: () => transaction.rollback() };
     };
 
@@ -582,25 +686,33 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
     // SELECT ... FOR UPDATE, which is the claim waiting for the integration's lock. The tests
     // release the lock only then, so they do not depend on how fast the claim gets there.
     const claimWaitsForLock = async (attempt = 0, alternative = '%FOR UPDATE%') => {
-        const [[{ waiting }]] = await sequelize.query(`
+        const [[{ waiting }]] = await sequelize.query(
+            `
             SELECT count(*)::int AS waiting FROM pg_stat_activity
             WHERE datname = current_database() AND pid <> pg_backend_pid()
-              AND wait_event_type = 'Lock' AND (query LIKE '%FOR UPDATE%' OR query LIKE :alternative)`, {
-            replacements: { alternative }
-        });
+              AND wait_event_type = 'Lock' AND (query LIKE '%FOR UPDATE%' OR query LIKE :alternative)`,
+            {
+                replacements: { alternative },
+            },
+        );
         if (waiting > 0) {
             return;
         }
-        if (attempt === 100) throw new Error('No request waited for the integration lock');
-        await new Promise((resolve) => { setTimeout(resolve, 10); });
+        if (attempt === 100) {
+            throw new Error('No request waited for the integration lock');
+        }
+        await new Promise((resolve) => {
+            setTimeout(resolve, 10);
+        });
         await claimWaitsForLock(attempt + 1, alternative);
     };
 
-    const claim = (integration) => request({
-        path: '/integrations/' + integration.id + '/claim',
-        method: 'POST',
-        headers: { 'X-Auth-Token': 'blablabla' }
-    });
+    const claim = (integration) =>
+        request({
+            path: '/integrations/' + integration.id + '/claim',
+            method: 'POST',
+            headers: { 'X-Auth-Token': 'blablabla' },
+        });
 
     beforeEach(async () => {
         mock.mockAll();
@@ -619,7 +731,10 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
     });
 
     test('should answer 503 and claim nothing when the lock is not free within the lock timeout', async () => {
-        const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        const integration = await generator.createIntegration({
+            quota_period: 'month',
+            quota_amount: 1,
+        });
         const code = await generator.createCode({}, integration);
 
         // The lock is released only after the answer, so the claim cannot get it in time.
@@ -636,7 +751,10 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
     });
 
     test('should still answer 500 and claim nothing when the database fails during the claim', async () => {
-        const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        const integration = await generator.createIntegration({
+            quota_period: 'month',
+            quota_amount: 1,
+        });
         const code = await generator.createCode({}, integration);
         jest.spyOn(Code, 'count').mockRejectedValueOnce(new Error('Database is gone.'));
 
@@ -653,37 +771,54 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
         ['claiming', 'POST', '/claim', undefined],
         ['adding', 'POST', '/codes', ['NEW']],
         ['archiving', 'PATCH', '/codes', { all_unclaimed: true, archived: true }],
-        ['deleting', 'DELETE', '', undefined]
-    ])('should answer 404 when the integration is deleted while %s waits for the lock', async (_, method, action, body) => {
-        config.claim.lockTimeout = 30000;
-        const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        ['deleting', 'DELETE', '', undefined],
+    ])(
+        'should answer 404 when the integration is deleted while %s waits for the lock',
+        async (_, method, action, body) => {
+            config.claim.lockTimeout = 30_000;
+            const integration = await generator.createIntegration({
+                quota_period: 'month',
+                quota_amount: 1,
+            });
 
-        // A delete that holds the integration's lock and commits once the claim waits for it.
-        const transaction = await sequelize.transaction();
-        await Integration.findOne({ where: { id: integration.id }, lock: transaction.LOCK.UPDATE, transaction });
-        await Integration.destroy({ where: { id: integration.id }, transaction });
+            // A delete that holds the integration's lock and commits once the claim waits for it.
+            const transaction = await sequelize.transaction();
+            await Integration.findOne({
+                where: { id: integration.id },
+                lock: transaction.LOCK.UPDATE,
+                transaction,
+            });
+            await Integration.destroy({ where: { id: integration.id }, transaction });
 
-        const pending = request({
-            path: `/integrations/${integration.id}${action}`, method, body, headers: { 'X-Auth-Token': 'blablabla' }
-        });
-        try {
-            await claimWaitsForLock();
-        } finally {
-            await transaction.commit();
-            await pending;
-        }
-        const res = await pending;
+            const pending = request({
+                path: `/integrations/${integration.id}${action}`,
+                method,
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
+            try {
+                await claimWaitsForLock();
+            } finally {
+                await transaction.commit();
+                await pending;
+            }
+            const res = await pending;
 
-        expect(res.statusCode).toEqual(404);
-        expect(res.body.message).toEqual('The integration is not found.');
-    });
+            expect(res.statusCode).toEqual(404);
+            expect(res.body.message).toEqual('The integration is not found.');
+        },
+    );
 
     test('a delete racing an add waits for the integration lock and returns 409', async () => {
         const integration = await generator.createIntegration();
         let resumeAdd;
         let signalAdd;
-        const addReady = new Promise((resolve) => { signalAdd = resolve; });
-        const addHeld = new Promise((resolve) => { resumeAdd = resolve; });
+        const addReady = new Promise((resolve) => {
+            signalAdd = resolve;
+        });
+        const addHeld = new Promise((resolve) => {
+            resumeAdd = resolve;
+        });
         const bulkCreate = Code.bulkCreate;
         jest.spyOn(Code, 'bulkCreate').mockImplementationOnce(async function heldInsert(...args) {
             const rows = await bulkCreate.apply(this, args);
@@ -711,15 +846,21 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
     });
 
     test('an archive waits for a concurrent claim and refuses the code after the claim commits', async () => {
-        config.claim.lockTimeout = 30000;
+        config.claim.lockTimeout = 30_000;
         const integration = await generator.createIntegration({ quota_amount: 1 });
         const code = await generator.createCode({}, integration);
         let resumeClaim;
         let signalClaim;
-        const claimReady = new Promise((resolve) => { signalClaim = resolve; });
-        const claimHeld = new Promise((resolve) => { resumeClaim = resolve; });
+        const claimReady = new Promise((resolve) => {
+            signalClaim = resolve;
+        });
+        const claimHeld = new Promise((resolve) => {
+            resumeClaim = resolve;
+        });
         const update = Code.prototype.update;
-        jest.spyOn(Code.prototype, 'update').mockImplementationOnce(async function heldUpdate(...args) {
+        jest.spyOn(Code.prototype, 'update').mockImplementationOnce(async function heldUpdate(
+            ...args
+        ) {
             signalClaim();
             await claimHeld;
             return update.apply(this, args);
@@ -731,7 +872,7 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
             path: `/integrations/${integration.id}/codes`,
             method: 'PATCH',
             body: { id: code.id, archived: true },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
         try {
             await claimWaitsForLock();
@@ -745,8 +886,11 @@ describe('Codes claiming: waiting for other claims of the integration', () => {
     });
 
     test('should claim the code when the lock is free within the lock timeout', async () => {
-        config.claim.lockTimeout = 30000;
-        const integration = await generator.createIntegration({ quota_period: 'month', quota_amount: 1 });
+        config.claim.lockTimeout = 30_000;
+        const integration = await generator.createIntegration({
+            quota_period: 'month',
+            quota_amount: 1,
+        });
         const code = await generator.createCode({}, integration);
 
         const { release } = await holdIntegrationLock(integration);

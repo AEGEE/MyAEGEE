@@ -16,7 +16,10 @@ const JobCallbacks = {
         }
 
         await plenary.closeAttendances();
-        logger.info({ plenary_id: plenary.id }, 'Closing attendances for plenary: Successfully closed attendances for plenary');
+        logger.info(
+            { plenary_id: plenary.id },
+            'Closing attendances for plenary: Successfully closed attendances for plenary',
+        );
     },
     OPEN_POSITION_APPLICATIONS: async ({ id }) => {
         const position = await Position.findByPk(id);
@@ -26,16 +29,22 @@ const JobCallbacks = {
         }
 
         if (position.status !== 'closed') {
-            logger.warn({ position_id: position.id, status: position.status }, 'Opening applications for position: Position status is not closed.');
+            logger.warn(
+                { position_id: position.id, status: position.status },
+                'Opening applications for position: Position status is not closed.',
+            );
             return;
         }
 
         await position.update({ status: 'open' }, { hooks: false });
-        logger.info({ position_id: position.id }, 'Opening applications for position: Successfully opened deadline for position');
+        logger.info(
+            { position_id: position.id },
+            'Opening applications for position: Successfully opened deadline for position',
+        );
     },
     CLOSE_POSITION_APPLICATIONS: async ({ id }) => {
         const position = await Position.findByPk(id, {
-            include: [Candidate]
+            include: [Candidate],
         });
 
         if (!position) {
@@ -44,13 +53,19 @@ const JobCallbacks = {
         }
 
         if (position.status === 'closed') {
-            logger.warn({ position_id: position.id, status: position.status }, 'Closing applications for position: Position status is not open.');
+            logger.warn(
+                { position_id: position.id, status: position.status },
+                'Closing applications for position: Position status is not open.',
+            );
             return;
         }
 
         await position.update({ status: 'closed' }, { hooks: false });
-        logger.info({ position_id: position.id }, 'Closing applications for position: Successfully closed deadline for position');
-    }
+        logger.info(
+            { position_id: position.id },
+            'Closing applications for position: Successfully closed deadline for position',
+        );
+    },
 };
 
 class JobManager {
@@ -62,34 +77,33 @@ class JobManager {
             CLOSE_ATTENDANCES: {
                 key: 'CLOSE_ATTENDANCES',
                 description: 'Closing plenary attendance',
-                callback: JobCallbacks.CLOSE_ATTENDANCES
+                callback: JobCallbacks.CLOSE_ATTENDANCES,
             },
             OPEN_POSITION_APPLICATIONS: {
                 key: 'OPEN_POSITION_APPLICATIONS',
                 description: 'Open position application deadline',
-                callback: JobCallbacks.OPEN_POSITION_APPLICATIONS
+                callback: JobCallbacks.OPEN_POSITION_APPLICATIONS,
             },
             CLOSE_POSITION_APPLICATIONS: {
                 key: 'CLOSE_POSITION_APPLICATIONS',
                 description: 'Close position application deadline',
-                callback: JobCallbacks.CLOSE_POSITION_APPLICATIONS
-            }
+                callback: JobCallbacks.CLOSE_POSITION_APPLICATIONS,
+            },
         };
     }
 
     addJob(jobType, time, params) {
-        const {
-            description,
-            callback,
-            key
-        } = jobType;
+        const { description, callback, key } = jobType;
 
         if (moment().isAfter(time)) {
-            logger.warn({
-                description,
-                scheduled_on: moment(time).format('YYYY-MM-DD HH:mm:ss'),
-                params
-            }, 'Job is not added: is in the past, not scheduling.');
+            logger.warn(
+                {
+                    description,
+                    scheduled_on: moment(time).format('YYYY-MM-DD HH:mm:ss'),
+                    params,
+                },
+                'Job is not added: is in the past, not scheduling.',
+            );
             return;
         }
 
@@ -103,14 +117,17 @@ class JobManager {
             time,
             params,
             id,
-            callback
+            callback,
         };
-        logger.info({
-            id,
-            description,
-            scheduled_on: moment(time).format('YYYY-MM-DD HH:mm:ss'),
-            params
-        }, 'Added a job');
+        logger.info(
+            {
+                id,
+                description,
+                scheduled_on: moment(time).format('YYYY-MM-DD HH:mm:ss'),
+                params,
+            },
+            'Added a job',
+        );
         return id;
     }
 
@@ -139,7 +156,7 @@ class JobManager {
         delete this.jobs[id];
     }
 
-    // eslint-disable-next-line class-methods-use-this
+    // oxlint-disable-next-line class-methods-use-this
     async registerAllDeadlines() {
         const positions = await Position.findAll({});
         logger.info({ count: positions.length }, 'Registering deadline for positions...');

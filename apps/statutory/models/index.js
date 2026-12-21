@@ -66,7 +66,7 @@ const models = [
     Attendance,
     Image,
     QuestionLine,
-    Question
+    Question,
 ];
 
 // The length of a string column (255 unless the model says otherwise), also for the
@@ -76,13 +76,13 @@ const getStringLength = (type) => {
         return getStringLength(type.type);
     }
 
-    // eslint-disable-next-line no-underscore-dangle
+    // oxlint-disable-next-line no-underscore-dangle
     return type instanceof Sequelize.STRING ? type._length : undefined;
 };
 
 // What a whole number column holds.
-const MIN_INTEGER = -2147483648;
-const MAX_INTEGER = 2147483647;
+const MIN_INTEGER = -2_147_483_648;
+const MAX_INTEGER = 2_147_483_647;
 
 // A validator for a string column: the value is not longer than the column.
 const fitsInStringColumn = (length) => (value) => {
@@ -101,9 +101,12 @@ const fitsInIntegerColumn = (allowNull) => (value) => {
         return;
     }
 
-    const number = ['number', 'string'].includes(typeof value) && value !== '' ? Number(value) : NaN;
+    const number =
+        ['number', 'string'].includes(typeof value) && value !== '' ? Number(value) : Number.NaN;
     if (!Number.isInteger(number) || number < MIN_INTEGER || number > MAX_INTEGER) {
-        throw new Error(`The value should be a whole number between ${MIN_INTEGER} and ${MAX_INTEGER}.`);
+        throw new Error(
+            `The value should be a whole number between ${MIN_INTEGER} and ${MAX_INTEGER}.`,
+        );
     }
 };
 
@@ -112,23 +115,29 @@ const isEmpty = (value) => value === null || value === undefined || value === ''
 // A setter for a date column: a date as a client writes it becomes a date, as it would
 // without this setter, and so does a date object that the code itself sets. Any other
 // value is kept as it is, for the validator below to refuse.
-const setDate = (name, dateOnly) => function set(value) {
-    if (isWrittenAsDate(value) && dateOnly) {
-        // The day as it is written, whatever the time zone of a full timestamp.
-        this.setDataValue(name, value.slice(0, 10));
-    } else if (isWrittenAsDate(value) || value instanceof Date || moment.isMoment(value)) {
-        this.setDataValue(name, dateOnly ? moment(value).format('YYYY-MM-DD') : new Date(value));
-    } else {
-        this.setDataValue(name, value);
-    }
-};
+const setDate = (name, dateOnly) =>
+    function set(value) {
+        if (isWrittenAsDate(value) && dateOnly) {
+            // The day as it is written, whatever the time zone of a full timestamp.
+            this.setDataValue(name, value.slice(0, 10));
+        } else if (isWrittenAsDate(value) || value instanceof Date || moment.isMoment(value)) {
+            this.setDataValue(
+                name,
+                dateOnly ? moment(value).format('YYYY-MM-DD') : new Date(value),
+            );
+        } else {
+            this.setDataValue(name, value);
+        }
+    };
 
 // A validator for a date column. An empty value is left to the validators that say that
 // the value should be set.
 const isDate = (value) => {
     const valid = value instanceof Date ? !Number.isNaN(value.getTime()) : isWrittenAsDate(value);
     if (!isEmpty(value) && !valid) {
-        throw new Error('The value should be a date, written as 2031-07-01 or as 2031-07-01T10:00:00.000Z.');
+        throw new Error(
+            'The value should be a date, written as 2031-07-01 or as 2031-07-01T10:00:00.000Z.',
+        );
     }
 };
 
@@ -142,16 +151,21 @@ const isText = (value) => {
 
 // A validator for a list of texts.
 const isListOfTexts = (value) => {
-    if (value !== null && value !== undefined && (!Array.isArray(value) || value.some((item) => typeof item !== 'string'))) {
+    if (
+        value !== null &&
+        value !== undefined &&
+        (!Array.isArray(value) || value.some((item) => typeof item !== 'string'))
+    ) {
         throw new Error('The value should be a list of texts.');
     }
 };
 
 // A setter for a yes/no column that keeps the value as it was sent, for the validator below:
 // without it, Sequelize would read "true", "1" or 1 as true.
-const setAsSent = (name) => function set(value) {
-    this.setDataValue(name, value);
-};
+const setAsSent = (name) =>
+    function set(value) {
+        this.setDataValue(name, value);
+    };
 
 // A validator for a yes/no column: the value is true or false. No value is left to the
 // validators that say that the value should be set.
@@ -176,13 +190,19 @@ const isOneValue = (value) => {
 // that say it cannot be negative.
 const AMOUNT = /^-?\d{1,10}(\.\d{1,4})?$/;
 const isAmount = (value) => {
-    if (!isEmpty(value) && ['number', 'string'].includes(typeof value) && !AMOUNT.test(String(value))) {
-        throw new Error('The value should be an amount with at most 10 digits before the decimal point and 4 after it.');
+    if (
+        !isEmpty(value) &&
+        ['number', 'string'].includes(typeof value) &&
+        !AMOUNT.test(String(value))
+    ) {
+        throw new Error(
+            'The value should be an amount with at most 10 digits before the decimal point and 4 after it.',
+        );
     }
 };
 
 // DECIMAL columns that the service sets itself, with more decimals: not amounts.
-const NOT_AMOUNTS = ['conversion_rate'];
+const NOT_AMOUNTS = new Set(['conversion_rate']);
 
 // Every text, yes/no, whole number and date column refuses a value that does not fit it, with
 // a validation error on the field. Without it such a value fails in the database, or is
@@ -192,20 +212,33 @@ for (const model of models) {
         const length = getStringLength(attribute.type);
         const textValidator = attribute.type instanceof Sequelize.ARRAY ? isListOfTexts : isText;
         if (length) {
-            attribute.validate = { isText: textValidator, ...attribute.validate, fitsInColumn: fitsInStringColumn(length) };
+            attribute.validate = {
+                isText: textValidator,
+                ...attribute.validate,
+                fitsInColumn: fitsInStringColumn(length),
+            };
         } else if (attribute.type instanceof Sequelize.TEXT) {
             attribute.validate = { isText, ...attribute.validate };
         } else if (attribute.type instanceof Sequelize.BOOLEAN) {
             attribute.set = setAsSent(name);
             attribute.validate = { ...attribute.validate, isBoolean };
         } else if (attribute.type instanceof Sequelize.INTEGER) {
-            attribute.validate = { ...attribute.validate, fitsInColumn: fitsInIntegerColumn(attribute.allowNull !== false) };
-        } else if (attribute.type instanceof Sequelize.DATE || attribute.type instanceof Sequelize.DATEONLY) {
+            attribute.validate = {
+                ...attribute.validate,
+                fitsInColumn: fitsInIntegerColumn(attribute.allowNull !== false),
+            };
+        } else if (
+            attribute.type instanceof Sequelize.DATE ||
+            attribute.type instanceof Sequelize.DATEONLY
+        ) {
             attribute.set = setDate(name, attribute.type instanceof Sequelize.DATEONLY);
             attribute.validate = { ...attribute.validate, isWrittenAsDate: isDate };
-        } else if (attribute.type instanceof Sequelize.DECIMAL && !NOT_AMOUNTS.includes(name)) {
+        } else if (attribute.type instanceof Sequelize.DECIMAL && !NOT_AMOUNTS.has(name)) {
             attribute.validate = { isOneValue, ...attribute.validate, isAmount };
-        } else if (attribute.type instanceof Sequelize.ENUM || attribute.type instanceof Sequelize.DECIMAL) {
+        } else if (
+            attribute.type instanceof Sequelize.ENUM ||
+            attribute.type instanceof Sequelize.DECIMAL
+        ) {
             attribute.validate = { isOneValue, ...attribute.validate };
         }
     }
