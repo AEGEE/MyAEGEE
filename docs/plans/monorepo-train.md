@@ -431,9 +431,9 @@ Local close-out on 2026-12-20, on Node 26.13.1 with existing Postgres volumes ke
   worker and a disposable Postgres container; 16 focused mocked desktop and
   mobile tests passed. Windows Compose config and the discounts amd64 image
   smoke check passed. The review fixed coverage-gate CI invocations and enabled
-  Windows CI on phase branches. The full mocked suite, combined frontend coverage,
-  and the current hosted CI runs remain open. Phase 6 still owns the broader
-  contributor rewrite.
+  Windows CI on phase branches. The full mocked suite and combined frontend coverage
+  were later verified by hosted CI on phase 3 head `7f6485dd9`. Phase 6 still
+  owns the broader contributor rewrite.
 
 Exit: deployables live under `apps/` or `tests/e2e/`, shared packages live under
 `libs/`, and `dispatcher/` is gone. No app imports another app by relative path.
@@ -458,10 +458,10 @@ Goal: `infra/docker/node-service/Dockerfile`, repo root build context,
 - [x] Run the shared images on an isolated Windows development stack. The frontend
   and all six API healthchecks passed; a core database marker survived a Compose
   rebuild. Test containers and the temporary network were removed; volumes remain.
-- [ ] Pass phase 4 hosted CI, including the complete amd64/arm64 image matrix and
-  Windows workflow. The phase 3 mail-transfer-agent renderer permission failure
-  was fixed and its STARTTLS/authenticated mail smoke passed locally; confirm the
-  parent and phase 4 hosted runs before merging.
+- [x] Pass phase 4 hosted CI, including the complete amd64/arm64 image matrix and
+  Windows workflow. On 2026-12-21 all published checks passed for phase 3 head
+  `7f6485dd9` and phase 4 head `16ed66adf`; the mail-transfer-agent smoke passed.
+  Recheck the final PR heads at merge time.
 
 Exit: all API images build from one Dockerfile, source-only changes reuse the
 install layer, existing volumes remain usable, and hosted checks pass.
@@ -507,11 +507,14 @@ workspace from a subdirectory.
 - [x] Update `docs/adr/README.md` and ADR-0006 related-source paths.
 - [x] Check for tracked nested npm lockfiles (none remain) and remove stale
   contributor and test documentation paths found in this review.
-- [ ] Complete the stale generated-file and move-only-shim audit before closing
-  phase 6; remove any confirmed leftovers with their consumers.
+- [x] Complete the stale generated-file and move-only-shim audit before closing
+  phase 6. No tracked root app folders, nested npm lockfiles, or move-only shims
+  remain. Broken relative docs links and the events install path were fixed.
 - [x] Add a short "where do I put code?" section to CONTRIBUTING.
 - [ ] Pass the phase 6 hosted checks and verify the onboarding flow from a fresh
-  Windows checkout with a non-WSL Docker backend when available.
+  Windows checkout with a non-WSL Docker backend when available. On 2026-12-21
+  the Windows launcher `config` action succeeded on this machine. Hosted checks
+  still need to pass on the final phase 6 head.
 
 Exit: a new contributor can clone, install pnpm 12.28.0 (`npm install -g pnpm@12.28.0`),
 `pnpm install`, and run the documented Compose path without reading old Vagrant

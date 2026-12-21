@@ -8,7 +8,7 @@
 
 ## General
 
-The event module shall implement everything related to basic events and their applications. Statutory events and SUs will be implemented in another microservices. The API is described in [openapi.yaml](openapi.yaml) (see [docs/testing/backend-openapi.md](../docs/testing/backend-openapi.md)).
+The event module shall implement everything related to basic events and their applications. Statutory events and SUs will be implemented in another microservices. The API is described in [openapi.yaml](openapi.yaml) (see [docs/testing/backend-openapi.md](../../docs/testing/backend-openapi.md)).
 
 Also, any help is appreciated! Just contact Nico (AEGEE-Dresden, blacksph3re) and/or check the instructions in the [wiki](https://myaegee.atlassian.net/wiki/).
 
@@ -43,7 +43,7 @@ You will need to do the following steps:
 * Installing and setting up Node.js and pnpm (the Docker container uses the latest versions)
 * `cd /path/to/MyAEGEE` (the repository root)
 * `pnpm install`
-* `cd events`
+* `cd apps/events`
 * (optional) Install `supervisord` to auto-restart process after crashes and file changes (`pnpm add -g supervisor`)
 * Modify the `lib/config/configFile.json` (set up core URL, database URL etc.)
 * Run it

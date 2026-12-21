@@ -618,7 +618,7 @@ threshold override and the workspace:
 ```yaml
       - run:
           name: Run <service> tests
-          working_directory: ~/project/<service>
+          working_directory: ~/project/apps/<service>
           command: |
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
