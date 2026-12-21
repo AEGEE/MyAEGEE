@@ -1,6 +1,6 @@
 # Monorepo train plan
 
-- Status: **Phase 0 and Phase 1 complete. Phase 2 local infra moves are implemented on `feature/monorepo-phase-2`. Local Compose smoke passed; CI has not run on this branch yet.**
+- Status: **Phase 3 layout is committed; hosted CI and browser verification remain open.**
 - Date: 2026-12-10 (review updated 2026-12-20)
 - Source decisions: ADR-0001 (pnpm, no Nx), ADR-0005 (Docker-only local dev), ADR-0006 (`apps` / `libs` / `infra`), ADR-0011 (platform phase, then pilot)
 - Adjacent decisions intentionally kept for later: ADR-0007 (Oxlint/oxfmt), ADR-0008 (Drizzle, pilot discounts), ADR-0009 (Postgres 18), ADR-0014 (release-please)
@@ -35,11 +35,11 @@ Out of scope (separate trains):
 ## Current state (Phase 1 branch snapshot)
 
 - Root workspace is pnpm (`pnpm-workspace.yaml`, `pnpm-lock.yaml`, `packageManager: pnpm@12.28.0`); the nine nested `package-lock.json` files are deleted.
-- `dispatcher` (Python), `mailer` (Elixir inside a thin Node package), `frontend`,
-  and the Node APIs are still peers at the repo root (Phase 3 moves them).
-- `packages/` is not a workspace. `api-types` has no `package.json`; it is a folder
-  of generated files. `backend-test-utils` is a folder of helpers consumed by path.
-  ADR-0006 renames this to `libs/` and makes them real packages in Phase 3.
+- Phase 3 moved the Node APIs, frontend, and mailer to `apps/<name>/`, moved
+  `e2e/` to `tests/e2e/`, renamed `packages/` to `libs/`, and deleted `dispatcher/`.
+  The Phase 1 notes above are the pre-move snapshot.
+- `libs/api-types` is `@myaegee/api-types`. `libs/backend-test-utils` is
+  `@myaegee/backend-test-utils`. Both are workspace packages.
 - Every Node app still has its own Dockerfile, but all seven now build from the root
   context with the root pnpm lockfile (Phase 1). ADR-0006/0011 target one shared
   Node-service Dockerfile in Phase 4.
@@ -100,8 +100,8 @@ Root keeps only config files, `docs/`, `.env`, and the local `secrets/` folder.
 | `e2e/` | `tests/e2e/` | ADR-0006 amendment: Playwright suites live under `tests/e2e/`, not `apps/` |
 | `mailer/` | `apps/mailer/` | Elixir image, thin Node package; deleted when the last service uses the outbox (ADR-0017) |
 | `dispatcher/` | deleted | ADR-0017: nothing sends to it; delete instead of moving |
-| `packages/api-types/` | `libs/api-types/` | Add `package.json`, `@myaegee/api-types` |
-| `packages/backend-test-utils/` | `libs/backend-test-utils/` | Add `package.json`, `@myaegee/backend-test-utils` |
+| `libs/api-types/` | `libs/api-types/` | Add `package.json`, `@myaegee/api-types` |
+| `libs/backend-test-utils/` | `libs/backend-test-utils/` | Add `package.json`, `@myaegee/backend-test-utils` |
 | `docker/nginx-static/` | `infra/docker/nginx-static/` | Shared nginx image |
 | `gateways/` | `infra/gateways/` | Includes the `portal/files` submodule path |
 | `monitor/` | deleted | ADR-0019: old monitoring stack, not moved |
@@ -376,30 +376,58 @@ deleted files left in the tree.
 
 Recommendation: pilot one Node app, then move the rest in two batches.
 
-- [ ] Pilot `discounts` -> `apps/discounts`:
+- [x] Pilot `discounts` -> `apps/discounts`:
   - update its CI jobs, compose paths, Dockerfile context, Dependabot entries,
     semantic-release working directory, and docs links.
   - prove test, lint, docker build, and release dry-run.
-- [ ] Move the remaining Node APIs and frontend/e2e in one "layout" PR:
+- [x] Move the remaining Node APIs and frontend/e2e in one "layout" PR:
   - `core`, `events`, `frontend`, `network`, `statutory`, `summeruniversity`,
     `e2e`.
   - Update app-relative paths (for example `../packages/...`, `../frontend/...`,
     `../helper.sh`). Prefer workspace package references where possible.
-- [ ] Move `mailer` last and update its CI and Docker paths. Remove `dispatcher`
-  only after confirming ADR-0017 still applies and no producers or deployment depend on it.
-- [ ] Rename `packages/` -> `libs/` and add package manifests:
+- [x] Move `mailer` last and update its CI and Docker paths. Remove `dispatcher`
+  after ADR-0017. Nothing outside the dispatcher published to RabbitMQ. The
+  Elixir mailer stays, because services still send mail to it. Mailpit left with
+  the dispatcher stack. The mailer's own smoke test still starts a temporary
+  Mailpit.
+- [x] Rename `packages/` -> `libs/` and add package manifests:
   - `@myaegee/api-types` with generated `*.ts` files and a `types`/`exports` entry.
   - `@myaegee/backend-test-utils` with explicit `exports` per helper.
   - Add both to `pnpm-workspace.yaml` via `libs/*`.
-  - Replace path references (`packages/backend-test-utils/...`) with package
+  - Replace path references (`libs/backend-test-utils/...`) with package
     imports or `pnpm --filter` commands.
-- [ ] Leave future capability libs (`shared`, `http-client`, `db`, `mailing`,
+- [x] Leave future capability libs (`shared`, `http-client`, `db`, `mailing`,
   `core-client`) as placeholders only when they have an owner and first consumer.
   Do not create empty packages just to match the ADR tree.
-- [ ] Add `dist/` ignores for new libs.
+- [x] Add `dist/` ignores for new libs. Neither new lib emits `dist/`, so no
+  extra ignore was needed.
 
-Exit: repo root contains only `apps/`, `libs/`, `infra/`, `docs/`, config, and
-local state. No app imports another app by relative path.
+Local close-out on 2026-12-20, on Node 26.13.1 with existing Postgres volumes kept:
+
+- `pnpm install --frozen-lockfile`, `pnpm -r lint`, and OpenAPI lint plus helper
+  tests passed. Regenerating types did not change the committed `*.ts` files.
+  On 2026-12-21, frozen offline install, workspace lint, and the complete
+  OpenAPI check passed again after the move was committed.
+- Backend suites: discounts 357, core 3045, events 1097, network 544,
+  statutory 4029, summeruniversity 1634. Mail contract: 40. Mailer: 328.
+- `docker compose config` succeeded. Discounts and the other Node images,
+  frontend, mailer, and mail-transfer-agent built. The default stack started.
+  Caddy `/` and the service healthchecks returned 200. Core and events seed
+  through `../../libs/backend-test-utils/workspace-task.js`, so the images copy
+  that file to `/usr/libs/backend-test-utils/`.
+- Discounts semantic-release dry-run loaded the release plugins and declined to
+  publish from `feature/monorepo-phase-3`.
+- Old root folders `discounts/`, `core/`, `events/`, `network/`, `statutory/`,
+  `summeruniversity/`, `frontend/`, `mailer/`, `e2e/`, `packages/`, and
+  `dispatcher/` are gone. Compose hardcodes `apps/<name>/` paths, so stale
+  `PATH_*` values in an existing `.env` do not break startup.
+- Playwright suites were not run. CI has not run on this branch. Phase 6 still
+  owns the broader contributor rewrite. Testing docs that pointed at deleted
+  folders were updated with the new paths.
+
+Exit: deployables live under `apps/` or `tests/e2e/`, shared packages live under
+`libs/`, and `dispatcher/` is gone. No app imports another app by relative path.
+Each app still has its own Dockerfile.
 
 ### Phase 4 - One Node service Dockerfile
 
@@ -438,10 +466,13 @@ that mention new paths remain open for the layout PR.
   (`pnpm install --filter core... --filter e2e...`).
 - [x] Update all `working_directory`, `app-dir`, coverage output, and Docker `-f`
   paths for the current tree.
-- [ ] Update OpenAPI jobs to use `pnpm --filter @myaegee/api-types` and the
-  `@myaegee/backend-test-utils` package.
-- [ ] Update semantic-release jobs to run in `apps/<name>` with pnpm.
-- [ ] Update Codecov flags/paths and Dependabot npm directories.
+- [x] Update OpenAPI jobs to use `pnpm --filter @myaegee/backend-test-utils`.
+  Type generation still runs from the root `openapi-typescript` script and
+  writes `libs/api-types`.
+- [x] Update semantic-release jobs to run in `apps/<name>` with pnpm. The
+  GitHub App token script is resolved from the repository root.
+- [x] Update Codecov flags/paths and Dependabot directories for `apps/` and
+  `libs/`.
 - [ ] Consider CI path filters now; Nx `affected` is explicitly deferred.
 
 Exit: CI uses one package manager, one lockfile, and no job installs the same
@@ -508,8 +539,8 @@ Recommended defaults in bold:
 | --- | --- |
 | pnpm version | **Pin the current stable pnpm at migration time via `packageManager` and `engines.pnpm`** |
 | `e2e` location | **`tests/e2e`** (ADR-0006 amendment) |
-| `packages/api-types` package name | **`@myaegee/api-types`** |
-| `packages/backend-test-utils` package name | **`@myaegee/backend-test-utils`** |
+| `libs/api-types` package name | **`@myaegee/api-types`** |
+| `libs/backend-test-utils` package name | **`@myaegee/backend-test-utils`** |
 | Compose entrypoint | **Root `compose.yaml` includes `infra/compose/base.yml`** |
 | `secrets/` location | **Stay at repo root as ignored local state** |
 | Vagrant files | **Delete in Phase 2** (ADR-0005). Do not keep them as archaeology |
