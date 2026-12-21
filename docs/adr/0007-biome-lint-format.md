@@ -71,6 +71,6 @@ Consequences of this decision:
 
 ## Open questions for the team
 
-- How strict on day one vs enable rules gradually? **Answered (2026-12-06):** Oxlint's correctness rules are errors from day one; other rule groups are switched on one at a time, each in its own PR.
+- How strict on day one vs enable rules gradually? **Answered (2026-12-06; follow-through Phase 7):** the stable Oxlint groups (`correctness`, `suspicious`, `pedantic`, `perf`, `style`, `restriction`) are errors for backend-owned trees in one PR. Leave the `nursery` group off; enable individual nursery rules only when they replace a check we already rely on.
 - Is a review convention enough for blank lines, or is the ESLint stylistic rule worth the extra tool? **Answered (2026-12-06):** a review convention is enough.
 - Frontend/Vue special-case timeline? **Answered (2026-12-06):** the Vue app keeps its current ESLint until it is removed; Oxlint covers the backends and the React app (ADR-0016).

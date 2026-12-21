@@ -48,7 +48,7 @@ logo in place.
 - **...debug a test that is not working?**
 - You can enable logging and run only a single file using a command like this: `NODE_ENV=test pnpm run db:setup && ENABLE_LOGGING=1 pnpm exec jest <file-name.test.js> --runInBand --forceExit --no-cache`. The `ENABLE_LOGGING` variable displays all the app logs (disabled by default to not spam).
 - **...check if my code style is compliant?**
-- Use ESLint by running `pnpm run lint`. You can automatically fix some errors by running `pnpm run lint:fix`.
+- Use Oxlint by running `pnpm run lint`. You can automatically fix some errors by running `pnpm run lint:fix`. Format with root `pnpm run format`.
 - **...check if my deps are vulnerable?**
 - Run `pnpm audit`.
 - **...have a CLI for playing with models/objects?**

@@ -48,7 +48,7 @@ Clients that hold configuration (HTTP, mailer, core) are classes, so they can gr
 
 All Node services build their image from one Dockerfile at `infra/docker/node-service/Dockerfile`, with the repo root as the build context. It builds the libs the app depends on and uses `pnpm deploy` to ship only that app and its production dependencies.
 
-Lint/format for JS/TS is **Biome** only (ADR-0007). I propose we do not keep per-app ESLint/Prettier configs.
+Lint/format for backend JS/TS is **Oxlint and oxfmt** (ADR-0007). Vue and e2e keep ESLint until those stacks move.
 
 Non-Node products stay under `apps/` with custom Nx targets. Third-party image stacks and edge proxies live under `infra/`. Build output lives only under each package’s `dist/` and is gitignored.
 

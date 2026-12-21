@@ -721,7 +721,7 @@ pnpm install --frozen-lockfile
 | `pnpm run openapi:types:check` | Regenerates them and fails on any difference to the committed files, as in CI |
 | `pnpm run openapi:check` | Both lints, the stale-types check and the helpers' unit tests, as in CI |
 | `node --test 'libs/backend-test-utils/test/*.test.js'` | The helpers' unit tests |
-| `pnpm exec eslint libs/backend-test-utils` | The helpers' lint |
+| `pnpm --filter @myaegee/backend-test-utils lint` | The helpers' Oxlint |
 | `uvx yamllint -d .yamllint.yml .` | The `yamllint` job, every YAML file in the repository. Without `uv`: `pip install yamllint`, then `yamllint -d .yamllint.yml .`, as the job does |
 
 CI runs Node 26. On Node 24, `node --test <directory>` takes the directory for a module and
