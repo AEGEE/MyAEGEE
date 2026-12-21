@@ -118,7 +118,7 @@ jobs:
           name: Check that no coverage ratchet was lowered without a Coverage-lowered trailer
           command: |
             git fetch --quiet origin stable
-            pnpm --filter @myaegee/backend-test-utils check-coverage-lowered -- apps/core apps/statutory apps/events apps/summeruniversity apps/network apps/discounts apps/mailer
+            node libs/backend-test-utils/check-coverage-lowered.js apps/core apps/statutory apps/events apps/summeruniversity apps/network apps/discounts apps/mailer
   core-test:
     docker:
       - image: cimg/node:26.13.1
@@ -173,8 +173,8 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/core --expect 4 ~/shard/coverage-*.json
-      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/core ~/shard/openapi-hits-*.txt
+      - run: node libs/backend-test-utils/check-coverage.js apps/core --expect 4 ~/shard/coverage-*.json
+      - run: node libs/backend-test-utils/unexercised.js apps/core ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/core/lib apps/core/models apps/core/middlewares"
@@ -454,8 +454,8 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/discounts --expect 1 ~/shard/coverage-*.json
-      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/discounts ~/shard/openapi-hits-*.txt
+      - run: node libs/backend-test-utils/check-coverage.js apps/discounts --expect 1 ~/shard/coverage-*.json
+      - run: node libs/backend-test-utils/unexercised.js apps/discounts ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/discounts/lib apps/discounts/models"
@@ -714,8 +714,8 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/events --expect 1 ~/shard/coverage-*.json
-      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/events ~/shard/openapi-hits-*.txt
+      - run: node libs/backend-test-utils/check-coverage.js apps/events --expect 1 ~/shard/coverage-*.json
+      - run: node libs/backend-test-utils/unexercised.js apps/events ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/events/lib apps/events/models"
@@ -1501,8 +1501,8 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/network --expect 1 ~/shard/coverage-*.json
-      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/network ~/shard/openapi-hits-*.txt
+      - run: node libs/backend-test-utils/check-coverage.js apps/network --expect 1 ~/shard/coverage-*.json
+      - run: node libs/backend-test-utils/unexercised.js apps/network ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/network/lib apps/network/models"
@@ -1762,8 +1762,8 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/statutory --expect 4 ~/shard/coverage-*.json
-      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/statutory ~/shard/openapi-hits-*.txt
+      - run: node libs/backend-test-utils/check-coverage.js apps/statutory --expect 4 ~/shard/coverage-*.json
+      - run: node libs/backend-test-utils/unexercised.js apps/statutory ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/statutory/lib apps/statutory/models"
@@ -2022,8 +2022,8 @@ jobs:
           override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
-      - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/summeruniversity --expect 1 ~/shard/coverage-*.json
-      - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/summeruniversity ~/shard/openapi-hits-*.txt
+      - run: node libs/backend-test-utils/check-coverage.js apps/summeruniversity --expect 1 ~/shard/coverage-*.json
+      - run: node libs/backend-test-utils/unexercised.js apps/summeruniversity ~/shard/openapi-hits-*.txt
       - run:
           name: Every coverage ignore has a reason
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/summeruniversity/lib apps/summeruniversity/models"
