@@ -40,10 +40,11 @@ docker run -v /path/to/events:/usr/app/events --net=host events # Replace the fo
 You will need to do the following steps:
 
 * [Installing and setting up core module](https://myaegee.atlassian.net/wiki/display/OMSCORE/Installing+the+core)
-* Installing and setting up Node.js and NPM (the Docker container uses the latest version)
-* `cd /path/to/events` (replace the path with the path to events on your system)
-* `npm install`
-* (optional) Install `supervisord` to auto-restart process after crashes and file changes (`npm i -g supervisor`)
+* Installing and setting up Node.js and pnpm (the Docker container uses the latest versions)
+* `cd /path/to/MyAEGEE` (the repository root)
+* `pnpm install`
+* `cd events`
+* (optional) Install `supervisord` to auto-restart process after crashes and file changes (`pnpm add -g supervisor`)
 * Modify the `lib/config/configFile.json` (set up core URL, database URL etc.)
 * Run it
   * Without supervisor: `node lib/server.js`

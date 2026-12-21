@@ -7,7 +7,7 @@
 // A template can't take such a comment: its exceptions are listed in the area's file in
 // ui/support/coverage/.
 //
-// Usage: node scripts/check-ignores.ts   (part of `npm run lint`)
+// Usage: node scripts/check-ignores.ts   (part of `pnpm run lint`)
 // Prints every ignore comment with its place, and fails when one of them breaks the rules.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -119,11 +119,14 @@ const check = (source: string, index: number, isVue: boolean): { text: string; e
     return { text };
 };
 
+// Git uses forward slashes even when the working tree is on Windows.
+export const repositoryPath = (file: string): string => file.replace(/\\/g, '/');
+
 // Every ignore comment in frontend/src, valid or not.
 export const findIgnoreComments = (): IgnoreComment[] => sourceFiles(SRC).flatMap((file) => {
     const source = fs.readFileSync(file, 'utf8');
     return [...source.matchAll(MENTION)].map((match) => ({
-        file: path.relative(root, file),
+        file: repositoryPath(path.relative(root, file)),
         line: source.slice(0, match.index).split('\n').length,
         ...check(source, match.index, file.endsWith('.vue'))
     }));

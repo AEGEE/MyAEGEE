@@ -214,12 +214,12 @@ There is no index file: import from the file that has the factory.
    page passes a fixed one.
 4. It has a contract check in `e2e/tests/<area>-contract.spec.ts` (or
    `<area>-<part>-contract.spec.ts` next to `factories/<area>-<part>.ts`), added in the same pull
-   request: `expectShape('<factory name>', factory(), realAnswer)`. `npm run lint` fails for a
+   request: `expectShape('<factory name>', factory(), realAnswer)`. `pnpm run lint` fails for a
    factory without one. Helpers that build no entity are listed in the file's `NOT_ENTITIES`.
 5. An entity belongs in the file of the area that owns it. Another area builds on that factory
    with overrides instead of adding its own version.
 6. A large area may split its factories into `factories/<area>-<part>.ts`, with their contract
-   checks in `tests/<area>-<part>-contract.spec.ts`. `npm run lint` reads every `*-contract.spec.ts`.
+   checks in `tests/<area>-<part>-contract.spec.ts`. `pnpm run lint` reads every `*-contract.spec.ts`.
 
 ## Dates and time
 
@@ -340,7 +340,7 @@ the spec checks the fixed behaviour.
 
 ## A test checks something
 
-A green test has to mean that something was checked. `npm run lint` refuses the ways a test can
+A green test has to mean that something was checked. `pnpm run lint` refuses the ways a test can
 pass without that (the rules are in `e2e/lint/rules/`, each shown at work in `e2e/lint/fixtures/`):
 
 | Not allowed | Instead |
@@ -362,12 +362,12 @@ An exception needs its reason on the same line (`// eslint-disable-next-line <ru
 `e2e/ui/` and in `e2e/tests/`, and a disable comment that no longer suppresses anything is an error.
 The same rules, apart from the ones about viewports and the API mock, hold for the real-stack suite.
 
-`npm run lint` checks the rules themselves too (`e2e/lint/rules.test.js`): every fixture is
+`pnpm run lint` checks the rules themselves too (`e2e/lint/rules.test.js`): every fixture is
 linted with the real configuration and has to be reported on exactly its marked lines. CI lints
 with `CI=true`, which makes typescript-eslint read files from disk in one run; the test covers
-both ways, so run `CI=true npm run lint` when a change to the rules passes locally and fails in CI.
+both ways, so run `CI=true pnpm run lint` when a change to the rules passes locally and fails in CI.
 
-The custom rules are loaded with `--rulesdir`, which `npm run lint` passes. An editor needs to
+The custom rules are loaded with `--rulesdir`, which `pnpm run lint` passes. An editor needs to
 be told too, or it reports "Definition for rule 'e2e-…' not found": in VS Code,
 `"eslint.options": { "rulePaths": ["e2e/lint/rules"] }`.
 

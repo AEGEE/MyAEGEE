@@ -1,6 +1,6 @@
 // The accessibility ratchet: axe (WCAG 2.2 A and AA rules) runs on every page, and a page may
 // not get worse than its baseline in ui/support/a11y/<area>.json. Getting better is locked in
-// with `npm run a11y:lower` (CI fails while the baseline is higher than the page).
+// with `pnpm run a11y:lower` (CI fails while the baseline is higher than the page).
 // Desktop only. What axe can and can't find: docs/testing/accessibility.md.
 import fs from 'node:fs';
 import path from 'node:path';

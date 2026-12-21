@@ -21,14 +21,14 @@ The official way to run this project is to get the copy of [MyAEGEE project](htt
 
 To save time/access debug, do the following on your local machine:
 
-- `npm install`
-- `npm run serve`
+- `pnpm install` (from the repository root)
+- `pnpm run serve` (in this folder)
 
 This will run a process which builds the frontend once the files are saved. The server would be accessible at `http://localhost:8081`, but that doesn't matter, as the `dist` folder is mounted to a container in a dev mode, so all the changes would be reflected at `http://localhost`.
 
 Additionally, you can do the following:
 
-- `npm i -g @vue/cli`
+- `pnpm add -g @vue/cli`
 - `vue ui`
 
 That'll open the Vue CLI UI at `http://localhost:8000` which you can use to manage your project, run tasks, analyze webpack bundle size etc.
