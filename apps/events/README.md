@@ -27,7 +27,7 @@ You can read the installation instructions on the [OMS Docker readme](https://gi
 
 ### Using the Docker container
 
-You will need to install and setup the core module, Docker and PostgreSQL database, modify `config/index.js`, then run the following command:
+Build the events image from the repository root:
 
 ```shell
 cd /path/to/MyAEGEE
@@ -36,20 +36,17 @@ docker build -f infra/docker/node-service/Dockerfile --build-arg APP=events -t e
 
 ### Running it inside the host system
 
-You will need to do the following steps:
+Use the Docker stack in the repository [README](../../README.md#installation) for normal development. A host process needs its own Postgres database and a reachable core service.
 
-* [Installing and setting up core module](https://myaegee.atlassian.net/wiki/display/OMSCORE/Installing+the+core)
-* Installing and setting up Node.js and pnpm (the Docker container uses the latest versions)
-* `cd /path/to/MyAEGEE` (the repository root)
-* `pnpm install`
-* Set the database and core values in the environment, or edit `config/index.js`
-* `cd apps/events`
-* Run it with `node lib/run.js`, or with the reload script `pnpm run nodemon-start`
-
+* Install Node.js and pnpm, then run `pnpm install` from the repository root.
+* Start Postgres on localhost and set `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD`. Development defaults the database host to `postgres-events`, which only resolves inside Compose.
+* From `apps/events`, create and migrate the database with `pnpm run db:create` and `pnpm run db:migrate`.
+* Edit `config/index.js` so `core.url` and `core.port` point at the running core service. Development has no environment variable for the core URL. The default is `http://core:8084`.
+* Start the process with `node lib/run.js`, or with the reload script `pnpm run nodemon-start`.
 
 ### Configuring
 
-Events reads `config/index.js`. Database host, port, user and password come from `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD`. Core login comes from `CORE_LOGIN` and `CORE_PASSWORD`. The process entry is `lib/run.js`; `lib/server.js` only starts listening when that entry calls it.
+Events reads `config/index.js`. Database host, port, user and password come from `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `PG_PASSWORD`. Core login comes from `CORE_LOGIN` and `CORE_PASSWORD`. The core URL and mailer URL stay in `config/index.js` during development. The process entry is `lib/run.js`.
 
 ## LICENSE
 
