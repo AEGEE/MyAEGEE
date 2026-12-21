@@ -3,7 +3,7 @@ name: Windows workspace
 on:
   pull_request:
   push:
-    branches: [stable, feature/monorepo]
+    branches: [stable, feature/monorepo, 'feature/monorepo-phase-*']
   workflow_dispatch:
 
 permissions:
