@@ -40,7 +40,7 @@ For a volunteer org, **one relational database product** (with a current major) 
 ## Consequences / tradeoffs
 
 - Image major bumps need smoke tests. Postgres 18 images keep data under `/var/lib/postgresql`, so compose volumes mount there. Existing local volumes from older majors must be recreated (`docker compose down -v`).
-- YOURLS remains available as `infra/compose/stacks/url-shortener.yml` but is not a default contributor dependency.
+- The YOURLS url-shortener stack was removed from the repository.
 - Short-term infra PR churn.
 
 ## Decision
@@ -59,8 +59,7 @@ Consequences of this decision:
 ## Related sources
 
 - Per-service Postgres compose services (`postgres:18.7`)
-- `infra/compose/stacks/pass-manager.yml` (Postgres)
-- `infra/compose/README.md` (YOURLS exception)
+- `infra/compose/stacks/compose.pass-manager.yml` (Postgres)
 - ADR-0008
 
 ## Open questions for the team

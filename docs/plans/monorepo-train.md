@@ -1,14 +1,15 @@
 # Monorepo train plan
 
-- Status: **Phase 3 layout is committed; hosted CI and browser verification remain open.**
+- Status: **Phases 0–5 are implemented in stacked branches; phase 6 documents the current layout. Later phases plan ADR-0002 and ADR-0007.**
 - Date: 2026-12-10 (review updated 2026-12-20)
 - Source decisions: ADR-0001 (pnpm, no Nx), ADR-0005 (Docker-only local dev), ADR-0006 (`apps` / `libs` / `infra`), ADR-0011 (platform phase, then pilot)
-- Adjacent decisions intentionally kept for later: ADR-0007 (Oxlint/oxfmt), ADR-0008 (Drizzle, pilot discounts), ADR-0009 (Postgres 18), ADR-0014 (release-please)
+- Follow-on decisions: ADR-0002 (TypeScript / Express 5), ADR-0007 (Oxlint / oxfmt), ADR-0010 (Zod), ADR-0011 (migration order), and ADR-0019 (observability). Drizzle, PostgreSQL and release-please remain separate trains.
 
 ## Scope
 
-This train changes **where code lives and how workspace tasks run**. It does not
-rewrite application code or the ORM.
+Phases 0–6 establish the monorepo platform. Phases 7–12 add the incremental
+lint and backend migration from ADR-0002 and ADR-0007. Each phase is a separate
+reviewable PR or PR stack; the ORM migration remains a separate train.
 
 In scope:
 
@@ -18,6 +19,8 @@ In scope:
 - Build Node service images from one Dockerfile with `--build-arg APP=<name>`.
 - Update CircleCI, Dependabot, Codecov, semantic-release, docs and local scripts for the new paths.
 - Remove nested `package-lock.json` files and the root npm lockfile.
+- Follow with the Oxlint/oxfmt platform and the discounts-first TypeScript,
+  Express 5 and Zod migration; retain existing behavior until the contract step.
 - Do not keep stale files. After a move or deletion, old folders, shims, dual
   paths, unused scripts, dead env vars, and leftover docs go away in the same
   change. Git history is enough for archaeology.
@@ -25,14 +28,13 @@ In scope:
 Out of scope (separate trains):
 
 - Nx. Revisit only if CI/cache/boundaries hurt (ADR-0001).
-- Oxlint/oxfmt migration and dropping per-app ESLint (ADR-0007).
 - Sequelize -> Drizzle and Postgres 18 bumps (ADR-0008/0009/0012).
-- Traefik -> Caddy cutover (ADR-0003).
+- Production and ITC Caddy cutover (ADR-0003); local Caddy is already present.
 - Vue 2 -> React (ADR-0016).
 - Prod/ITC infrastructure (ADR-0003).
 - Replacing semantic-release with release-please (ADR-0014); keep existing release wiring working until that train.
 
-## Current state (Phase 1 branch snapshot)
+## Current state (platform branch snapshot)
 
 - Root workspace is pnpm (`pnpm-workspace.yaml`, `pnpm-lock.yaml`, `packageManager: pnpm@12.28.0`); the nine nested `package-lock.json` files are deleted.
 - Phase 3 moved the Node APIs, frontend, and mailer to `apps/<name>/`, moved
@@ -40,9 +42,8 @@ Out of scope (separate trains):
   The Phase 1 notes above are the pre-move snapshot.
 - `libs/api-types` is `@myaegee/api-types`. `libs/backend-test-utils` is
   `@myaegee/backend-test-utils`. Both are workspace packages.
-- Every Node app still has its own Dockerfile, but all seven now build from the root
-  context with the root pnpm lockfile (Phase 1). ADR-0006/0011 target one shared
-  Node-service Dockerfile in Phase 4.
+- Six Node APIs use `infra/docker/node-service/Dockerfile`; frontend and mailer
+  retain their own images. Phase 4 validates both CPU architectures in CI.
 - Vagrant files are deleted in Phase 2. Root scripts (`Makefile`, `helper.sh`,
   `start.sh`) still wrap Compose until a later local-dev cleanup.
 
@@ -430,9 +431,9 @@ Local close-out on 2026-12-20, on Node 26.13.1 with existing Postgres volumes ke
   worker and a disposable Postgres container; 16 focused mocked desktop and
   mobile tests passed. Windows Compose config and the discounts amd64 image
   smoke check passed. The review fixed coverage-gate CI invocations and enabled
-  Windows CI on phase branches. The full mocked suite, combined frontend coverage,
-  and the current hosted CI runs remain open. Phase 6 still owns the broader
-  contributor rewrite.
+  Windows CI on phase branches. The full mocked suite and combined frontend coverage
+  were later verified by hosted CI on phase 3 head `7f6485dd9`. Phase 6 still
+  owns the broader contributor rewrite.
 
 Exit: deployables live under `apps/` or `tests/e2e/`, shared packages live under
 `libs/`, and `dispatcher/` is gone. No app imports another app by relative path.
@@ -457,10 +458,10 @@ Goal: `infra/docker/node-service/Dockerfile`, repo root build context,
 - [x] Run the shared images on an isolated Windows development stack. The frontend
   and all six API healthchecks passed; a core database marker survived a Compose
   rebuild. Test containers and the temporary network were removed; volumes remain.
-- [ ] Pass phase 4 hosted CI, including the complete amd64/arm64 image matrix and
-  Windows workflow. The phase 3 mail-transfer-agent renderer permission failure
-  was fixed and its STARTTLS/authenticated mail smoke passed locally; confirm the
-  parent and phase 4 hosted runs before merging.
+- [x] Pass phase 4 hosted CI, including the complete amd64/arm64 image matrix and
+  Windows workflow. On 2026-12-21 all published checks passed for phase 3 head
+  `7f6485dd9` and phase 4 head `16ed66adf`; the mail-transfer-agent smoke passed.
+  Recheck the final PR heads at merge time.
 
 Exit: all API images build from one Dockerfile, source-only changes reuse the
 install layer, existing volumes remain usable, and hosted checks pass.
@@ -492,26 +493,110 @@ that mention new paths remain open for the layout PR.
 - [x] Validate a fresh full install, OpenAPI and helper checks, Codecov upload
   count, and all seven backend coverage ratchets. The discounts semantic-release
   dry run loaded its plugins and declined release on the phase branch.
-- [ ] Pass the phase 5 hosted workflows, including filtered discounts lint,
-  frontend coverage and Windows. Phase 4 hosted checks passed on 2026-12-21.
+- [x] Pass the phase 5 hosted workflows, including filtered discounts lint,
+  frontend coverage and Windows. Phase 4 and 5 hosted checks passed on 2026-12-21.
 
 Exit: CI uses one package manager, one lockfile, and no job installs the same
 workspace from a subdirectory.
 
 ### Phase 6 - Docs and cleanup
 
-- [ ] Update README and CONTRIBUTING: pnpm/Corepack install, new paths, root
+- [x] Update README and CONTRIBUTING: pinned pnpm install, new paths, root
   commands, no `vagrant up` as the default.
-- [ ] Update `docs/testing/*` path references.
-- [ ] Update `docs/adr/README.md` and ADR-0006 related-source paths.
-- [ ] Delete any remaining stale generated files, nested lockfiles, and
-  move-only shims. Do not keep deprecated code or leftover paths from earlier
-  phases.
-- [ ] Add a short "where do I put code?" section to CONTRIBUTING.
+- [x] Update `docs/testing/*` path references.
+- [x] Update `docs/adr/README.md` and ADR-0006 related-source paths.
+- [x] Check for tracked nested npm lockfiles (none remain) and remove stale
+  contributor and test documentation paths found in this review.
+- [x] Complete the stale generated-file and move-only-shim audit before closing
+  phase 6. No tracked root app folders, nested npm lockfiles, or move-only shims
+  remain. Broken relative docs links, leftover app and test paths, and the events
+  Docker build instructions were fixed.
+- [x] Add a short "where do I put code?" section to CONTRIBUTING.
+- [x] Pass the phase 6 hosted checks and verify the onboarding flow from a fresh
+  Windows checkout with a non-WSL Docker backend when available. On 2026-12-21
+  all published checks passed for phase 6 head `0bb2004fc`. The Windows launcher
+  `config` action succeeded on this machine. Docker Desktop here is the Linux
+  engine, so a non-WSL backend was not available for a fresh checkout start.
 
 Exit: a new contributor can clone, install pnpm 12.28.0 (`npm install -g pnpm@12.28.0`),
 `pnpm install`, and run the documented Compose path without reading old Vagrant
 instructions.
+
+### Phase 7 - Oxlint and oxfmt foundation (ADR-0007)
+
+- [ ] Pin compatible Oxlint and oxfmt versions, add root scripts and shared
+  configuration, and enable correctness rules as errors for backend JS/TS.
+- [ ] Inventory existing ESLint rules, custom rules and suppressions. Pilot on
+  discounts; preserve behavioral and security checks until equivalent coverage
+  exists, document intentional differences, and keep CI green during migration.
+- [ ] Roll out backend lint and formatting in small service PRs; add rule groups
+  one at a time. Avoid repository-wide formatting churn in behavioral PRs.
+- [ ] Keep Vue 2 ESLint and e2e custom/type-aware lint until replaced or proven
+  equivalent. Adopt Ox for the later React app. Keep vertical whitespace as a
+  review convention; verify Windows, Linux, editors and CI.
+
+Exit: the root Ox commands and backend correctness gate run in local and CI
+workflows; retained ESLint exceptions have explicit owners and exit conditions.
+
+### Phase 8 - Discounts test and module pilot (ADR-0011)
+
+- [ ] Migrate discounts Jest to Vitest with V8 coverage, keeping the 100% gate,
+  OpenAPI response coverage, test isolation and CI reporting. Add justified tests
+  for coverage differences; do not lower ratchets.
+- [ ] In a separate PR, convert discounts CommonJS to ESM without behavior change.
+  Verify startup, migrations, mocks, release jobs and the shared Docker image.
+
+Exit: the existing discounts API, database behavior and browser flows remain
+compatible, with both test and module transitions independently green.
+
+### Phase 9 - Discounts TypeScript pilot (ADR-0002, ADR-0011)
+
+- [ ] Run TypeScript directly with Node's native type stripping; add `tsc --noEmit`
+  and Ox checks in CI. Use ESM, explicit `.ts` relative imports, erasable syntax
+  and `verbatimModuleSyntax`; enable strictness by directory and ban explicit any.
+- [ ] Convert discounts incrementally with types and required type guards only;
+  use generated request/response types, retain JavaScript interoperability, and
+  introduce typed shared libraries only for a proven first consumer.
+- [ ] Verify development and production images, tests, coverage, OpenAPI and
+  source-only build caching on Windows/Linux and both image architectures.
+
+Exit: discounts runs as TypeScript with no build-time transpilation or intended
+behavior change, with type checks and the existing coverage gates green.
+
+### Phase 10 - Discounts Express 5 and Zod contract (ADR-0002, ADR-0010)
+
+- [ ] Upgrade discounts to Express 5 in a focused compatibility PR; audit async
+  errors, routing, middleware and validation; retain existing API contracts.
+- [ ] Adopt Zod as the contract source and generate OpenAPI/types as ADR-0010
+  requires. Review behavior-changing validation separately with explicit API
+  compatibility, error-response and client tests.
+- [ ] Preserve the 100% coverage and OpenAPI gates; verify browser flows, images,
+  migration safety and documented API changes before release.
+
+Exit: discounts runs Express 5 with a tested Zod-derived contract and no
+unreviewed API changes. Its later Drizzle pilot follows ADR-0008/0012 separately.
+
+### Phase 11 - Remaining backend migration waves (ADR-0002, ADR-0011)
+
+- [ ] Apply the proven Vitest, ESM, TypeScript, Express 5 and Zod steps to core,
+  events, network, statutory and summeruniversity one service and step per PR.
+- [ ] Preserve each service's coverage, API and release gates; verify shared
+  package consumers, Windows/Linux development and image compatibility each wave.
+- [ ] Migrate shared libraries to typed ESM only when consumers are ready; do not
+  force a big-bang conversion or introduce application-to-application imports.
+
+Exit: the Node API services and their actively shared libraries meet ADR-0002;
+remaining JS exceptions and follow-up ownership are documented.
+
+### Phase 12 - Observability transition (ADR-0002, ADR-0019)
+
+- [ ] Introduce the shared OpenTelemetry instrumentation incrementally with the
+  configured backend, redaction and correlation requirements from ADR-0019.
+- [ ] Demonstrate error alerting and operational ownership, then remove Bugsnag
+  from all services in one PR as ADR-0019 specifies; verify every service.
+
+Exit: the team can observe and receive actionable alerts for migrated services;
+Bugsnag remains in place until equivalent alerting has been demonstrated.
 
 ## Verification per phase
 

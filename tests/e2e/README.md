@@ -9,7 +9,7 @@ Two Playwright suites live here:
 
 What each is for, how to write specs for the mocked suite, coverage, the accessibility baseline
 and how to run everything (also next to other checkouts) are in
-[docs/testing/](../docs/testing/README.md). The rest of this file is about the real-stack suite.
+[docs/testing/](../../docs/testing/README.md). The rest of this file is about the real-stack suite.
 
 ## Scope
 
@@ -70,14 +70,14 @@ No Docker images or Caddy are involved:
 | fake currency conversion rates (for statutory) | 18091 |
 
 `E2E_SLOT=n` (0 to 9) moves all ports by `n * 1000` and gives the databases and media folders a
-suffix, so several checkouts can run at once: see [docs/testing/running.md](../docs/testing/running.md).
+suffix, so several checkouts can run at once: see [docs/testing/running.md](../../docs/testing/running.md).
 A port that is already taken stops the run instead of reusing whatever listens there;
 `E2E_REUSE=1` reuses running servers on purpose.
 
 ## Data
 
 `pnpm run setup` recreates the databases, runs the core seed and builds the frontend. The core seed
-models the production circles and their permissions (`core/scripts/seed-permissions.js`), and its users
+models the production circles and their permissions (`apps/core/scripts/seed-permissions.js`), and its users
 all use the password `5ecr3t5ecr3t`.
 
 Everything else a test needs, it creates itself:
@@ -141,4 +141,4 @@ Core's seed permissions are CommonJS without types; `support/core.ts` loads them
 The `e2e-test` CircleCI job (workflow `frontend-tests`) runs the same steps in `cimg/node` with a
 `cimg/postgres` sidecar, then stores the JUnit results, the HTML report and traces of failing
 tests as artifacts. The other jobs of the workflow are described in
-[docs/testing/running.md](../docs/testing/running.md#ci).
+[docs/testing/running.md](../../docs/testing/running.md#ci).
