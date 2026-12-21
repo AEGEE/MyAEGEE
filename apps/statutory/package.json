@@ -5,8 +5,8 @@
   "main": "lib/server.js",
   "scripts": {
     "nodemon-start": "nodemon -L -e js,json lib/run.js",
-    "lint": "eslint .",
-    "lint:fix": "pnpm run lint --fix",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
     "db:create": "sequelize db:create",
     "db:setup": "node ../../libs/backend-test-utils/workspace-task.js setup",
     "db:migrate": "sequelize db:migrate",
@@ -40,9 +40,6 @@
         "lines": 100
       }
     }
-  },
-  "lint-staged": {
-    "*.{js,jsx}": "eslint"
   },
   "keywords": [],
   "author": "Sergey Peshkov <github.com/serge1peshcoff>",
@@ -79,13 +76,9 @@
     "@myaegee/backend-test-utils": "workspace:*",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "eslint": "^8.56.0",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-plugin-import": "^2.32.0",
     "istanbul-lib-coverage": "^3.2.2",
     "jest": "^30.5.2",
     "jest-junit": "^17.0.0",
-    "lint-staged": "^17.6.3",
     "nock": "^15.0.7",
     "rimraf": "^6.1.4",
     "timekeeper": "^2.3.1",
