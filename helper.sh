@@ -113,8 +113,18 @@ compose_file_for ()
 }
 
 # wrapper for the compose mess (ACCEPTS PARAMETERS)
+# Existing checkouts keep .init after the portal submodule path moves.
+ensure_portal_submodule ()
+{
+    git -C "${DIR}" submodule sync -- infra/gateways/docker/portal/files || return 1
+    if [[ ! -f "${DIR}/infra/gateways/docker/portal/files/index.php" ]]; then
+        git -C "${DIR}" submodule update --init -- infra/gateways/docker/portal/files || return 1
+    fi
+}
+
 compose_wrapper ()
 { #TO DO: put hostname check and do not accept the nuke and stop in production
+    ensure_portal_submodule || return 1
     service_string=$(printenv ENABLED_SERVICES)
     # shellcheck disable=SC2206
     services=( ${service_string//:/ } )

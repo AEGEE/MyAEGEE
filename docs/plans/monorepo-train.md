@@ -366,7 +366,9 @@ core/events/statutory/summeruniversity/discounts/network/mailer healthchecks
 returned 200 through Caddy. Postgres volumes were preserved. Caddy and the
 portal now use the `infra/gateways/docker/` paths directly, so old
 `PATH_GATEWAYS=gateways/docker/` values in existing `.env` files do not break
-startup. Bitwarden still mounts `pass-manager/docker/bw-data/`. On 2026-12-21,
+startup. Existing checkouts with `.init` now sync and initialize the portal
+submodule at `infra/gateways/docker/portal/files` before Compose build or start.
+Bitwarden still mounts `pass-manager/docker/bw-data/`. On 2026-12-21,
 all 42 published checks for Phase 2 commit `a1379482a` passed, including
 Windows workspace, frontend tests, and multi-platform image checks. The final
 PR head must also pass its checks before merging.
