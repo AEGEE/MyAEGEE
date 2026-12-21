@@ -1,0 +1,25 @@
+services:
+  discounts:
+    restart: "no"
+    depends_on:
+      postgres-discounts:
+        condition: service_healthy
+    build:
+      context: .
+      dockerfile: ./apps/discounts/docker/discounts/Dockerfile
+    image: aegee/discounts:dev
+    volumes:
+      - ./apps/discounts/config:/usr/app/src/config
+      - ./apps/discounts/lib:/usr/app/src/lib
+      - ./apps/discounts/migrations:/usr/app/src/migrations
+      - ./apps/discounts/models:/usr/app/src/models
+    command: "sh -c 'sh /usr/app/scripts/bootstrap.sh && npm run nodemon-start | bunyan'"
+
+  postgres-discounts:
+    restart: "no"
+    # TCP: while initialising, Postgres only listens on a Unix socket.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30

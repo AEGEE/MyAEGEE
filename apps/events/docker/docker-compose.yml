@@ -1,0 +1,65 @@
+services:
+    postgres-events:
+        restart: always
+        image: postgres:10.21
+        volumes:
+            - postgres-events:/var/lib/postgresql/data
+        expose:
+            - "5432"
+        environment:
+            POSTGRES_USER: "postgres"
+            POSTGRES_PASSWORD: "${PW_POSTGRES}"
+
+    events:
+        restart: on-failure
+        image: aegee/events:latest
+        volumes:
+            - events-media:/usr/app/media
+            - shared:/usr/app/shared:ro
+        depends_on:
+            - postgres-events
+        expose:
+            - "8084"
+        environment:
+            BUGSNAG_KEY: "${BUGSNAG_KEY_EVENTS}"
+            PG_PASSWORD: "${PW_POSTGRES}"
+            NODE_ENV: "${MYAEGEE_ENV}"
+            HOST: "${SUBDOMAIN_FRONTEND}${BASE_URL}"
+            CORE_LOGIN: "${CORE_LOGIN}"
+            CORE_PASSWORD: "${CORE_PASSWORD}"
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/healthcheck"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 40s
+        # cpu_count: 1
+        # mem_limit: 900m
+    events-static:
+        restart: on-failure
+        image: aegee/nginx-static:latest
+        volumes:
+            - events-media:/usr/app/media:ro
+            - ./apps/events/docker/events-static/status.json:/usr/app/status.json:ro
+            - ./apps/events/docker/events-static/nginx.conf:/etc/nginx/nginx.conf:ro
+            - ./apps/events/docker/events-static/sites/default:/etc/nginx/sites-available/default:ro
+            - shared:/usr/app/shared:ro
+        expose:
+            - "80"
+        healthcheck:
+            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/healthcheck"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 40s
+volumes:
+    postgres-events:
+        driver: local
+    events-media:
+        driver: local
+    shared:
+        driver: local
+
+networks:
+    default:
+        name: OMS

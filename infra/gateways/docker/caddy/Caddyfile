@@ -173,14 +173,6 @@
 	reverse_proxy survey:80
 }
 
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_RABBITMQ}{$BASE_URL} {
-	reverse_proxy rabbit:15672
-}
-
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_MAILPIT}{$BASE_URL} {
-	reverse_proxy mailpit:8025
-}
-
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_METRICS}{$BASE_URL} {
 	handle /metrics {
 		basic_auth {

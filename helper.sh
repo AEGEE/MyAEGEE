@@ -108,7 +108,9 @@ compose_file_for ()
     case "${1}" in
         gateways) echo "${DIR}/infra/gateways/docker/docker-compose.yml" ;;
         dev-tools|pass-manager|survey) echo "${DIR}/infra/compose/stacks/compose.${1}.yml" ;;
-        *) echo "${DIR}/${1}/docker/docker-compose.yml" ;;
+        *)
+            echo "${DIR}/apps/${1}/docker/docker-compose.yml"
+            ;;
     esac
 }
 
@@ -153,10 +155,10 @@ compose_wrapper ()
             echo -e "[MyAEGEE] WARNING: No docker file found for ${s} (full path ${compose_file})"
         fi
     done
-    # The frontend dev server mounts a volume on frontend/node_modules. Create
+    # The frontend dev server mounts a volume on apps/frontend/node_modules. Create
     # the directory first, or Docker creates it on the host owned by root.
     if [[ "${MYAEGEE_GATEWAY}" == "devserver" && ":${service_string}:" == *:frontend:* ]]; then
-        mkdir -p "${DIR}/frontend/node_modules"
+        mkdir -p "${DIR}/apps/frontend/node_modules"
     fi
     command+=( "${@}" )
     if ( $verbose ); then

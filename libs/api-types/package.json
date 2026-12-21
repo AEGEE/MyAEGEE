@@ -1,0 +1,33 @@
+{
+  "name": "@myaegee/api-types",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generated OpenAPI types for the MyAEGEE services",
+  "types": "./core.ts",
+  "exports": {
+    "./core.ts": {
+      "types": "./core.ts",
+      "default": "./core.ts"
+    },
+    "./discounts.ts": {
+      "types": "./discounts.ts",
+      "default": "./discounts.ts"
+    },
+    "./events.ts": {
+      "types": "./events.ts",
+      "default": "./events.ts"
+    },
+    "./network.ts": {
+      "types": "./network.ts",
+      "default": "./network.ts"
+    },
+    "./statutory.ts": {
+      "types": "./statutory.ts",
+      "default": "./statutory.ts"
+    },
+    "./summeruniversity.ts": {
+      "types": "./summeruniversity.ts",
+      "default": "./summeruniversity.ts"
+    }
+  }
+}

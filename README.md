@@ -68,8 +68,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1 -A
 For a production-style image build from the repository root, use for example:
 
 ```powershell
-docker build -f core/docker/core/Dockerfile -t myaegee/core:local .
-docker build -f frontend/docker/Dockerfile -t myaegee/frontend:local .
+docker build -f apps/core/docker/core/Dockerfile -t myaegee/core:local .
+docker build -f apps/frontend/docker/Dockerfile -t myaegee/frontend:local .
 docker run --rm -p 127.0.0.1:8088:80 myaegee/frontend:local
 ```
 
@@ -166,8 +166,6 @@ Caddy routes these names when the matching stack is running:
 | apidocs | OpenAPI UI (development only) | swagger |
 | pass | Bitwarden, if `pass-manager` is enabled | bitwarden |
 | survey | LimeSurvey, if `survey` is enabled | survey |
-| rabbit | RabbitMQ UI, if dispatcher is enabled | rabbit |
-| mailpit | Mailpit UI, if dispatcher is enabled | mailpit |
 | traefik | Caddy metrics | caddy |
 
 You can customise these subdomains by editing the `.env` file.

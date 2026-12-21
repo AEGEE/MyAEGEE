@@ -10,7 +10,7 @@ A `.vue` file has two halves, and they are measured separately:
 
 | What | From | In the report |
 |---|---|---|
-| Script | `<script>` blocks and `.js` files, mapped back to their source lines | The file itself: `frontend/src/views/events/Single.vue` |
+| Script | `<script>` blocks and `.js` files, mapped back to their source lines | The file itself: `apps/frontend/src/views/events/Single.vue` |
 | Template | The render function vue-loader compiles a `<template>` into. Every `v-if`, `v-else-if`, `v-else`, `v-show` and `? :` in a template is a branch there | A generated file per template: `render/views/events/Single.vue.template.js` |
 
 The template half has no source map back to the template, so the report shows generated code. It
@@ -23,7 +23,7 @@ _vm.can.edit_event ? _c('div', { staticClass: 'field is-grouped' }, [ ... ]) : _
 Code that Vue generates is left out, because nobody wrote it and no test can reach both sides
 of it: for `v-model` (`if ($event.target.composing) return`, the `"_value" in o ? …` of a
 select, the `Array.isArray(…) ? …` of a checkbox) and for event modifiers. A ternary you write
-in a template is counted, also when it looks similar. `frontend/build/coverage-loader.test.js`
+in a template is counted, also when it looks similar. `apps/frontend/build/coverage-loader.test.js`
 shows both.
 
 Not measured, so check it with assertions where it matters: attribute bindings (`:disabled`,
@@ -39,9 +39,9 @@ Per area (see [README.md](README.md#areas)), three numbers:
 | Script branches | 85 % |
 | Template branches (`v-if`, `v-show`, ternaries) | 85 % |
 
-The minimums are in `e2e/ui/support/coverage/thresholds.json`.
+The minimums are in `tests/e2e/ui/support/coverage/thresholds.json`.
 
-`e2e/ui/support/coverage/<area>.json` says whether the gate holds for the area yet:
+`tests/e2e/ui/support/coverage/<area>.json` says whether the gate holds for the area yet:
 
 ```json
 {
@@ -67,7 +67,7 @@ Coverage from both suites counts, the real-stack flows included.
 /* istanbul ignore else -- ... */
 ```
 
-`pnpm run lint` in `e2e/` fails for an ignore comment without a reason (see below for what
+`pnpm run lint` in `tests/e2e/` fails for an ignore comment without a reason (see below for what
 counts as one), for one written as a `//` comment or outside `<script>`, and for
 `istanbul ignore file`, `c8 ignore` and `v8 ignore`. The coverage summary lists every
 ignore comment with its place, so a reviewer sees them all.
@@ -97,7 +97,7 @@ the API can't answer.
 
 ## Every route is opened
 
-For an enforced area, each of its routes in `frontend/src/router/routes.js` must be opened by at
+For an enforced area, each of its routes in `apps/frontend/src/router/routes.js` must be opened by at
 least one behavioural spec. The generated smoke and axe tests don't count. This is recorded from
 the pages a test visits; nothing has to be annotated.
 
@@ -121,13 +121,13 @@ to), or the side of the `if` or `?:` that `ignore if` and `ignore else` name. It
 lines per file. Moving ignored code, or changing it without making it longer, is not a
 downgrade; an ignored function that grows is one, and is accepted like the others.
 
-To accept one, add `e2e/ui/support/coverage/downgrades.json` in the same pull request:
+To accept one, add `tests/e2e/ui/support/coverage/downgrades.json` in the same pull request:
 
 ```json
 [
   { "change": "pending", "area": "events", "reason": "…" },
   { "change": "exception", "file": "views/events/Single.vue", "condition": "_vm.event.status === 'cancelled'", "reason": "…" },
-  { "change": "ignore", "file": "frontend/src/views/events/Single.vue", "reason": "…" },
+  { "change": "ignore", "file": "apps/frontend/src/views/events/Single.vue", "reason": "…" },
   { "change": "threshold", "metric": "templateBranches", "reason": "…" }
 ]
 ```
@@ -147,7 +147,7 @@ entry. Without `origin/stable` the comparison is skipped locally and fails in CI
 | Status | Covers | Can fail |
 |---|---|---|
 | `codecov/project`, `codecov/patch` | the six services (`paths` of the `default` statuses) | yes |
-| `codecov/project/frontend`, `codecov/patch/frontend` | `frontend/**` | no: `informational: true` |
+| `codecov/project/frontend`, `codecov/patch/frontend` | `apps/frontend/**` | no: `informational: true` |
 
 The two are about different things. The services have unit tests and are near 99 %; adding the
 frontend's numbers to the same status would drop it to about 74 % and fail every pull request
@@ -168,51 +168,51 @@ numbers per service in Codecov's comment.
 
 Codecov reports on a commit once its report has `after_n_builds` sessions (`codecov.yml`). Every
 upload is a session: one per container of the six service test jobs (core and statutory run
-four, the other four services one), one each from `mailer-test` and `dispatcher-test`, and one
-from `frontend-coverage`: 15.
+four, the other four services one), one from `mailer-test`, and one
+from `frontend-coverage`: 14.
 
 `frontend-coverage` only runs when `frontend-mocked-test` and `e2e-test` passed. The flag
 `frontend` is therefore carried forward (`flag_management` in `codecov.yml`): when the first
 upload of a commit arrives, Codecov copies the frontend's coverage of the parent commit into the
 new report as a session of its own, and when the frontend's upload arrives it replaces that
 copy. The report has one frontend session from the start, whether `frontend-coverage` runs or
-not, so the fifteenth session is always the last upload of the services, mailer or dispatcher:
+not, so the fourteenth session is always the last upload of the services or mailer:
 
 | `frontend-tests` | Sessions | Codecov posts |
 |---|---|---|
-| green | 14 uploads and the frontend's, which replaced the copy | all statuses once all 14 are in. When the frontend's upload comes last, Codecov has reported with the copy and reports again with the commit's own numbers |
-| red, cancelled | 14 uploads and the copy | all statuses once all 14 are in; the two frontend statuses show the parent's numbers. They are informational, and the red workflow is what says the frontend is not fine |
+| green | 13 uploads and the frontend's, which replaced the copy | all statuses once all 13 are in. When the frontend's upload comes last, Codecov has reported with the copy and reports again with the commit's own numbers |
+| red, cancelled | 13 uploads and the copy | all statuses once all 13 are in; the two frontend statuses show the parent's numbers. They are informational, and the red workflow is what says the frontend is not fine |
 
 The two ways that were not chosen:
 
-- Waiting for 15 uploads without carrying the frontend forward: a single failing frontend test
+- Waiting for 14 uploads without carrying the frontend forward: a single failing frontend test
   would leave Codecov waiting for an upload that never comes, and it would post no status at
   all, also no `codecov/project` for the services on a pull request that may not have touched
   them.
-- Waiting for 14 and not counting the frontend (the setup before): when the frontend's upload
+- Waiting for 13 and not counting the frontend (the setup before): when the frontend's upload
   arrived before the last service container, it took that container's place, and Codecov
   reported `codecov/project` with one container missing, a failing status for a minute or so.
 
 Limits: Codecov copies from the nearest parent commit with a finished report, at most ten
-commits back. A commit without such a parent and without a frontend upload of its own has 14
+commits back. A commit without such a parent and without a frontend upload of its own has 13
 sessions, and Codecov posts nothing for it until `frontend-coverage` runs (rerun it, or push
 again). A rerun of any job with an upload adds a session, so the commit can be reported before a
 later upload; the next upload reports again.
 
-`node packages/backend-test-utils/check-codecov-builds.js` (the `openapi` job) keeps the number
+`node libs/backend-test-utils/check-codecov-builds.js` (the `openapi` job) keeps the number
 honest. It counts the uploads of the jobs that run on every push and of the jobs that `requires`
 others, and fails when either `after_n_builds` differs, when the upload of a job that
 `requires` others has a flag that is not carried forward, or when an upload that runs on every
 push is carried forward (its copy would count before it arrives).
 
 After changing `codecov.yml`, check it: `curl --data-binary @codecov.yml https://codecov.io/validate`
-(it sends the file and nothing else), and `node packages/backend-test-utils/check-codecov-builds.js`
+(it sends the file and nothing else), and `node libs/backend-test-utils/check-codecov-builds.js`
 for `after_n_builds`.
 
 ## Running it yourself
 
 ```sh
-cd e2e
+cd tests/e2e
 pnpm run setup:frontend                              # the instrumented build
 E2E_COVERAGE=1 pnpm run test:mocked
 E2E_COVERAGE=1 pnpm test                             # optional: the real stack counts too
@@ -221,9 +221,9 @@ pnpm run coverage:gate
 pnpm run coverage:gate-config                        # the gate's own files only, no coverage data needed
 ```
 
-- `e2e/.coverage/summary.md`: the table per area that the commands also print.
-- `e2e/.coverage/report/index.html`: every file line by line, the render files included.
-- `e2e/.coverage/report/lcov.info`: what goes to Codecov. It has the script half only, because
+- `tests/e2e/.coverage/summary.md`: the table per area that the commands also print.
+- `tests/e2e/.coverage/report/index.html`: every file line by line, the render files included.
+- `tests/e2e/.coverage/report/lcov.info`: what goes to Codecov. It has the script half only, because
   the render files are not in the repository.
 
 Without `E2E_COVERAGE=1` nothing is collected. With it, a run first removes what an earlier
@@ -246,18 +246,18 @@ pnpm run coverage
 
 ## How it works
 
-- `FRONTEND_COVERAGE=1` switches `frontend/vue.config.js` to a build without minification, with
-  source maps, and with `frontend/build/coverage-loader.js` as the last webpack loader for the
+- `FRONTEND_COVERAGE=1` switches `apps/frontend/vue.config.js` to a build without minification, with
+  source maps, and with `apps/frontend/build/coverage-loader.js` as the last webpack loader for the
   code in `src/`. The loader instruments scripts with their source map and render functions as
   files of their own. The production build doesn't load it.
-- `e2e/support/coverage.ts` collects `window.__coverage__` from the pages of every test, per
-  worker, into `e2e/.coverage/raw/`. A full page load would lose it, so it is handed over
+- `tests/e2e/support/coverage.ts` collects `window.__coverage__` from the pages of every test, per
+  worker, into `tests/e2e/.coverage/raw/`. A full page load would lose it, so it is handed over
   through `sessionStorage`.
-- `e2e/scripts/coverage.ts merge` starts from the empty coverage of every file (written at build
+- `tests/e2e/scripts/coverage.ts merge` starts from the empty coverage of every file (written at build
   time, so files no test loads count as 0 %), adds the raw files and maps the scripts back to
   their sources. It refuses to merge data from different builds.
 - `report` writes the reports; `gate` checks the areas, and first the gate's own files against
-  their base (`e2e/scripts/coverage-gate.ts`).
+  their base (`tests/e2e/scripts/coverage-gate.ts`).
 - CI builds in every container and merges in the `frontend-coverage` job.
 
 ## Limits

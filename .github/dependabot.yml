@@ -98,17 +98,16 @@ updates:
   # Docker images across all modules
   - package-ecosystem: "docker"
     directories:
-      - "/core/docker/core"
-      - "/discounts/docker/discounts"
-      - "/events/docker/events"
-      - "/frontend/docker"
-      - "/mailer/docker/mailer"
-      - "/mailer/docker/mail_transfer_agent"
-      - "/network/docker/network"
-      - "/statutory/docker/statutory"
-      - "/summeruniversity/docker/summeruniversity"
+      - "/apps/core/docker/core"
+      - "/apps/discounts/docker/discounts"
+      - "/apps/events/docker/events"
+      - "/apps/frontend/docker"
+      - "/apps/mailer/docker/mailer"
+      - "/apps/mailer/docker/mail_transfer_agent"
+      - "/apps/network/docker/network"
+      - "/apps/statutory/docker/statutory"
+      - "/apps/summeruniversity/docker/summeruniversity"
       - "/infra/gateways/docker/portal"
-      - "/dispatcher/docker"
     # Base images are pinned by digest. Bump each image in all Dockerfiles in one
     # PR (node:26-alpine alone is used by eight of them) instead of one per directory.
     groups:
@@ -148,17 +147,16 @@ updates:
       - dependency-name: "mariadb"
         update-types: ["version-update:semver-major"]
     directories:
-      - "/core/docker"
-      - "/discounts/docker"
-      - "/dispatcher/docker"
-      - "/events/docker"
-      - "/frontend/docker"
+      - "/apps/core/docker"
+      - "/apps/discounts/docker"
+      - "/apps/events/docker"
+      - "/apps/frontend/docker"
       - "/infra/compose/stacks"
       - "/infra/gateways/docker"
-      - "/mailer/docker"
-      - "/network/docker"
-      - "/statutory/docker"
-      - "/summeruniversity/docker"
+      - "/apps/mailer/docker"
+      - "/apps/network/docker"
+      - "/apps/statutory/docker"
+      - "/apps/summeruniversity/docker"
     schedule:
       interval: "weekly"
       day: "friday"
@@ -169,13 +167,13 @@ updates:
   # GitHub Actions across all modules
   - package-ecosystem: "github-actions"
     directories:
-      - "/core"
-      - "/discounts"
-      - "/events"
-      - "/frontend"
-      - "/network"
-      - "/statutory"
-      - "/summeruniversity"
+      - "/apps/core"
+      - "/apps/discounts"
+      - "/apps/events"
+      - "/apps/frontend"
+      - "/apps/network"
+      - "/apps/statutory"
+      - "/apps/summeruniversity"
     schedule:
       interval: "weekly"
       day: "friday"

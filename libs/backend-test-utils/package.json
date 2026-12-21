@@ -1,0 +1,27 @@
+{
+  "name": "@myaegee/backend-test-utils",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Test-only helpers for the Node services and CI",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test \"test/*.test.js\"",
+    "spec-lint": "node spec-lint.js",
+    "check-coverage": "node check-coverage.js",
+    "check-coverage-lowered": "node check-coverage-lowered.js",
+    "check-codecov-builds": "node check-codecov-builds.js",
+    "unexercised": "node unexercised.js"
+  },
+  "exports": {
+    "./openapi": "./openapi.js",
+    "./routes": "./routes.js",
+    "./unmocked-request": "./unmocked-request.js",
+    "./jest-global-setup": "./jest-global-setup.js",
+    "./workspace-task": "./workspace-task.js",
+    "./spec-lint": "./spec-lint.js",
+    "./unexercised": "./unexercised.js",
+    "./check-coverage": "./check-coverage.js",
+    "./check-coverage-lowered": "./check-coverage-lowered.js",
+    "./check-codecov-builds": "./check-codecov-builds.js"
+  }
+}

@@ -8,7 +8,7 @@ if (!app) {
     process.exit(2);
 }
 
-const manifest = path.join(__dirname, '..', app, 'package.json');
+const manifest = path.join(__dirname, '..', 'apps', app, 'package.json');
 if (!fs.existsSync(manifest) || JSON.parse(fs.readFileSync(manifest, 'utf8')).name !== app) {
     console.error(`Unknown workspace package: ${app}`);
     process.exit(2);
@@ -39,7 +39,7 @@ for (const advisory of Object.values(report.advisories || {})) {
     const paths = [];
     for (const finding of advisory.findings || []) {
         for (const depPath of finding.paths || []) {
-            if (depPath === app || depPath.startsWith(`${app}>`)) paths.push(depPath);
+            if (depPath === app || depPath.startsWith(`${app}>`) || depPath === `apps__${app}` || depPath.startsWith(`apps__${app}>`)) paths.push(depPath);
         }
     }
     if (paths.length) matches.push({ advisory, paths });

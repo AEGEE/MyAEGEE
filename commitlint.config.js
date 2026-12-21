@@ -18,7 +18,6 @@ module.exports = {
         'statutory',
         'summeruniversity',
         'mailer',
-        'dispatcher',
         'e2e',
         
         // Infrastructure scopes (describe the change; releases depend only on

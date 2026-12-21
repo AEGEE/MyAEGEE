@@ -1,8 +1,8 @@
 # Accessibility checks
 
-`e2e/ui/a11y/pages.spec.ts` runs [axe](https://github.com/dequelabs/axe-core) on every page of
+`tests/e2e/ui/a11y/pages.spec.ts` runs [axe](https://github.com/dequelabs/axe-core) on every page of
 the frontend, with the WCAG 2.2 A and AA rules, on the desktop viewport. One test per route, with
-the generic answers of `e2e/ui/support/smoke/`.
+the generic answers of `tests/e2e/ui/support/smoke/`.
 
 The pages are not clean yet, so the run is a ratchet: a page may not get worse than it is today,
 and once it gets better it has to stay better.
@@ -21,7 +21,7 @@ fails until it is listed under `redirects`, so no page is "checked" by scanning 
 
 ## The baseline
 
-`e2e/ui/support/a11y/<area>.json` says, per route, how many elements break each rule:
+`tests/e2e/ui/support/a11y/<area>.json` says, per route, how many elements break each rule:
 
 ```json
 {
@@ -41,7 +41,7 @@ A route that isn't in its area's file has no violations and must keep none.
 ## After fixing markup
 
 ```sh
-cd e2e
+cd tests/e2e
 pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y   # writes a11y-results/vue/<route>.json
 pnpm run a11y:lower                                            # lowers the baseline to what the pages have now
 git add ui/support/a11y
