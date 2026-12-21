@@ -227,7 +227,7 @@ List of defined variables:
 To drop a service, remove it from `ENABLED_SERVICES` and stop its containers. To add one, append its name to `ENABLED_SERVICES` and run `make start`.
 
 ### Compose files
-App stacks still live under `<service>/docker/`. Shared local infra lives under `infra/`: Caddy and the portal in `infra/gateways/`, compose-only stacks in `infra/compose/stacks/`, and the shared nginx image in `infra/docker/nginx-static/`.
+App stacks live under `apps/<service>/docker/`. Shared local infra lives under `infra/`: Caddy and the portal in `infra/gateways/`, compose-only stacks in `infra/compose/stacks/`, and the shared nginx image in `infra/docker/nginx-static/`.
 
 # Troubleshooting
 
@@ -240,7 +240,7 @@ App stacks still live under `<service>/docker/`. Shared local infra lives under 
 
 ## Default credentials
 
-From the [core readme](./core/README.md): there are test users. All users have `5ecr3t5ecr3t` as password.
+From the [core readme](./apps/core/README.md): there are test users. All users have `5ecr3t5ecr3t` as password.
 
 - `admin@example.com` - admin
 - `board@example.com` - board member of antenna

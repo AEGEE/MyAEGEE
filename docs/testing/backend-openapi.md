@@ -116,7 +116,7 @@ Rules:
   required, and the marker is easy to find with `grep -rn x-free-form */openapi.yaml`. Use it
   only where the code defines no structure; an open `{type: object}` without it fails.
   The conventions check prints how many `x-free-form` and `x-untested` markers each spec uses
-  (`core/openapi.yaml: ok (x-free-form: 2, x-untested: 1)`), so a growing number shows in the CI log.
+  (`apps/core/openapi.yaml: ok (x-free-form: 2, x-untested: 1)`), so a growing number shows in the CI log.
 - **Responses that depend on the caller**: a key that only some callers get is optional. A
   different field set is a `oneOf` of closed variants (`User` and `UserLimited`), where the
   larger variant requires a key the smaller lacks. Say in the operation's `description` who

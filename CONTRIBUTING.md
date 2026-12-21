@@ -68,7 +68,7 @@ git commit -m "fix(core): something"
 This monorepo uses **independent versioning** with `semantic-release-monorepo` - each module releases independently when it has changes.
 
 **How it works:**
-- The `semantic-release-monorepo` plugin only looks at commits that change files inside a module's folder (for example `core/`). The commit's scope doesn't matter for this: a `fix(core):` commit that only changes files in `events/` releases `events`, not `core`.
+- The `semantic-release-monorepo` plugin only looks at commits that change files inside a module's folder (for example `apps/core/`). The commit's scope doesn't matter for this: a `fix(core):` commit that only changes files in `apps/events/` releases `events`, not `core`.
 - Of those commits, the type decides whether there is a release (see [Version Bumping](#version-bumping)).
 - Pull requests are squash-merged into one commit, titled with the PR title (or, for a PR with a single commit, that commit's title). That title's type decides the release for every module whose files the PR changes.
 
@@ -118,25 +118,40 @@ To ship such a change in a module's Docker image, the module needs a release: me
 
 ### Setup
 
-1. Install dependencies (from root):
-   ```bash
-   pnpm install
-   ```
+Install Node.js 26.13 or newer, Git, and Docker Desktop (or Docker Engine with
+Compose 2.24.4 or newer). Install the workspace's pinned pnpm version and its
+dependencies from the repository root:
 
-2. Work in module directory:
-   ```bash
-   cd core
-   # Make changes
-   ```
+```sh
+npm install -g pnpm@12.28.0
+pnpm install --frozen-lockfile
+```
 
-3. Test locally before pushing:
-   ```bash
-   pnpm test
-   pnpm run lint
-   ```
+Follow the [README installation instructions](README.md#installation) for the
+Windows PowerShell or Linux/macOS Docker workflow. The PowerShell launcher needs
+no Bash, Make or WSL shell. Docker Desktop can use a non-WSL backend where the
+host supports it.
 
-   Which kind of test a change needs, and how the frontend is tested (Playwright suites in
-   `e2e/`), is described in [docs/testing/](docs/testing/README.md).
+### Where code goes
+
+- `apps/<service>/`: deployable APIs, frontend and mailer; keep a feature with its owning app.
+- `libs/`: shared packages used across apps; add an explicit workspace dependency.
+- `tests/e2e/`: browser and cross-service tests; app-specific tests stay with their app.
+- `infra/`: local Compose, gateway, shared images and operational scripts.
+- `docs/`: decisions, plans and testing guidance.
+
+Run checks from the root, selecting a service when appropriate:
+
+```sh
+pnpm lint
+pnpm run openapi:check
+pnpm --filter frontend run build
+pnpm run test:backend
+```
+
+Backend tests recreate test databases; use a dedicated local PostgreSQL server.
+See [testing instructions](docs/testing/running.md) for setup, Windows commands,
+and the real-stack and mocked browser suites in `tests/e2e/`.
 
 ### Creating a Pull Request
 
@@ -158,18 +173,10 @@ To ship such a change in a module's Docker image, the module needs a release: me
 
 6. Request review from maintainers
 
-## Module Versions
+## Module versions
 
-| Module | Current Version |
-|--------|----------------|
-| core | 1.40.1 |
-| events | 1.8.0 |
-| frontend | 1.45.5 |
-| discounts | 1.2.6 |
-| network | 1.3.2 |
-| statutory | 1.14.8 |
-| summeruniversity | 1.6.6 |
-| mailer | 0.19.0 |
+Release tags and [GitHub releases](https://github.com/AEGEE/MyAEGEE/releases)
+are the source of truth for service versions.
 
 ## Questions?
 
