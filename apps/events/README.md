@@ -30,9 +30,8 @@ You can read the installation instructions on the [OMS Docker readme](https://gi
 You will need to install and setup the core module, Docker and PostgreSQL database, modify the `config/index`,then run the following command:
 
 ```shell
-cd /path/to/events # Replace it with your events folder
-docker build . -t events # Building a Docker image
-docker run -v /path/to/events:/usr/app/events --net=host events # Replace the folder name with your path to events folder
+cd /path/to/MyAEGEE
+docker build -f infra/docker/node-service/Dockerfile --build-arg APP=events -t events .
 ```
 
 ### Running it inside the host system

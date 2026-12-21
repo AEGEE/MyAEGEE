@@ -40,7 +40,7 @@ infra/
   iac/          # future
 ```
 
-Nothing else sits at the repo root except config files and `docs/`. Stacks that are only a compose file (pass-manager, survey, url-shortener, monitor-agents, dev-tools) are single files under `infra/compose/stacks/`, not folders of their own.
+Nothing else sits at the repo root except config files and `docs/`. Stacks that are only a compose file (pass-manager, survey, dev-tools) are single files under `infra/compose/stacks/`, not folders of their own.
 
 I propose `@myaegee/shared` holds cross-cutting primitives in **purpose folders**, with one concern per file and suffix naming (`*.type.ts`, `*.enum.ts`, `*.error.ts`). `index.ts` files only re-export and never contain code. No standalone `errors` package. Capability libs stay separate when they have a clear boundary (HTTP, DB plumbing, mailer, core client).
 

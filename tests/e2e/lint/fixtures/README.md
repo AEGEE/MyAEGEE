@@ -1,7 +1,7 @@
 # Fixtures for the lint rules
 
 Each file is linted by `lint/rules.test.js` (part of `pnpm run lint`) with the configuration of
-`e2e/.eslintrc.cjs`, as if it were the file its first line names:
+`tests/e2e/.eslintrc.cjs`, as if it were the file its first line names:
 
 ```ts
 // lint-as: ui/events/example.spec.ts

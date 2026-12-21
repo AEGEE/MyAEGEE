@@ -509,7 +509,8 @@ workspace from a subdirectory.
   contributor and test documentation paths found in this review.
 - [x] Complete the stale generated-file and move-only-shim audit before closing
   phase 6. No tracked root app folders, nested npm lockfiles, or move-only shims
-  remain. Broken relative docs links and the events install path were fixed.
+  remain. Broken relative docs links, leftover app and test paths, and the events
+  Docker build instructions were fixed.
 - [x] Add a short "where do I put code?" section to CONTRIBUTING.
 - [ ] Pass the phase 6 hosted checks and verify the onboarding flow from a fresh
   Windows checkout with a non-WSL Docker backend when available. On 2026-12-21
