@@ -255,8 +255,9 @@ install/Docker items below only need a path pass after the moves.
   websocket-driver versions. The scheduled CircleCI audit workflows stay red
   until a later frontend / ORM train. Workspace `pnpm audit --prod --json`,
   grouped by dependency path, produced the per-app counts above. On pinned
-  pnpm `12.28.0`, `pnpm audit --prod --filter <app>` currently exits with
-  `Unknown option: 'recursive'`. Leave the pnpm pin unchanged in this train.
+  pnpm `12.28.0`, `pnpm audit --filter` exits with `Unknown option: 'recursive'`,
+  so the scheduled jobs run `node scripts/audit-app.cjs <app>` against the
+  workspace audit report. Leave the pnpm pin unchanged in this train.
 - [x] Record the Vue CLI dependency `@achrinza/node-ipc` and defer replacement.
   Latest `@achrinza/node-ipc@9.2.10` still declares Node
   `8 || 9 || ... || 25`, so Node 26 remains an engine mismatch. `pnpm audit
@@ -302,7 +303,7 @@ install/Docker items below only need a path pass after the moves.
   its named-volume pnpm store on reinstall.
 - [x] Verify Husky/commitlint still run. Hooks are present; commitlint rejects invalid messages and accepts scoped conventional messages.
 - [x] Switch CI to pnpm: `node/install-pnpm` pinned to `12.28.0`,
-  `node/install-packages` with `pkg-manager: pnpm`, `pnpm audit --prod --filter`,
+  `node/install-packages` with `pkg-manager: pnpm`, `node scripts/audit-app.cjs`,
   and `pnpm run`/`pnpm exec` for every script. The scheduled audit jobs keep
   that command. On pnpm `12.28.0` the filter flag currently fails before the
   advisory report; see the deferred audit note above.
@@ -365,8 +366,12 @@ core/events/statutory/summeruniversity/discounts/network/mailer healthchecks
 returned 200 through Caddy. Postgres volumes were preserved. Caddy and the
 portal now use the `infra/gateways/docker/` paths directly, so old
 `PATH_GATEWAYS=gateways/docker/` values in existing `.env` files do not break
-startup. Bitwarden still mounts `pass-manager/docker/bw-data/`. CI on this
-branch has not run yet.
+startup. Existing checkouts with `.init` now sync and initialize the portal
+submodule at `infra/gateways/docker/portal/files` before Compose build or start.
+Bitwarden still mounts `pass-manager/docker/bw-data/`. On 2026-12-21,
+all 42 published checks for Phase 2 commit `a1379482a` passed, including
+Windows workspace, frontend tests, and multi-platform image checks. The final
+PR head must also pass its checks before merging.
 
 Exit: local Compose still starts the remaining default services, with paths
 under `infra/`, the deleted stacks gone, and no stale copies of the moved or

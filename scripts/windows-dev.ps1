@@ -68,6 +68,13 @@ if ($PSBoundParameters.ContainsKey('Port')) { $env:FRONTEND_PORT = [string]$Port
 $portLine = $envLines | Where-Object { $_ -match '^\s*FRONTEND_PORT\s*=' } | Select-Object -Last 1
 $displayPort = if ($env:FRONTEND_PORT) { $env:FRONTEND_PORT } elseif ($portLine) { (($portLine -split '=', 2)[1]).Trim() } else { '8083' }
 if ($Action -in @('up', 'build')) {
+    $portal = Join-Path $root 'infra/gateways/docker/portal/files/index.php'
+    & git -C $root submodule sync -- infra/gateways/docker/portal/files
+    if ($LASTEXITCODE -ne 0) { throw 'Could not sync the portal submodule.' }
+    if (-not (Test-Path -LiteralPath $portal)) {
+        & git -C $root submodule update --init -- infra/gateways/docker/portal/files
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $portal)) { throw 'Could not initialize the portal submodule.' }
+    }
     $secrets = Join-Path $root 'secrets'
     New-Item -ItemType Directory -Force -Path $secrets, (Join-Path $root 'apps/frontend/node_modules') | Out-Null
     $defaults = @{ jwt_key = '5ecr3t'; sendgrid_key = '5ecr3t'; mail_user = 'aegee'; mail_password = '5ecr3t'; 'core-db_password' = '5ecr3t' }

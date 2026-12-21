@@ -1,3 +1,4 @@
+const { randomUUID } = require('node:crypto');
 const { faker } = require('@faker-js/faker');
 
 const {
@@ -10,7 +11,8 @@ const notSet = (field) => typeof field === 'undefined';
 
 exports.generateIntegration = (options = {}) => {
     if (notSet(options.name)) options.name = faker.lorem.sentence();
-    if (notSet(options.code)) options.code = faker.lorem.word();
+    // Integration codes are unique in the database; a small word list can collide.
+    if (notSet(options.code)) options.code = `integration-${randomUUID()}`;
     if (notSet(options.quota_period)) options.quota_period = 'month';
     if (notSet(options.quota_amount)) options.quota_amount = 1;
 
