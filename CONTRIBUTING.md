@@ -110,7 +110,7 @@ git commit -m "feat(core): add dashboard API endpoint"
 
 ### Infrastructure Changes
 
-Changes outside the module folders (`.circleci/`, root `package.json`, `docker/`, compose files at the root) don't release any module, whatever their type or scope. The scopes `ci`, `docker`, `deps`, `deps-dev`, `monorepo` and `infra` only describe the change.
+Changes outside the module folders (`.circleci/`, root `package.json`, `infra/`, `compose.yaml`) don't release any module, whatever their type or scope. The scopes `ci`, `docker`, `deps`, `deps-dev`, `monorepo` and `infra` only describe the change.
 
 To ship such a change in a module's Docker image, the module needs a release: merge it together with, or followed by, a `fix`/`feat` change to that module's files.
 

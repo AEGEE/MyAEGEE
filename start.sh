@@ -1,21 +1,18 @@
 #!/bin/bash
-#THIS IS RUN ON THE HOST MACHINE manually by the user
-# It will also start vagrant (or not)
+# Host bootstrap for the Docker stack.
 
-#check how to bootstrap
-novagrant=false
 notraefik=false
 fast=false
 reset=false
 while [ "$#" -gt 0 ]; do
     case "$1" in
-        --no-vagrant) novagrant=true; shift ;;
-        --no-traefik) notraefik=true; novagrant=true; shift ;;
+        --no-vagrant) shift ;;
+        --no-traefik) notraefik=true; shift ;;
         --fast) fast=true; shift ;;
         --reset) reset=true; shift ;;
 
-        -*) echo "Usage: start.sh [--no-vagrant|--no-traefik] [--reset] [--fast]"; exit 1;;
-        *) echo "Usage: start.sh [--no-vagrant|--no-traefik] [--reset] [--fast]"; exit 1;;
+        -*) echo "Usage: start.sh [--no-traefik] [--reset] [--fast]"; exit 1;;
+        *) echo "Usage: start.sh [--no-traefik] [--reset] [--fast]"; exit 1;;
     esac
 done
 
@@ -31,16 +28,13 @@ check_etc_hosts () {
 }
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-if $reset && ! $novagrant; then
-  vagrant destroy
-fi
 
 if [ ! -f "${DIR}"/.env ]; then #check if it exists, if not take the example
     cp "${DIR}"/.env.example "${DIR}"/.env
 fi
 
-# shellcheck source=scripts-server/load-env.sh
-. "${DIR}"/scripts-server/load-env.sh
+# shellcheck source=infra/scripts/load-env.sh
+. "${DIR}"/infra/scripts/load-env.sh
 load_env "${DIR}"/.env
 
 # edit_env SED_SCRIPT: edit .env in place. Not `sed -i`, which takes its
@@ -68,9 +62,8 @@ set_env_var () {
   fi
 }
 
-# --reset without Vagrant: remove the containers and volumes (databases,
-# uploads) of the Docker stack on this machine. The source code, secrets/ and
-# .init stay.
+# --reset: remove the containers and volumes (databases, uploads) of the Docker
+# stack on this machine. The source code, secrets/ and .init stay.
 reset_host_stack () {
   if $reset; then
     if [ -t 0 ]; then
@@ -85,33 +78,19 @@ reset_host_stack () {
   fi
 }
 
-#run accordingly
 if ( $notraefik ); then
-  # Everything runs on the host; the frontend dev server replaces Traefik/Caddy.
+  # Everything runs on the host; the frontend dev server replaces Caddy.
   set_env_var MYAEGEE_GATEWAY devserver
   reset_host_stack
   make bootstrap || exit 1
   echo "[Start script] ##### MyAEGEE is starting on http://localhost:${FRONTEND_PORT:-8083} (the first start installs the frontend's dependencies, follow it with: ./helper.sh --monitor frontend)"
-elif ( $novagrant ); then
+else
   check_etc_hosts "127.0.0.1" "localhost"
   edit_env 's/appserver/localhost/'
   set_env_var MYAEGEE_GATEWAY caddy
-  # Also keeps later `make` calls on the host working.
-  set_env_var MYAEGEE_SKIP_GUEST_CHECK true
-  reset_host_stack
-  make bootstrap || exit 1
-else
-  # The VM reads this .env too (/vagrant), so switch off the settings of an
-  # earlier --no-traefik or --no-vagrant (BASE_URL stays as it is).
-  set_env_var MYAEGEE_GATEWAY caddy
-  set_env_var MYAEGEE_SKIP_GUEST_CHECK false
-  check_etc_hosts "192.168.168.168" "${BASE_URL}"
   if ( $fast ); then
     edit_env 's/development/production/'
   fi
-  vagrant box list | grep "202303.13.0" -q || vagrant box add bento/ubuntu-18.04 --provider virtualbox --box-version "202303.13.0" -c
-  vagrant plugin list | grep vbguest -q || vagrant plugin install vagrant-vbguest
-  ansible-galaxy role install -r scripts-vagrant_provision/requirements-ansible.yml
-  export ANSIBLE_NOCOWS=false
-  vagrant up
+  reset_host_stack
+  make bootstrap || exit 1
 fi

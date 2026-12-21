@@ -9,7 +9,7 @@
 
 ADR-0002 chose OpenTelemetry and said Bugsnag can go. Today:
 - every service reports errors to Bugsnag, and nothing else alerts on application errors;
-- the repo still has `monitor/` (an old Grafana, Prometheus and status page) and `monitor-agents/` (log shipping and host metrics), which are not part of the planned production setup;
+- the repo had `monitor/` (an old Grafana, Prometheus and status page) and `monitor-agents/` (log shipping and host metrics), which are not part of the planned production setup;
 - where telemetry is collected and stored, and which alerts exist, is decided in the private infrastructure repository (ADR-0003).
 
 ## Options
@@ -26,7 +26,7 @@ This ADR covers **what the apps emit**. The backend that receives it belongs to 
 1. **OpenTelemetry setup in a shared library**, used by every service: traces, metrics and logs, sent over OTLP to an endpoint set in configuration. **Without an endpoint, nothing is sent and nothing breaks**, so local development and CI need no collector.
 2. **Structured JSON logs to stdout**, with **a request id that travels between services**, so one user action can be followed across them.
 3. **Bugsnag stays until a backend that alerts on errors is running.** Then it's removed from every service in one PR.
-4. **`monitor/` and `monitor-agents/` are deleted** from the repo. Git keeps them.
+4. **`monitor/` and `monitor-agents/` are deleted** from the repo. Git keeps them. Phase 2 of the monorepo train removed both folders.
 
 ## Benefits I see
 

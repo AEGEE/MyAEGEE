@@ -1,5 +1,5 @@
 #!/bin/bash
-# THIS IS RUN ON THE GUEST MACHINE
+# Local Compose launcher.
 
 # Structure: now everything here will be a target of makefile.
 # Then helper.sh will be called by the target with correct parameter for
@@ -53,25 +53,14 @@ init_boot ()
     git submodule update --init
 
     echo -e "\n[Deployment] Setting secrets\n"
-    bash "${DIR}"/scripts-vagrant_provision/generate_secrets.sh
+    bash "${DIR}"/infra/scripts/generate_secrets.sh
 
     echo "manual things still to do (if applicable use-case): "
-    echo "  init cachet files (oms-status/docker/setup.sh)"
-    echo "  init grafana config with the slack token (vim monitor/docker/config/gf-provisioning/notifiers/conf.yml)"
-    echo "  init prometheus scraping config with the basic auth (vim monitor/docker/config/prometheus.yml)"
-    echo "  install the pip requirement for the python extra scripts (notification): see the script in scripts-vagrant_provision"
+    echo "  install the pip requirement for the python extra scripts (notification): pip install -r infra/scripts/requirements.txt"
     touch .init
   else
     echo "already initialised"
   fi
-}
-
-# change passwords (calls an external script)
-# ONLY ON FIRST DEPLOYMENT
-pw_changer ()
-{
-    echo -e "\n[Deployment] Setting passwords\n"
-    bash "${DIR}"/scripts-server/password-setter.sh
 }
 
 # Pick docker-compose (v1) when it's installed, the docker compose plugin (v2) otherwise.
@@ -114,30 +103,54 @@ check_devserver_compose ()
     fi
 }
 
+compose_file_for ()
+{
+    case "${1}" in
+        gateways) echo "${DIR}/infra/gateways/docker/docker-compose.yml" ;;
+        dev-tools|pass-manager|survey) echo "${DIR}/infra/compose/stacks/compose.${1}.yml" ;;
+        *) echo "${DIR}/${1}/docker/docker-compose.yml" ;;
+    esac
+}
+
 # wrapper for the compose mess (ACCEPTS PARAMETERS)
+# Existing checkouts keep .init after the portal submodule path moves.
+ensure_portal_submodule ()
+{
+    git -C "${DIR}" submodule sync -- infra/gateways/docker/portal/files || return 1
+    if [[ ! -f "${DIR}/infra/gateways/docker/portal/files/index.php" ]]; then
+        git -C "${DIR}" submodule update --init -- infra/gateways/docker/portal/files || return 1
+    fi
+}
+
 compose_wrapper ()
 { #TO DO: put hostname check and do not accept the nuke and stop in production
+    ensure_portal_submodule || return 1
     service_string=$(printenv ENABLED_SERVICES)
     # shellcheck disable=SC2206
     services=( ${service_string//:/ } )
     # shellcheck disable=SC2207
-    command=( $(compose_binary) -f "${DIR}/base-docker-compose.yml" )
+    command=( $(compose_binary) --project-directory "${DIR}" -f "${DIR}/infra/compose/base.yml" )
     for s in "${services[@]}"; do
-        # Without Traefik there is nothing for the gateways to do.
+        # Without Caddy there is nothing for the gateways to do.
         if [[ "${MYAEGEE_GATEWAY}" == "devserver" && "${s}" == "gateways" ]]; then
             continue
         fi
-        if [[ -f "${DIR}/${s}/docker/docker-compose.yml" ]]; then
+        compose_file=$(compose_file_for "${s}")
+        compose_dir=$(dirname "${compose_file}")
+        if [[ -f "${compose_file}" ]]; then
             if [[ "${MYAEGEE_ENV}" == "production" ]]; then
-              command+=( -f "${DIR}/${s}/docker/docker-compose.yml" )
+              command+=( -f "${compose_file}" )
             else
-              command+=( -f "${DIR}/${s}/docker/docker-compose.yml" -f "${DIR}/${s}/docker/docker-compose.dev.yml" )
-              if [[ "${MYAEGEE_GATEWAY}" == "devserver" && -f "${DIR}/${s}/docker/docker-compose.devserver.yml" ]]; then
-                command+=( -f "${DIR}/${s}/docker/docker-compose.devserver.yml" )
+              command+=( -f "${compose_file}" )
+              if [[ -f "${compose_dir}/docker-compose.dev.yml" ]]; then
+                command+=( -f "${compose_dir}/docker-compose.dev.yml" )
+              fi
+              if [[ "${MYAEGEE_GATEWAY}" == "devserver" && -f "${compose_dir}/docker-compose.devserver.yml" ]]; then
+                command+=( -f "${compose_dir}/docker-compose.devserver.yml" )
               fi
             fi
         else
-            echo -e "[MyAEGEE] WARNING: No docker file found for ${s} (full path ${DIR}/${s}/docker/docker-compose.yml)"
+            echo -e "[MyAEGEE] WARNING: No docker file found for ${s} (full path ${compose_file})"
         fi
     done
     # The frontend dev server mounts a volume on frontend/node_modules. Create
@@ -200,8 +213,8 @@ function retry {
 ## Export all environment variables from .env to this script in case we need them some time
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-# shellcheck source=scripts-server/load-env.sh
-. "${DIR}/scripts-server/load-env.sh"
+# shellcheck source=infra/scripts/load-env.sh
+. "${DIR}/infra/scripts/load-env.sh"
 load_env "${DIR}/.env"
 if [[ "${MYAEGEE_ENV}" != "production" && "${MYAEGEE_ENV}" != "development" ]]; then
   echo "Error: MYAEGEE_ENV can only be 'production' or 'development'"
@@ -217,7 +230,7 @@ if [[ -z "${CADDY_SITE_SCHEME+x}" ]]; then
   fi
 fi
 
-# caddy: Caddy routes my.<BASE_URL> to the containers (Docker-only, Vagrant, production).
+# caddy: Caddy routes my.<BASE_URL> to the containers (Docker-only, production).
 # traefik: accepted as an alias of caddy for older .env files.
 # devserver: no edge gateway; the frontend dev server on http://localhost:${FRONTEND_PORT}
 #   serves the app with hot reload and proxies /api, /media and /services.
@@ -236,18 +249,6 @@ if [[ "${MYAEGEE_GATEWAY}" == "devserver" ]]; then
     exit 1
   fi
   check_devserver_compose
-fi
-
-# The devserver setup runs on the host by design. Otherwise only run on the
-# Vagrant guest, unless the host-side bootstrap (start.sh --no-vagrant) opted out.
-if [[ "${MYAEGEE_GATEWAY}" != "devserver" && "${MYAEGEE_SKIP_GUEST_CHECK:-false}" != "true" ]]; then
-  # sed, not `grep -P`, which macOS doesn't have (WANTEDNAME stayed empty, so the check always passed).
-  WANTEDNAME=$(head -n1 Vagrantfile | sed -n 's/.*machine_name = "\([^"]*\)".*/\1/p')
-  HOST=$(hostname -f)
-  if [[ ! ${HOST} =~ ^${WANTEDNAME} ]]; then
-    echo "You're on ${HOST}, (the HOST) but you should be on '${WANTEDNAME}' (the GUEST). Exiting..."
-    exit 1
-  fi
 fi
 
 HOSTNAME="$(hostname)"
@@ -321,7 +322,7 @@ fi
 # FIRST DEPLOYMENT
 #TODO: implement the interactive part
 if ( $init ); then
-    init_boot && NON_INTERACTIVE=true; edit_env_file && pw_changer
+    init_boot && NON_INTERACTIVE=true; edit_env_file
 fi
 
 # build it for the first time

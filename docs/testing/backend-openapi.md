@@ -432,13 +432,12 @@ The pull request that writes a service's spec does all of this in one go:
    it, with every other test of the service.
 5. `skipOpenApi: '<reason>'` on the not-found handler tests.
 6. The coverage ratchet in `package.json` and the CI changes below.
-7. Its two swagger-ui lines in `dev-tools/docker/docker-compose.yml` (the comment there shows
+7. Its two swagger-ui lines in `infra/compose/stacks/compose.dev-tools.yml` (the comment there shows
    them): the volume `./<service>/openapi.yaml:/usr/share/nginx/html/specs/<service>.yaml:ro`
    and the entry `{url: './specs/<service>.yaml', name: '<service>'}` in `URLS`. The volume
-   path starts at the repository root, not at `dev-tools/docker/`: `helper.sh` passes
-   `base-docker-compose.yml` first, and Compose resolves the relative paths of every file from
-   the directory of the first one. With `dev-tools` in `ENABLED_SERVICES`, swagger-ui answers
-   at `${SUBDOMAIN_APIDOCS}${BASE_URL}`.
+   path starts at the repository root: Compose includes set `project_directory: .`, and
+   `helper.sh` passes `--project-directory` for the repo root. With `dev-tools` in
+   `ENABLED_SERVICES`, swagger-ui answers at `${SUBDOMAIN_APIDOCS}${BASE_URL}`.
 8. The 401 and path-parameter sweeps (below).
 
 ### The 401 and path-parameter sweeps
