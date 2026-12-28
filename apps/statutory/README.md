@@ -1,8 +1,5 @@
 # Statutory module
 
-![CircleCI](https://img.shields.io/circleci/build/github/AEGEE/statutory)
-![Codecov branch for stable](https://img.shields.io/codecov/c/github/AEGEE/statutory.svg)
-
 ## General
 
 The statutory module of MyAEGEE is responsible for managing statutory events, their applications, votings, proposals and motions.
@@ -23,7 +20,7 @@ The main developer of this module is Sergey Peshkov (AEGEE-Voronezh, github.com/
 
 ## Configuring
 
-You can specify the microservice configuration by editing the `lib/index.js` file. Check out the example at `lib/index.js.example` and the comments in `lib/index.js` for more information.
+The configuration is in `config/index.js`: a `default` part, and what differs per `NODE_ENV`. The database can also be set with the variables `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `PG_PASSWORD` and `DB_DATABASE`.
 
 ## LICENSE
 

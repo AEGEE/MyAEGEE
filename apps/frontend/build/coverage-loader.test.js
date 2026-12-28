@@ -2,7 +2,7 @@
 // template the way the build does and runs it through the loader, then reads what istanbul
 // would report for it.
 //
-// Run: node --test apps/frontend/build/   (part of `pnpm run lint` in e2e/)
+// Run: node --test apps/frontend/build/   (part of `pnpm run lint` in tests/e2e/)
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const os = require('node:os')

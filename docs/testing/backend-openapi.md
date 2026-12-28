@@ -623,9 +623,7 @@ from an earlier local run can never hide a response that no test produces any mo
   `pnpm --filter @myaegee/backend-test-utils check-coverage-lowered -- apps/core apps/statutory apps/events apps/summeruniversity apps/network apps/discounts apps/mailer`,
   which compares each service's four numbers with the merge base of the branch and
   `origin/stable`, and does the same for the mailer's `minimum_coverage` in
-  `apps/mailer/coveralls.json`. A folder move still compares the old root path
-  when the merge base does not have `apps/<service>/` yet. A lower or removed
-  number without the trailer fails:
+  `apps/mailer/coveralls.json`. A lower or removed number without the trailer fails:
   `apps/<service>: this branch lowers the coverage ratchet in apps/<service>/package.json: branches 80 -> 79.5.`
   The trailer covers only that branch's commits, so the next pull request starts without it.
 

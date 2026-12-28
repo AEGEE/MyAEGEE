@@ -58,7 +58,7 @@ if (!frontendOnly) {
 
 if (!skipFrontend) {
   // One build for all suites. By default it is the production build with the code of
-  // frontend/src instrumented for coverage and not minified (frontend/vue.config.js), so
+  // apps/frontend/src instrumented for coverage and not minified (apps/frontend/vue.config.js), so
   // what the tests run is what gets measured. E2E_FRONTEND_BUILD=production gives the plain
   // production build, to chase a bug that only shows up minified.
   const build = process.env.E2E_FRONTEND_BUILD ?? "coverage";

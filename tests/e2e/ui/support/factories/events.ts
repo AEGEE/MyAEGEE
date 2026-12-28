@@ -54,7 +54,7 @@ export const organizer = (overrides: Partial<Organizer> = {}): Organizer => ({
   ...overrides,
 });
 
-// The fields every event response has (EVENT_PUBLIC_FIELDS in events/lib/constants.js).
+// The fields every event response has (EVENT_PUBLIC_FIELDS in apps/events/lib/constants.js).
 export interface EventSummary {
   id: number;
   name: string;
@@ -165,7 +165,7 @@ export const eventSummary = (overrides: Partial<Event> = {}): EventSummary => {
 };
 
 // An event with every field, as organisers, managers and approvers get it (`Event` in
-// events/openapi.yaml): on /single/:id, /mine/organizing and /mine/approvable.
+// apps/events/openapi.yaml): on /single/:id, /mine/organizing and /mine/approvable.
 export const organizedEvent = (overrides: Partial<Event> = {}): Event =>
   event({
     budget: "https://example.org/budget",

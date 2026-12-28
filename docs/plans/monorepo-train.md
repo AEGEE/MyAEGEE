@@ -1,15 +1,17 @@
 # Monorepo train plan
 
-- Status: **Phases 0–6 are implemented in stacked branches; phase 7 lands Oxlint and oxfmt for backend-owned trees. Later phases plan ADR-0002.**
-- Date: 2026-12-10 (review updated 2026-12-21)
+- Status: **Phases 0–7 are done and on `stable` since 2026-12-28. Phase 8 (the discounts pilot) is next.**
+- Date: 2026-12-10 (updated 2026-12-28)
 - Source decisions: ADR-0001 (pnpm, no Nx), ADR-0005 (Docker-only local dev), ADR-0006 (`apps` / `libs` / `infra`), ADR-0011 (platform phase, then pilot)
-- Follow-on decisions: ADR-0002 (TypeScript / Express 5), ADR-0007 (Oxlint / oxfmt), ADR-0010 (Zod), ADR-0011 (migration order), and ADR-0019 (observability). Drizzle, PostgreSQL and release-please remain separate trains.
+- Follow-on decisions: ADR-0002 (TypeScript / Express 5), ADR-0007 (Oxlint / oxfmt), ADR-0008 and ADR-0012 (Drizzle), ADR-0010 (Zod), ADR-0011 (migration order), and ADR-0019 (observability). PostgreSQL 18 and release-please remain separate trains.
 
 ## Scope
 
-Phases 0–6 establish the monorepo platform. Phases 7–12 add the incremental
-lint and backend migration from ADR-0002 and ADR-0007. Each phase is a separate
-reviewable PR or PR stack; the ORM migration remains a separate train.
+Phases 0–6 establish the monorepo platform and phase 7 the lint and format tools
+(ADR-0007). Phases 8–11 take discounts through every step of the backend
+migration (ADR-0011), Drizzle included. Phase 12 repeats the steps for the other
+services, and phase 13 is observability. Each phase is a separate reviewable PR
+or PR stack.
 
 In scope:
 
@@ -20,7 +22,8 @@ In scope:
 - Update CircleCI, Dependabot, Codecov, semantic-release, docs and local scripts for the new paths.
 - Remove nested `package-lock.json` files and the root npm lockfile.
 - Follow with the Oxlint/oxfmt platform and the discounts-first TypeScript,
-  Express 5 and Zod migration; retain existing behavior until the contract step.
+  Express 5, Zod and Drizzle migration; retain existing behavior until the
+  contract step.
 - Do not keep stale files. After a move or deletion, old folders, shims, dual
   paths, unused scripts, dead env vars, and leftover docs go away in the same
   change. Git history is enough for archaeology.
@@ -28,24 +31,35 @@ In scope:
 Out of scope (separate trains):
 
 - Nx. Revisit only if CI/cache/boundaries hurt (ADR-0001).
-- Sequelize -> Drizzle and Postgres 18 bumps (ADR-0008/0009/0012).
+- The move of the databases to PostgreSQL 18 (ADR-0009).
 - Production and ITC Caddy cutover (ADR-0003); local Caddy is already present.
 - Vue 2 -> React (ADR-0016).
 - Prod/ITC infrastructure (ADR-0003).
 - Replacing semantic-release with release-please (ADR-0014); keep existing release wiring working until that train.
+- The date rules (ADR-0013), the cookie session and service accounts (ADR-0015) and
+  the mail library (ADR-0017). They are accepted, but not scheduled yet.
 
-## Current state (platform branch snapshot)
+## Current state
 
-- Root workspace is pnpm (`pnpm-workspace.yaml`, `pnpm-lock.yaml`, `packageManager: pnpm@12.28.0`); the nine nested `package-lock.json` files are deleted.
-- Phase 3 moved the Node APIs, frontend, and mailer to `apps/<name>/`, moved
-  `e2e/` to `tests/e2e/`, renamed `packages/` to `libs/`, and deleted `dispatcher/`.
-  The Phase 1 notes above are the pre-move snapshot.
-- `libs/api-types` is `@myaegee/api-types`. `libs/backend-test-utils` is
-  `@myaegee/backend-test-utils`. Both are workspace packages.
-- Six Node APIs use `infra/docker/node-service/Dockerfile`; frontend and mailer
-  retain their own images. Phase 4 validates both CPU architectures in CI.
-- Vagrant files are deleted in Phase 2. Root scripts (`Makefile`, `helper.sh`,
-  `start.sh`) still wrap Compose until a later local-dev cleanup.
+Phases 0–7 were merged into `stable` on 2026-12-28 (#2500, #2506, #2508, #2509,
+#2510, #2511, #2521 and #2512).
+
+- One pnpm workspace (`pnpm-workspace.yaml`, `packageManager: pnpm@12.28.0`) with one
+  root lockfile. There are no npm lockfiles.
+- The six Node APIs, the frontend and the mailer live in `apps/<name>/`, the browser
+  tests in `tests/e2e/`, and local infrastructure in `infra/`. The dispatcher and
+  Vagrant are deleted.
+- `libs/api-types` (`@myaegee/api-types`) and `libs/backend-test-utils`
+  (`@myaegee/backend-test-utils`) are workspace packages. No service has a production
+  dependency on a shared library yet.
+- The six Node APIs share `infra/docker/node-service/Dockerfile`; the frontend and
+  the mailer have their own images. CI builds the images for both CPU architectures.
+- Oxlint checks the backends, the shared helpers and the browser tests. The Vue app
+  still uses ESLint. oxfmt formats everything but the code of the Vue app.
+- The six Node APIs run Express 5. They are still CommonJS JavaScript with Jest,
+  Sequelize and a hand-written `openapi.yaml`: phases 8–12 change that.
+- The root scripts (`Makefile`, `helper.sh`, `start.sh`) still wrap Compose until a
+  later local-dev cleanup.
 
 ## Target layout
 
@@ -60,11 +74,11 @@ apps/
   statutory/
   summeruniversity/
 libs/
-  api-types/            # generated OpenAPI types, becomes a workspace package
-  backend-test-utils/   # shared Jest/OpenAPI helpers, becomes a workspace package
-  db/                   # later: Drizzle/connection plumbing only
+  api-types/            # generated OpenAPI types
+  backend-test-utils/   # shared Jest/OpenAPI helpers
+  db/                   # phase 11: Drizzle/connection plumbing only
   http-client/          # later: HttpClient
-  mailing/              # later: MailerClient
+  mail/                 # later: outbox, sender and templates (ADR-0017)
   core-client/          # later: CoreClient
   shared/               # later: cross-cutting primitives in purpose folders
 tests/
@@ -72,10 +86,7 @@ tests/
 infra/
   compose/
     base.yml
-    stacks/
-      compose.dev-tools.yml
-      compose.pass-manager.yml
-      compose.survey.yml
+    stacks/             # optional stacks, one Compose file each
   docker/
     node-service/Dockerfile
     nginx-static/Dockerfile
@@ -89,7 +100,10 @@ Root keeps only config files, `docs/`, `.env`, and the local `secrets/` folder.
 
 ## Move map
 
-| Current                                        | Target                                          | Notes                                                                                     |
+What phases 2 and 3 moved or deleted. Some of the moved files were changed or
+removed later; Git has the history.
+
+| Before                                         | Target                                          | Notes                                                                                     |
 | ---------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `core/`                                        | `apps/core/`                                    | Node API, first Docker pilot                                                              |
 | `discounts/`                                   | `apps/discounts/`                               | Node API                                                                                  |
@@ -101,15 +115,15 @@ Root keeps only config files, `docs/`, `.env`, and the local `secrets/` folder.
 | `e2e/`                                         | `tests/e2e/`                                    | ADR-0006 amendment: Playwright suites live under `tests/e2e/`, not `apps/`                |
 | `mailer/`                                      | `apps/mailer/`                                  | Elixir image, thin Node package; deleted when the last service uses the outbox (ADR-0017) |
 | `dispatcher/`                                  | deleted                                         | ADR-0017: nothing sends to it; delete instead of moving                                   |
-| `libs/api-types/`                              | `libs/api-types/`                               | Add `package.json`, `@myaegee/api-types`                                                  |
-| `libs/backend-test-utils/`                     | `libs/backend-test-utils/`                      | Add `package.json`, `@myaegee/backend-test-utils`                                         |
+| `packages/api-types/`                          | `libs/api-types/`                               | Add `package.json`, `@myaegee/api-types`                                                  |
+| `packages/backend-test-utils/`                 | `libs/backend-test-utils/`                      | Add `package.json`, `@myaegee/backend-test-utils`                                         |
 | `docker/nginx-static/`                         | `infra/docker/nginx-static/`                    | Shared nginx image                                                                        |
-| `gateways/`                                    | `infra/gateways/`                               | Includes the `portal/files` submodule path                                                |
+| `gateways/`                                    | `infra/gateways/`                               | Includes the portal, which was deleted after the move                                     |
 | `monitor/`                                     | deleted                                         | ADR-0019: old monitoring stack, not moved                                                 |
 | `monitor-agents/`                              | deleted                                         | ADR-0019: old host metrics and log shipping, not moved                                    |
 | `dev-tools/docker/`                            | `infra/compose/stacks/compose.dev-tools.yml`    | Compose-only stack. Filename stays Dependabot-readable                                    |
-| `pass-manager/docker/`                         | `infra/compose/stacks/compose.pass-manager.yml` | Compose-only stack. Runtime vault data stays in ignored `pass-manager/docker/bw-data/`    |
-| `survey/docker/`                               | `infra/compose/stacks/compose.survey.yml`       | Compose-only stack                                                                        |
+| `pass-manager/docker/`                         | `infra/compose/stacks/compose.pass-manager.yml` | Compose-only stack, deleted after the move                                                |
+| `survey/docker/`                               | `infra/compose/stacks/compose.survey.yml`       | Compose-only stack, deleted after the move                                                |
 | `url-shortener/docker/`                        | removed                                         | ADR-0009 amendment: YOURLS stack removed, not moved                                       |
 | `scripts-server/`                              | `infra/scripts/`                                | Ops scripts, including Python notifier                                                    |
 | `scripts-vagrant_provision/`                   | delete                                          | ADR-0005 amendment: Vagrant files/scripts deleted                                         |
@@ -136,13 +150,10 @@ replacement. Do not leave dual trees or commented-out leftovers for later cleanu
       baseline commit `84568b5de` matched the remote and had a successful combined
       status when rechecked on 2026-12-20. Its Friday scheduled audit jobs from
       2026-12-18 failed; those inherited findings are recorded under Phase 1.
-      Recheck the baseline again at merge time. The coordination freeze belongs
-      immediately before Phase 2's path moves, not during Phase 1, which
-      deliberately keeps the current paths.
 - [x] Pin the pnpm version with `packageManager` and `engines.pnpm`
       (pnpm `12.28.0`).
 - [x] Confirm `e2e` target (`tests/e2e`) and `libs` package names.
-- [x] Inventory path-sensitive configuration; re-run the search before each move:
+- [x] Inventory path-sensitive configuration:
   - `.circleci/config.yml` (`working_directory`, `app-dir`, Docker `-f` paths)
   - `.github/dependabot.yml` (`directories` for npm, docker, docker-compose)
   - `codecov.yml`, `redocly.yaml`, root scripts, `.gitmodules`, README/docs
@@ -162,8 +173,7 @@ Exit: one short ADR addendum or this plan updated with the pinned versions and t
 Goal: same tree, different package manager.
 
 **Scope decision (2026-12-10):** the full switch lands now, including CI and every
-per-app Dockerfile. The install paths stay current until Phase 3; Phase 5's
-install/Docker items below only need a path pass after the moves.
+per-app Dockerfile. The install paths stayed as they were until Phase 3.
 
 - [x] Add `pnpm-workspace.yaml` with the current nine workspaces. Add `packages/*`
       only when those folders get real manifests (Phase 3).
@@ -229,8 +239,7 @@ install/Docker items below only need a path pass after the moves.
       `pnpm run test:backend` runs backend services sequentially to avoid their shared
       test port; browser suites have separate setup.
 - [x] Confirm the reviewed `origin/stable` baseline (`84568b5de`) still matched
-      the remote on 2026-12-20 and had a successful combined status. Recheck it at
-      merge time.
+      the remote on 2026-12-20 and had a successful combined status.
 - [x] Run this branch's CircleCI workflow, including sharded coverage, plus the
       Windows workspace job. On `7459a7112`, all 42 published checks succeeded,
       including `frontend-tests`, `node-image-platforms`, both Windows `workspace`
@@ -254,7 +263,7 @@ install/Docker items below only need a path pass after the moves.
       development image and host toolchain. The stable baseline's npm lockfiles
       contain the same Vue 2, template compiler, node-ipc, minimist and
       websocket-driver versions. The scheduled CircleCI audit workflows stay red
-      until a later frontend / ORM train. Workspace `pnpm audit --prod --json`,
+      until the React app (ADR-0016) and Drizzle (phases 11 and 12) replace those packages. Workspace `pnpm audit --prod --json`,
       grouped by dependency path, produced the per-app counts above. On pinned
       pnpm `12.28.0`, `pnpm audit --filter` exits with `Unknown option: 'recursive'`,
       so the scheduled jobs run `node scripts/audit-app.cjs <app>` against the
@@ -336,17 +345,15 @@ separate migration with backup, upgrade and rollback procedures.
 Phase 1 close-out on 2026-12-20: those implementation and verification gates
 passed on PR [#2500](https://github.com/AEGEE/MyAEGEE/pull/2500). The remaining
 audit and `node-ipc` items are inherited findings, recorded above and left for
-the later frontend and ORM trains. Phase 2 path moves stay untouched.
+the React app and the Drizzle phases.
 
 ### Phase 2 - Move `infra` first (no app code)
 
 Non-Node folders are safer to move and prove the path-update process.
 This phase is local infra only. Cloud and ITC stay in the private infra repo.
-Work lives on `feature/monorepo-phase-2`, branched from `feature/monorepo`.
 
 - [x] Coordinate a brief freeze of path-sensitive work immediately before the
-      first move. Phase 1 is not on `stable`, so this branch starts from
-      `feature/monorepo` at `192d76650` rather than a new `origin/stable` refresh.
+      first move.
 - [x] `git mv` gateways, docker, scripts-server, and compose-only stacks
       into `infra/` using the move map. Delete monitor, monitor-agents, YOURLS,
       Vagrant, and LocalLoopbackTest instead of moving them.
@@ -364,15 +371,11 @@ Work lives on `feature/monorepo-phase-2`, branched from `feature/monorepo`.
 Local close-out on 2026-12-20: Compose config, nginx-static build, portal
 submodule build, and a default WSL 2 stack start succeeded. Frontend and
 core/events/statutory/summeruniversity/discounts/network/mailer healthchecks
-returned 200 through Caddy. Postgres volumes were preserved. Caddy and the
-portal now use the `infra/gateways/docker/` paths directly, so old
-`PATH_GATEWAYS=gateways/docker/` values in existing `.env` files do not break
-startup. Existing checkouts with `.init` now sync and initialize the portal
-submodule at `infra/gateways/docker/portal/files` before Compose build or start.
-Bitwarden still mounts `pass-manager/docker/bw-data/`. On 2026-12-21,
+returned 200 through Caddy. Postgres volumes were preserved. Caddy uses
+the `infra/gateways/docker/` paths directly, so old `PATH_GATEWAYS=gateways/docker/`
+values in existing `.env` files do not break startup. On 2026-12-21,
 all 42 published checks for Phase 2 commit `a1379482a` passed, including
-Windows workspace, frontend tests, and multi-platform image checks. The final
-PR head must also pass its checks before merging.
+Windows workspace, frontend tests, and multi-platform image checks.
 
 Exit: local Compose still starts the remaining default services, with paths
 under `infra/`, the deleted stacks gone, and no stale copies of the moved or
@@ -432,17 +435,16 @@ Local close-out on 2026-12-20, on Node 26.13.1 with existing Postgres volumes ke
   mobile tests passed. Windows Compose config and the discounts amd64 image
   smoke check passed. The review fixed coverage-gate CI invocations and enabled
   Windows CI on phase branches. The full mocked suite and combined frontend coverage
-  were later verified by hosted CI on phase 3 head `7f6485dd9`. Phase 6 still
-  owns the broader contributor rewrite.
+  were later verified by hosted CI on phase 3 head `7f6485dd9`.
 
 Exit: deployables live under `apps/` or `tests/e2e/`, shared packages live under
-`libs/`, and `dispatcher/` is gone. No app imports another app by relative path.
-Each app still has its own Dockerfile.
+`libs/`, and `dispatcher/` is gone. No app imports another app by relative path,
+except that the services' tests load the mail contract hook of the mailer.
 
 ### Phase 4 - One Node service Dockerfile
 
 Goal: `infra/docker/node-service/Dockerfile`, repo root build context,
-`--build-arg APP=<name>`. Work is based on `feature/monorepo-phase-3`.
+`--build-arg APP=<name>`.
 
 - [x] Add a shared Dockerfile for the six Node APIs with a frozen filtered pnpm
       install, production deploy, non-root runtime, per-service bootstrap and version
@@ -461,23 +463,19 @@ Goal: `infra/docker/node-service/Dockerfile`, repo root build context,
 - [x] Pass phase 4 hosted CI, including the complete amd64/arm64 image matrix and
       Windows workflow. On 2026-12-21 all published checks passed for phase 3 head
       `7f6485dd9` and phase 4 head `16ed66adf`; the mail-transfer-agent smoke passed.
-      Recheck the final PR heads at merge time.
 
 Exit: all API images build from one Dockerfile, source-only changes reuse the
 install layer, existing volumes remain usable, and hosted checks pass.
 
 ### Phase 5 - CI and tooling on pnpm
 
-The package-manager swap itself landed in Phase 1, before the moves. Items here
-that mention new paths remain open for the layout PR.
+The package-manager swap itself landed in Phase 1, before the moves.
 
 - [x] Replace every `node/install-packages` npm block with a pnpm install step
       (Corepack or the pnpm orb/action) using `pnpm install --frozen-lockfile`.
 - [x] Cache the pnpm store instead of per-app `node_modules`.
-- [x] Evaluate scoped installs. The discounts lint job now installs `discounts...`
-      from the root lockfile: a fresh Windows store installed 952 packages and the
-      exact CI lint command passed; expanding to the full workspace added 677 more.
-      Keep other jobs on the full install until each job is validated independently.
+- [x] Evaluate scoped installs. Every job keeps the full workspace install: with the
+      pnpm cache it takes 2 to 3 seconds, so a filtered install per job gains nothing.
 - [x] Update all `working_directory`, `app-dir`, coverage output, and Docker `-f`
       paths for the current tree.
 - [x] Update OpenAPI jobs to use `pnpm --filter @myaegee/backend-test-utils`.
@@ -493,8 +491,7 @@ that mention new paths remain open for the layout PR.
 - [x] Validate a fresh full install, OpenAPI and helper checks, Codecov upload
       count, and all seven backend coverage ratchets. The discounts semantic-release
       dry run loaded its plugins and declined release on the phase branch.
-- [x] Pass the phase 5 hosted workflows, including filtered discounts lint,
-      frontend coverage and Windows. Phase 4 and 5 hosted checks passed on 2026-12-21.
+- [x] Pass the phase 5 hosted workflows, including frontend coverage and Windows. Phase 4 and 5 hosted checks passed on 2026-12-21.
 
 Exit: CI uses one package manager, one lockfile, and no job installs the same
 workspace from a subdirectory.
@@ -574,31 +571,69 @@ behavior change, with type checks and the existing coverage gates green.
 ### Phase 10 - Discounts Express 5 and Zod contract (ADR-0002, ADR-0010)
 
 - [x] Upgrade discounts to Express 5. All six services already run it.
-- [ ] Adopt Zod as the contract source and generate OpenAPI/types as ADR-0010
-      requires. Review behavior-changing validation separately with explicit API
-      compatibility, error-response and client tests.
-- [ ] Preserve the 100% coverage and OpenAPI gates; verify browser flows, images,
-      migration safety and documented API changes before release.
+- [ ] Compare `zod-openapi`, oRPC and ts-rest on discounts and choose one. ADR-0010
+      (point 9) lists what the tool must keep; `zod-openapi` is the starting point.
+      Record the choice in ADR-0010.
+- [ ] Put the validation middleware and the helper for the 422 response in the shared
+      library (ADR-0010, point 7). It is the first library that a service needs in
+      production, so check that the shared Dockerfile brings it into the image (ADR-0006).
+- [ ] Make Zod the contract source and generate the committed `openapi.yaml` and the
+      types from it. The conversion PR proves that the contract stayed the same, or
+      lists and explains every difference (ADR-0010, point 4).
+- [ ] Turn on runtime validation in the same PR, in place of the hand-written shape
+      checks. That PR lists which requests are now accepted or rejected differently
+      (ADR-0010, point 5).
+- [ ] Preserve the 100% coverage and OpenAPI gates; verify browser flows, images
+      and documented API changes before release.
 
-Exit: discounts runs Express 5 with a tested Zod-derived contract and no
-unreviewed API changes. Its later Drizzle pilot follows ADR-0008/0012 separately.
+Exit: discounts runs Express 5 with a tested Zod-derived contract, and every
+changed answer to a request is listed and reviewed.
 
-### Phase 11 - Remaining backend migration waves (ADR-0002, ADR-0011)
+### Phase 11 - Discounts Drizzle pilot (ADR-0008, ADR-0012)
 
-- [ ] Apply the proven Vitest, ESM, TypeScript and Zod steps to core,
-      events, network, statutory and summeruniversity one service and step per PR.
+- [ ] Add `@myaegee/db` in `libs/db` with only the shared plumbing: the connection
+      helper, the Drizzle configuration, the `migrate` command and `timestamps()`.
+      The tables and migrations of discounts stay in `apps/discounts`.
+- [ ] Make the baseline as in ADR-0012 (point 2): compare the schema that the Sequelize
+      migrations build with production, fix any drift first, and turn the result into
+      migration `0000`. Mark it as applied on existing databases and delete the
+      Sequelize migrations.
+- [ ] Replace the Sequelize models and queries with Drizzle, pinned to an exact version
+      (ADR-0012, point 1). The model validators go away: rules about the request alone
+      are in Zod by now, rules that need the database stay in the handlers.
+- [ ] Run migrations as a separate step before the app starts, under their own database
+      user. The app's user can no longer change the schema. `compose.yaml` runs the
+      same step locally; the production step belongs in the private infra repo.
+- [ ] Test the migration on a copy of an existing database and on an empty one, and check
+      that the previous release still works after it (ADR-0012, point 4).
+
+Exit: discounts has no Sequelize left, its migrations run as a separate step, and
+rolling back is deploying the previous version. Discounts has now done every step
+of ADR-0011, so the plan for the other services can be adjusted to what it showed.
+
+### Phase 12 - Remaining backend migration waves (ADR-0002, ADR-0011)
+
+Starts after phase 11: the other services wait until discounts has done every step.
+
+- [ ] Apply the proven Vitest, ESM, TypeScript, Zod and Drizzle steps, in that order, to
+      core, events, network, statutory and summeruniversity, one service and step per PR.
 - [ ] Preserve each service's coverage, API and release gates; verify shared
       package consumers, Windows/Linux development and image compatibility each wave.
 - [ ] Migrate shared libraries to typed ESM only when consumers are ready; do not
       force a big-bang conversion or introduce application-to-application imports.
 
-Exit: the Node API services and their actively shared libraries meet ADR-0002;
-remaining JS exceptions and follow-up ownership are documented.
+Exit: the Node API services and their actively shared libraries meet ADR-0002 and
+ADR-0008, and no service uses Sequelize; remaining JS exceptions and follow-up
+ownership are documented.
 
-### Phase 12 - Observability transition (ADR-0002, ADR-0019)
+### Phase 13 - Observability transition (ADR-0002, ADR-0019)
 
-- [ ] Introduce the shared OpenTelemetry instrumentation incrementally with the
-      configured backend, redaction and correlation requirements from ADR-0019.
+- [ ] Write the ADR that ADR-0019 leaves open: which backend and tools receive the
+      telemetry and alert on errors. It also decides which personal data must stay out
+      of the telemetry, which no ADR covers yet.
+- [ ] Add the shared OpenTelemetry library to the services one by one: traces, metrics and
+      logs over OTLP to a configured endpoint, and nothing sent without one. Write
+      structured JSON logs to stdout, with a request id that travels between services.
 - [ ] Demonstrate error alerting and operational ownership, then remove Bugsnag
       from all services in one PR as ADR-0019 specifies; verify every service.
 
@@ -607,12 +642,10 @@ Bugsnag remains in place until equivalent alerting has been demonstrated.
 
 ## Verification per phase
 
-Run at minimum on Node 26 with Postgres available. The Compose commands below
-apply after the Phase 2 move; for Phase 1 use the current Compose files.
+Run at minimum on Node 26 with Postgres available.
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run lint:ox
 pnpm run format:check
 pnpm lint
 # Run backend suites in CI-style shards, then merge and check coverage.
@@ -640,16 +673,13 @@ least once.
 | Windows path/symlink friction                     | pnpm uses junctions on Windows; keep scripts in Node/pnpm, not shell-only. Test on Windows before the layout PR.           |
 | Docker build context gets huge                    | Root context with `.dockerignore`; copy only the app and its filtered workspace deps. Pilot on one app.                    |
 | CI path edits break release jobs                  | Update release and Docker jobs in the same PR as the move; use `git grep` for the old path.                                |
-| Submodule breaks in `gateways` move               | Update `.gitmodules` and re-run `git submodule sync`; verify shallow clones in CI.                                         |
 | Two trees during migration                        | Avoid long-lived dual paths. Move a whole folder and update all references in one PR. Delete the old tree in that same PR. |
 | Stale files after a move                          | Do not keep deprecated code, unused scripts, old compose or docs paths, or leftover folders. Git history is enough.        |
 | Nx pressure returns                               | Keep task names script-based; if needed, Nx can be added later without undoing pnpm.                                       |
 
-## Decisions needed before Phase 1
+## Decisions made before Phase 1
 
-Recommended defaults in bold:
-
-| Decision                               | Recommendation                                                                            |
+| Topic                                  | Decision                                                                                  |
 | -------------------------------------- | ----------------------------------------------------------------------------------------- |
 | pnpm version                           | **Pin the current stable pnpm at migration time via `packageManager` and `engines.pnpm`** |
 | `e2e` location                         | **`tests/e2e`** (ADR-0006 amendment)                                                      |

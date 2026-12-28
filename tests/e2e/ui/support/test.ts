@@ -102,7 +102,7 @@ const PROFILES: Record<Exclude<Session, "anonymous">, () => Member> = {
     }),
 };
 
-// What core answers on GET /my_permissions for the seeded users (core/scripts/seed.js): the
+// What core answers on GET /my_permissions for the seeded users (apps/core/scripts/seed.js): the
 // global permissions of their circles, and every permission for a superadmin.
 const PERMISSIONS: Record<Session, () => Permission[]> = {
   anonymous: () => [],

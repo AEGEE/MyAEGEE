@@ -20,14 +20,18 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) with MANDATO
 
 - `core`, `events`, `frontend`, `discounts`
 - `network`, `statutory`, `summeruniversity`, `mailer`
+- `e2e` - the browser tests in `tests/e2e/`
 
 **Infrastructure scopes** (use for CI/Docker/root-level changes):
 
 - `ci` - CircleCI configuration
 - `docker` - Docker compose or Dockerfiles
-- `deps` - Root-level dependencies
+- `infra` - Local infrastructure and operational scripts in `infra/`
+- `deps` - Dependencies
+- `deps-dev` - Development dependencies
 - `monorepo` - Monorepo-wide changes
 - `docs` - Documentation
+- `readme` - README files
 
 ### Examples
 
@@ -148,6 +152,28 @@ Windows PowerShell or Linux/macOS Docker workflow. The PowerShell launcher needs
 no Bash, Make or WSL shell. Docker Desktop can use a non-WSL backend where the
 host supports it.
 
+### Updating an older checkout
+
+On 2026-12-28 the services moved to `apps/`, `packages/` to `libs/` and `e2e/` to
+`tests/e2e/`, and npm was replaced by pnpm. After you pull that change into a checkout
+from before it:
+
+1. Run `pnpm install --frozen-lockfile` in the root of the repository.
+2. Remove what stays behind in the old folders, such as `core/node_modules` and
+   `frontend/dist`. The ignore rules for it moved along, so Git now shows it as untracked
+   and `git add -A` would commit it. Look first at what would go:
+
+   ```sh
+   git clean -ndx core discounts events frontend mailer network statutory summeruniversity dispatcher e2e packages
+   ```
+
+   Save the files you want to keep: `frontend/.env.local`, for example, belongs in
+   `apps/frontend/` now. Then run the same command with `-fdx` instead of `-ndx`. It
+   deletes the files for good.
+
+The local Docker network changed as well, see the
+[Caddy notes](docs/caddy-rollout.md#updating-an-older-checkout).
+
 ### Where code goes
 
 - `apps/<service>/`: deployable APIs, frontend and mailer; keep a feature with its owning app.
@@ -164,7 +190,8 @@ pnpm run format:check
 pnpm lint
 pnpm run openapi:check
 pnpm --filter frontend run build
-pnpm run test:backend
+pnpm run test:backend        # all backend services
+pnpm run test:backend core   # one service, or several: core events
 ```
 
 `pnpm lint` runs Oxlint on everything but the end-to-end tests, then ESLint on the
@@ -172,6 +199,7 @@ frontend, then the checks of the end-to-end tests (Oxlint with their own rules a
 types, and more). Formatting is `pnpm run format` / `pnpm run format:check`.
 
 Backend tests recreate test databases; use a dedicated local PostgreSQL server.
+[Testing MyAEGEE](docs/testing/README.md) says which kind of test a change needs.
 See [testing instructions](docs/testing/running.md) for setup, Windows commands,
 and the real-stack and mocked browser suites in `tests/e2e/`.
 
