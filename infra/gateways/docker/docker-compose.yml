@@ -1,17 +1,15 @@
-version: "3.4"
-
 services:
   caddy:
     image: caddy:2-alpine
     restart: always
+    # Only for this computer: without 127.0.0.1, others on the network can reach it too.
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
     environment:
       CADDY_SITE_SCHEME: ${CADDY_SITE_SCHEME-http://}
       BASE_URL: ${BASE_URL}
       SUBDOMAIN_FRONTEND: ${SUBDOMAIN_FRONTEND:-my.}
-      SUBDOMAIN_PORTAL: ${SUBDOMAIN_PORTAL:-portal.}
       SUBDOMAIN_PORTAINER: ${SUBDOMAIN_PORTAINER:-portainer.}
       SUBDOMAIN_PGADMIN: ${SUBDOMAIN_PGADMIN:-pgadmin.}
       SUBDOMAIN_APIDOCS: ${SUBDOMAIN_APIDOCS:-apidocs.}
@@ -27,15 +25,6 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-
-  portal:
-    build:
-      context: ./infra/gateways/docker/portal/
-      dockerfile: ./Dockerfile.dev
-    image: aegee/portal:dev
-    restart: always
-    expose:
-      - 80
 
 volumes:
   caddy_data:

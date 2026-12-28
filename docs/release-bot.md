@@ -2,13 +2,13 @@
 
 semantic-release does not use a personal account. GitHub releases are made, and tags pushed, by the **AEGEE Release Bot** GitHub App:
 
-- App settings (AEGEE organization owners only): https://github.com/organizations/AEGEE/settings/apps/aegee-release-bot
+- App settings (AEGEE organization owners only): <https://github.com/organizations/AEGEE/settings/apps/aegee-release-bot>
 - App ID: `5863453`
 - Installed on `AEGEE/MyAEGEE` only, with the repository permission Contents (read and write). It needs no webhook.
 
 ## Where the credential is
 
-Only in the CircleCI context `myaegee-release-bot` (AEGEE organization settings in CircleCI, **Contexts**: https://app.circleci.com/settings/organization/github/AEGEE/contexts). Only the `*-docker-build-and-push` jobs use it, and its expression restriction `pipeline.git.branch == "stable" and not job.ssh.enabled` keeps it away from jobs on other branches and from jobs rerun with SSH.
+Only in the CircleCI context `myaegee-release-bot` (AEGEE organization settings in CircleCI, **Contexts**: <https://app.circleci.com/settings/organization/github/AEGEE/contexts>). Only the `*-docker-build-and-push` jobs use it, and its expression restriction `pipeline.git.branch == "stable" and not job.ssh.enabled` keeps it away from jobs on other branches and from jobs rerun with SSH.
 
 | Variable                 | Value                                                                                                                                                                                                               |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

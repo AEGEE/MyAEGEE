@@ -1,3 +1,0 @@
-[submodule "infra/gateways/docker/portal/files"]
-	path = infra/gateways/docker/portal/files
-	url = https://github.com/AEGEE/AEGEEPortal

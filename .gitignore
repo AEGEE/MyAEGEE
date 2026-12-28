@@ -7,8 +7,6 @@
 current-config.yml
 would-be-config.yml
 
-pass-manager/docker/bw-data/
-
 secrets/*
 
 # exception to the rule

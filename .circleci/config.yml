@@ -929,6 +929,9 @@ jobs:
       - run:
           name: Run Oxlint on backend-owned trees
           command: pnpm run lint:ox
+      - run:
+          name: Run markdownlint
+          command: pnpm run lint:md
   oxfmt:
     docker:
       - image: cimg/node:26.13.1
