@@ -262,6 +262,8 @@ describe("Users testing", () => {
       ["username", "", ["Username should be set."]],
       ["username", null, ["Username should be set."]],
       ["username", true, ["Username should be a text."]],
+      ["first_name", true, ["First name should be a text."]],
+      ["last_name", true, ["Last name should be a text."]],
       [
         "username",
         "user name",

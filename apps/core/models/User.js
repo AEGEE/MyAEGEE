@@ -97,6 +97,7 @@ const User = sequelize.define(
       validate: {
         notEmpty: { msg: "First name should be set." },
         notNull: { msg: "First name should be set." },
+        isText: validators.isText("First name should be a text."),
         isValid(value) {
           if (!NAME_REGEX.test(value)) {
             throw new Error("First name should only contain letters, spaces and dashes.");
@@ -110,6 +111,7 @@ const User = sequelize.define(
       validate: {
         notEmpty: { msg: "Last name should be set." },
         notNull: { msg: "Last name should be set." },
+        isText: validators.isText("Last name should be a text."),
         isValid(value) {
           if (!NAME_REGEX.test(value)) {
             throw new Error("Last name should only contain letters, spaces and dashes.");
