@@ -109,7 +109,7 @@ const checkStale = (): void => {
       console.error(`  ${problem}`);
     }
     console.error(
-      "\nPages got better: lock that in with `pnpm run a11y:lower` in e2e/ after an axe run (`pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y`), and commit the changed files.",
+      "\nPages got better: lock that in with `pnpm run a11y:lower` in tests/e2e/ after an axe run (`pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y`), and commit the changed files.",
     );
     process.exit(1);
   }

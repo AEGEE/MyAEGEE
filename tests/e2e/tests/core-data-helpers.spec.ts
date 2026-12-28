@@ -67,7 +67,7 @@ test.describe("shared real-stack helpers", () => {
 
   test("a global permission counts in another service, until the cleanup", async ({ api }) => {
     // Members can't list the NetCom assignments in network: only the NetCom circle holds
-    // global:manage_network:netcom_assignment (core/scripts/seed-permissions.js). The list
+    // global:manage_network:netcom_assignment (apps/core/scripts/seed-permissions.js). The list
     // answers 200 with or without assignments, so no other data matters.
     expectStatus(await api.call("member", "GET", "/api/network/netcom"), 403);
 
