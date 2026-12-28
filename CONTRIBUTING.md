@@ -122,7 +122,9 @@ git commit -m "feat(core): add dashboard API endpoint"
 
 Changes outside the module folders (`.circleci/`, root `package.json`, `infra/`, `compose.yaml`) don't release any module, whatever their type or scope. The scopes `ci`, `docker`, `deps`, `deps-dev`, `monorepo` and `infra` only describe the change.
 
-To ship such a change in a module's Docker image, the module needs a release: merge it together with, or followed by, a `fix`/`feat` change to that module's files.
+The same goes for files that several modules share: `libs/`, `pnpm-lock.yaml` (so also a security update of an indirect dependency) and `infra/docker/node-service/Dockerfile`. The images on `stable` are rebuilt with such a change, but they keep the old version number with the commit behind it, and there are no release notes.
+
+To ship such a change as a release, the module needs one: merge it together with, or followed by, a `fix`/`feat` change to that module's files.
 
 ## Development Workflow
 

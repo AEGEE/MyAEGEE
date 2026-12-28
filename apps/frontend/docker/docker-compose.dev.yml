@@ -7,10 +7,3 @@ services:
             context: .
             dockerfile: ./apps/frontend/docker/Dockerfile
         image: aegee/frontend:dev
-        volumes:
-            - ./apps/frontend/dist:/usr/app/src/dist
-            - ./apps/frontend/public:/usr/app/src/public
-            - ./apps/frontend/src:/usr/app/src/src
-            - ./apps/frontend/babel.config.js:/usr/app/src/babel.config.js
-            - ./apps/frontend/vue.config.js:/usr/app/src/vue.config.js
-            - ./apps/frontend/package.json:/usr/app/src/package.json

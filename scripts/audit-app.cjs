@@ -27,15 +27,24 @@ if (result.error) {
 let report;
 try {
     report = JSON.parse(result.stdout);
-} catch {
+} catch (error) {
     process.stderr.write(result.stderr || '');
     process.stdout.write(result.stdout || '');
     console.error('pnpm audit did not return JSON');
     process.exit(1);
 }
 
+// When the registry fails, pnpm prints an object with only an `error`. Without this
+// check that would look like a clean audit.
+if (report.error || typeof report.advisories !== 'object' || report.advisories === null) {
+    console.error(
+        `pnpm audit failed: ${report.error ? report.error.message || report.error.code : 'no advisories in its answer'}`,
+    );
+    process.exit(1);
+}
+
 const matches = [];
-for (const advisory of Object.values(report.advisories || {})) {
+for (const advisory of Object.values(report.advisories)) {
     const paths = [];
     for (const finding of advisory.findings || []) {
         for (const depPath of finding.paths || []) {
@@ -44,17 +53,14 @@ for (const advisory of Object.values(report.advisories || {})) {
                 depPath.startsWith(`${app}>`) ||
                 depPath === `apps__${app}` ||
                 depPath.startsWith(`apps__${app}>`)
-            ) {
+            )
                 paths.push(depPath);
-            }
         }
     }
-    if (paths.length > 0) {
-        matches.push({ advisory, paths });
-    }
+    if (paths.length) matches.push({ advisory, paths });
 }
 
-if (matches.length === 0) {
+if (!matches.length) {
     console.log(`No production advisories for ${app}.`);
     process.exit(0);
 }
@@ -63,9 +69,7 @@ for (const { advisory, paths } of matches) {
     console.log(`${advisory.severity}: ${advisory.title}`);
     console.log(`  ${advisory.module_name} ${advisory.vulnerable_versions}`);
     console.log(`  ${advisory.url}`);
-    for (const depPath of paths) {
-        console.log(`  ${depPath}`);
-    }
+    for (const depPath of paths) console.log(`  ${depPath}`);
 }
 
 console.log(

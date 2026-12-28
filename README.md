@@ -21,7 +21,13 @@ A short perspective: the educational value of this project. Head to [roadmap.sh]
 
 ## Docker-only stack with Caddy
 
-The root `compose.yaml` starts published application images behind Caddy. Copy `.env.example` to `.env`, then run `docker compose up -d --build` and open <http://my.localhost>. This builds the portal, but application images come from the registry; use the development workflow below for local source changes. See [Caddy deployment notes](docs/caddy-rollout.md). Compose interpolates dollar signs in `.env` values: escape literal dollar signs as `$$` for this direct Compose workflow.
+The root `compose.yaml` starts published application images behind Caddy. Copy `.env.example` to `.env`, then run `docker compose up -d --build` and open <http://my.localhost>. This builds the portal, but application images come from the registry; use the development workflow below for local source changes. See [Caddy notes](docs/caddy-rollout.md), also when you update an older checkout. Compose interpolates dollar signs in `.env` values: escape literal dollar signs as `$$` for this direct Compose workflow.
+
+Portainer, pgAdmin and the API docs are not started by default, because Portainer controls Docker and Caddy listens on every network interface. Add them only on a network you trust:
+
+```bash
+docker compose -f compose.yaml -f infra/compose/stacks/compose.dev-tools.yml up -d --build
+```
 
 Initialize the portal submodule before the first Compose build:
 
@@ -166,8 +172,6 @@ Caddy routes these names when the matching stack is running:
 | portainer | Container management (development only) | portainer |
 | pgadmin | Database admin (development only) | pgadmin |
 | apidocs | OpenAPI UI (development only) | swagger |
-| pass | Bitwarden, if `pass-manager` is enabled | bitwarden |
-| survey | LimeSurvey, if `survey` is enabled | survey |
 | traefik | Caddy metrics | caddy |
 
 You can customise these subdomains by editing the `.env` file.
@@ -183,8 +187,9 @@ You can customise these subdomains by editing the `.env` file.
 | make build | Build the containers registered in the `.env` file |
 | make start | Run the containers registered in the `.env` file |
 | make monitor | Follow logs |
-| make live-refresh | Rebuild and restart |
-| make stop/restart/hard-restart | Stop or restart containers |
+| make live_refresh | Rebuild and restart |
+| make stop/restart | Stop or restart all containers |
+| make hard_restart | Delete the containers **and the databases**, then start again |
 | make bump | Updates the submodules |
 
 In development (`MYAEGEE_ENV=development`) the containers don't restart by themselves: they don't come back after a reboot, so run `make start` when you want to work on MyAEGEE. A container that fails stays down; check why with `./helper.sh --monitor <service>`, then `make start` again.

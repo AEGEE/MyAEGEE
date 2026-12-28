@@ -6,7 +6,7 @@ include .env
 export $(shell sed 's/=.*//' .env)
 
 .PHONY: default init build start bootstrap refresh live_refresh list debug config monitor stop down restart hard_restart \
-        nuke_dev clean_docker_dangling_images clean_docker_images clean prune listen_frontend rebuild_frontend rebuild_core \
+        nuke_dev clean_docker_dangling_images clean_docker_images clean prune rebuild_frontend rebuild_core \
         rebuild_events rebuild_summeruniversity rebuild_statutory rebuild_discounts rebuild_mailer rebuild_network \
 	    bump backup backup_core backup_events backup_discounts backup_network backup_summeruniversity \
 	    backup_security backup_survey
@@ -45,16 +45,16 @@ config: debug
 monitor: #by default it logs everything, to log some containers only, add the name
 	./helper.sh --monitor
 
-stop: # docker-compose stop
-	./helper.sh --stop
+stop: # docker compose stop, for one container: ./helper.sh --stop <name>
+	./helper.sh --docker -- stop
 
-down: # docker-compose down
-	./helper.sh --down
+down: # docker compose down, keeps the volumes (databases, uploads)
+	./helper.sh --docker -- down
 
 restart:
-	./helper.sh --down
+	./helper.sh --docker -- restart
 
-hard_restart: nuke_dev restart
+hard_restart: nuke_dev start
 
 nuke_dev:   #docker-compose down -v #TODO if needed: make this nuke take into account the .env like in deploy
 	./helper.sh --nuke
@@ -77,9 +77,6 @@ prune: clean
 #  docker rm $(docker {kill|stop} $(docker ps -aq))
 
 # Development
-listen_frontend:
-	cd apps/frontend && npm run build -- --watch
-
 rebuild_frontend:
 	#TODO: npx vue-cli-service build && chmod 775 -R dist && docker restart myaegee_frontend_1
 	#FIXME: below
