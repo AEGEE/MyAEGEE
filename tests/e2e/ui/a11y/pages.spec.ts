@@ -9,7 +9,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 import { RESULTS_DIR, readBaseline, type PageResult } from '../support/a11y-baseline.ts';
 import { FIXED_NOW } from '../support/factories/base.ts';
-import { ROUTES, prepareProfile, redirectOf } from '../support/routes.ts';
+import { AXE_PAGES, prepareProfile, redirectOf } from '../support/routes.ts';
 import { mockEverything } from '../support/smoke/index.ts';
 import { test, expect } from '../support/test.ts';
 
@@ -20,14 +20,14 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // how many elements lack contrast) depends on the month.
 test.use({ strictApi: false, now: FIXED_NOW, contextOptions: { reducedMotion: 'reduce' } });
 
-for (const route of ROUTES) {
+for (const { key, route, variant } of AXE_PAGES) {
     test.describe(route.auth ? 'as superadmin' : 'anonymously', () => {
         test.use({ session: route.auth ? 'superadmin' : 'anonymous', area: route.area });
 
-        test(`${route.name} (${route.url})`, { tag: '@a11y' }, async ({ page, api, frontend, me }, testInfo) => {
+        test(`${key} (${route.url})`, { tag: '@a11y' }, async ({ page, api, frontend, me }, testInfo) => {
             // axe on a full page takes a few seconds by itself.
             test.slow();
-            mockEverything(api, Date.parse(FIXED_NOW));
+            mockEverything(api, Date.parse(FIXED_NOW), variant);
             prepareProfile(route, me);
             await page.goto(route.url);
             await expect(page).toHaveTitle(/^MyAEGEE \| /);
@@ -38,9 +38,15 @@ for (const route of ROUTES) {
             // sends every viewer on.
             await expect(page).toHaveURL((url) => url.pathname === (redirectOf(route)?.url ?? route.url));
 
+            if (variant) {
+                await variant.open(page);
+                // eslint-disable-next-line no-restricted-syntax -- the same settling time as above, for what opening the variant changed
+                await page.waitForTimeout(500);
+            }
+
             const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
             const result: PageResult = {
-                route: route.name,
+                route: key,
                 url: route.url,
                 component: route.component,
                 area: route.area,
@@ -55,12 +61,12 @@ for (const route of ROUTES) {
                     targets: violation.nodes.slice(0, 5).map((node) => node.target.join(' '))
                 }))
             };
-            const file = path.join(RESULTS_DIR, frontend, `${route.name}.json`);
+            const file = path.join(RESULTS_DIR, frontend, `${key}.json`);
             fs.mkdirSync(path.dirname(file), { recursive: true });
             fs.writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
             testInfo.annotations.push({ type: 'axe', description: `${result.violations.length} rules violated on ${result.violations.reduce((sum, violation) => sum + violation.nodes, 0)} elements` });
 
-            const baseline = readBaseline(route.area)[route.name] ?? {};
+            const baseline = readBaseline(route.area)[key] ?? {};
             const worse = result.violations
                 .filter((violation) => violation.nodes > (baseline[violation.id] ?? 0))
                 .map((violation) => `${violation.id}: ${violation.nodes} element(s), the baseline allows ${baseline[violation.id] ?? 0} (${violation.help}). For example: ${violation.targets.join(' | ')}`);
