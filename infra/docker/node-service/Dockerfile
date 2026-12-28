@@ -10,7 +10,9 @@ COPY libs/backend-test-utils/package.json ./libs/backend-test-utils/package.json
 COPY apps/${APP}/package.json ./apps/${APP}/package.json
 RUN pnpm install --frozen-lockfile --filter "$APP" --prod
 COPY apps/${APP}/ ./apps/${APP}/
-RUN pnpm --filter "$APP" deploy --prod --offline /out
+# The install above checked the age of every version in the lockfile (minimumReleaseAge).
+# deploy would check them again, but --offline it can't look up the publish dates.
+RUN pnpm --filter "$APP" deploy --prod --offline --config.trustLockfile=true /out
 
 FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 ARG APP
