@@ -182,7 +182,15 @@ test.describe('Summer University list', () => {
         api.json('GET summeruniversity /seasons', ok([]));
         api.json('GET summeruniversity /', ok([
             mountains(),
-            suEventFull({ id: 13, name: 'Open Call Island', url: 'island', open_call: true, available_spots: 4, image: 'island.png' }),
+            suEventFull({
+                id: 13,
+                name: 'Open Call Island',
+                url: 'island',
+                open_call: true,
+                available_spots: 4,
+                image: 'island.png',
+                organizing_bodies: [{ body_id: 1, body_name: 'AEGEE-Antenna' }, { body_id: 2, body_name: 'AEGEE-Other' }]
+            }),
             seaside()
         ]));
         api.url('GET', '/media/summeruniversity/headimages/island.png', { body: PNG, contentType: 'image/png' });
@@ -209,6 +217,8 @@ test.describe('Summer University list', () => {
         await expect(openCall.getByRole('img', { name: 'Open Call Island' })).toHaveAttribute('src', '/media/summeruniversity/headimages/island.png');
         await expect(openCall.getByRole('listitem').filter({ hasText: 'Spots available:' })).toHaveText(/4/);
         await expect(openCall.getByText('Application deadline:')).toHaveCount(0);
+        await expect(openCall.getByRole('listitem').filter({ hasText: 'Organising bodies:' })).toHaveText('Organising bodies: AEGEE-Antenna, AEGEE-Other');
+        await expect(openCall.getByRole('link', { name: 'AEGEE-Other' })).toHaveAttribute('href', '/bodies/2');
         await expect(openCall.getByRole('link', { name: 'Apply' })).toBeVisible();
 
         const closed = page.getByRole('article', { name: 'Seaside Pilot' });
