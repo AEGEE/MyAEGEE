@@ -202,7 +202,7 @@ export const freezeTime = async (
   page: Page | BrowserContext,
   iso: string = FIXED_NOW,
 ): Promise<void> => {
-  // eslint-disable-next-line e2e/no-restricted-syntax -- the one place that sets the clock
+  // eslint-disable-next-line e2e/no-restricted-syntax -- the clock is only touched in these helpers
   await page.clock.install({ time: new Date(iso) });
 };
 

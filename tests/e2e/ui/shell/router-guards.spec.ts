@@ -211,6 +211,7 @@ test.describe("where the app lets visitors and members go", () => {
       // Pages of the app, but not written as a path from the root of the site.
       "events",
       "../events",
+      // The address of a page never has these as they are: the router encodes them in a query.
       String.raw`/events?name=a\b`,
       "/events?name=a\nb",
     ]) {
