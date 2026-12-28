@@ -1885,7 +1885,8 @@ paths:
       summary: Edit a candidature
       description: |
         Only the fields a candidate fills in are stored. 403 is also the answer when the
-        candidate is not a member of a new `body_id`.
+        candidate is not a member of a new `body_id`, and 404 when `body_id` changes and
+        core does not know the candidate any more.
       tags: [candidates]
       x-permission: "the candidate while the candidature is pending, or global:manage_candidates:agora"
       requestBody:
@@ -4255,7 +4256,7 @@ components:
       properties:
         email: { type: [string, "null"] }
         notification_email:
-          description: The candidate's notification address in core.
+          description: The candidate's notification address in core. Left out when core does not know the member any more.
           type: string
         image:
           oneOf:

@@ -201,6 +201,8 @@ const getBodyUsersForPermission = async (permission, bodyId) => {
   return membersResponse.data;
 };
 
+// Returns the member, fetched as the service itself, or null if core does not know them (any
+// more). Every other answer is an error: core may only be out of reach.
 const fetchApplicationUser = async (user) => {
   // Getting access and refresh token.
   const authRequest = await makeRequest({
@@ -221,13 +223,19 @@ const fetchApplicationUser = async (user) => {
   }
 
   // Fetching user
-  const userResponse = await makeRequest({
+  const response = await makeRequest({
     url: config.core.url + ":" + config.core.port + "/members/" + user,
     token: authRequest.access_token,
+    fullResponse: true,
   });
+  const { body: userResponse } = response;
 
-  if (typeof userResponse !== "object") {
+  if (!userResponse || typeof userResponse !== "object") {
     throw new TypeError("Malformed response when fetching user: " + userResponse);
+  }
+
+  if (response.statusCode === 404) {
+    return null;
   }
 
   if (!userResponse.success) {

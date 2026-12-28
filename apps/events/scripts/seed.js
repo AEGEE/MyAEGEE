@@ -1,3 +1,5 @@
+require("./check-seed-environment"); // oxlint-disable-line import/no-unassigned-import
+
 const fs = require("node:fs");
 const path = require("node:path");
 const moment = require("moment");
@@ -6,10 +8,7 @@ const { authenticate, close } = require("../lib/sequelize");
 const logger = require("../lib/logger");
 const { Application, Event } = require("../models");
 
-const seedStatePath = path.resolve(
-  __dirname,
-  "../state/.seed-executed-" + (process.env.NODE_ENV || "development"),
-);
+const seedStatePath = path.resolve(__dirname, "../state/.seed-executed-" + process.env.NODE_ENV);
 
 const data = {};
 
@@ -229,11 +228,6 @@ async function createApplications() {
 
 if (fs.existsSync(seedStatePath)) {
   logger.info("[seeds         ]: Seed was executed already, no need to run it again.");
-  process.exit(0);
-}
-
-if (process.env.NODE_ENV === "production") {
-  logger.error("Not running seeds in production.");
   process.exit(0);
 }
 

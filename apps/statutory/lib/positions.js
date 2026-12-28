@@ -77,7 +77,12 @@ exports.listPositionsWithAllCandidates = async (req, res) => {
         position.candidates.map(async (candidate) => {
           const user = await core.fetchApplicationUser(candidate.user_id);
 
-          candidate.dataValues.notification_email = user.notification_email;
+          // The member may be deleted since: the candidature stays, without an address.
+          if (user) {
+            candidate.dataValues.notification_email = user.notification_email;
+          } else {
+            logger.warn({ user_id: candidate.user_id }, "Could not find user");
+          }
 
           return candidate;
         }),
@@ -93,7 +98,7 @@ exports.listPositionsWithAllCandidates = async (req, res) => {
 };
 
 exports.listPositionsWithApprovedCandidates = async (req, res) => {
-  let positions = await Position.findAll({
+  const positions = await Position.findAll({
     where: { event_id: req.event.id, deleted: false },
     order: [
       ["created_at", "ASC"],
@@ -109,22 +114,6 @@ exports.listPositionsWithApprovedCandidates = async (req, res) => {
     ],
   });
 
-  // TODO: use core.getMails for this, fetching the notification_email of the candidates of all positions together
-  positions = await Promise.all(
-    positions.map(async (position) => {
-      position.candidates = await Promise.all(
-        position.candidates.map(async (candidate) => {
-          const user = await core.fetchApplicationUser(candidate.user_id);
-
-          candidate.dataValues.notification_email = user.notification_email;
-
-          return candidate;
-        }),
-      );
-      return position;
-    }),
-  );
-
   // Only returning these candidatures which are approved.
   // For those pending (rejected would be filtered out),
   // only the id and the status would be returned.
@@ -137,7 +126,7 @@ exports.listPositionsWithApprovedCandidates = async (req, res) => {
       .filter((candidate) => candidate.status !== "rejected")
       .map((candidate) => {
         if (candidate.status === "approved") {
-          return helpers.blacklistObject(candidate.toJSON(), ["email", "notification_email"]); // the email should be visible to JC only
+          return helpers.blacklistObject(candidate.toJSON(), ["email"]); // the email should be visible to JC only
         }
 
         return helpers.whitelistObject(

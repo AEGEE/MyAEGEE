@@ -286,7 +286,7 @@ export async function createCampaign(
   ];
 }
 
-// Gives `username` one permission (`scope:action:object`, as in core/scripts/seed-permissions.js)
+// Gives `username` one permission (`scope:action:object`, as in apps/core/scripts/seed-permissions.js)
 // the way it happens in production: through a new circle that has the permission and the user
 // as a member. A `local:` permission only counts inside a body, so it needs `bodyId`: the circle
 // is bound to that body, and the user has to be a member of it. The cleanup deletes the circle,

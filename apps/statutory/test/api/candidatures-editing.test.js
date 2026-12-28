@@ -682,4 +682,77 @@ describe("Candidates editing", () => {
     const candidate = await Candidate.findByPk(position.candidates[0].id);
     expect(candidate.body_id).toEqual(1337);
   });
+
+  describe("when core can't give the candidate", () => {
+    const changeBody = async (body) => {
+      const event = await generator.createEvent({ type: "agora", applications: [] });
+      const position = await generator.createPosition(
+        {
+          starts: moment().subtract(1, "week").toDate(),
+          ends: moment().add(1, "week").toDate(),
+          candidates: [
+            generator.generateCandidate({
+              user_id: otherUser.id,
+              body_id: 1337,
+              body_name: "AEGEE-Elsewhere",
+            }),
+          ],
+        },
+        event,
+      );
+
+      const res = await request({
+        path:
+          "/events/" +
+          event.id +
+          "/positions/" +
+          position.id +
+          "/candidates/" +
+          position.candidates[0].id,
+        method: "PUT",
+        body,
+        headers: { "X-Auth-Token": "blablabla" },
+      });
+
+      return { res, candidate: await Candidate.findByPk(position.candidates[0].id) };
+    };
+
+    test("should return 404 for a new body when the candidate no longer exists", async () => {
+      mock.mockAll({ member: { notFound: true } });
+
+      const { res, candidate } = await changeBody({ first_name: "Different", body_id: 34 });
+
+      expect(res.statusCode).toEqual(404);
+      expect(res.body.success).toEqual(false);
+      expect(res.body.message).toEqual("The candidate could not be found.");
+      expect(res.body).not.toHaveProperty("data");
+      // Nothing of the edit is stored.
+      expect(candidate.first_name).not.toEqual("Different");
+      expect(candidate.body_id).toEqual(1337);
+    });
+
+    test("should still edit the other fields when the candidate no longer exists", async () => {
+      mock.mockAll({ member: { notFound: true } });
+
+      const { res, candidate } = await changeBody({ first_name: "Different", body_id: 1337 });
+
+      expect(res.statusCode).toEqual(200);
+      expect(candidate.first_name).toEqual("Different");
+      expect(candidate.body_id).toEqual(1337);
+    });
+
+    test.each([
+      ["can't be reached", { member: { netError: true } }],
+      ["fails", { member: { unsuccessfulResponse: true } }],
+      ["refuses the login of the service", { login: { unsuccessfulResponse: true } }],
+    ])("should return 500 for a new body when core %s", async (description, coreMocks) => {
+      mock.mockAll(coreMocks);
+
+      const { res, candidate } = await changeBody({ body_id: 34 });
+
+      expect(res.statusCode).toEqual(500);
+      expect(res.body.success).toEqual(false);
+      expect(candidate.body_id).toEqual(1337);
+    });
+  });
 });

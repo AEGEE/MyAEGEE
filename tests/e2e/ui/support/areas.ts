@@ -1,5 +1,5 @@
-// The areas the suite is organised by: one per directory of frontend/src/views/, plus `shell`
-// for everything else in frontend/src/ (components, methods, store, router, filters).
+// The areas the suite is organised by: one per directory of apps/frontend/src/views/, plus `shell`
+// for everything else in apps/frontend/src/ (components, methods, store, router, filters).
 // Specs, smoke data, the axe baseline and the coverage gate are all kept per area.
 export const AREAS = [
   "auth",

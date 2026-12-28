@@ -1769,7 +1769,8 @@ export interface paths {
         /**
          * Edit a candidature
          * @description Only the fields a candidate fills in are stored. 403 is also the answer when the
-         *     candidate is not a member of a new `body_id`.
+         *     candidate is not a member of a new `body_id`, and 404 when `body_id` changes and
+         *     core does not know the candidate any more.
          */
         put: operations["updateCandidature"];
         post?: never;
@@ -3127,7 +3128,7 @@ export interface components {
         /** @description A candidature for those who manage candidatures. */
         CandidateWithNotificationEmail: {
             email: string | null;
-            /** @description The candidate's notification address in core. */
+            /** @description The candidate's notification address in core. Left out when core does not know the member any more. */
             notification_email?: string;
             image: components["schemas"]["Image"] | null;
         } & (components["schemas"]["CandidateFields"] & components["schemas"]["CandidateBodyId"]);

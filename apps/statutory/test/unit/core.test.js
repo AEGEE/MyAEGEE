@@ -50,9 +50,31 @@ describe("Core client", () => {
       );
     });
 
-    test("should fail when core does not give the member", async () => {
+    test("should return nothing for a member core does not know", async () => {
       login(200, { success: true, access_token: "service-token" });
       member(404, { success: false, message: "User is not found." });
+
+      await expect(core.fetchApplicationUser(1337)).resolves.toBeNull();
+    });
+
+    test.each([
+      ["another text", "404 page not found", "404 page not found"],
+      ["nothing", "", "null"],
+    ])(
+      "should fail when a 404 has %s instead of an answer of core",
+      async (description, answer, shown) => {
+        login(200, { success: true, access_token: "service-token" });
+        member(404, answer);
+
+        await expect(core.fetchApplicationUser(1337)).rejects.toThrow(
+          "Malformed response when fetching user: " + shown,
+        );
+      },
+    );
+
+    test("should fail when core does not give the member", async () => {
+      login(200, { success: true, access_token: "service-token" });
+      member(403, { success: false, message: "Permission view:member is required." });
 
       await expect(core.fetchApplicationUser(1337)).rejects.toThrow("Error fetching user: ");
     });

@@ -1,6 +1,3 @@
 services:
   caddy:
     restart: "no"
-
-  portal:
-    restart: "no"

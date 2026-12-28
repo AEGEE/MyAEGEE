@@ -1,7 +1,7 @@
 // /members_search with the production permissions from the seed: regular members no longer
 // have global:search:member and search their own bodies only, NetCom keeps it through the
 // other board circle. The search rules themselves (scoping, exposed fields, short queries,
-// email probing) are covered by core's tests in core/test/api/users-searching.test.js.
+// email probing) are covered by core's tests in apps/core/test/api/users-searching.test.js.
 import {
   test,
   expect,
