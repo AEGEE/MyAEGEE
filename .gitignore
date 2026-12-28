@@ -7,8 +7,6 @@
 current-config.yml
 would-be-config.yml
 
-pass-manager/docker/bw-data/
-
 secrets/*
 
 # exception to the rule
@@ -18,3 +16,9 @@ secrets/*
 
 # Root node_modules from workspace
 /node_modules
+
+# Left behind by Vagrant, which older versions used
+.vagrant/
+
+# Worktrees of coding agents
+.claude/worktrees/

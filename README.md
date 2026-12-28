@@ -20,25 +20,26 @@ A short perspective: the educational value of this project. Head to [roadmap.sh]
 1. [QA](https://roadmap.sh/qa)
 1. ... and more ;)
 
-# Installation
+## Installation
 
-## Docker-only stack with Caddy
-
-The root `compose.yaml` starts published application images behind Caddy. Copy `.env.example` to `.env`, then run `docker compose up -d --build` and open <http://my.localhost>. This builds the portal, but application images come from the registry; use the development workflow below for local source changes. See [Caddy notes](docs/caddy-rollout.md), also when you update an older checkout. Compose interpolates dollar signs in `.env` values: escape literal dollar signs as `$$` for this direct Compose workflow.
-
-Portainer, pgAdmin and the API docs are not started by default, because Portainer controls Docker and Caddy listens on every network interface. Add them only on a network you trust:
+Get the code first, then choose one of the three ways below:
 
 ```bash
-docker compose -f compose.yaml -f infra/compose/stacks/compose.dev-tools.yml up -d --build
+git clone https://github.com/AEGEE/MyAEGEE.git
+cd MyAEGEE
 ```
 
-Initialize the portal submodule before the first Compose build:
+### Docker-only stack with Caddy
+
+The root `compose.yaml` starts published application images behind Caddy. Copy `.env.example` to `.env`, then run `docker compose up -d` and open <http://my.localhost>. The application images come from the registry; use the development workflow below for local source changes. See [Caddy notes](docs/caddy-rollout.md), also when you update an older checkout. Compose interpolates dollar signs in `.env` values: escape literal dollar signs as `$$` for this direct Compose workflow.
+
+Portainer, pgAdmin and the API docs are not started by default, because MyAEGEE runs without them and Portainer can control everything in Docker. Caddy only listens on your own computer (`127.0.0.1`), so others on your network can't open them. To add them:
 
 ```bash
-git submodule update --init infra/gateways/docker/portal/files
+docker compose -f compose.yaml -f infra/compose/stacks/compose.dev-tools.yml up -d
 ```
 
-## Windows: Docker Desktop and PowerShell
+### Windows: Docker Desktop and PowerShell
 
 Install Git and Docker Desktop with a running Linux-container engine. Open PowerShell
 in the repository root; no Bash or Make is needed. The first
@@ -48,8 +49,6 @@ The launcher treats `.env` values literally, including dollar signs; variables
 already set in PowerShell take precedence.
 
 ```powershell
-git clone https://github.com/AEGEE/MyAEGEE.git
-cd MyAEGEE
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1
 ```
 
@@ -128,7 +127,7 @@ Use a dedicated local test server, never a production database. After updating a
 older Windows checkout, refresh unmodified source files to apply `.gitattributes`
 line endings; do not overwrite local edits.
 
-## Linux and macOS: Docker development stack
+### Linux and macOS: Docker development stack
 
 With Docker Compose 2.24.4 or newer, run `./start.sh --no-traefik` from the
 repository root. The frontend is at <http://localhost:8083>; the first start
@@ -136,43 +135,47 @@ installs its dependencies. Use `./helper.sh --monitor frontend` for logs and
 `make start`, `make stop`, or `make rebuild_core` for the development stack.
 File polling is enabled by default for Docker Desktop; set `FRONTEND_POLLING=false` in `.env` to use native file events.
 
-`./start.sh` starts the Caddy stack on the host. `*.localhost` names resolve
-without hosts-file edits on current systems.
+`./start.sh` starts the stack behind Caddy instead, at <http://my.localhost>. The first
+time it asks for your password, to add the local names to `/etc/hosts`. On macOS with Docker Desktop 4.88 or older, turn on
+"Allow privileged port mapping" in the settings, because Caddy uses port 80.
 
-## Configuration file
+- `--no-traefik`: starts the frontend dev server with hot reload instead of Caddy, see above.
+- `--fast`: uses the published images instead of building them. This is production mode, which doesn't create the [example users](#default-credentials). The next `./start.sh` without `--fast` goes back to development mode. You can't combine it with `--no-traefik`.
+- `--reset`: asks for confirmation, then deletes the containers and volumes (databases, uploads) of the Docker stack before starting. Your code, `.env` and `secrets/` stay.
+
+### Configuration file
 
 Everything related to the behaviour of the app is defined in the top-most `.env` file. Most important parameters are:
 
 `ENABLED_SERVICES`: telling which parts of the system are enabled
 
-`MYAEGEE_ENV`: telling in which mode the system is run
+`MYAEGEE_ENV`: telling in which mode the system is run. `./start.sh` sets it to `development`, or to `production` with `--fast`
 
 `SUBDOMAIN_*`: telling how to access a specific service
 
-# Usage
+## Usage
 
-## Accessing it
+### Accessing it
 
 After the stack is up, open the app in the browser. There is no HTTPS for local development.
 
-| Service           | URL                              | Description               |
-| ----------------- | -------------------------------- | ------------------------- |
-| The app (MyAEGEE) | http://my.localhost              | What you're here for      |
-| Caddy metrics     | http://traefik.localhost/metrics | Caddy metrics, basic auth |
-| Portainer         | http://portainer.localhost       | Visual docker manager     |
-| pgAdmin           | http://pgadmin.localhost         | Database admin            |
-| API docs          | http://apidocs.localhost         | OpenAPI files             |
+| Service           | URL                                | Description               |
+| ----------------- | ---------------------------------- | ------------------------- |
+| The app (MyAEGEE) | <http://my.localhost>              | What you're here for      |
+| Caddy metrics     | <http://traefik.localhost/metrics> | Caddy metrics, basic auth |
+| Portainer         | <http://portainer.localhost>       | Visual docker manager     |
+| pgAdmin           | <http://pgadmin.localhost>         | Database admin            |
+| API docs          | <http://apidocs.localhost>         | OpenAPI files             |
 
 See [default credentials](#default-credentials) of MyAEGEE's fresh install.
 
-### Local subdomains
+#### Local subdomains
 
 Caddy routes these names when the matching stack is running:
 
 | Subdomain | What                                    | Container |
 | --------- | --------------------------------------- | --------- |
 | my        | MyAEGEE                                 | frontend  |
-| portal    | AEGEE portal                            | portal    |
 | portainer | Container management (development only) | portainer |
 | pgadmin   | Database admin (development only)       | pgadmin   |
 | apidocs   | OpenAPI UI (development only)           | swagger   |
@@ -180,49 +183,48 @@ Caddy routes these names when the matching stack is running:
 
 You can customise these subdomains by editing the `.env` file.
 
-## Makefile helpers
+### Makefile helpers
 
 `Makefile` wraps `helper.sh` on the host:
 
 | Command           | What                                                          |
 | ----------------- | ------------------------------------------------------------- |
 | make bootstrap    | (`init`, `build`, `start`) in this order                      |
-| make init         | Initialise secrets and `.env`                                 |
+| make init         | The first time: create `.env` and the missing secrets         |
 | make build        | Build the containers registered in the `.env` file            |
 | make start        | Run the containers registered in the `.env` file              |
 | make monitor      | Follow logs                                                   |
 | make live_refresh | Rebuild and restart                                           |
 | make stop/restart | Stop or restart all containers                                |
 | make hard_restart | Delete the containers **and the databases**, then start again |
-| make bump         | Updates the submodules                                        |
 
 In development (`MYAEGEE_ENV=development`) the containers don't restart by themselves: they don't come back after a reboot, so run `make start` when you want to work on MyAEGEE. A container that fails stays down; check why with `./helper.sh --monitor <service>`, then `make start` again.
 
-### Reading the logs
+#### Reading the logs
 
-```
+```sh
 ./helper.sh --monitor container1 container2...containerN
 ```
 
 To execute a command on a container:
 
-```
+```sh
 ./helper.sh --execute containername command
 ```
 
-## Contribute
+### Contribute
 
 [You can read more about contributing on our confluence.](https://myaegee.atlassian.net/wiki/spaces/GENERAL/overview)
 
-## Issue tracker
+### Issue tracker
 
 [We use JIRA as our preferred issue tracker.](https://myaegee.atlassian.net/projects/MEMB/issues)
 
-## Licence
+### Licence
 
 Apache License 2.0, see LICENSE.txt for more information.
 
-# Moving parts
+## Moving parts
 
 ### .env
 
@@ -236,7 +238,6 @@ List of defined variables:
 - runtime environment
 - some default passwords
 - SMTP user/pass/server for mailer
-- Sendgrid user/pass
 - Superadmin credentials
 - folder locations
 
@@ -244,9 +245,9 @@ To drop a service, remove it from `ENABLED_SERVICES` and stop its containers. To
 
 ### Compose files
 
-App stacks live under `apps/<service>/docker/`. Shared local infra lives under `infra/`: Caddy and the portal in `infra/gateways/`, compose-only stacks in `infra/compose/stacks/`, and the shared nginx image in `infra/docker/nginx-static/`.
+App stacks live under `apps/<service>/docker/`. Shared local infra lives under `infra/`: Caddy in `infra/gateways/`, compose-only stacks in `infra/compose/stacks/`, and the shared nginx image in `infra/docker/nginx-static/`.
 
-# Troubleshooting
+## Troubleshooting
 
 - Check what is running with `docker ps` or Portainer.
 - If a URL does not resolve, check that it matches `BASE_URL` and the `SUBDOMAIN_*` values in `.env`. `*.localhost` usually needs no hosts-file edit.
@@ -255,7 +256,7 @@ App stacks live under `apps/<service>/docker/`. Shared local infra lives under `
 - `make start` calls `helper.sh`, which loads `infra/compose/base.yml` and the compose file for each enabled service.
 - In development, app stacks also load `docker-compose.dev.yml`. Compose-only stacks under `infra/compose/stacks/` have a single file.
 
-## Default credentials
+### Default credentials
 
 From the [core readme](./apps/core/README.md): there are test users. All users have `5ecr3t5ecr3t` as password.
 
@@ -268,18 +269,18 @@ From the [core readme](./apps/core/README.md): there are test users. All users h
 
 You can use `5ecr3t` for a password reset token (for a member with email `password-reset@example.com`) and `5ecr3t` for a mail confirmation (for a member with email `not-confirmed@example.com`).
 
-**NOTICE** if you use the `--fast` mode of `start.sh`, then core does NOT provision in production mode, so you will be fast in bootstrapping but without users to play with. This should not be an issue for you if you are interested in only the infrastructure work; if you however need a user, you can register yourself.
+**NOTICE** `./start.sh --fast` runs in production mode, which doesn't create these users.
 
-## How to reset the database and recreate
+### How to reset the database and recreate
 
 A couple of options
 
 1. Enable `dev-tools` for pgAdmin. From there you can delete the db
 
-- Configure pgAdmin on first login: specify the host, username, password.
-  - Username and password of the database is NOT the same username and password of pgAdmin. Find everything in `.env` or `current-config.yml`.
-  - Use the Compose service name as hostname (for example `postgres-core`).
+   - Configure pgAdmin on first login: specify the host, username, password.
+     - Username and password of the database is NOT the same username and password of pgAdmin. Find everything in `.env` or `current-config.yml`.
+     - Use the Compose service name as hostname (for example `postgres-core`).
 
 2. Use Portainer to delete the service and db, then `make start` to fix everything.
 
-- The service must be deleted or restarted because it runs the migrations and therefore fills the DB with the important data. If you delete only the db, the service will expect the db to be filled with data, causing errors
+   - The service must be deleted or restarted because it runs the migrations and therefore fills the DB with the important data. If you delete only the db, the service will expect the db to be filled with data, causing errors

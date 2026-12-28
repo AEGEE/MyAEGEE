@@ -42,7 +42,7 @@ credentials='$2a$04$bgN1ID30TgZpRK2L5V3qDuXKVt7RX3sZATyQlO6JPZQAAnfJuY1lS'
 docker run -d --name "${name}" --network none "${hosts[@]}" \
     -e "BACKENDS=${backends}" -e "METRICS_CREDENTIALS=${credentials}" -e "PW_TRAEFIK=${credentials}" \
     -e CADDY_SITE_SCHEME=http:// -e BASE_URL=localhost:8000 \
-    -e SUBDOMAIN_FRONTEND=my. -e SUBDOMAIN_PORTAL=portal. -e SUBDOMAIN_PORTAINER=portainer. \
+    -e SUBDOMAIN_FRONTEND=my. -e SUBDOMAIN_PORTAINER=portainer. \
     -e SUBDOMAIN_PGADMIN=pgadmin. -e SUBDOMAIN_APIDOCS=apidocs. \
     -e SUBDOMAIN_METRICS=traefik. \
     -e "GATEWAY=$(cat "${caddyfile}")" "${image}" \

@@ -15,7 +15,10 @@ service="${1:?Usage: package-version.sh <service>}"
 
 # Only tags HEAD descends from, so rebuilding an older commit (e.g. rerunning a
 # release pipeline after a newer release) still finds its own release.
-tags="$(git tag --merged HEAD --list "${service}@*" --sort=-v:refname)"
+# Only real versions: anyone who can push a branch can also push a tag, tag names may
+# contain shell code, and the release jobs run the output as part of a shell script.
+tags="$(git tag --merged HEAD --list "${service}@*" --sort=-v:refname \
+  | grep -E "^${service}@[0-9]+\.[0-9]+\.[0-9]+$" || true)"
 latest_tag="${tags%%$'\n'*}"
 
 if [[ -z "${latest_tag}" ]]; then

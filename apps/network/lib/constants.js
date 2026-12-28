@@ -1,5 +1,5 @@
 module.exports = {
-  // The mail domains of AEGEE. Keep equal to RESTRICTED_EMAILS in core/lib/constants.js.
+  // The mail domains of AEGEE. Keep equal to RESTRICTED_EMAILS in apps/core/lib/constants.js.
   AEGEE_MAIL_DOMAINS: ["aegee.org", "aegee.eu"],
   // The sender of the Antenna Criteria fulfilment mail when the request names none.
   FULFILMENT_MAIL_DEFAULT_FROM: "network@aegee.eu",

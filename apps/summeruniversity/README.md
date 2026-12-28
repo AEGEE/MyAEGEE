@@ -1,8 +1,5 @@
 # Summer University module
 
-![CircleCI](https://img.shields.io/circleci/build/github/AEGEE/summeruniversity)
-![Codecov branch for stable](https://img.shields.io/codecov/c/github/AEGEE/summeruniversity.svg)
-
 ## General
 
 The Summer University module of MyAEGEE is responsible for the management of Summer Universities.

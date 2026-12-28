@@ -18,7 +18,7 @@ import { isBuildFile } from "../../support/frontend-routing.ts";
 export const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 export type Method = (typeof METHODS)[number];
 
-// The services behind /api (frontend/src/services.json).
+// The services behind /api (apps/frontend/src/services.json).
 export const SERVICES = [
   "core",
   "events",

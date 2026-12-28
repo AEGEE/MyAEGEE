@@ -35,7 +35,7 @@ export const smoke = (api: ApiMock): void => {
   ];
   api.json("GET events /", ok(events));
   api.json("GET events /mine/organizing", ok(events));
-  // "Mine" also has the member's application (events/lib/events.js, listUserAppliedEvents).
+  // "Mine" also has the member's application (apps/events/lib/events.js, listUserAppliedEvents).
   api.json("GET events /mine/participating", ok(events.map((item) => participatingEvent(item))));
 
   api.json(

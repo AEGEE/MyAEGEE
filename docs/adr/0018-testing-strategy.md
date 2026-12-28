@@ -18,7 +18,7 @@ Two later decisions change parts of this: the services move from jest to Vitest 
 
 ## Options
 
-**Main tool for the React frontend**
+### Main tool for the React frontend
 
 | Option                                                                      | Upside                                     | Downside                                         |
 | --------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------ |
@@ -26,7 +26,7 @@ Two later decisions change parts of this: the services move from jest to Vitest 
 | Playwright for pages, component tests only for the shared component library | One behaviour suite                        | Slow feedback for every page detail              |
 | Playwright only, as with Vue                                                | Specs survive rewrites                     | Slowest; the reason for it goes away with React  |
 
-**Environment for component tests**
+### Environment for component tests
 
 | Option                                              | Upside                                        | Downside                                         |
 | --------------------------------------------------- | --------------------------------------------- | ------------------------------------------------ |

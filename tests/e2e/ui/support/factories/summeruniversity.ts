@@ -1,5 +1,5 @@
 // Factories for what the summeruniversity service answers. See base.ts for the rules, and
-// summeruniversity/openapi.yaml for the shapes these follow.
+// apps/summeruniversity/openapi.yaml for the shapes these follow.
 import { date, id, iso } from "./base.ts";
 
 export type SuType = "regular" | "pilot";
@@ -106,7 +106,7 @@ export interface SuQuestion {
   required?: boolean;
 }
 
-// The fields of an SU published as minimal (EVENT_MINIMAL_FIELDS in summeruniversity/lib/constants.js).
+// The fields of an SU published as minimal (EVENT_MINIMAL_FIELDS in apps/summeruniversity/lib/constants.js).
 export interface SuEventMinimal {
   id: number;
   name: string;
@@ -341,7 +341,7 @@ export interface SuStatusPermissions {
 }
 
 // The `permissions` of `GET /single/:id` (getPermissions and getEventPermissions in
-// summeruniversity/lib/helpers.js). By default a member who may apply, looking at a fully
+// apps/summeruniversity/lib/helpers.js). By default a member who may apply, looking at a fully
 // published SU with open applications.
 export interface SuPermissions {
   approve_summeruniversity: PerType;

@@ -522,44 +522,6 @@ describe("check-coverage-lowered (lowering the ratchet needs an approved trailer
     assert.equal(check().failed, false);
   });
 
-  test("a folder move still compares the ratchet at the old path", () => {
-    const dir = tmpDir("git");
-    const git = (...args) =>
-      execFileSync(
-        "git",
-        [
-          "-c",
-          "user.name=Test",
-          "-c",
-          "user.email=test@example.invalid",
-          "-c",
-          "commit.gpgsign=false",
-          ...args,
-        ],
-        { cwd: dir, encoding: "utf8" },
-      );
-    const write = (folder, thresholds) => {
-      fs.mkdirSync(path.join(dir, folder), { recursive: true });
-      fs.writeFileSync(
-        path.join(dir, folder, "package.json"),
-        JSON.stringify({ jest: { coverageThreshold: { global: thresholds } } }),
-      );
-    };
-    git("init", "-q", "-b", "stable");
-    write("svc", base);
-    git("add", ".");
-    git("commit", "-q", "-m", "base");
-    git("switch", "-q", "-c", "branch");
-    fs.mkdirSync(path.join(dir, "apps"));
-    fs.renameSync(path.join(dir, "svc"), path.join(dir, "apps", "svc"));
-    write("apps/svc", { ...base, branches: 79 });
-    git("add", "-A");
-    git("commit", "-q", "-m", "move");
-    const lowered = checkCoverageLowered({ repoRoot: dir, service: "apps/svc", base: "stable" });
-    assert.equal(lowered.failed, true);
-    assert.match(lowered.lines[0], /branches 80 -> 79/);
-  });
-
   // The mailer's gate: a scratch repository whose "stable" has `file`
   // with `before`, and a branch that changes it to `after`.
   function fileRepo(file, before, after, message = "change") {

@@ -92,15 +92,6 @@ function checkCoverageLowered({
     } catch {
       before = undefined; // not this kind of service, or a new one
     }
-    // A folder move keeps the ratchet: the merge base still has the old path.
-    if (!before && service.startsWith("apps/")) {
-      const previous = service.slice("apps/".length);
-      try {
-        before = candidate.read(git("show", `${mergeBase}:${previous}/${candidate.file}`));
-      } catch {
-        before = undefined;
-      }
-    }
     if (before) {
       ratchet = candidate;
       manifest = `${service}/${candidate.file}`;

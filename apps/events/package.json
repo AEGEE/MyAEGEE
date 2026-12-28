@@ -15,15 +15,15 @@
   "scripts": {
     "nodemon-start": "nodemon -L -e js,json lib/run.js",
     "test": "pnpm run test:ci",
-    "test:ci": "node ../../libs/backend-test-utils/workspace-task.js test --runInBand",
+    "test:ci": "node ../../scripts/workspace-task.js test --runInBand",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "db:create": "sequelize db:create",
-    "db:setup": "node ../../libs/backend-test-utils/workspace-task.js setup",
+    "db:setup": "node ../../scripts/workspace-task.js setup",
     "db:migrate": "sequelize db:migrate",
-    "db:seed": "node ../../libs/backend-test-utils/workspace-task.js seed",
-    "db:clear": "node ../../libs/backend-test-utils/workspace-task.js clear",
-    "db:recreate": "node ../../libs/backend-test-utils/workspace-task.js recreate",
+    "db:seed": "node ../../scripts/workspace-task.js seed",
+    "db:clear": "node ../../scripts/workspace-task.js clear",
+    "db:recreate": "node ../../scripts/workspace-task.js recreate",
     "semantic-release": "semantic-release"
   },
   "dependencies": {
