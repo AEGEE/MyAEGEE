@@ -124,8 +124,12 @@ ensure_portal_submodule ()
 
 compose_wrapper ()
 { #TO DO: put hostname check and do not accept the nuke and stop in production
-    ensure_portal_submodule || return 1
     service_string=$(printenv ENABLED_SERVICES)
+    # Only the image of the portal needs the submodule. To stderr, so that the
+    # output of `--debug` stays valid YAML.
+    if [[ "${1}" == "up" || "${1}" == "build" ]] && [[ "${MYAEGEE_GATEWAY}" != "devserver" && ":${service_string}:" == *:gateways:* ]]; then
+        ensure_portal_submodule >&2 || return 1
+    fi
     # shellcheck disable=SC2206
     services=( ${service_string//:/ } )
     # shellcheck disable=SC2207
