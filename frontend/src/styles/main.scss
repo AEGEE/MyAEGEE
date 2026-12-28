@@ -385,7 +385,7 @@ a.has-text-info:focus {
 		text-underline-offset: 2px;
 	}
 
-	:is(table, .tabs, .menu, .pagination, .breadcrumb) a:not(.button):not(.tag):not(.dropdown-item) {
+	:is(table, .tabs, .menu, .pagination, .breadcrumb, .link-list) a:not(.button):not(.tag):not(.dropdown-item) {
 		text-decoration: none;
 	}
 
