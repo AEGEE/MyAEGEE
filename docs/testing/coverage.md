@@ -8,9 +8,9 @@ instrumented for that, the numbers of all runs are merged, reported to Codecov (
 
 A `.vue` file has two halves, and they are measured separately:
 
-| What | From | In the report |
-|---|---|---|
-| Script | `<script>` blocks and `.js` files, mapped back to their source lines | The file itself: `apps/frontend/src/views/events/Single.vue` |
+| What     | From                                                                                                                                                 | In the report                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Script   | `<script>` blocks and `.js` files, mapped back to their source lines                                                                                 | The file itself: `apps/frontend/src/views/events/Single.vue`                |
 | Template | The render function vue-loader compiles a `<template>` into. Every `v-if`, `v-else-if`, `v-else`, `v-show` and `? :` in a template is a branch there | A generated file per template: `render/views/events/Single.vue.template.js` |
 
 The template half has no source map back to the template, so the report shows generated code. It
@@ -33,11 +33,11 @@ Not measured, so check it with assertions where it matters: attribute bindings (
 
 Per area (see [README.md](README.md#areas)), three numbers:
 
-| Metric | Minimum |
-|---|---:|
-| Script lines | 90 % |
-| Script branches | 85 % |
-| Template branches (`v-if`, `v-show`, ternaries) | 85 % |
+| Metric                                          | Minimum |
+| ----------------------------------------------- | ------: |
+| Script lines                                    |    90 % |
+| Script branches                                 |    85 % |
+| Template branches (`v-if`, `v-show`, ternaries) |    85 % |
 
 The minimums are in `tests/e2e/ui/support/coverage/thresholds.json`.
 
@@ -59,7 +59,7 @@ Coverage from both suites counts, the real-stack flows included.
 
 ## Exceptions need a reason
 
-**In `<script>` and `.js`**: the usual istanbul comments, with a reason after ` -- `:
+**In `<script>` and `.js`**: the usual istanbul comments, with a reason after `--`:
 
 ```js
 /* istanbul ignore next -- the print dialog of the browser is outside the page, a test can't see it */
@@ -78,7 +78,11 @@ ignore comment with its place, so a reviewer sees them all.
 {
   "gate": "enforced",
   "templateExceptions": [
-    { "file": "views/events/Single.vue", "condition": "_vm.event.status === 'cancelled'", "reason": "events have no such status" }
+    {
+      "file": "views/events/Single.vue",
+      "condition": "_vm.event.status === 'cancelled'",
+      "reason": "events have no such status"
+    }
   ]
 }
 ```
@@ -126,7 +130,12 @@ To accept one, add `tests/e2e/ui/support/coverage/downgrades.json` in the same p
 ```json
 [
   { "change": "pending", "area": "events", "reason": "…" },
-  { "change": "exception", "file": "views/events/Single.vue", "condition": "_vm.event.status === 'cancelled'", "reason": "…" },
+  {
+    "change": "exception",
+    "file": "views/events/Single.vue",
+    "condition": "_vm.event.status === 'cancelled'",
+    "reason": "…"
+  },
   { "change": "ignore", "file": "apps/frontend/src/views/events/Single.vue", "reason": "…" },
   { "change": "threshold", "metric": "templateBranches", "reason": "…" }
 ]
@@ -144,10 +153,10 @@ entry. Without `origin/stable` the comparison is skipped locally and fails in CI
 `frontend-coverage` uploads the script half of the numbers to Codecov (flag and component
 `frontend`). `codecov.yml` keeps frontend code out of the two statuses that gate a pull request:
 
-| Status | Covers | Can fail |
-|---|---|---|
-| `codecov/project`, `codecov/patch` | the six services (`paths` of the `default` statuses) | yes |
-| `codecov/project/frontend`, `codecov/patch/frontend` | `apps/frontend/**` | no: `informational: true` |
+| Status                                               | Covers                                               | Can fail                  |
+| ---------------------------------------------------- | ---------------------------------------------------- | ------------------------- |
+| `codecov/project`, `codecov/patch`                   | the six services (`paths` of the `default` statuses) | yes                       |
+| `codecov/project/frontend`, `codecov/patch/frontend` | `apps/frontend/**`                                   | no: `informational: true` |
 
 The two are about different things. The services have unit tests and are near 99 %; adding the
 frontend's numbers to the same status would drop it to about 74 % and fail every pull request
@@ -178,10 +187,10 @@ new report as a session of its own, and when the frontend's upload arrives it re
 copy. The report has one frontend session from the start, whether `frontend-coverage` runs or
 not, so the fourteenth session is always the last upload of the services or mailer:
 
-| `frontend-tests` | Sessions | Codecov posts |
-|---|---|---|
-| green | 13 uploads and the frontend's, which replaced the copy | all statuses once all 13 are in. When the frontend's upload comes last, Codecov has reported with the copy and reports again with the commit's own numbers |
-| red, cancelled | 13 uploads and the copy | all statuses once all 13 are in; the two frontend statuses show the parent's numbers. They are informational, and the red workflow is what says the frontend is not fine |
+| `frontend-tests` | Sessions                                               | Codecov posts                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| green            | 13 uploads and the frontend's, which replaced the copy | all statuses once all 13 are in. When the frontend's upload comes last, Codecov has reported with the copy and reports again with the commit's own numbers               |
+| red, cancelled   | 13 uploads and the copy                                | all statuses once all 13 are in; the two frontend statuses show the parent's numbers. They are informational, and the red workflow is what says the frontend is not fine |
 
 The two ways that were not chosen:
 

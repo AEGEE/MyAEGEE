@@ -17,10 +17,12 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) with MANDATO
 ### Scopes
 
 **Module scopes** (use when changing a specific module):
+
 - `core`, `events`, `frontend`, `discounts`
 - `network`, `statutory`, `summeruniversity`, `mailer`
 
 **Infrastructure scopes** (use for CI/Docker/root-level changes):
+
 - `ci` - CircleCI configuration
 - `docker` - Docker compose or Dockerfiles
 - `deps` - Root-level dependencies
@@ -78,11 +80,13 @@ git commit -m "fix(core): something"
 This monorepo uses **independent versioning** with `semantic-release-monorepo` - each module releases independently when it has changes.
 
 **How it works:**
+
 - The `semantic-release-monorepo` plugin only looks at commits that change files inside a module's folder (for example `apps/core/`). The commit's scope doesn't matter for this: a `fix(core):` commit that only changes files in `apps/events/` releases `events`, not `core`.
 - Of those commits, the type decides whether there is a release (see [Version Bumping](#version-bumping)).
 - Pull requests are squash-merged into one commit, titled with the PR title (or, for a PR with a single commit, that commit's title). That title's type decides the release for every module whose files the PR changes.
 
 **Workflow:**
+
 1. Create feature branch from `stable`
 2. Make changes with properly scoped commits
 3. Push and create Pull Request
@@ -174,6 +178,7 @@ and the real-stack and mocked browser suites in `tests/e2e/`.
 ### Creating a Pull Request
 
 1. Create feature branch:
+
    ```bash
    git checkout -b feat/your-feature-name
    ```
@@ -181,6 +186,7 @@ and the real-stack and mocked browser suites in `tests/e2e/`.
 2. Make changes with proper scoped commits
 
 3. Push branch:
+
    ```bash
    git push origin feat/your-feature-name
    ```
@@ -199,6 +205,7 @@ are the source of truth for service versions.
 ## Questions?
 
 If you have questions about contributing, please:
+
 1. Check existing documentation
 2. Open an issue for discussion
 3. Ask in the AEGEE technical Slack channel

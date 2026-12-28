@@ -3,20 +3,8 @@
   "version": "0.0.0-development",
   "description": "The core module of my.aegee.eu",
   "keywords": [],
-  "author": "Sergey Peshkov",
   "license": "ISC",
-  "devDependencies": {
-    "@faker-js/faker": "^10.6.0",
-    "@myaegee/backend-test-utils": "workspace:*",
-    "ajv": "^8.20.0",
-    "ajv-formats": "^3.0.1",
-    "istanbul-lib-coverage": "^3.2.2",
-    "jest": "^30.5.2",
-    "jest-junit": "^17.0.0",
-    "nock": "^15.0.7",
-    "rimraf": "^6.1.4",
-    "yaml": "^2.9.1"
-  },
+  "author": "Sergey Peshkov",
   "scripts": {
     "nodemon-start": "nodemon -L -e js,json lib/run.js",
     "test": "pnpm run test:ci",
@@ -30,35 +18,6 @@
     "db:clear": "node ../../libs/backend-test-utils/workspace-task.js clear",
     "db:recreate": "node ../../libs/backend-test-utils/workspace-task.js recreate",
     "semantic-release": "semantic-release"
-  },
-  "jest": {
-    "testEnvironment": "node",
-    "globalSetup": "@myaegee/backend-test-utils/jest-global-setup",
-    "verbose": true,
-    "collectCoverage": true,
-    "collectCoverageFrom": [
-      "lib/**/*.js",
-      "models/**/*.js",
-      "middlewares/**/*.js",
-      "!lib/sequelize.js",
-      "!lib/logger.js"
-    ],
-    "coverageThreshold": {
-      "global": {
-        "statements": 100,
-        "branches": 100,
-        "functions": 100,
-        "lines": 100
-      }
-    },
-    "reporters": [
-      "default",
-      "jest-junit"
-    ],
-    "setupFilesAfterEnv": [
-      "<rootDir>/test/scripts/mail-contract.js",
-      "<rootDir>/test/scripts/nock-cleanup.js"
-    ]
   },
   "dependencies": {
     "@bugsnag/js": "^9.1.0",
@@ -81,5 +40,46 @@
     "sequelize": "^6.37.8",
     "sequelize-cli": "^6.6.3",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "@myaegee/backend-test-utils": "workspace:*",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "istanbul-lib-coverage": "^3.2.2",
+    "jest": "^30.5.2",
+    "jest-junit": "^17.0.0",
+    "nock": "^15.0.7",
+    "rimraf": "^6.1.4",
+    "yaml": "^2.9.1"
+  },
+  "jest": {
+    "collectCoverage": true,
+    "collectCoverageFrom": [
+      "lib/**/*.js",
+      "models/**/*.js",
+      "middlewares/**/*.js",
+      "!lib/sequelize.js",
+      "!lib/logger.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 100,
+        "branches": 100,
+        "functions": 100,
+        "lines": 100
+      }
+    },
+    "globalSetup": "@myaegee/backend-test-utils/jest-global-setup",
+    "reporters": [
+      "default",
+      "jest-junit"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/test/scripts/mail-contract.js",
+      "<rootDir>/test/scripts/nock-cleanup.js"
+    ],
+    "testEnvironment": "node",
+    "verbose": true
   }
 }

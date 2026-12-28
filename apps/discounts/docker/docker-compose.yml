@@ -1,45 +1,45 @@
 ### OMS DISCOUNTS     #######################################
 services:
-    postgres-discounts:
-        image: postgres:10.21
-        volumes:
-            - postgres-discounts:/var/lib/postgresql/data
-        expose:
-            - "5432"
-        environment:
-            POSTGRES_USER: "postgres"
-            POSTGRES_PASSWORD: "${PW_POSTGRES}"
+  postgres-discounts:
+    image: postgres:10.21
+    volumes:
+      - postgres-discounts:/var/lib/postgresql/data
+    expose:
+      - "5432"
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "${PW_POSTGRES}"
 
-    discounts:
-        image: aegee/discounts:latest
-        volumes:
-            - discounts-media:/usr/app/media
-            - shared:/usr/app/shared:ro
-        depends_on:
-            - postgres-discounts
-        expose:
-            - "8084"
-        environment:
-            BUGSNAG_KEY: "${BUGSNAG_KEY_DISCOUNTS}"
-            PG_PASSWORD: "${PW_POSTGRES}"
-            NODE_ENV: "${MYAEGEE_ENV}"
-            HOST: "${SUBDOMAIN_FRONTEND}${BASE_URL}"
-        healthcheck:
-            test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/healthcheck"]
-            interval: 30s
-            timeout: 10s
-            retries: 3
-            start_period: 40s
-        # cpu_count: 1
-        # mem_limit: 900m
+  discounts:
+    image: aegee/discounts:latest
+    volumes:
+      - discounts-media:/usr/app/media
+      - shared:/usr/app/shared:ro
+    depends_on:
+      - postgres-discounts
+    expose:
+      - "8084"
+    environment:
+      BUGSNAG_KEY: "${BUGSNAG_KEY_DISCOUNTS}"
+      PG_PASSWORD: "${PW_POSTGRES}"
+      NODE_ENV: "${MYAEGEE_ENV}"
+      HOST: "${SUBDOMAIN_FRONTEND}${BASE_URL}"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # cpu_count: 1
+    # mem_limit: 900m
 volumes:
-    postgres-discounts:
-        driver: local
-    discounts-media:
-        driver: local
-    shared:
-        driver: local
+  postgres-discounts:
+    driver: local
+  discounts-media:
+    driver: local
+  shared:
+    driver: local
 
 networks:
-    default:
-        name: myaegee
+  default:
+    name: myaegee

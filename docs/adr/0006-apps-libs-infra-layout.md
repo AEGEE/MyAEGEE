@@ -14,13 +14,13 @@ I propose a layout that matches how we talk about the work: products, shared cod
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep flat root folders | No move churn | Noisy PRs; unclear ownership |
-| `packages/` for everything JS | Familiar in some monorepos | Mixes apps and libs; no home for Compose/IaC |
-| `services/` + `packages/` only | Clearer for APIs | Still awkward for Traefik/monitor/IaC |
-| **`apps/` + `libs/` + `infra/`** | Clear product vs shared vs platform | One-time path updates in CI/Docker |
-| Separate infra git repo | Hard boundary | Worse for volunteers (two clones, two PRs) |
+| Option                           | Upside                              | Downside                                     |
+| -------------------------------- | ----------------------------------- | -------------------------------------------- |
+| Keep flat root folders           | No move churn                       | Noisy PRs; unclear ownership                 |
+| `packages/` for everything JS    | Familiar in some monorepos          | Mixes apps and libs; no home for Compose/IaC |
+| `services/` + `packages/` only   | Clearer for APIs                    | Still awkward for Traefik/monitor/IaC        |
+| **`apps/` + `libs/` + `infra/`** | Clear product vs shared vs platform | One-time path updates in CI/Docker           |
+| Separate infra git repo          | Hard boundary                       | Worse for volunteers (two clones, two PRs)   |
 
 ## What I propose
 
@@ -69,9 +69,11 @@ Non-Node products stay under `apps/` with custom Nx targets. Third-party image s
 **Accepted:** monorepo layout with `apps/` / `libs/` / `infra/` (local/platform compose and scripts in-repo). Production ITC infra stays in the private repo (ADR-0003).
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+
 - WikiRik: agree for local infra in this repo; prefer keeping production deployments in the private infra repo.
 
 Consequences of this decision:
+
 - Path moves for services, shared code, and compose/scripts are in scope for the monorepo train.
 - Reviewers can treat `apps` vs `libs` vs `infra` as different change surfaces.
 - Lint/ORM tool names in the proposal text may differ from ADR-0007/0008 decisions; those ADRs win.

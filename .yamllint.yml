@@ -8,6 +8,11 @@ ignore: |
   would-be-config.yml
 
 rules:
+  # The style of oxfmt: { a: b }, and one space before a comment.
+  braces:
+    max-spaces-inside: 1
+  comments:
+    min-spaces-from-content: 1
   document-start: disable
   line-length: disable
   truthy: disable

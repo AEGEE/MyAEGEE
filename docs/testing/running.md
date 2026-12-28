@@ -121,13 +121,13 @@ export E2E_SLOT=2
 pnpm run setup && pnpm test && pnpm run test:mocked
 ```
 
-| Slot 0 port | What |
-|---|---|
-| 18080 | gateway of the real stack (frontend and `/api`) |
-| 18084 to 18089 | core, events, summeruniversity, statutory, network, discounts |
-| 18090 | fake mailer |
-| 18091 | fake currency conversion rates, which statutory asks for when a members list is saved |
-| 18180 | static server of the mocked suite |
+| Slot 0 port    | What                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------- |
+| 18080          | gateway of the real stack (frontend and `/api`)                                       |
+| 18084 to 18089 | core, events, summeruniversity, statutory, network, discounts                         |
+| 18090          | fake mailer                                                                           |
+| 18091          | fake currency conversion rates, which statutory asks for when a members list is saved |
+| 18180          | static server of the mocked suite                                                     |
 
 One Postgres is enough for all slots. A checkout that is done with its slot runs
 `E2E_SLOT=2 pnpm run teardown`, which drops the slot's six databases and its media folder. A port that is already in use stops the run with "already
@@ -137,11 +137,11 @@ between runs of one checkout).
 
 What a run needs, measured on a 16-core machine:
 
-| Run | Time | Memory | Cores |
-|---|---:|---:|---:|
-| Frontend build (instrumented; the production build takes about 25 s and 2.5 GB) | about 11 s | about 1.2 GB | 2 to 3 |
-| Mocked suite, 4 workers | about 2 min 15 s | about 2.5 GB | 4 to 5 |
-| Real stack, 1 worker | about 25 s | about 1 GB | 1 to 2 |
+| Run                                                                             |             Time |       Memory |  Cores |
+| ------------------------------------------------------------------------------- | ---------------: | -----------: | -----: |
+| Frontend build (instrumented; the production build takes about 25 s and 2.5 GB) |       about 11 s | about 1.2 GB | 2 to 3 |
+| Mocked suite, 4 workers                                                         | about 2 min 15 s | about 2.5 GB | 4 to 5 |
+| Real stack, 1 worker                                                            |       about 25 s |   about 1 GB | 1 to 2 |
 
 For three checkouts at once: a slot each, `--workers=3` for the mocked suite, one frontend build
 at a time, and the two suites one after the other within a checkout.
@@ -150,11 +150,11 @@ at a time, and the two suites one after the other within a checkout.
 
 CircleCI runs the workflow `frontend-tests` on every push:
 
-| Job | What |
-|---|---|
-| `frontend-mocked-test` | The mocked-API suite, both projects, split over its containers with `--shard`. Each container builds the frontend itself |
-| `e2e-test` | `pnpm run lint` for `tests/e2e/`, then the real-stack suite with a Postgres next to it, also split with `--shard` |
-| `frontend-coverage` | Runs after both. Merges the coverage of all containers, uploads it to Codecov (component `frontend`), checks the coverage gate per area and that the axe baseline is up to date |
+| Job                    | What                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend-mocked-test` | The mocked-API suite, both projects, split over its containers with `--shard`. Each container builds the frontend itself                                                        |
+| `e2e-test`             | `pnpm run lint` for `tests/e2e/`, then the real-stack suite with a Postgres next to it, also split with `--shard`                                                               |
+| `frontend-coverage`    | Runs after both. Merges the coverage of all containers, uploads it to Codecov (component `frontend`), checks the coverage gate per area and that the axe baseline is up to date |
 
 Artifacts: the HTML reports (`playwright-report-ui`, `playwright-report`), traces of failed
 tests, the axe results per page (`a11y-results`), the coverage report (`coverage-report`) and its
@@ -165,11 +165,11 @@ retry, so a green `frontend-mocked-test` means every test passed at the first tr
 
 Measured on the first run of this workflow (484 mocked tests, 57 real-stack tests):
 
-| Job | Containers | Time | Of which |
-|---|---:|---:|---|
-| `frontend-mocked-test` | 2 | 4 min 21 s | browser download 25 to 57 s (cached afterwards), build 27 to 31 s, tests 2 min 0 s and 2 min 31 s per container |
-| `e2e-test` | 1 | 2 min 34 s | lint 5 s, databases and build 43 s, tests 48 s |
-| `frontend-coverage` | 1 | 37 s | merge and report 2 s, Codecov upload 3 s |
+| Job                    | Containers |       Time | Of which                                                                                                        |
+| ---------------------- | ---------: | ---------: | --------------------------------------------------------------------------------------------------------------- |
+| `frontend-mocked-test` |          2 | 4 min 21 s | browser download 25 to 57 s (cached afterwards), build 27 to 31 s, tests 2 min 0 s and 2 min 31 s per container |
+| `e2e-test`             |          1 | 2 min 34 s | lint 5 s, databases and build 43 s, tests 48 s                                                                  |
+| `frontend-coverage`    |          1 |       37 s | merge and report 2 s, Codecov upload 3 s                                                                        |
 
 The CI browser has WebGL (`WebGL 1.0 (OpenGL ES 2.0 Chromium)`, in software), so pages with a
 map can be tested there without launch flags; `tests/e2e/ui/harness/api-mock.spec.ts` asserts it.
@@ -180,10 +180,10 @@ The numbers are small because the suite is. When the areas are filled, the plan 
 for the mocked suite and 3 for the real stack. An area pull request changes exactly this, and
 only when a container of the job takes longer than about six minutes:
 
-| What | Where | Now | End state |
-|---|---|---:|---:|
-| `parallelism` of `frontend-mocked-test` | `.circleci/config.yml` | 8 | 8 |
-| `parallelism` of `e2e-test` | `.circleci/config.yml` | 1 | 3 |
+| What                                    | Where                  | Now | End state |
+| --------------------------------------- | ---------------------- | --: | --------: |
+| `parallelism` of `frontend-mocked-test` | `.circleci/config.yml` |   8 |         8 |
+| `parallelism` of `e2e-test`             | `.circleci/config.yml` |   1 |         3 |
 
 Nothing else follows from it. The tests are split with `--shard`, which reads the number of
 containers from CircleCI; `frontend-coverage` merges however many containers there were (it

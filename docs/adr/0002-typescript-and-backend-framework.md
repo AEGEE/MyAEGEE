@@ -14,16 +14,16 @@ Volunteers arrive with different language comfort levels. Untyped shared copy-pa
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Stay JS everywhere | No migration | Keeps the copy-paste tax; weak shared libs |
-| **TypeScript for libs + new code; Express apps migrate on contact** | Incremental; fits volunteers' time | Mixed JS/TS for a while |
-| TypeScript big-bang rewrite of all APIs | Clean end state | Unrealistic for volunteer bandwidth |
-| NestJS + Fastify now | Structure, DI, OpenAPI | Steep for first contribution; large rewrite |
-| NestJS + Express adapter | More middleware familiarity | Heavier than plain Express |
-| Fastify + plugins only | Lightweight | We rebuild module/DI/OpenAPI glue ourselves |
-| Elixir (Phoenix) for all backends | Strong runtime | Smaller contributor pool for this org |
-| Go / .NET / Java | Strong platforms | Far from current skill base |
+| Option                                                              | Upside                             | Downside                                    |
+| ------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------- |
+| Stay JS everywhere                                                  | No migration                       | Keeps the copy-paste tax; weak shared libs  |
+| **TypeScript for libs + new code; Express apps migrate on contact** | Incremental; fits volunteers' time | Mixed JS/TS for a while                     |
+| TypeScript big-bang rewrite of all APIs                             | Clean end state                    | Unrealistic for volunteer bandwidth         |
+| NestJS + Fastify now                                                | Structure, DI, OpenAPI             | Steep for first contribution; large rewrite |
+| NestJS + Express adapter                                            | More middleware familiarity        | Heavier than plain Express                  |
+| Fastify + plugins only                                              | Lightweight                        | We rebuild module/DI/OpenAPI glue ourselves |
+| Elixir (Phoenix) for all backends                                   | Strong runtime                     | Smaller contributor pool for this org       |
+| Go / .NET / Java                                                    | Strong platforms                   | Far from current skill base                 |
 
 ## What I propose
 
@@ -49,10 +49,12 @@ Volunteers arrive with different language comfort levels. Untyped shared copy-pa
 **Accepted with change:** TypeScript + **Express v5**; validation **Zod**; observability **OpenTelemetry** (Bugsnag can go); frontend rewrite path **React**. NestJS and Effect are out for this train.
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+
 - WikiRik: Effect is fine personally but not beginner-friendly; Nest not a fit; vote TS + Express v5; Zod; OTel-first; React redesign.
 - Agreement that AI can help a TS migration, but default remains incremental and AI must not become a contributor requirement.
 
 Consequences of this decision:
+
 - New libs and touched backends move to TypeScript on Express v5.
 - Shared validation and telemetry choices are fixed (Zod, OTel).
 - Amended 2026-12-06: "Bugsnag can go" now means once an OpenTelemetry backend alerts on errors (ADR-0019). The migration order is in ADR-0011, the API contract in ADR-0010 and the React stack in ADR-0016. TypeORM in the proposal is historical; the ORM is Drizzle (ADR-0008).

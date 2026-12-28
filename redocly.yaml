@@ -43,7 +43,7 @@ rules:
   operation-operationId: error
   operation-operationId-unique: error
   operation-operationId-url-safe: error
-  operation-4xx-response: off  # healthcheck and metrics have none; 4xx coverage is the route audit's job
+  operation-4xx-response: off # healthcheck and metrics have none; 4xx coverage is the route audit's job
   tag-description: off
   security-defined: error
   no-unused-components: error

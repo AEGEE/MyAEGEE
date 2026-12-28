@@ -14,13 +14,13 @@ For a volunteer org, **one relational database product** (with a current major) 
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep mixed Postgres + MariaDB | No infra migration now | Two ops stories; old Postgres majors |
-| Standardize on MySQL/MariaDB | Unifies Bitwarden/YOURLS | Moves first-party off Postgres; weaker fit for our direction |
-| **PostgreSQL only, modern major** | One skillset; transactions; extensions | Migrate or replace MariaDB-backed apps |
-| Managed DB (RDS/Cloud SQL) immediately | Less babysitting | Couples cloud choice early; cost/skills |
-| “Polyglot persistence” (Postgres + Mongo + …) | Niche fits | Far too much for volunteer ops |
+| Option                                        | Upside                                 | Downside                                                     |
+| --------------------------------------------- | -------------------------------------- | ------------------------------------------------------------ |
+| Keep mixed Postgres + MariaDB                 | No infra migration now                 | Two ops stories; old Postgres majors                         |
+| Standardize on MySQL/MariaDB                  | Unifies Bitwarden/YOURLS               | Moves first-party off Postgres; weaker fit for our direction |
+| **PostgreSQL only, modern major**             | One skillset; transactions; extensions | Migrate or replace MariaDB-backed apps                       |
+| Managed DB (RDS/Cloud SQL) immediately        | Less babysitting                       | Couples cloud choice early; cost/skills                      |
+| “Polyglot persistence” (Postgres + Mongo + …) | Niche fits                             | Far too much for volunteer ops                               |
 
 ## What I propose
 
@@ -48,9 +48,11 @@ For a volunteer org, **one relational database product** (with a current major) 
 **Accepted:** PostgreSQL only for first-party / maintained infra; standardize on **Postgres 18**.
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+
 - WikiRik: pass-manager and url-shortener are not prod; keep Postgres as much as possible and migrate to v18. Agreed with the Postgres-only option.
 
 Consequences of this decision:
+
 - Compose/CI images move to Postgres 18 as stacks are touched (local volume recreate when majors jump).
 - No new MySQL/MariaDB under `infra/`.
 - YOURLS can stay a temporary non-default exception until replaced.

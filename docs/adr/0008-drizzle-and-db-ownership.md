@@ -14,15 +14,15 @@ Volunteers should know: **the app that owns the table owns the model.** Shared c
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep Sequelize; extract shared bootstrap only | Smallest diff | Stays on a stack we want to leave |
-| Sequelize upgrade in place | Less rewrite | Still Sequelize; still copy-paste models |
-| Prisma | Strong DX, migrations | Different model; large rewrite |
-| Drizzle | Lightweight SQL-first | Less familiar here |
-| Knex / raw SQL only | Full control | More boilerplate; easy inconsistency |
-| **TypeORM** | TS entities; active ecosystem; Nest-friendly later | Decorator style; migration rewrite |
-| Shared `libs/entities` for all services | Appears DRY | Ownership nightmare; tight coupling |
+| Option                                        | Upside                                             | Downside                                 |
+| --------------------------------------------- | -------------------------------------------------- | ---------------------------------------- |
+| Keep Sequelize; extract shared bootstrap only | Smallest diff                                      | Stays on a stack we want to leave        |
+| Sequelize upgrade in place                    | Less rewrite                                       | Still Sequelize; still copy-paste models |
+| Prisma                                        | Strong DX, migrations                              | Different model; large rewrite           |
+| Drizzle                                       | Lightweight SQL-first                              | Less familiar here                       |
+| Knex / raw SQL only                           | Full control                                       | More boilerplate; easy inconsistency     |
+| **TypeORM**                                   | TS entities; active ecosystem; Nest-friendly later | Decorator style; migration rewrite       |
+| Shared `libs/entities` for all services       | Appears DRY                                        | Ownership nightmare; tight coupling      |
 
 ## What I propose
 
@@ -49,9 +49,11 @@ Volunteers should know: **the app that owns the table owns the model.** Shared c
 **Accepted with change:** **Drizzle** instead of TypeORM. Ownership rule stands: **each app owns its schema**; shared helpers are plumbing only; cross-service data stays over HTTP/clients.
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+
 - WikiRik: looking at Drizzle 1.0; unhappy with Prisma’s direction; Sequelize maintainer here but votes **Drizzle** for MyAEGEE going forward.
 
 Consequences of this decision:
+
 - Sequelize → Drizzle migrations per owning app.
 - No shared `libs/entities` grab-bag.
 - Proposal text that names TypeORM is historical; Drizzle is what we implement.

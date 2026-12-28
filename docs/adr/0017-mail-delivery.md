@@ -8,6 +8,7 @@
 ## Context
 
 There are two mail systems, and every mail template exists twice:
+
 - **The Elixir mailer** (`apps/mailer/`): every service calls it synchronously over HTTP today. It renders `.eex` templates. Some flows depend on the synchronous call: when the mail fails, the change is rolled back and the user is told nothing was saved.
 - **The Python dispatcher** (`dispatcher/`): it consumes a RabbitMQ queue, renders Jinja2 templates, retries through parking queues and sends alerts. It is meant to replace the mailer, but **nothing sends to it yet**.
 
@@ -17,11 +18,11 @@ Whichever system sends the mail, a service needs an **outbox**: the mail is writ
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Finish the dispatcher, retire the Elixir mailer | Retries and alerting exist; Elixir is the rarest skill here | Python stays as an exception; RabbitMQ in production next to the outbox, only for mail |
-| Keep the Elixir mailer, delete the dispatcher | No new infrastructure | Keeps the rarest language; no retries |
-| **A TypeScript mail library on the shared stack, with the outbox as the queue** | One language and one database (ADR-0002, ADR-0009); no RabbitMQ; templates in React, like the frontend (ADR-0016); Zod for mail parameters | Rewrites the templates once; throws away the dispatcher work |
+| Option                                                                          | Upside                                                                                                                                     | Downside                                                                               |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Finish the dispatcher, retire the Elixir mailer                                 | Retries and alerting exist; Elixir is the rarest skill here                                                                                | Python stays as an exception; RabbitMQ in production next to the outbox, only for mail |
+| Keep the Elixir mailer, delete the dispatcher                                   | No new infrastructure                                                                                                                      | Keeps the rarest language; no retries                                                  |
+| **A TypeScript mail library on the shared stack, with the outbox as the queue** | One language and one database (ADR-0002, ADR-0009); no RabbitMQ; templates in React, like the frontend (ADR-0016); Zod for mail parameters | Rewrites the templates once; throws away the dispatcher work                           |
 
 ## What I propose
 
@@ -57,10 +58,12 @@ Whichever system sends the mail, a service needs an **outbox**: the mail is writ
 **Accepted (2026-12-14).** WikiRik chose this after the team review of #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
+
 - WikiRik: finish the dispatcher now, but reconsider a TypeScript mail service with a Postgres queue later.
 - Zod as the source of the mail parameters.
 
 Deciding factors (review of #2485, 2026-12-10):
+
 - wisienek: don't add infrastructure such as RabbitMQ just to send mail; write mails in React like the frontend; a simple transport with retries in the module is enough.
 - WikiRik: take the TypeScript option now instead of later, as a shared library with a sender in each service. The dispatcher goes first, the Elixir mailer last.
 

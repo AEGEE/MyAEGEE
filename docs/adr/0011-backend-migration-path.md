@@ -10,6 +10,7 @@
 ADR-0001, ADR-0002, ADR-0006 and ADR-0008 decided where we are going: pnpm workspaces, TypeScript on Express v5, Zod, `apps/` / `libs/` / `infra/`, Drizzle. They didn't decide in what order we get there.
 
 Where we are today:
+
 - The repo is still **npm workspaces** with a `package-lock.json` per service. There is no `pnpm-workspace.yaml`.
 - Each service's Docker image is built from its own folder with `npm ci`, so a shared library can't reach the image.
 - The services are **CommonJS**, tested with **jest 30**, with a 100 % coverage gate per service. They run on Node 26 in CI and in the images.
@@ -21,32 +22,33 @@ Each service has three changes coming: TypeScript, Zod (ADR-0010) and Drizzle (A
 
 **Order of the work**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Service by service, all steps before the next service | Each service is done once | Shared helpers designed six times, or guessed up front |
-| One step at a time across all services | Shared tooling built once per step | Every service is half old, half new for a long time |
-| **One pilot service through all steps, then the rest step by step** | The pilot shows what the shared libraries need | The pilot takes longer than one step |
+| Option                                                              | Upside                                         | Downside                                               |
+| ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
+| Service by service, all steps before the next service               | Each service is done once                      | Shared helpers designed six times, or guessed up front |
+| One step at a time across all services                              | Shared tooling built once per step             | Every service is half old, half new for a long time    |
+| **One pilot service through all steps, then the rest step by step** | The pilot shows what the shared libraries need | The pilot takes longer than one step                   |
 
 **What comes before the pilot**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| **Platform first: pnpm, Docker from the root, CI, folder move** | The pilot builds its helpers in a real shared library; each file is moved once, then converted | Bigger first phase; open PRs must rebase |
-| pnpm and Docker first, folder move later | Pilot starts sooner | Every path changes again in the middle of the migration |
-| Pilot first, helpers inside the service | Fastest start | The pilot doesn't test the helpers as a shared library |
+| Option                                                          | Upside                                                                                         | Downside                                                |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **Platform first: pnpm, Docker from the root, CI, folder move** | The pilot builds its helpers in a real shared library; each file is moved once, then converted | Bigger first phase; open PRs must rebase                |
+| pnpm and Docker first, folder move later                        | Pilot starts sooner                                                                            | Every path changes again in the middle of the migration |
+| Pilot first, helpers inside the service                         | Fastest start                                                                                  | The pilot doesn't test the helpers as a shared library  |
 
 **How TypeScript runs**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
+| Option                                            | Upside                                                                          | Downside                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | **Node's built-in type stripping, no build step** | Images run `.ts` directly; stack traces point at real lines; nothing to compile | Only erasable syntax (no `enum`, namespaces or parameter properties) |
-| A compile step (tsc or swc) | All TypeScript syntax | Build stage, `dist/`, source maps |
+| A compile step (tsc or swc)                       | All TypeScript syntax                                                           | Build stage, `dist/`, source maps                                    |
 
 ## What I propose
 
 ### 1. Platform phase
 
 One series of PRs before any service changes:
+
 - the pnpm workspace with one root lockfile;
 - Docker images built from the repo root, each image with only its own dependencies (for example `pnpm deploy --filter <service>`);
 - CI that runs a service's jobs when a shared library it depends on changes;
@@ -106,6 +108,7 @@ Zod comes first and Drizzle later. The Zod schemas are written by hand. The API 
 **Accepted (2026-12-14).** WikiRik chose this in the ADR interview; the team reviewed it in #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
+
 - WikiRik: pilot then waves, and start with discounts.
 - Platform phase first, including the folder move. Open PRs can rebase.
 - Native type stripping; switching to ESM early is fine; move to Vitest.

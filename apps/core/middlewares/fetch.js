@@ -1,273 +1,273 @@
-const errors = require('../lib/errors');
-const helpers = require('../lib/helpers');
+const errors = require("../lib/errors");
+const helpers = require("../lib/helpers");
 const {
-    User,
-    Body,
-    Circle,
-    Permission,
-    Campaign,
-    BodyMembership,
-    JoinRequest,
-    Payment,
-    CircleMembership,
-    ResourceCategory,
-    ResourceLink,
-} = require('../models');
+  User,
+  Body,
+  Circle,
+  Permission,
+  Campaign,
+  BodyMembership,
+  JoinRequest,
+  Payment,
+  CircleMembership,
+  ResourceCategory,
+  ResourceLink,
+} = require("../models");
 
 exports.fetchUser = async (req, res, next) => {
-    if (req.params.user_id === 'me') {
-        req.currentUser = req.user;
-        // The same local permissions as when the member is addressed by their ID.
-        await req.permissions.fetchUserPermissions(req.user);
-        return next();
-    }
-
-    // searching the user by id if it's one, by username otherwise
-    const id = helpers.parseId(req.params.user_id);
-    const where = id ? { id } : helpers.equalsIgnoreCase('username', req.params.user_id);
-
-    const user = await User.findOne({
-        where,
-        include: [
-            { model: Body, as: 'bodies' },
-            { model: Body, as: 'primary_body' },
-            { model: BodyMembership, as: 'body_memberships' },
-            { model: JoinRequest, as: 'join_requests' },
-            { model: Circle, as: 'circles' },
-        ],
-    });
-    if (!user) {
-        return errors.makeNotFoundError(res, 'User is not found.');
-    }
-
-    req.currentUser = user;
-    await req.permissions.fetchUserPermissions(user);
-
+  if (req.params.user_id === "me") {
+    req.currentUser = req.user;
+    // The same local permissions as when the member is addressed by their ID.
+    await req.permissions.fetchUserPermissions(req.user);
     return next();
+  }
+
+  // searching the user by id if it's one, by username otherwise
+  const id = helpers.parseId(req.params.user_id);
+  const where = id ? { id } : helpers.equalsIgnoreCase("username", req.params.user_id);
+
+  const user = await User.findOne({
+    where,
+    include: [
+      { model: Body, as: "bodies" },
+      { model: Body, as: "primary_body" },
+      { model: BodyMembership, as: "body_memberships" },
+      { model: JoinRequest, as: "join_requests" },
+      { model: Circle, as: "circles" },
+    ],
+  });
+  if (!user) {
+    return errors.makeNotFoundError(res, "User is not found.");
+  }
+
+  req.currentUser = user;
+  await req.permissions.fetchUserPermissions(user);
+
+  return next();
 };
 
 exports.fetchBody = async (req, res, next) => {
-    // searching the body by id if it's one, by code otherwise
-    const id = helpers.parseId(req.params.body_id);
-    const where = id ? { id } : helpers.equalsIgnoreCase('code', req.params.body_id);
+  // searching the body by id if it's one, by code otherwise
+  const id = helpers.parseId(req.params.body_id);
+  const where = id ? { id } : helpers.equalsIgnoreCase("code", req.params.body_id);
 
-    const body = await Body.findOne({
-        where,
-        include: [
-            { model: Circle, as: 'circles' },
-            { model: Circle, as: 'shadow_circle' },
-        ],
-    });
-    if (!body) {
-        return errors.makeNotFoundError(res, 'Body is not found.');
-    }
+  const body = await Body.findOne({
+    where,
+    include: [
+      { model: Circle, as: "circles" },
+      { model: Circle, as: "shadow_circle" },
+    ],
+  });
+  if (!body) {
+    return errors.makeNotFoundError(res, "Body is not found.");
+  }
 
-    req.currentBody = body;
+  req.currentBody = body;
 
-    if (req.user) {
-        await req.permissions.fetchBodyPermissions(body);
-    }
+  if (req.user) {
+    await req.permissions.fetchBodyPermissions(body);
+  }
 
-    return next();
+  return next();
 };
 
 exports.fetchCircle = async (req, res, next) => {
-    // searching the circle by id if it's numeric
-    const id = helpers.parseId(req.params.circle_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Circle ID is invalid.');
-    }
+  // searching the circle by id if it's numeric
+  const id = helpers.parseId(req.params.circle_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Circle ID is invalid.");
+  }
 
-    const circle = await Circle.findOne({
-        where: { id },
-        include: [
-            { model: Circle, as: 'child_circles' },
-            { model: Circle, as: 'parent_circle' },
-            { model: Body },
-            { model: Permission, as: 'permissions' },
-        ],
-    });
-    if (!circle) {
-        return errors.makeNotFoundError(res, 'Circle is not found.');
-    }
+  const circle = await Circle.findOne({
+    where: { id },
+    include: [
+      { model: Circle, as: "child_circles" },
+      { model: Circle, as: "parent_circle" },
+      { model: Body },
+      { model: Permission, as: "permissions" },
+    ],
+  });
+  if (!circle) {
+    return errors.makeNotFoundError(res, "Circle is not found.");
+  }
 
-    req.currentCircle = circle;
-    await req.permissions.fetchCirclePermissions(circle);
+  req.currentCircle = circle;
+  await req.permissions.fetchCirclePermissions(circle);
 
-    return next();
+  return next();
 };
 
 exports.fetchPermission = async (req, res, next) => {
-    // searching the circle by id if it's numeric
-    const id = helpers.parseId(req.params.permission_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Permission ID is invalid.');
-    }
+  // searching the circle by id if it's numeric
+  const id = helpers.parseId(req.params.permission_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Permission ID is invalid.");
+  }
 
-    const permission = await Permission.findOne({
-        where: { id },
-        include: [{ model: Circle, as: 'circles' }],
-    });
-    if (!permission) {
-        return errors.makeNotFoundError(res, 'Permission is not found.');
-    }
+  const permission = await Permission.findOne({
+    where: { id },
+    include: [{ model: Circle, as: "circles" }],
+  });
+  if (!permission) {
+    return errors.makeNotFoundError(res, "Permission is not found.");
+  }
 
-    req.currentPermission = permission;
-    return next();
+  req.currentPermission = permission;
+  return next();
 };
 
 exports.fetchCampaign = async (req, res, next) => {
-    // searching the campaign by id if it's one, by URL otherwise
-    const id = helpers.parseId(req.params.campaign_id);
-    const findObject = id ? { id } : { url: req.params.campaign_id };
+  // searching the campaign by id if it's one, by URL otherwise
+  const id = helpers.parseId(req.params.campaign_id);
+  const findObject = id ? { id } : { url: req.params.campaign_id };
 
-    const campaign = await Campaign.findOne({
-        where: findObject,
-        include: [{ model: Body, as: 'autojoin_body' }],
-    });
-    if (!campaign) {
-        return errors.makeNotFoundError(res, 'Campaign is not found.');
-    }
+  const campaign = await Campaign.findOne({
+    where: findObject,
+    include: [{ model: Body, as: "autojoin_body" }],
+  });
+  if (!campaign) {
+    return errors.makeNotFoundError(res, "Campaign is not found.");
+  }
 
-    req.currentCampaign = campaign;
-    return next();
+  req.currentCampaign = campaign;
+  return next();
 };
 
 exports.fetchMembership = async (req, res, next) => {
-    // searching the campaign by id if it's numeric
-    const id = helpers.parseId(req.params.membership_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Membership ID is invalid.');
-    }
+  // searching the campaign by id if it's numeric
+  const id = helpers.parseId(req.params.membership_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Membership ID is invalid.");
+  }
 
-    const membership = await BodyMembership.findOne({
-        where: {
-            id,
-            body_id: req.currentBody.id,
-        },
-        include: [User.scope('withoutImage')],
-    });
-    if (!membership) {
-        return errors.makeNotFoundError(res, 'Membership is not found.');
-    }
+  const membership = await BodyMembership.findOne({
+    where: {
+      id,
+      body_id: req.currentBody.id,
+    },
+    include: [User.scope("withoutImage")],
+  });
+  if (!membership) {
+    return errors.makeNotFoundError(res, "Membership is not found.");
+  }
 
-    req.currentBodyMembership = membership;
-    return next();
+  req.currentBodyMembership = membership;
+  return next();
 };
 
 exports.fetchJoinRequest = async (req, res, next) => {
-    // searching the campaign by id if it's numeric
-    const id = helpers.parseId(req.params.request_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Join request ID is invalid.');
-    }
+  // searching the campaign by id if it's numeric
+  const id = helpers.parseId(req.params.request_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Join request ID is invalid.");
+  }
 
-    const request = await JoinRequest.findOne({
-        where: {
-            id,
-            body_id: req.currentBody.id,
-        },
-    });
-    if (!request) {
-        return errors.makeNotFoundError(res, 'Join request is not found.');
-    }
+  const request = await JoinRequest.findOne({
+    where: {
+      id,
+      body_id: req.currentBody.id,
+    },
+  });
+  if (!request) {
+    return errors.makeNotFoundError(res, "Join request is not found.");
+  }
 
-    req.currentJoinRequest = request;
-    return next();
+  req.currentJoinRequest = request;
+  return next();
 };
 
 exports.fetchBodyCampaign = async (req, res, next) => {
-    // searching the campaign by id if it's numeric
-    const id = helpers.parseId(req.params.campaign_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Campaign ID is invalid.');
-    }
+  // searching the campaign by id if it's numeric
+  const id = helpers.parseId(req.params.campaign_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Campaign ID is invalid.");
+  }
 
-    const campaign = await Campaign.findOne({
-        where: {
-            id,
-            autojoin_body_id: req.currentBody.id,
-        },
-        include: [{ model: Body, as: 'autojoin_body' }],
-    });
+  const campaign = await Campaign.findOne({
+    where: {
+      id,
+      autojoin_body_id: req.currentBody.id,
+    },
+    include: [{ model: Body, as: "autojoin_body" }],
+  });
 
-    if (!campaign) {
-        return errors.makeNotFoundError(res, 'Campaign is not found.');
-    }
+  if (!campaign) {
+    return errors.makeNotFoundError(res, "Campaign is not found.");
+  }
 
-    req.currentBodyCampaign = campaign;
-    return next();
+  req.currentBodyCampaign = campaign;
+  return next();
 };
 
 exports.fetchPayment = async (req, res, next) => {
-    // searching the payment by id if it's numeric
-    const id = helpers.parseId(req.params.payment_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Payment ID is invalid.');
-    }
+  // searching the payment by id if it's numeric
+  const id = helpers.parseId(req.params.payment_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Payment ID is invalid.");
+  }
 
-    const payment = await Payment.findOne({
-        where: {
-            id,
-            body_id: req.currentBody.id,
-        },
-    });
+  const payment = await Payment.findOne({
+    where: {
+      id,
+      body_id: req.currentBody.id,
+    },
+  });
 
-    if (!payment) {
-        return errors.makeNotFoundError(res, 'Payment is not found.');
-    }
+  if (!payment) {
+    return errors.makeNotFoundError(res, "Payment is not found.");
+  }
 
-    req.currentPayment = payment;
-    return next();
+  req.currentPayment = payment;
+  return next();
 };
 
 exports.fetchCircleMembership = async (req, res, next) => {
-    // searching the circle membership by id if it's numeric
-    const id = helpers.parseId(req.params.membership_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Membership ID is invalid.');
-    }
+  // searching the circle membership by id if it's numeric
+  const id = helpers.parseId(req.params.membership_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Membership ID is invalid.");
+  }
 
-    const membership = await CircleMembership.findOne({
-        where: {
-            id,
-            circle_id: req.currentCircle.id,
-        },
-    });
-    if (!membership) {
-        return errors.makeNotFoundError(res, 'Membership is not found.');
-    }
+  const membership = await CircleMembership.findOne({
+    where: {
+      id,
+      circle_id: req.currentCircle.id,
+    },
+  });
+  if (!membership) {
+    return errors.makeNotFoundError(res, "Membership is not found.");
+  }
 
-    req.currentCircleMembership = membership;
-    return next();
+  req.currentCircleMembership = membership;
+  return next();
 };
 
 exports.fetchResourceCategory = async (req, res, next) => {
-    const id = helpers.parseId(req.params.category_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Section ID is invalid.');
-    }
+  const id = helpers.parseId(req.params.category_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Section ID is invalid.");
+  }
 
-    const category = await ResourceCategory.findByPk(id);
-    if (!category) {
-        return errors.makeNotFoundError(res, 'Section is not found.');
-    }
+  const category = await ResourceCategory.findByPk(id);
+  if (!category) {
+    return errors.makeNotFoundError(res, "Section is not found.");
+  }
 
-    req.currentResourceCategory = category;
-    return next();
+  req.currentResourceCategory = category;
+  return next();
 };
 
 exports.fetchResourceLink = async (req, res, next) => {
-    const id = helpers.parseId(req.params.link_id);
-    if (!id) {
-        return errors.makeBadRequestError(res, 'Link ID is invalid.');
-    }
+  const id = helpers.parseId(req.params.link_id);
+  if (!id) {
+    return errors.makeBadRequestError(res, "Link ID is invalid.");
+  }
 
-    const link = await ResourceLink.findByPk(id);
-    if (!link) {
-        return errors.makeNotFoundError(res, 'Link is not found.');
-    }
+  const link = await ResourceLink.findByPk(id);
+  if (!link) {
+    return errors.makeNotFoundError(res, "Link is not found.");
+  }
 
-    req.currentResourceLink = link;
-    return next();
+  req.currentResourceLink = link;
+  return next();
 };

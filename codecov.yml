@@ -73,7 +73,7 @@ fixes:
 
 comment:
   layout: "condensed_header, diff, components, condensed_files, condensed_footer"
-  after_n_builds: 14  # as above; checked by libs/backend-test-utils/check-codecov-builds.js
+  after_n_builds: 14 # as above; checked by libs/backend-test-utils/check-codecov-builds.js
 
 component_management:
   individual_components:

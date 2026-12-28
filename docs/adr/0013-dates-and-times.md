@@ -8,6 +8,7 @@
 ## Context
 
 The platform has no single rule for dates and times, and the gaps show up as bugs:
+
 - A birthday is saved a day early for users east of UTC: the form sends a local midnight, and core formats the date in the server's time zone.
 - Statutory date-only fields given with an offset move to another day. statutory also sets `moment.tz.setDefault('CET')` in its Event model.
 - network compares "elected today" in the server's time zone, so a user ahead of the server gets a 422 between their midnight and the server's.
@@ -17,6 +18,7 @@ The platform has no single rule for dates and times, and the gaps show up as bug
 AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their deadlines concern people across the whole network.
 
 **The base rule is simple: moments are stored in UTC, and the frontend shows them in the viewer's time zone.** The server still needs a time zone in two places, which the options below are about:
+
 - when it checks a rule about a calendar date, such as "the election date can't be in the future";
 - when someone types a deadline such as "15 March, 23:59", to know which moment that is.
 
@@ -24,19 +26,19 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
 
 **Whose "today" when the server checks a calendar date**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| The client sends its date; the server accepts it within a day of UTC | Exact | Needs extra input in every request |
-| One organisation zone (`Europe/Brussels`) | Simple | Rejects honest users far east or west |
-| **Today anywhere in the network (up to today in UTC+4)** | Simple, never rejects an honest user | Allows a few hours early for users in the west |
+| Option                                                               | Upside                               | Downside                                       |
+| -------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------- |
+| The client sends its date; the server accepts it within a day of UTC | Exact                                | Needs extra input in every request             |
+| One organisation zone (`Europe/Brussels`)                            | Simple                               | Rejects honest users far east or west          |
+| **Today anywhere in the network (up to today in UTC+4)**             | Simple, never rejects an honest user | Allows a few hours early for users in the west |
 
 **Which zone a typed deadline is read in**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| **A fixed list per field** | Predictable; no guessing when someone types it | A deadline that moves keeps its zone |
-| By where it falls (during the event or not) | No list | Circular when typed in; can flip near the start |
-| A zone chosen per deadline by the organiser | Flexible | One more field each; easy to get wrong |
+| Option                                      | Upside                                         | Downside                                        |
+| ------------------------------------------- | ---------------------------------------------- | ----------------------------------------------- |
+| **A fixed list per field**                  | Predictable; no guessing when someone types it | A deadline that moves keeps its zone            |
+| By where it falls (during the event or not) | No list                                        | Circular when typed in; can flip near the start |
+| A zone chosen per deadline by the organiser | Flexible                                       | One more field each; easy to get wrong          |
 
 ## What I propose
 
@@ -71,6 +73,7 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
 **Accepted (2026-12-14).** WikiRik chose this in the ADR interview; the team reviewed it in #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
+
 - WikiRik: "today anywhere in the network" for plain calendar dates.
 - Add a time zone to events and make it required.
 - Statutory deadlines before the event in `Europe/Brussels`, during the event in the event's local zone; a fixed list per field.
@@ -78,6 +81,7 @@ Deciding factors (ADR interview, 2026-12-06):
 - Date specs also run in one zone west and one east of UTC.
 
 Deciding factors (review of #2485, 2026-12-10):
+
 - wisienek: store dates in UTC and let the frontend show them in the user's zone. That is the base rule (points 1 and 7); the context now says so first, and the options are named after the two places where the server still needs a zone.
 
 ## Related sources

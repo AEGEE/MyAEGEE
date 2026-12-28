@@ -1,85 +1,85 @@
-const core = require('./core');
-const errors = require('./errors');
-const helpers = require('./helpers');
-const logger = require('./logger');
-const Bugsnag = require('./bugsnag');
-const packageInfo = require('../package.json');
+const core = require("./core");
+const errors = require("./errors");
+const helpers = require("./helpers");
+const logger = require("./logger");
+const Bugsnag = require("./bugsnag");
+const packageInfo = require("../package.json");
 
 exports.authenticateUser = async (req, res, next) => {
-    const token = req.header('x-auth-token');
-    if (!token) {
-        return errors.makeError(res, 401, 'No auth token provided');
-    }
+  const token = req.header("x-auth-token");
+  if (!token) {
+    return errors.makeError(res, 401, "No auth token provided");
+  }
 
-    const [userBody, permissionsBody] = await Promise.all([
-        core.getMyProfile(req),
-        core.getMyPermissions(req),
-    ]);
+  const [userBody, permissionsBody] = await Promise.all([
+    core.getMyProfile(req),
+    core.getMyPermissions(req),
+  ]);
 
-    if (typeof userBody !== 'object') {
-        throw new TypeError('Malformed response when fetching user: ' + userBody);
-    }
+  if (typeof userBody !== "object") {
+    throw new TypeError("Malformed response when fetching user: " + userBody);
+  }
 
-    // We only check user body here and not in the core helper
-    // because if not authorized, we need to return 401.
-    if (!userBody.success) {
-        // We are not authenticated
-        return errors.makeUnauthorizedError(res, 'Error fetching user: user is not authenticated.');
-    }
+  // We only check user body here and not in the core helper
+  // because if not authorized, we need to return 401.
+  if (!userBody.success) {
+    // We are not authenticated
+    return errors.makeUnauthorizedError(res, "Error fetching user: user is not authenticated.");
+  }
 
-    if (typeof permissionsBody !== 'object') {
-        throw new TypeError('Malformed response when fetching permissions: ' + permissionsBody);
-    }
+  if (typeof permissionsBody !== "object") {
+    throw new TypeError("Malformed response when fetching permissions: " + permissionsBody);
+  }
 
-    // Same store as with user body request.
-    if (!permissionsBody.success) {
-        return errors.makeUnauthorizedError(
-            res,
-            'Error fetching permissions: user is not authenticated.',
-        );
-    }
+  // Same store as with user body request.
+  if (!permissionsBody.success) {
+    return errors.makeUnauthorizedError(
+      res,
+      "Error fetching permissions: user is not authenticated.",
+    );
+  }
 
-    req.user = userBody.data;
-    req.corePermissions = permissionsBody.data;
-    req.permissions = helpers.getPermissions(req.user, req.corePermissions);
+  req.user = userBody.data;
+  req.corePermissions = permissionsBody.data;
+  req.permissions = helpers.getPermissions(req.user, req.corePermissions);
 
-    return next();
+  return next();
 };
 
 exports.healthcheck = (req, res) => {
-    return res.json({
-        success: true,
-        data: {
-            name: packageInfo.name,
-            description: packageInfo.description,
-            version: packageInfo.version,
-        },
-    });
+  return res.json({
+    success: true,
+    data: {
+      name: packageInfo.name,
+      description: packageInfo.description,
+      version: packageInfo.version,
+    },
+  });
 };
 
 /* oxlint-disable no-unused-vars */
 exports.notFound = (req, res, next) =>
-    errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl);
+  errors.makeNotFoundError(res, "No such API endpoint: " + req.method + " " + req.originalUrl);
 
 /* oxlint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
-    // Handling invalid JSON
-    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-        return errors.makeBadRequestError(res, 'Invalid JSON.');
-    }
+  // Handling invalid JSON
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return errors.makeBadRequestError(res, "Invalid JSON.");
+  }
 
-    // Handling validation errors
-    if (
-        err.name &&
-        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
-    ) {
-        return errors.makeValidationError(res, err);
-    }
+  // Handling validation errors
+  if (
+    err.name &&
+    ["SequelizeValidationError", "SequelizeUniqueConstraintError"].includes(err.name)
+  ) {
+    return errors.makeValidationError(res, err);
+  }
 
-    if (process.env.NODE_ENV !== 'test') {
-        Bugsnag.notify(err);
-    }
+  if (process.env.NODE_ENV !== "test") {
+    Bugsnag.notify(err);
+  }
 
-    logger.error({ err }, 'Unhandled error');
-    return errors.makeInternalError(res, err);
+  logger.error({ err }, "Unhandled error");
+  return errors.makeInternalError(res, err);
 };

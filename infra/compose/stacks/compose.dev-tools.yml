@@ -1,8 +1,7 @@
 version: "3.4"
 
 services:
-
-### container administration helper Container #######################################
+  ### container administration helper Container #######################################
   # This is not meant to use in prod! only in local env for newbies
   # To get the password (hashed): (also remember to escape $ with another $)
   #   docker run --rm httpd:2.4-alpine htpasswd -nbB admin 5ecr3t | cut -d ":" -f 2
@@ -10,15 +9,15 @@ services:
     restart: "no"
     image: portainer/portainer:1.25.0
     # image: portainer/portainer-ce:2.15.0
-    command: -H unix:///var/run/docker.sock --admin-password ${PW_TRAEFIK} --logo ${AEGEE_LOGO_B64}  # yamllint disable-line rule:line-length
+    command: -H unix:///var/run/docker.sock --admin-password ${PW_TRAEFIK} --logo ${AEGEE_LOGO_B64} # yamllint disable-line rule:line-length
     expose:
       - "9000"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:rw
       # - portainer-data:/data
-### DB admin (UIs) Containers #######################################
+  ### DB admin (UIs) Containers #######################################
 
-### pg Admin Container #######################################
+  ### pg Admin Container #######################################
   pgadmin:
     image: dpage/pgadmin4:9.19
     restart: on-failure
@@ -29,7 +28,7 @@ services:
       PGADMIN_DEFAULT_PASSWORD: "${PW_PGADMIN}"
       PGADMIN_LISTEN_PORT: 5050
 
-### show api docs Container #######################################
+  ### show api docs Container #######################################
   swagger:
     image: swaggerapi/swagger-ui:v5.36.0
     # Reads each service's openapi.yaml from the checkout (docs/testing/backend-openapi.md).
@@ -45,7 +44,6 @@ services:
       - ./apps/summeruniversity/openapi.yaml:/usr/share/nginx/html/specs/summeruniversity.yaml:ro
       - ./apps/statutory/openapi.yaml:/usr/share/nginx/html/specs/statutory.yaml:ro
     environment:
-
       URLS: "[{url: './specs/core.yaml', name: 'core'}, {url: './specs/discounts.yaml', name: 'discounts'}, {url: './specs/network.yaml', name: 'network'}, {url: './specs/events.yaml', name: 'events'}, {url: './specs/summeruniversity.yaml', name: 'summeruniversity'}, {url: './specs/statutory.yaml', name: 'statutory'}]"
 
 volumes:

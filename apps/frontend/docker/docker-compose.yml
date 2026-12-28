@@ -1,11 +1,11 @@
 version: "3.4"
 
 services:
-    frontend:
-        restart: always
-        image: aegee/frontend:latest
-        # cpu_count: 1
-        # mem_limit: 900m
+  frontend:
+    restart: always
+    image: aegee/frontend:latest
+    # cpu_count: 1
+    # mem_limit: 900m
 networks:
-    default:
-        name: myaegee
+  default:
+    name: myaegee

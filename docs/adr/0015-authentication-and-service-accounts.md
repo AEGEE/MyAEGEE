@@ -8,6 +8,7 @@
 ## Context
 
 How it works today:
+
 - **Login:** core issues random access and refresh tokens and stores them in its database. The refresh token is rotated, with a short grace period. The frontend keeps both tokens in `localStorage` and sends `X-Auth-Token`.
 - **Every request to another service** makes that service ask core who the user is and what they may do (`members/me`, `my_permissions`, and the approve permissions).
 - **Calls between services:** events, Summer University, statutory and network log in to core with one admin account (`CORE_LOGIN` / `CORE_PASSWORD`) and use that token. They only use it for a few read lookups: a member by id, a body, the members of a body, and members' email addresses, for example for organizers and applicants.
@@ -17,26 +18,26 @@ How it works today:
 
 **Who handles login**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| **core stays the identity provider, fixed** | Small change; no new infrastructure | No single sign-on for other AEGEE tools yet |
-| core becomes an OpenID Connect provider | "Log in with MyAEGEE" for other tools; services check signed tokens locally | More work now |
-| A dedicated identity server (Keycloak, Authentik, Zitadel) | Login security off the shelf | One more system for volunteers to run, back up and upgrade |
+| Option                                                     | Upside                                                                      | Downside                                                   |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **core stays the identity provider, fixed**                | Small change; no new infrastructure                                         | No single sign-on for other AEGEE tools yet                |
+| core becomes an OpenID Connect provider                    | "Log in with MyAEGEE" for other tools; services check signed tokens locally | More work now                                              |
+| A dedicated identity server (Keycloak, Authentik, Zitadel) | Login security off the shelf                                                | One more system for volunteers to run, back up and upgrade |
 
 **Calls between services**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| A service account per service, in its own circle | Uses the existing permission model | Services use the endpoints meant for people; their circles can be widened in the UI by accident |
-| **Internal endpoints plus a key per service** | Services get exactly the data they need and no permission model; the endpoints become the module interfaces in the modular monolith | A few more routes to describe and test |
-| Signed service tokens | Groundwork for OpenID Connect | Heavy to build now |
+| Option                                           | Upside                                                                                                                              | Downside                                                                                        |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| A service account per service, in its own circle | Uses the existing permission model                                                                                                  | Services use the endpoints meant for people; their circles can be widened in the UI by accident |
+| **Internal endpoints plus a key per service**    | Services get exactly the data they need and no permission model; the endpoints become the module interfaces in the modular monolith | A few more routes to describe and test                                                          |
+| Signed service tokens                            | Groundwork for OpenID Connect                                                                                                       | Heavy to build now                                                                              |
 
 **Where permissions are defined**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| The UI, as today | Quick changes | Nobody can see from the repo what exists |
-| **Definitions in code, grants in the UI** | A new feature's permission exists after deploying | Who holds it is still set by hand |
+| Option                                         | Upside                                                 | Downside                                      |
+| ---------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |
+| The UI, as today                               | Quick changes                                          | Nobody can see from the repo what exists      |
+| **Definitions in code, grants in the UI**      | A new feature's permission exists after deploying      | Who holds it is still set by hand             |
 | Definitions and system circles' grants in code | Reviewed changes; the repo says what production grants | Every change to those circles needs a release |
 
 ## What I propose
@@ -74,10 +75,12 @@ How it works today:
 **Accepted (2026-12-14).** WikiRik chose this in the ADR interview and changed the calls between services after the team review of #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
+
 - WikiRik: fix core now, OpenID Connect provider in the future.
 - Permission definitions in code now; system circles in code only after the authorization model is reworked.
 
 Deciding factors (review of #2485, 2026-12-10):
+
 - wisienek: what services need is not what people need. Service-only endpoints with a key per service keep services off the endpoints meant for people and need no permission model for them.
 - WikiRik: internal endpoints instead of service accounts. They are only a handful of read lookups, and they map onto module interfaces in the modular monolith.
 - wisienek suggested signed tokens checked with JWKS. WikiRik: that comes with the OpenID Connect step (point 2), not with the cookie change.

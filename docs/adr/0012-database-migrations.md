@@ -10,6 +10,7 @@
 ADR-0008 moves the services from Sequelize to Drizzle. Each app owns its schema, and shared code is plumbing only. It left open how we get there, and which defaults the shared database helper sets.
 
 Today:
+
 - Each service container runs `db:create` and `db:migrate` (Sequelize) every time it starts. The app's database user therefore needs rights to create and change tables.
 - discounts has 4 migrations; core and statutory together have about 100.
 - Every model uses snake_case columns (`underscored: true`) with `created_at` and `updated_at` (`timestamptz` in Postgres).
@@ -19,17 +20,17 @@ Today:
 
 **When migrations run**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| At container start (today) | Simple | App user needs rights to change the schema; two containers starting together race; an older image can't start after a migration |
-| **A separate step in the deploy, under its own database user** | The running app can't change the schema; migrations run once, on purpose | One more step in the deploy routine |
+| Option                                                         | Upside                                                                   | Downside                                                                                                                        |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| At container start (today)                                     | Simple                                                                   | App user needs rights to change the schema; two containers starting together race; an older image can't start after a migration |
+| **A separate step in the deploy, under its own database user** | The running app can't change the schema; migrations run once, on purpose | One more step in the deploy routine                                                                                             |
 
 **Rollback rule**
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Any migration allowed | Changes land in one release | Rolling back past a migration can break |
-| **Expand/contract: every migration works with the previous release too** | Rolling back is always "deploy the previous tag" | Renames and drops take two releases |
+| Option                                                                   | Upside                                           | Downside                                |
+| ------------------------------------------------------------------------ | ------------------------------------------------ | --------------------------------------- |
+| Any migration allowed                                                    | Changes land in one release                      | Rolling back past a migration can break |
+| **Expand/contract: every migration works with the previous release too** | Rolling back is always "deploy the previous tag" | Renames and drops take two releases     |
 
 ## What I propose
 
@@ -65,24 +66,27 @@ Today:
 **Accepted (2026-12-14).** WikiRik chose this in the ADR interview and after the review of #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
+
 - WikiRik: use Drizzle 1.0 RC, since it is almost final.
 - Baseline, separate migrate step and expand/contract accepted; two releases for some changes is acceptable.
 
 Deciding factors (review of #2485, 2026-12-10):
+
 - wisienek: agreed; the migration setup and the casing setting should be shared so every service follows the same rules, and the old migrations should be collapsed. The shared setup and the baseline are spelled out (points 2 and 5); with today's mix of names there is no casing setting to share (point 6).
 - WikiRik (2026-12-14): keep today's mix of names in TypeScript (point 6). No conversion layer means no conversion bugs, which outweighs the unusual style.
 
 **Background to point 6.** What was already fixed:
+
 - the API's JSON is snake_case (`first_name`, `body_id`), and the contract must not change (ADR-0010). So the Zod schemas, the generated OpenAPI types and the frontend's API types are snake_case either way;
 - the columns are snake_case;
 - today's JavaScript is already mixed: data is snake_case (`req.body.first_name`, `user.body_id`), variables and functions are camelCase (`fetchUser`, `makeError`).
 
 So the question was only about the property names of database rows inside the backend:
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep today's mix: data properties (rows, requests, responses) in snake_case like the columns and the JSON; variables, functions and types in camelCase or PascalCase. Drizzle tables declare `first_name: text('first_name')` | No mapping anywhere; code reads like today's; the lint config has no naming rule for properties | Unusual for TypeScript; two naming styles in one file |
-| camelCase everywhere in the backend, with Drizzle's `casing: 'snake_case'` mapping the columns | Idiomatic TypeScript | Every response is converted back to snake_case and every request body forward, and the 422 error paths too. That conversion layer is a place for bugs, and the frontend still sees snake_case from the API |
+| Option                                                                                                                                                                                                                        | Upside                                                                                          | Downside                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep today's mix: data properties (rows, requests, responses) in snake_case like the columns and the JSON; variables, functions and types in camelCase or PascalCase. Drizzle tables declare `first_name: text('first_name')` | No mapping anywhere; code reads like today's; the lint config has no naming rule for properties | Unusual for TypeScript; two naming styles in one file                                                                                                                                                      |
+| camelCase everywhere in the backend, with Drizzle's `casing: 'snake_case'` mapping the columns                                                                                                                                | Idiomatic TypeScript                                                                            | Every response is converted back to snake_case and every request body forward, and the 422 error paths too. That conversion layer is a place for bugs, and the frontend still sees snake_case from the API |
 
 ## Related sources
 

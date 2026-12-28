@@ -5,8 +5,6 @@
 
 Another implementation of oms-core, the main part of MyAEGEE, this time in JS.
 
-
-
 ## Technologies used
 
 - Node.js + JS
@@ -15,6 +13,7 @@ Another implementation of oms-core, the main part of MyAEGEE, this time in JS.
 - Sequelize as an ORM
 
 ## Folders structure
+
 - `config/` - application config
 - `models/` - ORM models
 - `migrations/` - DB migrations
@@ -43,7 +42,7 @@ logo in place.
 
 ## How do I...
 
-- **...run tests?**  
+- **...run tests?**
 - Just run `pnpm test` in the local folder. Do not forget to have a working Node.js installation and run `pnpm install` from the repository root before running tests. Also you need to have Postgres DB working on localhost (either use Docker image and expose it, or on Mac use Postgres.app)
 - **...debug a test that is not working?**
 - You can enable logging and run only a single file using a command like this: `NODE_ENV=test pnpm run db:setup && ENABLE_LOGGING=1 pnpm exec jest <file-name.test.js> --runInBand --forceExit --no-cache`. The `ENABLE_LOGGING` variable displays all the app logs (disabled by default to not spam).
@@ -86,19 +85,20 @@ Easy way to recreate user session as admin: run this in the DevTools console wit
 // replace 'http://localhost' with other URL if you want to try it on other domain
 
 fetch(`http://localhost/api/core/login`, {
-    method: 'POST',
-    body: JSON.stringify({ username: 'admin@example.com', password: '5ecr3t5ecr3t' }),
-    headers: { 'Content-Type': 'application/json' }
+  method: "POST",
+  body: JSON.stringify({ username: "admin@example.com", password: "5ecr3t5ecr3t" }),
+  headers: { "Content-Type": "application/json" },
 })
-.then(res => res.json())
-.then(res => {
-    window.localStorage.setItem('access-token', res.access_token)
-    window.localStorage.setItem('refresh-token', res.refresh_token)
-    window.location = `http://localhost/dashboard`
-})
+  .then((res) => res.json())
+  .then((res) => {
+    window.localStorage.setItem("access-token", res.access_token);
+    window.localStorage.setItem("refresh-token", res.refresh_token);
+    window.location = `http://localhost/dashboard`;
+  });
 ```
 
 Easy way to recreate all data in the system:
+
 ```sh
 ./helper.sh --execute -- core npm run db:clear # or db:setup to drop the db schema and create it again
 ./helper.sh --execute -- core npm run db:seed

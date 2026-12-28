@@ -17,13 +17,13 @@ OG production looks like Docker Compose on a Linux VM (Azure), with Traefik at t
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Stay Azure VM + Compose as the mental model | Matches current ops | Scaling/HA stay manual |
-| Jump to AKS / App Service first | Managed platform | Couples rewrite to Azure; steeper for volunteers |
-| **Containers + portable contracts (Compose local; prod TBD)** | Same images everywhere | Still must pick prod orchestrator |
-| Full Kubernetes from day one for local too | Prod parity | Painful laptop story for casual contributors |
-| Serverless-first | Elastic | Awkward for membership/session workloads |
+| Option                                                        | Upside                 | Downside                                         |
+| ------------------------------------------------------------- | ---------------------- | ------------------------------------------------ |
+| Stay Azure VM + Compose as the mental model                   | Matches current ops    | Scaling/HA stay manual                           |
+| Jump to AKS / App Service first                               | Managed platform       | Couples rewrite to Azure; steeper for volunteers |
+| **Containers + portable contracts (Compose local; prod TBD)** | Same images everywhere | Still must pick prod orchestrator                |
+| Full Kubernetes from day one for local too                    | Prod parity            | Painful laptop story for casual contributors     |
+| Serverless-first                                              | Elastic                | Awkward for membership/session workloads         |
 
 ## What I propose (lean, not locked)
 
@@ -48,10 +48,12 @@ OG production looks like Docker Compose on a Linux VM (Azure), with Traefik at t
 **Accepted with change:** stay container-native; cloud stays replaceable; **prod infra stays in the private ITC repo**; edge proxy is **Caddy** (not Traefik v3).
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309), [#2308](https://github.com/AEGEE/MyAEGEE/pull/2308)):
+
 - WikiRik: agree with container-native lean; prod already has a private infra repo.
 - linuxbandit preferred keeping Traefik for dynamic container routing; Caddy was chosen as friendlier for newcomers (short Caddyfile routes) in the Traefik replacement work.
 
 Consequences of this decision:
+
 - Public MyAEGEE stays app/runtime focused; ITC/prod wiring stays private for now.
 - Traefik leaves the default path; local and later prod edge align on Caddy.
 - Prod orchestrator (Compose vs k8s vs managed) remains an open follow-up.

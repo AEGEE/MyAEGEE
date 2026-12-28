@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: MyAEGEE discounts
-  version: '1'
+  version: "1"
   description: |
     Partner discounts for AEGEE members. Discounts managers add partners ("integrations")
     and their codes; members claim codes and see the codes they claimed. Categories hold the
@@ -10,7 +10,7 @@ info:
     Every route except the health check and the metrics needs a core access token in
     `X-Auth-Token`. The service checks it against core (`GET /members/me` and
     `GET /my_permissions`) on every request.
-  license: {name: ISC, identifier: ISC}
+  license: { name: ISC, identifier: ISC }
 servers:
   - url: /api/discounts
 security:
@@ -28,11 +28,11 @@ paths:
       x-permission: none
       security: []
       responses:
-        '200':
+        "200":
           description: The service is up.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/HealthcheckResponse'}
+              schema: { $ref: "#/components/schemas/HealthcheckResponse" }
   /metrics:
     get:
       operationId: getMetrics
@@ -42,11 +42,11 @@ paths:
       x-permission: none
       security: []
       responses:
-        '200':
+        "200":
           description: Metrics in the Prometheus text format.
           content:
             text/plain:
-              schema: {type: string}
+              schema: { type: string }
   /metrics/requests:
     get:
       operationId: getRequestMetrics
@@ -56,11 +56,11 @@ paths:
       x-permission: none
       security: []
       responses:
-        '200':
+        "200":
           description: Metrics in the Prometheus text format.
           content:
             text/plain:
-              schema: {type: string}
+              schema: { type: string }
   /integrations:
     get:
       operationId: listIntegrations
@@ -68,12 +68,12 @@ paths:
       tags: [integrations]
       x-permission: authenticated
       responses:
-        '200':
+        "200":
           description: Every integration, without its codes.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/IntegrationListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
+              schema: { $ref: "#/components/schemas/IntegrationListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       operationId: createIntegration
       summary: Add a partner
@@ -83,19 +83,19 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/IntegrationCreateInput'}
+            schema: { $ref: "#/components/schemas/IntegrationCreateInput" }
       responses:
-        '200':
+        "200":
           description: The created integration.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/IntegrationResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/IntegrationResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /integrations/{integration_id}/codes:
     parameters:
-      - $ref: '#/components/parameters/IntegrationId'
+      - $ref: "#/components/parameters/IntegrationId"
     get:
       operationId: listIntegrationCodes
       summary: List codes of a partner
@@ -110,29 +110,30 @@ paths:
       parameters:
         - name: state
           in: query
-          schema: {$ref: '#/components/schemas/CodeState'}
+          schema: { $ref: "#/components/schemas/CodeState" }
         - name: sort
           in: query
-          schema: {type: string, enum: [id, value, expires_at, archived_at, claimed_at], default: id}
+          schema:
+            { type: string, enum: [id, value, expires_at, archived_at, claimed_at], default: id }
         - name: direction
           in: query
-          schema: {type: string, enum: [asc, desc], default: asc}
+          schema: { type: string, enum: [asc, desc], default: asc }
         - name: page
           in: query
-          schema: {type: integer, minimum: 1, maximum: 2147483647, default: 1}
+          schema: { type: integer, minimum: 1, maximum: 2147483647, default: 1 }
         - name: limit
           in: query
-          schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
       responses:
-        '200':
+        "200":
           description: The requested page and integration-wide counts.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ManagedCodeListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/ManagedCodeListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
     patch:
       operationId: changeIntegrationCodeArchive
       summary: Archive or unarchive codes of a partner
@@ -148,17 +149,17 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CodeArchiveInput'}
+            schema: { $ref: "#/components/schemas/CodeArchiveInput" }
       responses:
-        '200':
+        "200":
           description: Number of codes whose archive state changed.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CodeArchiveResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/CodeArchiveResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
     post:
       operationId: addIntegrationCodes
       summary: Add codes to a partner
@@ -176,26 +177,26 @@ paths:
           application/json:
             schema:
               oneOf:
-                - $ref: '#/components/schemas/CodesInput'
-                - $ref: '#/components/schemas/CodeBatchInput'
+                - $ref: "#/components/schemas/CodesInput"
+                - $ref: "#/components/schemas/CodeBatchInput"
       responses:
-        '200':
+        "200":
           description: The codes are stored.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MessageResponse'}
-        '400':
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400":
           description: The codes array is missing or empty.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ErrorResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /integrations/{integration_id}/claim:
     parameters:
-      - $ref: '#/components/parameters/IntegrationId'
+      - $ref: "#/components/parameters/IntegrationId"
     post:
       operationId: claimIntegrationCode
       summary: Claim a code of a partner
@@ -217,39 +218,39 @@ paths:
       tags: [integrations]
       x-permission: authenticated, and a member of a body of type antenna, contact antenna or contact that is not deleted
       responses:
-        '200':
+        "200":
           description: The claimed code.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CodeResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404':
+              schema: { $ref: "#/components/schemas/CodeResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404":
           description: The integration does not exist, or it was deleted while the claim waited for the claims before it.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ErrorResponse'}
-        '503':
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "503":
           description: 'Other claims of the integration held it longer than the lock timeout; nothing is claimed. Message: "Other claims of this integration are being processed. Please try again in a moment."'
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ErrorResponse'}
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /integrations/{integration_id}:
     parameters:
-      - $ref: '#/components/parameters/IntegrationId'
+      - $ref: "#/components/parameters/IntegrationId"
     get:
       operationId: getIntegration
       summary: One partner
       tags: [integrations]
       x-permission: authenticated
       responses:
-        '200':
+        "200":
           description: The integration, without its codes.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/IntegrationResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/IntegrationResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
     put:
       operationId: updateIntegration
       summary: Edit a partner
@@ -259,36 +260,36 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/IntegrationUpdateInput'}
+            schema: { $ref: "#/components/schemas/IntegrationUpdateInput" }
       responses:
-        '200':
+        "200":
           description: The edited integration.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/IntegrationResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/IntegrationResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
     delete:
       operationId: deleteIntegration
       summary: Delete a partner
       tags: [integrations]
       x-permission: manage:discounts
       responses:
-        '200':
+        "200":
           description: The deleted integration.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/IntegrationResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409':
+              schema: { $ref: "#/components/schemas/IntegrationResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
           description: 'The integration has codes, so it is kept: there is no route to delete codes, so an integration that has codes cannot be deleted. Members see their claimed codes with it. Message: "The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays."'
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ErrorResponse'}
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
   /codes/mine:
     get:
       operationId: listMyCodes
@@ -297,12 +298,12 @@ paths:
       tags: [integrations]
       x-permission: authenticated (own codes only)
       responses:
-        '200':
+        "200":
           description: The caller's codes with their integrations, the latest claim first.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CodeWithIntegrationListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
+              schema: { $ref: "#/components/schemas/CodeWithIntegrationListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /categories:
     get:
       operationId: listCategories
@@ -310,12 +311,12 @@ paths:
       tags: [categories]
       x-permission: authenticated
       responses:
-        '200':
+        "200":
           description: Every category with its partner descriptions.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CategoryListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
+              schema: { $ref: "#/components/schemas/CategoryListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       operationId: createCategory
       summary: Add a category
@@ -325,33 +326,33 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CategoryCreateInput'}
+            schema: { $ref: "#/components/schemas/CategoryCreateInput" }
       responses:
-        '200':
+        "200":
           description: The created category.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CategoryResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/CategoryResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /categories/{category_id}:
     parameters:
-      - $ref: '#/components/parameters/CategoryId'
+      - $ref: "#/components/parameters/CategoryId"
     get:
       operationId: getCategory
       summary: One category
       tags: [categories]
       x-permission: authenticated
       responses:
-        '200':
+        "200":
           description: The category.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CategoryResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/CategoryResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
     put:
       operationId: updateCategory
       summary: Edit a category
@@ -361,33 +362,33 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CategoryUpdateInput'}
+            schema: { $ref: "#/components/schemas/CategoryUpdateInput" }
       responses:
-        '200':
+        "200":
           description: The edited category.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CategoryResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/CategoryResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
     delete:
       operationId: deleteCategory
       summary: Delete a category
       tags: [categories]
       x-permission: manage:discounts
       responses:
-        '200':
+        "200":
           description: The deleted category.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/CategoryResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/CategoryResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
 components:
   securitySchemes:
     XAuthToken:
@@ -404,65 +405,85 @@ components:
         The integration's id when the value is all digits (up to the largest Postgres
         integer), otherwise its `code`. An integration whose code is all digits is therefore
         only found by its id.
-      schema: {type: [integer, string]}
+      schema: { type: [integer, string] }
     CategoryId:
       name: category_id
       in: path
       required: true
       description: The category's id. Anything but digits within the Postgres integer range answers 400.
-      schema: {type: integer, minimum: 0, maximum: 2147483647}
+      schema: { type: integer, minimum: 0, maximum: 2147483647 }
   responses:
-    BadRequest: {description: 'Malformed request, for example a non-numeric ID.', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    Unauthorized: {description: 'No token, or the token was rejected.', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    Forbidden: {description: 'Authenticated but not allowed (see x-permission).', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    NotFound: {description: 'A resource in the path does not exist.', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    ValidationFailed: {description: 'Validation failed.', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
+    BadRequest:
+      {
+        description: "Malformed request, for example a non-numeric ID.",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    Unauthorized:
+      {
+        description: "No token, or the token was rejected.",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    Forbidden:
+      {
+        description: "Authenticated but not allowed (see x-permission).",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    NotFound:
+      {
+        description: "A resource in the path does not exist.",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    ValidationFailed:
+      {
+        description: "Validation failed.",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
   schemas:
     ErrorResponse:
       oneOf:
-        - $ref: '#/components/schemas/ErrorWithMessage'
-        - $ref: '#/components/schemas/ErrorWithFields'
+        - $ref: "#/components/schemas/ErrorWithMessage"
+        - $ref: "#/components/schemas/ErrorWithFields"
     ErrorWithMessage:
       type: object
       required: [success, message]
       properties:
-        success: {const: false}
-        message: {type: string}
+        success: { const: false }
+        message: { type: string }
       additionalProperties: false
     ErrorWithFields:
       type: object
       required: [success, errors]
       properties:
-        success: {const: false}
+        success: { const: false }
         errors:
           type: object
-          additionalProperties: {type: array, items: {type: string}}
+          additionalProperties: { type: array, items: { type: string } }
       additionalProperties: false
     MessageResponse:
       type: object
       required: [success, message]
       properties:
-        success: {const: true}
-        message: {type: string}
+        success: { const: true }
+        message: { type: string }
       additionalProperties: false
     Timestamps:
       type: object
       required: [created_at, updated_at]
       properties:
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
     HealthcheckResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
+        success: { const: true }
         data:
           type: object
           required: [name, description, version]
           properties:
-            name: {type: string}
-            description: {type: string}
-            version: {type: string}
+            name: { type: string }
+            description: { type: string }
+            version: { type: string }
           additionalProperties: false
       additionalProperties: false
     IntegrationQuotaPeriod:
@@ -471,17 +492,17 @@ components:
     Integration:
       type: object
       allOf:
-        - $ref: '#/components/schemas/Timestamps'
+        - $ref: "#/components/schemas/Timestamps"
       required: [id, name, code, quota_period, quota_amount, description]
       properties:
-        id: {type: integer}
-        name: {type: string}
-        code: {type: string}
-        quota_period: {$ref: '#/components/schemas/IntegrationQuotaPeriod'}
-        quota_amount: {type: integer, minimum: 1}
+        id: { type: integer }
+        name: { type: string }
+        code: { type: string }
+        quota_period: { $ref: "#/components/schemas/IntegrationQuotaPeriod" }
+        quota_amount: { type: integer, minimum: 1 }
         description:
           description: Markdown, shown on the discounts pages and in the claim mail.
-          type: [string, 'null']
+          type: [string, "null"]
       unevaluatedProperties: false
     IntegrationCreateInput:
       description: >-
@@ -490,11 +511,11 @@ components:
       type: object
       required: [name, code, quota_period, quota_amount]
       properties:
-        name: {type: string, minLength: 1}
-        code: {type: string, minLength: 1}
-        quota_period: {$ref: '#/components/schemas/IntegrationQuotaPeriod'}
-        quota_amount: {$ref: '#/components/schemas/QuotaAmountInput'}
-        description: {type: [string, 'null']}
+        name: { type: string, minLength: 1 }
+        code: { type: string, minLength: 1 }
+        quota_period: { $ref: "#/components/schemas/IntegrationQuotaPeriod" }
+        quota_amount: { $ref: "#/components/schemas/QuotaAmountInput" }
+        description: { type: [string, "null"] }
       additionalProperties: true
     IntegrationUpdateInput:
       description: >-
@@ -502,30 +523,30 @@ components:
         255 characters after that, which a schema cannot express.
       type: object
       properties:
-        name: {type: string, minLength: 1}
-        code: {type: string, minLength: 1}
-        quota_period: {$ref: '#/components/schemas/IntegrationQuotaPeriod'}
-        quota_amount: {$ref: '#/components/schemas/QuotaAmountInput'}
-        description: {type: [string, 'null']}
+        name: { type: string, minLength: 1 }
+        code: { type: string, minLength: 1 }
+        quota_period: { $ref: "#/components/schemas/IntegrationQuotaPeriod" }
+        quota_amount: { $ref: "#/components/schemas/QuotaAmountInput" }
+        description: { type: [string, "null"] }
       additionalProperties: true
     QuotaAmountInput:
       description: A whole number from 1, or a string of digits, which is stored as a number.
       type: [integer, string]
       minimum: 1
-      pattern: '^[0-9]+$'
+      pattern: "^[0-9]+$"
     IntegrationResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {$ref: '#/components/schemas/Integration'}
+        success: { const: true }
+        data: { $ref: "#/components/schemas/Integration" }
       additionalProperties: false
     IntegrationListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/Integration'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/Integration" } }
       additionalProperties: false
     CodesInput:
       description: >-
@@ -534,46 +555,46 @@ components:
         schema cannot express.
       type: array
       minItems: 1
-      items: {type: string, pattern: '\S'}
+      items: { type: string, pattern: '\S' }
     CodeBatchInput:
       type: object
       required: [codes]
       properties:
-        codes: {$ref: '#/components/schemas/CodesInput'}
+        codes: { $ref: "#/components/schemas/CodesInput" }
         expires_at:
-          description: 'Future ISO 8601 instant with seconds and Z or an explicit offset, for example 2027-01-31T23:59:00Z.'
-          type: [string, 'null']
+          description: "Future ISO 8601 instant with seconds and Z or an explicit offset, for example 2027-01-31T23:59:00Z."
+          type: [string, "null"]
           format: date-time
     CodeArchiveInput:
       oneOf:
         - type: object
           required: [id, archived]
           properties:
-            id: {type: integer, minimum: 1, maximum: 2147483647}
-            archived: {type: boolean}
+            id: { type: integer, minimum: 1, maximum: 2147483647 }
+            archived: { type: boolean }
           additionalProperties: false
         - type: object
           required: [values, archived]
           properties:
-            values: {$ref: '#/components/schemas/CodesInput'}
-            archived: {type: boolean}
+            values: { $ref: "#/components/schemas/CodesInput" }
+            archived: { type: boolean }
           additionalProperties: false
         - type: object
           required: [all_unclaimed, archived]
           properties:
-            all_unclaimed: {const: true}
-            archived: {const: true}
+            all_unclaimed: { const: true }
+            archived: { const: true }
           additionalProperties: false
     CodeArchiveResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
+        success: { const: true }
         data:
           type: object
           required: [count]
           properties:
-            count: {type: integer, minimum: 0}
+            count: { type: integer, minimum: 0 }
           additionalProperties: false
       additionalProperties: false
     CodeState:
@@ -583,27 +604,27 @@ components:
       type: object
       required: [id, value, state, claimed, expires_at, archived_at, claimed_at]
       properties:
-        id: {type: integer}
-        value: {type: string}
-        state: {$ref: '#/components/schemas/CodeState'}
+        id: { type: integer }
+        value: { type: string }
+        state: { $ref: "#/components/schemas/CodeState" }
         claimed:
           type: boolean
           description: Whether the code has been claimed, including claims with no recorded claim timestamp.
-        expires_at: {$ref: '#/components/schemas/CodeInstant'}
-        archived_at: {$ref: '#/components/schemas/CodeInstant'}
-        claimed_at: {$ref: '#/components/schemas/CodeInstant'}
+        expires_at: { $ref: "#/components/schemas/CodeInstant" }
+        archived_at: { $ref: "#/components/schemas/CodeInstant" }
+        claimed_at: { $ref: "#/components/schemas/CodeInstant" }
       additionalProperties: false
     CodeInstant:
       description: An instant in UTC with a Z suffix, or null when unset.
-      type: [string, 'null']
+      type: [string, "null"]
       format: date-time
-      pattern: 'Z$'
+      pattern: "Z$"
     ManagedCodeListResponse:
       type: object
       required: [success, data, meta]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/ManagedCode'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/ManagedCode" } }
         meta:
           type: object
           required: [counts, page, total_pages]
@@ -612,12 +633,12 @@ components:
               type: object
               required: [free, claimed, expired, archived]
               properties:
-                free: {type: integer, minimum: 0}
-                claimed: {type: integer, minimum: 0}
-                expired: {type: integer, minimum: 0}
-                archived: {type: integer, minimum: 0}
+                free: { type: integer, minimum: 0 }
+                claimed: { type: integer, minimum: 0 }
+                expired: { type: integer, minimum: 0 }
+                archived: { type: integer, minimum: 0 }
               additionalProperties: false
-            page: {type: integer, minimum: 1}
+            page: { type: integer, minimum: 1 }
             total_pages:
               description: Number of pages after filtering, with a minimum of one.
               type: integer
@@ -627,96 +648,98 @@ components:
     CodeFields:
       type: object
       allOf:
-        - $ref: '#/components/schemas/Timestamps'
+        - $ref: "#/components/schemas/Timestamps"
       required: [id, value, integration_id, claimed_by, expires_at]
       properties:
-        id: {type: integer}
-        value: {type: string}
-        integration_id: {type: integer}
-        expires_at: {$ref: '#/components/schemas/CodeInstant'}
+        id: { type: integer }
+        value: { type: string }
+        integration_id: { type: integer }
+        expires_at: { $ref: "#/components/schemas/CodeInstant" }
         claimed_by:
           description: The id of the member who claimed the code, null while it is free.
-          type: [integer, 'null']
+          type: [integer, "null"]
     Code:
       type: object
       allOf:
-        - $ref: '#/components/schemas/CodeFields'
+        - $ref: "#/components/schemas/CodeFields"
       unevaluatedProperties: false
     CodeWithIntegration:
       type: object
       allOf:
-        - $ref: '#/components/schemas/CodeFields'
+        - $ref: "#/components/schemas/CodeFields"
       required: [integration]
       properties:
-        integration: {$ref: '#/components/schemas/Integration'}
+        integration: { $ref: "#/components/schemas/Integration" }
       unevaluatedProperties: false
     CodeResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {$ref: '#/components/schemas/Code'}
+        success: { const: true }
+        data: { $ref: "#/components/schemas/Code" }
       additionalProperties: false
     CodeWithIntegrationListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/CodeWithIntegration'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/CodeWithIntegration" } }
       additionalProperties: false
     Partner:
       description: One partner's entry on the discounts page.
       type: object
       required: [icon, name, shortDescription, longDescription]
       properties:
-        icon: {type: string}
-        name: {type: string}
-        shortDescription: {type: string}
-        longDescription: {type: string}
+        icon: { type: string }
+        name: { type: string }
+        shortDescription: { type: string }
+        longDescription: { type: string }
       additionalProperties: false
     Category:
       type: object
       allOf:
-        - $ref: '#/components/schemas/Timestamps'
+        - $ref: "#/components/schemas/Timestamps"
       required: [id, name, discounts]
       properties:
-        id: {type: integer}
-        name: {type: string}
-        discounts: {type: array, items: {$ref: '#/components/schemas/Partner'}}
+        id: { type: integer }
+        name: { type: string }
+        discounts: { type: array, items: { $ref: "#/components/schemas/Partner" } }
       unevaluatedProperties: false
     PartnerInput:
       type: object
       required: [icon, name, shortDescription, longDescription]
       properties:
-        icon: {type: string, minLength: 1}
-        name: {type: string, minLength: 1}
-        shortDescription: {type: string, minLength: 1}
-        longDescription: {type: string, minLength: 1}
+        icon: { type: string, minLength: 1 }
+        name: { type: string, minLength: 1 }
+        shortDescription: { type: string, minLength: 1 }
+        longDescription: { type: string, minLength: 1 }
       additionalProperties: false
     CategoryCreateInput:
       type: object
       required: [name, discounts]
       properties:
-        name: {type: string, minLength: 1, maxLength: 255}
-        discounts: {type: array, minItems: 1, items: {$ref: '#/components/schemas/PartnerInput'}}
+        name: { type: string, minLength: 1, maxLength: 255 }
+        discounts:
+          { type: array, minItems: 1, items: { $ref: "#/components/schemas/PartnerInput" } }
       additionalProperties: true
     CategoryUpdateInput:
       type: object
       properties:
-        name: {type: string, minLength: 1, maxLength: 255}
-        discounts: {type: array, minItems: 1, items: {$ref: '#/components/schemas/PartnerInput'}}
+        name: { type: string, minLength: 1, maxLength: 255 }
+        discounts:
+          { type: array, minItems: 1, items: { $ref: "#/components/schemas/PartnerInput" } }
       additionalProperties: true
     CategoryResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {$ref: '#/components/schemas/Category'}
+        success: { const: true }
+        data: { $ref: "#/components/schemas/Category" }
       additionalProperties: false
     CategoryListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/Category'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/Category" } }
       additionalProperties: false

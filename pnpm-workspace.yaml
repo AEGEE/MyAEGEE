@@ -15,7 +15,7 @@ overrides:
   openapi-typescript>typescript: ~6.0.3
 
 allowBuilds:
-  '@parcel/watcher': true
+  "@parcel/watcher": true
   bcrypt: true
   core-js: false
   dtrace-provider: false

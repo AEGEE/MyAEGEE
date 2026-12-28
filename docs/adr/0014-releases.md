@@ -10,16 +10,17 @@
 Today every squash merge to `stable` with a `feat`, `fix`, `perf` or `refactor` commit releases each module whose files it touched. That's semantic-release-monorepo, configured per module in `<module>/.releaserc.json` and run in CircleCI. It creates the tag (`<module>@<version>`), the GitHub release and the Docker image straight away. Since #2467, versions live only in tags and GitHub releases, not in `package.json`.
 
 We want to release when we choose, in batches, not on every merge. Two other decisions affect this:
+
 - shared libraries (ADR-0006, ADR-0011): a change to a shared library must release every service that uses it;
 - migrations are a separate deploy step with an expand/contract rule (ADR-0012), so rolling back means deploying the previous tag.
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep semantic-release on every merge | No change | No batching; shared-library handling must be built on top |
-| **release-please** | Uses the conventional commits we already enforce; a standing release PR collects pending bumps and changelogs; merging it releases; bumps services that depend on a changed library | Changelogs are only as good as the commit messages |
-| changesets | Handwritten changelog lines; bump size chosen on purpose | A `.changeset` file in every PR; a CI check and an opt-out needed |
+| Option                               | Upside                                                                                                                                                                              | Downside                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Keep semantic-release on every merge | No change                                                                                                                                                                           | No batching; shared-library handling must be built on top         |
+| **release-please**                   | Uses the conventional commits we already enforce; a standing release PR collects pending bumps and changelogs; merging it releases; bumps services that depend on a changed library | Changelogs are only as good as the commit messages                |
+| changesets                           | Handwritten changelog lines; bump size chosen on purpose                                                                                                                            | A `.changeset` file in every PR; a CI check and an opt-out needed |
 
 ## What I propose
 
@@ -48,11 +49,13 @@ We want to release when we choose, in batches, not on every merge. Two other dec
 **Accepted (2026-12-14).** WikiRik chose this in the ADR interview; the team reviewed it in #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
+
 - WikiRik: release-please is fine; changelog readers are mostly us.
 - Deploys are handled in the private repository; make sure the Docker images are pushed to Docker Hub.
 - Versions per module, and images only for the modules a release contains, until the modular monolith. Then a different versioning policy.
 
 Deciding factors (review of #2485, 2026-12-10):
+
 - wisienek: Nx would find the affected apps; otherwise a manual release step that only builds and releases what changed. ADR-0001 keeps Nx out for now, and release-please already gives both: merging the release PR is the manual step, and it only releases affected modules. Which ones reach production is decided in the infrastructure repository.
 - wisienek: fine to try release-please.
 

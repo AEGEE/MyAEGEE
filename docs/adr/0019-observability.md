@@ -8,16 +8,17 @@
 ## Context
 
 ADR-0002 chose OpenTelemetry and said Bugsnag can go. Today:
+
 - every service reports errors to Bugsnag, and nothing else alerts on application errors;
 - the repo had `monitor/` (an old Grafana, Prometheus and status page) and `monitor-agents/` (log shipping and host metrics), which are not part of the planned production setup;
 - where telemetry is collected and stored, and which alerts exist, is decided in the private infrastructure repository (ADR-0003).
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Remove Bugsnag with the move to OpenTelemetry | Fewer tools at once | Errors go unnoticed until a backend exists |
-| **Keep Bugsnag until an OpenTelemetry backend alerts on errors** | No gap in error alerts | Two error paths for a while |
+| Option                                                           | Upside                 | Downside                                   |
+| ---------------------------------------------------------------- | ---------------------- | ------------------------------------------ |
+| Remove Bugsnag with the move to OpenTelemetry                    | Fewer tools at once    | Errors go unnoticed until a backend exists |
+| **Keep Bugsnag until an OpenTelemetry backend alerts on errors** | No gap in error alerts | Two error paths for a while                |
 
 ## What I propose
 
@@ -44,9 +45,11 @@ This ADR covers **what the apps emit**. The backend that receives it belongs to 
 **Accepted (2026-12-14).** WikiRik chose this in the ADR interview; the team reviewed it in #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
+
 - WikiRik: keeping Bugsnag until something replaces its alerts is acceptable.
 
 Deciding factors (review of #2485, 2026-12-10):
+
 - wisienek suggested Sentry. WikiRik: OpenTelemetry in the apps is already decided; which tools receive the data gets its own ADR in a later round.
 - wisienek: a tool's own SDK (such as Sentry's) needs little setup but ties us more to that tool; plain OpenTelemetry with our own adapters is the most flexible, but more work to build and test (for example checking that every propagated request is traced). Input for the backend ADR.
 

@@ -14,16 +14,16 @@ We are mostly **volunteers**. If the monorepo needs five different CLIs just to 
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep npm workspaces + per-app scripts only | Zero new tooling | No affected graph; CI stays copy-paste heavy; slower installs |
-| npm workspaces + Make/shell wrappers | Familiar to some ops folks | Weak on Windows; another dialect to learn |
-| npm workspaces + Nx | Affected graph without changing package manager | Slower installs than pnpm; looser dependency isolation |
-| pnpm + Turborepo | Strict installs, simple task cache | Fewer generators/boundaries than Nx |
-| **Nx + pnpm** | Fast installs, strict deps, affected builds, graph, generators, cache, tags | Learning curve; one-time lockfile migration |
-| Yarn Berry (PnP) | Modern Yarn features | PnP friction with native addons and Docker |
-| Bazel / Pants | Hermetic builds | Far too heavy for volunteer capacity |
-| Split back to polyrepo | Independent release cadence | We already felt the pain of that model |
+| Option                                     | Upside                                                                      | Downside                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Keep npm workspaces + per-app scripts only | Zero new tooling                                                            | No affected graph; CI stays copy-paste heavy; slower installs |
+| npm workspaces + Make/shell wrappers       | Familiar to some ops folks                                                  | Weak on Windows; another dialect to learn                     |
+| npm workspaces + Nx                        | Affected graph without changing package manager                             | Slower installs than pnpm; looser dependency isolation        |
+| pnpm + Turborepo                           | Strict installs, simple task cache                                          | Fewer generators/boundaries than Nx                           |
+| **Nx + pnpm**                              | Fast installs, strict deps, affected builds, graph, generators, cache, tags | Learning curve; one-time lockfile migration                   |
+| Yarn Berry (PnP)                           | Modern Yarn features                                                        | PnP friction with native addons and Docker                    |
+| Bazel / Pants                              | Hermetic builds                                                             | Far too heavy for volunteer capacity                          |
+| Split back to polyrepo                     | Independent release cadence                                                 | We already felt the pain of that model                        |
 
 ## What I propose
 
@@ -33,7 +33,7 @@ I propose we adopt **Nx** with **pnpm** workspaces as the shared monorepo toolse
 
 - Faster `pnpm install` than npm for a large workspace.
 - Stricter dependency isolation catches “works because it leaked from another package” bugs earlier.
-- `nx affected` means volunteers wait on CI for *their* change, not the whole mesh.
+- `nx affected` means volunteers wait on CI for _their_ change, not the whole mesh.
 - The project graph makes shared libs visible instead of tribal knowledge.
 - One set of task names (`lint`, `test`, `build`, `serve`) across apps.
 - Tags/boundaries help us keep `apps` / `libs` / `infra` honest.
@@ -52,10 +52,12 @@ I propose we adopt **Nx** with **pnpm** workspaces as the shared monorepo toolse
 **Accepted with change:** pnpm workspaces now; **no Nx yet**. Revisit Nx only if CI/cache/boundaries become painful.
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+
 - WikiRik: yes to pnpm; not convinced Nx earns its keep yet (team moved away from it elsewhere); trial later if needed.
 - Consensus: start with `pnpm workspaces`, amend later if CI/cache hurts.
 
 Consequences of this decision:
+
 - Install/scripts standardize on pnpm at the repo root now.
 - No Nx learning curve or lock-in on day one.
 - We may still add Nx later without undoing pnpm.
