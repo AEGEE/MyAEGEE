@@ -31,9 +31,33 @@ defmodule Omsmailer.Page do
         {:error, :unprocessable_entity, "Parameters must be an object or a list of objects"}
 
       true ->
+        check_envelope(body)
+    end
+  end
+
+  # The fields that are a text, and those that are an address or a list of addresses.
+  @text_fields ["subject", "from", "reply_to"]
+  @address_fields ["to", "cc", "bcc"]
+
+  # Bamboo raises on an address that is not a text, and a mail with such a subject or
+  # reply-to address fails only when it is delivered, after the request was answered.
+  defp check_envelope(body) do
+    cond do
+      field = Enum.find(@text_fields, &(not text?(body[&1]))) ->
+        {:error, :unprocessable_entity, String.capitalize(field) <> " must be a string"}
+
+      field = Enum.find(@address_fields, &(not addresses?(body[&1]))) ->
+        {:error, :unprocessable_entity, String.capitalize(field) <> " must be an address or a list of addresses"}
+
+      true ->
         :ok
     end
   end
+
+  defp text?(value), do: is_nil(value) or is_binary(value)
+
+  defp addresses?(value) when is_list(value), do: Enum.all?(value, &text?/1)
+  defp addresses?(value), do: text?(value)
 
   defp valid_parameters?(parameters) when is_list(parameters), do: Enum.all?(parameters, &is_map/1)
   defp valid_parameters?(parameters), do: is_map(parameters)

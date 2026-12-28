@@ -530,9 +530,10 @@ components:
         description: { type: [string, "null"] }
       additionalProperties: true
     QuotaAmountInput:
-      description: A whole number from 1, or a string of digits, which is stored as a number.
+      description: A whole number from 1 to 2147483647, or a string of digits, which is stored as a number.
       type: [integer, string]
       minimum: 1
+      maximum: 2147483647
       pattern: "^[0-9]+$"
     IntegrationResponse:
       type: object

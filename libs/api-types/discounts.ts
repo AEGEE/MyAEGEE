@@ -320,7 +320,7 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** @description A whole number from 1, or a string of digits, which is stored as a number. */
+        /** @description A whole number from 1 to 2147483647, or a string of digits, which is stored as a number. */
         QuotaAmountInput: number | string;
         IntegrationResponse: {
             /** @constant */
