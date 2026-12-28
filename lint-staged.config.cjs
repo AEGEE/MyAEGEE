@@ -11,7 +11,7 @@ const chunk = (files, size = 40) => {
 };
 
 const ox = (files) =>
-    chunk(files).flatMap((group) => [`oxlint --fix ${quote(group)}`, `oxfmt ${quote(group)}`]);
+    chunk(files).flatMap((group) => [`oxfmt ${quote(group)}`, `oxlint ${quote(group)}`]);
 
 module.exports = {
     'apps/{core,discounts,events,network,statutory,summeruniversity}/**/*.{js,cjs}': ox,

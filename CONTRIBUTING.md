@@ -52,7 +52,7 @@ BREAKING CHANGE: PostgreSQL 15 is no longer supported"
 
 Root Husky runs `lint-staged` on commit:
 
-- Backend and helper JS: Oxlint (`--fix`) then oxfmt
+- Backend and helper JS: oxfmt, then Oxlint. It only reports: some of its fixes change what the code does, so run `pnpm exec oxlint --fix <file>` yourself and read the result
 - Frontend JS/Vue: the frontend ESLint config
 - e2e JS/TS: the e2e ESLint config (custom rules included)
 
