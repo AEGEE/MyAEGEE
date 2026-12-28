@@ -193,7 +193,7 @@ per-app Dockerfile. The install paths stayed as they were until Phase 3.
   - `auto-install-peers=false` or default, documented.
   - No global hoisting unless a specific tool needs it.
   - In pnpm 12 these live in `pnpm-workspace.yaml`; the root `.npmrc` was deleted.
-    `minimumReleaseAge: 0` disables the new release quarantine, and `allowBuilds`
+    pnpm's 24-hour wait for new releases is on (its default), and `allowBuilds`
     records the approved install scripts (`@parcel/watcher`, `bcrypt`).
 - [x] Update root scripts from npm to pnpm where they touch workspaces.
 - [x] Keep per-app `npm run ...` scripts working through pnpm.

@@ -26,6 +26,13 @@ function sequelize(command, options) {
   runNode(require.resolve("sequelize-cli/lib/sequelize", { paths: [cwd] }), [command], options);
 }
 function setup() {
+  // This drops the database. "test" is for CI and the test suites.
+  if (!["development", "test"].includes(env.NODE_ENV)) {
+    process.stderr.write(
+      `Not dropping the database: NODE_ENV is "${env.NODE_ENV ?? ""}", it has to be development or test.\n`,
+    );
+    process.exit(1);
+  }
   sequelize("db:drop", { allowFailure: true });
   sequelize("db:create");
   sequelize("db:migrate");
@@ -68,6 +75,8 @@ switch (task) {
     break;
   }
   case "recreate": {
+    // Before the database is dropped, not after.
+    runNode(path.join(cwd, "scripts", "check-seed-environment.js"), []);
     setup();
     seed();
     break;
