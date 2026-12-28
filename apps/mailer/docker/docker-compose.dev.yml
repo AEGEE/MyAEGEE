@@ -1,0 +1,18 @@
+version: "3.4"
+
+services:
+    mailer:
+        restart: "no"
+        build:
+            context: ./apps/mailer
+            dockerfile: docker/mailer/Dockerfile
+            args:
+                MIX_ENV: development
+        image: aegee/mailer:dev
+
+    mail-transfer-agent:
+        restart: "no"
+        build:
+            context: ./apps/mailer
+            dockerfile: docker/mail_transfer_agent/Dockerfile
+        image: aegee/mail-transfer-agent:dev

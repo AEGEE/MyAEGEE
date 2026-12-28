@@ -3,39 +3,39 @@
 #   <service>:
 #     root: ./<service>/openapi.yaml
 #     x-openapi-ts:
-#       output: ./packages/api-types/<service>.ts
+#       output: ./libs/api-types/<service>.ts
 # The fixture of the shared test helper is linted and generated like a service, so both
 # commands have something to run on before the first service spec lands.
 # See docs/testing/backend-openapi.md.
 apis:
   backend-test-utils-fixture:
-    root: ./packages/backend-test-utils/test/fixtures/openapi.yaml
+    root: ./libs/backend-test-utils/test/fixtures/openapi.yaml
     x-openapi-ts:
-      output: ./packages/backend-test-utils/test/fixtures/openapi.ts
+      output: ./libs/backend-test-utils/test/fixtures/openapi.ts
   core:
-    root: ./core/openapi.yaml
+    root: ./apps/core/openapi.yaml
     x-openapi-ts:
-      output: ./packages/api-types/core.ts
+      output: ./libs/api-types/core.ts
   discounts:
-    root: ./discounts/openapi.yaml
+    root: ./apps/discounts/openapi.yaml
     x-openapi-ts:
-      output: ./packages/api-types/discounts.ts
+      output: ./libs/api-types/discounts.ts
   network:
-    root: ./network/openapi.yaml
+    root: ./apps/network/openapi.yaml
     x-openapi-ts:
-      output: ./packages/api-types/network.ts
+      output: ./libs/api-types/network.ts
   events:
-    root: ./events/openapi.yaml
+    root: ./apps/events/openapi.yaml
     x-openapi-ts:
-      output: ./packages/api-types/events.ts
+      output: ./libs/api-types/events.ts
   summeruniversity:
-    root: ./summeruniversity/openapi.yaml
+    root: ./apps/summeruniversity/openapi.yaml
     x-openapi-ts:
-      output: ./packages/api-types/summeruniversity.ts
+      output: ./libs/api-types/summeruniversity.ts
   statutory:
-    root: ./statutory/openapi.yaml
+    root: ./apps/statutory/openapi.yaml
     x-openapi-ts:
-      output: ./packages/api-types/statutory.ts
+      output: ./libs/api-types/statutory.ts
 extends:
   - recommended
 rules:

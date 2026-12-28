@@ -1,0 +1,31 @@
+### CORE     #######################################
+services:
+  core:
+    restart: "no"
+    depends_on:
+      postgres-core:
+        condition: service_healthy
+    build:
+      context: .
+      dockerfile: ./apps/core/docker/core/Dockerfile
+    image: aegee/core:dev
+    command: "sh -c 'sh /usr/app/scripts/bootstrap.sh && npm run nodemon-start | bunyan'"
+    volumes:
+      - ./apps/core/config/:/usr/app/src/config
+      - ./apps/core/lib/:/usr/app/src/lib
+      - ./apps/core/middlewares/:/usr/app/src/middlewares
+      - ./apps/core/migrations/:/usr/app/src/migrations
+      - ./apps/core/models/:/usr/app/src/models
+      - ./apps/core/scripts/:/usr/app/src/scripts
+
+  postgres-core:
+    restart: "no"
+    # TCP: while initialising, Postgres only listens on a Unix socket.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  core-static:
+    restart: "no"

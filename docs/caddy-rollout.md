@@ -6,7 +6,7 @@
 
 1. Change the local `Caddyfile`. A new Node service only needs `import api <name>`.
 2. Add the route to `scripts/check-gateway.sh` and run it. It needs Docker, but no running stack.
-3. Change `frontend/docker/devserver/proxy.js` in the same way, for the stacks without a gateway.
+3. Change `apps/frontend/docker/devserver/proxy.js` in the same way, for the stacks without a gateway.
 4. Open a pull request with the same route in the infrastructure repository. Without it, the route works locally and not on <https://my.aegee.eu>.
 
 Both `/api/<service>` and `/api/<service>/...` have to reach the service, because the frontend uses both. The mailer must stay unreachable except for `GET /api/mailer/healthcheck`: it sends mail for anybody who can reach it.

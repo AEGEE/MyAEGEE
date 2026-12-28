@@ -43,8 +43,8 @@ docker run -d --name "${name}" --network none "${hosts[@]}" \
     -e "BACKENDS=${backends}" -e "METRICS_CREDENTIALS=${credentials}" -e "PW_TRAEFIK=${credentials}" \
     -e CADDY_SITE_SCHEME=http:// -e BASE_URL=localhost:8000 \
     -e SUBDOMAIN_FRONTEND=my. -e SUBDOMAIN_PORTAL=portal. -e SUBDOMAIN_PORTAINER=portainer. \
-    -e SUBDOMAIN_PGADMIN=pgadmin. -e SUBDOMAIN_APIDOCS=apidocs. -e SUBDOMAIN_RABBITMQ=rabbit. \
-    -e SUBDOMAIN_MAILPIT=mailpit. -e SUBDOMAIN_METRICS=traefik. \
+    -e SUBDOMAIN_PGADMIN=pgadmin. -e SUBDOMAIN_APIDOCS=apidocs. \
+    -e SUBDOMAIN_METRICS=traefik. \
     -e "GATEWAY=$(cat "${caddyfile}")" "${image}" \
     sh -c 'printf "%s" "${GATEWAY}" > /etc/caddy/Caddyfile && printf "%s" "${BACKENDS}" > /tmp/backends && caddy start --config /tmp/backends --adapter caddyfile && exec caddy run --config /etc/caddy/Caddyfile' >/dev/null
 

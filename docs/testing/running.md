@@ -1,6 +1,6 @@
 # Running the frontend suites
 
-Both Playwright suites live in `e2e/`. The mocked-API suite needs only the built frontend; the
+Both Playwright suites live in `tests/e2e/`. The mocked-API suite needs only the built frontend; the
 real-stack suite also needs a Postgres. See [README.md](README.md) for what each is for.
 
 ## Setup
@@ -9,7 +9,7 @@ Node 26.13 or newer (the scripts and tests are TypeScript that Node runs directl
 
 ```sh
 pnpm install --frozen-lockfile       # at the repository root
-cd e2e
+cd tests/e2e
 pnpm exec playwright install chromium
 ```
 
@@ -38,7 +38,7 @@ $env:PG_PASSWORD = '5ecr3t'
 pnpm run test:backend
 # Or choose one or more services:
 pnpm run test:backend discounts core
-cd e2e
+cd tests/e2e
 pnpm exec playwright install chromium
 pnpm run setup
 pnpm test
@@ -54,7 +54,7 @@ run them sequentially or use a separate PostgreSQL server per checkout.
 ## Running
 
 ```sh
-pnpm run setup:frontend      # builds the frontend into e2e/.frontend-dist (all the mocked suite needs)
+pnpm run setup:frontend      # builds the frontend into tests/e2e/.frontend-dist (all the mocked suite needs)
 pnpm run test:mocked         # the mocked-API suite, both projects
 
 pnpm run setup               # databases, core's seed and the frontend build
@@ -67,7 +67,7 @@ pnpm run teardown            # drops the databases and the media folder of this 
 (`pnpm run test:tools`: the coverage loader, the gate, the contract comparison), and checks the
 coverage gate's own files against `origin/stable` (`pnpm run coverage:gate-config`).
 
-Rebuild (`pnpm run setup:frontend`) after changing anything in `frontend/`: the suites test the
+Rebuild (`pnpm run setup:frontend`) after changing anything in `apps/frontend/`: the suites test the
 build, not the source. `pnpm run setup:no-frontend` only does the databases.
 
 The build the suites test is instrumented for coverage and not minified
@@ -153,7 +153,7 @@ CircleCI runs the workflow `frontend-tests` on every push:
 | Job | What |
 |---|---|
 | `frontend-mocked-test` | The mocked-API suite, both projects, split over its containers with `--shard`. Each container builds the frontend itself |
-| `e2e-test` | `pnpm run lint` for `e2e/`, then the real-stack suite with a Postgres next to it, also split with `--shard` |
+| `e2e-test` | `pnpm run lint` for `tests/e2e/`, then the real-stack suite with a Postgres next to it, also split with `--shard` |
 | `frontend-coverage` | Runs after both. Merges the coverage of all containers, uploads it to Codecov (component `frontend`), checks the coverage gate per area and that the axe baseline is up to date |
 
 Artifacts: the HTML reports (`playwright-report-ui`, `playwright-report`), traces of failed
@@ -172,7 +172,7 @@ Measured on the first run of this workflow (484 mocked tests, 57 real-stack test
 | `frontend-coverage` | 1 | 37 s | merge and report 2 s, Codecov upload 3 s |
 
 The CI browser has WebGL (`WebGL 1.0 (OpenGL ES 2.0 Chromium)`, in software), so pages with a
-map can be tested there without launch flags; `e2e/ui/harness/api-mock.spec.ts` asserts it.
+map can be tested there without launch flags; `tests/e2e/ui/harness/api-mock.spec.ts` asserts it.
 
 ### Growing with the suite
 
@@ -192,19 +192,19 @@ tested different builds).
 
 `after_n_builds` in `codecov.yml` does **not** change with these numbers. Codecov waits for a
 fixed number of uploads before it reports: every container of the six service test jobs,
-`mailer-test` and `dispatcher-test` upload, and the frontend adds one, from `frontend-coverage`,
+`mailer-test` uploads, and the frontend adds one, from `frontend-coverage`,
 whatever the `parallelism` of the two frontend test jobs is. That one is carried forward from
 the parent commit when the job does not run
 ([coverage.md](coverage.md#the-frontend-upload-is-carried-forward)). The number only
 changes when a service test job gets more or fewer containers.
-`node packages/backend-test-utils/check-codecov-builds.js` (the `openapi` job) counts the
+`node libs/backend-test-utils/check-codecov-builds.js` (the `openapi` job) counts the
 uploads in the CircleCI config and fails when `after_n_builds` disagrees.
 
 ### If CI moves to GitHub Actions
 
 What a GitHub Actions version of these jobs needs:
 
-- A change filter that is true when `frontend/`, `e2e/` or one of core, events,
+- A change filter that is true when `apps/frontend/`, `tests/e2e/` or one of core, events,
   summeruniversity, statutory, network or discounts changes (the services the real stack runs).
 - A job for the mocked suite with a `shard` matrix, one for the real stack with a `shard` matrix
   and a Postgres service container, and a coverage job that `needs` both and downloads their

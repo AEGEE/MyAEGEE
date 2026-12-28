@@ -52,7 +52,7 @@ foreach ($service in $enabled) {
         $compose += @('-f', $base)
         continue
     }
-    $dir = Join-Path $root "$service/docker"
+    $dir = Join-Path $root "apps/$service/docker"
     $base = Join-Path $dir 'docker-compose.yml'
     $dev = Join-Path $dir 'docker-compose.dev.yml'
     if (-not (Test-Path -LiteralPath $base) -or -not (Test-Path -LiteralPath $dev)) { throw "Missing development Compose files for $service." }
@@ -76,7 +76,7 @@ if ($Action -in @('up', 'build')) {
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $portal)) { throw 'Could not initialize the portal submodule.' }
     }
     $secrets = Join-Path $root 'secrets'
-    New-Item -ItemType Directory -Force -Path $secrets, (Join-Path $root 'frontend/node_modules') | Out-Null
+    New-Item -ItemType Directory -Force -Path $secrets, (Join-Path $root 'apps/frontend/node_modules') | Out-Null
     $defaults = @{ jwt_key = '5ecr3t'; sendgrid_key = '5ecr3t'; mail_user = 'aegee'; mail_password = '5ecr3t'; 'core-db_password' = '5ecr3t' }
     $utf8 = New-Object System.Text.UTF8Encoding $false
     foreach ($name in $defaults.Keys) {

@@ -1,0 +1,9 @@
+version: "3.4"
+
+services:
+    frontend:
+        restart: "no"
+        build:
+            context: .
+            dockerfile: ./apps/frontend/docker/Dockerfile
+        image: aegee/frontend:dev
