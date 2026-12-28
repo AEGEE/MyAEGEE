@@ -152,6 +152,7 @@ describe("Values of the wrong kind", () => {
       ...routes.map((route) => [route[0], route[1], { ...route[2], name: "a\u0000b" }]),
       ["POST", "/categories", generator.generateCategory({ discounts })],
       ["POST", `${routes[1][1]}/codes`, ["a\u0000b"]],
+      ["PATCH", `${routes[1][1]}/codes`, { values: ["a\u0000b"], archived: true }],
     ]) {
       const res = await send(method, path, body);
 
