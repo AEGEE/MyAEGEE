@@ -15,6 +15,9 @@ strictPeerDependencies: false
 #
 # minimumReleaseAgeExclude:
 #   - some-package@1.2.3
+#
+# pnpm adds such an entry by itself when you ask for a version and only ones younger than
+# a day match. Check in the review whether that was the intention.
 
 overrides:
   openapi-typescript>typescript: ~6.0.3

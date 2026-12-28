@@ -30,11 +30,11 @@ Every job on every branch can read the variables in the CircleCI project setting
 1. In the CircleCI configuration on `stable`, check that all `*-docker-build-and-push` jobs have `context: myaegee-release-bot`, also `nginx-static-docker-build-and-push`.
 2. On Docker Hub, signed in as the account that pushes the images, create a new personal access token with **Read & Write** permission (**Account settings**, **Personal access tokens**). Don't move the old one: jobs on every branch could read it.
 3. In the `myaegee-release-bot` context, add `DOCKER_LOGIN` (the account name) and `DOCKER_PASSWORD` (the new token), or replace their values.
-4. In CircleCI, rerun `nginx-static-docker-build-and-push` of the latest pipeline on `stable`. It only pushes the `nginx-static` image again. Then look at the token on Docker Hub: **Last used** has to show this run. If not, the job still used the old login.
+4. In CircleCI, rerun `nginx-static-docker-build-and-push` of the latest pipeline on `stable` that has it (scheduled audit pipelines don't). It only pushes the `nginx-static` image again. Then look at the token on Docker Hub: **Last used** has to show this run. If not, the job still used the old login.
 5. Delete `DOCKER_LOGIN` and `DOCKER_PASSWORD` from the project settings (**Project Settings**, **Environment Variables**), if they are there, and rerun the same job once more.
-6. On Docker Hub, delete the old token. If the old value was the account's password, change the password. Check first whether anything else signs in with it, such as another AEGEE repository.
+6. Check whether anything else signs in with the old token or password, such as another AEGEE repository, and give it its own token. Then delete the old token on Docker Hub, or change the password if the old value was the account's password.
 
-If step 4 or 5 fails, put the previous values back (from step 5 on, that is the new token) and nothing is lost: no image is replaced until a push succeeds.
+If step 4 fails, remove both variables from the context: the ones in the project settings apply again. If the login was already only in the context, correct the values there. If step 5 fails, also correct them in the context: never put the new token in the project settings. A failed push replaces no image, so afterwards rerun the release jobs that failed in between.
 
 ## Regenerate the key
 
