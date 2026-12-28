@@ -1,15 +1,18 @@
 // Decides in CI whether a branch can skip the mocked-API suite, the slowest job.
 //
 // Usage: node scripts/can-skip-mocked-tests.ts
-// Exits 0 when none of the files the branch changes can affect the suite. Everything else means
-// "run the tests": a changed file this script doesn't know, a branch it can't compare with
-// `stable`, and also a crash of the script itself. Prints the reason.
+// Exits with SKIP_EXIT_CODE when none of the files the branch changes can affect the suite. Every
+// other exit code means "run the tests": a changed file this script doesn't know, a branch it
+// can't compare with `stable`, and also a crash of the script itself. Prints the reason.
 //
 // It runs before `pnpm install`, so it can only use what comes with Node.
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 
 const DEFAULT_BRANCH = "stable";
+
+// Not 0: a script that does nothing must not skip the tests. .circleci/config.yml looks for it.
+export const SKIP_EXIT_CODE = 10;
 
 // What the suite doesn't read. Only list a path here after checking that neither the frontend
 // build, nor the specs in ui/, nor the coverage and axe checks use it: a path that is on no list
@@ -93,5 +96,5 @@ if (import.meta.main) {
     process.env.CIRCLE_BRANCH,
   );
   console.log(`${skip ? "Skip" : "Run"} the mocked frontend tests: ${reason}.`);
-  process.exitCode = skip ? 0 : 1;
+  process.exitCode = skip ? SKIP_EXIT_CODE : 0;
 }

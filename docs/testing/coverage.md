@@ -191,7 +191,7 @@ not, so the fourteenth session is always the last upload of the services or mail
 | `frontend-tests`            | Sessions                                               | Codecov posts                                                                                                                                                            |
 | --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | green                       | 13 uploads and the frontend's, which replaced the copy | all statuses once all 13 are in. When the frontend's upload comes last, Codecov has reported with the copy and reports again with the commit's own numbers               |
-| green, mocked tests skipped | 13 uploads and the copy                                | all statuses once all 13 are in; the two frontend statuses show the parent's numbers, which the branch didn't change                                                     |
+| green, mocked tests skipped | 13 uploads and the copy                                | all statuses once all 13 are in; the two frontend statuses show the parent's numbers                                                                                     |
 | red, cancelled              | 13 uploads and the copy                                | all statuses once all 13 are in; the two frontend statuses show the parent's numbers. They are informational, and the red workflow is what says the frontend is not fine |
 
 The two ways that were not chosen:

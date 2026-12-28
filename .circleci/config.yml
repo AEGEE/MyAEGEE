@@ -33,8 +33,10 @@ commands:
       - run:
           name: Skip the rest when nothing the mocked tests use has changed
           command: |
-            # Any other result than a clear yes runs the tests, also a crash.
-            if node tests/e2e/scripts/can-skip-mocked-tests.ts; then
+            # 10 means skip. Any other result runs the tests, also a crash.
+            result=0
+            node tests/e2e/scripts/can-skip-mocked-tests.ts || result=$?
+            if [ "$result" = 10 ]; then
               circleci-agent step halt
             fi
 jobs:

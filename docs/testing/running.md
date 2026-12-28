@@ -165,12 +165,15 @@ checkout, `frontend-mocked-test` and `frontend-coverage` end as passed when none
 branch changes since it left `stable` can matter (`tests/e2e/scripts/can-skip-mocked-tests.ts`).
 Changes to `docs/` or to a service's `lib/` skip it, for example. The script lists what the suite
 doesn't read; a file it doesn't know, or a branch it can't compare with `stable`, runs the tests.
-They always run on `stable`, and `e2e-test` runs on every push. The jobs have to start for this:
+They always run on `stable`, and `e2e-test` runs on every push. A skipped `frontend-coverage`
+doesn't check the coverage gate, so when a backend change makes the real-stack tests cover less of
+the frontend, that only shows on `stable`. The jobs have to start for this:
 the required check `frontend-tests` never reports when its workflow is filtered out. The first
 step of `frontend-mocked-test` says why the tests ran or not.
 
 The reporter of the mocked suite fails a run in which a test was skipped or passed only on its
-retry, so a green `frontend-mocked-test` means every test passed at the first try.
+retry, so a green `frontend-mocked-test` means every test passed at the first try, or that the
+branch could skip them.
 
 Measured on the first run of this workflow (484 mocked tests, 57 real-stack tests):
 
@@ -203,7 +206,7 @@ tested different builds).
 fixed number of uploads before it reports: every container of the six service test jobs,
 `mailer-test` uploads, and the frontend adds one, from `frontend-coverage`,
 whatever the `parallelism` of the two frontend test jobs is. That one is carried forward from
-the parent commit when the job does not run
+the parent commit when the job does not run or stops early
 ([coverage.md](coverage.md#the-frontend-upload-is-carried-forward)). The number only
 changes when a service test job gets more or fewer containers.
 `node libs/backend-test-utils/check-codecov-builds.js` (the `openapi` job) counts the

@@ -1,13 +1,13 @@
 // When CI may skip the mocked-API suite, and that everything else runs it.
 // Run: node --test scripts/   (part of `pnpm run lint`)
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, test } from "node:test";
 
-import { canAffectMockedTests, decide } from "./can-skip-mocked-tests.ts";
+import { canAffectMockedTests, decide, SKIP_EXIT_CODE } from "./can-skip-mocked-tests.ts";
 
 const root = path.resolve(import.meta.dirname, "../../..");
 
@@ -55,31 +55,50 @@ describe("the changed files", () => {
     });
   }
 
-  // Keeps the lists true when the suite or the frontend starts to use another part of the
-  // repository: every relative path in their code that leaves their own directory.
-  test("every file outside their directories that the suite and the frontend name runs the tests", () => {
+  // Keeps the lists true when the suite or the frontend starts to use another file of the
+  // repository. It finds the files their code names, as a relative path or as one from the root
+  // (`path.join(root, "apps/...")`), and what those files import. It can't see a path that is put
+  // together from parts, or a directory that is read as a whole.
+  test("every file elsewhere that the suite and the frontend name runs the tests", () => {
     const own = ["tests/e2e", "apps/frontend"];
-    const files = execFileSync("git", ["ls-files", "-z", ...own], { cwd: root, encoding: "utf8" })
-      .split("\0")
-      .filter((file) => /\.(c?js|ts|vue|scss)$/.test(file) && !file.includes("/lint/fixtures/"));
-    const named = files.flatMap((file) =>
+    const isOwn = (file: string): boolean =>
+      own.some((directory) => file.startsWith(`${directory}/`));
+    const existing = (target: string): string[] =>
+      ["", ".js", ".cjs", ".ts", ".json", "/index.js"]
+        .map((extension) => `${target}${extension}`)
+        .filter((file) => fs.statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile())
+        .slice(0, 1);
+    const namedIn = (file: string): string[] =>
       [
         ...fs
           .readFileSync(path.join(root, file), "utf8")
-          .matchAll(/["'`]((?:\.\.\/)+[^"'`\s]+)["'`]/g),
+          .matchAll(/["'`]((?:\.{1,2}|apps|libs)\/[^"'`\s]+)["'`]/g),
       ]
-        .map((match) => path.posix.join(path.posix.dirname(file), match[1]))
-        .filter(
-          (target) =>
-            !target.startsWith("..") &&
-            !own.some((directory) => target === directory || target.startsWith(`${directory}/`)) &&
-            fs.statSync(path.join(root, target), { throwIfNoEntry: false })?.isFile(),
-        ),
-    );
+        .map(([, name = ""]) =>
+          name.startsWith(".") ? path.posix.join(path.posix.dirname(file), name) : name,
+        )
+        .filter((target) => !target.startsWith(".."))
+        .flatMap((target) => existing(target))
+        .filter((target) => !isOwn(target));
 
-    assert.ok(named.includes("apps/core/scripts/seed-permissions.js"));
+    const isCode = (file: string): boolean => /\.([cm]?js|ts|vue|scss)$/.test(file);
+    const elsewhere = new Set(
+      execFileSync("git", ["ls-files", "-z", ...own], { cwd: root, encoding: "utf8" })
+        .split("\0")
+        // The unit tests of the tools name files as examples.
+        .filter((file) => isCode(file) && !/\/lint\/|\.test\.[jt]s$/.test(file))
+        .flatMap((file) => namedIn(file)),
+    );
+    // A Set also visits what is added on the way.
+    for (const file of elsewhere) {
+      for (const imported of isCode(file) ? namedIn(file) : []) {
+        elsewhere.add(imported);
+      }
+    }
+
+    assert.ok(elsewhere.has("apps/core/scripts/seed-permissions.js"));
     assert.deepEqual(
-      named.filter((file) => !canAffectMockedTests(file)),
+      [...elsewhere].filter((file) => !canAffectMockedTests(file)),
       [],
     );
   });
@@ -91,7 +110,11 @@ describe("the comparison with stable", () => {
     fs.rmSync(directory, { recursive: true });
   });
 
-  // Git without the settings of the machine, and without the repository a git hook runs in.
+  // A git hook names its own repository in these, and `decide` passes them on.
+  for (const name of Object.keys(process.env).filter((key) => key.startsWith("GIT_"))) {
+    delete process.env[name];
+  }
+  // Git without the settings of the machine.
   const env = {
     PATH: process.env.PATH,
     GIT_CONFIG_GLOBAL: os.devNull,
@@ -136,6 +159,24 @@ describe("the comparison with stable", () => {
       skip: true,
       reason: "none of the 2 changed file(s) can affect them",
     });
+  });
+
+  test("tells CI with its exit code, and only the one for skipping skips", () => {
+    // The script looks at the repository it is in, so give the branch a copy of it.
+    const script = "tests/e2e/scripts/can-skip-mocked-tests.ts";
+    fs.mkdirSync(path.join(directory, path.dirname(script)), { recursive: true });
+    fs.copyFileSync(path.join(root, script), path.join(directory, script));
+    const run = (name: string): number | null =>
+      spawnSync(process.execPath, [script], {
+        cwd: directory,
+        env: { ...env, CIRCLE_BRANCH: name },
+      }).status;
+    const results = [run("backend"), run("stable")];
+    fs.rmSync(path.join(directory, "tests"), { recursive: true });
+    assert.deepEqual(results, [SKIP_EXIT_CODE, 0]);
+
+    const config = fs.readFileSync(path.join(root, ".circleci/config.yml"), "utf8");
+    assert.ok(config.includes(`if [ "$result" = ${SKIP_EXIT_CODE} ]; then`));
   });
 
   test("runs them on stable, whatever changed", () => {
