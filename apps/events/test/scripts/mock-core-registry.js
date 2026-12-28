@@ -210,6 +210,14 @@ exports.mockCoreMember = (options) => {
       });
   }
 
+  // A successful answer without the member in it.
+  if (options.noData) {
+    return nock(`${config.core.url}:${config.core.port}`)
+      .persist()
+      .get(/\/members\/[0-9].*/)
+      .reply(200, { success: true, data: null });
+  }
+
   // An answer without a body, which can't tell whether the member exists.
   if (options.emptyNotFound) {
     return nock(`${config.core.url}:${config.core.port}`)

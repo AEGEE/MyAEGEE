@@ -152,6 +152,7 @@ describe("Applications of a member who no longer exists", () => {
     ["can't be reached", { netError: true }],
     ["fails", { unsuccessfulResponse: true }],
     ["answers 404 without a body", { emptyNotFound: true }],
+    ["answers without the member", { noData: true }],
   ])("when core %s", (description, member) => {
     beforeEach(() => {
       mock.mockAll({ member });

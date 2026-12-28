@@ -971,7 +971,7 @@ export interface components {
             /** @constant */
             success: true;
             message: string;
-            /** @description The created application has no notification email; an edited one has. The applicant gets a ForApplicant variant, unless they may see the board comment. */
+            /** @description The created application has no notification email; an edited one has, unless core does not know the applicant any more. The applicant gets a ForApplicant variant, unless they may see the board comment. */
             data: components["schemas"]["Application"] | components["schemas"]["ApplicationWithEmail"] | components["schemas"]["ApplicationForApplicant"] | components["schemas"]["ApplicationWithEmailForApplicant"];
         };
     };
