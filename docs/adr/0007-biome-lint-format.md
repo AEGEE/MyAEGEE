@@ -4,7 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
-- Amended: 2026-12-06, open questions answered.
+- Amended: 2026-12-06, open questions answered; 2026-12-28, oxfmt on its default settings.
 
 ## Context
 
@@ -14,14 +14,14 @@ I propose **one** lint/format tool for JS/TS in the monorepo so “make it green
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep per-app ESLint + Prettier | Familiar | Drift; slow; many configs |
-| Shared ESLint config package + Prettier | One policy | Still two tools and plugin trees |
-| dprint + ESLint | Fast format | Still ESLint complexity |
-| **Biome** (lint + format) | Fast; one config; fewer deps | Rule set differs from classic ESLint |
-| Oxlint + separate formatter | Very fast lint | Younger ecosystem; still split format |
-| “No standard; editor whatever” | Max freedom | Inconsistent PRs; painful for reviewers |
+| Option                                  | Upside                       | Downside                                |
+| --------------------------------------- | ---------------------------- | --------------------------------------- |
+| Keep per-app ESLint + Prettier          | Familiar                     | Drift; slow; many configs               |
+| Shared ESLint config package + Prettier | One policy                   | Still two tools and plugin trees        |
+| dprint + ESLint                         | Fast format                  | Still ESLint complexity                 |
+| **Biome** (lint + format)               | Fast; one config; fewer deps | Rule set differs from classic ESLint    |
+| Oxlint + separate formatter             | Very fast lint               | Younger ecosystem; still split format   |
+| “No standard; editor whatever”          | Max freedom                  | Inconsistent PRs; painful for reviewers |
 
 ## What I propose
 
@@ -33,11 +33,11 @@ I propose a readability convention on top of Biome: put a blank line between dec
 
 Biome does not enforce this. It keeps blank lines you write but never adds them, and the maintainers have declined an equivalent of ESLint's `padding-line-between-statements`. So today this is a review convention. Ways to enforce it later:
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Review convention only | No extra tooling | Relies on people noticing |
-| ESLint with only `@stylistic/padding-line-between-statements` | Automatic fix | Brings ESLint back for one rule |
-| Wait for a Biome option | Stays one tool | No timeline |
+| Option                                                        | Upside           | Downside                        |
+| ------------------------------------------------------------- | ---------------- | ------------------------------- |
+| Review convention only                                        | No extra tooling | Relies on people noticing       |
+| ESLint with only `@stylistic/padding-line-between-statements` | Automatic fix    | Brings ESLint back for one rule |
+| Wait for a Biome option                                       | Stays one tool   | No timeline                     |
 
 ## Benefits I see
 
@@ -57,12 +57,15 @@ Biome does not enforce this. It keeps blank lines you write but never adds them,
 **Accepted with change:** **Oxlint + oxfmt** (Rik’s suggestion), not Biome.
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+
 - WikiRik: prefers Oxlint + oxfmt (+ tsgo/tsrs-style type-aware rules later); better custom rules than Biome’s GritQL; closer to the Vite ecosystem.
 
 Consequences of this decision:
+
 - Root lint/format scripts target Ox, not Biome.
 - Per-app ESLint/Prettier still get dropped as apps are touched.
 - Vertical-whitespace convention can stay review-only until Ox/ESLint stylistic rules earn a place.
+- **Amended (2026-12-28):** oxfmt runs with its default settings (2 spaces, double quotes, 100 characters). It formats everything it supports, including the end-to-end tests, Markdown, YAML and JSON. The Vue app keeps its own style until it is removed, and generated files are skipped.
 
 ## Related sources
 

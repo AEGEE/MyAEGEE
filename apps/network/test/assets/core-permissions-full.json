@@ -1,6 +1,7 @@
 {
-    "success": true,
-    "data": [{
+  "success": true,
+  "data": [
+    {
       "scope": "global",
       "object": "boards",
       "id": 1,
@@ -55,5 +56,6 @@
     },
     {
       "combined": "global:manage_network:fulfilment_email"
-    }]
+    }
+  ]
 }

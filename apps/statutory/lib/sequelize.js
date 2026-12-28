@@ -1,27 +1,29 @@
-require('pg').defaults.parseInt8 = true; // to return count() as int, not string
+require("pg").defaults.parseInt8 = true; // to return count() as int, not string
 
-const Sequelize = require('sequelize');
+const Sequelize = require("sequelize");
 
-const logger = require('./logger');
-const config = require('../config');
+const logger = require("./logger");
+const config = require("../config");
 
 // not using helpers.isDefined() here because of the circular dependency caching issues
-const requiredFields = ['database', 'username', 'password', 'host', 'port'];
+const requiredFields = ["database", "username", "password", "host", "port"];
 for (const field of requiredFields) {
-    if (typeof config.postgres[field] === 'undefined') { // if var is set
-        logger.error({ field: 'config.postgres.' + field }, 'Missing config field');
-        process.exit(1);
-    }
+  if (typeof config.postgres[field] === "undefined") {
+    // if var is set
+    logger.error({ field: "config.postgres." + field }, "Missing config field");
+    process.exit(1);
+  }
 }
 
 Sequelize.postgres.DECIMAL.parse = (value) => parseFloat(value);
 
-const getSequelize = () => new Sequelize(config.postgres.database, config.postgres.username, config.postgres.password, {
+const getSequelize = () =>
+  new Sequelize(config.postgres.database, config.postgres.username, config.postgres.password, {
     host: config.postgres.host,
     port: config.postgres.port,
-    dialect: 'postgres',
-    logging: (query) => logger.debug({ query }, 'DB request'),
-});
+    dialect: "postgres",
+    logging: (query) => logger.debug({ query }, "DB request"),
+  });
 
 let sequelize = getSequelize();
 
@@ -29,23 +31,26 @@ exports.sequelize = sequelize;
 exports.Sequelize = Sequelize;
 
 exports.authenticate = async () => {
-    if (!sequelize) {
-        sequelize = getSequelize();
-    }
+  if (!sequelize) {
+    sequelize = getSequelize();
+  }
 
-    try {
-        await sequelize.authenticate();
-        logger.info({
-            host: `postgres://${config.postgres.host}:${config.postgres.port}/${config.postgres.database}`
-        }, 'Connected to PostgreSQL');
-    } catch (err) {
-        logger.error({ err }, 'Unable to connect to the database');
-        process.exit(1);
-    }
+  try {
+    await sequelize.authenticate();
+    logger.info(
+      {
+        host: `postgres://${config.postgres.host}:${config.postgres.port}/${config.postgres.database}`,
+      },
+      "Connected to PostgreSQL",
+    );
+  } catch (err) {
+    logger.error({ err }, "Unable to connect to the database");
+    process.exit(1);
+  }
 };
 
 exports.close = async () => {
-    logger.info('Closing PostgreSQL connection...');
-    await sequelize.close();
-    sequelize = null;
+  logger.info("Closing PostgreSQL connection...");
+  await sequelize.close();
+  sequelize = null;
 };

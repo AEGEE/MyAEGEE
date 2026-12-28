@@ -1,38 +1,38 @@
 {
-    "success": true,
-    "data": [
-        {
-            "user_id": 4,
-            "user": {
-                "superadmin": false,
-                "name": "pieter.voorbeeld",
-                "inserted_at": "2018-05-04T11:16:50.531076",
-                "id": 9,
-                "email": "pieter.voorbeeld@example.org",
-                "notification_email": "pieter.voorbeeld@example.org",
-                "active": true,
-                "seo_url": "36125407_",
-                "primary_body_id": null,
-                "primary_body": null,
-                "phone": "+31612345678",
-                "last_name": "Voorbeeld",
-                "join_requests": null,
-                "gender": "None",
-                "first_name": "Pieter",
-                "date_of_birth": "1991-03-05",
-                "circles": null,
-                "circle_memberships": null,
-                "body_memberships": null,
-                "bodies": null,
-                "address": "Voorbeeldstraat 1, 1234 AB Voorbeeldstad, Netherlands",
-                "about_me": "I am a not a microservice."
-            },
-            "inserted_at": "2018-05-04T21:04:15.243761",
-            "id": 1,
-            "has_expired": true,
-            "comment": null,
-            "body_id": 12,
-            "body": null
-        }
-    ]
+  "success": true,
+  "data": [
+    {
+      "user_id": 4,
+      "user": {
+        "superadmin": false,
+        "name": "pieter.voorbeeld",
+        "inserted_at": "2018-05-04T11:16:50.531076",
+        "id": 9,
+        "email": "pieter.voorbeeld@example.org",
+        "notification_email": "pieter.voorbeeld@example.org",
+        "active": true,
+        "seo_url": "36125407_",
+        "primary_body_id": null,
+        "primary_body": null,
+        "phone": "+31612345678",
+        "last_name": "Voorbeeld",
+        "join_requests": null,
+        "gender": "None",
+        "first_name": "Pieter",
+        "date_of_birth": "1991-03-05",
+        "circles": null,
+        "circle_memberships": null,
+        "body_memberships": null,
+        "bodies": null,
+        "address": "Voorbeeldstraat 1, 1234 AB Voorbeeldstad, Netherlands",
+        "about_me": "I am a not a microservice."
+      },
+      "inserted_at": "2018-05-04T21:04:15.243761",
+      "id": 1,
+      "has_expired": true,
+      "comment": null,
+      "body_id": 12,
+      "body": null
+    }
+  ]
 }

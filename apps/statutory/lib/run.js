@@ -1,5 +1,5 @@
-const { startServer } = require('./server');
+const { startServer } = require("./server");
 
 (async () => {
-    await startServer();
+  await startServer();
 })();

@@ -15,19 +15,19 @@ Today the services also validate requests in their own way: checks in the handle
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Hand-written OpenAPI stays the source; types and validators generated from it | No change to how specs are written | Validators generated from OpenAPI are weaker than Zod; rules live in YAML, far from the code |
-| **Zod is the source; OpenAPI generated from it** | Rules live next to the code; one definition gives runtime validation, types and docs | 13,000 lines of YAML to convert, one service at a time |
-| Both hand-written, kept in sync by tests | No generator | Every change twice; drift only found by tests |
+| Option                                                                        | Upside                                                                               | Downside                                                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Hand-written OpenAPI stays the source; types and validators generated from it | No change to how specs are written                                                   | Validators generated from OpenAPI are weaker than Zod; rules live in YAML, far from the code |
+| **Zod is the source; OpenAPI generated from it**                              | Rules live next to the code; one definition gives runtime validation, types and docs | 13,000 lines of YAML to convert, one service at a time                                       |
+| Both hand-written, kept in sync by tests                                      | No generator                                                                         | Every change twice; drift only found by tests                                                |
 
 **How the Zod schemas become routes and OpenAPI** (compared in the discounts pilot, point 9)
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| [`zod-openapi`](https://github.com/samchungy/zod-openapi) next to plain Express routes | Express handlers stay as they are; built for Zod 4; OpenAPI 3.1 | We write the glue ourselves: the validation middleware and the list of routes the generator reads |
+| Option                                                                                        | Upside                                                                                                  | Downside                                                                                                        |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [`zod-openapi`](https://github.com/samchungy/zod-openapi) next to plain Express routes        | Express handlers stay as they are; built for Zod 4; OpenAPI 3.1                                         | We write the glue ourselves: the validation middleware and the list of routes the generator reads               |
 | [oRPC](https://orpc.unnoticed.dev) contract-first, served as REST through its OpenAPI handler | One contract gives validation, OpenAPI and a typed client, with a TanStack Query integration (ADR-0016) | Routes become oRPC procedures instead of Express handlers; its error format must be set up to keep our 422 body |
-| [ts-rest](https://ts-rest.com) contract with its Express adapter | Similar to oRPC, closer to plain Express | Another contract layer to learn; its OpenAPI output for Zod 4 has to be checked |
+| [ts-rest](https://ts-rest.com) contract with its Express adapter                              | Similar to oRPC, closer to plain Express                                                                | Another contract layer to learn; its OpenAPI output for Zod 4 has to be checked                                 |
 
 ## What I propose
 
@@ -44,6 +44,7 @@ Today the services also validate requests in their own way: checks in the handle
    ```
 
    A shared helper turns Zod's issues into `errors`, with nested paths written as `"address.city"` or `"organizers.0.user_id"`. Messages are readable English sentences. Where Zod's default message would reach a user ("Expected string, received number"), the schema sets its own. The helper and the Express middleware that runs the schemas live in the shared library (ADR-0006), not in each service.
+
 8. **The frontend uses the contract in two ways:**
    - API calls are typed from the generated OpenAPI types, or from the chosen tool's typed client (point 9).
    - **A form and the API must give the same validation message for the same input.** So every form that submits to an endpoint uses that service's Zod request schema. A form may only add rules that exist just in the UI. To make that possible, each service keeps its request schemas in a contract module that imports nothing server-side, and publishes it as a workspace library the frontend can import.
@@ -75,6 +76,7 @@ Today the services also validate requests in their own way: checks in the handle
 **Accepted (2026-12-14).** WikiRik chose this in the ADR interview; the team reviewed it in #2485.
 
 Deciding factors (ADR interview, 2026-12-06):
+
 - WikiRik: the Zod schema is the source once a service is migrated, and OpenAPI is generated from it.
 - Runtime validation comes with the Zod conversion, not in a later step.
 - The split between Zod (request only) and handlers (database) works.
@@ -82,6 +84,7 @@ Deciding factors (ADR interview, 2026-12-06):
 - `zod-openapi` is the preferred generator; the Redocly checks can improve along the way.
 
 Deciding factors (review of #2485, 2026-12-10):
+
 - wisienek: there should be only one source, so the generated OpenAPI is always valid; suggested oRPC for contract-first communication.
 - WikiRik: compare oRPC (and ts-rest) with `zod-openapi` in the discounts pilot, with the constraints of point 9.
 - wisienek: prefers ts-rest, as the nicest of the three. WikiRik (2026-12-14): noted for the pilot, which still decides (point 9).

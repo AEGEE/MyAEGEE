@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "apps/frontend/**/*.{js,vue,html,css,scss}",
+    "libs/api-types",
+    "libs/backend-test-utils/test/fixtures/openapi.ts",
+    "tests/e2e/lint/fixtures",
+    "pnpm-lock.yaml"
+  ]
+}

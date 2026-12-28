@@ -10,17 +10,17 @@
 
 OG MyAEGEE is a microservice mesh behind Traefik. That helped ownership historically, but cross-cutting changes and many near-identical Express apps are hard on a **volunteer** team: many databases, images, healthchecks, and “which repo/folder do I touch?” questions.
 
-I am not asking us to collapse everything into one process on day one. I am asking that the monorepo and shared libs make the *current* mesh maintainable, while we keep a modular-monolith option open.
+I am not asking us to collapse everything into one process on day one. I am asking that the monorepo and shared libs make the _current_ mesh maintainable, while we keep a modular-monolith option open.
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep many microservices forever, no shared libs | Familiar | Ops and copy-paste stay expensive |
-| **Many apps in one Nx monorepo + shared libs (near term)** | Incremental; fits volunteer time | Still multiple processes to run |
-| Modular monolith (e.g. Nest modules) soon | Simpler local/prod | Bigger conceptual jump; strangler plan needed |
-| Micro-frontends + BFF per domain | Team autonomy | Too heavy for our capacity |
-| Event-sourced distributed redesign | Strong audit story | Far beyond current needs |
+| Option                                                     | Upside                           | Downside                                      |
+| ---------------------------------------------------------- | -------------------------------- | --------------------------------------------- |
+| Keep many microservices forever, no shared libs            | Familiar                         | Ops and copy-paste stay expensive             |
+| **Many apps in one Nx monorepo + shared libs (near term)** | Incremental; fits volunteer time | Still multiple processes to run               |
+| Modular monolith (e.g. Nest modules) soon                  | Simpler local/prod               | Bigger conceptual jump; strangler plan needed |
+| Micro-frontends + BFF per domain                           | Team autonomy                    | Too heavy for our capacity                    |
+| Event-sourced distributed redesign                         | Strong audit story               | Far beyond current needs                      |
 
 ## What I propose
 
@@ -44,11 +44,13 @@ I am not asking us to collapse everything into one process on day one. I am aski
 **Accepted:** keep multi-app shape near term (monorepo + shared libs); move to a **modular monolith on rewrite**. Do not rewrite only for the sake of rewriting.
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+
 - WikiRik: near-term multi-app with pnpm workspaces; modular monolith when rewriting; low scale need supports fewer processes later.
 - linuxbandit: rework when it extracts shared value, not for rewrite theater.
 - Agreement that many of today’s services could become modules in a rewrite.
 
 Consequences of this decision:
+
 - Near-term work invests in shared libs and layout, not a big-bang topology collapse.
 - Rewrite planning targets a modular monolith, with an explicit strangler when that starts.
 - Amended 2026-12-06: Nx and TypeORM in the proposal are historical. There is no Nx (ADR-0001), and the ORM is Drizzle (ADR-0008).

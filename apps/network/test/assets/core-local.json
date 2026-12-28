@@ -1,17 +1,17 @@
 {
-    "success": true,
-    "data": {
-        "type": "antenna",
-        "shadow_circle_id": 133,
-        "shadow_circle": null,
-        "seo_url": 34,
-        "phone": null,
-        "name": "AEGEE-Alicante",
-        "legacy_key": "ALC",
-        "id": 34,
-        "email": "alicante@example.org",
-        "description": "Local in Alicante, see also https://alicante.example.org/",
-        "circles": null,
-        "address": "Example University, Student Council, Office 3, 03000 Alicante, Spain"
-    }
+  "success": true,
+  "data": {
+    "type": "antenna",
+    "shadow_circle_id": 133,
+    "shadow_circle": null,
+    "seo_url": 34,
+    "phone": null,
+    "name": "AEGEE-Alicante",
+    "legacy_key": "ALC",
+    "id": 34,
+    "email": "alicante@example.org",
+    "description": "Local in Alicante, see also https://alicante.example.org/",
+    "circles": null,
+    "address": "Example University, Student Council, Office 3, 03000 Alicante, Spain"
+  }
 }

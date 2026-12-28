@@ -1,5 +1,5 @@
 // Answers for the pages of the area `dashboard` in the smoke and accessibility runs (see index.ts).
-import type { ApiMock } from '../api-mock.ts';
+import type { ApiMock } from "../api-mock.ts";
 
 // Nothing yet: the generic answers are enough for these pages so far.
 export const smoke: (api: ApiMock) => void = () => {};

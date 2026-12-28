@@ -1,6 +1,7 @@
 {
-    "success": true,
-    "data": [{
+  "success": true,
+  "data": [
+    {
       "scope": "global",
       "object": "discounts",
       "id": 73,
@@ -8,5 +9,6 @@
       "description": "Manage discounts",
       "circles": null,
       "action": "manage"
-    }]
+    }
+  ]
 }

@@ -10,9 +10,9 @@ semantic-release does not use a personal account. GitHub releases are made, and 
 
 Only in the CircleCI context `myaegee-release-bot` (AEGEE organization settings in CircleCI, **Contexts**: https://app.circleci.com/settings/organization/github/AEGEE/contexts). Only the `*-docker-build-and-push` jobs use it, and its expression restriction `pipeline.git.branch == "stable" and not job.ssh.enabled` keeps it away from jobs on other branches and from jobs rerun with SSH.
 
-| Variable | Value |
-|----------|-------|
-| `GITHUB_APP_ID` | `5863453` |
+| Variable                 | Value                                                                                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GITHUB_APP_ID`          | `5863453`                                                                                                                                                                                                           |
 | `GITHUB_APP_PRIVATE_KEY` | The App's private key (`.pem`), base64-encoded on one line (`base64 -w0 <file>`), because CircleCI variables cannot hold multiple lines. Pasting the `.pem` itself also works: the script puts its line breaks back |
 
 The private key is deliberately not kept anywhere else, such as a password manager. If it is lost, generate a new one. In each release job, `.circleci/github-app-token.mjs` uses the key to get an installation token that lasts one hour and only works on this repository. No other GitHub credential is needed: remove any `GH_TOKEN`, `GITHUB_TOKEN` or `GIT_CREDENTIALS` variable from the CircleCI project settings, and have its owner revoke the token. Don't put the App variables in the project settings either: every job on every branch can read those.

@@ -1,31 +1,33 @@
 {
-    "success": true,
-    "data": [{
-        "type": "antenna",
-        "shadow_circle_id": 133,
-        "shadow_circle": null,
-        "seo_url": 34,
-        "phone": null,
-        "name": "AEGEE-Alicante",
-        "code": "ALC",
-        "id": 34,
-        "email": "alicante@example.org",
-        "description": "Local in Alicante, see also https://alicante.example.org/",
-        "circles": null,
-        "address": "Example University, Student Council, Office 3, 03000 Alicante, Spain"
+  "success": true,
+  "data": [
+    {
+      "type": "antenna",
+      "shadow_circle_id": 133,
+      "shadow_circle": null,
+      "seo_url": 34,
+      "phone": null,
+      "name": "AEGEE-Alicante",
+      "code": "ALC",
+      "id": 34,
+      "email": "alicante@example.org",
+      "description": "Local in Alicante, see also https://alicante.example.org/",
+      "circles": null,
+      "address": "Example University, Student Council, Office 3, 03000 Alicante, Spain"
     },
     {
-        "type": "committee",
-        "shadow_circle_id": null,
-        "shadow_circle": null,
-        "seo_url": 9,
-        "phone": null,
-        "name": "Chair Team of the Agora",
-        "code": "XCH",
-        "id": 9,
-        "email": "chair@example.org",
-        "description": "The Chair team is responsible for preparing and moderating the Agorae. They preside over them, take the minutes and are responsible for the IT during the events.",
-        "circles": null,
-        "address": "Example Street 55"
-    }]
+      "type": "committee",
+      "shadow_circle_id": null,
+      "shadow_circle": null,
+      "seo_url": 9,
+      "phone": null,
+      "name": "Chair Team of the Agora",
+      "code": "XCH",
+      "id": 9,
+      "email": "chair@example.org",
+      "description": "The Chair team is responsible for preparing and moderating the Agorae. They preside over them, take the minutes and are responsible for the IT during the events.",
+      "circles": null,
+      "address": "Example Street 55"
+    }
+  ]
 }

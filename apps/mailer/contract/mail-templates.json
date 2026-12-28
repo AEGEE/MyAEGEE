@@ -3,18 +3,10 @@
   "version": 1,
   "envelope": {
     "type": "object",
-    "required": [
-      "to",
-      "subject",
-      "template",
-      "parameters"
-    ],
+    "required": ["to", "subject", "template", "parameters"],
     "properties": {
       "to": {
-        "type": [
-          "string",
-          "array"
-        ],
+        "type": ["string", "array"],
         "minLength": 1,
         "minItems": 1,
         "items": {
@@ -31,40 +23,23 @@
         "minLength": 1
       },
       "parameters": {
-        "type": [
-          "object",
-          "array"
-        ]
+        "type": ["object", "array"]
       },
       "from": {
-        "type": [
-          "string",
-          "null"
-        ],
+        "type": ["string", "null"],
         "minLength": 1
       },
       "reply_to": {
-        "type": [
-          "string",
-          "null"
-        ]
+        "type": ["string", "null"]
       },
       "cc": {
-        "type": [
-          "string",
-          "array",
-          "null"
-        ],
+        "type": ["string", "array", "null"],
         "items": {
           "type": "string"
         }
       },
       "bcc": {
-        "type": [
-          "string",
-          "array",
-          "null"
-        ],
+        "type": ["string", "array", "null"],
         "items": {
           "type": "string"
         }
@@ -74,12 +49,7 @@
   "$defs": {
     "printable": {
       "description": "A value the template prints: text, a number, true/false or null (printed as nothing).",
-      "type": [
-        "string",
-        "number",
-        "boolean",
-        "null"
-      ]
+      "type": ["string", "number", "boolean", "null"]
     },
     "token": {
       "description": "A confirmation or reset token; it goes into a link.",
@@ -91,9 +61,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "description"
-        ],
+        "required": ["description"],
         "properties": {
           "description": {
             "$ref": "#/$defs/printable"
@@ -110,38 +78,25 @@
     "event_link": {
       "description": "An event the mail names and links to.",
       "type": "object",
-      "required": [
-        "name",
-        "url"
-      ],
+      "required": ["name", "url"],
       "properties": {
         "name": {
           "type": "string"
         },
         "url": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         }
       }
     },
     "event_status": {
       "type": "object",
-      "required": [
-        "name",
-        "url",
-        "status"
-      ],
+      "required": ["name", "url", "status"],
       "properties": {
         "name": {
           "type": "string"
         },
         "url": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         },
         "status": {
           "$ref": "#/$defs/printable"
@@ -151,10 +106,7 @@
     "event_questions": {
       "description": "An event whose name is in the subject line and whose questions are listed.",
       "type": "object",
-      "required": [
-        "name",
-        "questions"
-      ],
+      "required": ["name", "questions"],
       "properties": {
         "name": {
           "type": "string"
@@ -166,20 +118,13 @@
     },
     "event_questions_link": {
       "type": "object",
-      "required": [
-        "name",
-        "url",
-        "questions"
-      ],
+      "required": ["name", "url", "questions"],
       "properties": {
         "name": {
           "type": "string"
         },
         "url": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": ["string", "null"]
         },
         "questions": {
           "$ref": "#/$defs/questions"
@@ -371,40 +316,26 @@
   "templates": {
     "candidate_applied": {
       "description": "Notice of a new candidature for a position.",
-      "senders": [
-        "apps/statutory/lib/candidates.js"
-      ],
+      "senders": ["apps/statutory/lib/candidates.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "position",
-          "candidate"
-        ],
+        "required": ["position", "candidate"],
         "properties": {
           "position": {
             "type": "object",
-            "required": [
-              "name",
-              "event_id"
-            ],
+            "required": ["name", "event_id"],
             "properties": {
               "name": {
                 "$ref": "#/$defs/printable"
               },
               "event_id": {
-                "type": [
-                  "integer",
-                  "string"
-                ]
+                "type": ["integer", "string"]
               }
             }
           },
           "candidate": {
             "type": "object",
-            "required": [
-              "first_name",
-              "last_name"
-            ],
+            "required": ["first_name", "last_name"],
             "properties": {
               "first_name": {
                 "$ref": "#/$defs/printable"
@@ -441,16 +372,10 @@
     },
     "confirm_email": {
       "description": "Signup confirmation with the confirmation token; greets with first name and surname.",
-      "senders": [
-        "apps/core/middlewares/campaigns.js"
-      ],
+      "senders": ["apps/core/middlewares/campaigns.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "name",
-          "surname",
-          "token"
-        ],
+        "required": ["name", "surname", "token"],
         "properties": {
           "name": {
             "type": "string"
@@ -485,9 +410,7 @@
       "per_recipient_parameters": true,
       "parameters": {
         "type": "object",
-        "required": [
-          "email_body"
-        ],
+        "required": ["email_body"],
         "properties": {
           "email_body": {
             "type": "string"
@@ -520,15 +443,10 @@
     },
     "events_applied": {
       "description": "Confirmation to an applicant of an event.",
-      "senders": [
-        "apps/events/lib/applications.js"
-      ],
+      "senders": ["apps/events/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions"
@@ -554,10 +472,7 @@
               "status": "pending",
               "created_at": "2026-05-01T10:00:00.000Z",
               "updated_at": "2026-05-02T09:30:00.000Z",
-              "answers": [
-                "Because of the topic",
-                "Yes"
-              ]
+              "answers": ["Because of the topic", "Yes"]
             },
             "event": {
               "id": 9,
@@ -584,15 +499,10 @@
     },
     "events_edited": {
       "description": "Notice to an applicant that their application was edited.",
-      "senders": [
-        "apps/events/lib/applications.js"
-      ],
+      "senders": ["apps/events/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions"
@@ -618,10 +528,7 @@
               "status": "pending",
               "created_at": "2026-05-01T10:00:00.000Z",
               "updated_at": "2026-05-02T09:30:00.000Z",
-              "answers": [
-                "Because of the topic",
-                "Yes"
-              ]
+              "answers": ["Because of the topic", "Yes"]
             },
             "event": {
               "id": 9,
@@ -648,14 +555,10 @@
     },
     "events_european_status_changed": {
       "description": "Notice to the organisers that their event became a European event.",
-      "senders": [
-        "apps/events/lib/events.js"
-      ],
+      "senders": ["apps/events/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event"
-        ],
+        "required": ["event"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_link"
@@ -692,14 +595,10 @@
     },
     "events_event_created": {
       "description": "Notice to the organisers that their event was created.",
-      "senders": [
-        "apps/events/lib/events.js"
-      ],
+      "senders": ["apps/events/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event"
-        ],
+        "required": ["event"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_link"
@@ -736,14 +635,10 @@
     },
     "events_event_updated": {
       "description": "Notice to the organisers that their event was edited.",
-      "senders": [
-        "apps/events/lib/events.js"
-      ],
+      "senders": ["apps/events/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event"
-        ],
+        "required": ["event"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_link"
@@ -780,14 +675,10 @@
     },
     "events_spc_info": {
       "description": "Safe-space information to the organisers of a new event.",
-      "senders": [
-        "apps/events/lib/events.js"
-      ],
+      "senders": ["apps/events/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event"
-        ],
+        "required": ["event"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_link"
@@ -824,15 +715,10 @@
     },
     "events_status_changed": {
       "description": "Notice to the organisers that their event's status changed.",
-      "senders": [
-        "apps/events/lib/events.js"
-      ],
+      "senders": ["apps/events/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "old_status"
-        ],
+        "required": ["event", "old_status"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_status"
@@ -873,14 +759,10 @@
     },
     "events_submitted": {
       "description": "Notice that an event was submitted for approval.",
-      "senders": [
-        "apps/events/lib/events.js"
-      ],
+      "senders": ["apps/events/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event"
-        ],
+        "required": ["event"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_link"
@@ -917,17 +799,10 @@
     },
     "join_request_updated": {
       "description": "Notice to a body that somebody changed the motivation of their join request.",
-      "senders": [
-        "apps/core/middlewares/join-requests.js"
-      ],
+      "senders": ["apps/core/middlewares/join-requests.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "member_firstname",
-          "member_lastname",
-          "body_name",
-          "body_id"
-        ],
+        "required": ["member_firstname", "member_lastname", "body_name", "body_id"],
         "properties": {
           "member_firstname": {
             "type": "string"
@@ -958,16 +833,10 @@
     },
     "mail_change": {
       "description": "Confirmation of a login email change, sent to the new address.",
-      "senders": [
-        "apps/core/middlewares/members.js"
-      ],
+      "senders": ["apps/core/middlewares/members.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "name",
-          "surname",
-          "token"
-        ],
+        "required": ["name", "surname", "token"],
         "properties": {
           "name": {
             "type": "string"
@@ -994,17 +863,10 @@
     },
     "mail_change_notice": {
       "description": "Notice to the old address (and the notification address) that the login email changed, naming who asked for it.",
-      "senders": [
-        "apps/core/middlewares/members.js"
-      ],
+      "senders": ["apps/core/middlewares/members.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "name",
-          "surname",
-          "new_email",
-          "changed_by"
-        ],
+        "required": ["name", "surname", "new_email", "changed_by"],
         "properties": {
           "name": {
             "type": "string"
@@ -1046,19 +908,10 @@
     },
     "mail_change_old_confirm": {
       "description": "Confirmation of a login email change that a board asked for, sent to the current address.",
-      "senders": [
-        "apps/core/middlewares/members.js"
-      ],
+      "senders": ["apps/core/middlewares/members.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "name",
-          "surname",
-          "new_email",
-          "requester_name",
-          "requester_body",
-          "token"
-        ],
+        "required": ["name", "surname", "new_email", "requester_name", "requester_body", "token"],
         "properties": {
           "name": {
             "type": "string"
@@ -1097,17 +950,10 @@
     },
     "member_joined": {
       "description": "Notice to a body that somebody asked to join it.",
-      "senders": [
-        "apps/core/middlewares/join-requests.js"
-      ],
+      "senders": ["apps/core/middlewares/join-requests.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "member_firstname",
-          "member_lastname",
-          "body_name",
-          "body_id"
-        ],
+        "required": ["member_firstname", "member_lastname", "body_name", "body_id"],
         "properties": {
           "member_firstname": {
             "type": "string"
@@ -1141,10 +987,7 @@
       "unused": "No service sends it; kept in both renderers on purpose (maintainer decision of 2026-11-23).",
       "parameters": {
         "type": "object",
-        "required": [
-          "body",
-          "last_payment"
-        ],
+        "required": ["body", "last_payment"],
         "properties": {
           "body": {
             "$ref": "#/$defs/printable"
@@ -1166,9 +1009,7 @@
     },
     "network_board_welcome": {
       "description": "Welcome to the members of a board whose term started. Takes no parameters.",
-      "senders": [
-        "apps/network/lib/boards.js"
-      ],
+      "senders": ["apps/network/lib/boards.js"],
       "parameters": {
         "type": "object",
         "required": [],
@@ -1184,26 +1025,17 @@
     },
     "network_new_board": {
       "description": "Notice of a new board, listing its positions. board is the request body, so end_date and message can be missing.",
-      "senders": [
-        "apps/network/lib/boards.js"
-      ],
+      "senders": ["apps/network/lib/boards.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "body_name",
-          "board",
-          "positions"
-        ],
+        "required": ["body_name", "board", "positions"],
         "properties": {
           "body_name": {
             "type": "string"
           },
           "board": {
             "type": "object",
-            "required": [
-              "elected_date",
-              "start_date"
-            ],
+            "required": ["elected_date", "start_date"],
             "properties": {
               "elected_date": {
                 "$ref": "#/$defs/printable"
@@ -1223,10 +1055,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "function",
-                "name"
-              ],
+              "required": ["function", "name"],
               "properties": {
                 "function": {
                   "$ref": "#/$defs/printable"
@@ -1311,10 +1140,7 @@
       ],
       "parameters": {
         "type": "object",
-        "required": [
-          "member_firstname",
-          "body_name"
-        ],
+        "required": ["member_firstname", "body_name"],
         "properties": {
           "member_firstname": {
             "type": "string"
@@ -1355,14 +1181,10 @@
     },
     "password_reset": {
       "description": "Password reset link with the reset token; goes to the login address.",
-      "senders": [
-        "apps/core/middlewares/login.js"
-      ],
+      "senders": ["apps/core/middlewares/login.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "token"
-        ],
+        "required": ["token"],
         "properties": {
           "token": {
             "$ref": "#/$defs/token"
@@ -1381,15 +1203,10 @@
     },
     "statutory_applied": {
       "description": "Confirmation to an applicant of a statutory event.",
-      "senders": [
-        "apps/statutory/lib/applications.js"
-      ],
+      "senders": ["apps/statutory/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions"
@@ -1433,10 +1250,7 @@
               "status": "pending",
               "created_at": "2026-03-01T10:00:00.000Z",
               "updated_at": "2026-03-02T09:30:00.000Z",
-              "answers": [
-                "Because of the topics",
-                "Yes"
-              ]
+              "answers": ["Because of the topics", "Yes"]
             },
             "event": {
               "id": 3,
@@ -1463,15 +1277,10 @@
     },
     "statutory_board_applied": {
       "description": "Notice to the applicant's board of a statutory application.",
-      "senders": [
-        "apps/statutory/lib/applications.js"
-      ],
+      "senders": ["apps/statutory/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions_link"
@@ -1515,10 +1324,7 @@
               "status": "pending",
               "created_at": "2026-03-01T10:00:00.000Z",
               "updated_at": "2026-03-02T09:30:00.000Z",
-              "answers": [
-                "Because of the topics",
-                "Yes"
-              ]
+              "answers": ["Because of the topics", "Yes"]
             },
             "event": {
               "id": 3,
@@ -1545,15 +1351,10 @@
     },
     "statutory_board_edited": {
       "description": "Notice to the applicant's board that a statutory application was edited.",
-      "senders": [
-        "apps/statutory/lib/applications.js"
-      ],
+      "senders": ["apps/statutory/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions_link"
@@ -1597,10 +1398,7 @@
               "status": "pending",
               "created_at": "2026-03-01T10:00:00.000Z",
               "updated_at": "2026-03-02T09:30:00.000Z",
-              "answers": [
-                "Because of the topics",
-                "Yes"
-              ]
+              "answers": ["Because of the topics", "Yes"]
             },
             "event": {
               "id": 3,
@@ -1627,15 +1425,10 @@
     },
     "statutory_edited": {
       "description": "Notice to an applicant that their statutory application was edited.",
-      "senders": [
-        "apps/statutory/lib/applications.js"
-      ],
+      "senders": ["apps/statutory/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions"
@@ -1679,10 +1472,7 @@
               "status": "pending",
               "created_at": "2026-03-01T10:00:00.000Z",
               "updated_at": "2026-03-02T09:30:00.000Z",
-              "answers": [
-                "Because of the topics",
-                "Yes"
-              ]
+              "answers": ["Because of the topics", "Yes"]
             },
             "event": {
               "id": 3,
@@ -1709,16 +1499,10 @@
     },
     "statutory_memberslist_edited": {
       "description": "Notice that a body edited its members list for a statutory event.",
-      "senders": [
-        "apps/statutory/lib/memberslists.js"
-      ],
+      "senders": ["apps/statutory/lib/memberslists.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "body_name",
-          "event_name",
-          "membership_fee"
-        ],
+        "required": ["body_name", "event_name", "membership_fee"],
         "properties": {
           "body_name": {
             "type": "string"
@@ -1727,11 +1511,7 @@
             "type": "string"
           },
           "membership_fee": {
-            "type": [
-              "number",
-              "string",
-              "null"
-            ]
+            "type": ["number", "string", "null"]
           }
         }
       },
@@ -1749,16 +1529,10 @@
     },
     "statutory_memberslist_submitted": {
       "description": "Notice that a body uploaded its members list for a statutory event.",
-      "senders": [
-        "apps/statutory/lib/memberslists.js"
-      ],
+      "senders": ["apps/statutory/lib/memberslists.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "body_name",
-          "event_name",
-          "membership_fee"
-        ],
+        "required": ["body_name", "event_name", "membership_fee"],
         "properties": {
           "body_name": {
             "type": "string"
@@ -1767,11 +1541,7 @@
             "type": "string"
           },
           "membership_fee": {
-            "type": [
-              "number",
-              "string",
-              "null"
-            ]
+            "type": ["number", "string", "null"]
           }
         }
       },
@@ -1789,15 +1559,10 @@
     },
     "summeruniversity_application_edited": {
       "description": "Notice to an applicant that their Summer University application was edited.",
-      "senders": [
-        "apps/summeruniversity/lib/applications.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions"
@@ -1825,10 +1590,7 @@
               "motivation": "I want to meet people from all over Europe",
               "created_at": "2026-02-01T10:00:00.000Z",
               "updated_at": "2026-02-02T09:30:00.000Z",
-              "answers": [
-                "Yes",
-                "Dutch"
-              ]
+              "answers": ["Yes", "Dutch"]
             },
             "event": {
               "id": 21,
@@ -1855,21 +1617,14 @@
     },
     "summeruniversity_application_status_updated": {
       "description": "Notice to an applicant that the organisers set the status of their application.",
-      "senders": [
-        "apps/summeruniversity/lib/applications.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "type": "object",
-            "required": [
-              "name"
-            ],
+            "required": ["name"],
             "properties": {
               "name": {
                 "type": "string"
@@ -1878,9 +1633,7 @@
           },
           "application": {
             "type": "object",
-            "required": [
-              "status"
-            ],
+            "required": ["status"],
             "properties": {
               "status": {
                 "$ref": "#/$defs/printable"
@@ -1907,10 +1660,7 @@
               "motivation": "I want to meet people from all over Europe",
               "created_at": "2026-02-01T10:00:00.000Z",
               "updated_at": "2026-02-02T09:30:00.000Z",
-              "answers": [
-                "Yes",
-                "Dutch"
-              ]
+              "answers": ["Yes", "Dutch"]
             },
             "event": {
               "id": 21,
@@ -1937,15 +1687,10 @@
     },
     "summeruniversity_applied": {
       "description": "Confirmation to an applicant of a Summer University.",
-      "senders": [
-        "apps/summeruniversity/lib/applications.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions"
@@ -1973,10 +1718,7 @@
               "motivation": "I want to meet people from all over Europe",
               "created_at": "2026-02-01T10:00:00.000Z",
               "updated_at": "2026-02-02T09:30:00.000Z",
-              "answers": [
-                "Yes",
-                "Dutch"
-              ]
+              "answers": ["Yes", "Dutch"]
             },
             "event": {
               "id": 21,
@@ -2003,15 +1745,10 @@
     },
     "summeruniversity_board_applied": {
       "description": "Notice to the applicant's board of a Summer University application.",
-      "senders": [
-        "apps/summeruniversity/lib/applications.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions"
@@ -2039,10 +1776,7 @@
               "motivation": "I want to meet people from all over Europe",
               "created_at": "2026-02-01T10:00:00.000Z",
               "updated_at": "2026-02-02T09:30:00.000Z",
-              "answers": [
-                "Yes",
-                "Dutch"
-              ]
+              "answers": ["Yes", "Dutch"]
             },
             "event": {
               "id": 21,
@@ -2069,15 +1803,10 @@
     },
     "summeruniversity_board_edited": {
       "description": "Notice to the applicant's board that a Summer University application was edited.",
-      "senders": [
-        "apps/summeruniversity/lib/applications.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions"
@@ -2105,10 +1834,7 @@
               "motivation": "I want to meet people from all over Europe",
               "created_at": "2026-02-01T10:00:00.000Z",
               "updated_at": "2026-02-02T09:30:00.000Z",
-              "answers": [
-                "Yes",
-                "Dutch"
-              ]
+              "answers": ["Yes", "Dutch"]
             },
             "event": {
               "id": 21,
@@ -2135,14 +1861,10 @@
     },
     "summeruniversity_event_created": {
       "description": "Notice to the organisers that their Summer University was created.",
-      "senders": [
-        "apps/summeruniversity/lib/events.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event"
-        ],
+        "required": ["event"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_link"
@@ -2179,14 +1901,10 @@
     },
     "summeruniversity_event_updated": {
       "description": "Notice to the organisers that their Summer University was edited.",
-      "senders": [
-        "apps/summeruniversity/lib/events.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event"
-        ],
+        "required": ["event"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_link"
@@ -2223,15 +1941,10 @@
     },
     "summeruniversity_organizer_applied": {
       "description": "Notice to the organisers of a new application.",
-      "senders": [
-        "apps/summeruniversity/lib/applications.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions_link"
@@ -2259,10 +1972,7 @@
               "motivation": "I want to meet people from all over Europe",
               "created_at": "2026-02-01T10:00:00.000Z",
               "updated_at": "2026-02-02T09:30:00.000Z",
-              "answers": [
-                "Yes",
-                "Dutch"
-              ]
+              "answers": ["Yes", "Dutch"]
             },
             "event": {
               "id": 21,
@@ -2289,15 +1999,10 @@
     },
     "summeruniversity_organizer_edited": {
       "description": "Notice to the organisers that an application was edited.",
-      "senders": [
-        "apps/summeruniversity/lib/applications.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/applications.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "application"
-        ],
+        "required": ["event", "application"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_questions_link"
@@ -2325,10 +2030,7 @@
               "motivation": "I want to meet people from all over Europe",
               "created_at": "2026-02-01T10:00:00.000Z",
               "updated_at": "2026-02-02T09:30:00.000Z",
-              "answers": [
-                "Yes",
-                "Dutch"
-              ]
+              "answers": ["Yes", "Dutch"]
             },
             "event": {
               "id": 21,
@@ -2355,15 +2057,10 @@
     },
     "summeruniversity_status_changed": {
       "description": "Notice to the organisers that their Summer University's status changed.",
-      "senders": [
-        "apps/summeruniversity/lib/events.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event",
-          "old_status"
-        ],
+        "required": ["event", "old_status"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_status"
@@ -2404,14 +2101,10 @@
     },
     "summeruniversity_submitted": {
       "description": "Notice to the Summer University Coordination Team that a Summer University was submitted or changed while in review.",
-      "senders": [
-        "apps/summeruniversity/lib/events.js"
-      ],
+      "senders": ["apps/summeruniversity/lib/events.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "event"
-        ],
+        "required": ["event"],
         "properties": {
           "event": {
             "$ref": "#/$defs/event_status"
@@ -2448,17 +2141,10 @@
     },
     "workspace_deleted_member": {
       "description": "Notice to the Google Workspace admin mailbox that a member left their last body, so the account can be removed by hand.",
-      "senders": [
-        "apps/core/middlewares/body-memberships.js"
-      ],
+      "senders": ["apps/core/middlewares/body-memberships.js"],
       "parameters": {
         "type": "object",
-        "required": [
-          "member_firstname",
-          "member_lastname",
-          "user_id",
-          "member_workspace_email"
-        ],
+        "required": ["member_firstname", "member_lastname", "user_id", "member_workspace_email"],
         "properties": {
           "member_firstname": {
             "type": "string"
@@ -2470,10 +2156,7 @@
             "type": "integer"
           },
           "member_workspace_email": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         }
       },
@@ -2498,12 +2181,7 @@
       ],
       "parameters": {
         "type": "object",
-        "required": [
-          "member_firstname",
-          "member_lastname",
-          "user_id",
-          "member_email"
-        ],
+        "required": ["member_firstname", "member_lastname", "user_id", "member_email"],
         "properties": {
           "member_firstname": {
             "type": "string"
