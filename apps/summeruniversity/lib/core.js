@@ -74,24 +74,30 @@ const fetchUser = async (user, token) => {
 
 // Fetches an applicant with the admin token. Pass `token` to reuse one (exports fetch
 // many applicants); without it, the function logs in itself.
+// Returns null when core doesn't know the applicant, such as a deleted member.
 const fetchApplicationUser = async (user, token) => {
   const adminToken = token || (await getAdminToken());
 
   // Fetching user
-  const userResponse = await makeRequest({
+  const { statusCode, body } = await makeRequest({
     url: config.core.url + ":" + config.core.port + "/members/" + user,
     token: adminToken,
+    fullResponse: true,
   });
 
-  if (userResponse === null || typeof userResponse !== "object") {
-    throw new Error("Malformed response when fetching user: " + userResponse);
+  if (!body || typeof body !== "object") {
+    throw new Error("Malformed response when fetching user: " + body);
   }
 
-  if (!userResponse.success) {
-    throw new Error("Error fetching user: " + JSON.stringify(userResponse));
+  if (statusCode === 404) {
+    return null;
   }
 
-  return userResponse.data;
+  if (!body.success) {
+    throw new Error("Error fetching user: " + JSON.stringify(body));
+  }
+
+  return body.data;
 };
 
 // Returns { body_id, body_name }, or null if core does not know or does not show the body.

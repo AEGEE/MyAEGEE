@@ -507,7 +507,7 @@ export interface paths {
         };
         /**
          * Export the applications to a Summer University as a spreadsheet
-         * @description Rejected and cancelled applications are left out.
+         * @description Rejected and cancelled applications are left out. The gender, date of birth and email address are empty when core does not know the applicant any more.
          */
         get: operations["exportEventApplications"];
         put?: never;
@@ -538,6 +538,8 @@ export interface paths {
         /**
          * Edit an application
          * @description A new body must be one of the applicant's bodies. The applicant, the organizers and the board of the body get a mail. The applicant gets the application without the board comment, unless they may see it.
+         *
+         *     When core does not know the applicant any more, the names stay as they are and only the organizers and the board get a mail; 404 is the answer to another `body_id`.
          */
         put: operations["updateApplication"];
         post?: never;
@@ -637,7 +639,7 @@ export interface paths {
         get?: never;
         /**
          * Accept or reject an application
-         * @description The applicant gets a mail, and the accepted participants are counted again, while the change holds the Summer University (see 503). Accepting an application that is not cancelled needs a free spot, except for managers of the type.
+         * @description The applicant gets a mail (unless core does not know them any more), and the accepted participants are counted again, while the change holds the Summer University (see 503). Accepting an application that is not cancelled needs a free spot, except for managers of the type.
          */
         put: operations["setApplicationStatus"];
         post?: never;
@@ -1169,7 +1171,7 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
-        /** @description The applicant's details from core, which most application responses add. */
+        /** @description The applicant's details from core, which most application responses add. All null when core does not know the applicant any more. */
         ApplicantFields: {
             /** @description From the applicant's core profile. */
             gender: string | null;

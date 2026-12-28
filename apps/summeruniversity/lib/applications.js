@@ -46,11 +46,12 @@ const requireBoolean = (res, body, field) => {
   return true;
 };
 
-// Adds the applicant's details from core, which the application responses include.
+// Adds the applicant's details from core, which the application responses include. They are
+// null when the applicant (`user`) was deleted from core.
 const addApplicantFields = (application, user) => {
-  application.dataValues.gender = user.gender;
-  application.dataValues.date_of_birth = user.date_of_birth;
-  application.dataValues.notification_email = user.notification_email;
+  application.dataValues.gender = user && user.gender;
+  application.dataValues.date_of_birth = user && user.date_of_birth;
+  application.dataValues.notification_email = user && user.notification_email;
   return application;
 };
 
@@ -234,17 +235,24 @@ exports.updateApplication = async (req, res) => {
   }
 
   // The application can also be edited by organizers and SU managers, so the
-  // applicant's details come from the applicant, not from whoever is editing.
+  // applicant's details come from the applicant, not from whoever is editing. They stay as
+  // they are when the applicant was deleted from core.
   const { applicant } = req;
   const application = helpers.whitelistObject(req.body, APPLICATION_FIELDS);
-  application.first_name = applicant.first_name;
-  application.last_name = applicant.last_name;
+  if (applicant) {
+    application.first_name = applicant.first_name;
+    application.last_name = applicant.last_name;
+  }
 
   // Only a new body is checked: the applicant may have left the body they applied with.
   if (
     application.body_id !== undefined &&
     Number(application.body_id) !== req.application.body_id
   ) {
+    if (!applicant) {
+      return errors.makeNotFoundError(res, "The applicant could not be found.");
+    }
+
     const applicantBody = applicant.bodies.find((body) => body.id === Number(application.body_id));
     if (!applicantBody) {
       return errors.makeForbiddenError(res, "The applicant is not a member of this body.");
@@ -259,15 +267,17 @@ exports.updateApplication = async (req, res) => {
     await req.application.update(application, { transaction: t });
 
     // Sending the mail to the applicant.
-    await mailer.sendMail({
-      to: applicant.notification_email,
-      subject: `Your application for ${req.event.name} was updated`,
-      template: "summeruniversity_application_edited.html",
-      parameters: {
-        application: req.application,
-        event: req.event,
-      },
-    });
+    if (applicant) {
+      await mailer.sendMail({
+        to: applicant.notification_email,
+        subject: `Your application for ${req.event.name} was updated`,
+        template: "summeruniversity_application_edited.html",
+        parameters: {
+          application: req.application,
+          event: req.event,
+        },
+      });
+    }
 
     const adminToken = await core.getAdminToken();
     req.event.organizers = await Promise.all(
@@ -528,20 +538,18 @@ exports.setApplicationStatus = async (req, res) => {
     // In the transaction, so if mail sending fails, the update is reverted.
     await req.application.update(changes, { transaction: t });
 
-    const adminToken = await core.getAdminToken();
-    const notificationEmail = (await core.fetchUser(req.application, adminToken))
-      .notification_email;
-
-    // Sending the mail to a user.
-    await mailer.sendMail({
-      to: notificationEmail,
-      subject: `Your application status for ${req.event.name} was updated`,
-      template: "summeruniversity_application_status_updated.html",
-      parameters: {
-        application: req.application,
-        event: req.event,
-      },
-    });
+    // Sending the mail to the applicant, unless they were deleted from core.
+    if (req.applicant) {
+      await mailer.sendMail({
+        to: req.applicant.notification_email,
+        subject: `Your application status for ${req.event.name} was updated`,
+        template: "summeruniversity_application_status_updated.html",
+        parameters: {
+          application: req.application,
+          event: req.event,
+        },
+      });
+    }
 
     await recountAcceptedParticipants(event, t);
   });

@@ -17,6 +17,7 @@ exports.cleanAll = () => nock.cleanAll();
 // - emptyResponse: HTTP 200 with an empty body
 // - unauthorized: HTTP 401 (only meaningful for the auth-related endpoints)
 // - notFound / forbidden: HTTP 404 / 403 with { success: false } (core's answers for an unknown or a deleted body)
+// - emptyNotFound: HTTP 404 with an empty body
 // - noPermissions: HTTP 200 with an empty data array (permission endpoints)
 // - data: HTTP 200 with { success: true, data } (custom payload)
 // - delay: answer after this many milliseconds
@@ -54,6 +55,10 @@ const intercept = (baseUrl, method, endpoint, options, defaultReply) => {
 
   if (options.notFound) {
     return interceptor.reply(404, { success: false, message: "Not found." });
+  }
+
+  if (options.emptyNotFound) {
+    return interceptor.reply(404, "");
   }
 
   if (options.forbidden) {
@@ -129,7 +134,21 @@ exports.mockCoreApprovePermissions = (options) =>
 // GET /members/:id
 // Pass `bodiesById: { [userId]: [bodyId, ...] }` to reply with the requested user and these
 // bodies (users that aren't listed keep the bodies of the default user).
+// Pass `deletedIds: [userId, ...]` for members core doesn't know any more; it knows all others.
 exports.mockCoreMember = (options) => {
+  if (options.deletedIds) {
+    return nock(coreUrl)
+      .persist()
+      .get(/^\/members\/[0-9]+/)
+      .query(true)
+      .reply((mockRequest) => {
+        const id = Number(new URL(mockRequest.url).pathname.split("/")[2]);
+        return options.deletedIds.includes(id)
+          ? [404, { success: false, message: "User is not found." }]
+          : [200, { success: true, data: { ...regularUser, id } }];
+      });
+  }
+
   if (options.bodiesById) {
     return nock(coreUrl)
       .persist()

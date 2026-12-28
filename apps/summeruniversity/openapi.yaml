@@ -634,7 +634,7 @@ paths:
     get:
       operationId: exportEventApplications
       summary: Export the applications to a Summer University as a spreadsheet
-      description: Rejected and cancelled applications are left out.
+      description: Rejected and cancelled applications are left out. The gender, date of birth and email address are empty when core does not know the applicant any more.
       tags: [applications]
       x-permission: organizer or manage_summeruniversity:<type>
       responses:
@@ -672,7 +672,10 @@ paths:
     put:
       operationId: updateApplication
       summary: Edit an application
-      description: A new body must be one of the applicant's bodies. The applicant, the organizers and the board of the body get a mail. The applicant gets the application without the board comment, unless they may see it.
+      description: |
+        A new body must be one of the applicant's bodies. The applicant, the organizers and the board of the body get a mail. The applicant gets the application without the board comment, unless they may see it.
+
+        When core does not know the applicant any more, the names stay as they are and only the organizers and the board get a mail; 404 is the answer to another `body_id`.
       tags: [applications]
       x-permission: the applicant while they may apply, or anyone who may edit the Summer University
       requestBody:
@@ -784,7 +787,7 @@ paths:
     put:
       operationId: setApplicationStatus
       summary: Accept or reject an application
-      description: The applicant gets a mail, and the accepted participants are counted again, while the change holds the Summer University (see 503). Accepting an application that is not cancelled needs a free spot, except for managers of the type.
+      description: The applicant gets a mail (unless core does not know them any more), and the accepted participants are counted again, while the change holds the Summer University (see 503). Accepting an application that is not cancelled needs a free spot, except for managers of the type.
       tags: [applications]
       x-permission: organizer or manage_summeruniversity:<type>
       requestBody:
@@ -1873,7 +1876,7 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
     ApplicantFields:
-      description: The applicant's details from core, which most application responses add.
+      description: The applicant's details from core, which most application responses add. All null when core does not know the applicant any more.
       type: object
       required: [gender, date_of_birth, notification_email]
       properties:
