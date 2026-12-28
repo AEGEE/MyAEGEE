@@ -184,6 +184,11 @@ test.describe("where the app lets visitors and members go", () => {
     await expect(page).toHaveURL("/events");
     await expect(page).toHaveTitle("MyAEGEE | List all events");
 
+    await page.goto(`/login?to=${encodeURIComponent("/events?name=Kraków&to=//b#top")}`);
+    await expect(page).toHaveURL(
+      (url) => url.pathname === "/events" && url.searchParams.get("name") === "Kraków",
+    );
+
     await page.goto("/login");
     await expect(page).toHaveURL("/dashboard");
   });
@@ -197,8 +202,18 @@ test.describe("where the app lets visitors and members go", () => {
     await expect(page).toHaveTitle("MyAEGEE | Dashboard");
   });
 
-  test("a target outside the app is never followed", async ({ page }) => {
-    for (const target of ["//example.org", String.raw`/\example.org`, "https://example.org"]) {
+  test("a target that is no path on this site is never followed", async ({ page }) => {
+    for (const target of [
+      "//example.org",
+      String.raw`/\example.org`,
+      "/\t/example.org",
+      "https://example.org",
+      // Pages of the app, but not written as a path from the root of the site.
+      "events",
+      "../events",
+      String.raw`/events?name=a\b`,
+      "/events?name=a\nb",
+    ]) {
       await page.goto(`/login?to=${encodeURIComponent(target)}`);
       await expect(page).toHaveURL("/dashboard");
     }

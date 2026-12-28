@@ -206,6 +206,12 @@ export const freezeTime = async (
   await page.clock.install({ time: new Date(iso) });
 };
 
+// Stops the page's clock at `iso`: every moment is the same one, while its timers keep running.
+export const stopTime = async (page: Page, iso: string = FIXED_NOW): Promise<void> => {
+  // eslint-disable-next-line e2e/no-restricted-syntax -- the clock is only touched in these helpers
+  await page.clock.setFixedTime(new Date(iso));
+};
+
 // Lets `ms` milliseconds pass for the page at once, after `freezeTime(page)`: to see what is
 // left after a toast's time is up, or a timer of the page fire, without waiting for it.
 export const passTime = async (page: Page, ms: number): Promise<void> => {
