@@ -67,7 +67,12 @@ exports.updatePayment = async (req, res) => {
     );
   }
 
-  await req.currentPayment.update(req.body, { fields: constants.FIELDS_TO_UPDATE.PAYMENT.UPDATE });
+  // Only the fields of the request are checked, so that a payment with an old value that would
+  // be refused now can still be edited. The end is always checked: it depends on the start.
+  const fields = constants.FIELDS_TO_UPDATE.PAYMENT.UPDATE.filter(
+    (field) => field === "expires" || req.body[field] !== undefined,
+  );
+  await req.currentPayment.update(req.body, { fields });
   await req.currentPayment.reload();
   return res.json({
     success: true,

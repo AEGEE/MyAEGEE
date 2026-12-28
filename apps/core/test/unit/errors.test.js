@@ -60,6 +60,25 @@ describe("Errors", () => {
       });
     });
 
+    test("should not answer with the message of an error of JavaScript in a validator", () => {
+      const res = makeResponse();
+      const items = [new TypeError("Cannot convert object"), new RangeError("Call stack")].map(
+        (original) => Object.assign(validationErrorItem(original.message, "name"), { original }),
+      );
+      const err = new Sequelize.ValidationError("Validation error", [
+        validationErrorItem("Name should be a text.", "name"),
+        ...items,
+      ]);
+
+      errors.makeError(res, 422, err);
+
+      expect(res.body.errors.name).toEqual([
+        "Name should be a text.",
+        "The value is not valid.",
+        "The value is not valid.",
+      ]);
+    });
+
     test("should answer with the messages of a unique constraint error, per field", () => {
       const res = makeResponse();
       const err = new Sequelize.UniqueConstraintError({

@@ -26,8 +26,8 @@ describe("Request bodies", () => {
     });
 
   // For the sweeps that send whatever a client should not send. The server takes some of it
-  // (a list with one id counts as that id), which the request check of the OpenAPI file would
-  // report: that file says what a client should send. The response is still checked.
+  // (a wrong value in a field that the route does not read), which the request check of the
+  // OpenAPI file would report: that file says what a client should send. The response is still checked.
   const sendUnusual = (route, body) =>
     request({
       path: route.path(data),
@@ -288,7 +288,8 @@ describe("Request bodies", () => {
   // A value of the wrong kind is never stored as something else: `true` is no text, and 1 or
   // "true" is no yes. Tried in every field that takes a text, or a yes or no, of every route.
   describe("a value of the wrong kind", () => {
-    const WRONG_TEXTS = [5, 0, true, false, ["abc"], { a: 1 }];
+    // The last one cannot be read as a text: the validators of Sequelize run into a TypeError.
+    const WRONG_TEXTS = [5, 0, true, false, ["abc"], { a: 1 }, { toString: 1, valueOf: 1 }];
     // Fields that the fixtures have, but that the route does not take.
     const IGNORED_FIELDS = {
       "POST /signup/:campaign_id": ["primary_email"],
@@ -316,7 +317,7 @@ describe("Request bodies", () => {
           if (
             res.statusCode < 400 ||
             res.statusCode >= 500 ||
-            /is not a function|is not iterable|cannot read/i.test(answer)
+            /is not a function|is not iterable|cannot (read|convert)|call stack/i.test(answer)
           ) {
             wrong.push({ field, value, status: res.statusCode, answer });
           }
@@ -374,16 +375,67 @@ describe("Request bodies", () => {
       expect(res.statusCode).toEqual(200);
     });
 
-    test("POST /bodies/:body_id/payments refuses an amount that cannot be read back", async () => {
+    // The first cannot be read back, and Postgres refuses the others.
+    test.each([
+      ["400 digits", "1".repeat(400)],
+      ["17,000 decimals", `0.${"1".repeat(17_000)}`],
+      ["an exponent", "1e-20000"],
+    ])("POST /bodies/:body_id/payments refuses an amount with %s", async (description, amount) => {
       const payments = route("POST /bodies/:body_id/payments");
-      const amount = "1".repeat(400);
 
-      const res = await send(payments, { ...payments.body(data), amount });
+      const res = await sendUnusual(payments, { ...payments.body(data), amount });
 
       expect(res.statusCode).toEqual(422);
       expect(res.body).toEqual({
         success: false,
-        errors: { amount: ["Amount should be less than 10000000000."] },
+        errors: {
+          amount: ["Amount should have at most 10 digits before the decimal point and 4 after it."],
+        },
+      });
+    });
+
+    test("a list nested 10,000 levels deep answers without an error of JavaScript", async () => {
+      const circles = route("POST /circles");
+      const deep = "[".repeat(10_000) + "]".repeat(10_000);
+
+      const res = await request({
+        path: circles.path(data),
+        method: circles.method,
+        headers: { "X-Auth-Token": data.token.value },
+        rawBody: JSON.stringify({ ...circles.body(data), name: "DEEP" }).replace('"DEEP"', deep),
+        skipRequestCheck: "the test sends a value a client should not send",
+      });
+
+      expect(res.statusCode).toEqual(422);
+      expect(res.body.errors.name).toContain("Name should be a text.");
+      expect(JSON.stringify(res.body)).not.toMatch(/call stack/i);
+    });
+
+    // An amount like this one was stored before there was a limit.
+    test("PUT /bodies/:body_id/payments/:payment_id still saves a payment with an old amount", async () => {
+      await sequelize.query("UPDATE payments SET amount = 50000000000 WHERE id = :id", {
+        replacements: { id: data.payment.id },
+      });
+
+      const res = await send(route("PUT /bodies/:body_id/payments/:payment_id"), {
+        comment: "New",
+      });
+
+      expect(res.statusCode).toEqual(200);
+      expect(res.body.data).toEqual(
+        expect.objectContaining({ comment: "New", amount: 50_000_000_000 }),
+      );
+    });
+
+    test("PUT /bodies/:body_id/payments/:payment_id still compares a new start with the end", async () => {
+      const res = await send(route("PUT /bodies/:body_id/payments/:payment_id"), {
+        starts: "2999-01-01",
+      });
+
+      expect(res.statusCode).toEqual(422);
+      expect(res.body).toEqual({
+        success: false,
+        errors: { expires: ["Expiration date should be after the start date."] },
       });
     });
 

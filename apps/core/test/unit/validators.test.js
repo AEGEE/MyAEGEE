@@ -129,18 +129,25 @@ describe("Validators", () => {
     const isNumber = validators.isNumber("Amount");
 
     // Whether a text is a number is for `isDecimal` to judge.
-    test.each([0, 12.5, "12.50", 9_999_999_999, "abc", ""])("should accept %j", (value) => {
-      expect(() => isNumber(value)).not.toThrow();
-    });
+    test.each([0, 12.5, -5, "12.50", "+5", ".5", 9_999_999_999, "0.1234", "abc", "", " "])(
+      "should accept %j",
+      (value) => {
+        expect(() => isNumber(value)).not.toThrow();
+      },
+    );
 
     test.each([true, [10], {}])("should refuse %j, which is not a number", (value) => {
       expect(() => isNumber(value)).toThrow(new Error("Amount should be a number."));
     });
 
-    test.each([10_000_000_000, 1e300, "1".repeat(400)])(
-      "should refuse %j, a too large one",
+    test.each([10_000_000_000, 1e300, 0.12345, "1e-20000", "1".repeat(400)])(
+      "should refuse %j, which has too many digits",
       (value) => {
-        expect(() => isNumber(value)).toThrow(new Error("Amount should be less than 10000000000."));
+        expect(() => isNumber(value)).toThrow(
+          new Error(
+            "Amount should have at most 10 digits before the decimal point and 4 after it.",
+          ),
+        );
       },
     );
   });
@@ -205,6 +212,16 @@ describe("Validators", () => {
 
       expect(await getMessages(model, { active: "on" })).toEqual([]);
       expect(await getMessages(model, { active: "true" })).toEqual(["Active should be valid."]);
+    });
+
+    test("should leave out the columns that Sequelize fills in, which stay read-only", () => {
+      const model = sequelize.define("typed", {}, { createdAt: "created_at", updatedAt: false });
+      validators.addTypeValidators(model);
+
+      const row = model.build({ created_at: new Date("2020-01-01") }, { isNewRecord: false });
+      row.set({ created_at: new Date("1990-01-01") });
+
+      expect(row.changed("created_at")).toEqual(false);
     });
 
     test("should leave out a field that has no column", () => {
