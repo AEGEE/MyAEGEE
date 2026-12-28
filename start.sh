@@ -94,7 +94,7 @@ if ( $notraefik ); then
   echo "[Start script] ##### MyAEGEE is starting on http://localhost:${FRONTEND_PORT:-8083} (the first start installs the frontend's dependencies, follow it with: ./helper.sh --monitor frontend)"
 elif ( $novagrant ); then
   check_etc_hosts "127.0.0.1" "localhost"
-  edit_env 's/appserver/localhost/'
+  set_env_var BASE_URL localhost
   set_env_var MYAEGEE_GATEWAY caddy
   # Also keeps later `make` calls on the host working.
   set_env_var MYAEGEE_SKIP_GUEST_CHECK true
