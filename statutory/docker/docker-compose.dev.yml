@@ -5,8 +5,8 @@ services:
       postgres-statutory:
         condition: service_healthy
     build:
-      context: ./${PATH_STATUTORY}/..
-      dockerfile: ./docker/statutory/Dockerfile
+      context: ./${PATH_STATUTORY}/../..
+      dockerfile: ./statutory/docker/statutory/Dockerfile
     image: aegee/statutory:dev
     command: "sh -c 'sh /usr/app/scripts/bootstrap.sh && npm run nodemon-start | bunyan'"
     volumes:

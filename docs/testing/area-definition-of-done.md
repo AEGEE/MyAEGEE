@@ -34,7 +34,7 @@ description.
 ## Accessibility
 
 - [ ] `e2e/ui/support/a11y/<area>.json` is not higher for any page than on `stable`, and lower
-      where the markup fixes helped: `npm run a11y:lower` was run and
+      where the markup fixes helped: `pnpm run a11y:lower` was run and
       `node scripts/a11y-baseline.ts check-stale` is green ([accessibility.md](accessibility.md)).
 
 ## Real stack
@@ -43,7 +43,7 @@ description.
       services.
 - [ ] `e2e/tests/<area>-contract.spec.ts` (or `<area>-<part>-contract.spec.ts` for an area that
       splits its factories) compares every new factory with the real answer
-      (`npm run lint` fails for a factory without one). Every field is compared with a value on
+      (`pnpm run lint` fails for a factory without one). Every field is compared with a value on
       both sides, or listed in `gaps` with the reason nobody can fill it.
 
 ## CI

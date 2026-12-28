@@ -78,7 +78,7 @@ const checkStale = (): void => {
     if (problems.length) {
         console.error(`The accessibility baseline is out of date (${problems.length}):`);
         for (const problem of problems) console.error(`  ${problem}`);
-        console.error('\nPages got better: lock that in with `npm run a11y:lower` in e2e/ after an axe run (`npx playwright test -c playwright.ui.config.ts --grep @a11y`), and commit the changed files.');
+        console.error('\nPages got better: lock that in with `pnpm run a11y:lower` in e2e/ after an axe run (`pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y`), and commit the changed files.');
         process.exit(1);
     }
     const { pages, elements } = total(baselines);

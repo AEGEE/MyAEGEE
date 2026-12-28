@@ -1,10 +1,11 @@
 // What counts as weakening the coverage gate, what accepts it, and which reasons are refused.
-// Run: node --test scripts/   (part of `npm run lint`)
+// Run: node --test scripts/   (part of `pnpm run lint`)
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { AREA_CONFIG_PATH, compareWithBase, resolveBase, type ConfigCheck, type Git, type Tree } from './coverage-gate.ts';
+import { AREA_CONFIG_PATH, areaOfFile, compareWithBase, resolveBase, type ConfigCheck, type Git, type Tree } from './coverage-gate.ts';
 import { reasonProblem } from './reason.ts';
+import { repositoryPath } from './check-ignores.ts';
 
 type Files = Record<string, string>;
 
@@ -39,6 +40,11 @@ const compare = (base: Files, head: Files): ConfigCheck => {
 };
 
 describe('the gate against its base', () => {
+    test('working tree paths use git separators on every platform', () => {
+        assert.equal(repositoryPath('frontend\\src\\views\\events\\Single.vue'), SINGLE);
+        assert.equal(repositoryPath(SINGLE), SINGLE);
+        assert.equal(areaOfFile('views\\events\\Single.vue'), 'events');
+    });
     test('nothing changed: nothing to say', () => {
         const files = { ...area('events', 'enforced', [CANCELLED]), ...area('core', 'pending'), ...thresholds(), ...source(SINGLE, 1) };
         assert.deepEqual(compare(files, files), { lines: [], problems: [] });

@@ -5,8 +5,8 @@ services:
             postgres-events:
                 condition: service_healthy
         build:
-            context: ./${PATH_EVENTS}/..
-            dockerfile: ./docker/events/Dockerfile
+            context: ./${PATH_EVENTS}/../..
+            dockerfile: ./events/docker/events/Dockerfile
         image: aegee/events:dev
         command: "sh -c 'sh /usr/app/scripts/bootstrap.sh && npm run nodemon-start | bunyan'"
         volumes:

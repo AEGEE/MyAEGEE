@@ -10,7 +10,7 @@ The network module of MyAEGEE is responsible for the network history and network
 ## Contributing
 
 If you want to contribute, keep in mind these points:
-- consider following the code style (run `npm run lint` to check if your changes matches the code style)
+- consider following the code style (run `pnpm run lint` to check if your changes matches the code style)
 - if you are implementing new features, consider writing tests for them
 - if you are changing existing stuff, consider not breaking the tests :D
 

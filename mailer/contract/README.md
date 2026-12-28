@@ -39,7 +39,7 @@ In one pull request:
    `dispatcher/templates/`.
 2. Add or change its entry in `mail-templates.json`: description, senders, the parameter
    schema and an example per sender file. Take the example from what the service really
-   sends: run the service's tests with `MAIL_CONTRACT_CAPTURE=/tmp/mails npm run test:ci`,
+   sends: run the service's tests with `MAIL_CONTRACT_CAPTURE=/tmp/mails pnpm run test:ci`,
    which writes the first three mails per template and test file to that directory, and
    replace personal data and trim long records.
 3. Send it from the service with a literal template name (`template: 'name.html'`).

@@ -163,7 +163,7 @@ describe('unexercised (documented but never exercised)', () => {
         const dir = tmpDir('cli');
         fs.copyFileSync(path.join(FIXTURES, 'openapi.yaml'), path.join(dir, 'openapi.yaml'));
         fs.copyFileSync(REQUIRE_FROM, path.join(dir, 'package.json'));
-        fs.symlinkSync(path.join(path.dirname(REQUIRE_FROM), '..', 'node_modules'), path.join(dir, 'node_modules'));
+        fs.symlinkSync(path.join(path.dirname(REQUIRE_FROM), '..', 'node_modules'), path.join(dir, 'node_modules'), 'junction');
         const hits = path.join(dir, 'hits.txt');
         fs.writeFileSync(hits, allHits.filter((h) => h !== 'GET /metrics 200').join('\n'));
         const run = spawnSync(process.execPath, [path.join(__dirname, '..', 'unexercised.js'), dir, hits], { encoding: 'utf8' });

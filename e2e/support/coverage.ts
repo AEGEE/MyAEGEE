@@ -4,7 +4,7 @@
 // see frontend/build/coverage-loader.js and scripts/prepare.ts). With E2E_COVERAGE=1 the fixtures
 // below take those counts out of every page and write them to .coverage/raw, one file per
 // worker. They also note which routes the tests opened, in .coverage/routes.
-// `npm run coverage` (scripts/coverage.ts) merges and reports them. Without E2E_COVERAGE=1 the
+// `pnpm run coverage` (scripts/coverage.ts) merges and reports them. Without E2E_COVERAGE=1 the
 // fixtures do nothing.
 //
 // A run starts by removing what an earlier run of the same suite wrote (support/coverage-setup.ts,

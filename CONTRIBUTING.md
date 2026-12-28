@@ -120,7 +120,7 @@ To ship such a change in a module's Docker image, the module needs a release: me
 
 1. Install dependencies (from root):
    ```bash
-   npm install
+   pnpm install
    ```
 
 2. Work in module directory:
@@ -131,8 +131,8 @@ To ship such a change in a module's Docker image, the module needs a release: me
 
 3. Test locally before pushing:
    ```bash
-   npm test
-   npm run lint
+   pnpm test
+   pnpm run lint
    ```
 
    Which kind of test a change needs, and how the frontend is tested (Playwright suites in

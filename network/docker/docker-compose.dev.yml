@@ -5,8 +5,8 @@ services:
       postgres-network:
         condition: service_healthy
     build:
-      context: ./${PATH_NETWORK}/..
-      dockerfile: ./docker/network/Dockerfile
+      context: ./${PATH_NETWORK}/../..
+      dockerfile: ./network/docker/network/Dockerfile
     image: aegee/network:dev
     volumes:
       - ./${PATH_NETWORK}/../config:/usr/app/src/config

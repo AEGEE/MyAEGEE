@@ -67,7 +67,7 @@ Coverage from both suites counts, the real-stack flows included.
 /* istanbul ignore else -- ... */
 ```
 
-`npm run lint` in `e2e/` fails for an ignore comment without a reason (see below for what
+`pnpm run lint` in `e2e/` fails for an ignore comment without a reason (see below for what
 counts as one), for one written as a `//` comment or outside `<script>`, and for
 `istanbul ignore file`, `c8 ignore` and `v8 ignore`. The coverage summary lists every
 ignore comment with its place, so a reviewer sees them all.
@@ -89,7 +89,7 @@ template changes.
 
 A reason has at least four words and 20 characters of its own (repeating the condition doesn't
 count) and is not a placeholder: `todo`, `tbd`, `n/a`, "hard to test", "see above" and the like
-are refused, for ignore comments (`npm run lint`), template exceptions and accepted downgrades
+are refused, for ignore comments (`pnpm run lint`), template exceptions and accepted downgrades
 (the gate), and for the `optional` of a handler of the API mock (when the test runs). That only
 stops entries nobody meant to be read. A good reason says why no test
 can reach the code: a browser feature the test browser lacks, a defensive branch for something
@@ -104,7 +104,7 @@ the pages a test visits; nothing has to be annotated.
 ## The gate can't get weaker unnoticed
 
 `node scripts/coverage.ts gate` (and `gate-config`, which needs no coverage data and is part of
-`npm run lint`) compares the gate's own files with a base: in CI the merge base with
+`pnpm run lint`) compares the gate's own files with a base: in CI the merge base with
 `origin/stable`, on `stable` the commit before, or `--base <commit>`. It fails when
 
 - an area that was `enforced` is `pending` again or lost its file,
@@ -213,12 +213,12 @@ for `after_n_builds`.
 
 ```sh
 cd e2e
-npm run setup:frontend                              # the instrumented build
-E2E_COVERAGE=1 npm run test:mocked
-E2E_COVERAGE=1 npm test                             # optional: the real stack counts too
-npm run coverage                                    # merge and report
-npm run coverage:gate
-npm run coverage:gate-config                        # the gate's own files only, no coverage data needed
+pnpm run setup:frontend                              # the instrumented build
+E2E_COVERAGE=1 pnpm run test:mocked
+E2E_COVERAGE=1 pnpm test                             # optional: the real stack counts too
+pnpm run coverage                                    # merge and report
+pnpm run coverage:gate
+pnpm run coverage:gate-config                        # the gate's own files only, no coverage data needed
 ```
 
 - `e2e/.coverage/summary.md`: the table per area that the commands also print.
@@ -230,7 +230,7 @@ Without `E2E_COVERAGE=1` nothing is collected. With it, a run first removes what
 run of the same suite wrote (and says so), so the report is about the last mocked run and the
 last real-stack run, never about a sum of runs nobody remembers. To add up several partial
 runs on purpose (one area at a time, say), set `E2E_COVERAGE_KEEP=1` on all but the first.
-`npm run setup:frontend` removes everything: data of another build can't be merged anyway.
+`pnpm run setup:frontend` removes everything: data of another build can't be merged anyway.
 
 A test that fails or runs into its timeout still hands over what it covered: the counters are
 read from its pages when the test is torn down. What is lost is the data of a worker that
@@ -240,8 +240,8 @@ happens is red anyway; don't read coverage numbers from a red run.
 For one area while writing its specs:
 
 ```sh
-E2E_COVERAGE=1 npx playwright test -c playwright.ui.config.ts ui/events --project=vue
-npm run coverage
+E2E_COVERAGE=1 pnpm exec playwright test -c playwright.ui.config.ts ui/events --project=vue
+pnpm run coverage
 ```
 
 ## How it works

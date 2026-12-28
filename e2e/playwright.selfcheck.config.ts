@@ -2,7 +2,7 @@
 // ui/harness/self-check.spec.ts says (most of them have to fail, for a given reason). That spec
 // starts this config as a run of its own and reads the result, so the checks are part of the
 // mocked-API suite and nothing runs this file by hand. To look at one case while changing it:
-//   npx playwright test -c playwright.selfcheck.config.ts --reporter=list
+//   pnpm exec playwright test -c playwright.selfcheck.config.ts --reporter=list
 import { defineConfig } from '@playwright/test';
 
 import base from './playwright.ui.config.ts';

@@ -80,7 +80,7 @@ const checked = new Map<string, Checked>();
 const within = (path: string, parent: string): boolean => path === parent || path.startsWith(`${parent}.`) || path.startsWith(`${parent}[`);
 
 // Every field the factory builds has to exist in the real response with the same type; the
-// real response may have more fields. `name` is the factory's export name: `npm run lint`
+// real response may have more fields. `name` is the factory's export name: `pnpm run lint`
 // (scripts/check-factory-contracts.ts) looks for `expectShape('<name>'` to see that every
 // factory is checked. Give both sides real values: a field that is null or an empty list on
 // one side is not compared, and has to be compared by another call in the same test or be

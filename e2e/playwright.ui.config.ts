@@ -9,7 +9,7 @@
 //   self-check  the suite's check of its own safety nets (ui/harness/self-check.spec.ts), which
 //               runs the tests of ui/harness/must-fail/ once and has no viewport of its own.
 //
-// Build the frontend first: `npm run setup:frontend` (or `npm run setup`, which also does the
+// Build the frontend first: `pnpm run setup:frontend` (or `pnpm run setup`, which also does the
 // databases of the real stack).
 import { defineConfig, devices } from '@playwright/test';
 

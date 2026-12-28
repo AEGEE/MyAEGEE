@@ -1,5 +1,5 @@
 // A run with E2E_COVERAGE=1 starts without the coverage files of earlier runs of its suite.
-// Run: node --test scripts/   (part of `npm run lint`)
+// Run: node --test scripts/   (part of `pnpm run lint`)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';

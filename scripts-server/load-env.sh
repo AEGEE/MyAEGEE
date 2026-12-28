@@ -5,7 +5,7 @@
 # the old `export $(grep -v '^#' FILE | xargs -d '\n')`, except that a value
 # with spaces (SMTP_NAME) stays whole, and it only needs bash 3.2 and no GNU
 # tools, so it also works on macOS.
-# Values are taken as written: quotes are kept and `$` isn't expanded. Dropped,
+# Values are taken as written except Compose-escaped dollars in Caddy hashes. Dropped,
 # as before: surrounding whitespace, a trailing CR, a leading `export ` and an
 # inline ` # comment` after an unquoted value.
 load_env ()
@@ -23,6 +23,10 @@ load_env ()
         fi
         value="${value#"${value%%[![:space:]]*}"}"
         value="${value%"${value##*[![:space:]]}"}"
+        # Compose unescapes $$ in .env files; exported hashes must match.
+        case "${name}" in
+            PW_TRAEFIK|METRICS_CREDENTIALS) value=${value//\$\$/\$} ;;
+        esac
         export "${name}=${value}"
     done < "${1}"
 }

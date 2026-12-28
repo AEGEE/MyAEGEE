@@ -36,9 +36,9 @@ if (!frontendOnly) {
     for (const service of services) {
         const cwd = path.join(root, service);
         const extraEnv = serviceEnv(service);
-        run('npx sequelize db:drop', cwd, { ignoreErrors: true, extraEnv });
-        run('npx sequelize db:create', cwd, { extraEnv });
-        run('npx sequelize db:migrate', cwd, { extraEnv });
+        run('pnpm exec sequelize db:drop', cwd, { ignoreErrors: true, extraEnv });
+        run('pnpm exec sequelize db:create', cwd, { extraEnv });
+        run('pnpm exec sequelize db:migrate', cwd, { extraEnv });
     }
 
     fs.rmSync(path.join(root, 'core/state/.seed-executed-e2e'), { force: true });
@@ -69,5 +69,5 @@ if (!skipFrontend) {
 
     // vue-cli keeps an existing NODE_ENV, so set it explicitly to get the production build.
     env.NODE_ENV = 'production';
-    run(`npx vue-cli-service build --dest ${path.join(root, 'e2e/.frontend-dist')}`, path.join(root, 'frontend'));
+    run(`pnpm exec vue-cli-service build --dest ${path.join(root, 'e2e/.frontend-dist')}`, path.join(root, 'frontend'));
 }

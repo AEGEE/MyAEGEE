@@ -400,7 +400,7 @@ export const test = base.extend<{ api: Api; otherAntenna: TestAntenna; contractC
 });
 
 // Details for a test that only checks behaviour of one module and belongs in that module's tests
-// (see "Scope" in the README). `npx playwright test --list --grep @move-to-module` lists them.
+// (see "Scope" in the README). `pnpm exec playwright test --list --grep @move-to-module` lists them.
 export const moveToModule = (module: string, note: string) => ({
     tag: '@move-to-module',
     annotation: { type: 'move-to-module', description: `${module}: ${note}` }

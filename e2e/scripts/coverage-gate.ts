@@ -18,7 +18,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { ignoredCode } from './check-ignores.ts';
+import { ignoredCode, repositoryPath } from './check-ignores.ts';
 import { reasonProblem } from './reason.ts';
 
 export const DEFAULT_BRANCH = 'stable';
@@ -39,7 +39,7 @@ export type Thresholds = Record<GatedMetric, number>;
 export const squash = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 // views/<area>/… belongs to that area, everything else in frontend/src to the shell.
-export const areaOfFile = (name: string): string => name.match(/^views\/([^/]+)\//)?.[1] ?? 'shell';
+export const areaOfFile = (name: string): string => repositoryPath(name).match(/^views\/([^/]+)\//)?.[1] ?? 'shell';
 
 // ---------------------------------------------------------------------------------------------
 // what the gate is made of, in the working tree or at a commit

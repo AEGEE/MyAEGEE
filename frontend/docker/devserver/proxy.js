@@ -1,7 +1,7 @@
 // Routing for the dev server when the stack runs without Traefik
 // (MYAEGEE_GATEWAY=devserver). It mirrors the Traefik labels in each service's
 // docker/docker-compose.yml: the prefix is stripped and the request goes to the
-// container on the OMS network. Keep the two in sync when routes change.
+// container on the myaegee network. Keep the two in sync when routes change.
 //
 // Differences from Traefik, on purpose for local development:
 // - /api/<service>/metrics needs no basic auth;

@@ -13,9 +13,9 @@ service's existing jest tests prove that it is right:
 | Request check | A JSON request body that the server accepted (2xx) but the spec rejects, or that went to an operation that documents no request body. It judges the body the test's helper hands it, not the bytes sent ("What the check sees", below); path and query parameters are not checked | Same |
 | Route parity | A route in `lib/server.js` that the spec lacks, a spec operation that Express does not register, or a mount the recorder cannot see into | `test/unit/openapi-routes.test.js` in the service |
 | Never exercised | A documented `(operation, status)` that no test produced, or an `x-untested` exemption for one that a test did produce | The service's `<service>-coverage` CI job |
-| Lint | Invalid OpenAPI, an operation without `summary`, `operationId` or `x-permission`, unused components | `openapi` CI job (`npx redocly lint`) |
-| Generated types | `packages/api-types/<service>.ts` out of date | `openapi` CI job (`npm run openapi:types:check`: generates the types and fails on any difference to the committed files; `openapi-typescript --check` cannot be used, because it stops at the first API in `redocly.yaml` that is up to date) |
-| Coverage ratchet | Coverage of all CI shards together below the numbers in `<service>/package.json` | The service's `<service>-coverage` CI job, and a local unsharded `npm run test:ci` |
+| Lint | Invalid OpenAPI, an operation without `summary`, `operationId` or `x-permission`, unused components | `openapi` CI job (`pnpm exec redocly lint`) |
+| Generated types | `packages/api-types/<service>.ts` out of date | `openapi` CI job (`pnpm run openapi:types:check`: generates the types and fails on any difference to the committed files; `openapi-typescript --check` cannot be used, because it stops at the first API in `redocly.yaml` that is up to date) |
+| Coverage ratchet | Coverage of all CI shards together below the numbers in `<service>/package.json` | The service's `<service>-coverage` CI job, and a local unsharded `pnpm run test:ci` |
 | Ratchet lowered | A pull request that lowers those numbers without an approved `Coverage-lowered` trailer | `openapi` CI job (`check-coverage-lowered.js`, all six services, the mailer and the dispatcher) |
 
 The helpers live in [`packages/backend-test-utils/`](../../packages/backend-test-utils/). They
@@ -133,7 +133,7 @@ Rules:
 Redocly cannot check these, so `packages/backend-test-utils/spec-lint.js` does. The response
 check runs it when it loads the spec (every test then fails with the list until the spec is
 fixed), and the `openapi` CI job runs it on every spec in `redocly.yaml`
-(`node packages/backend-test-utils/spec-lint.js`, or `npm run openapi:lint` at the root). Each
+(`node packages/backend-test-utils/spec-lint.js`, or `pnpm run openapi:lint` at the root). Each
 problem names the operation, the status and the JSON pointer of the schema:
 
 ```text
@@ -189,7 +189,7 @@ yet may refer to `$ref: '#/components/schemas/Todo'`, with
 methods and statuses are still checked; only those bodies are open.
 
 - Local test runs accept `Todo` only with `OPENAPI_ALLOW_TODO=1` in the environment:
-  `OPENAPI_ALLOW_TODO=1 npm run test:ci`. Without it, loading the spec fails on every reference
+  `OPENAPI_ALLOW_TODO=1 pnpm run test:ci`. Without it, loading the spec fails on every reference
   (`refers to the Todo placeholder; write the real schema`) and on the component itself
   (`the placeholder must be gone before the pull request is ready`).
 - CI never sets the flag, and `spec-lint.js` in the `openapi` job ignores it. So while `Todo`
@@ -351,7 +351,7 @@ The pull request that writes a service's spec does all of this in one go:
          output: ./packages/api-types/<service>.ts
    ```
 
-   then `npx openapi-typescript` at the root, and commit `packages/api-types/<service>.ts`.
+   then `pnpm exec openapi-typescript` at the root, and commit `packages/api-types/<service>.ts`.
 3. The hook in `test/scripts/helpers.js`:
 
    ```js
@@ -428,7 +428,7 @@ The pull request that writes a service's spec does all of this in one go:
      is that router's middleware and is fine. A handler that answers requests and shares its
      prefix with a router is not detected; register routes on routers.
 
-   HEAD is ignored. The route test is in `test/unit`: `npm test` and `npm run test:ci` both run
+   HEAD is ignored. The route test is in `test/unit`: `pnpm test` and `pnpm run test:ci` both run
    it, with every other test of the service.
 5. `skipOpenApi: '<reason>'` on the not-found handler tests.
 6. The coverage ratchet in `package.json` and the CI changes below.
@@ -568,7 +568,7 @@ from an earlier local run can never hide a response that no test produces any mo
 
 - The numbers live in `<service>/package.json`, `jest.coverageThreshold.global`, all four
   metrics to one decimal: `{"statements": 98.5, "branches": 92.9, "functions": 100, "lines": 98.7}`.
-  A local unsharded `npm run test:ci` enforces them with jest's own check.
+  A local unsharded `pnpm run test:ci` enforces them with jest's own check.
 - CI shards each service's tests over several containers, and one shard alone never reaches
   the service's numbers. So each shard runs with `--coverageThreshold='{}'`, which turns
   jest's check off, and keeps its `coverage/coverage-final.json`. A follow-up job merges the
@@ -624,7 +624,7 @@ threshold override and the workspace:
             mkdir -p ~/shard
             TEST=$(circleci tests glob "test/**/*.test.js" | circleci tests split --split-by=timings)
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci $TEST -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci $TEST \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
       - persist_to_workspace:
@@ -641,10 +641,12 @@ A new `<service>-coverage` job goes directly after it and joins the same workflo
       - image: cimg/node:26.13.1
     steps:
       - checkout
+      - node/install-pnpm:
+          version: "12.28.0"
       - node/install-packages:
-          pkg-manager: npm
-          app-dir: ~/project/<service>
-          override-ci-command: npm ci --legacy-peer-deps
+          pkg-manager: pnpm
+          app-dir: ~/project
+          override-ci-command: pnpm install --frozen-lockfile
       - attach_workspace:
           at: ~/shard
       - run: node packages/backend-test-utils/check-coverage.js <service> --expect <parallelism> ~/shard/coverage-*.json
@@ -665,7 +667,7 @@ step (discounts) passes no file list, so the jest options follow `--` directly:
           command: |
             mkdir -p ~/shard
             OPENAPI_HITS_FILE=$HOME/shard/openapi-hits-$CIRCLE_NODE_INDEX.txt \
-            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest npm run test:ci -- \
+            JEST_JUNIT_OUTPUT_DIR=$HOME/reports/jest pnpm run test:ci \
               --reporters=default --reporters=jest-junit --coverageThreshold='{}'
             cp coverage/coverage-final.json ~/shard/coverage-$CIRCLE_NODE_INDEX.json
 ```
@@ -689,16 +691,16 @@ prints the expected value.
 From a service directory, against any Postgres:
 
 ```sh
-DB_PORT=5432 DB_USERNAME=postgres npm run test:ci
+DB_PORT=5432 DB_USERNAME=postgres pnpm run test:ci
 ```
 
 - `DB_USERNAME` (default `postgres`) is the database user. The services used to read
   `USERNAME`, which many desktops export as the login name.
 - `TEST_PORT` (default 8085) is the port the test server listens on, so two services' suites
-  can run side by side: `TEST_PORT=58085 npm run test:ci` in one, `TEST_PORT=58086` in the
+  can run side by side: `TEST_PORT=58085 pnpm run test:ci` in one, `TEST_PORT=58086` in the
   other. Two runs of the same service also need separate databases (separate Postgres
   instances), because each run drops and recreates `<service>-testing`.
-- `OPENAPI_HITS_FILE=/tmp/hits.txt npm run test:ci`, then
+- `OPENAPI_HITS_FILE=/tmp/hits.txt pnpm run test:ci`, then
   `node packages/backend-test-utils/unexercised.js <service> /tmp/hits.txt` from the root,
   shows the untested responses before CI does. The run starts the file afresh, so run the
   whole suite: hits from a run of one test file replace those of the last full run.
@@ -708,24 +710,24 @@ DB_PORT=5432 DB_USERNAME=postgres npm run test:ci
 At the repository root, after a full install or the one the `openapi` CI job makes:
 
 ```sh
-npm ci --legacy-peer-deps --workspace core --workspace e2e --include-workspace-root
+pnpm install --frozen-lockfile
 ```
 
 | Command | What |
 |---|---|
-| `npm run openapi:lint` | `redocly lint` and `spec-lint.js`, every spec in `redocly.yaml` |
-| `npx redocly lint` | Redocly's lint alone, the `openapi` job's first step |
+| `pnpm run openapi:lint` | `redocly lint` and `spec-lint.js`, every spec in `redocly.yaml` |
+| `pnpm exec redocly lint` | Redocly's lint alone, the `openapi` job's first step |
 | `node packages/backend-test-utils/spec-lint.js [<file>…]` | The spec conventions alone: every spec in `redocly.yaml`, or the files given |
-| `npm run openapi:types` | Regenerates `packages/api-types/` |
-| `npm run openapi:types:check` | Regenerates them and fails on any difference to the committed files, as in CI |
-| `npm run openapi:check` | Both lints, the stale-types check and the helpers' unit tests, as in CI |
+| `pnpm run openapi:types` | Regenerates `packages/api-types/` |
+| `pnpm run openapi:types:check` | Regenerates them and fails on any difference to the committed files, as in CI |
+| `pnpm run openapi:check` | Both lints, the stale-types check and the helpers' unit tests, as in CI |
 | `node --test 'packages/backend-test-utils/test/*.test.js'` | The helpers' unit tests |
-| `npx eslint packages/backend-test-utils` | The helpers' lint |
+| `pnpm exec eslint packages/backend-test-utils` | The helpers' lint |
 | `uvx yamllint -d .yamllint.yml .` | The `yamllint` job, every YAML file in the repository. Without `uv`: `pip install yamllint`, then `yamllint -d .yamllint.yml .`, as the job does |
 
 CI runs Node 26. On Node 24, `node --test <directory>` takes the directory for a module and
 fails with `Cannot find module '…/test'`; give it the quoted glob above, which node expands
-itself. `npm run openapi:check` and the `openapi` CI job use the directory form, so on Node 24
+itself. `pnpm run openapi:check` and the `openapi` CI job use the directory form, so on Node 24
 the last step of `openapi:check` fails before it runs a test; run the glob instead.
 
 ## GitHub Actions (draft migration)

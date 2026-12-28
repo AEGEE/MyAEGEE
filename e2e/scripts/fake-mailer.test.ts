@@ -1,7 +1,7 @@
 // The fake mailer of the real-stack suite (support/fake-mailer.ts) answers like the real mailer:
 // 404 for a template the mail contract doesn't list, 422 for a mail that breaks the contract,
 // 200 otherwise, and keeps what it refused for the `mailContract` fixture.
-// Run: node --test scripts/*.test.ts   (part of `npm run lint`)
+// Run: node --test scripts/*.test.ts   (part of `pnpm run lint`)
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import type http from 'node:http';

@@ -5,8 +5,8 @@ services:
       postgres-discounts:
         condition: service_healthy
     build:
-      context: ./${PATH_DISCOUNTS}/..
-      dockerfile: ./docker/discounts/Dockerfile
+      context: ./${PATH_DISCOUNTS}/../..
+      dockerfile: ./discounts/docker/discounts/Dockerfile
     image: aegee/discounts:dev
     volumes:
       - ./${PATH_DISCOUNTS}/../config:/usr/app/src/config

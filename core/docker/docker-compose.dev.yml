@@ -6,8 +6,8 @@ services:
       postgres-core:
         condition: service_healthy
     build:
-      context: ./${PATH_CORE}/..
-      dockerfile: ./docker/core/Dockerfile
+      context: ./${PATH_CORE}/../..
+      dockerfile: ./core/docker/core/Dockerfile
     image: aegee/core:dev
     command: "sh -c 'sh /usr/app/scripts/bootstrap.sh && npm run nodemon-start | bunyan'"
     volumes:

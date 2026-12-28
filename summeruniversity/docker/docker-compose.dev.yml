@@ -5,8 +5,8 @@ services:
             postgres-summeruniversity:
                 condition: service_healthy
         build:
-            context: ./${PATH_SUMMERUNIVERSITY}/..
-            dockerfile: ./docker/summeruniversity/Dockerfile
+            context: ./${PATH_SUMMERUNIVERSITY}/../..
+            dockerfile: ./summeruniversity/docker/summeruniversity/Dockerfile
         image: aegee/summeruniversity:dev
         command: "sh -c 'sh /usr/app/scripts/bootstrap.sh && npm run nodemon-start | bunyan'"
         volumes:

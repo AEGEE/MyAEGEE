@@ -4,7 +4,7 @@
 // The coverage ratchet. Merges the per-shard istanbul reports (CI runs each shard with
 // --coverageThreshold='{}', because one shard alone never reaches the service's numbers)
 // and checks the merged report against <service>/package.json jest.coverageThreshold.global,
-// the same numbers an unsharded local `npm run test:ci` enforces.
+// the same numbers an unsharded local `pnpm run test:ci` enforces.
 // --expect <n> fails when fewer than n reports are given, so a lost shard cannot pass.
 
 const fs = require('node:fs');

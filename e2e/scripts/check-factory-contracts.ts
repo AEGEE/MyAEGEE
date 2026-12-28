@@ -1,4 +1,4 @@
-// Fails when a mock factory has no contract check. Part of `npm run lint`.
+// Fails when a mock factory has no contract check. Part of `pnpm run lint`.
 //
 // Every function a file in ui/support/factories/ exports builds an entity for the mocked-API
 // suite, and has to be compared with the real service's answer somewhere in

@@ -7,7 +7,7 @@
 // that stops firing, a rule that is switched off for a folder, and a rule that starts to refuse
 // what the suite does on purpose all fail here. See lint/fixtures/README.md.
 //
-// Usage: node --test lint/rules.test.js   (part of `npm run lint`)
+// Usage: node --test lint/rules.test.js   (part of `pnpm run lint`)
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -86,7 +86,7 @@ describe('the lint rules that guard the tests', () => {
         });
     }
 
-    // The fixture above is linted from its text. `npm run lint` in CI is the other way: one run
+    // The fixture above is linted from its text. `pnpm run lint` in CI is the other way: one run
     // over the files on disk (CI=true). A real file with the same mistakes, linted by the
     // command of the `lint` script in that mode, has to be reported too.
     it('a promise nobody waits for is also reported in a file on disk, linted as CI does', () => {
