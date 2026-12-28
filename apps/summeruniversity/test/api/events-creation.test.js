@@ -1,3 +1,4 @@
+/* eslint-disable no-script-url */
 const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
 const mock = require('../scripts/mock-core-registry');
@@ -317,7 +318,6 @@ describe('Events creation', () => {
         ['social_media', { social_media: [{ name: 'Instagram' }] }, 'Every social media entry should have a link.'],
         ['social_media', { social_media: [{ name: '', description: '  ' }] }, 'Every social media entry should have a link.'],
         ['social_media', { social_media: [{ name: '', description: 'www.facebook.com/aegee' }] }, 'The link should be a valid URL starting with http:// or https://.'],
-        // eslint-disable-next-line no-script-url
         ['social_media', { social_media: [{ name: '', description: 'javascript:alert(1)' }] }, 'The link should be a valid URL starting with http:// or https://.'],
         ['social_media', { social_media: [{ name: '', description: 'https://exa mple.org' }] }, 'The link should be a valid URL starting with http:// or https://.'],
         ['social_media', { social_media: [{ name: '', description: 'java\nscript://%0aalert(1)' }] }, 'The link should be a valid URL starting with http:// or https://.'],

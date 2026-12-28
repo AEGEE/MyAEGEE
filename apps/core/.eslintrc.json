@@ -6,6 +6,15 @@
   },
   "extends": "airbnb-base",
   "rules": {
+      "curly": "off",
+      "function-paren-newline": "off",
+      "implicit-arrow-linebreak": "off",
+      "indent": "off",
+      "newline-per-chained-call": "off",
+      "no-confusing-arrow": "off",
+      "no-mixed-operators": "off",
+      "nonblock-statement-body-position": "off",
+      "operator-linebreak": "off",
       "import/no-unresolved": ["error", { "ignore": ["^file-type$"] }],
       "no-underscore-dangle": "off",
       "no-param-reassign": ["error", { "props": false }],
@@ -15,13 +24,11 @@
       "max-len": "off",
       "prefer-template": "off",
       "guard-for-in": "off",
-      "indent": ["error", 4],
       "prefer-destructuring": "off",
       "arrow-body-style": "off",
       "object-curly-newline": "off",
       "no-await-in-loop": "off",
       "no-continue": "off",
-      "consistent-return": "off",
-      "implicit-arrow-linebreak": "off"
+      "consistent-return": "off"
   }
 }

@@ -1,3 +1,4 @@
+/* eslint-disable no-script-url */
 const moment = require('moment');
 const tk = require('timekeeper');
 
@@ -1484,7 +1485,6 @@ describe('Events creation', () => {
             ['a body that is not a number', 'body_id', { body_id: 'abc' }],
             ['null as the body', 'body_id', { body_id: null }],
             ['no questions', 'questions', { questions: [] }],
-            // eslint-disable-next-line no-script-url
             ['a booklet folder that is a script', 'booklet_folder', { booklet_folder: 'javascript:alert(1)' }],
             ['a booklet folder on another protocol', 'booklet_folder', { booklet_folder: 'ftp://example.org/booklet' }],
             ['a booklet folder that is not a link', 'booklet_folder', { booklet_folder: 'not a url' }]
