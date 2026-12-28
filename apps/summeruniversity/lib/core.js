@@ -97,6 +97,11 @@ const fetchApplicationUser = async (user, token) => {
     throw new Error("Error fetching user: " + JSON.stringify(body));
   }
 
+  // Not null: that would mean that core doesn't know the applicant.
+  if (!body.data) {
+    throw new Error("Malformed response when fetching user: " + JSON.stringify(body));
+  }
+
   return body.data;
 };
 
