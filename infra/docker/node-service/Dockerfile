@@ -18,6 +18,7 @@ COPY apps/${APP}/package.json ./apps/${APP}/package.json
 RUN pnpm install --frozen-lockfile --prod --filter-prod "$APP..."
 # Build the libraries that the service uses in production, with their own development dependencies.
 # "^..." is only the dependencies of the service, not the service itself; without any, this does nothing.
+# With one, pnpm also installs the root's development tools. They stay in the builder.
 RUN pnpm install --frozen-lockfile --filter-prod "$APP^..." \
  && pnpm --filter-prod "$APP^..." run --if-present build
 COPY apps/${APP}/ ./apps/${APP}/
