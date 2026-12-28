@@ -425,7 +425,8 @@ Local close-out on 2026-12-20, on Node 26.13.1 with existing Postgres volumes ke
   frontend, mailer, and mail-transfer-agent built. The default stack started.
   Caddy `/` and the service healthchecks returned 200. Core and events seed
   through `../../libs/backend-test-utils/workspace-task.js`, so the images copy
-  that file to `/usr/libs/backend-test-utils/`.
+  that file to `/usr/libs/backend-test-utils/`. (#2544 later moved it to
+  `scripts/`.)
 - Discounts semantic-release dry-run loaded the release plugins and declined to
   publish from `feature/monorepo-phase-3`.
 - Old root folders `discounts/`, `core/`, `events/`, `network/`, `statutory/`,
