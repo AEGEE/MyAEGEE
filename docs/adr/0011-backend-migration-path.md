@@ -20,7 +20,7 @@ Each service has three changes coming: TypeScript, Zod (ADR-0010) and Drizzle (A
 
 ## Options
 
-**Order of the work**
+### Order of the work
 
 | Option                                                              | Upside                                         | Downside                                               |
 | ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------ |
@@ -28,7 +28,7 @@ Each service has three changes coming: TypeScript, Zod (ADR-0010) and Drizzle (A
 | One step at a time across all services                              | Shared tooling built once per step             | Every service is half old, half new for a long time    |
 | **One pilot service through all steps, then the rest step by step** | The pilot shows what the shared libraries need | The pilot takes longer than one step                   |
 
-**What comes before the pilot**
+### What comes before the pilot
 
 | Option                                                          | Upside                                                                                         | Downside                                                |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -36,7 +36,7 @@ Each service has three changes coming: TypeScript, Zod (ADR-0010) and Drizzle (A
 | pnpm and Docker first, folder move later                        | Pilot starts sooner                                                                            | Every path changes again in the middle of the migration |
 | Pilot first, helpers inside the service                         | Fastest start                                                                                  | The pilot doesn't test the helpers as a shared library  |
 
-**How TypeScript runs**
+### How TypeScript runs
 
 | Option                                            | Upside                                                                          | Downside                                                             |
 | ------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |

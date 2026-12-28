@@ -14,14 +14,14 @@ Two policies kept coming up without being written down:
 
 ## Options
 
-**API versioning**
+### API versioning
 
 | Option                                                                               | Upside                   | Downside                                                  |
 | ------------------------------------------------------------------------------------ | ------------------------ | --------------------------------------------------------- |
 | URL versions (`/v1`, `/v2`)                                                          | Old clients keep working | Two versions of routes to keep alive; nobody needs it now |
 | **No URL versions; breaking changes ship with the frontend change, marked as major** | Simple                   | Outside users would have to follow along                  |
 
-**Node version**
+### Node version
 
 | Option                                                 | Upside                                               | Downside                     |
 | ------------------------------------------------------ | ---------------------------------------------------- | ---------------------------- |

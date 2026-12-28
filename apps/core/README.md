@@ -40,7 +40,7 @@ in `headimages` and serves a metadata-free WebP stored alongside it with an extr
 conversion or database migration is needed. A missing or unreadable image leaves the
 logo in place.
 
-## How do I...
+## How do I
 
 - **...run tests?**
 - Just run `pnpm test` in the local folder. Do not forget to have a working Node.js installation and run `pnpm install` from the repository root before running tests. Also you need to have Postgres DB working on localhost (either use Docker image and expose it, or on Mac use Postgres.app)

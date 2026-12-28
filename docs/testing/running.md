@@ -227,5 +227,5 @@ What a GitHub Actions version of these jobs needs:
   services have different numbers of shards. Use Codecov flags with carry-forward per service
   instead, and drop `after_n_builds`.
 
-#2262 is the pull request that moves the checks to GitHub Actions; it predates this workflow,
+Pull request #2262 moves the checks to GitHub Actions; it predates this workflow,
 so these jobs still have to be added there.
