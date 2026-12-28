@@ -8,13 +8,12 @@ export $(shell sed 's/=.*//' .env)
 .PHONY: default init build start bootstrap refresh live_refresh list debug config monitor stop down restart hard_restart \
         nuke_dev clean_docker_dangling_images clean_docker_images clean prune rebuild_frontend rebuild_core \
         rebuild_events rebuild_summeruniversity rebuild_statutory rebuild_discounts rebuild_mailer rebuild_network \
-	    bump backup backup_core backup_events backup_discounts backup_network backup_summeruniversity \
-	    backup_security backup_survey
+	    backup backup_core backup_events backup_discounts backup_network backup_summeruniversity
 
 default:
 	@echo 'Most common options are bootstrap, start, monitor, live_refresh, restart, nuke_dev, clean (cleans untagged/unnamed images)'
 
-init: #check recursive & make secrets, change pw, change .env file
+init: #make secrets, change pw, change .env file
 	./helper.sh -v --init
 
 build: #docker-compose build
@@ -24,10 +23,6 @@ start: #docker-compose up -d
 	./helper.sh --start
 
 bootstrap: init build start
-
-bootstrap_latest: init bump build start
-
-update: bump
 
 refresh:  build
 
@@ -103,12 +98,6 @@ rebuild_network:
 rebuild_summeruniversity:
 	./helper.sh --docker -- up -d --build --force-recreate summeruniversity
 
-bump_and_commit:
-	./helper.sh --bump $(module) #FIXME it is missing something (like variable declaration)
-
-bump:
-	./helper.sh --bumpmodules
-
 # Backups
 backup:
 	./infra/scripts/dump.sh postgres-core postgres-events postgres-statutory postgres-discounts postgres-network postgres-summeruniversity
@@ -130,9 +119,3 @@ backup_network:
 
 backup_summeruniversity:
 	./infra/scripts/dump.sh postgres-summeruniversity
-
-backup_security:
-	./helper.sh --execute maria-bitwarden -- mysqldump -h"localhost" -u"warden" -p"$${PW_BITWARDEN}" bitwarden' > bitwarden_dump.sql.backup-$(shell date +%Y-%m-%dT%H:%M)
-
-backup_survey:
-	./helper.sh --execute postgres-limesurvey -- pg_dump 'postgresql://postgres:$${PW_POSTGRES}@localhost/limesurvey' --inserts > limesurvey.sql.backup-$(shell date +%Y-%m-%dT%H:%M)

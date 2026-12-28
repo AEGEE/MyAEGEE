@@ -4,7 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
-- Amended: 2026-12-06, pin the exact patch; YOURLS removed; "TypeORM" corrected to Drizzle.
+- Amended: 2026-12-06, pin the exact patch; YOURLS removed; "TypeORM" corrected to Drizzle; 2026-12-28, pass-manager removed.
 
 ## Context
 
@@ -26,7 +26,7 @@ For a volunteer org, **one relational database product** (with a current major) 
 
 1. **PostgreSQL is the only RDBMS** for first-party apps and for infra we actively maintain.
 2. Standardize service images on **Postgres 18** (currently `postgres:18.7`, same as CI) as stacks are touched. The same major across apps.
-3. Migrate **pass-manager** to Postgres (Vaultwarden supports it). Done in the monorepo train.
+3. Migrate **pass-manager** to Postgres (Vaultwarden supports it).
 4. **url-shortener / YOURLS**: keep as a **temporary exception**, and keep it **out of the default Compose stack** until we replace it or find a Postgres-friendly shortener.
 5. I propose we do not add new MySQL/MariaDB services under `infra/`.
 
@@ -57,11 +57,11 @@ Consequences of this decision:
 - No new MySQL/MariaDB under `infra/`.
 - YOURLS can stay a temporary non-default exception until replaced.
 - Amended 2026-12-06: the url-shortener (YOURLS) stack is removed from the repo instead. Images pin the exact patch version, bumped by Dependabot.
+- Amended 2026-12-28: the pass-manager stack is removed from the repo instead of moved to Postgres. It was the last MariaDB service here.
 
 ## Related sources
 
 - Per-service Postgres compose services (`postgres:18.7`)
-- `infra/compose/stacks/compose.pass-manager.yml` (Postgres)
 - ADR-0008
 
 ## Open questions for the team
