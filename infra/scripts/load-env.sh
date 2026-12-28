@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sourced by helper.sh and start.sh.
+# Sourced by helper.sh, start.sh and dump.sh.
 #
 # load_env FILE: export every NAME=value line of FILE (a .env). It behaves like
 # the old `export $(grep -v '^#' FILE | xargs -d '\n')`, except that a value

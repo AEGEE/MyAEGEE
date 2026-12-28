@@ -74,10 +74,6 @@
 	}
 }
 
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_PORTAL}{$BASE_URL} {
-	reverse_proxy portal:80
-}
-
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_PORTAINER}{$BASE_URL} {
 	reverse_proxy portainer:9000
 }

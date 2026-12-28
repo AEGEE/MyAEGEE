@@ -8,7 +8,6 @@
     "./routes": "./routes.js",
     "./unmocked-request": "./unmocked-request.js",
     "./jest-global-setup": "./jest-global-setup.js",
-    "./workspace-task": "./workspace-task.js",
     "./spec-lint": "./spec-lint.js",
     "./unexercised": "./unexercised.js",
     "./check-coverage": "./check-coverage.js",
