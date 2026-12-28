@@ -593,6 +593,32 @@ test.describe('Summer University page', () => {
         await expect(page.getByText(/is shown from/)).toHaveCount(0);
     });
 
+    test('the notice about what is held back goes once SUCT unpublishes the SU, without asking for the seasons again', async ({ page, api }) => {
+        let published: SuEventMinimal['published'] = 'full';
+        // The season of the SU is not in the list: the page can't tell from when it is shown.
+        api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2026 })]));
+        api.on('GET summeruniversity /single/:id', () => ({
+            json: ok(suEvent({ url: 'mountains', season: 2027, published, current_publication: 'none', locations: [] }), { permissions: suctPermissions('second approval') })
+        }));
+        api.on('PUT summeruniversity /single/:id/published', ({ body }) => {
+            published = (body as { published: SuEventMinimal['published'] }).published;
+            return { json: { success: true, message: 'Successfully changed publication status' } };
+        });
+        const notice = page.getByText('SUCT has prepared the publication of this event, but others do not see all of it yet.');
+
+        await page.goto('/summeruniversity/mountains');
+        await expect(notice).toBeVisible();
+        await expect.poll(() => api.callsTo('GET summeruniversity /seasons').length).toBe(1);
+        await expect(page.getByText(/is shown from/)).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Unpublish event' }).click();
+        await dialog(page, 'Change status').getByRole('button', { name: 'Change publication' }).click();
+
+        await expect(fact(page, 'Publication status')).toHaveText('None');
+        await expect(notice).toHaveCount(0);
+        expect(api.callsTo('GET summeruniversity /seasons')).toHaveLength(1);
+    });
+
     test('SUCT sees the budget and programme links, also when only one is set', async ({ page, api }) => {
         showSu(api, suEvent({ url: 'mountains', budget: null, locations: [] }), suctPermissions());
 
@@ -733,6 +759,33 @@ test.describe('Summer University page', () => {
         // Counted at once: a retrying matcher would only wait until a toast has gone.
         expect(await toast(page, /Event is not found/).count()).toBe(0);
         await expect(page).toHaveURL('/dashboard');
+    });
+
+    test('a member who leaves while the season loads does not get its late error', async ({ page, api, layout }) => {
+        let release!: () => void;
+        const released = new Promise<void>((resolve) => { release = resolve; });
+        showSu(api, suEvent({ url: 'mountains', published: 'full', current_publication: 'minimal', locations: [] }), suctPermissions('second approval'));
+        api.on('GET summeruniversity /seasons', async () => {
+            await released;
+            return { status: 500, json: { success: false, message: DATABASE_DOWN } };
+        });
+        // The page the member goes to belongs to another area: any answer will do for it.
+        api.fallback(mockEverything);
+        const isLate = (url: string) => new URL(url).pathname.replace(/\/$/, '') === '/api/summeruniversity/seasons';
+        const asked = page.waitForRequest((request) => isLate(request.url()));
+        await page.goto('/summeruniversity/mountains');
+        await asked;
+        await (await openMenu(page, layout)).getByRole('link', { name: 'Dashboard' }).click();
+        await expect(page).toHaveURL('/dashboard');
+
+        const late = page.waitForResponse((response) => isLate(response.url()));
+        release();
+        await late;
+        // Two frames: the page has handled the answer by then.
+        await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+
+        // Counted at once: a retrying matcher would only wait until a toast has gone.
+        expect(await toast(page, /Could not fetch the season/).count()).toBe(0);
     });
 
     test('leaving before the map library has loaded throws nothing', async ({ page, api, layout }) => {
