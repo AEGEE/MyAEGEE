@@ -33,8 +33,9 @@ export const delayMapLibrary = (page: Page, api: ApiMock, delayMs = 2500): Promi
         name.endsWith(".js") &&
         fs.readFileSync(path.join(dir, name), "utf8").includes("must be a String or HTMLElement"),
     );
-  if (!file)
+  if (!file) {
     throw new Error(`No file of the build in ${dir} holds mapbox-gl: build the frontend first`);
+  }
   api.url("GET", `/js/${file}`, {
     body: fs.readFileSync(path.join(dir, file)),
     contentType: "application/javascript",

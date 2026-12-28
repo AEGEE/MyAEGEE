@@ -43,7 +43,7 @@ authenticate()
 
     await close();
   })
-  .catch((err) => {
-    logger.error(`[clear         ]: DB clearing error: ${err}`);
+  .catch((error) => {
+    logger.error(`[clear         ]: DB clearing error: ${error}`);
     process.exit(1);
   });

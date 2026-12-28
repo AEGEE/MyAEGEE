@@ -30,26 +30,34 @@ const ITERATORS = new Set([
 // Whether a loop over `node` runs at least once: a list written out in the file.
 const isFilledList = (node, sourceCode, seen = new Set()) => {
   const list = unwrap(node);
-  if (!list) return false;
-  if (list.type === "ArrayExpression")
+  if (!list) {
+    return false;
+  }
+  if (list.type === "ArrayExpression") {
     return list.elements.some((element) => element && element.type !== "SpreadElement");
+  }
   // [...].entries() and Object.entries({ … }) of such a list
   if (list.type === "CallExpression" && list.callee.type === "MemberExpression") {
-    if (propertyName(list.callee) === "entries" && list.arguments.length === 0)
+    if (propertyName(list.callee) === "entries" && list.arguments.length === 0) {
       return isFilledList(list.callee.object, sourceCode, seen);
+    }
     const object = unwrap(list.arguments[0]);
     return (
       list.callee.object.type === "Identifier" &&
       list.callee.object.name === "Object" &&
       ["entries", "keys", "values"].includes(propertyName(list.callee)) &&
-      !!object &&
+      Boolean(object) &&
       object.type === "ObjectExpression" &&
       object.properties.some((property) => property.type === "Property")
     );
   }
-  if (list.type !== "Identifier") return false;
+  if (list.type !== "Identifier") {
+    return false;
+  }
   const variable = variableOf(sourceCode, list);
-  if (!variable || seen.has(variable) || variable.defs.length !== 1) return false;
+  if (!variable || seen.has(variable) || variable.defs.length !== 1) {
+    return false;
+  }
   seen.add(variable);
   const [def] = variable.defs;
   return (
@@ -105,7 +113,9 @@ module.exports = {
     };
 
     const enter = (node) => {
-      if (isLoopBody(node)) loopStarts();
+      if (isLoopBody(node)) {
+        loopStarts();
+      }
       facts.set(node, {
         asserts: false,
         assertsInLoop: false,
@@ -113,27 +123,40 @@ module.exports = {
         callsInLoop: new Set(),
       });
       stack.push({ fn: node, loops: 0 });
-      if (node.type === "FunctionDeclaration" && node.id) named.set(node.id.name, node);
-      else if (node.parent.type === "VariableDeclarator" && node.parent.id.type === "Identifier")
+      if (node.type === "FunctionDeclaration" && node.id) {
+        named.set(node.id.name, node);
+      } else if (
+        node.parent.type === "VariableDeclarator" &&
+        node.parent.id.type === "Identifier"
+      ) {
         named.set(node.parent.id.name, node);
+      }
     };
     const leave = (node) => {
       stack.pop();
-      if (isLoopBody(node)) loopEnds();
+      if (isLoopBody(node)) {
+        loopEnds();
+      }
     };
 
     // 'always', 'inLoop' (only where a loop may not run) or undefined.
     const asserts = (fn, seen = new Set()) => {
-      if (seen.has(fn)) return undefined;
+      if (seen.has(fn)) {
+        return;
+      }
       seen.add(fn);
       const fact = facts.get(fn);
-      if (!fact) return undefined;
+      if (!fact) {
+        return;
+      }
       const through = (names) =>
         [...names].map((name) =>
           named.has(name) ? asserts(named.get(name), new Set(seen)) : undefined,
         );
       const direct = through(fact.calls);
-      if (fact.asserts || direct.includes("always")) return "always";
+      if (fact.asserts || direct.includes("always")) {
+        return "always";
+      }
       return fact.assertsInLoop ||
         direct.includes("inLoop") ||
         through(fact.callsInLoop).some(Boolean)
@@ -150,10 +173,14 @@ module.exports = {
       "ForInStatement:exit": loopEnds,
       // for (const action of ['View applications', 'Edit event']) always runs.
       ForOfStatement(node) {
-        if (!isFilledList(node.right, context.sourceCode)) loopStarts();
+        if (!isFilledList(node.right, context.sourceCode)) {
+          loopStarts();
+        }
       },
       "ForOfStatement:exit": (node) => {
-        if (!isFilledList(node.right, context.sourceCode)) loopEnds();
+        if (!isFilledList(node.right, context.sourceCode)) {
+          loopEnds();
+        }
       },
     };
 
@@ -177,24 +204,31 @@ module.exports = {
           );
         }
 
-        if (kindOfCall(node) !== "test") return;
-        const last = node.arguments[node.arguments.length - 1];
+        if (kindOfCall(node) !== "test") {
+          return;
+        }
+        const last = node.arguments.at(-1);
         // test('title', async () => { … }) or test('title', aFunctionOfThisFile)
-        if (callbackOf(node)) tests.push({ node, body: () => callbackOf(node) });
-        else if (last && last.type === "Identifier" && node.arguments.length > 1)
+        if (callbackOf(node)) {
+          tests.push({ node, body: () => callbackOf(node) });
+        } else if (last && last.type === "Identifier" && node.arguments.length > 1) {
           tests.push({ node, body: () => named.get(last.name) });
+        }
       },
       "Program:exit": () => {
         for (const { node, body } of tests) {
           const fn = body();
           // A callback from another file can't be looked into.
-          if (!fn || !isFunction(fn)) continue;
+          if (!fn || !isFunction(fn)) {
+            continue;
+          }
           const how = asserts(fn);
-          if (how !== "always")
+          if (how !== "always") {
             context.report({
               node: node.callee,
               messageId: how === "inLoop" ? "onlyInLoop" : "none",
             });
+          }
         }
       },
     };

@@ -156,7 +156,7 @@ const getBodyUsersForPermission = async (permission, bodyId) => {
   });
 
   if (typeof authRequest !== "object") {
-    throw new Error("Malformed response when fetching auth request: " + authRequest);
+    throw new TypeError("Malformed response when fetching auth request: " + authRequest);
   }
 
   if (!authRequest.success) {
@@ -173,7 +173,9 @@ const getBodyUsersForPermission = async (permission, bodyId) => {
   });
 
   if (typeof membersResponse !== "object") {
-    throw new Error("Malformed response when fetching members for permission: " + membersResponse);
+    throw new TypeError(
+      "Malformed response when fetching members for permission: " + membersResponse,
+    );
   }
 
   if (!membersResponse.success) {
@@ -195,7 +197,7 @@ const fetchApplicationUser = async (user) => {
   });
 
   if (typeof authRequest !== "object") {
-    throw new Error("Malformed response when fetching auth request: " + authRequest);
+    throw new TypeError("Malformed response when fetching auth request: " + authRequest);
   }
 
   if (!authRequest.success) {
@@ -209,7 +211,7 @@ const fetchApplicationUser = async (user) => {
   });
 
   if (typeof userResponse !== "object") {
-    throw new Error("Malformed response when fetching user: " + userResponse);
+    throw new TypeError("Malformed response when fetching user: " + userResponse);
   }
 
   if (!userResponse.success) {

@@ -1,7 +1,7 @@
 const helpers = require("../../lib/helpers");
 
 describe("helpers.isNumber", () => {
-  test.each([0, 1, 123, 2147483647, "0", "1", "123", "007", "2147483647"])(
+  test.each([0, 1, 123, 2_147_483_647, "0", "1", "123", "007", "2147483647"])(
     "should accept %p",
     (value) => {
       expect(helpers.isNumber(value)).toEqual(true);
@@ -13,7 +13,7 @@ describe("helpers.isNumber", () => {
     Number.NaN,
     Infinity,
     -1,
-    2147483648,
+    2_147_483_648,
     "",
     "12.5",
     "1e3",
@@ -39,7 +39,7 @@ describe("helpers.isNumber", () => {
 describe("helpers.idValidators", () => {
   const { isId } = helpers.idValidators("Body ID", 1);
 
-  test.each([1, "7", "007", 2147483647, null, undefined])("should accept %p", (value) => {
+  test.each([1, "7", "007", 2_147_483_647, null, undefined])("should accept %p", (value) => {
     expect(() => isId(value)).not.toThrow();
   });
 
@@ -50,7 +50,7 @@ describe("helpers.idValidators", () => {
     },
   );
 
-  test.each([0, -1, "0", 2147483648, "99999999999999999999"])(
+  test.each([0, -1, "0", 2_147_483_648, "99999999999999999999"])(
     "should refuse %p as out of the range",
     (value) => {
       expect(() => isId(value)).toThrow("Body ID should be between 1 and 2147483647.");

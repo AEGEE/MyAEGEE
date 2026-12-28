@@ -193,7 +193,7 @@ describe("User activation", () => {
   });
 
   test.each([
-    ["a number", 12345678],
+    ["a number", 12_345_678],
     ["a list", ["testtest2"]],
     ["an object", { a: "testtest2" }],
     ["a boolean", true],

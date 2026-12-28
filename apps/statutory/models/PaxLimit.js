@@ -88,22 +88,29 @@ const PaxLimit = sequelize.define(
 // default one is there if the body type is not one of described above: noone can apply dy default.
 function defaultLimitForAgora(type) {
   switch (type) {
-    case "partner":
+    case "partner": {
       return new PaxLimit({ delegate: 0, envoy: 3, visitor: 0, observer: 0 });
-    case "antenna":
+    }
+    case "antenna": {
       return new PaxLimit({ delegate: 3, envoy: 0, visitor: 30, observer: 0 });
-    case "contact antenna":
+    }
+    case "contact antenna": {
       return new PaxLimit({ delegate: 0, envoy: 3, visitor: 30, observer: 0 });
-    case "contact":
+    }
+    case "contact": {
       return new PaxLimit({ delegate: 0, envoy: 0, visitor: 0, observer: null });
+    }
     case "working group":
     case "committee":
-    case "project":
+    case "project": {
       return new PaxLimit({ delegate: 0, envoy: 3, visitor: 30, observer: 0 });
-    case "interest group":
+    }
+    case "interest group": {
       return new PaxLimit({ delegate: 0, envoy: 0, visitor: 30, observer: 0 });
-    default:
+    }
+    default: {
       return new PaxLimit({ delegate: 0, envoy: 0, visitor: 0, observer: 0 });
+    }
   }
 }
 
@@ -114,10 +121,12 @@ function defaultLimitForEPM(type) {
   switch (type) {
     case "antenna":
     case "contact antenna":
-    case "contact":
+    case "contact": {
       return new PaxLimit({ delegate: 0, envoy: null, visitor: 0, observer: 0 });
-    default:
+    }
+    default: {
       return new PaxLimit({ delegate: 0, envoy: 0, visitor: 0, observer: 0 });
+    }
   }
 }
 

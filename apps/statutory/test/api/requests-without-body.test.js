@@ -106,7 +106,7 @@ describe("Requests without a body", () => {
     ["PUT", e + "/plenaries/:plenary", 200],
     ["POST", e + "/plenaries/:plenary/attendance/mark", 404],
   ])("%s %s should answer %i", async (method, template, status) => {
-    const path = template.replace(/:(\w+)/g, (match, name) => ids[name]);
+    const path = template.replaceAll(/:(\w+)/g, (match, name) => ids[name]);
 
     const res = await request({
       path,

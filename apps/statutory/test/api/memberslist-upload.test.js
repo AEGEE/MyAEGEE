@@ -582,7 +582,7 @@ describe("Memberslist uploading", () => {
     expect(res.body).toHaveProperty("message");
   });
 
-  test("should fail if the body response is not JSON", async () => {
+  test("should fail if the body response is unsuccessful", async () => {
     mock.mockAll({ body: { unsuccessfulResponse: true } });
 
     const event = await generator.createEvent({
@@ -1382,7 +1382,7 @@ describe("Memberslist uploading", () => {
 
     // A row of the tables below: who, with which extra permissions, when, and the answer.
     const row = (verb, caller, permissions, when, date) => [
-      `${verb} ${callers[caller].name}${permissions.length ? " with " + permissions.join(" and ") : ""} ${when}`,
+      `${verb} ${callers[caller].name}${permissions.length > 0 ? " with " + permissions.join(" and ") : ""} ${when}`,
       verb === "accepts" ? 200 : 403,
       caller,
       permissions,

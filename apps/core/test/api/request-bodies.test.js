@@ -98,16 +98,16 @@ describe("Request bodies", () => {
       "abc",
       [1],
       { a: 1 },
-      2147483648,
+      2_147_483_648,
       -1,
       0,
       1.5,
       1e300,
-      12345678,
+      12_345_678,
       "0000-01-01",
       "0000-01-01T00:00:00Z",
       "2001-02-30",
-      Array(300).fill("a"),
+      Array.from({ length: 300 }, () => "a"),
       ["a".repeat(300)],
       ["\u0000"],
     ];
@@ -136,7 +136,7 @@ describe("Request bodies", () => {
   // A value nested 10,000 levels deep, as an object and as a list, in each field and in a
   // field that the route does not know.
   describe("a value nested 10,000 levels deep", () => {
-    const DEPTH = 10000;
+    const DEPTH = 10_000;
     const DEEP_VALUES = {
       object: '{"a":'.repeat(DEPTH) + '"text"' + "}".repeat(DEPTH),
       list: "[".repeat(DEPTH) + '"text"' + "]".repeat(DEPTH),
@@ -299,7 +299,7 @@ describe("Request bodies", () => {
           const answered =
             res.statusCode === 200 && res.body.data ? res.body.data[field] : undefined;
 
-          if (typeof answered !== "undefined" && typeof answered !== "string") {
+          if (answered !== undefined && typeof answered !== "string") {
             wrong.push({ field, answered });
           }
         }

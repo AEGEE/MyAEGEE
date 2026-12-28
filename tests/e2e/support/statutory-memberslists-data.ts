@@ -2,8 +2,7 @@
 // helpers of core-data.ts. Saving a members list asks the currency conversion rates of
 // support/fake-currency.ts, through statutory's CONVERSION_RATE_API_HOST. A members list goes
 // with its event; nothing here needs a cleanup.
-import type { Api, Envelope, StatutoryEvent } from "./api.ts";
-import { expectStatus } from "./api.ts";
+import { expectStatus, type Api, type Envelope, type StatutoryEvent } from "./api.ts";
 import type { Username } from "./constants.ts";
 
 export interface SavedMembersListMember {

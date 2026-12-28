@@ -567,15 +567,15 @@ describe("User editing", () => {
 
   describe("fields that have their own route", () => {
     const OTHER_FIELDS = {
-      id: 2147483647,
+      id: 2_147_483_647,
       email: "changed@example.com",
       password: "a-changed-password",
       active: false,
       superadmin: true,
       mail_confirmed_at: null,
-      primary_body_id: 2147483647,
+      primary_body_id: 2_147_483_647,
       image: "changed.png",
-      campaign_id: 2147483647,
+      campaign_id: 2_147_483_647,
       last_logged_in: "2001-01-01T00:00:00.000Z",
       created_at: "2001-01-01T00:00:00.000Z",
     };
@@ -594,7 +594,7 @@ describe("User editing", () => {
       expect(fromDb.campaign_id).toBeNull();
       expect(fromDb.last_logged_in).toBeNull();
       expect(fromDb.created_at.getTime()).toEqual(member.created_at.getTime());
-      expect(await User.findByPk(2147483647)).toBeNull();
+      expect(await User.findByPk(2_147_483_647)).toBeNull();
 
       return fromDb;
     };

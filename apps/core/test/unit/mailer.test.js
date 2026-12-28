@@ -20,7 +20,7 @@ describe("Mailer", () => {
         parameters: { email_body: "test" },
       });
       expect(1).toEqual(0);
-    } catch (err) {
+    } catch {
       expect(1).toEqual(1);
     }
   });
@@ -35,7 +35,7 @@ describe("Mailer", () => {
         parameters: { email_body: "test" },
       });
       expect(1).toEqual(0);
-    } catch (err) {
+    } catch {
       expect(1).toEqual(1);
     }
   });
@@ -50,7 +50,7 @@ describe("Mailer", () => {
         parameters: { email_body: "test" },
       });
       expect(1).toEqual(0);
-    } catch (err) {
+    } catch {
       expect(1).toEqual(1);
     }
   });

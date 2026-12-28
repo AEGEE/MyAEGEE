@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const moment = require("moment");
 
 const { authenticate, close } = require("../lib/sequelize");
@@ -30,8 +30,8 @@ async function createEvents() {
     application_ends: moment().subtract(1, "week").toDate(),
     starts: moment().add(2, "weeks").toDate(),
     ends: moment().add(3, "weeks").toDate(),
-    fee: 50.0,
-    optional_fee: 10.0,
+    fee: 50,
+    optional_fee: 10,
     organizing_bodies: [
       { body_id: 1, body_name: "AEGEE-Antenna" },
       { body_id: 12, body_name: "Network Commission" },
@@ -56,7 +56,7 @@ async function createEvents() {
     application_ends: moment().add(1, "week").toDate(),
     starts: moment().add(2, "weeks").toDate(),
     ends: moment().add(2, "weeks").add(1, "hour").toDate(),
-    fee: 50.0,
+    fee: 50,
     organizing_bodies: [{ body_id: 1, body_name: "AEGEE-Antenna" }],
     locations: [{ name: "Location", position: { lat: 50.8503396, lng: 4.3517103 } }],
     type: "conference",
@@ -97,7 +97,7 @@ async function createEvents() {
     application_ends: moment().add(1, "week").toDate(),
     starts: moment().add(2, "weeks").toDate(),
     ends: moment().add(3, "weeks").toDate(),
-    fee: 50.0,
+    fee: 50,
     organizing_bodies: [{ body_id: 1, body_name: "AEGEE-Antenna" }],
     locations: [{ name: "Location", position: { lat: 50.8503396, lng: 4.3517103 } }],
     type: "cultural",
@@ -118,7 +118,7 @@ async function createEvents() {
     application_ends: moment().subtract(4, "weeks").toDate(),
     starts: moment().subtract(3, "weeks").toDate(),
     ends: moment().subtract(2, "weeks").toDate(),
-    fee: 50.0,
+    fee: 50,
     organizing_bodies: [{ body_id: 1, body_name: "AEGEE-Antenna" }],
     locations: [{ name: "Location", position: { lat: 50.8503396, lng: 4.3517103 } }],
     type: "cultural",
@@ -139,7 +139,7 @@ async function createEvents() {
     application_ends: moment().add(1, "week").toDate(),
     starts: moment().add(2, "weeks").toDate(),
     ends: moment().add(3, "weeks").toDate(),
-    fee: 50.0,
+    fee: 50,
     organizing_bodies: [{ body_id: 1, body_name: "AEGEE-Antenna" }],
     locations: [{ name: "Location", position: { lat: 50.8503396, lng: 4.3517103 } }],
     type: "cultural",
@@ -158,7 +158,7 @@ async function createEvents() {
     application_ends: moment().add(1, "week").toDate(),
     starts: moment().add(2, "weeks").toDate(),
     ends: moment().add(3, "weeks").toDate(),
-    fee: 50.0,
+    fee: 50,
     organizing_bodies: [{ body_id: 1, body_name: "AEGEE-Antenna" }],
     locations: [{ name: "Location", position: { lat: 50.8503396, lng: 4.3517103 } }],
     type: "cultural",
@@ -259,7 +259,7 @@ authenticate()
 
     await close();
   })
-  .catch((err) => {
-    logger.error(`[seeds         ]: Seed creation error: ${err}`);
+  .catch((error) => {
+    logger.error(`[seeds         ]: Seed creation error: ${error}`);
     process.exit(1);
   });

@@ -290,7 +290,7 @@ describe("Messages", () => {
 
       expect(res.statusCode).toEqual(503);
       expect((await Application.findByPk(application.id)).participant_type).toEqual(null);
-    }, 20000);
+    }, 20_000);
 
     test("setting the board of a body answers an error of the service as such, not as 403", async () => {
       await createApplication({
@@ -309,13 +309,13 @@ describe("Messages", () => {
       );
 
       expect(res.statusCode).toEqual(503);
-    }, 20000);
+    }, 20_000);
 
     test("an application of the board view that is not found answers 403 without the values of the request", async () => {
       const res = await send({
         path: "/events/" + event.id + "/applications/boardview/" + BODY_ID,
         method: "POST",
-        body: [{ user_id: 424242, participant_type: "delegate", participant_order: 1 }],
+        body: [{ user_id: 424_242, participant_type: "delegate", participant_order: 1 }],
       });
 
       expect(res.statusCode).toEqual(403);

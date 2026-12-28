@@ -43,7 +43,9 @@ for (const file of fs
   const exports = (await import(pathToFileURL(fullPath).href)) as Record<string, unknown>;
   const functions = Object.keys(exports).filter((name) => typeof exports[name] === "function");
   functions.forEach((name) => known.add(name));
-  if (file === "base.ts") continue;
+  if (file === "base.ts") {
+    continue;
+  }
 
   const notEntities = exports.NOT_ENTITIES ?? [];
   if (!Array.isArray(notEntities) || notEntities.some((name) => !functions.includes(name))) {

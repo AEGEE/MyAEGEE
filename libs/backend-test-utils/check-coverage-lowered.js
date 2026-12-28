@@ -42,7 +42,9 @@ const RATCHETS = [
 ];
 
 function findLowered(before, after) {
-  if (!before) return [];
+  if (!before) {
+    return [];
+  }
   return Object.keys(before)
     .filter(
       (m) =>
@@ -59,9 +61,10 @@ function overrideReason(commitMessages, service) {
     service.startsWith("apps/") ? service.slice("apps/".length) : service,
   ]);
   for (const match of commitMessages.matchAll(pattern)) {
-    if (names.has(match[1])) return match[2];
+    if (names.has(match[1])) {
+      return match[2];
+    }
   }
-  return undefined;
 }
 
 // Returns { lines, failed }.
@@ -74,9 +77,10 @@ function checkCoverageLowered({
   let mergeBase;
   try {
     mergeBase = git("merge-base", "HEAD", base).trim();
-  } catch (err) {
+  } catch (error) {
     throw new Error(
-      `No merge base with ${base} (fetch it first: git fetch origin stable): ${err.message.split("\n")[0]}`,
+      `No merge base with ${base} (fetch it first: git fetch origin stable): ${error.message.split("\n")[0]}`,
+      { cause: error },
     );
   }
   let manifest;
@@ -85,7 +89,7 @@ function checkCoverageLowered({
   for (const candidate of RATCHETS) {
     try {
       before = candidate.read(git("show", `${mergeBase}:${service}/${candidate.file}`));
-    } catch (err) {
+    } catch {
       before = undefined; // not this kind of service, or a new one
     }
     // A folder move keeps the ratchet: the merge base still has the old path.
@@ -93,7 +97,7 @@ function checkCoverageLowered({
       const previous = service.slice("apps/".length);
       try {
         before = candidate.read(git("show", `${mergeBase}:${previous}/${candidate.file}`));
-      } catch (err) {
+      } catch {
         before = undefined;
       }
     }
@@ -103,21 +107,23 @@ function checkCoverageLowered({
       break;
     }
   }
-  if (!before)
+  if (!before) {
     return {
       failed: false,
       lines: [`${service}: no coverage ratchet at the merge base, nothing to compare`],
     };
+  }
 
   let after;
   try {
     after = ratchet.read(git("show", `HEAD:${manifest}`));
-  } catch (err) {
+  } catch {
     after = undefined; // the file is gone
   }
   const lowered = findLowered(before, after);
-  if (lowered.length === 0)
+  if (lowered.length === 0) {
     return { failed: false, lines: [`${service}: the coverage ratchet was not lowered`] };
+  }
 
   const list = lowered
     .map((l) => `${l.metric} ${l.from} -> ${l.to === undefined ? "removed" : l.to}`)
@@ -145,11 +151,15 @@ function parseArgs(argv) {
   const services = [];
   let base;
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--base") base = argv[++i];
-    else services.push(argv[i]);
+    if (argv[i] === "--base") {
+      base = argv[++i];
+    } else {
+      services.push(argv[i]);
+    }
   }
-  if (services.length === 0)
+  if (services.length === 0) {
     throw new Error("Usage: check-coverage-lowered.js [--base <ref>] <service>...");
+  }
   return { services, base };
 }
 
@@ -163,11 +173,11 @@ if (require.main === module) {
       const serviceDir = path.relative(repoRoot, path.resolve(service)).split(path.sep).join("/");
       const result = checkCoverageLowered({ repoRoot, service: serviceDir, base });
       console.log(result.lines.join("\n"));
-      failed = failed || result.failed;
+      failed ||= result.failed;
     }
     process.exit(failed ? 1 : 0);
-  } catch (err) {
-    console.error(err.message);
+  } catch (error) {
+    console.error(error.message);
     process.exit(1);
   }
 }

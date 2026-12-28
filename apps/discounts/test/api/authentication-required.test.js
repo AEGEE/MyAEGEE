@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -51,7 +51,7 @@ describe("Authentication required", () => {
   });
 
   const requestFor = (operation, headers) => {
-    const urlPath = operation.template.replace(/\{(\w+)\}/g, (_, name) => pathValues[name]);
+    const urlPath = operation.template.replaceAll(/\{(\w+)\}/g, (_, name) => pathValues[name]);
     const body = bodies[operation.operationId];
     return request({
       path: urlPath,

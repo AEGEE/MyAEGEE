@@ -186,7 +186,7 @@ describe("API requests", () => {
       const res = await request({
         path: "/login",
         method: "POST",
-        rawBody: nestedBody(10000, "text").replace(
+        rawBody: nestedBody(10_000, "text").replace(
           '"username":"x","password":"x"',
           '"username":"deep-member","password":"deep-password"',
         ),
@@ -201,7 +201,7 @@ describe("API requests", () => {
       const res = await request({
         path: "/login",
         method: "POST",
-        rawBody: nestedBody(10000, "te\u0000xt"),
+        rawBody: nestedBody(10_000, "te\u0000xt"),
       });
 
       expect(res.statusCode).toEqual(400);

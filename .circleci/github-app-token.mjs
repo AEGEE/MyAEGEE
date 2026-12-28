@@ -34,13 +34,17 @@ function fail(message) {
 // one-line field (its newlines dropped, turned into spaces or written as \n).
 function readPrivateKey() {
   const value = (process.env.GITHUB_APP_PRIVATE_KEY || "").trim();
-  if (!value) fail("GITHUB_APP_PRIVATE_KEY is not set");
+  if (!value) {
+    fail("GITHUB_APP_PRIVATE_KEY is not set");
+  }
   const pem = value.includes("-----BEGIN") ? value : Buffer.from(value, "base64").toString("utf8");
   const match = pem.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
   // Not a PEM: leave it to createJwt to report the invalid key.
-  if (!match) return pem;
+  if (!match) {
+    return pem;
+  }
   const [, label, body] = match;
-  const lines = body.replace(/\\n|\s/g, "").match(/.{1,64}/g) || [];
+  const lines = body.replaceAll(/\\n|\s/g, "").match(/.{1,64}/g) || [];
   return `-----BEGIN ${label}-----\n${lines.join("\n")}\n-----END ${label}-----\n`;
 }
 
@@ -84,22 +88,30 @@ async function github(path, jwt, init = {}) {
         },
       });
       const body = await response.json().catch(() => ({}));
-      if (response.ok) return body;
+      if (response.ok) {
+        return body;
+      }
       problem = `${request} returned ${response.status}: ${body.message || "no message"}`;
-      if (response.status < 500) fail(problem);
+      if (response.status < 500) {
+        fail(problem);
+      }
     } catch (error) {
       // fetch puts the system error (ECONNREFUSED, EAI_AGAIN, ...) on cause;
       // a timeout is a TimeoutError of its own.
       problem = `${request} failed: ${error.cause?.code || error.cause?.message || error.message}`;
     }
-    if (attempt === ATTEMPTS) fail(problem);
+    if (attempt === ATTEMPTS) {
+      fail(problem);
+    }
     console.error(`github-app-token: ${problem}; retrying`);
     await sleep(2000 * attempt);
   }
 }
 
 const appId = (process.env.GITHUB_APP_ID || "").trim();
-if (!appId) fail("GITHUB_APP_ID is not set");
+if (!appId) {
+  fail("GITHUB_APP_ID is not set");
+}
 
 const jwt = createJwt(appId, readPrivateKey());
 const installation = await github(`/repos/${owner}/${repo}/installation`, jwt);
@@ -111,5 +123,7 @@ const { token } = await github(`/app/installations/${installation.id}/access_tok
   }),
 });
 
-if (!token) fail("GitHub returned no token");
+if (!token) {
+  fail("GitHub returned no token");
+}
 process.stdout.write(token);

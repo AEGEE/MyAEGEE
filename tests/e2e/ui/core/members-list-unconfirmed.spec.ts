@@ -98,13 +98,15 @@ test.describe("unconfirmed members", () => {
   test("shows only the answer to the last search while typing", async ({ page, api }) => {
     api.on("GET core /members/unconfirmed", ({ query }) => {
       // The answer to the first letter would come last; the page cancels it.
-      if (query.get("query") === "a")
+      if (query.get("query") === "a") {
         return {
           json: okList([memberListItem({ first_name: "Anna", last_name: "Early" })]),
           delayMs: 1000,
         };
-      if (query.get("query") === "ad")
+      }
+      if (query.get("query") === "ad") {
         return { json: okList([memberListItem({ first_name: "Ada", last_name: "Lovelace" })]) };
+      }
       return { json: okList([memberListItem({ first_name: "Alex", last_name: "Member" })]) };
     });
     await page.goto("/members/unconfirmed");

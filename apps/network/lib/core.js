@@ -64,7 +64,7 @@ module.exports.fetchBody = async (body, token) => {
   const bodyRequest = response.body;
 
   if (typeof bodyRequest !== "object") {
-    throw new Error("Malformed response when fetching body: " + bodyRequest);
+    throw new TypeError("Malformed response when fetching body: " + bodyRequest);
   }
 
   if (!bodyRequest.success) {
@@ -100,7 +100,7 @@ module.exports.fetchUser = async (user, token) => {
   const userRequest = response.body;
 
   if (typeof userRequest !== "object") {
-    throw new Error("Malformed response when fetching user: " + userRequest);
+    throw new TypeError("Malformed response when fetching user: " + userRequest);
   }
 
   if (!userRequest.success) {
@@ -130,7 +130,7 @@ module.exports.getMails = async (ids, token) => {
     });
 
     if (typeof authRequest !== "object") {
-      throw new Error("Malformed response when fetching auth request: " + authRequest);
+      throw new TypeError("Malformed response when fetching auth request: " + authRequest);
     }
 
     if (!authRequest.success) {

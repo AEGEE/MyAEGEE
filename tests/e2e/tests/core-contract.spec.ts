@@ -6,8 +6,7 @@
 // A field that is null or an empty list on one side can't be compared. The tests therefore
 // fill every such field on both sides (`fillAntenna`, overrides of the factories); a field
 // that stays uncompared fails its test unless it is listed in `gaps` with the reason.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
 import { asAdmin, createCampaign, createCircle, fillAntenna } from "../support/core-data.ts";
 import {
@@ -32,7 +31,7 @@ type Row = Record<string, unknown>;
 
 test.describe("core factories match the real API", () => {
   test("the logged-in member, their permissions and their body", async ({ api, otherAntenna }) => {
-    const seeded = (await api.me("member")).bodies[0];
+    const [seeded] = (await api.me("member")).bodies;
     await fillAntenna(api, otherAntenna, { otherBodyId: seeded.id });
     const { username } = otherAntenna.member;
 
@@ -149,7 +148,7 @@ test.describe("core factories match the real API", () => {
   });
 
   test("member search results, with and without global:view:member", async ({ api }) => {
-    const ownBody = (await api.me("member")).bodies[0];
+    const [ownBody] = (await api.me("member")).bodies;
 
     const limited = await api.call<Envelope<Row[]>>(
       "member",

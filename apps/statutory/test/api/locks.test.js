@@ -73,7 +73,7 @@ describe("Locks", () => {
       expect(res.body).toEqual(BUSY);
       expect(Date.now() - started).toBeGreaterThanOrEqual(config.postgres.lock_timeout - 50);
       expect(await Application.count()).toEqual(0);
-    }, 20000);
+    }, 20_000);
   });
 
   describe("the votes of the delegates of a body", () => {
@@ -149,7 +149,7 @@ describe("Locks", () => {
       const unchanged = await Application.findByPk(delegate.id);
       expect(unchanged.confirmed).toEqual(false);
       expect(await VotesPerDelegate.count()).toEqual(0);
-    }, 20000);
+    }, 20_000);
   });
 
   describe("the row of an application", () => {
@@ -206,7 +206,7 @@ describe("Locks", () => {
           application.updated_at,
         );
       },
-      20000,
+      20_000,
     );
   });
 
@@ -258,7 +258,7 @@ describe("Locks", () => {
       } finally {
         config.postgres.lock_timeout = lockTimeout;
       }
-    }, 60000);
+    }, 60_000);
   });
 
   describe("the votes of a body after its members list", () => {
@@ -301,7 +301,7 @@ describe("Locks", () => {
         );
         expect((await VotesPerAntenna.findOne()).votes).toEqual(1);
       },
-      20000,
+      20_000,
     );
   });
 

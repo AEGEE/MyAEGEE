@@ -71,11 +71,18 @@ const Payment = sequelize.define(
 
 Payment.beforeValidate(async (payment) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof payment.currency === "string") payment.currency = payment.currency.trim();
-  if (typeof payment.comment === "string") payment.comment = payment.comment.trim();
-  if (typeof payment.invoice_name === "string") payment.invoice_name = payment.invoice_name.trim();
-  if (typeof payment.invoice_address === "string")
+  if (typeof payment.currency === "string") {
+    payment.currency = payment.currency.trim();
+  }
+  if (typeof payment.comment === "string") {
+    payment.comment = payment.comment.trim();
+  }
+  if (typeof payment.invoice_name === "string") {
+    payment.invoice_name = payment.invoice_name.trim();
+  }
+  if (typeof payment.invoice_address === "string") {
     payment.invoice_address = payment.invoice_address.trim();
+  }
 });
 
 module.exports = Payment;

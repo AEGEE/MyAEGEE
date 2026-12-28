@@ -38,7 +38,7 @@ describe("Started and ended Summer Universities", () => {
       user_id: organizer.user_id,
       role: organizer.role,
     }));
-    if (form.cooperation && form.cooperation.length !== 0) {
+    if (form.cooperation && form.cooperation.length > 0) {
       form.cooperation = form.cooperation.map((body) => ({ body_id: body.body_id }));
     }
     return form;

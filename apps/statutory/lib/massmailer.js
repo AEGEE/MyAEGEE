@@ -73,11 +73,11 @@ exports.sendAll = async (req, res) => {
       ? application.participant_type + " (" + application.participant_order + ")"
       : "not set";
     const text = req.body.text
-      .replace(/\{first_name\}/gi, application.first_name)
-      .replace(/\{last_name\}/gi, application.last_name)
-      .replace(/\{participant_type_order\}/gi, typeAndOrder)
-      .replace(/\{body_name\}/gi, application.body_name)
-      .replace(/\{statutory_id\}/gi, application.statutory_id);
+      .replaceAll(/\{first_name\}/gi, application.first_name)
+      .replaceAll(/\{last_name\}/gi, application.last_name)
+      .replaceAll(/\{participant_type_order\}/gi, typeAndOrder)
+      .replaceAll(/\{body_name\}/gi, application.body_name)
+      .replaceAll(/\{statutory_id\}/gi, application.statutory_id);
 
     // Using the custom mailer template, it accepts only email_body as a parameter
     // and sends the body as it was passed.
@@ -102,10 +102,10 @@ exports.sendAll = async (req, res) => {
       template: "custom.html",
       parameters: bodies,
     });
-  } catch (err) {
+  } catch (error) {
     // The mailer can fail after it sent some of the mails: the sender cannot know which.
     logger.error(
-      { err, event_id: req.event.id, count: bodies.length },
+      { err: error, event_id: req.event.id, count: bodies.length },
       "The mailer did not take the mass mail",
     );
     return errors.makeInternalError(

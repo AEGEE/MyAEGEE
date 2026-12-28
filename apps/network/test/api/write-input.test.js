@@ -84,7 +84,9 @@ describe("Input of the upserts", () => {
 
     test("should answer 422 with a message per field if several are missing", async () => {
       const body = route.valid();
-      for (const [field] of route.required) delete body[field];
+      for (const [field] of route.required) {
+        delete body[field];
+      }
 
       const res = await put(route, body);
 
@@ -124,7 +126,7 @@ describe("Input of the upserts", () => {
     });
 
     test("should answer 422 if the request has no body", async () => {
-      const res = await put(route, undefined);
+      const res = await put(route);
 
       expect(res.statusCode).toEqual(422);
       expect(res.body.success).toEqual(false);

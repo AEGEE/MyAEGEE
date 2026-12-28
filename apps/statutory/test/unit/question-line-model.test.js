@@ -5,9 +5,9 @@ const errorsOf = async (instance) => {
   try {
     await instance.validate();
     return {};
-  } catch (err) {
-    return err.errors.reduce((acc, error) => {
-      acc[error.path] = [...(acc[error.path] || []), error.message];
+  } catch (error) {
+    return error.errors.reduce((acc, item) => {
+      acc[item.path] = [...(acc[item.path] || []), item.message];
       return acc;
     }, {});
   }

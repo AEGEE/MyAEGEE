@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const { rimraf } = require("rimraf");
 
 const { startServer, stopServer } = require("../../lib/server");
@@ -367,7 +367,7 @@ describe("Users image upload", () => {
   });
 
   const uploadFolder = path.join(config.media_dir, "headimages");
-  const upload = (userId, token, file = "./test/assets/valid_image.png", filename = undefined) =>
+  const upload = (userId, token, file = "./test/assets/valid_image.png", filename) =>
     request({
       path: "/members/" + userId + "/upload",
       method: "POST",
@@ -405,7 +405,9 @@ describe("Users image upload", () => {
     const user = await generator.createUser();
     const token = await generator.createAccessToken(user);
     const hook = (member) => {
-      if (member.changed("image")) throw new Error("Failed to store picture");
+      if (member.changed("image")) {
+        throw new Error("Failed to store picture");
+      }
     };
     User.addHook("beforeUpdate", "rejectPicture", hook);
     try {

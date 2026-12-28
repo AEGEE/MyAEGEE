@@ -1,10 +1,8 @@
 // The shared helpers other real-stack specs build on (support/core-data.ts, the mail helpers in
 // support/api.ts), each used the way a spec would: what they create works across the services,
 // and their cleanup leaves nothing behind.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus, mailLink } from "../support/api.ts";
-import type { TestUsername } from "../support/constants.ts";
-import { PASSWORD } from "../support/constants.ts";
+import { test, expect, expectStatus, mailLink, type Envelope } from "../support/api.ts";
+import { PASSWORD, type TestUsername } from "../support/constants.ts";
 import { asAdmin, createCampaign, createCircle, grantPermission } from "../support/core-data.ts";
 
 test.describe("shared real-stack helpers", () => {
@@ -89,7 +87,7 @@ test.describe("shared real-stack helpers", () => {
 
   test("a local permission counts in its body only", async ({ api, otherAntenna }) => {
     const { body, member } = otherAntenna;
-    const seededBody = (await api.me("member")).bodies[0];
+    const [seededBody] = (await api.me("member")).bodies;
     const permissionsIn = async (bodyId: number): Promise<string[]> => {
       const res = await api.call<Envelope<{ combined: string }[]>>(
         member.username,

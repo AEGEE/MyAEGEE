@@ -4,11 +4,11 @@
 const loadIsolated = (changeConfig = () => {}) => {
   let loaded;
   jest.isolateModules(() => {
-    changeConfig(require("../../config")); // eslint-disable-line global-require
-    const logger = require("../../lib/logger"); // eslint-disable-line global-require
+    changeConfig(require("../../config")); // oxlint-disable-line global-require
+    const logger = require("../../lib/logger"); // oxlint-disable-line global-require
     jest.spyOn(logger, "error").mockImplementation(() => {});
     jest.spyOn(logger, "info").mockImplementation(() => {});
-    loaded = { db: require("../../lib/sequelize"), logger }; // eslint-disable-line global-require
+    loaded = { db: require("../../lib/sequelize"), logger }; // oxlint-disable-line global-require
   });
   return loaded;
 };
@@ -17,7 +17,7 @@ describe("Database connection", () => {
   let exit;
 
   beforeEach(() => {
-    exit = jest.spyOn(process, "exit").mockImplementation(() => undefined);
+    exit = jest.spyOn(process, "exit").mockImplementation(() => {});
   });
 
   afterEach(() => {

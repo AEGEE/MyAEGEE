@@ -156,7 +156,7 @@ class JobManager {
     delete this.jobs[id];
   }
 
-  // eslint-disable-next-line class-methods-use-this
+  // oxlint-disable-next-line class-methods-use-this
   async registerAllDeadlines() {
     const positions = await Position.findAll({});
     logger.info({ count: positions.length }, "Registering deadline for positions...");

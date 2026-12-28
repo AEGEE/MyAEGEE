@@ -1,7 +1,7 @@
 const moment = require("moment");
 
 // The largest Postgres INTEGER, which is the type of the IDs.
-const MAX_ID = 2147483647;
+const MAX_ID = 2_147_483_647;
 exports.MAX_ID = MAX_ID;
 
 // Figure out if the value is an integer or a string containing only digits, within the ID range
@@ -82,12 +82,12 @@ exports.dateValidator = (label) =>
     }
   };
 
-const SORT_FIELDS = ["id", "body_id", "elected_date", "start_date", "end_date"];
+const SORT_FIELDS = new Set(["id", "body_id", "elected_date", "start_date", "end_date"]);
 
 exports.getSorting = (query) => {
   const result = [["id", "ASC"]];
 
-  if (typeof query.sort === "string" && SORT_FIELDS.includes(query.sort)) {
+  if (typeof query.sort === "string" && SORT_FIELDS.has(query.sort)) {
     result[0][0] = query.sort;
   }
 
@@ -148,10 +148,9 @@ exports.getPermissions = (user, corePermissions, managePermissions) => {
       "global:manage_network:netcom_assignment",
     ),
     send_mails: hasPermission(corePermissions, "global:manage_network:fulfilment_email"),
-  };
-
-  permissions.manage_boards = {
-    global: hasPermission(corePermissions, "global:manage_network:boards"),
+    manage_boards: {
+      global: hasPermission(corePermissions, "global:manage_network:boards"),
+    },
   };
 
   const manageBoardsList = getBodiesListFromPermissions(managePermissions);

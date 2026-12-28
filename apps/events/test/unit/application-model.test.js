@@ -17,7 +17,7 @@ describe("Application model", () => {
   );
 
   test("should reject answers for an event that does not exist", async () => {
-    const application = Application.build({ event_id: 2147483647, answers: [] });
+    const application = Application.build({ event_id: 2_147_483_647, answers: [] });
 
     await expect(application.validate({ fields: ["answers"] })).rejects.toMatchObject({
       errors: [expect.objectContaining({ path: "answers", message: "Could not find event." })],

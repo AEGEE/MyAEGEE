@@ -1,0 +1,144 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node"],
+  "jsPlugins": [{ "name": "import-js", "specifier": "eslint-plugin-import" }],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error"
+  },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "env": {
+    "node": true
+  },
+  "ignorePatterns": [
+    "apps/frontend",
+    "libs/api-types",
+    "libs/backend-test-utils/test/fixtures/openapi.ts",
+    "infra",
+    "docs",
+    "**/coverage",
+    "**/node_modules",
+    "**/.nyc_output",
+    "**/*.d.ts",
+    "**/*.d.cts"
+  ],
+  "rules": {
+    "no-undef": "error",
+    "import-js/no-unresolved": ["error", { "commonjs": true, "ignore": ["^file-type$"] }],
+    "import-js/no-extraneous-dependencies": ["error", { "devDependencies": false }],
+    // CommonJS until the ESM migration (phase 8).
+    "import/no-commonjs": "off",
+    "import/unambiguous": "off",
+    "import/no-nodejs-modules": "off",
+    "import/no-relative-parent-imports": "off",
+    "unicorn/prefer-module": "off",
+    "unicorn/prefer-top-level-await": "off",
+    "typescript/no-require-imports": "off",
+    "typescript/no-var-requires": "off",
+    "oxc/no-async-await": "off",
+    "node/no-process-env": "off",
+    "node/exports-style": "off",
+    "import/group-exports": "off",
+    "no-undefined": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "unicorn/no-await-expression-member": "off",
+    // Sequelize and Express use null, process.exit, and PascalCase model files.
+    "unicorn/no-null": "off",
+    "unicorn/no-process-exit": "off",
+    "unicorn/filename-case": "off",
+    // Current ESLint already turns these off.
+    "prefer-template": "off",
+    "no-await-in-loop": "off",
+    "no-continue": "off",
+    "no-plusplus": "off",
+    // High-churn style that the current backends never enforced.
+    "sort-keys": "off",
+    "no-magic-numbers": "off",
+    "one-var": "off",
+    "capitalized-comments": "off",
+    "id-length": "off",
+    "max-statements": "off",
+    "max-lines": "off",
+    "max-lines-per-function": "off",
+    "max-params": "off",
+    "no-ternary": "off",
+    "func-style": "off",
+    "no-inline-comments": "off",
+    "init-declarations": "off",
+    // CommonJS modules are not scripts, and Express.Router is not a constructor.
+    "no-implicit-globals": "off",
+    "new-cap": "off",
+    // Express handlers stay async so a thrown error becomes a rejected promise.
+    "require-await": "off",
+    // These rewrites can change behavior: sort mutates, JSON clones drop values,
+    // parseInt and Number disagree, and adding the unicode flag can change matches.
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-structured-clone": "off",
+    "unicorn/prefer-number-coercion": "off",
+    "require-unicode-regexp": "off",
+    "prefer-named-capture-group": "off",
+    "unicorn/max-nested-calls": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-for-each": "off",
+    "unicorn/no-array-reduce": "off",
+    "no-warning-comments": "off",
+    "complexity": "off",
+    "import/no-named-export": "off",
+    "oxc/no-optional-chaining": "off",
+    "node/no-top-level-await": "off",
+    // Seed, migration, image and CLI helpers are synchronous by design.
+    "node/no-sync": "off",
+    // Remaining unicorn/oxc style that would churn tests and helpers without
+    // catching bugs the current services already cover.
+    "unicorn/no-array-callback-reference": "off",
+    "oxc/no-map-spread": "off",
+    "typescript/no-dynamic-delete": "off",
+    // oxfmt writes hexadecimal digits in lower case, this rule wants them in upper case.
+    "unicorn/number-literal-case": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "libs/backend-test-utils/**",
+        "scripts/*.cjs",
+        "apps/mailer/contract/**",
+        ".circleci/github-app-token.mjs"
+      ],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
+      "files": ["**/test/**", "**/*.test.js", "**/*.test.cjs"],
+      "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node", "jest"],
+      "env": {
+        "jest": true,
+        "node": true
+      },
+      "rules": {
+        "import-js/no-extraneous-dependencies": ["error", { "devDependencies": true }],
+        "import/no-unassigned-import": "off",
+        "no-empty-function": "off",
+        "unicorn/no-object-as-default-parameter": "off",
+        "default-param-last": "off",
+        // The groups do not reach a plugin that is only on in an override, so the jest rules are named.
+        "jest/no-focused-tests": "error",
+        "jest/no-disabled-tests": "error",
+        "jest/no-identical-title": "error",
+        "jest/no-duplicate-hooks": "error",
+        "jest/no-export": "error",
+        "jest/no-mocks-import": "error",
+        "jest/no-jasmine-globals": "error",
+        "jest/no-interpolation-in-snapshots": "error",
+        "jest/require-to-throw-message": "error",
+        "jest/valid-describe-callback": "error",
+        "jest/valid-expect": "error",
+        "jest/valid-title": "error"
+      }
+    }
+  ]
+}

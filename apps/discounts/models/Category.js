@@ -35,7 +35,7 @@ const Category = sequelize.define(
             throw error;
           }
 
-          // eslint-disable-next-line no-param-reassign
+          // oxlint-disable-next-line no-param-reassign
           categoriesValue = value;
         },
       },

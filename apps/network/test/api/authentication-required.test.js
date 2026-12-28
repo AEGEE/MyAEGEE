@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -53,7 +53,9 @@ describe("Authentication required", () => {
       expect(res.statusCode).toEqual(401);
       expect(res.body.success).toEqual(false);
       expect(sendMailSpy).not.toHaveBeenCalled();
-      if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
+      if (table.unchanged[op.operationId]) {
+        await table.unchanged[op.operationId](fixtures);
+      }
     },
   );
 
@@ -73,7 +75,9 @@ describe("Authentication required", () => {
       expect(res.statusCode).toEqual(401);
       expect(res.body.success).toEqual(false);
       expect(sendMailSpy).not.toHaveBeenCalled();
-      if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
+      if (table.unchanged[op.operationId]) {
+        await table.unchanged[op.operationId](fixtures);
+      }
     },
   );
 });

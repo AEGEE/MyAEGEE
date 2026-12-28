@@ -6,8 +6,7 @@ import fs from "node:fs";
 
 import type { Page } from "@playwright/test";
 
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus, loginInBrowser } from "../support/api.ts";
+import { test, expect, expectStatus, loginInBrowser, type Envelope } from "../support/api.ts";
 import { acceptedDelegate, makeChair } from "../support/statutory-plenaries-data.ts";
 import { cellOf, dialog, fillDate, tableRows, toast } from "../ui/support/shell.ts";
 

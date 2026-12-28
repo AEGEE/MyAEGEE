@@ -234,9 +234,9 @@ const notifyWorkspaceAdminsIfLastBody = async (userId) => {
         member_workspace_email: user.gsuite_id,
       },
     });
-  } catch (err) {
+  } catch (error) {
     reportMailFailure(
-      err,
+      error,
       "Could not tell the Workspace administrators about a member without a body",
       { user_id: userId },
     );

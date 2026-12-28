@@ -207,7 +207,7 @@ describe("Board editing", () => {
       method: "PUT",
       headers: { "X-Auth-Token": "blablabla" },
       body: {
-        id: 999999,
+        id: 999_999,
         new_board_email_sent_at: "2020-01-01T00:00:00.000Z",
         message: "a new text",
       },
@@ -220,7 +220,7 @@ describe("Board editing", () => {
     const boardFromDB = await Board.findByPk(board.id);
     expect(boardFromDB.new_board_email_sent_at).toEqual(null);
     expect(boardFromDB.message).toEqual("a new text");
-    expect(await Board.findByPk(999999)).toEqual(null);
+    expect(await Board.findByPk(999_999)).toEqual(null);
   });
 
   test("should fail if end_date is before start_date", async () => {

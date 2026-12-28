@@ -18,7 +18,7 @@ describe("Currency conversion rates host", () => {
   const loadConfig = () => {
     let loaded;
     jest.isolateModules(() => {
-      // eslint-disable-next-line global-require
+      // oxlint-disable-next-line global-require
       loaded = require("../../config");
     });
     return loaded;

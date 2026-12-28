@@ -1,4 +1,4 @@
-const fs = require("fs");
+const fs = require("node:fs");
 const { rimraf } = require("rimraf");
 
 const { startServer, stopServer } = require("../../lib/server");

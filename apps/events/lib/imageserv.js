@@ -1,6 +1,6 @@
-const path = require("path");
-const util = require("util");
-const fs = require("fs");
+const path = require("node:path");
+const { promisify } = require("node:util");
+const fs = require("node:fs");
 const multer = require("multer");
 const { fileTypeFromFile } = require("file-type");
 
@@ -21,9 +21,9 @@ const storage = multer.diskStorage({
   filename(req, file, cb) {
     const prefix = Math.random()
       .toString(36)
-      .replace(/[^a-z]+/g, "")
-      .substr(0, 4);
-    const date = new Date().getTime();
+      .replaceAll(/[^a-z]+/g, "")
+      .slice(0, 4);
+    const date = Date.now();
     const extension = path.extname(file.originalname);
 
     cb(null, `${prefix}-${date}${extension}`);
@@ -46,15 +46,15 @@ const upload = multer({
   },
 }).single("head_image");
 
-const uploadAsync = util.promisify(upload);
+const uploadAsync = promisify(upload);
 
 // Removes a file from disk. A file that's already gone (or can't be removed) is
 // only logged: by then the event points to the new image, so the request succeeded.
 const removeFile = async (filePath) => {
   try {
     await fs.promises.unlink(filePath);
-  } catch (err) {
-    log.warn({ err, filePath }, "Could not remove image file");
+  } catch (error) {
+    log.warn({ err: error, filePath }, "Could not remove image file");
   }
 };
 
@@ -73,18 +73,18 @@ exports.uploadImage = async (req, res) => {
 
   try {
     await uploadAsync(req, res);
-  } catch (err) {
-    log.error({ err }, "Could not store image");
+  } catch (error) {
+    log.error({ err: error }, "Could not store image");
 
-    if (err.code === "LIMIT_FILE_SIZE") {
+    if (error.code === "LIMIT_FILE_SIZE") {
       return errors.makeValidationError(res, "The image should be at most 5 MB.");
     }
 
-    if (err.message === "Unexpected end of form") {
+    if (error.message === "Unexpected end of form") {
       return errors.makeValidationError(res, "No head_image is specified.");
     }
 
-    return errors.makeValidationError(res, err);
+    return errors.makeValidationError(res, error);
   }
 
   // If the head_image field is missing, do nothing.

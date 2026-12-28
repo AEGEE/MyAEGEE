@@ -7,7 +7,7 @@ const generator = require("../scripts/generator");
 const regularUser = require("../assets/core-valid.json").data;
 
 // One above the largest whole number a column holds.
-const TOO_BIG = 2147483648;
+const TOO_BIG = 2_147_483_648;
 
 // A value that is not a date, or a number that does not fit its column, is refused with
 // a validation error on the field.
@@ -272,7 +272,7 @@ describe("Dates and numbers that do not fit their column", () => {
       "2031",
       "07/01/2031",
       "1 July 2031",
-      1900000000000,
+      1_900_000_000_000,
       true,
       ["2031-07-01"],
       "2031-13-45",

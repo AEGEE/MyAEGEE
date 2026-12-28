@@ -410,7 +410,7 @@ describe("Events listing", () => {
 
       expect(res.statusCode).toEqual(200);
       expect(res.body.data).toEqual([]);
-      expect(res.body.meta).toEqual({ offset: 2147483647, limit: 2147483647 });
+      expect(res.body.meta).toEqual({ offset: 2_147_483_647, limit: 2_147_483_647 });
     });
   });
 

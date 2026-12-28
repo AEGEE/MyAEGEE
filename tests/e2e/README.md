@@ -132,7 +132,7 @@ Tests create their own events with unique names, so you can rerun them without r
 The workspace is written in TypeScript and isn't compiled: Playwright runs the tests and the config,
 and Node runs the scripts and support servers with its built-in type stripping. That's why the code
 only uses syntax that can be erased (no enums, namespaces or parameter properties) and imports
-local files with their `.ts` extension. `pnpm run lint` runs eslint and `tsc --noEmit` for type checking.
+local files with their `.ts` extension. `pnpm run lint` runs Oxlint and `tsc --noEmit` for type checking.
 
 Core's seed permissions are CommonJS without types; `support/core.ts` loads them.
 

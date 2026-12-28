@@ -84,11 +84,15 @@ exports.authenticateUser = async (req, res, next) => {
     }
   }
 
-  if (req.userRequest.body && req.userRequest.body.success) req.user = userBody.body.data;
-  if (req.permissionsRequest.body && req.permissionsRequest.body.success)
+  if (req.userRequest.body && req.userRequest.body.success) {
+    req.user = userBody.body.data;
+  }
+  if (req.permissionsRequest.body && req.permissionsRequest.body.success) {
     req.corePermissions = permissionsBody.body.data;
-  if (req.approveRequest.body && req.approveRequest.body.success)
+  }
+  if (req.approveRequest.body && req.approveRequest.body.success) {
     req.approvePermissions = approveRequest.body.data;
+  }
 
   req.permissions = helpers.getPermissions(req.user, req.corePermissions, req.approvePermissions);
 
@@ -232,7 +236,7 @@ exports.checkJsonBody = (req, res, next) => {
   }
 
   for (const key of PROTOTYPE_KEYS) {
-    if (Object.prototype.hasOwnProperty.call(req.body, key)) {
+    if (Object.hasOwn(req.body, key)) {
       delete req.body[key];
     }
   }
@@ -240,8 +244,8 @@ exports.checkJsonBody = (req, res, next) => {
   return next();
 };
 
-exports.healthcheck = (req, res) => {
-  return res.json({
+exports.healthcheck = (req, res) =>
+  res.json({
     success: true,
     data: {
       name: packageInfo.name,
@@ -249,13 +253,12 @@ exports.healthcheck = (req, res) => {
       version: packageInfo.version,
     },
   });
-};
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.notFound = (req, res, next) =>
   errors.makeNotFoundError(res, "No such API endpoint: " + req.method + " " + req.originalUrl);
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
   // Handling invalid JSON
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {

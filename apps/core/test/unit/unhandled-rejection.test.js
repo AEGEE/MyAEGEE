@@ -7,7 +7,7 @@ describe("Unhandled rejection log", () => {
 
   beforeAll(() => {
     const before = process.listeners("unhandledRejection");
-    require("../../lib/server"); // eslint-disable-line global-require
+    require("../../lib/server"); // oxlint-disable-line global-require
     // The service's own handler, among the listeners its dependencies may add.
     handler = process
       .listeners("unhandledRejection")

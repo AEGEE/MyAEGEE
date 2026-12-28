@@ -291,7 +291,7 @@ test.describe("tokens and their renewal", () => {
       // The session was over before a page opened: nothing was lost, nothing to warn about.
       await expect(toast(page, SESSION_ENDED)).toHaveCount(0);
       // The blank page the browser starts on, the page asked for and the login page.
-      expect(await page.evaluate(() => window.history.length)).toBe(3);
+      expect(await page.evaluate(() => globalThis.history.length)).toBe(3);
     });
   });
 });

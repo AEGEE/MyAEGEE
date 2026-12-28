@@ -118,7 +118,6 @@ class JobManager {
     logger.info({ job: _.pick(job, ["id", "description", "rule"]) }, "Executed job");
   }
 
-  // eslint-disable-next-line class-methods-use-this
   async registerAllTasks() {
     this.addJob(this.JOB_TYPES.DELETE_NOT_CONFIRMED_USERS);
     this.addJob(this.JOB_TYPES.DELETE_ROTATED_REFRESH_TOKENS);

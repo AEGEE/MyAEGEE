@@ -122,7 +122,7 @@ describe("Campaign editing", () => {
   });
 
   test.each([
-    ["does not exist", 2147483647],
+    ["does not exist", 2_147_483_647],
     ["is a text that is not a number", "abc"],
     ["is a list", [1]],
     ["is an object", { id: 1 }],

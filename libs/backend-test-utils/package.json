@@ -16,7 +16,7 @@
     "./check-codecov-builds": "./check-codecov-builds.js"
   },
   "scripts": {
-    "lint": "eslint .",
+    "lint": "oxlint .",
     "test": "node --test \"test/*.test.js\"",
     "spec-lint": "node spec-lint.js",
     "check-coverage": "node check-coverage.js",

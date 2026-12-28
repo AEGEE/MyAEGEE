@@ -187,15 +187,15 @@ describe("Body payments editing", () => {
       path: "/bodies/" + body.id + "/payments/" + payment.id,
       method: "PUT",
       headers: { "X-Auth-Token": token.value },
-      body: { body_id: 2147483647, user_id: 2147483647 },
+      body: { body_id: 2_147_483_647, user_id: 2_147_483_647 },
     });
 
     expect(res.statusCode).toEqual(200);
     expect(res.body.success).toEqual(true);
     expect(res.body).not.toHaveProperty("errors");
     expect(res.body).toHaveProperty("data");
-    expect(res.body.data.body_id).not.toEqual(2147483647);
-    expect(res.body.data.user_id).not.toEqual(2147483647);
+    expect(res.body.data.body_id).not.toEqual(2_147_483_647);
+    expect(res.body.data.user_id).not.toEqual(2_147_483_647);
   });
 
   test.each([

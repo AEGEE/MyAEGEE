@@ -3,8 +3,7 @@
 // POST /my_permissions gives the board view) sees the application and comments on it, and the
 // organiser sees the comment in the application and accepts it.
 // The details of these pages are covered by the mocked-API suite in ui/events/.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, loginInBrowser } from "../support/api.ts";
+import { test, expect, loginInBrowser, type Envelope } from "../support/api.ts";
 
 test.describe("the board view of events", () => {
   test("the board comments on a member's application, and the organiser reads it and accepts", async ({

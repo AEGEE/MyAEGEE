@@ -178,7 +178,9 @@ test.describe("circle members", () => {
       if (query.get("query") === "a") {
         return { json: okList([membership("Anna", "Early")]), delayMs: 1000 };
       }
-      if (query.get("query") === "al") return { json: okList([membership("Alex", "Member")]) };
+      if (query.get("query") === "al") {
+        return { json: okList([membership("Alex", "Member")]) };
+      }
       return { json: okList([membership("Bea", "Board")]) };
     });
     api.json("GET core /circles/:id/my_permissions", ok([]));
@@ -239,7 +241,9 @@ test.describe("circle members", () => {
   }) => {
     let failed = false;
     api.on("GET core /circles/:id/members", () => {
-      if (failed) return { json: okList([membership("Alex", "Member")]) };
+      if (failed) {
+        return { json: okList([membership("Alex", "Member")]) };
+      }
       failed = true;
       return {
         status: 403,

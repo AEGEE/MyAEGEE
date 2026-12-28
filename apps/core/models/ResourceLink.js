@@ -19,7 +19,7 @@ const isResourceUrl = (value) => {
   let url;
   try {
     url = new URL(value);
-  } catch (err) {
+  } catch {
     return false;
   }
 
@@ -87,7 +87,9 @@ const ResourceLink = sequelize.define(
 
 ResourceLink.beforeValidate((link) => {
   for (const field of ["title", "description", "url"]) {
-    if (typeof link[field] === "string") link[field] = link[field].trim();
+    if (typeof link[field] === "string") {
+      link[field] = link[field].trim();
+    }
   }
 });
 

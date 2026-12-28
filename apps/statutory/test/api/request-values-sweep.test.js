@@ -1,4 +1,4 @@
-const zlib = require("zlib");
+const zlib = require("node:zlib");
 const { rimraf } = require("rimraf");
 
 const { startServer, stopServer } = require("../../lib/server");
@@ -35,7 +35,7 @@ const BAD_VALUES = [
   ["a moment in the year 0", "0000-01-01T10:00:00.000Z"],
   ["a moment that is in the year 0 in UTC", "0001-01-01T00:30:00.000+02:00"],
   ["a day that does not exist", "2031-02-30"],
-  ["2147483648", 2147483648],
+  ["2147483648", 2_147_483_648],
   ["-1", -1],
   ["0", 0],
   ["1.5", 1.5],
@@ -131,11 +131,10 @@ describe("Request values", () => {
       async (_, operation) => {
         const res = await send(operation, { body: [{ a: 1 }] });
 
+        expect(res.statusCode).toEqual(400);
         if (operation.operationId === LIST_BODY) {
-          expect(res.statusCode).toEqual(400);
           expect(res.body.success).toEqual(false);
         } else {
-          expect(res.statusCode).toEqual(400);
           expect(res.body).toEqual(NOT_AN_OBJECT);
         }
       },
@@ -179,7 +178,7 @@ describe("Request values", () => {
           ],
           [
             "nested 10,000 levels deep",
-            { rawBody: '{"a":' + "[".repeat(10000) + "]".repeat(10000) + "}" },
+            { rawBody: '{"a":' + "[".repeat(10_000) + "]".repeat(10_000) + "}" },
             UNREADABLE,
           ],
           ["not JSON", { rawBody: '{"a": ' }, { success: false, message: "Invalid JSON." }],
@@ -218,7 +217,7 @@ describe("Request values", () => {
         for (const extra of [
           { a: "a\u0000b" },
           { a: ["x", "a\u0000b"] },
-          { a: [{ b: { c: "a\ud800b" } }] },
+          { a: [{ b: { c: "a\uD800b" } }] },
           { "a\u0000b": 1 },
           { a: nested(30, "a\u0000b") },
         ]) {
@@ -257,10 +256,10 @@ describe("Request values", () => {
                   `${key} = ${description}: ${res.statusCode} ${JSON.stringify(res.body)}`,
                 );
               }
-            } catch (err) {
+            } catch (error) {
               // The response check of openapi.yaml: an answer or an accepted body it does not describe.
               failures.push(
-                `${key} = ${description}: ${err.message.split("\n").slice(1, 3).join(" ")}`,
+                `${key} = ${description}: ${error.message.split("\n").slice(1, 3).join(" ")}`,
               );
             }
           }
@@ -268,7 +267,7 @@ describe("Request values", () => {
 
         expect(failures).toEqual([]);
       },
-      60000,
+      60_000,
     );
   });
 
@@ -320,8 +319,8 @@ describe("Request values", () => {
                 ? "buffer"
                 : "json",
           });
-        } catch (err) {
-          failures.push(`${query}: ${err.message.split("\n").slice(1, 3).join(" ")}`);
+        } catch (error) {
+          failures.push(`${query}: ${error.message.split("\n").slice(1, 3).join(" ")}`);
           continue;
         }
 

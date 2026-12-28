@@ -77,7 +77,9 @@ describe("IDs in the path that are not whole numbers", () => {
 
   describe.each(routes)("%s %s", (method, template) => {
     test.each(values)("should answer 400 for %s", async (value) => {
-      const path = template.replace(":bad", value).replace(/:(\w+)/g, (match, name) => ids[name]);
+      const path = template
+        .replace(":bad", value)
+        .replaceAll(/:(\w+)/g, (match, name) => ids[name]);
 
       const res = await request({
         path,

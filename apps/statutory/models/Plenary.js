@@ -68,7 +68,7 @@ Plenary.prototype.closeAttendances = async function closeAttendances() {
 
 Plenary.afterUpdate((plenary) => {
   // Yeah, nasty, but prevents us from circular dependencies issues. Been there, done that.
-  // eslint-disable-next-line global-require
+  // oxlint-disable-next-line global-require
   const cron = require("../lib/cron");
 
   // Clearing the deadlines and setting them again on afterSave() (just in case).
@@ -78,7 +78,7 @@ Plenary.afterUpdate((plenary) => {
 
 Plenary.afterSave((plenary) => {
   // Yeah, nasty, but prevents us from circular dependencies issues. Been there, done that.
-  // eslint-disable-next-line global-require
+  // oxlint-disable-next-line global-require
   const cron = require("../lib/cron");
 
   // Schedule a deadline for closing all attendances. If it's in the past, cron

@@ -22,7 +22,7 @@ describe("Fields that the service sets itself", () => {
   let otherEvent;
 
   const LONG_AGO = "2001-01-01T00:00:00.000Z";
-  const serverSet = { id: 987654, created_at: LONG_AGO, updated_at: LONG_AGO };
+  const serverSet = { id: 987_654, created_at: LONG_AGO, updated_at: LONG_AGO };
 
   beforeAll(async () => {
     await startServer();

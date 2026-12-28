@@ -33,7 +33,9 @@ describe("Events details", () => {
     });
 
     expect(res.statusCode).toEqual(200);
-    for (const field of privateFields) expect(res.body.data).toHaveProperty(field);
+    for (const field of privateFields) {
+      expect(res.body.data).toHaveProperty(field);
+    }
     expect(res.body.permissions.edit_event).toEqual(true);
     expect(res.body.permissions.change_status).toEqual({
       draft: false,
@@ -52,7 +54,9 @@ describe("Events details", () => {
     });
 
     expect(res.statusCode).toEqual(200);
-    for (const field of privateFields) expect(res.body.data).toHaveProperty(field);
+    for (const field of privateFields) {
+      expect(res.body.data).toHaveProperty(field);
+    }
     expect(res.body.permissions.edit_event).toEqual(false);
   });
 

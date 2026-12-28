@@ -60,7 +60,7 @@ server.use(bodyParser.json());
 // The routes read fields from `req.body`. The JSON parser leaves it unset for a request without
 // a body, and a JSON list has no fields, so both are handled like an empty object.
 server.use((req, res, next) => {
-  if (typeof req.body === "undefined" || Array.isArray(req.body)) {
+  if (req.body === undefined || Array.isArray(req.body)) {
     req.body = {};
   }
 
@@ -361,7 +361,9 @@ async function startServer() {
     );
     const localApp = server.listen(config.port, async (err) => {
       // Express 5 also calls this on startup errors (EADDRINUSE etc.).
-      if (err) return rej(err);
+      if (err) {
+        return rej(err);
+      }
       app = localApp;
       log.info({ host: "http://localhost:" + config.port }, "Up and running, listening");
       await db.authenticate();
@@ -382,7 +384,9 @@ async function startServer() {
 async function stopServer() {
   log.info("Stopping server...");
   app.close();
-  if (process.env.NODE_ENV !== "test") await db.close();
+  if (process.env.NODE_ENV !== "test") {
+    await db.close();
+  }
   app = null;
 }
 

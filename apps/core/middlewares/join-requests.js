@@ -61,7 +61,7 @@ const findBoardRecipients = async (body, permissions) => {
   const circles = await permissions.fetchPermissionCircles(permission);
   const localCircles = circles.filter((circle) => circle.body_id === body.id);
 
-  if (!localCircles.length) {
+  if (localCircles.length === 0) {
     logger.debug("No local circles, only sending mail to body email.");
     return recipients;
   }
@@ -75,7 +75,7 @@ const findBoardRecipients = async (body, permissions) => {
     include: [CircleMembership],
   });
 
-  if (!members.length) {
+  if (members.length === 0) {
     logger.debug(
       "No members with local:process:join_request permission, only sending mail to body email.",
     );
@@ -92,8 +92,8 @@ const tellBoardLater = ({ body, user, permissions }, request, failureMessage, se
   const job = (async () => {
     try {
       await send(await findBoardRecipients(body, permissions));
-    } catch (err) {
-      reportMailFailure(err, failureMessage, {
+    } catch (error) {
+      reportMailFailure(error, failureMessage, {
         user_id: user.id,
         body_id: body.id,
         join_request_id: request.id,
@@ -175,7 +175,7 @@ exports.updateJoinRequest = async (req, res) => {
 
   const oldMotivation = req.currentJoinRequest.motivation;
   await req.currentJoinRequest.update({
-    motivation: typeof req.body.motivation === "undefined" ? null : req.body.motivation,
+    motivation: req.body.motivation === undefined ? null : req.body.motivation,
   });
   // A number is stored as a text: answer with what is stored.
   await req.currentJoinRequest.reload();

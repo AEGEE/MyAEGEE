@@ -33,19 +33,19 @@ function jestMock() {
     return { success: true };
   };
   mock.mock = { calls: [] };
-  mock._isMockFunction = true; // eslint-disable-line no-underscore-dangle
+  mock._isMockFunction = true; // oxlint-disable-line no-underscore-dangle
   return mock;
 }
 
 // A fresh hook module and fake jest globals per test, as jest gives each test file.
 function setUp() {
   const hooks = { before: [], after: [], afterAll: [] };
-  global.beforeEach = (fn) => hooks.before.push(fn);
-  global.afterEach = (fn) => hooks.after.push(fn);
-  global.afterAll = (fn) => hooks.afterAll.push(fn);
-  global.expect = { getState: () => ({ currentTestName: "a test", testPath: TEST_PATH }) };
+  globalThis.beforeEach = (fn) => hooks.before.push(fn);
+  globalThis.afterEach = (fn) => hooks.after.push(fn);
+  globalThis.afterAll = (fn) => hooks.afterAll.push(fn);
+  globalThis.expect = { getState: () => ({ currentTestName: "a test", testPath: TEST_PATH }) };
   delete require.cache[require.resolve("./jest-hook.cjs")];
-  const hook = require("./jest-hook.cjs"); // eslint-disable-line global-require
+  const hook = require("./jest-hook.cjs"); // oxlint-disable-line global-require
   const sent = [];
   const mailer = {
     sendMail: async (options) => {

@@ -38,13 +38,8 @@ const rowsOf = (page: Page, chart: string) =>
 
 const coloursOf = (page: Page, chart: string) =>
   page.getByRole("img", { name: chart, exact: true }).evaluate((element) => {
-    const canvas = element.querySelector("canvas") as HTMLCanvasElement;
-    const { data } = (canvas.getContext("2d") as CanvasRenderingContext2D).getImageData(
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
+    const canvas = element.querySelector("canvas")!;
+    const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
     const counts = new Map<string, number>();
     for (let index = 0; index < data.length; index += 4) {
       const key =

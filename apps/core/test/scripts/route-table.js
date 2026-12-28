@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -10,7 +10,7 @@ const { ROUTES, createFixtures } = require("./body-routes");
 const { spec } = createContract({ serviceRoot: path.join(__dirname, "..", "..") });
 
 // '/members/{user_id}' in the spec is '/members/:user_id' in the table of routes with a body.
-const toRouteName = (template) => template.replace(/\{(\w+)\}/g, ":$1");
+const toRouteName = (template) => template.replaceAll(/\{(\w+)\}/g, ":$1");
 
 exports.OPERATIONS = listOperations(spec).map((operation) => {
   const route = ROUTES.find(
@@ -28,11 +28,11 @@ exports.OPERATIONS = listOperations(spec).map((operation) => {
 exports.createFixtures = createFixtures;
 
 // Only the member who sent a join request can change it: these go to the superadmin's own one.
-const OWN_JOIN_REQUEST = ["updateJoinRequest", "withdrawJoinRequest"];
+const OWN_JOIN_REQUEST = new Set(["updateJoinRequest", "withdrawJoinRequest"]);
 
 // The body that the path of an operation is under.
 exports.bodyOf = (operation, data) =>
-  OWN_JOIN_REQUEST.includes(operation.operationId) ? data.requestedBody : data.body;
+  OWN_JOIN_REQUEST.has(operation.operationId) ? data.requestedBody : data.body;
 
 // A value that exists for every parameter in a path.
 const pathValues = (operation, data) => ({
@@ -47,7 +47,7 @@ const pathValues = (operation, data) => ({
     : data.membership.id,
   // Changing the superadmin's own request comes before withdrawing it in openapi.yaml, so a
   // sweep can do both in turn.
-  request_id: OWN_JOIN_REQUEST.includes(operation.operationId)
+  request_id: OWN_JOIN_REQUEST.has(operation.operationId)
     ? data.ownJoinRequest.id
     : data.joinRequest.id,
   payment_id: data.payment.id,
@@ -58,7 +58,7 @@ const pathValues = (operation, data) => ({
 // The path of an operation for the fixtures, with `overrides` for the parameters under test.
 exports.buildPath = (operation, data, overrides = {}) => {
   const values = { ...pathValues(operation, data), ...overrides };
-  return operation.template.replace(/\{(\w+)\}/g, (match, name) =>
+  return operation.template.replaceAll(/\{(\w+)\}/g, (match, name) =>
     encodeURIComponent(values[name]),
   );
 };
@@ -71,7 +71,7 @@ exports.snapshot = async () => {
   for (const model of Object.values(sequelize.models)) {
     const rows = await model.unscoped().findAll({ order: [["id", "ASC"]], raw: true });
     tables[model.getTableName()] = rows.map(
-      ({ last_active: lastActive, updated_at: updatedAt, ...row }) => row,
+      ({ last_active: _lastActive, updated_at: _updatedAt, ...row }) => row,
     );
   }
 

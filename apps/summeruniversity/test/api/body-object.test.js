@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -179,7 +179,7 @@ describe("Request body", () => {
         method,
         path: template.replace(":id", event.id),
         headers: { "X-Auth-Token": "foobar", "Content-Type": "application/json" },
-        rawBody: `{"name": ${"[".repeat(10000)}${JSON.stringify(bottom)}${"]".repeat(10000)}}`,
+        rawBody: `{"name": ${"[".repeat(10_000)}${JSON.stringify(bottom)}${"]".repeat(10_000)}}`,
       });
 
       expect(res.statusCode).toEqual(400);

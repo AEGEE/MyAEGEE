@@ -24,12 +24,14 @@ for (const route of ROUTES) {
       await page.addInitScript(() => {
         // Record every alert (toasts) as it appears, even when it's gone by the end.
         new MutationObserver(() => {
-          document.querySelectorAll('[role="alert"]:not([data-smoke-seen])').forEach((element) => {
-            element.setAttribute("data-smoke-seen", "");
-            (window as unknown as { __smokeAlert: (text: string) => void }).__smokeAlert(
-              element.textContent?.trim() ?? "",
-            );
-          });
+          document
+            .querySelectorAll<HTMLElement>('[role="alert"]:not([data-smoke-seen])')
+            .forEach((element) => {
+              element.dataset.smokeSeen = "";
+              (globalThis as unknown as { __smokeAlert: (text: string) => void }).__smokeAlert(
+                element.textContent?.trim() ?? "",
+              );
+            });
         }).observe(document, { subtree: true, childList: true });
       });
 

@@ -207,7 +207,7 @@ describe("Applications incoming", () => {
   });
 
   test("should return 404 if the application is not found", async () => {
-    const res = await setIncoming(2147483647, { incoming: true });
+    const res = await setIncoming(2_147_483_647, { incoming: true });
 
     expect(res.statusCode).toEqual(404);
     expect(res.body.success).toEqual(false);

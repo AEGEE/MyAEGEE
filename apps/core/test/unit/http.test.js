@@ -315,7 +315,7 @@ describe("HTTP client", () => {
   describe("a failing request", () => {
     test("should reject with the error of fetch", async () => {
       const requestError = new TypeError("fetch failed");
-      const fetchSpy = jest.spyOn(global, "fetch").mockRejectedValueOnce(requestError);
+      const fetchSpy = jest.spyOn(globalThis, "fetch").mockRejectedValueOnce(requestError);
 
       try {
         await expect(request({ url: HOST + "/things" })).rejects.toBe(requestError);
@@ -342,7 +342,7 @@ describe("HTTP client", () => {
       const err = await request({
         url: `http://127.0.0.1:${silentServer.port}/things`,
         timeout: 200,
-      }).catch((e) => e);
+      }).catch((error) => error);
 
       expect(err.name).toEqual("TimeoutError");
       expect(silentServer.requests).toEqual(1);

@@ -1,8 +1,7 @@
 // Checks the builders the mocked-API suite uses for the network service
 // (ui/support/factories/network.ts) against what network really answers. See
 // tests/core-contract.spec.ts for how the comparison works.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
 import {
   createBoard,

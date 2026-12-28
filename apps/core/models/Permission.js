@@ -84,12 +84,15 @@ const Permission = sequelize.define(
 
 Permission.beforeValidate(async (permission) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof permission.action === "string")
+  if (typeof permission.action === "string") {
     permission.action = permission.action.toLowerCase().trim();
-  if (typeof permission.object === "string")
+  }
+  if (typeof permission.object === "string") {
     permission.object = permission.object.toLowerCase().trim();
-  if (typeof permission.description === "string")
+  }
+  if (typeof permission.description === "string") {
     permission.description = permission.description.trim();
+  }
 });
 
 Permission.afterValidate((permission, options) => {

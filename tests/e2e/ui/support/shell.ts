@@ -33,7 +33,9 @@ const routeIsShown = async (page: Page): Promise<void> => {
 };
 
 const open = async (toggle: Locator): Promise<void> => {
-  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+    await toggle.click();
+  }
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
 };
 
@@ -41,10 +43,12 @@ const open = async (toggle: Locator): Promise<void> => {
 // navigation, so call this every time before using a menu link, never keep the result over a
 // navigation, and wait for the new page before calling it again.
 export const openMenu = async (page: Page, layout: Layout): Promise<Locator> => {
-  // eslint-disable-next-line no-restricted-syntax -- the one place that knows where the main menu is
+  // eslint-disable-next-line e2e/no-restricted-syntax -- the one place that knows where the main menu is
   const menu = page.getByRole("navigation", { name: "Main menu" });
   await routeIsShown(page);
-  if (layout === "phone") await open(page.getByRole("button", { name: "Menu", exact: true }));
+  if (layout === "phone") {
+    await open(page.getByRole("button", { name: "Menu", exact: true }));
+  }
   await expect(menu).toBeVisible();
   return menu;
 };
@@ -53,7 +57,9 @@ export const openMenu = async (page: Page, layout: Layout): Promise<Locator> => 
 // "Account menu" button on a phone. Its `aria-expanded` says whether the menu is open.
 export const accountMenuToggle = (page: Page, layout: Layout): Locator => {
   const bar = page.getByRole("navigation", { name: "Account" });
-  if (layout === "phone") return bar.getByRole("button", { name: "Account menu", exact: true });
+  if (layout === "phone") {
+    return bar.getByRole("button", { name: "Account menu", exact: true });
+  }
   // The first button of the top bar on a desktop is the member's name (the buttons for a
   // phone are not shown).
   return bar.getByRole("button").first();
@@ -73,13 +79,15 @@ export const openAccountMenu = async (page: Page, layout: Layout): Promise<Locat
 
   // A visitor has a link to log in instead of a menu.
   await expect(toggle.or(bar.getByRole("link", { name: "Login", exact: true }))).toBeVisible();
-  if (await toggle.isVisible()) await open(toggle);
+  if (await toggle.isVisible()) {
+    await open(toggle);
+  }
   return bar;
 };
 
 // Buefy's row for a table without data: one cell over all columns, with what the page puts in
 // the table's `empty` slot ("Nothing here.").
-// eslint-disable-next-line no-restricted-syntax -- that row is a row with a cell like any other; only Buefy's class tells it apart
+// eslint-disable-next-line e2e/no-restricted-syntax -- that row is a row with a cell like any other; only Buefy's class tells it apart
 const emptyRow = (table: Locator): Locator => table.locator("tr.is-empty");
 
 // The rows of a table that hold data: not the header row, and not the row Buefy shows when
@@ -91,7 +99,7 @@ export const tableRows = (table: Locator): Locator =>
   table
     .getByRole("row")
     .filter({ has: table.page().getByRole("cell") })
-    // eslint-disable-next-line no-restricted-syntax -- see emptyRow()
+    // eslint-disable-next-line e2e/no-restricted-syntax -- see emptyRow()
     .and(table.locator("tr:not(.is-empty)"));
 
 // The table has no data and says so: no data rows, and the row for the empty state is shown,
@@ -103,17 +111,19 @@ export const expectEmptyTable = async (
   text: string | RegExp | null = "Nothing here.",
 ): Promise<void> => {
   await expect(emptyRow(table)).toBeVisible();
-  if (text !== null) await expect(emptyRow(table)).toContainText(text);
+  if (text !== null) {
+    await expect(emptyRow(table)).toContainText(text);
+  }
   await expect(tableRows(table)).toHaveCount(0);
 };
 
 const columnIndex = async (table: Locator, column: string | RegExp): Promise<number> => {
   // The headers are in the page on a phone too, only not shown.
-  // eslint-disable-next-line no-restricted-syntax -- the helpers are where column headers are looked up
+  // eslint-disable-next-line e2e/no-restricted-syntax -- the helpers are where column headers are looked up
   const headers = table.getByRole("columnheader", { includeHidden: true });
   let labels: string[] = [];
   await expect(async () => {
-    labels = (await headers.allTextContents()).map((text) => text.trim().replace(/\s+/g, " "));
+    labels = (await headers.allTextContents()).map((text) => text.trim().replaceAll(/\s+/g, " "));
     expect(
       labels.some((label) => (typeof column === "string" ? label === column : column.test(label))),
       `a column "${column}" among: ${labels.join(", ")}`,
@@ -134,7 +144,7 @@ export const cellOf = async (
   column: string | RegExp,
 ): Promise<Locator> => {
   await expect(row.first()).toBeVisible();
-  // eslint-disable-next-line no-restricted-syntax -- the helpers are where column headers are looked up
+  // eslint-disable-next-line e2e/no-restricted-syntax -- the helpers are where column headers are looked up
   const headers = table.getByRole("columnheader", { includeHidden: true });
   await expect(async () => {
     expect(await row.first().getByRole("cell").count(), "a cell under every column header").toBe(
@@ -153,21 +163,25 @@ export const sortBy = async (
   direction: "asc" | "desc" = "asc",
 ): Promise<void> => {
   if (layout === "desktop") {
-    // eslint-disable-next-line no-restricted-syntax -- the helpers are where column headers are looked up
+    // eslint-disable-next-line e2e/no-restricted-syntax -- the helpers are where column headers are looked up
     const header = table.getByRole("columnheader").nth(await columnIndex(table, column));
     await header.click();
-    if (direction === "desc") await header.click();
+    if (direction === "desc") {
+      await header.click();
+    }
     return;
   }
 
-  // eslint-disable-next-line no-restricted-syntax -- Buefy's mobile sort control has no name, and it is next to the table, not in it
+  // eslint-disable-next-line e2e/no-restricted-syntax -- Buefy's mobile sort control has no name, and it is next to the table, not in it
   const control = table
     .locator(
       'xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " b-table ")][1]',
     )
     .locator(".table-mobile-sort");
   await control.getByRole("combobox").selectOption({ label: column });
-  if (direction === "desc") await control.getByRole("button").click();
+  if (direction === "desc") {
+    await control.getByRole("button").click();
+  }
 };
 
 // What core answers when a page asks what the member may do with one body, member or circle:
@@ -188,14 +202,14 @@ export const freezeTime = async (
   page: Page | BrowserContext,
   iso: string = FIXED_NOW,
 ): Promise<void> => {
-  // eslint-disable-next-line no-restricted-syntax -- the one place that sets the clock
+  // eslint-disable-next-line e2e/no-restricted-syntax -- the one place that sets the clock
   await page.clock.install({ time: new Date(iso) });
 };
 
 // Lets `ms` milliseconds pass for the page at once, after `freezeTime(page)`: to see what is
 // left after a toast's time is up, or a timer of the page fire, without waiting for it.
 export const passTime = async (page: Page, ms: number): Promise<void> => {
-  // eslint-disable-next-line no-restricted-syntax -- the clock is only touched in these helpers
+  // eslint-disable-next-line e2e/no-restricted-syntax -- the clock is only touched in these helpers
   await page.clock.fastForward(ms);
 };
 

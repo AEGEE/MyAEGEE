@@ -118,8 +118,8 @@ describe("Cross-event application endpoints", () => {
       for (const field of ["budget", "programme_suct", "organizers", "deleted", "status"]) {
         expect(returned).not.toHaveProperty(field);
       }
-      const allowed = [...constants.EVENT_MINIMAL_FIELDS, "questions"];
-      expect(Object.keys(returned).filter((field) => !allowed.includes(field))).toEqual([]);
+      const allowed = new Set([...constants.EVENT_MINIMAL_FIELDS, "questions"]);
+      expect(Object.keys(returned).filter((field) => !allowed.has(field))).toEqual([]);
     });
 
     test("should list the applications of any body with the global permission", async () => {

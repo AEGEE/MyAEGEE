@@ -454,8 +454,8 @@ describe("Events listing", () => {
 
     test("should only list the events that lie between the two days as a whole", async () => {
       const inside = await generator.createEvent(fixedDates());
-      await generator.createEvent(fixedDates({ starts: at("starts", -7 * 86400000) }));
-      await generator.createEvent(fixedDates({ ends: at("ends", 7 * 86400000) }));
+      await generator.createEvent(fixedDates({ starts: at("starts", -7 * 86_400_000) }));
+      await generator.createEvent(fixedDates({ ends: at("ends", 7 * 86_400_000) }));
 
       expect(await list({ starts: "2030-05-06", ends: "2030-05-10" })).toEqual([inside.id]);
     });
@@ -619,20 +619,23 @@ describe("Events listing", () => {
       await generator.createEvent({
         body_id: 1,
         type: "epm",
-        ...fixedDates({ ends: at("ends", 86400000) }),
+        ...fixedDates({ ends: at("ends", 86_400_000) }),
       });
-      await generator.createEvent({ body_id: 2, ...fixedDates({ ends: at("ends", -3600000) }) });
+      await generator.createEvent({
+        body_id: 2,
+        ...fixedDates({ ends: at("ends", -3_600_000) }),
+      });
       // Drafts do not count: not for a body that has published events, not for one that has none.
       await generator.createEvent({
         body_id: 1,
         status: "draft",
-        ...fixedDates({ ends: at("ends", 30 * 86400000) }),
+        ...fixedDates({ ends: at("ends", 30 * 86_400_000) }),
       });
       await generator.createEvent({ body_id: 3, status: "draft", ...fixedDates() });
 
       expect(await recents()).toEqual([
-        { body_id: 1, latest_event: at("ends", 86400000).toISOString() },
-        { body_id: 2, latest_event: at("ends", -3600000).toISOString() },
+        { body_id: 1, latest_event: at("ends", 86_400_000).toISOString() },
+        { body_id: 2, latest_event: at("ends", -3_600_000).toISOString() },
       ]);
     });
 
@@ -671,7 +674,7 @@ describe("Events listing", () => {
       await generator.createEvent({ body_id: 1, ...fixedDates() });
       await generator.createEvent({
         body_id: 1,
-        ...fixedDates({ ends: at("ends", 30 * 86400000) }),
+        ...fixedDates({ ends: at("ends", 30 * 86_400_000) }),
       });
 
       expect(await recents({ ends: "2030-05-20" })).toEqual([

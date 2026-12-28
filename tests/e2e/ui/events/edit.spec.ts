@@ -815,7 +815,9 @@ test.describe("event editor", () => {
 
     const menu = await openMenu(page, layout);
     const listing = menu.getByRole("button", { name: "Events listing" });
-    if ((await listing.getAttribute("aria-expanded")) !== "true") await listing.click();
+    if ((await listing.getAttribute("aria-expanded")) !== "true") {
+      await listing.click();
+    }
     await menu.getByRole("link", { name: "Create event" }).click();
 
     await expect(page).toHaveURL("/events/new");
@@ -1016,7 +1018,7 @@ test.describe("event editor", () => {
 
       const map = page.getByRole("region", { name: "Map" });
       await map.scrollIntoViewIfNeeded();
-      // eslint-disable-next-line no-restricted-syntax -- a Mapbox marker has no role or name; it is only an image on the map
+      // eslint-disable-next-line e2e/no-restricted-syntax -- a Mapbox marker has no role or name; it is only an image on the map
       const marker = map.locator(".mapboxgl-marker");
       await expect(marker).toBeVisible();
       const box = await marker.boundingBox();
@@ -1062,7 +1064,7 @@ test.describe("event editor", () => {
 
       const map = page.getByRole("region", { name: "Map" });
       await map.scrollIntoViewIfNeeded();
-      // eslint-disable-next-line no-restricted-syntax -- a Mapbox marker has no role or name; it is only an image on the map
+      // eslint-disable-next-line e2e/no-restricted-syntax -- a Mapbox marker has no role or name; it is only an image on the map
       await expect(map.locator(".mapboxgl-marker")).toHaveCount(2);
     });
 

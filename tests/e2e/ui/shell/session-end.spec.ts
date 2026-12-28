@@ -14,7 +14,7 @@ import { test, expect } from "../support/test.ts";
 const PAGES = ROUTES.filter((route) => !redirectOf(route) && route.name !== "oms.login");
 
 // Pages that make no authenticated request when opened. Logging out is still tested on them.
-const ASK_NOTHING = [
+const ASK_NOTHING = new Set([
   "oms.about",
   "oms.status",
   "oms.bug_report",
@@ -30,7 +30,7 @@ const ASK_NOTHING = [
   "oms.permissions.create",
   "oms.statutory.create",
   "oms.summeruniversity.seasons.create",
-];
+]);
 
 const SESSION_ENDED =
   "Your session has ended. Please log in again. Changes that were not saved are lost.";
@@ -66,7 +66,7 @@ for (const route of PAGES) {
 }
 
 // A 401 only comes from what needs a login: public pages ask the services as a visitor.
-for (const route of PAGES.filter((item) => item.auth && !ASK_NOTHING.includes(item.name))) {
+for (const route of PAGES.filter((item) => item.auth && !ASK_NOTHING.has(item.name))) {
   test.describe(`a session that can't be renewed on ${route.name} (${route.url})`, () => {
     prepare(route);
 
@@ -126,7 +126,7 @@ for (const route of PAGES.filter((item) => item.auth && !ASK_NOTHING.includes(it
       // so after going on to another page it finishes.
       await page.getByRole("link", { name: "Forgot your password?" }).click();
       await expect(page).toHaveURL("/password_reset");
-      // eslint-disable-next-line no-restricted-syntax -- the progress bar has no role or name; nprogress renders it as #nprogress
+      // eslint-disable-next-line e2e/no-restricted-syntax -- the progress bar has no role or name; nprogress renders it as #nprogress
       await expect(page.locator("#nprogress")).toHaveCount(0);
     });
   });

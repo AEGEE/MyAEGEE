@@ -41,15 +41,15 @@ let active;
 
 function testState() {
   try {
-    // eslint-disable-next-line no-undef
+    // oxlint-disable-next-line no-undef
     return expect.getState();
-  } catch (err) {
+  } catch {
     return {};
   }
 }
 
 function isJestMock(fn) {
-  return Boolean(fn && fn._isMockFunction === true); // eslint-disable-line no-underscore-dangle
+  return Boolean(fn && fn._isMockFunction === true); // oxlint-disable-line no-underscore-dangle
 }
 
 function install(
@@ -88,10 +88,13 @@ function install(
       state.captured.set(result.template, count);
       if (count <= 3) {
         fs.mkdirSync(capture, { recursive: true });
-        const testFile = path
+        const testFileName = path
           .basename(testState().testPath || "unknown", ".js")
-          .replace(/\W+/g, "_");
-        const file = path.join(capture, `${service}-${result.template}-${testFile}-${count}.json`);
+          .replaceAll(/\W+/g, "_");
+        const file = path.join(
+          capture,
+          `${service}-${result.template}-${testFileName}-${count}.json`,
+        );
         fs.writeFileSync(
           file,
           JSON.stringify({ test: testState().currentTestName, mail: options }, null, 2),
@@ -108,26 +111,33 @@ function install(
         `${service}: mail contract hook: the mail client has no sendMail function to wrap`,
       );
     }
-    if (isJestMock(mailer.sendMail)) state.mocked = true;
-    if (mailer.sendMail[HOOKED] || isJestMock(mailer.sendMail)) return;
+    if (isJestMock(mailer.sendMail)) {
+      state.mocked = true;
+    }
+    if (mailer.sendMail[HOOKED] || isJestMock(mailer.sendMail)) {
+      return;
+    }
 
     const original = mailer.sendMail;
-    const wrapped = async function sendMail(options, ...rest) {
+    mailer.sendMail = async function sendMail(options, ...rest) {
       record(options);
       return original.call(this, options, ...rest);
     };
-    wrapped[HOOKED] = true;
-    mailer.sendMail = wrapped; // eslint-disable-line no-param-reassign
+    mailer.sendMail[HOOKED] = true;
   }
 
   // The mails a mocked sendMail received in this test; a spy that calls through to the
   // wrapped client has recorded them already.
   function checkMockCalls() {
     const mailer = load();
-    if (!mailer || !isJestMock(mailer.sendMail)) return;
+    if (!mailer || !isJestMock(mailer.sendMail)) {
+      return;
+    }
     state.mocked = true;
     for (const [options] of mailer.sendMail.mock.calls) {
-      if (!state.seen.has(options)) record(options);
+      if (!state.seen.has(options)) {
+        record(options);
+      }
     }
   }
 
@@ -139,7 +149,7 @@ function install(
       .join("/");
   }
 
-  /* eslint-disable no-undef */
+  /* oxlint-disable no-undef */
   beforeEach(wrap);
 
   afterEach(() => {
@@ -180,7 +190,7 @@ function install(
       );
     }
   });
-  /* eslint-enable no-undef */
+  /* oxlint-enable no-undef */
 
   return state;
 }
@@ -188,7 +198,9 @@ function install(
 // For a test that sends an invalid mail on purpose (prefer fixing the route), in the test:
 //   require('../../../apps/mailer/contract/jest-hook.cjs').allowViolations();
 function allowViolations() {
-  if (!active) throw new Error("mail contract hook: not installed in this test file");
+  if (!active) {
+    throw new Error("mail contract hook: not installed in this test file");
+  }
   active.allowed = true;
 }
 
@@ -196,7 +208,9 @@ function allowViolations() {
 // in it, at the top of the file (after the requires):
 //   require('../../../apps/mailer/contract/jest-hook.cjs').allowUncheckedMails('<reason>');
 function allowUncheckedMails(reason) {
-  if (!active) throw new Error("mail contract hook: not installed in this test file");
+  if (!active) {
+    throw new Error("mail contract hook: not installed in this test file");
+  }
   if (typeof reason !== "string" || reason.trim() === "") {
     throw new Error("mail contract hook: allowUncheckedMails needs the reason as a text");
   }

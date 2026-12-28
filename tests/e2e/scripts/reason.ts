@@ -17,9 +17,9 @@ const NO_REASONS = [
   /\b(?:will|to) (?:be )?(?:fix|fixed|do|done|add|added|test|tested) later\b/,
 ];
 
-const squash = (text: string): string => text.replace(/\s+/g, " ").trim();
+const squash = (text: string): string => text.replaceAll(/\s+/g, " ").trim();
 
-const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escape = (text: string): string => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 // What is wrong with a reason, or undefined when it can stay. `not` lists texts the reason
 // must add something to: for a template exception, its condition and file.
@@ -32,7 +32,7 @@ export const reasonProblem = (
     not
       .map(squash)
       .filter((given) => given !== "")
-      .reduce((rest, given) => rest.replace(new RegExp(escape(given), "gi"), " "), text),
+      .reduce((rest, given) => rest.replaceAll(new RegExp(escape(given), "gi"), " "), text),
   );
   const words = own
     .toLowerCase()
@@ -40,16 +40,21 @@ export const reasonProblem = (
     .filter((word) => /[\p{L}\p{N}]/u.test(word));
 
   const placeholder = words.find((word) => PLACEHOLDER_WORDS.test(word));
-  if (placeholder) return `is a placeholder ("${placeholder}")`;
-  const phrase = NO_REASONS.map((pattern) => text.toLowerCase().match(pattern)?.[0]).find(
-    (found) => found,
-  );
-  if (phrase) return `is not a reason ("${phrase}")`;
-  if (/([^\s\d])\1{3,}/u.test(text)) return "repeats one character";
+  if (placeholder) {
+    return `is a placeholder ("${placeholder}")`;
+  }
+  const phrase = NO_REASONS.map((pattern) => text.toLowerCase().match(pattern)?.[0]).find(Boolean);
+  if (phrase) {
+    return `is not a reason ("${phrase}")`;
+  }
+  if (/([^\s\d])\1{3,}/u.test(text)) {
+    return "repeats one character";
+  }
   if (words.length < MIN_REASON_WORDS || own.length < MIN_REASON_LENGTH) {
     return `needs at least ${MIN_REASON_WORDS} words and ${MIN_REASON_LENGTH} characters${not.length > 0 && own !== text ? " of its own" : ""}`;
   }
-  if (new Set(words).size < MIN_REASON_WORDS)
+  if (new Set(words).size < MIN_REASON_WORDS) {
     return `needs at least ${MIN_REASON_WORDS} different words`;
+  }
   return undefined;
 };

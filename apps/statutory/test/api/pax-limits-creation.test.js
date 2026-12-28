@@ -377,17 +377,17 @@ describe("Pax limits creation/editing", () => {
     });
 
     test("should give a new limit its own id, not the one in the body", async () => {
-      const res = await send("agora", { id: 424242, body_id: 34, delegate: 2 });
+      const res = await send("agora", { id: 424_242, body_id: 34, delegate: 2 });
 
       expect(res.statusCode).toEqual(200);
-      expect(res.body.data.id).not.toEqual(424242);
-      expect(await PaxLimit.findByPk(424242)).toEqual(null);
+      expect(res.body.data.id).not.toEqual(424_242);
+      expect(await PaxLimit.findByPk(424_242)).toEqual(null);
     });
 
     test("should not change the id of a stored limit", async () => {
       const limit = await generator.createPaxLimit({ body_id: 34, event_type: "agora" });
 
-      const res = await send("agora", { id: 424242, body_id: 34, delegate: 2 });
+      const res = await send("agora", { id: 424_242, body_id: 34, delegate: 2 });
 
       expect(res.statusCode).toEqual(200);
       expect(res.body.data.id).toEqual(limit.id);

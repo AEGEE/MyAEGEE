@@ -44,7 +44,7 @@ const toAddressList = (value) => {
     return [value];
   }
 
-  return value.split(",").map((address) => address.replace(/^[ \t]+|[ \t]+$/g, ""));
+  return value.split(",").map((address) => address.replaceAll(/^[ \t]+|[ \t]+$/g, ""));
 };
 
 const isAddressList = (value) => {
@@ -103,7 +103,7 @@ exports.setCriterion = async (req, res) => {
     return errors.makeValidationError(res, "This is not a valid criterion.");
   }
 
-  const criterion = input.antenna_criterion.replace(/ /g, "_");
+  const criterion = input.antenna_criterion.replaceAll(" ", "_");
 
   if (!req.permissions.antenna_criteria[criterion]) {
     return errors.makeForbiddenError(

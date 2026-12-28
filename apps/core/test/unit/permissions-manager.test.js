@@ -65,7 +65,7 @@ describe("Permission manager", () => {
     });
 
     test("should keep the circle that was added first", () => {
-      const first = manager.circlesMap[1];
+      const { 1: first } = manager.circlesMap;
 
       manager.addCircles([{ id: 1, parent_circle_id: 7 }]);
 

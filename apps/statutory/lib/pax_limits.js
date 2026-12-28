@@ -34,9 +34,7 @@ exports.listAllLimits = async (req, res) => {
 
 exports.listAllDefaultLimits = async (req, res) => {
   const bodies = await core.getBodies(req);
-  const result = bodies.map((body) => {
-    return PaxLimit.getDefaultForBody(body, req.params.event_type);
-  });
+  const result = bodies.map((body) => PaxLimit.getDefaultForBody(body, req.params.event_type));
 
   return res.json({
     success: true,
@@ -73,11 +71,11 @@ exports.updateLimit = async (req, res) => {
         where: { body_id: req.body.body_id, event_type: req.params.event_type },
       })
     : null;
-  if (!limit) {
-    limit = await PaxLimit.create(req.body);
-  } else {
+  if (limit) {
     // returning: the answer has the values as they were stored, not as they were sent.
     await limit.update(req.body, { returning: true });
+  } else {
+    limit = await PaxLimit.create(req.body);
   }
 
   return res.json({

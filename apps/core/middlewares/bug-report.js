@@ -1,4 +1,4 @@
-const util = require("util");
+const { promisify } = require("node:util");
 const multer = require("multer");
 const { rateLimit, MemoryStore } = require("express-rate-limit");
 
@@ -7,7 +7,7 @@ const log = require("../lib/logger");
 const { request } = require("../lib/http");
 const config = require("../config");
 
-const upload = util.promisify(
+const upload = promisify(
   multer({
     storage: multer.memoryStorage(),
     limits: {
@@ -42,9 +42,9 @@ const isSuccessful = (response) => response.statusCode >= 200 && response.status
 exports.reportBug = async (req, res) => {
   try {
     await upload(req, res);
-  } catch (err) {
-    log.warn({ err }, "Bug report: could not parse the request");
-    return errors.makeValidationError(res, err);
+  } catch (error) {
+    log.warn({ err: error }, "Bug report: could not parse the request");
+    return errors.makeValidationError(res, error);
   }
 
   const files = req.files || [];
@@ -138,8 +138,8 @@ exports.reportBug = async (req, res) => {
       },
       "Bug report: issue created in Atlassian",
     );
-  } catch (err) {
-    reportLog.error({ err }, "Bug report: could not reach Atlassian");
+  } catch (error) {
+    reportLog.error({ err: error }, "Bug report: could not reach Atlassian");
     return errors.makeError(res, 502, "Could not reach the issue tracker.");
   }
 

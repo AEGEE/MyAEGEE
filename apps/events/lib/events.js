@@ -57,10 +57,11 @@ exports.listMostRecentEuropeanEvents = async (req, res) => {
     attributes: ["organizing_bodies", [Sequelize.fn("MAX", Sequelize.col("ends")), "latest_event"]],
   };
 
-  if (req.query.ends)
+  if (req.query.ends) {
     queryObj.where[Sequelize.Op.and] = {
       ends: { [Sequelize.Op.lte]: moment(req.query.ends, "YYYY-MM-DD").endOf("day").toDate() },
     };
+  }
 
   const events = await Event.findAll(queryObj);
 
@@ -219,12 +220,11 @@ async function resolveOrganizers({
   );
 
   if (!canManage) {
-    const bodyIds = organizingBodies.map((body) => body.body_id);
-    const existingIds = existingOrganizers.map((organizer) => organizer.user_id);
+    const bodyIds = new Set(organizingBodies.map((body) => body.body_id));
+    const existingIds = new Set(existingOrganizers.map((organizer) => organizer.user_id));
     const outside = fetched.filter(
       (organizer) =>
-        !existingIds.includes(organizer.user_id) &&
-        !organizer.body_ids.some((id) => bodyIds.includes(id)),
+        !existingIds.has(organizer.user_id) && !organizer.body_ids.some((id) => bodyIds.has(id)),
     );
 
     if (outside.length > 0) {
@@ -234,9 +234,7 @@ async function resolveOrganizers({
       };
     }
 
-    const anyInBody = fetched.some((organizer) =>
-      organizer.body_ids.some((id) => bodyIds.includes(id)),
-    );
+    const anyInBody = fetched.some((organizer) => organizer.body_ids.some((id) => bodyIds.has(id)));
     if (checkBodies && !anyInBody) {
       return {
         error: "At least one organizer should be a member of one of the organizing bodies.",
@@ -412,7 +410,7 @@ exports.editEvent = async (req, res) => {
   }
 
   const data = req.body;
-  const event = req.event;
+  const { event } = req;
 
   delete data.id;
   delete data.image;
@@ -453,8 +451,8 @@ exports.editEvent = async (req, res) => {
 
   if (newOrganizers !== null || bodiesChange) {
     const result = await resolveOrganizers({
-      organizers: newOrganizers !== null ? newOrganizers : event.organizers,
-      organizingBodies: newBodies !== null ? newBodies : event.organizing_bodies,
+      organizers: newOrganizers === null ? event.organizers : newOrganizers,
+      organizingBodies: newBodies === null ? event.organizing_bodies : newBodies,
       existingOrganizers: event.organizers,
       // When the type changes, the override needs both the old and the new type.
       canManage: canManageTypes(req.permissions, [event.type, data.type]),

@@ -176,7 +176,7 @@ describe("Password confirm", () => {
   });
 
   test.each([
-    ["a number", 12345678],
+    ["a number", 12_345_678],
     ["a list", ["testtest"]],
     ["an object", { a: "testtest" }],
     ["a boolean", true],

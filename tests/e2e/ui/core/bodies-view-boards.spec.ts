@@ -65,7 +65,7 @@ const boardCard = (page: Page, header: string | RegExp) =>
 // on a button that moves away is lost.
 const openCard = async (page: Page, header: string | RegExp): Promise<void> => {
   await boardCard(page, header).click();
-  // eslint-disable-next-line no-restricted-syntax -- only this class says that the card is still opening
+  // eslint-disable-next-line e2e/no-restricted-syntax -- only this class says that the card is still opening
   await expect(page.locator(".slide-enter-active")).toHaveCount(0);
 };
 

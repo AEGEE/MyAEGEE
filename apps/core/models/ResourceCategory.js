@@ -39,7 +39,9 @@ const ResourceCategory = sequelize.define(
 );
 
 ResourceCategory.beforeValidate((category) => {
-  if (typeof category.name === "string") category.name = category.name.trim();
+  if (typeof category.name === "string") {
+    category.name = category.name.trim();
+  }
 });
 
 module.exports = ResourceCategory;

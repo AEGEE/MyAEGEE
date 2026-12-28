@@ -66,7 +66,7 @@ const serveFrontend = (req: http.IncomingMessage, res: http.ServerResponse): voi
 http
   .createServer((req, res) => {
     // `/api/events?limit=30` is the events list: the query can follow the service name directly.
-    const match = (req.url ?? "/").match(/^\/api\/([a-z-]+)([/?].*)?$/);
+    const match = /^\/api\/([a-z-]+)([/?].*)?$/.exec(req.url ?? "/");
     if (!match) {
       serveFrontend(req, res);
       return;
@@ -82,7 +82,9 @@ http
     }
 
     let upstreamPath = rest || "/";
-    if (upstreamPath.startsWith("?")) upstreamPath = `/${upstreamPath}`;
+    if (upstreamPath.startsWith("?")) {
+      upstreamPath = `/${upstreamPath}`;
+    }
     proxy(req, res, service, upstreamPath);
   })
   .listen(PORTS.gateway, "127.0.0.1");

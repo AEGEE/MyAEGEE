@@ -288,6 +288,7 @@ const FULL_FIELDS: (keyof SuEventFull)[] = [
   "application_ends",
 ];
 
+// eslint-disable-next-line typescript/no-unnecessary-type-parameters -- the caller says which fields it picks
 const pick = <T>(full: SuEvent, fields: (keyof SuEvent)[]): T =>
   Object.fromEntries(fields.map((field) => [field, full[field]])) as T;
 

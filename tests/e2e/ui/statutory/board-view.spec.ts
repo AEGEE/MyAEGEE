@@ -557,8 +557,9 @@ test.describe("the board view of a statutory event", () => {
     const alex = tableRows(table).filter({ hasText: "Alex Member" });
 
     await fieldsPicker(page).click();
-    for (const name of [/^Email/, /^Why do you want to go\?/, /^Board comment/])
+    for (const name of [/^Email/, /^Why do you want to go\?/, /^Board comment/]) {
       await page.getByRole("listbox").getByRole("option", { name }).click();
+    }
     await fieldsPicker(page).press("Escape");
 
     await expect(page.getByText("3 fields selected")).toBeVisible();
@@ -781,8 +782,9 @@ test.describe("the board view of a statutory event", () => {
       release = resolve;
     });
     api.on("GET statutory /events/:id/applications/boardview/:body_id", async ({ params }) => {
-      if (params.body_id !== "1")
+      if (params.body_id !== "1") {
         return { json: ok([{ ...JAN, body_id: 3, body_name: "AEGEE-Utrecht" }]) };
+      }
       await released;
       return { json: ok([ALEX]) };
     });
@@ -831,7 +833,9 @@ test.describe("the board view of a statutory event", () => {
     }));
     const utrechtLimits = holdBack();
     api.on("GET statutory /limits/:event_type/:body_id", async ({ params }) => {
-      if (params.body_id === "3") await utrechtLimits.held;
+      if (params.body_id === "3") {
+        await utrechtLimits.held;
+      }
       return { json: ok(paxLimit({ body_id: Number(params.body_id) })) };
     });
     api.json("POST statutory /events/:id/applications/boardview/:body_id", ok([]));
@@ -906,7 +910,9 @@ test.describe("the board view of a statutory event", () => {
     );
     const antenna = holdBack();
     api.on("GET statutory /events/:id/applications/boardview/:body_id", async ({ params }) => {
-      if (params.body_id !== "1") return { json: ok([UTRECHT_JAN]) };
+      if (params.body_id !== "1") {
+        return { json: ok([UTRECHT_JAN]) };
+      }
       await antenna.held;
       return { status: 500, json: { success: false, message: "Internal server error." } };
     });
@@ -1031,9 +1037,9 @@ test.describe("the board view of a statutory event", () => {
       });
       await page.goto("/statutory/agora-spring/boardview");
 
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await slotsTable(page).getByRole("columnheader", { name: "Board comment" }).click();
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await slotsTable(page).getByRole("columnheader", { name: "Board comment" }).click();
 
       await expect(tableRows(slotsTable(page)).first()).toContainText("delegate (1)");

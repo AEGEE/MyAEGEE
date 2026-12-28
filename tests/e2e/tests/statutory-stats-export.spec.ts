@@ -20,7 +20,7 @@ test.describe("statistics and export of the applications to an Agora", () => {
       200,
     );
     await acceptedDelegate(api, event, "member");
-    const body = (await api.me("member")).bodies[0];
+    const [body] = (await api.me("member")).bodies;
     await loginInBrowser(page, api, "admin");
 
     await test.step("the statistics count the application and name its body", async () => {

@@ -39,7 +39,7 @@ const WRONG_DECIMALS = [
   true,
   "5.",
   "1,5",
-  "0." + "0".repeat(16383) + "1",
+  "0." + "0".repeat(16_383) + "1",
   "1e-16384",
   "1e308",
   "1" + "0".repeat(308),
@@ -56,7 +56,7 @@ const EVENT_CASES = [
   ["ends", WRONG_DATES],
   ["fee", [...WRONG_DECIMALS, ""]],
   ["optional_fee", WRONG_DECIMALS],
-  ["max_participants", [ABOVE_INT4, 3000000000, 1.5, "abc", [], {}, true, -1]],
+  ["max_participants", [ABOVE_INT4, 3_000_000_000, 1.5, "abc", [], {}, true, -1]],
   ["meals_per_day", [ABOVE_INT4, 1.5, "abc", [], {}, true]],
   ["budget", NOT_TEXT],
   ["programme", NOT_TEXT],
@@ -202,7 +202,7 @@ describe("Input types", () => {
     // Set by the server, not by the client: on create and edit they are dropped or
     // replaced (organizers and organizing bodies are rebuilt from core and checked in
     // events-creation and events-editing).
-    const serverSet = [
+    const serverSet = new Set([
       "id",
       "image",
       "status",
@@ -214,10 +214,10 @@ describe("Input types", () => {
       "application_status",
       "created_at",
       "updated_at",
-    ];
+    ]);
     expect(
       fieldsOf(Event)
-        .filter((field) => !serverSet.includes(field))
+        .filter((field) => !serverSet.has(field))
         .sort(),
     ).toEqual(EVENT_CASES.map(([field]) => field).sort());
   });
@@ -389,7 +389,7 @@ describe("Input types", () => {
 
     expect(res.statusCode).toEqual(201);
     const event = await Event.findByPk(res.body.data.id);
-    expect(event.application_ends.getTime()).toEqual(starts.getTime() - 60000);
+    expect(event.application_ends.getTime()).toEqual(starts.getTime() - 60_000);
   });
 
   test("edits an online event without applications as the form sends it", async () => {
@@ -416,7 +416,7 @@ describe("Input types", () => {
     const after = await Event.findByPk(event.id);
     expect(after.name).toEqual("Renamed online event");
     expect(after.application_ends.getTime()).toEqual(
-      new Date(loaded.body.data.starts).getTime() - 60000,
+      new Date(loaded.body.data.starts).getTime() - 60_000,
     );
   });
 

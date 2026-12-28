@@ -79,7 +79,9 @@ describe("New board emails", () => {
     const sendNewBoardEmail = jest
       .spyOn(boards, "sendNewBoardEmail")
       .mockImplementation(async (id) => {
-        if (id === failedBoard.id) throw new Error("mailer is down");
+        if (id === failedBoard.id) {
+          throw new Error("mailer is down");
+        }
         return realSendNewBoardEmail(id);
       });
 
@@ -121,7 +123,7 @@ describe("new_board_email_sent_at migration", () => {
   });
 
   test("should run the daily job while the server runs", async () => {
-    const { startServer, stopServer } = require("../../lib/server"); // eslint-disable-line global-require
+    const { startServer, stopServer } = require("../../lib/server"); // oxlint-disable-line global-require
 
     await startServer();
     expect(cron.job.isActive).toEqual(true);

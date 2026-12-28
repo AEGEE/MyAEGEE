@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const { unmockedRequest } = require("@myaegee/backend-test-utils/unmocked-request");
 
@@ -22,7 +22,9 @@ const checkResponse = (options, fetchOptions, result) => {
 const baseUrl = "http://localhost:" + config.port;
 
 const appendQuery = (url, query) => {
-  if (!query) return url;
+  if (!query) {
+    return url;
+  }
 
   const requestUrl = new URL(url);
   for (const [key, value] of Object.entries(query)) {
@@ -42,17 +44,17 @@ const appendQuery = (url, query) => {
 
 const request = async (options) => {
   const responseType = options.responseType || "json";
-  const headers = { ...(options.headers || {}) };
+  const headers = { ...options.headers };
   const fetchOptions = { method: options.method || "GET", headers };
 
   if (options.body !== undefined) {
-    headers["Content-Type"] = headers["Content-Type"] || "application/json";
+    headers["Content-Type"] ||= "application/json";
     fetchOptions.body = JSON.stringify(options.body);
   }
 
   // A body sent as it is (a string or a Buffer), for bodies that are not valid JSON.
   if (options.rawBody !== undefined) {
-    headers["Content-Type"] = headers["Content-Type"] || "application/json";
+    headers["Content-Type"] ||= "application/json";
     fetchOptions.body = options.rawBody;
   }
 
@@ -101,7 +103,7 @@ const request = async (options) => {
   if (responseType === "json" && text) {
     try {
       body = JSON.parse(text);
-    } catch (err) {
+    } catch {
       body = text;
     }
   }

@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -157,7 +157,7 @@ describe("Request bodies", () => {
         method,
         path: template.replace(":id", event.id),
         headers: { "X-Auth-Token": "foobar", "Content-Type": "application/json" },
-        rawBody: `{"name": ${"[".repeat(10000)}${JSON.stringify(bottom)}${"]".repeat(10000)}}`,
+        rawBody: `{"name": ${"[".repeat(10_000)}${JSON.stringify(bottom)}${"]".repeat(10_000)}}`,
       });
 
       expect(res.statusCode).toEqual(400);
@@ -233,7 +233,7 @@ describe("Request bodies", () => {
   // The edit forms send every long text of an event in one request.
   test("takes an edit of 300 kB", async () => {
     const event = await generator.createEvent();
-    const description = "Long description. ".repeat(17000);
+    const description = "Long description. ".repeat(17_000);
 
     const res = await request({
       method: "PUT",

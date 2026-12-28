@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import AxeBuilder from "@axe-core/playwright";
+import { AxeBuilder } from "@axe-core/playwright";
 
 import { RESULTS_DIR, readBaseline, type PageResult } from "../support/a11y-baseline.ts";
 import { FIXED_NOW } from "../support/factories/base.ts";
@@ -35,7 +35,7 @@ for (const { key, route, variant } of AXE_PAGES) {
         await page.goto(route.url);
         await expect(page).toHaveTitle(/^MyAEGEE \| /);
         await page.waitForLoadState("networkidle");
-        // eslint-disable-next-line no-restricted-syntax -- lets route transitions and toasts finish; the generic answers leave nothing else to wait for
+        // eslint-disable-next-line e2e/no-restricted-syntax -- lets route transitions and toasts finish; the generic answers leave nothing else to wait for
         await page.waitForTimeout(500);
         // What is scanned is the page of the route, unless the route is listed as one that
         // sends every viewer on.
@@ -45,7 +45,7 @@ for (const { key, route, variant } of AXE_PAGES) {
 
         if (variant) {
           await variant.open(page);
-          // eslint-disable-next-line no-restricted-syntax -- the same settling time as above, for what opening the variant changed
+          // eslint-disable-next-line e2e/no-restricted-syntax -- the same settling time as above, for what opening the variant changed
           await page.waitForTimeout(500);
         }
 

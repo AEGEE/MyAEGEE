@@ -6,7 +6,7 @@ const { Board, AntennaCriterion, Netcom, MailComponent } = require("../../models
 
 // Input that does not fit a column answers 422 with the field's message, never a
 // database error. The largest INTEGER is 2147483647; IDs are never negative.
-const TOO_LARGE = 2147483648;
+const TOO_LARGE = 2_147_483_648;
 const BODY_ID = 34;
 
 describe("Column limits", () => {
@@ -194,11 +194,14 @@ describe("Column limits", () => {
     });
 
     test("should accept the largest ID", async () => {
-      const { res } = await updateBoard({ president: 2147483647, image_id: 2147483647 });
+      const { res } = await updateBoard({
+        president: 2_147_483_647,
+        image_id: 2_147_483_647,
+      });
 
       expect(res.statusCode).toEqual(200);
-      expect(res.body.data.president).toEqual(2147483647);
-      expect(res.body.data.image_id).toEqual(2147483647);
+      expect(res.body.data.president).toEqual(2_147_483_647);
+      expect(res.body.data.image_id).toEqual(2_147_483_647);
     });
   });
 

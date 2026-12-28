@@ -7,14 +7,14 @@ const config = require("../config");
 
 const requiredFields = ["database", "username", "password", "host", "port"];
 for (const field of requiredFields) {
-  if (typeof config.postgres[field] === "undefined") {
+  if (config.postgres[field] === undefined) {
     // if var is set
     logger.error({ field: "config.postgres." + field }, "Missing config field");
     process.exit(1);
   }
 }
 
-Sequelize.postgres.DECIMAL.parse = (value) => parseFloat(value);
+Sequelize.postgres.DECIMAL.parse = (value) => Number.parseFloat(value);
 
 const getSequelize = () =>
   new Sequelize(config.postgres.database, config.postgres.username, config.postgres.password, {
@@ -42,8 +42,8 @@ exports.authenticate = async () => {
       },
       "Connected to PostgreSQL",
     );
-  } catch (err) {
-    logger.error({ err }, "Unable to connect to the database");
+  } catch (error) {
+    logger.error({ err: error }, "Unable to connect to the database");
     process.exit(1);
   }
 };

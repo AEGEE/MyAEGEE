@@ -47,7 +47,13 @@ describe("Request log", () => {
     app.use("/members/:user_id", recordMountPath("/members/:user_id"), MemberRouter);
     app.use("/", recordMountPath("/"), GeneralRouter);
     app.use((req, res) => res.status(404).json({ success: false }));
-    app.use((err, req, res, next) => res.status(500).json({ success: false })); // eslint-disable-line no-unused-vars
+    app.use((err, req, res, next) => {
+      if (err) {
+        res.status(500).json({ success: false });
+        return;
+      }
+      next();
+    });
 
     await new Promise((resolve) => {
       server = app.listen(0, "127.0.0.1", resolve);

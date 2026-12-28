@@ -3,7 +3,7 @@ const { isWrittenAsDay } = require("../lib/dates");
 
 function isValidDate(value) {
   if (typeof value !== "string") {
-    throw new Error("The value should be a string.");
+    throw new TypeError("The value should be a string.");
   }
 
   if (!isWrittenAsDay(value)) {
@@ -96,7 +96,7 @@ const Candidate = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Languages should be an array.");
+            throw new TypeError("Languages should be an array.");
           }
 
           if (value.length === 0) {
@@ -105,7 +105,7 @@ const Candidate = sequelize.define(
 
           for (const lang of value) {
             if (typeof lang !== "string") {
-              throw new Error("Language should be a string.");
+              throw new TypeError("Language should be a string.");
             }
 
             if (lang.trim().length === 0) {

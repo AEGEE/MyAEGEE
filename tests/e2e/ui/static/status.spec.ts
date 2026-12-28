@@ -49,12 +49,15 @@ const healthy = (name: string, version = "1.4.2"): MockResponse => ({
 
 // Every row healthy, GitHub without releases and Docker Hub without tags; a test changes what it is about.
 const answerAll = (api: ApiMock): void => {
-  for (const service of SERVICES) api.on(`GET ${service} /healthcheck`, healthy(service));
-  for (const name of STATIC)
+  for (const service of SERVICES) {
+    api.on(`GET ${service} /healthcheck`, healthy(service));
+  }
+  for (const name of STATIC) {
     api.url("GET", `/media/${name}/healthcheck`, {
       ...healthy(`${name}-static`),
       json: ok(healthcheck({ name: `${name}-static`, version: "2.0.0" })),
     });
+  }
   api.url("GET", "/healthcheck", healthy("frontend", FRONTEND_VERSION));
   api.url("GET", GITHUB, { json: [] });
   api.url("GET", DOCKER, { json: dockerTags([]) });
@@ -114,10 +117,12 @@ test.describe("status page", () => {
     // The files of the services are no releases of their own.
     await expect(await cell(page, "statutory-static", "Releases")).toHaveText("-");
 
-    for (const service of SERVICES)
+    for (const service of SERVICES) {
       expect(api.callsTo(`GET ${service} /healthcheck`), service).toHaveLength(1);
-    for (const name of STATIC)
+    }
+    for (const name of STATIC) {
       expect(api.callsTo(`GET url /media/${name}/healthcheck`), name).toHaveLength(1);
+    }
   });
 
   test("the frontend row asks the site itself, and says so when it doesn't answer", async ({
@@ -196,10 +201,14 @@ test.describe("status page", () => {
       ],
     });
     api.url("GET", DOCKER, ({ path: url }) => {
-      const image = new URL(url).pathname.split("/")[6];
-      if (image === "core") return { json: dockerTags(["latest", "1.5.0", "1.4.9"]) };
+      const image = new URL(url).pathname.split("/").at(6);
+      if (image === "core") {
+        return { json: dockerTags(["latest", "1.5.0", "1.4.9"]) };
+      }
       // Only tags that aren't versions.
-      if (image === "events") return { json: dockerTags(["latest", "stable"]) };
+      if (image === "events") {
+        return { json: dockerTags(["latest", "stable"]) };
+      }
       return { json: dockerTags([]) };
     });
 

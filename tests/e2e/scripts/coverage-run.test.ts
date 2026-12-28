@@ -15,8 +15,14 @@ test("clearing a suite removes its files and leaves the other suite alone", () =
   try {
     for (const dir of [raw, routes]) {
       fs.mkdirSync(dir);
-      for (const name of ["mocked-100-0.json", "mocked-100-1.json", "real-200-0.json", "notes.txt"])
+      for (const name of [
+        "mocked-100-0.json",
+        "mocked-100-1.json",
+        "real-200-0.json",
+        "notes.txt",
+      ]) {
         fs.writeFileSync(path.join(dir, name), "{}");
+      }
     }
 
     assert.equal(clearSuiteData("mocked", [raw, routes, path.join(root, "missing")]), 4);

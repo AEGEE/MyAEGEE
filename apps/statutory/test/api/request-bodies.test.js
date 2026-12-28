@@ -146,8 +146,8 @@ describe("Request bodies", () => {
         { questions: [{ type: "string", description: "a\u0000b", required: true }] },
       ],
       ["a NUL character in a key", { "a\u0000b": "value" }],
-      ["an unpaired surrogate", { name: "a\ud800b" }],
-      ["an unpaired low surrogate", { description: "a\udc00b" }],
+      ["an unpaired surrogate", { name: "a\uD800b" }],
+      ["an unpaired low surrogate", { description: "a\uDC00b" }],
     ])("%s answers 400", async (description, fields) => {
       const before = await snapshot();
 
@@ -213,17 +213,20 @@ describe("Request bodies", () => {
       [
         "nested 10,000 levels deep",
         400,
-        { rawBody: '{"name":' + "[".repeat(10000) + "]".repeat(10000) + "}" },
+        { rawBody: '{"name":' + "[".repeat(10_000) + "]".repeat(10_000) + "}" },
       ],
       [
         "nested 10,000 levels deep with a NUL character at the bottom",
         400,
-        { rawBody: '{"name":' + "[".repeat(10000) + '"a\\u0000b"' + "]".repeat(10000) + "}" },
+        {
+          rawBody:
+            '{"name":' + "[".repeat(10_000) + String.raw`"a\u0000b"` + "]".repeat(10_000) + "}",
+        },
       ],
       [
         "nested 10,000 levels deep in objects",
         400,
-        { rawBody: '{"a":'.repeat(10000) + "1" + "}".repeat(10000) },
+        { rawBody: '{"a":'.repeat(10_000) + "1" + "}".repeat(10_000) },
       ],
     ])("%s answers %i", async (description, status, options) => {
       const before = await snapshot();

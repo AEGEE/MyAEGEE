@@ -148,7 +148,9 @@ const fillRequired = async (page: Page, { ends = true } = {}) => {
   await page.getByLabel("Title").fill("Mountain Summer University");
   await page.getByLabel(/^Description/).fill("Two weeks in the **mountains**.");
   await fillDate(page.getByLabel("Event start date"), "2027-07-01 10:00");
-  if (ends) await fillDate(page.getByLabel("Event end date"), "2027-07-14 18:00");
+  if (ends) {
+    await fillDate(page.getByLabel("Event end date"), "2027-07-14 18:00");
+  }
   await page.getByLabel(/^Fee/).fill("150");
   await page.getByLabel("Email").fill("mountain@example.org");
   await page.getByLabel("Accommodation type").fill("Hostel");
@@ -192,7 +194,7 @@ const mapLoaded = async (page: Page) => {
 const dragTheMarker = async (page: Page) => {
   const map = page.getByRole("region", { name: "Map" });
   await map.scrollIntoViewIfNeeded();
-  // eslint-disable-next-line no-restricted-syntax -- a Mapbox marker has no role or name; it is only an image on the map
+  // eslint-disable-next-line e2e/no-restricted-syntax -- a Mapbox marker has no role or name; it is only an image on the map
   const marker = map.locator(".mapboxgl-marker");
   await expect(marker).toBeVisible();
   const box = await marker.boundingBox();
@@ -810,7 +812,7 @@ test.describe("Summer University editor", () => {
       showForm(api);
       // What summeruniversity answers for a text with the character U+0000 in it.
       api.on("POST summeruniversity /", ({ raw }) =>
-        raw?.toString().includes("\\u0000")
+        raw?.toString().includes(String.raw`\u0000`)
           ? {
               status: 400,
               json: {
@@ -1102,7 +1104,7 @@ test.describe("Summer University editor", () => {
 
       await expect(toast(page, "Event is saved.")).toBeVisible();
       const [call] = api.callsTo("PUT summeruniversity /single/:id");
-      const locations = (call.body as SuEvent).locations;
+      const { locations } = call.body as SuEvent;
       expect(
         locations.map((location) => [
           location.name,
@@ -1346,7 +1348,7 @@ test.describe("Summer University editor", () => {
       expect(
         api
           .callsTo("GET core /members_search")
-          .map((call) => call.query.get("query"))
+          .map((call) => call.query.get("query") ?? "")
           .sort(),
       ).toEqual(["Lo", "Lov"]);
       // Counted at once: a retrying matcher would only wait until a toast has gone.
@@ -1495,13 +1497,17 @@ test.describe("Summer University editor", () => {
       let permissionCalls = 0;
       api.on("GET core /my_permissions", async () => {
         permissionCalls += 1;
-        if (late === "GET core /my_permissions" && permissionCalls === 2) await released;
+        if (late === "GET core /my_permissions" && permissionCalls === 2) {
+          await released;
+        }
         return { json: ok(myPermissions) };
       });
       api.on(
         "GET summeruniversity /single/:id",
         async () => {
-          if (late === "GET summeruniversity /single/:id") await released;
+          if (late === "GET summeruniversity /single/:id") {
+            await released;
+          }
           return { json: ok(EDITED, { permissions: suOrganizerPermissions(EDITED.status) }) };
         },
         late === "GET core /my_permissions"

@@ -79,11 +79,11 @@ const Event = sequelize.define(
             return;
           }
 
-          if (!value.match(/^[a-zA-Z0-9-]+$/)) {
+          if (!/^[a-zA-Z0-9-]+$/.test(value)) {
             throw new Error("Event URL should only contain numbers, letters and dashes.");
           }
 
-          if (value.match(/^[0-9-]+$/)) {
+          if (/^[0-9-]+$/.test(value)) {
             throw new Error("Event URL should have at least 1 letter.");
           }
         },
@@ -161,7 +161,7 @@ const Event = sequelize.define(
           }
 
           if (!Array.isArray(socialMedia)) {
-            throw new Error("Social media should be a list of links.");
+            throw new TypeError("Social media should be a list of links.");
           }
 
           if (socialMedia.length > 3) {
@@ -179,7 +179,7 @@ const Event = sequelize.define(
             }
 
             if (typeof medium.description !== "string") {
-              throw new Error(`${entry}: the link should be a text.`);
+              throw new TypeError(`${entry}: the link should be a text.`);
             }
 
             if (medium.name !== undefined && typeof medium.name !== "string") {
@@ -297,7 +297,7 @@ const Event = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Organizing bodies should be an array.");
+            throw new TypeError("Organizing bodies should be an array.");
           }
 
           if (value.length === 0) {
@@ -310,11 +310,11 @@ const Event = sequelize.define(
             }
 
             if (typeof body.body_id !== "number") {
-              throw new Error("body_id should be an integer.");
+              throw new TypeError("body_id should be an integer.");
             }
 
             if (typeof body.body_name !== "string") {
-              throw new Error("body_name should be a string.");
+              throw new TypeError("body_name should be a string.");
             }
 
             if (body.body_name.trim().length === 0) {
@@ -335,7 +335,7 @@ const Event = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Cooperation should be an array.");
+            throw new TypeError("Cooperation should be an array.");
           }
 
           for (const body of value) {
@@ -344,11 +344,11 @@ const Event = sequelize.define(
             }
 
             if (typeof body.body_id !== "number") {
-              throw new Error("body_id should be an integer.");
+              throw new TypeError("body_id should be an integer.");
             }
 
             if (typeof body.body_name !== "string") {
-              throw new Error("body_name should be a string.");
+              throw new TypeError("body_name should be a string.");
             }
 
             if (body.body_name.trim().length === 0) {
@@ -369,7 +369,7 @@ const Event = sequelize.define(
             throw error;
           }
 
-          // eslint-disable-next-line no-param-reassign
+          // oxlint-disable-next-line no-param-reassign
           locationsValue = value;
         },
       },
@@ -500,7 +500,7 @@ const Event = sequelize.define(
             throw error;
           }
 
-          // eslint-disable-next-line no-param-reassign
+          // oxlint-disable-next-line no-param-reassign
           organizersValue = value;
         },
       },
@@ -524,7 +524,7 @@ const Event = sequelize.define(
         // TODO: validate for maximum of 3 questions
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Event questions should be a list.");
+            throw new TypeError("Event questions should be a list.");
           }
 
           value.forEach((question, index) => {
@@ -535,7 +535,7 @@ const Event = sequelize.define(
             }
 
             if (typeof question.description !== "string") {
-              throw new Error(`${entry}: the description should be a text.`);
+              throw new TypeError(`${entry}: the description should be a text.`);
             }
 
             if (question.name !== undefined && typeof question.name !== "string") {
@@ -754,7 +754,9 @@ Event.beforeValidate((event, options) => {
 
 Event.beforeValidate(async (event) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof event.url === "string") event.url = event.url.toLowerCase().trim();
+  if (typeof event.url === "string") {
+    event.url = event.url.toLowerCase().trim();
+  }
 });
 
 Event.afterSave(async (event, options) => {

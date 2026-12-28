@@ -136,13 +136,13 @@ describe("Resources testing", () => {
     });
 
     test.each([
-      "javascript:alert(1)", // eslint-disable-line no-script-url
-      "JavaScript:alert(1)", // eslint-disable-line no-script-url
+      "javascript:alert(1)", // oxlint-disable-line no-script-url
+      "JavaScript:alert(1)", // oxlint-disable-line no-script-url
       "mailto:example-info@aegee.org",
       "ftp://aegee.org",
       "data:text/html,<script>alert(1)</script>",
       "//evil.example.com",
-      "/\\evil.example.com",
+      String.raw`/\evil.example.com`,
       "/pages/with space",
       "https://aegee.org/with space",
       "https://",

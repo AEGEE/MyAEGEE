@@ -1,7 +1,7 @@
 const helpers = require("../../lib/helpers");
 
 describe("helpers.isNumber", () => {
-  test.each([0, 1, 123, 2147483647, "0", "1", "123", "007", "2147483647"])(
+  test.each([0, 1, 123, 2_147_483_647, "0", "1", "123", "007", "2147483647"])(
     "should accept %p",
     (value) => {
       expect(helpers.isNumber(value)).toEqual(true);
@@ -13,7 +13,7 @@ describe("helpers.isNumber", () => {
     Number.NaN,
     Infinity,
     -1,
-    2147483648,
+    2_147_483_648,
     "",
     "12.5",
     "1e3",

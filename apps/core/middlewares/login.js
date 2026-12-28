@@ -157,8 +157,8 @@ const endEarlierPasswordResets = async (userId, resetId) => {
         transaction: t,
       });
     });
-  } catch (err) {
-    reportMailFailure(err, "Could not end the earlier password resets", {
+  } catch (error) {
+    reportMailFailure(error, "Could not end the earlier password resets", {
       user_id: userId,
       password_reset_id: resetId,
     });
@@ -211,10 +211,10 @@ const sendPasswordReset = async (email) => {
         token: reset.value,
       },
     });
-  } catch (err) {
+  } catch (error) {
     // Nobody is waiting for the result anymore, so a failure only shows up here:
     // in the log, in the error tracker and in the counter on /metrics.
-    reportMailFailure(err, "Could not send a password reset", {
+    reportMailFailure(error, "Could not send a password reset", {
       user_id: user ? user.id : null,
       password_reset_id: reset ? reset.id : null,
     });

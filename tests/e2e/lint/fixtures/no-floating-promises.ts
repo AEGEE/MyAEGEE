@@ -15,11 +15,11 @@ test.describe('promises', () => {
     });
 
     test('not waited for', async ({ page }) => {
-        // expect-lint: @typescript-eslint/no-floating-promises
+        // expect-lint: typescript/no-floating-promises
         page.goto('/events');
-        // expect-lint: @typescript-eslint/no-floating-promises
+        // expect-lint: typescript/no-floating-promises
         page.getByRole('button', { name: 'Save' }).click();
-        // expect-lint: @typescript-eslint/no-floating-promises, e2e-valid-expect
+        // expect-lint: typescript/no-floating-promises, e2e/e2e-valid-expect
         expect(page.getByText('Saved')).toBeVisible();
         await expect(page).toHaveTitle('MyAEGEE');
     });

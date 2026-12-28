@@ -28,7 +28,7 @@ describe("Mailer client", () => {
       method: "POST",
       body: mail,
       fullResponse: true,
-      timeout: 10000,
+      timeout: 10_000,
     });
   });
 

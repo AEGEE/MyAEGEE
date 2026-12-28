@@ -478,7 +478,7 @@ describe("Codes claiming: who may claim", () => {
   });
 
   test("should not let a user claim a code when core sends no bodies", async () => {
-    const { res } = await claimAs(undefined);
+    const { res } = await claimAs();
 
     expect(res.statusCode).toEqual(403);
     expect(res.body.message).toEqual(CLAIM_MESSAGE);
@@ -682,7 +682,9 @@ describe("Codes claiming: waiting for other claims of the integration", () => {
     if (waiting > 0) {
       return;
     }
-    if (attempt === 100) throw new Error("No request waited for the integration lock");
+    if (attempt === 100) {
+      throw new Error("No request waited for the integration lock");
+    }
     await new Promise((resolve) => {
       setTimeout(resolve, 10);
     });
@@ -757,7 +759,7 @@ describe("Codes claiming: waiting for other claims of the integration", () => {
   ])(
     "should answer 404 when the integration is deleted while %s waits for the lock",
     async (_, method, action, body) => {
-      config.claim.lockTimeout = 30000;
+      config.claim.lockTimeout = 30_000;
       const integration = await generator.createIntegration({
         quota_period: "month",
         quota_amount: 1,
@@ -801,7 +803,7 @@ describe("Codes claiming: waiting for other claims of the integration", () => {
     const addHeld = new Promise((resolve) => {
       resumeAdd = resolve;
     });
-    const bulkCreate = Code.bulkCreate;
+    const { bulkCreate } = Code;
     jest.spyOn(Code, "bulkCreate").mockImplementationOnce(async function heldInsert(...args) {
       const rows = await bulkCreate.apply(this, args);
       signalAdd();
@@ -828,7 +830,7 @@ describe("Codes claiming: waiting for other claims of the integration", () => {
   });
 
   test("an archive waits for a concurrent claim and refuses the code after the claim commits", async () => {
-    config.claim.lockTimeout = 30000;
+    config.claim.lockTimeout = 30_000;
     const integration = await generator.createIntegration({ quota_amount: 1 });
     const code = await generator.createCode({}, integration);
     let resumeClaim;
@@ -839,7 +841,7 @@ describe("Codes claiming: waiting for other claims of the integration", () => {
     const claimHeld = new Promise((resolve) => {
       resumeClaim = resolve;
     });
-    const update = Code.prototype.update;
+    const { update } = Code.prototype;
     jest.spyOn(Code.prototype, "update").mockImplementationOnce(async function heldUpdate(...args) {
       signalClaim();
       await claimHeld;
@@ -866,7 +868,7 @@ describe("Codes claiming: waiting for other claims of the integration", () => {
   });
 
   test("should claim the code when the lock is free within the lock timeout", async () => {
-    config.claim.lockTimeout = 30000;
+    config.claim.lockTimeout = 30_000;
     const integration = await generator.createIntegration({
       quota_period: "month",
       quota_amount: 1,

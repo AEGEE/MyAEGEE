@@ -5,7 +5,7 @@ const config = {
     port: 8084,
     postgres: {
       host: process.env.DB_HOST || "postgres-events",
-      port: parseInt(process.env.DB_PORT, 10) || 5432,
+      port: Number.parseInt(process.env.DB_PORT, 10) || 5432,
       username: process.env.DB_USERNAME || "postgres",
       password: process.env.PG_PASSWORD || "5ecr3t",
       database: process.env.DB_DATABASE || "events",
@@ -22,7 +22,7 @@ const config = {
       url: "http://mailer",
       port: 4000,
       // Milliseconds to wait for the mailer before the request fails.
-      timeout: 10000,
+      timeout: 10_000,
     },
     new_event_notifications: ["events-approval@aegee.eu"],
     // Extra recipients of the "new event submitted" mail, per event type.
@@ -41,7 +41,7 @@ const config = {
   development: {},
   // End-to-end tests: services run as plain Node processes on localhost (see e2e/README.md).
   e2e: {
-    port: Number(process.env.E2E_PORT) || 18085,
+    port: Number(process.env.E2E_PORT) || 18_085,
     postgres: {
       host: process.env.DB_HOST || "localhost",
       username: process.env.DB_USERNAME || "postgres",
@@ -49,11 +49,11 @@ const config = {
     },
     core: {
       url: "http://localhost",
-      port: Number(process.env.E2E_CORE_PORT) || 18084,
+      port: Number(process.env.E2E_CORE_PORT) || 18_084,
     },
     mailer: {
       url: "http://localhost",
-      port: Number(process.env.E2E_MAILER_PORT) || 18090,
+      port: Number(process.env.E2E_MAILER_PORT) || 18_090,
     },
     logger: {
       level: process.env.LOGLEVEL || "warn",
@@ -62,14 +62,13 @@ const config = {
     media_dir: `${process.env.E2E_MEDIA_ROOT || "/tmp/myaegee-e2e"}/events-media`,
   },
   test: {
-    port: parseInt(process.env.TEST_PORT, 10) || 8085,
+    port: Number.parseInt(process.env.TEST_PORT, 10) || 8085,
     postgres: {
       host: "localhost",
       database: "events-testing",
     },
     logger: {
-      silent:
-        typeof process.env.ENABLE_LOGGING !== "undefined" ? !process.env.ENABLE_LOGGING : true,
+      silent: process.env.ENABLE_LOGGING === undefined ? true : !process.env.ENABLE_LOGGING,
     },
     bugsnagKey: "CHANGEME",
     media_dir: "./tmp_upload",
@@ -78,7 +77,7 @@ const config = {
 
 // Assuming by default that we run in 'development' environment, if no
 // NODE_ENV is specified.
-process.env.NODE_ENV = process.env.NODE_ENV || "development";
+process.env.NODE_ENV ||= "development";
 const env = process.env.NODE_ENV;
 
 // The config.json file can contain a 'default' field and some environment

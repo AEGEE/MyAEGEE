@@ -5,8 +5,7 @@
 // Saving a members list makes statutory ask the currency conversion rates. Statutory takes their
 // host from CONVERSION_RATE_API_HOST, the stand-in of support/fake-currency.ts, once statutory
 // PR #2405 is merged; until then the second test depends on the European Commission's server.
-import type { Envelope } from "../support/api.ts";
-import { test, expectStatus } from "../support/api.ts";
+import { test, expectStatus, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
 import { acceptedDelegate } from "../support/statutory-plenaries-data.ts";
 import { saveMembersList } from "../support/statutory-memberslists-data.ts";
@@ -42,7 +41,7 @@ test.describe("statutory members list and votes factories match the real API", (
     );
     // A confirmed delegate of member's antenna, who gets its votes. The list goes with the event.
     const member = await api.me("member");
-    const antenna = member.bodies[0];
+    const [antenna] = member.bodies;
     const delegate = await acceptedDelegate(api, event, "member");
     expectStatus(
       await api.call(

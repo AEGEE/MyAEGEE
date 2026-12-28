@@ -1,6 +1,6 @@
 // Rows for the table-driven sweeps (authentication-required.test.js, path-parameters.test.js).
 // See docs/testing/backend-openapi.md.
-const path = require("path");
+const path = require("node:path");
 
 const { Event, Application, Season } = require("../../models");
 const generator = require("./generator");
@@ -8,10 +8,10 @@ const mock = require("./mock-core-registry");
 const user = require("../assets/oms-core-valid.json").data;
 const fullPermissions = require("../assets/oms-core-permissions-full.json").data;
 
-const NONEXISTENT_ID = 2147483647; // the largest INTEGER
+const NONEXISTENT_ID = 2_147_483_647; // the largest INTEGER
 
 // The override `o[key]` if given, else the fixture value.
-const pick = (o, key, fallback) => (o[key] !== undefined ? o[key] : fallback);
+const pick = (o, key, fallback) => (o[key] === undefined ? fallback : o[key]);
 
 const event = (f, o) => `/single/${pick(o, "event_id", f.event.id)}`;
 const application = (f, o) =>

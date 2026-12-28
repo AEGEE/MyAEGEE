@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { startServer, stopServer } = require("../../lib/server");
@@ -31,7 +31,7 @@ describe("Request bodies that the server cannot read", () => {
   // The ids do not matter: nothing gets as far as looking them up.
   const send = (operation, options) =>
     request({
-      path: operation.template.replace(/\{\w+\}/g, "1"),
+      path: operation.template.replaceAll(/\{\w+\}/g, "1"),
       method: operation.method,
       ...options,
     });
@@ -79,9 +79,9 @@ describe("Request bodies that the server cannot read", () => {
   test.each(operations)(
     "$title answers 400 for the character U+0000 at the bottom of a body nested 10,000 levels deep",
     async (operation) => {
-      const depth = 10000;
+      const depth = 10_000;
       const res = await send(operation, {
-        rawBody: '{"a":'.repeat(depth) + '"a\\u0000b"' + "}".repeat(depth),
+        rawBody: '{"a":'.repeat(depth) + String.raw`"a\u0000b"` + "}".repeat(depth),
       });
 
       expect(res.statusCode).toEqual(400);

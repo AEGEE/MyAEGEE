@@ -325,7 +325,9 @@ export const application = (overrides: Partial<Application> = {}): Application =
 // (/single/:id/applications): with the board comment, without the notification email.
 export const participantRow = (overrides: Partial<Application> = {}): Application => {
   const row = application({ board_comment: null, ...overrides });
-  if (!("notification_email" in overrides)) delete row.notification_email;
+  if (!("notification_email" in overrides)) {
+    delete row.notification_email;
+  }
   return row;
 };
 

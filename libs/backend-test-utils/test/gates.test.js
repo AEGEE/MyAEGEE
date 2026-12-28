@@ -456,7 +456,9 @@ describe("check-coverage-lowered (lowering the ratchet needs an approved trailer
     git("commit", "-q", "-m", "base");
     git("switch", "-q", "-c", "branch");
     const commit = (t, message) => {
-      if (t) write(t);
+      if (t) {
+        write(t);
+      }
       git("commit", "-q", "--allow-empty", "-am", message);
     };
     const check = () => checkCoverageLowered({ repoRoot: dir, service: "svc", base: "stable" });
@@ -516,7 +518,7 @@ describe("check-coverage-lowered (lowering the ratchet needs an approved trailer
   });
 
   test("a service without a ratchet on the merge base has nothing to compare", () => {
-    const { check } = repo(undefined);
+    const { check } = repo();
     assert.equal(check().failed, false);
   });
 

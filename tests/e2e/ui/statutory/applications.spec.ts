@@ -93,8 +93,9 @@ const fieldsPicker = (page: Page) => page.getByRole("combobox", { name: "Applica
 // Ticks the fields in the picker and closes it again.
 const pickFields = async (page: Page, ...fields: (string | RegExp)[]) => {
   await fieldsPicker(page).click();
-  for (const field of fields)
+  for (const field of fields) {
     await page.getByRole("listbox").getByRole("option", { name: field }).click();
+  }
   await fieldsPicker(page).press("Escape");
   await expect(page.getByRole("listbox")).toBeHidden();
 };
@@ -336,7 +337,7 @@ test.describe("managing the applications to a statutory event", () => {
 
     await pickFields(
       page,
-      ...fields.map(([name]) => new RegExp(`^${name.replace("?", "\\?")}(\\s|$)`)),
+      ...fields.map(([name]) => new RegExp(`^${name.replace("?", String.raw`\?`)}(\\s|$)`)),
     );
 
     await expect(page.getByText("24 fields selected")).toBeVisible();
@@ -417,11 +418,11 @@ test.describe("managing the applications to a statutory event", () => {
       await pickFields(page, /^I need a visa/, /^Email/);
       const table = applicationsTable(page);
 
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await table.getByRole("columnheader", { name: "Email" }).click();
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await table.getByRole("columnheader", { name: "I need a visa" }).click();
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await table.getByRole("columnheader", { name: "User ID" }).click();
 
       await expect.poll(() => listCalls(api).length).toBe(2);
@@ -566,7 +567,9 @@ test.describe("managing the applications to a statutory event", () => {
       release = resolve;
     });
     api.on("GET statutory /events/:id/applications/all", async ({ query }) => {
-      if (query.get("query") !== "Ja") return { json: okList([ALEX, JAN]) };
+      if (query.get("query") !== "Ja") {
+        return { json: okList([ALEX, JAN]) };
+      }
       await released;
       return { status: 500, json: { success: false, message: "Internal server error." } };
     });

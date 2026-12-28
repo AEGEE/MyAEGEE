@@ -22,8 +22,8 @@ module.exports.sendAllEmails = async () => {
   for (const board of unsentBoards) {
     try {
       await boards.sendNewBoardEmail(board.id);
-    } catch (err) {
-      logger.error({ err, board_id: board.id }, "Could not send new board email");
+    } catch (error) {
+      logger.error({ err: error, board_id: board.id }, "Could not send new board email");
     }
   }
 };

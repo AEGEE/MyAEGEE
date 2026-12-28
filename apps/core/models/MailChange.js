@@ -83,8 +83,9 @@ const MailChange = sequelize.define(
 
 MailChange.beforeValidate(async (mailChange) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof mailChange.new_email === "string")
+  if (typeof mailChange.new_email === "string") {
     mailChange.new_email = mailChange.new_email.toLowerCase().trim();
+  }
 });
 
 // By default only the new address has to confirm the change. With `needsOldConfirmation`,

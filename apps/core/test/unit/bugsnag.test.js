@@ -20,7 +20,7 @@ describe("Bugsnag client", () => {
         },
       }));
 
-      // eslint-disable-next-line global-require
+      // oxlint-disable-next-line global-require
       require("../../lib/bugsnag");
     });
 

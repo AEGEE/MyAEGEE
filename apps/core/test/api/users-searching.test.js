@@ -518,7 +518,7 @@ describe("Users list", () => {
       const { token } = await createSearcher({ first_name: "Searcher" });
       await generator.createUser({ first_name: "Someone" });
 
-      for (const query of ["%%", "__", "%_", "\\%"]) {
+      for (const query of ["%%", "__", "%_", String.raw`\%`]) {
         const res = await request({
           path: "/members_search?query=" + encodeURIComponent(query),
           method: "GET",

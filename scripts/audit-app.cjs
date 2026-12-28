@@ -2,7 +2,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const app = process.argv[2];
+const app = process.argv.at(2);
 if (!app) {
   console.error("Usage: node scripts/audit-app.cjs <package>");
   process.exit(2);
@@ -27,7 +27,7 @@ if (result.error) {
 let report;
 try {
   report = JSON.parse(result.stdout);
-} catch (error) {
+} catch {
   process.stderr.write(result.stderr || "");
   process.stdout.write(result.stdout || "");
   console.error("pnpm audit did not return JSON");
@@ -37,9 +37,10 @@ try {
 // When the registry fails, pnpm prints an object with only an `error`. Without this
 // check that would look like a clean audit.
 if (report.error || typeof report.advisories !== "object" || report.advisories === null) {
-  console.error(
-    `pnpm audit failed: ${report.error ? report.error.message || report.error.code : "no advisories in its answer"}`,
-  );
+  const reason = report.error
+    ? report.error.message || report.error.code
+    : "no advisories in its answer";
+  console.error(`pnpm audit failed: ${reason}`);
   process.exit(1);
 }
 
@@ -53,14 +54,17 @@ for (const advisory of Object.values(report.advisories)) {
         depPath.startsWith(`${app}>`) ||
         depPath === `apps__${app}` ||
         depPath.startsWith(`apps__${app}>`)
-      )
+      ) {
         paths.push(depPath);
+      }
     }
   }
-  if (paths.length) matches.push({ advisory, paths });
+  if (paths.length > 0) {
+    matches.push({ advisory, paths });
+  }
 }
 
-if (!matches.length) {
+if (matches.length === 0) {
   console.log(`No production advisories for ${app}.`);
   process.exit(0);
 }
@@ -69,7 +73,9 @@ for (const { advisory, paths } of matches) {
   console.log(`${advisory.severity}: ${advisory.title}`);
   console.log(`  ${advisory.module_name} ${advisory.vulnerable_versions}`);
   console.log(`  ${advisory.url}`);
-  for (const depPath of paths) console.log(`  ${depPath}`);
+  for (const depPath of paths) {
+    console.log(`  ${depPath}`);
+  }
 }
 
 console.log(

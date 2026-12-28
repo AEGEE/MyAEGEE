@@ -55,8 +55,8 @@ exports.registerUser = async (req, res) => {
         token: confirmation.value,
       },
     });
-  } catch (err) {
-    reportMailFailure(err, "Could not send the confirmation of a signup", {
+  } catch (error) {
+    reportMailFailure(error, "Could not send the confirmation of a signup", {
       user_id: user.id,
       campaign_id: campaign.id,
     });

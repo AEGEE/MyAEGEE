@@ -14,7 +14,7 @@ const { isLockTimeout } = require("./locks");
 const LIST_BODY_ROUTE = /^\/events\/[^/]+\/applications\/boardview\/[^/]+\/?$/;
 
 // What JSON can hold and the database cannot: the NUL character and unpaired surrogates.
-// eslint-disable-next-line no-control-regex -- the NUL character is what is looked for
+// oxlint-disable-next-line no-control-regex -- the NUL character is what is looked for
 const UNSTORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
 // Deeper bodies are not read: no route takes more than a few levels.
@@ -103,7 +103,7 @@ exports.authenticateUser = async (req, res, next) => {
     // throw an error.
     for (const errorObject of errorObjectsMap) {
       if (typeof errorObject.object.body !== "object") {
-        throw new Error(
+        throw new TypeError(
           `Malformed response when fetching ${errorObject.name}: ${errorObject.object.body}`,
         );
       }
@@ -116,15 +116,18 @@ exports.authenticateUser = async (req, res, next) => {
       }
     }
 
-    if (req.userRequest.body && req.userRequest.body.success) req.user = userBody.body.data;
-    if (req.permissionsRequest.body && req.permissionsRequest.body.success)
+    if (req.userRequest.body && req.userRequest.body.success) {
+      req.user = userBody.body.data;
+    }
+    if (req.permissionsRequest.body && req.permissionsRequest.body.success) {
       req.corePermissions = permissionsBody.body.data;
+    }
 
     req.permissions = helpers.getPermissions(req.user, req.corePermissions);
 
     return next();
-  } catch (err) {
-    logger.error({ err }, "Could not fetch the user and the permissions from core");
+  } catch (error) {
+    logger.error({ err: error }, "Could not fetch the user and the permissions from core");
     return errors.makeInternalError(res);
   }
 };
@@ -212,7 +215,7 @@ exports.fetchEvent = async (req, res, next) => {
   ]);
 
   if (typeof approveRequest.body !== "object") {
-    throw new Error("Malformed response when fetching permissions for approve");
+    throw new TypeError("Malformed response when fetching permissions for approve");
   }
 
   // skipping 401 there, will catch them later in ensureAuthorized
@@ -223,7 +226,7 @@ exports.fetchEvent = async (req, res, next) => {
   }
 
   if (typeof memberslistRequest.body !== "object") {
-    throw new Error("Malformed response when fetching permissions for memberslist");
+    throw new TypeError("Malformed response when fetching permissions for memberslist");
   }
 
   if (!memberslistRequest.body.success && memberslistRequest.statusCode !== 401) {
@@ -250,10 +253,12 @@ exports.fetchEvent = async (req, res, next) => {
   req.myApplication = myApplication;
   req.approveRequest = approveRequest;
   req.memberslistRequest = memberslistRequest;
-  if (req.approveRequest.body && req.approveRequest.body.success)
+  if (req.approveRequest.body && req.approveRequest.body.success) {
     req.approvePermissions = approveRequest.body.data;
-  if (req.memberslistRequest.body && req.memberslistRequest.body.success)
+  }
+  if (req.memberslistRequest.body && req.memberslistRequest.body.success) {
     req.memberslistPermissions = memberslistRequest.body.data;
+  }
 
   req.permissions = helpers.getEventPermissions({
     permissions: req.permissions,
@@ -331,8 +336,8 @@ exports.fetchSingleApplication = async (req, res, next) => {
   return next();
 };
 
-exports.healthcheck = (req, res) => {
-  return res.json({
+exports.healthcheck = (req, res) =>
+  res.json({
     success: true,
     data: {
       name: packageInfo.name,
@@ -340,7 +345,6 @@ exports.healthcheck = (req, res) => {
       version: packageInfo.version,
     },
   });
-};
 
 exports.getTasksList = (req, res) => {
   if (!req.permissions.see_background_tasks) {
@@ -353,14 +357,14 @@ exports.getTasksList = (req, res) => {
   });
 };
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.notFound = (req, res, next) =>
   errors.makeNotFoundError(
     res,
     "No such API endpoint: " + req.method + " " + req.originalUrl.split("?")[0],
   );
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
   // Handling invalid JSON
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
@@ -387,7 +391,7 @@ exports.errorHandler = (err, req, res, next) => {
   }
 
   // The currency rates server did not answer in time or failed: nothing was saved.
-  if (err instanceof MembersList.RatesUnavailable) {
+  if (err instanceof MembersList.RatesUnavailableError) {
     logger.warn({ err }, "Could not fetch the currency rates");
     return errors.makeServiceUnavailableError(
       res,

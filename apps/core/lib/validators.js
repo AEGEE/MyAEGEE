@@ -5,7 +5,7 @@ const { Sequelize } = require("./sequelize");
 // Validators for the fields of the models. Without one, Sequelize passes a value on as it
 // comes, and the database refuses it with an error that is not a validation error.
 // Custom validators also run for null, which is for `allowNull` to judge.
-const isSet = (value) => value !== null && typeof value !== "undefined";
+const isSet = (value) => value !== null && value !== undefined;
 
 // For a BOOLEAN field. Sequelize has made true or false of 'true', 'false', 1 and 0 by now.
 exports.isBoolean = (message) =>
@@ -52,7 +52,7 @@ exports.setDate = (field) =>
       value instanceof Date ||
       moment.isMoment(value) ||
       (typeof value === "string" && (ISO_DATE.test(value) || ISO_TIMESTAMP.test(value)));
-    const isNothing = value === null || typeof value === "undefined" || value === "";
+    const isNothing = value === null || value === undefined || value === "";
 
     this.setDataValue(field, isDate || isNothing ? value : "Invalid date");
   };
@@ -74,7 +74,7 @@ exports.isOneOf = (values, message) =>
   };
 
 // 'first_name' -> 'First name'
-const toLabel = (field) => (field.charAt(0).toUpperCase() + field.slice(1)).replace(/_/g, " ");
+const toLabel = (field) => (field.charAt(0).toUpperCase() + field.slice(1)).replaceAll("_", " ");
 
 // Gives every STRING column of a model a validator for the length of its column, unless it has
 // one already. Called for all models in models/index.js, so a new column gets one as well.
@@ -86,7 +86,7 @@ exports.addLengthValidators = (model) => {
       continue;
     }
 
-    const maxLength = attribute.type._length; // eslint-disable-line no-underscore-dangle
+    const maxLength = attribute.type._length; // oxlint-disable-line no-underscore-dangle
     attribute.validate = {
       ...attribute.validate,
       isShortEnough(value) {

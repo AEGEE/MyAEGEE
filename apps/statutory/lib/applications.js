@@ -1,4 +1,4 @@
-const crypto = require("crypto");
+const crypto = require("node:crypto");
 const moment = require("moment");
 const xlsx = require("node-xlsx").default;
 
@@ -352,51 +352,50 @@ exports.getStats = async (req, res) => {
   });
 
   // Those who manage applications see the statuses, as on a single application.
-  if (
-    helpers.shouldHideApplicationStatus(req.event, {
-      change_status: req.permissions.manage_applications,
-    })
-  ) {
-    statsObject.numbers = {
-      total: applications.length,
-      accepted: 0,
-      rejected: 0,
-      pending:
-        applications.length -
-        applications.filter((app) => helpers.filterObject(app, { cancelled: true })).length,
-      waiting_list: 0,
-      cancelled: applications.filter((app) => helpers.filterObject(app, { cancelled: true }))
-        .length,
-      confirmed: 0,
-      registered: 0,
-      attended: 0,
-      departed: 0,
-    };
-  } else {
-    statsObject.numbers = {
-      total: applications.length,
-      accepted: applications.filter((app) =>
-        helpers.filterObject(app, { cancelled: false, status: "accepted" }),
-      ).length,
-      rejected: applications.filter((app) =>
-        helpers.filterObject(app, { cancelled: false, status: "rejected" }),
-      ).length,
-      pending: applications.filter((app) =>
-        helpers.filterObject(app, { cancelled: false, status: "pending" }),
-      ).length,
-      waiting_list: applications.filter((app) =>
-        helpers.filterObject(app, { cancelled: false, status: "waiting_list" }),
-      ).length,
-      cancelled: applications.filter((app) => helpers.filterObject(app, { cancelled: true }))
-        .length,
-      confirmed: applications.filter((app) => helpers.filterObject(app, { confirmed: true }))
-        .length,
-      registered: applications.filter((app) => helpers.filterObject(app, { registered: true }))
-        .length,
-      attended: applications.filter((app) => helpers.filterObject(app, { attended: true })).length,
-      departed: applications.filter((app) => helpers.filterObject(app, { departed: true })).length,
-    };
-  }
+  const hideStatus = helpers.shouldHideApplicationStatus(req.event, {
+    change_status: req.permissions.manage_applications,
+  });
+  statsObject.numbers = hideStatus
+    ? {
+        total: applications.length,
+        accepted: 0,
+        rejected: 0,
+        pending:
+          applications.length -
+          applications.filter((app) => helpers.filterObject(app, { cancelled: true })).length,
+        waiting_list: 0,
+        cancelled: applications.filter((app) => helpers.filterObject(app, { cancelled: true }))
+          .length,
+        confirmed: 0,
+        registered: 0,
+        attended: 0,
+        departed: 0,
+      }
+    : {
+        total: applications.length,
+        accepted: applications.filter((app) =>
+          helpers.filterObject(app, { cancelled: false, status: "accepted" }),
+        ).length,
+        rejected: applications.filter((app) =>
+          helpers.filterObject(app, { cancelled: false, status: "rejected" }),
+        ).length,
+        pending: applications.filter((app) =>
+          helpers.filterObject(app, { cancelled: false, status: "pending" }),
+        ).length,
+        waiting_list: applications.filter((app) =>
+          helpers.filterObject(app, { cancelled: false, status: "waiting_list" }),
+        ).length,
+        cancelled: applications.filter((app) => helpers.filterObject(app, { cancelled: true }))
+          .length,
+        confirmed: applications.filter((app) => helpers.filterObject(app, { confirmed: true }))
+          .length,
+        registered: applications.filter((app) => helpers.filterObject(app, { registered: true }))
+          .length,
+        attended: applications.filter((app) => helpers.filterObject(app, { attended: true }))
+          .length,
+        departed: applications.filter((app) => helpers.filterObject(app, { departed: true }))
+          .length,
+      };
 
   // Filtering out cancelled applications.
   const notCancelledApplications = applications.filter((app) => !app.cancelled);
@@ -407,8 +406,8 @@ exports.getStats = async (req, res) => {
     .map((app) => moment(app.created_at).format("YYYY-MM-DD"))
     .filter((elt, index, array) => array.indexOf(elt) === index)
     .sort();
-  const startDate = dates[0];
-  const endDate = dates[dates.length - 1];
+  const [startDate] = dates;
+  const endDate = dates.at(-1);
   let cumulativeSum = 0;
 
   // Iterating through dates from the first one to the last one incrementing by day.
@@ -667,8 +666,7 @@ function setApplicationBoolean(key) {
       );
     }
 
-    const toUpdate = {};
-    toUpdate[key] = req.body[key];
+    const toUpdate = { [key]: req.body[key] };
 
     // The flag and the votes per delegate for this antenna change together, or not at all.
     const dbResult = await locks.transaction(async (t) => {
@@ -754,11 +752,15 @@ exports.setApplicationBoard = async (req, res) => {
   }
 
   const toUpdate = {};
-  if (helpers.isDefined(req.body.participant_type))
+  if (helpers.isDefined(req.body.participant_type)) {
     toUpdate.participant_type = req.body.participant_type;
-  if (helpers.isDefined(req.body.participant_order))
+  }
+  if (helpers.isDefined(req.body.participant_order)) {
     toUpdate.participant_order = req.body.participant_order;
-  if (helpers.isDefined(req.body.board_comment)) toUpdate.board_comment = req.body.board_comment;
+  }
+  if (helpers.isDefined(req.body.board_comment)) {
+    toUpdate.board_comment = req.body.board_comment;
+  }
 
   // Well, this is tricky.
   // Simplest way possible: executing it, then checking how many people
@@ -787,14 +789,14 @@ exports.setApplicationBoard = async (req, res) => {
 
       return updated;
     });
-  } catch (err) {
+  } catch (error) {
     // The transaction was rolled back. What the participants limits of the body do not
     // allow is refused; any other error (validation, a lock, the database) is answered as such.
-    if (err instanceof helpers.BoardChangeRefused) {
-      return errors.makeForbiddenError(res, err.message);
+    if (error instanceof helpers.BoardChangeRefusedError) {
+      return errors.makeForbiddenError(res, error.message);
     }
 
-    throw err;
+    throw error;
   }
 
   // The change is committed.
@@ -890,7 +892,7 @@ exports.setBoardForBody = async (req, res) => {
         });
 
         if (!application) {
-          throw new helpers.BoardChangeRefused(
+          throw new helpers.BoardChangeRefusedError(
             `Entry ${index + 1}: this user has no application from this body.`,
           );
         }
@@ -899,7 +901,9 @@ exports.setBoardForBody = async (req, res) => {
           participant_type: entry.participant_type,
           participant_order: entry.participant_order,
         };
-        if (helpers.isTruthy(entry.board_comment)) toUpdate.board_comment = entry.board_comment;
+        if (helpers.isTruthy(entry.board_comment)) {
+          toUpdate.board_comment = entry.board_comment;
+        }
 
         // First, saving the application.
         // If we've passed after this one, there's no duplications, validations
@@ -919,14 +923,14 @@ exports.setBoardForBody = async (req, res) => {
       // We only do it once, because a lot of applications are changed.
       await VotesPerAntenna.recalculateVotesForDelegates(req.event, req.params.body_id, t);
     });
-  } catch (err) {
+  } catch (error) {
     // The transaction was rolled back. What the participants limits of the body do not
     // allow is refused; any other error (validation, a lock, the database) is answered as such.
-    if (err instanceof helpers.BoardChangeRefused) {
-      return errors.makeForbiddenError(res, err.message);
+    if (error instanceof helpers.BoardChangeRefusedError) {
+      return errors.makeForbiddenError(res, error.message);
     }
 
-    throw err;
+    throw error;
   }
 
   // If we got here, everything is okay.
@@ -1070,7 +1074,7 @@ exports.exportOpenslides = async (req, res) => {
   });
 
   // A CSV field in quotes; a quote inside the value is doubled.
-  const wrap = (value) => '"' + String(value).replace(/"/g, '""') + '"';
+  const wrap = (value) => '"' + String(value).replaceAll('"', '""') + '"';
 
   const headers = [
     "Title",
@@ -1205,9 +1209,7 @@ exports.exportAll = async (req, res) => {
   const resultArray = applications
     .map((application) => application.toJSON())
     .map((application) => helpers.flattenObject(application))
-    .map((application) => {
-      return req.query.select.map((field) => helpers.beautify(application[field]));
-    });
+    .map((application) => req.query.select.map((field) => helpers.beautify(application[field])));
 
   const resultBuffer = xlsx.build([
     {
@@ -1260,8 +1262,8 @@ exports.exportDelegatesJc = async (req, res) => {
       // The import of this file takes plain letters, dashes and spaces in names;
       // everything else, the field separator included, is replaced.
       const regex = /[^a-zA-Z\- ]/g;
-      application.first_name = application.first_name.replace(regex, "?");
-      application.last_name = application.last_name.replace(regex, "?");
+      application.first_name = application.first_name.replaceAll(regex, "?");
+      application.last_name = application.last_name.replaceAll(regex, "?");
 
       return [
         application.statutory_id,

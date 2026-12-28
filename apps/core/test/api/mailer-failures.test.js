@@ -65,7 +65,7 @@ describe("A mailer that fails", () => {
     expect(errorSpy).toHaveBeenCalledWith({ err: expect.any(Error), ...fields }, message);
 
     expect(notifySpy).toHaveBeenCalledTimes(1);
-    const [err, onError] = notifySpy.mock.calls[0];
+    const [[err, onError]] = notifySpy.mock.calls;
     expect(err.template).toEqual(fields.template);
     const event = { addMetadata: jest.fn() };
     onError(event);
@@ -417,7 +417,7 @@ describe("A mailer that fails", () => {
         body_id: body.id,
         join_request_id: res.body.data.id,
       });
-    }, 20000);
+    }, 20_000);
 
     // A signup is stored and committed before its mail is sent, so a mailer that hangs
     // holds no database connection.
@@ -457,9 +457,11 @@ describe("A mailer that fails", () => {
 
       const answers = await signups;
       expect(answers.map((answer) => answer.statusCode)).toEqual([503, 503, 503, 503, 503, 503]);
-      expect(answers.map((answer) => answer.body)).toEqual(Array(6).fill(MAIL_ERROR));
+      expect(answers.map((answer) => answer.body)).toEqual(
+        Array.from({ length: 6 }, () => ({ ...MAIL_ERROR })),
+      );
       expect(await User.count()).toEqual(1);
-    }, 20000);
+    }, 20_000);
 
     // A reset is stored and committed before its mail is sent, so a mailer that hangs
     // holds no database connection and no lock.
@@ -500,6 +502,6 @@ describe("A mailer that fails", () => {
 
       await login.waitForPasswordResets();
       expect(await PasswordReset.count()).toEqual(0);
-    }, 20000);
+    }, 20_000);
   });
 });

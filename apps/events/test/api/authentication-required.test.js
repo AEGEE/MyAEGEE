@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -12,7 +12,7 @@ const { spec } = createContract({ serviceRoot: path.join(__dirname, "..", "..") 
 const operations = listOperations(spec).filter((op) => op.auth === "required");
 const writes = operations.filter((op) => op.method !== "GET");
 // The upload needs a multipart file; file-upload.test.js shows it changes the image.
-const NOT_REPLAYED = ["uploadEventImage"];
+const NOT_REPLAYED = new Set(["uploadEventImage"]);
 
 describe("Authentication required", () => {
   beforeAll(async () => {
@@ -39,7 +39,7 @@ describe("Authentication required", () => {
   // The check could see a change: with a session, the same request changes what it checks.
   test.each(
     writes
-      .filter((op) => !NOT_REPLAYED.includes(op.operationId))
+      .filter((op) => !NOT_REPLAYED.has(op.operationId))
       .map((op) => [`${op.method} ${op.template}`, op]),
   )("%s with a session changes what the 401 check looks at", async (_, op) => {
     const fixtures = await table.createFixtures();
@@ -53,7 +53,7 @@ describe("Authentication required", () => {
     });
 
     expect([200, 201]).toContain(res.statusCode);
-    await expect(table.unchanged[op.operationId](fixtures)).rejects.toThrow();
+    await expect(table.unchanged[op.operationId](fixtures)).rejects.toThrow(/expect\(/);
   });
 
   test.each(operations.map((op) => [`${op.method} ${op.template}`, op]))(
@@ -72,7 +72,9 @@ describe("Authentication required", () => {
       expect(res.statusCode).toEqual(401);
       expect(res.body.success).toEqual(false);
       expect(res.body).toHaveProperty("message");
-      if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
+      if (table.unchanged[op.operationId]) {
+        await table.unchanged[op.operationId](fixtures);
+      }
     },
   );
 });

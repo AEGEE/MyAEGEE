@@ -20,7 +20,7 @@ test("sends malformed encoded bytes to the service without running socket interc
   await new Promise((resolve) => {
     server.listen(0, "127.0.0.1", resolve);
   });
-  const connect = Socket.prototype.connect;
+  const { connect } = Socket.prototype;
   Socket.prototype.connect = () => {
     throw new Error("The socket interceptor must not see this request");
   };

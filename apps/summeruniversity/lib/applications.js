@@ -235,7 +235,7 @@ exports.updateApplication = async (req, res) => {
 
   // The application can also be edited by organizers and SU managers, so the
   // applicant's details come from the applicant, not from whoever is editing.
-  const applicant = req.applicant;
+  const { applicant } = req;
   const application = helpers.whitelistObject(req.body, APPLICATION_FIELDS);
   application.first_name = applicant.first_name;
   application.last_name = applicant.last_name;
@@ -326,7 +326,7 @@ exports.updateApplication = async (req, res) => {
 const lockApplication = async (req, transaction) => {
   const fromCore = Object.fromEntries(
     Object.entries(req.application.dataValues).filter(
-      ([key]) => !Object.prototype.hasOwnProperty.call(Application.rawAttributes, key),
+      ([key]) => !Object.hasOwn(Application.rawAttributes, key),
     ),
   );
   await req.application.reload({ transaction, lock: transaction.LOCK.UPDATE });
@@ -339,7 +339,7 @@ exports.setApplicationConfirmed = async (req, res) => {
   }
 
   if (!requireBoolean(res, req.body, "confirmed")) {
-    return undefined;
+    return;
   }
 
   let dbResult;
@@ -365,7 +365,7 @@ exports.setApplicationConfirmed = async (req, res) => {
     );
   });
   if (answered) {
-    return undefined;
+    return;
   }
 
   return res.json({
@@ -380,7 +380,7 @@ exports.setApplicationAttended = async (req, res) => {
   }
 
   if (!requireBoolean(res, req.body, "attended")) {
-    return undefined;
+    return;
   }
 
   let dbResult;
@@ -395,7 +395,7 @@ exports.setApplicationAttended = async (req, res) => {
     );
   });
   if (answered) {
-    return undefined;
+    return;
   }
 
   return res.json({
@@ -444,7 +444,7 @@ exports.setApplicationCancelled = async (req, res) => {
   }
 
   if (!requireBoolean(res, req.body, "cancelled")) {
-    return undefined;
+    return;
   }
 
   // Taking back one's own cancellation is applying again, so the ban applies. Organizers
@@ -478,7 +478,7 @@ exports.setApplicationCancelled = async (req, res) => {
     await recountAcceptedParticipants(event, t);
   });
   if (answered) {
-    return undefined;
+    return;
   }
 
   return res.json({
@@ -546,7 +546,7 @@ exports.setApplicationStatus = async (req, res) => {
     await recountAcceptedParticipants(event, t);
   });
   if (answered) {
-    return undefined;
+    return;
   }
 
   return res.json({
@@ -605,9 +605,9 @@ exports.exportAll = async (req, res) => {
   const resultArray = applications
     .map((application) => application.toJSON())
     .map((application) => helpers.flattenObject(application))
-    .map((application) => {
-      return Object.keys(headersNames).map((field) => helpers.beautify(application[field]));
-    });
+    .map((application) =>
+      Object.keys(headersNames).map((field) => helpers.beautify(application[field])),
+    );
 
   const resultBuffer = xlsx.build([
     {
@@ -639,7 +639,7 @@ const parseSeason = (season) => {
     return null;
   }
 
-  return typeof season === "string" && /^\d{4}$/.test(season) ? Number(season) : NaN;
+  return typeof season === "string" && /^\d{4}$/.test(season) ? Number(season) : Number.NaN;
 };
 
 const calculateStats = async (season) => {
@@ -658,9 +658,17 @@ const calculateStats = async (season) => {
   if (season !== null) {
     applicationQuery = {
       ...applicationQuery,
-      ...{ include: [{ model: Event, where: { season } }] },
+      include: [
+        {
+          model: Event,
+          where: { season },
+        },
+      ],
     };
-    eventQuery = { ...eventQuery, ...{ where: { season } } };
+    eventQuery = {
+      ...eventQuery,
+      where: { season },
+    };
   }
 
   const applications = await Application.findAll(applicationQuery);
@@ -670,9 +678,9 @@ const calculateStats = async (season) => {
     .countByField(applications, "event_id")
     .map(({ type, value }) => ({ type: events.find((event) => event.id === type).name, value }));
 
-  const uniqueApplicationUsers = Array.from(
-    new Map(applications.map((app) => [app.user_id, app])).values(),
-  );
+  const uniqueApplicationUsers = [
+    ...new Map(applications.map((app) => [app.user_id, app])).values(),
+  ];
 
   statsObject.by_body = helpers.countByField(uniqueApplicationUsers, "body_name");
   statsObject.by_nationality = helpers.countByField(uniqueApplicationUsers, "nationality");

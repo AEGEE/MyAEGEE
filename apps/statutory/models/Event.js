@@ -333,7 +333,7 @@ const Event = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Locations should be an array.");
+            throw new TypeError("Locations should be an array.");
           }
 
           for (const position of value) {
@@ -342,7 +342,7 @@ const Event = sequelize.define(
             }
 
             if (typeof position.name !== "string") {
-              throw new Error("Name is invalid.");
+              throw new TypeError("Name is invalid.");
             }
 
             if (position.name.trim().length === 0) {
@@ -354,11 +354,11 @@ const Event = sequelize.define(
             }
 
             if (typeof position.position.lat !== "number") {
-              throw new Error("Latitude is malformed.");
+              throw new TypeError("Latitude is malformed.");
             }
 
             if (typeof position.position.lng !== "number") {
-              throw new Error("Longitude is malformed.");
+              throw new TypeError("Longitude is malformed.");
             }
           }
         },
@@ -381,10 +381,10 @@ const Event = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Event questions should be an array of strings.");
+            throw new TypeError("Event questions should be an array of strings.");
           }
 
-          if (value.length < 1) {
+          if (value.length === 0) {
             throw new Error("At least one question should be presented.");
           }
 
@@ -411,22 +411,23 @@ const Event = sequelize.define(
             }
 
             if (typeof question.type !== "string") {
-              throw new Error(`Question ${index + 1}: type should be set.`);
+              throw new TypeError(`Question ${index + 1}: type should be set.`);
             }
 
             if (typeof question.required !== "boolean") {
-              throw new Error(`Question ${index + 1}: required is not a boolean.`);
+              throw new TypeError(`Question ${index + 1}: required is not a boolean.`);
             }
 
             switch (question.type) {
               case "string":
               case "text":
               case "checkbox":
-              case "number":
+              case "number": {
                 break;
-              case "select":
+              }
+              case "select": {
                 if (!Array.isArray(question.values)) {
-                  throw new Error(`Question ${index + 1}: values is not an array.`);
+                  throw new TypeError(`Question ${index + 1}: values is not an array.`);
                 }
 
                 for (const val of question.values) {
@@ -435,10 +436,12 @@ const Event = sequelize.define(
                   }
                 }
                 break;
-              default:
+              }
+              default: {
                 throw new Error(
                   `Question ${index + 1}: the type should be one of these: string, text, number, checkbox, select.`,
                 );
+              }
             }
           }
         },
@@ -570,7 +573,9 @@ const Event = sequelize.define(
 
 Event.beforeValidate(async (event) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof event.url === "string") event.url = event.url.toLowerCase().trim();
+  if (typeof event.url === "string") {
+    event.url = event.url.toLowerCase().trim();
+  }
 });
 
 module.exports = Event;

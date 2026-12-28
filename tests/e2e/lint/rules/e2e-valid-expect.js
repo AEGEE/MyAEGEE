@@ -64,7 +64,9 @@ module.exports = {
   },
   create: (context) => ({
     CallExpression(node) {
-      if (!isExpectStart(node)) return;
+      if (!isExpectStart(node)) {
+        return;
+      }
       const poll = propertyName(node.callee) === "poll";
 
       // Up the chain: expect(x).not.toBeVisible().catch(…)
@@ -73,10 +75,13 @@ module.exports = {
       let top = node;
       for (;;) {
         const { parent } = top;
-        if (parent.type === "MemberExpression" && parent.object === top)
+        if (parent.type === "MemberExpression" && parent.object === top) {
           names.push(propertyName(parent));
-        else if (parent.type === "CallExpression" && parent.callee === top) calls++;
-        else break;
+        } else if (parent.type === "CallExpression" && parent.callee === top) {
+          calls++;
+        } else {
+          break;
+        }
         top = parent;
       }
 
@@ -84,7 +89,9 @@ module.exports = {
         context.report({ node, messageId: "noMatcher" });
         return;
       }
-      if (!poll && isConstant(node.arguments[0])) context.report({ node, messageId: "constant" });
+      if (!poll && isConstant(node.arguments[0])) {
+        context.report({ node, messageId: "constant" });
+      }
       if (names.includes("catch")) {
         context.report({ node, messageId: "caught" });
         return;
@@ -92,8 +99,9 @@ module.exports = {
       const matcher =
         names.find((name) => ASYNC_MATCHERS.has(name)) ??
         (poll ? "expect.poll()" : names.find((name) => name === "resolves" || name === "rejects"));
-      if (matcher && top.parent.type === "ExpressionStatement")
+      if (matcher && top.parent.type === "ExpressionStatement") {
         context.report({ node, messageId: "floating", data: { matcher } });
+      }
     },
   }),
 };

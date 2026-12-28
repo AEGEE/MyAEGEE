@@ -40,9 +40,15 @@ function templateName(name) {
 }
 
 function typeOf(value) {
-  if (value === null) return "null";
-  if (Array.isArray(value)) return "array";
-  if (typeof value === "number") return Number.isInteger(value) ? "integer" : "number";
+  if (value === null) {
+    return "null";
+  }
+  if (Array.isArray(value)) {
+    return "array";
+  }
+  if (typeof value === "number") {
+    return Number.isInteger(value) ? "integer" : "number";
+  }
   return typeof value;
 }
 
@@ -59,7 +65,9 @@ function resolve(schema, manifest) {
     if (!match || !manifest.$defs || !manifest.$defs[match[1]]) {
       throw new Error(`Unresolvable $ref ${JSON.stringify(current.$ref)}`);
     }
-    if (seen.has(current.$ref)) throw new Error(`Circular $ref ${current.$ref}`);
+    if (seen.has(current.$ref)) {
+      throw new Error(`Circular $ref ${current.$ref}`);
+    }
     seen.add(current.$ref);
     current = manifest.$defs[match[1]];
   }
@@ -67,18 +75,23 @@ function resolve(schema, manifest) {
 }
 
 function join(parent, key) {
-  if (parent === "") return String(key);
+  if (parent === "") {
+    return String(key);
+  }
   return typeof key === "number" ? `${parent}[${key}]` : `${parent}.${key}`;
 }
 
 // Pushes one "<path>: <problem>" string per problem into `errors`.
 function validate(value, schemaOrRef, at, manifest, errors) {
   const schema = resolve(schemaOrRef, manifest);
-  if (!schema || typeof schema !== "object") return;
+  if (!schema || typeof schema !== "object") {
+    return;
+  }
 
   for (const keyword of Object.keys(schema)) {
-    if (!KNOWN_KEYWORDS.has(keyword))
+    if (!KNOWN_KEYWORDS.has(keyword)) {
       throw new Error(`Unsupported schema keyword "${keyword}" at ${at || "(root)"}`);
+    }
   }
 
   const label = at || "(root)";
@@ -120,12 +133,16 @@ function validate(value, schemaOrRef, at, manifest, errors) {
 
   if (typeOf(value) === "object") {
     for (const key of schema.required || []) {
-      if (value[key] === undefined) errors.push(`${join(at, key)}: missing`);
+      if (value[key] === undefined) {
+        errors.push(`${join(at, key)}: missing`);
+      }
     }
     const properties = schema.properties || {};
     for (const [key, child] of Object.entries(value)) {
       if (properties[key]) {
-        if (child !== undefined) validate(child, properties[key], join(at, key), manifest, errors);
+        if (child !== undefined) {
+          validate(child, properties[key], join(at, key), manifest, errors);
+        }
       } else if (schema.additionalProperties === false) {
         errors.push(`${join(at, key)}: not allowed`);
       }
@@ -161,9 +178,7 @@ function checkMail(envelope, manifest = loadManifest()) {
 
   if (entry && sent && sent.parameters !== undefined && sent.parameters !== null) {
     if (Array.isArray(sent.parameters)) {
-      if (!entry.per_recipient_parameters) {
-        errors.push(`parameters: template "${template}" takes one parameter object, not a list`);
-      } else {
+      if (entry.per_recipient_parameters) {
         const recipients = Array.isArray(sent.to) ? sent.to.length : 1;
         if (!Array.isArray(sent.to) || sent.parameters.length !== recipients) {
           errors.push(
@@ -173,6 +188,8 @@ function checkMail(envelope, manifest = loadManifest()) {
         sent.parameters.forEach((item, index) =>
           validate(item, entry.parameters, `parameters[${index}]`, manifest, errors),
         );
+      } else {
+        errors.push(`parameters: template "${template}" takes one parameter object, not a list`);
       }
     } else {
       validate(sent.parameters, entry.parameters, "parameters", manifest, errors);
@@ -185,7 +202,9 @@ function checkMail(envelope, manifest = loadManifest()) {
 // Every dotted path a schema declares; list items are "<path>.[]".
 function declaredPaths(schemaOrRef, manifest = loadManifest(), prefix = "", out = new Set()) {
   const schema = resolve(schemaOrRef, manifest);
-  if (!schema) return out;
+  if (!schema) {
+    return out;
+  }
   for (const [key, child] of Object.entries(schema.properties || {})) {
     const at = prefix ? `${prefix}.${key}` : key;
     out.add(at);
@@ -202,12 +221,16 @@ function declaredPaths(schemaOrRef, manifest = loadManifest(), prefix = "", out 
 // Required dotted paths: a path counts when it and every object above it are required.
 function requiredPaths(schemaOrRef, manifest = loadManifest(), prefix = "", out = new Set()) {
   const schema = resolve(schemaOrRef, manifest);
-  if (!schema) return out;
+  if (!schema) {
+    return out;
+  }
   const properties = schema.properties || {};
   for (const key of schema.required || []) {
     const at = prefix ? `${prefix}.${key}` : key;
     out.add(at);
-    if (properties[key]) requiredPaths(properties[key], manifest, at, out);
+    if (properties[key]) {
+      requiredPaths(properties[key], manifest, at, out);
+    }
   }
   if (schema.items) {
     const at = prefix ? `${prefix}.[]` : "[]";
@@ -220,7 +243,9 @@ function requiredPaths(schemaOrRef, manifest = loadManifest(), prefix = "", out 
 // The example with only the keys the schema requires, recursively.
 function prune(value, schemaOrRef, manifest = loadManifest()) {
   const schema = resolve(schemaOrRef, manifest);
-  if (!schema) return value;
+  if (!schema) {
+    return value;
+  }
   if (Array.isArray(value)) {
     return schema.items ? value.map((item) => prune(item, schema.items, manifest)) : value;
   }
@@ -247,15 +272,21 @@ function allowsNull(schema) {
 // The example with every value the schema allows to be null set to null.
 function nulls(value, schemaOrRef, manifest = loadManifest()) {
   const schema = resolve(schemaOrRef, manifest);
-  if (!schema) return value;
-  if (value !== undefined && schema.type !== undefined && allowsNull(schema)) return null;
+  if (!schema) {
+    return value;
+  }
+  if (value !== undefined && schema.type !== undefined && allowsNull(schema)) {
+    return null;
+  }
   if (Array.isArray(value)) {
     return schema.items ? value.map((item) => nulls(item, schema.items, manifest)) : value;
   }
   if (typeOf(value) === "object") {
     const result = { ...value };
     for (const [key, child] of Object.entries(schema.properties || {})) {
-      if (result[key] !== undefined) result[key] = nulls(result[key], child, manifest);
+      if (result[key] !== undefined) {
+        result[key] = nulls(result[key], child, manifest);
+      }
     }
     return result;
   }

@@ -38,7 +38,7 @@ describe("Boolean fields", () => {
         const instance = Model.build({ [field]: sent });
         expect(instance[field]).toBe(sent);
 
-        const error = await instance.validate({ fields: [field] }).catch((err) => err);
+        const error = await instance.validate({ fields: [field] }).catch((error_) => error_);
         expect(error).toBeInstanceOf(Error);
         expect(error.errors.map((item) => item.path)).toContain(field);
       }

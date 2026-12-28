@@ -2,6 +2,7 @@
 // they approve, with their status, publication and application period.
 import type { Locator, Page } from "@playwright/test";
 
+import type { ApiMock } from "../support/api-mock.ts";
 import { forbidden, ok } from "../support/factories/base.ts";
 import { suEvent, type SuEvent, type SuStatus } from "../support/factories/summeruniversity.ts";
 import { cellOf, dialog, expectEmptyTable, openMenu, tableRows, toast } from "../support/shell.ts";
@@ -26,7 +27,7 @@ const STATUS_BUTTONS = [
   "Reject second submission",
 ];
 
-const showList = (api: import("../support/api-mock.ts").ApiMock, events: SuEvent[]) => {
+const showList = (api: ApiMock, events: SuEvent[]) => {
   api.json("GET summeruniversity /mine/approvable", ok(events));
 };
 

@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 const { default: nock } = require("nock");
 
 const config = require("../../config");
@@ -64,7 +64,7 @@ const intercept = (baseUrl, method, endpoint, options, defaultReply) => {
     return interceptor.replyWithFile(200, asset("oms-core-empty.json"));
   }
 
-  if (typeof options.data !== "undefined") {
+  if (options.data !== undefined) {
     return interceptor.reply(200, { success: true, data: options.data });
   }
 

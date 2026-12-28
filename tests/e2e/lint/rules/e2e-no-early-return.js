@@ -23,11 +23,16 @@ module.exports = {
     ReturnStatement(node) {
       const fn = nearestFunction(node);
       const kind = fn && kindOfCallback(fn);
-      if (kind === "test") context.report({ node, messageId: "early" });
-      if (kind === "describe") context.report({ node, messageId: "describe" });
+      if (kind === "test") {
+        context.report({ node, messageId: "early" });
+      }
+      if (kind === "describe") {
+        context.report({ node, messageId: "describe" });
+      }
       // `return (await names())[0];` as the last statement of a step is its result.
-      if (kind === "step" && fn.body.body.at(-1) !== node)
+      if (kind === "step" && fn.body.body.at(-1) !== node) {
         context.report({ node, messageId: "step" });
+      }
     },
   }),
 };

@@ -57,7 +57,7 @@ describe("Amounts", () => {
     expect(Number((await Event.findByPk(event.id)).fee)).toEqual(10);
   });
 
-  test.each([0, 12.34, "12.5", 1.996, "9999999999.9999", 9999999999])(
+  test.each([0, 12.34, "12.5", 1.996, "9999999999.9999", 9_999_999_999])(
     "an event fee of %s is stored",
     async (fee) => {
       const res = await send("PUT", "/events/" + event.id, { fee });

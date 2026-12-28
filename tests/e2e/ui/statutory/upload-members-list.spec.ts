@@ -137,12 +137,14 @@ const mockPage = (api: ApiMock, { event = agora(BOARD), list = null }: Page_ = {
       [ANTENNA, UTRECHT, ZAGREB, WORKING_GROUP].find((item) => String(item.id) === params.id),
     ),
   }));
-  if (list) api.json("GET statutory /events/:id/memberslists/:body_id", ok(list));
-  else
+  if (list) {
+    api.json("GET statutory /events/:id/memberslists/:body_id", ok(list));
+  } else {
     api.on("GET statutory /events/:id/memberslists/:body_id", {
       status: 404,
       json: notFound("Members list is not found."),
     });
+  }
 };
 
 const mockCore = (
@@ -453,7 +455,9 @@ test.describe("sending the members list of a local", () => {
     mockPage(api, { event: agora(TWO_BOARDS) });
     const loading = holdBack();
     api.on("GET statutory /events/:id/memberslists/:body_id", async ({ params }) => {
-      if (params.body_id === "1") await loading.held;
+      if (params.body_id === "1") {
+        await loading.held;
+      }
       return { json: ok(membersList({ body_id: Number(params.body_id) })) };
     });
     const asked = page.waitForRequest((request) => request.url().endsWith("/memberslists/1"));
@@ -632,7 +636,9 @@ test.describe("sending the members list of a local", () => {
         response.url().includes(route.endsWith("members") ? "/members" : "/memberslists/"),
       );
       await page.goto("/statutory/agora-spring/memberslist/upload");
-      if (route.endsWith("members")) await button(page, "Fetch members list from a body").click();
+      if (route.endsWith("members")) {
+        await button(page, "Fetch members list from a body").click();
+      }
       await asked;
 
       await leaveForBodies(page, layout);

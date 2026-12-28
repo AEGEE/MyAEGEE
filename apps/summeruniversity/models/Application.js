@@ -18,7 +18,7 @@ const Application = sequelize.define(
       validate: {
         async isValid(value) {
           if (typeof value !== "number") {
-            throw new Error("User ID must be a number.");
+            throw new TypeError("User ID must be a number.");
           }
 
           const application = await Application.findOne({
@@ -350,12 +350,12 @@ const Application = sequelize.define(
         ];
 
         for (const field of visaFields) {
-          if (this[field] === null || typeof this[field] === "undefined") {
+          if (this[field] === null || this[field] === undefined) {
             throw new Error(`Visa is required, but ${field} is not set.`);
           }
 
           if (typeof this[field] !== "string") {
-            throw new Error(`Visa is required, but ${field} is not a string.`);
+            throw new TypeError(`Visa is required, but ${field} is not a string.`);
           }
 
           if (this[field].trim().length === 0) {

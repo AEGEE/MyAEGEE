@@ -121,7 +121,7 @@ describe("Body circles creating", () => {
     await generator.createPermission({ scope: "global", action: "create", object: "circle" });
 
     const body = await generator.createBody();
-    const circle = generator.generateCircle({ body_id: 2147483647 });
+    const circle = generator.generateCircle({ body_id: 2_147_483_647 });
 
     const res = await request({
       path: "/bodies/" + body.id + "/circles/",
@@ -134,7 +134,7 @@ describe("Body circles creating", () => {
     expect(res.body.success).toEqual(true);
     expect(res.body).not.toHaveProperty("errors");
     expect(res.body).toHaveProperty("data");
-    expect(res.body.data.body_id).not.toEqual(2147483647);
+    expect(res.body.data.body_id).not.toEqual(2_147_483_647);
   });
 
   test("should ignore fields that are not allowed", async () => {

@@ -12,18 +12,18 @@ if (!/^[0-9]$/.test(slot)) {
 export const SLOT = Number(slot);
 
 const BASE_PORTS = {
-  gateway: 18080,
-  core: 18084,
-  events: 18085,
-  summeruniversity: 18086,
-  statutory: 18087,
-  network: 18088,
-  discounts: 18089,
-  mailer: 18090,
+  gateway: 18_080,
+  core: 18_084,
+  events: 18_085,
+  summeruniversity: 18_086,
+  statutory: 18_087,
+  network: 18_088,
+  discounts: 18_089,
+  mailer: 18_090,
   // The stand-in for the currency conversion rates statutory asks for (support/fake-currency.ts).
-  currency: 18091,
+  currency: 18_091,
   // The static server of the mocked-API suite.
-  mocked: 18180,
+  mocked: 18_180,
 } as const;
 
 export type Service = keyof typeof BASE_PORTS;

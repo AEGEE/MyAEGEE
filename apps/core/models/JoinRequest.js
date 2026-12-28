@@ -36,7 +36,9 @@ const JoinRequest = sequelize.define(
 
 JoinRequest.beforeValidate(async (request) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof request.motivation === "string") request.motivation = request.motivation.trim();
+  if (typeof request.motivation === "string") {
+    request.motivation = request.motivation.trim();
+  }
 });
 
 module.exports = JoinRequest;

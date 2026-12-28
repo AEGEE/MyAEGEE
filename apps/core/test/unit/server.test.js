@@ -1,4 +1,4 @@
-const net = require("net");
+const net = require("node:net");
 
 const { startServer, stopServer } = require("../../lib/server");
 const config = require("../../config");
@@ -39,13 +39,15 @@ describe("Server", () => {
     });
 
     afterEach(async () => {
-      if (blocker.listening) await closeServer(blocker);
+      if (blocker.listening) {
+        await closeServer(blocker);
+      }
     });
 
     test("should fail to start, with the error of the port", async () => {
       const authenticate = jest.spyOn(db, "authenticate");
 
-      const err = await startServer().catch((e) => e);
+      const err = await startServer().catch((error) => error);
 
       expect(err.code).toEqual("EADDRINUSE");
       expect(err.syscall).toEqual("listen");

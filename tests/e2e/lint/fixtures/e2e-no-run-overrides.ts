@@ -3,7 +3,7 @@ import { ok } from '../support/factories/base.ts';
 import { test, expect } from '../support/test.ts';
 
 const it = test;
-// expect-lint: e2e-no-run-overrides
+// expect-lint: e2e/e2e-no-run-overrides
 const RETRIED = { retries: 2 };
 
 test.describe('how a spec may change its run', () => {
@@ -27,9 +27,9 @@ test.describe('how a spec may change its run', () => {
 });
 
 test.describe('retries', () => {
-    // expect-lint: e2e-no-run-overrides
+    // expect-lint: e2e/e2e-no-run-overrides
     test.describe.configure({ retries: 2 });
-    // expect-lint: e2e-no-run-overrides
+    // expect-lint: e2e/e2e-no-run-overrides
     test.use({ retries: 1 } as never);
     // Reported where the object is written: the constant at the top of this file.
     it.describe.configure(RETRIED);
@@ -40,10 +40,10 @@ test.describe('retries', () => {
 });
 
 test.describe('serial mode', () => {
-    // expect-lint: e2e-no-run-overrides
+    // expect-lint: e2e/e2e-no-run-overrides
     test.describe.configure({ mode: 'serial' });
 
-    // expect-lint: e2e-no-run-overrides
+    // expect-lint: e2e/e2e-no-run-overrides
     test.describe.serial('a serial group', () => {
         test('leans on the test before it', async ({ page }) => {
             await expect(page.getByText('Saved')).toBeVisible();
@@ -52,13 +52,13 @@ test.describe('serial mode', () => {
 });
 
 test.describe('no time limit', () => {
-    // expect-lint: e2e-no-run-overrides
+    // expect-lint: e2e/e2e-no-run-overrides
     test.describe.configure({ timeout: 0 });
 
     test('may hang', async ({ page }, testInfo) => {
-        // expect-lint: e2e-no-run-overrides
+        // expect-lint: e2e/e2e-no-run-overrides
         test.setTimeout(0);
-        // expect-lint: e2e-no-run-overrides
+        // expect-lint: e2e/e2e-no-run-overrides
         testInfo.setTimeout(0);
         await expect(page.getByText('Saved')).toBeVisible();
     });

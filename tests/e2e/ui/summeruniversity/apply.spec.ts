@@ -105,7 +105,7 @@ const fillRequired = async (page: Page) => {
   await toggle(page, SU_TERMS, true);
 };
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escape = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 // The value in the read-only table next to a label.
 const answer = (page: Page, label: string) =>

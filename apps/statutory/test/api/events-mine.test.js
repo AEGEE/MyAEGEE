@@ -159,11 +159,11 @@ describe("Events participating", () => {
 
     test("should list the event that starts first on top", async () => {
       const last = await generator.createEvent(
-        fixedDates({ starts: at("starts", 86400000), ends: at("ends", 86400000) }),
+        fixedDates({ starts: at("starts", 86_400_000), ends: at("ends", 86_400_000) }),
       );
       const first = await generator.createEvent(fixedDates());
       const notApplied = await generator.createEvent(
-        fixedDates({ starts: at("starts", -86400000) }),
+        fixedDates({ starts: at("starts", -86_400_000) }),
       );
       for (const event of [last, first]) {
         await generator.createApplication({ user_id: regularUser.id }, event);
@@ -185,17 +185,14 @@ describe("Events participating", () => {
   // The applicant reads "pending" until the participants list deadline, whatever the
   // organisers decided, unless the event revealed the statuses earlier.
   describe("the status of the application", () => {
-    // The events of these tests have the fixed dates: the clock stands before all of
-    // them, unless a test sets it itself.
-    beforeEach(() => {
-      tk.freeze(BEFORE_EVERYTHING);
-    });
-
     let event;
 
     const statusOf = async () => (await mine())[0].applications[0].status;
 
+    // The events of these tests have the fixed dates: the clock stands before all of
+    // them, unless a test sets it itself.
     beforeEach(async () => {
+      tk.freeze(BEFORE_EVERYTHING);
       event = await generator.createEvent({ type: "agora", ...fixedDates() });
       mock.mockAll({ mainPermissions: { noPermissions: true } });
     });
@@ -248,7 +245,7 @@ describe("Events participating", () => {
       const revealed = await generator.createEvent({
         type: "epm",
         application_status_revealed_at: BEFORE_EVERYTHING,
-        ...fixedDates({ starts: at("starts", 86400000), ends: at("ends", 86400000) }),
+        ...fixedDates({ starts: at("starts", 86_400_000), ends: at("ends", 86_400_000) }),
       });
       await generator.createApplication({ user_id: regularUser.id, status: "accepted" }, event);
       await generator.createApplication({ user_id: regularUser.id, status: "accepted" }, revealed);

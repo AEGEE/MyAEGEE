@@ -400,7 +400,7 @@ describe("Body campaigns listing", () => {
     expect(res.body.data[0].id).toEqual(campaign.id);
   });
 
-  test("should find by description_short case-insensitive", async () => {
+  test("should find by description_long case-insensitive", async () => {
     const user = await generator.createUser({ superadmin: true });
     const token = await generator.createAccessToken(user);
     const body = await generator.createBody();

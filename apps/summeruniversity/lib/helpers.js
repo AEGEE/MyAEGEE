@@ -18,12 +18,12 @@ const isValidDay = (value) =>
 const APPLICATION_STATUSES = ["open", "closed"];
 
 // The largest Postgres INTEGER: the type of the IDs, and the largest offset and limit.
-const MAX_ID = 2147483647;
+const MAX_ID = 2_147_483_647;
 
 const asList = (value) => (Array.isArray(value) ? value : [value]);
 
 // An empty filter (?type=) is no filter, as in the list queries below.
-const isSet = (value) => typeof value !== "undefined" && value !== "";
+const isSet = (value) => value !== undefined && value !== "";
 
 // Checks the filters of the event lists. Returns a message for the user, or null if the
 // filters are fine. Without this, an unknown type or date reaches Postgres and fails there.
@@ -80,29 +80,31 @@ exports.getDefaultQuery = (req) => {
 
   // If event season is set, filter on it.
   if (req.query.season) {
-    queryObj.where.season = parseInt(req.query.season, 10);
+    queryObj.where.season = Number.parseInt(req.query.season, 10);
   }
 
   // Filtering by event start and end dates.
   // The events are not inclusive, so when the event starts on 2018-01-02 and ends on 2018-01-17, querying
   // from 2018-01-05 to 2018-01-10 won't return it.
   const dateQuery = [];
-  if (req.query.starts)
+  if (req.query.starts) {
     dateQuery.push({
       starts: {
         [Sequelize.Op.gte]: moment(req.query.starts, "YYYY-MM-DD").startOf("day").toDate(),
       },
     });
-  if (req.query.ends)
+  }
+  if (req.query.ends) {
     dateQuery.push({
       ends: { [Sequelize.Op.lte]: moment(req.query.ends, "YYYY-MM-DD").endOf("day").toDate() },
     });
+  }
   queryObj.where[Sequelize.Op.and] = dateQuery;
 
   // If offset is set and is valid, use it. Like an invalid one, an offset or a limit above the
   // integer range is ignored: far beyond it, Postgres answers "bigint out of range".
   if (req.query.offset) {
-    const offset = parseInt(req.query.offset, 10);
+    const offset = Number.parseInt(req.query.offset, 10);
     if (!Number.isNaN(offset) && offset >= 0 && offset <= MAX_ID) {
       queryObj.offset = offset;
     }
@@ -110,7 +112,7 @@ exports.getDefaultQuery = (req) => {
 
   // If limit is set and is valid, use it.
   if (req.query.limit) {
-    const limit = parseInt(req.query.limit, 10);
+    const limit = Number.parseInt(req.query.limit, 10);
     if (!Number.isNaN(limit) && limit > 0 && limit <= MAX_ID) {
       queryObj.limit = limit;
     }
@@ -135,6 +137,7 @@ exports.makeFieldError = (res, field, message) =>
 class FieldError extends Error {
   constructor(field, message) {
     super(message);
+    this.name = "FieldError";
     this.field = field;
   }
 }
@@ -162,27 +165,27 @@ exports.changeWithLockedEvent = async (req, res, change) => {
       });
       await change(event, t);
     });
-  } catch (err) {
-    if (err instanceof FieldError) {
-      exports.makeFieldError(res, err.field, err.message);
+  } catch (error) {
+    if (error instanceof FieldError) {
+      exports.makeFieldError(res, error.field, error.message);
       return true;
     }
 
-    if (err.parent && err.parent.code === LOCK_NOT_AVAILABLE) {
+    if (error.parent && error.parent.code === LOCK_NOT_AVAILABLE) {
       errors.makeError(res, 503, "Another change to this event is in progress. Please try again.");
       return true;
     }
 
-    throw err;
+    throw error;
   }
 
   return false;
 };
 
 // A helper to flatten the nested object. Copypasted from Google.
-exports.flattenObject = (obj, prefix = "") => {
-  return Object.keys(obj).reduce((acc, k) => {
-    const pre = prefix.length ? prefix + "." : "";
+exports.flattenObject = (obj, prefix = "") =>
+  Object.keys(obj).reduce((acc, k) => {
+    const pre = prefix.length > 0 ? prefix + "." : "";
     if (
       typeof obj[k] === "object" &&
       obj[k] !== null &&
@@ -195,7 +198,6 @@ exports.flattenObject = (obj, prefix = "") => {
 
     return acc;
   }, {});
-};
 
 // Figure out if the value is an integer or a string containing only digits, within the ID range
 exports.isNumber = (value) => {
@@ -211,8 +213,8 @@ exports.isNumber = (value) => {
 };
 
 // A helper to count objects in array by field.
-exports.countByField = (array, key) => {
-  return array.reduce((acc, val) => {
+exports.countByField = (array, key) =>
+  array.reduce((acc, val) => {
     const existing = acc.find((obj) => obj.type === val[key]);
     if (existing) {
       existing.value += 1;
@@ -221,7 +223,6 @@ exports.countByField = (array, key) => {
     }
     return acc;
   }, []);
-};
 
 // A helper to add data to gauge Prometheus metric.
 exports.addGaugeData = (gauge, array) => {

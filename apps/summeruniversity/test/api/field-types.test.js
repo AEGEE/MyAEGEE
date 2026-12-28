@@ -9,7 +9,7 @@ const user = require("../assets/oms-core-valid.json").data;
 
 // Every writable field takes only values of its column's type, within the column's range:
 // anything else answers 422 with the field, and nothing is stored.
-const ABOVE_INT4 = 3000000000;
+const ABOVE_INT4 = 3_000_000_000;
 
 describe("Field types", () => {
   beforeAll(async () => {
@@ -443,8 +443,8 @@ describe("Field types", () => {
     const values = [
       ["a number after the year 9999", 1e20],
       ["a number before the year 0001", -1e16],
-      ["one millisecond after the year 9999", 253402300800000],
-      ["one millisecond before the year 0001", -62135596800001],
+      ["one millisecond after the year 9999", 253_402_300_800_000],
+      ["one millisecond before the year 0001", -62_135_596_800_001],
       ["a day in the year 0000", "0000-07-01"],
       ["a timestamp that is in the year 0000 in UTC", "0001-01-01T00:30:00+01:00"],
       ["a boolean", true],
@@ -456,7 +456,7 @@ describe("Field types", () => {
       ["Infinity as text", "Infinity"],
       ["a day that does not exist", "2027-02-30"],
       ["a text", "garbage"],
-      ["a fraction of a millisecond", 1798713000000.5],
+      ["a fraction of a millisecond", 1_798_713_000_000.5],
       ["a time with a space before it", "2027-07-01 10:30"],
     ];
     const rows = (fields) =>
@@ -632,8 +632,8 @@ describe("Field types", () => {
     });
 
     test.each([
-      ["the first millisecond of the year 0001", -62135596800000, "0001-01-01T00:00:00.000Z"],
-      ["the last millisecond of the year 9999", 253402300799999, "9999-12-31T23:59:59.999Z"],
+      ["the first millisecond of the year 0001", -62_135_596_800_000, "0001-01-01T00:00:00.000Z"],
+      ["the last millisecond of the year 9999", 253_402_300_799_999, "9999-12-31T23:59:59.999Z"],
     ])("a season takes %s", async (_name, value, stored) => {
       const res = await call("PUT", "/seasons/2026", { event_submission_deadline: value });
 
@@ -678,8 +678,8 @@ describe("Field types", () => {
       ["an array of text", ["5"]],
       ["an object", { value: 5 }],
       ["a boolean", true],
-      ["more decimals than the column keeps", `0.${"1".repeat(16384)}`],
-      ["a 1 at the 16384th decimal", `0.${"0".repeat(16383)}1`],
+      ["more decimals than the column keeps", `0.${"1".repeat(16_384)}`],
+      ["a 1 at the 16384th decimal", `0.${"0".repeat(16_383)}1`],
       ["an exponent that makes 16384 decimals", "1e-16384"],
       ["an exponent that makes 309 digits", "1e308"],
       ["309 digits", "1".padEnd(309, "0")],
@@ -736,7 +736,7 @@ describe("Field types", () => {
 
     // The most digits before the point: test/unit/decimal-fields.test.js.
     test.each([
-      ["16383 decimals", `0.${"0".repeat(16382)}1`],
+      ["16383 decimals", `0.${"0".repeat(16_382)}1`],
       ["an exponent that makes 16383 decimals", "1e-16383"],
     ])(
       "editing a Summer University takes a fee with %s, the most the column keeps",

@@ -17,7 +17,7 @@ describe("isWebLink", () => {
     123,
     ["https://www.aegee.org"],
     "www.aegee.org",
-    // eslint-disable-next-line no-script-url
+    // oxlint-disable-next-line no-script-url
     "javascript:alert(1)",
     "java\tscript:alert(1)",
     "\u0001javascript:alert(1)",

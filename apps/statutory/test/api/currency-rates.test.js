@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 
 const { startServer, stopServer } = require("../../lib/server");
 const { request } = require("../scripts/helpers");
@@ -84,7 +84,7 @@ describe("Currency rates server that does not answer", () => {
       expect(res.body).toEqual(UNAVAILABLE);
     }
     expect(await MembersList.count()).toEqual(0);
-  }, 20000);
+  }, 20_000);
 
   test("an edit of a members list answers 503 and keeps the stored list", async () => {
     const event = await generator.createEvent({ type: "agora", applications: [] });
@@ -102,7 +102,7 @@ describe("Currency rates server that does not answer", () => {
     expect(res.statusCode).toEqual(503);
     expect(res.body).toEqual(UNAVAILABLE);
     expect((await MembersList.findByPk(stored.id)).members).toEqual(stored.members);
-  }, 20000);
+  }, 20_000);
 
   test.each([
     ["a server error", { netError: true }],

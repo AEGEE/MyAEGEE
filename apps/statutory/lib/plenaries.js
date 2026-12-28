@@ -14,7 +14,7 @@ const { Sequelize } = require("./sequelize");
 // A sheet name holds at most 31 characters and none of \ / ? * [ ] :
 const toSheetName = (name) =>
   name
-    .replace(/[\\/?*[\]:]/g, "-")
+    .replaceAll(/[\\/?*[\]:]/g, "-")
     .slice(0, 31)
     .trim();
 
@@ -187,12 +187,12 @@ exports.listPlenariesStats = async (req, res) => {
       ...applications.map((application) => {
         // calculating how much time in total this participant has attended
         // for each plenary, in seconds
-        const plenariesAttendanceInSeconds = plenaries.map((plenary) => {
-          return plenary.attendances
+        const plenariesAttendanceInSeconds = plenaries.map((plenary) =>
+          plenary.attendances
             .filter((a) => a.application_id === application.id)
             .map((attendance) => helpers.calculateTimeForPlenary(attendance, plenary))
-            .reduce((acc, val) => acc + val, 0);
-        });
+            .reduce((acc, val) => acc + val, 0),
+        );
 
         // same, but in percents
         const plenariesAttendanceInPercents = plenariesAttendanceInSeconds.map(
@@ -244,10 +244,10 @@ exports.listPlenariesStats = async (req, res) => {
           const applicationsForBody = applications.filter((a) => a.body_id === body.id);
 
           // Calculating avg% of visiting for each local.
-          const applicationsAttendances = applicationsForBody.map((application) => {
+          const applicationsAttendances = applicationsForBody.map((application) =>
             // Calculate avg% per each plenary per each delegate/envoy,
             // then calculating avg% for all of them to display the avg% per local.
-            return average(
+            average(
               plenaries.map((plenary) => {
                 const plenaryAttendancesForBody = plenary.attendances.filter(
                   (a) => a.application_id === application.id,
@@ -262,8 +262,8 @@ exports.listPlenariesStats = async (req, res) => {
                   plenary.duration
                 );
               }),
-            );
-          });
+            ),
+          );
 
           // Calculating avg% of the whole body.
           const totalAverageAttendance = average(applicationsAttendances);
@@ -281,44 +281,42 @@ exports.listPlenariesStats = async (req, res) => {
     ],
   };
 
-  const plenariesSheets = plenaries.map((plenary, index) => {
-    return {
-      // The number prevents duplicate sheets when there's 2 plenaries with the same name.
-      name: toSheetName(`${index + 1} - ${plenary.name}`),
-      data: [
-        ["Name", plenary.name],
-        ["Starts at", helpers.beautify(plenary.starts)],
-        ["Ends at", helpers.beautify(plenary.ends)],
-        ["Duration in seconds", plenary.duration.toFixed(2)],
-        [], // an empty line,
-        // headers
-        [
-          "Application ID",
-          "First and last name",
-          "Body name",
-          "Starts",
-          "Ends",
-          "Time in seconds",
-          "Time in percent",
-        ],
-        // attendances data
-        ...plenary.attendances.map((attendance) => {
-          const attendanceDuration = helpers.calculateTimeForPlenary(attendance, plenary);
-          const application = attendees.find((a) => a.id === attendance.application_id);
-
-          return [
-            application.id,
-            application.first_name + " " + application.last_name,
-            application.body_name,
-            helpers.beautify(attendance.starts),
-            helpers.beautify(attendance.ends),
-            attendanceDuration.toFixed(2),
-            ((attendanceDuration / plenary.duration) * 100).toFixed(2) + "%",
-          ];
-        }),
+  const plenariesSheets = plenaries.map((plenary, index) => ({
+    // The number prevents duplicate sheets when there's 2 plenaries with the same name.
+    name: toSheetName(`${index + 1} - ${plenary.name}`),
+    data: [
+      ["Name", plenary.name],
+      ["Starts at", helpers.beautify(plenary.starts)],
+      ["Ends at", helpers.beautify(plenary.ends)],
+      ["Duration in seconds", plenary.duration.toFixed(2)],
+      [], // an empty line,
+      // headers
+      [
+        "Application ID",
+        "First and last name",
+        "Body name",
+        "Starts",
+        "Ends",
+        "Time in seconds",
+        "Time in percent",
       ],
-    };
-  });
+      // attendances data
+      ...plenary.attendances.map((attendance) => {
+        const attendanceDuration = helpers.calculateTimeForPlenary(attendance, plenary);
+        const application = attendees.find((a) => a.id === attendance.application_id);
+
+        return [
+          application.id,
+          application.first_name + " " + application.last_name,
+          application.body_name,
+          helpers.beautify(attendance.starts),
+          helpers.beautify(attendance.ends),
+          attendanceDuration.toFixed(2),
+          ((attendanceDuration / plenary.duration) * 100).toFixed(2) + "%",
+        ];
+      }),
+    ],
+  }));
 
   const resultBuffer = xlsx.build([firstSheet, bodiesSheet, ...plenariesSheets]);
 
@@ -347,10 +345,10 @@ exports.markPlenaryAttendance = async (req, res) => {
     event_id: req.event.id,
   };
 
-  if (!helpers.isNumber(req.body.application_id)) {
-    whereClause.statutory_id = String(req.body.application_id);
-  } else {
+  if (helpers.isNumber(req.body.application_id)) {
     whereClause.id = Number(req.body.application_id);
+  } else {
+    whereClause.statutory_id = String(req.body.application_id);
   }
 
   // First, fetch application.

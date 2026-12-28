@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 const { default: nock } = require("nock");
 
 const config = require("../../config");
@@ -26,7 +26,7 @@ describe("Mailer client errors", () => {
   test("should name only the status for an unsuccessful response", async () => {
     mockMailer(422, { success: false, message: `Could not deliver to ${RECIPIENT}` });
 
-    const err = await mailer.sendMail(mail).catch((e) => e);
+    const err = await mailer.sendMail(mail).catch((error) => error);
 
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toEqual("Unsuccessful response from mailer (status 422)");
@@ -35,7 +35,7 @@ describe("Mailer client errors", () => {
   test("should name only the status for a malformed response", async () => {
     mockMailer(500, `Could not deliver to ${RECIPIENT}`);
 
-    const err = await mailer.sendMail(mail).catch((e) => e);
+    const err = await mailer.sendMail(mail).catch((error) => error);
 
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toEqual("Malformed response from mailer (status 500)");
@@ -44,7 +44,7 @@ describe("Mailer client errors", () => {
   test("should name only the status for an empty response", async () => {
     mockMailer(502, "");
 
-    const err = await mailer.sendMail(mail).catch((e) => e);
+    const err = await mailer.sendMail(mail).catch((error) => error);
 
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toEqual("Malformed response from mailer (status 502)");
@@ -66,7 +66,7 @@ describe("Mailer client errors", () => {
     });
 
     try {
-      const err = await mailer.sendMail(mail).catch((e) => e);
+      const err = await mailer.sendMail(mail).catch((error) => error);
 
       // A DOMException, which jest's sandbox does not see as an Error.
       expect(err.name).toEqual("TimeoutError");

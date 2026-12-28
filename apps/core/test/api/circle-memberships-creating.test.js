@@ -49,7 +49,7 @@ describe("Circle memberships creating", () => {
       path: "/circles/" + circle.id + "/members",
       method: "POST",
       headers: { "X-Auth-Token": token.value },
-      body: { user_id: 2147483647 },
+      body: { user_id: 2_147_483_647 },
     });
 
     expect(res.statusCode).toEqual(404);

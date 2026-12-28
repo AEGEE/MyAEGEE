@@ -776,7 +776,7 @@ describe("Events editing", () => {
 
     test.each(
       fields.flatMap((field) => [
-        // eslint-disable-next-line no-script-url
+        // oxlint-disable-next-line no-script-url
         [field, "javascript:alert(1)"],
         [field, " JavaScript:alert(1)"],
         [field, "data:text/html,<script>alert(1)</script>"],

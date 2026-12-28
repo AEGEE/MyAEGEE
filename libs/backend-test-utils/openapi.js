@@ -42,11 +42,17 @@ const NAME_MAPS = new Set([
 const LITERALS = new Set(["const", "enum", "default", "example", "examples"]);
 
 function stripExtensions(node) {
-  if (Array.isArray(node)) return node.map(stripExtensions);
-  if (!node || typeof node !== "object") return node;
+  if (Array.isArray(node)) {
+    return node.map(stripExtensions);
+  }
+  if (!node || typeof node !== "object") {
+    return node;
+  }
   const out = {};
   for (const [key, value] of Object.entries(node)) {
-    if (key.startsWith("x-")) continue;
+    if (key.startsWith("x-")) {
+      continue;
+    }
     if (LITERALS.has(key)) {
       out[key] = value;
     } else if (NAME_MAPS.has(key) && value && typeof value === "object" && !Array.isArray(value)) {
@@ -66,7 +72,9 @@ function assertLocalRefs(node, specFile, where = "#") {
     node.forEach((item, i) => assertLocalRefs(item, specFile, `${where}/${i}`));
     return;
   }
-  if (!node || typeof node !== "object") return;
+  if (!node || typeof node !== "object") {
+    return;
+  }
   for (const [key, value] of Object.entries(node)) {
     if (key === "$ref" && typeof value === "string" && !value.startsWith("#")) {
       throw new Error(
@@ -79,14 +87,16 @@ function assertLocalRefs(node, specFile, where = "#") {
 }
 
 function escapePointer(segment) {
-  return segment.replace(/~/g, "~0").replace(/\//g, "~1");
+  return segment.replaceAll("~", "~0").replaceAll("/", "~1");
 }
 
 function templateToRegExp(template) {
   const source = template
     .split("/")
     .map((segment) =>
-      /^\{[^}]+\}$/.test(segment) ? "[^/]+" : segment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      /^\{[^}]+\}$/.test(segment)
+        ? "[^/]+"
+        : segment.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`),
     )
     .join("/");
   return new RegExp("^" + source + "$");
@@ -99,13 +109,17 @@ function compareTemplates(a, b) {
   const ka = kinds(a);
   const kb = kinds(b);
   for (let i = 0; i < Math.min(ka.length, kb.length); i++) {
-    if (ka[i] !== kb[i]) return ka[i] - kb[i];
+    if (ka[i] !== kb[i]) {
+      return ka[i] - kb[i];
+    }
   }
   return ka.length - kb.length;
 }
 
 function shorten(body) {
-  if (Buffer.isBuffer(body)) return `<${body.length} bytes>`;
+  if (Buffer.isBuffer(body)) {
+    return `<${body.length} bytes>`;
+  }
   const text = typeof body === "string" ? body : JSON.stringify(body);
   return text && text.length > 600 ? text.slice(0, 600) + "…" : text;
 }
@@ -113,10 +127,12 @@ function shorten(body) {
 // A test that asked for responseType: 'buffer' (an export) gets a JSON error as bytes, and
 // a body that failed to parse arrives as a string. Returns { json } or { error }.
 function parseJson(body) {
-  if (!Buffer.isBuffer(body) && typeof body !== "string") return { json: body };
+  if (!Buffer.isBuffer(body) && typeof body !== "string") {
+    return { json: body };
+  }
   try {
     return { json: JSON.parse(body.toString("utf8")) };
-  } catch (err) {
+  } catch {
     return { error: true };
   }
 }
@@ -131,14 +147,16 @@ function isEmptyBody(body) {
 const HITS_HEADER = "# openapi hits, jest run ";
 
 function resetHitsFile(file = process.env.OPENAPI_HITS_FILE) {
-  if (file) fs.writeFileSync(file, `${HITS_HEADER}${process.pid}\n`);
+  if (file) {
+    fs.writeFileSync(file, `${HITS_HEADER}${process.pid}\n`);
+  }
 }
 
 function assertHitsFileOwned(file) {
   let first = "";
   try {
-    first = fs.readFileSync(file, "utf8").split("\n", 1)[0];
-  } catch (err) {
+    [first] = fs.readFileSync(file, "utf8").split("\n", 1);
+  } catch {
     // missing: reported below
   }
   const owner = first.startsWith(HITS_HEADER) ? Number(first.slice(HITS_HEADER.length)) : undefined;
@@ -161,7 +179,9 @@ function createContract({
   requireFrom,
   allowTodo = process.env.OPENAPI_ALLOW_TODO === "1",
 } = {}) {
-  if (!serviceRoot) throw new Error("createContract needs serviceRoot");
+  if (!serviceRoot) {
+    throw new Error("createContract needs serviceRoot");
+  }
   const requireFromService = createRequire(requireFrom || path.join(serviceRoot, "package.json"));
   const YAML = requireFromService("yaml");
   const Ajv2020 = requireFromService("ajv/dist/2020");
@@ -180,7 +200,9 @@ function createContract({
   }
   assertLocalRefs(spec, specFile);
   const problems = lintSpec(spec, { allowTodo });
-  if (problems.length) throw new Error(formatProblems(specFile, problems));
+  if (problems.length > 0) {
+    throw new Error(formatProblems(specFile, problems));
+  }
 
   const ajv = new Ajv2020({
     allErrors: true,
@@ -209,7 +231,7 @@ function createContract({
     ref
       .replace(/^#\//, "")
       .split("/")
-      .map((s) => s.replace(/~1/g, "/").replace(/~0/g, "~"))
+      .map((s) => s.replaceAll("~1", "/").replaceAll("~0", "~"))
       .reduce((acc, key) => (acc === undefined ? undefined : acc[key]), spec);
 
   // Follows a chain of $refs; returns the final object and its JSON pointer.
@@ -219,7 +241,9 @@ function createContract({
     while (current && current.$ref) {
       currentPointer = current.$ref.replace(/^#/, "");
       const next = resolvePointer(current.$ref);
-      if (next === undefined) throw new Error(`${specFile}: unresolved $ref '${current.$ref}'`);
+      if (next === undefined) {
+        throw new Error(`${specFile}: unresolved $ref '${current.$ref}'`);
+      }
       current = next;
     }
     return { node: current, pointer: currentPointer };
@@ -232,7 +256,9 @@ function createContract({
     // /members/{user_id} when only GET /members/me is literal.
     const matches = templates.filter((t) => t.regexp.test(pathname));
     const match = matches.find((t) => spec.paths[t.template][lower]);
-    if (!match) return { pathname, template: matches.length ? matches[0].template : undefined };
+    if (!match) {
+      return { pathname, template: matches.length > 0 ? matches[0].template : undefined };
+    }
     return { pathname, template: match.template, operation: spec.paths[match.template][lower] };
   }
 
@@ -257,7 +283,9 @@ function createContract({
   let hitsFileChecked;
   function recordHit(template, method, status) {
     const file = process.env.OPENAPI_HITS_FILE;
-    if (!file) return;
+    if (!file) {
+      return;
+    }
     if (hitsFileChecked !== file) {
       assertHitsFileOwned(file);
       hitsFileChecked = file;
@@ -267,11 +295,13 @@ function createContract({
 
   // A request body sent as text that does not parse as JSON (the invalid-JSON tests).
   function isInvalidJsonText(sent) {
-    if (typeof sent !== "string") return false;
+    if (typeof sent !== "string") {
+      return false;
+    }
     try {
       JSON.parse(sent);
       return false;
-    } catch (err) {
+    } catch {
       return true;
     }
   }
@@ -385,13 +415,16 @@ function createContract({
     // Binary and text bodies: the media type is all that is checked. JSON bodies
     // (application/json and application/*+json) are validated; the spec lint makes sure
     // that every JSON response has a schema.
-    if (!isJsonMediaType(contentType) || !content[contentType].schema) return;
+    if (!isJsonMediaType(contentType) || !content[contentType].schema) {
+      return;
+    }
 
     const { json, error } = parseJson(body);
-    if (error)
+    if (error) {
       fail([
         `${label}: content-type is ${contentType}, but the body is not JSON: ${shorten(body)}`,
       ]);
+    }
     const validate = compile(`${responsePointer}/content/${escapePointer(contentType)}/schema`);
     if (!validate(json)) {
       fail([
@@ -443,7 +476,7 @@ function createRequestHook(contractOptions) {
       }
       return;
     }
-    contract = contract || createContract(contractOptions);
+    contract ||= createContract(contractOptions);
     contract.check({
       method: fetchOptions.method,
       path: options.path,

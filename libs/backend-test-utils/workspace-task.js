@@ -15,8 +15,12 @@ function runNode(modulePath, argv, options = {}) {
     env: options.env || env,
     stdio: "inherit",
   });
-  if (result.error) throw result.error;
-  if (result.status !== 0 && !options.allowFailure) process.exit(result.status || 1);
+  if (result.error) {
+    throw result.error;
+  }
+  if (result.status !== 0 && !options.allowFailure) {
+    process.exit(result.status || 1);
+  }
 }
 function sequelize(command, options) {
   runNode(require.resolve("sequelize-cli/lib/sequelize", { paths: [cwd] }), [command], options);
@@ -25,7 +29,9 @@ function setup() {
   sequelize("db:drop", { allowFailure: true });
   sequelize("db:create");
   sequelize("db:migrate");
-  if (hasSeed) fs.rmSync(marker(), { force: true });
+  if (hasSeed) {
+    fs.rmSync(marker(), { force: true });
+  }
 }
 function seed() {
   runNode(path.join(cwd, "scripts", "seed.js"), [], {
@@ -36,10 +42,11 @@ function seed() {
   fs.closeSync(fs.openSync(marker(), "w"));
 }
 switch (task) {
-  case "setup":
+  case "setup": {
     setup();
     break;
-  case "test":
+  }
+  case "test": {
     env.NODE_ENV = "test";
     setup();
     runNode(require.resolve("jest/bin/jest", { paths: [cwd] }), args, {
@@ -47,23 +54,28 @@ switch (task) {
       nodeArgs: ["--experimental-vm-modules"],
     });
     break;
-  case "seed":
+  }
+  case "seed": {
     seed();
     break;
-  case "clear":
+  }
+  case "clear": {
     runNode(path.join(cwd, "scripts", "clear.js"), [], {
       env: { ...env, LOGLEVEL: "info" },
       nodeArgs: ["--experimental-repl-await"],
     });
     fs.rmSync(marker(), { force: true });
     break;
-  case "recreate":
+  }
+  case "recreate": {
     setup();
     seed();
     break;
-  default:
+  }
+  default: {
     process.stderr.write(
       "Usage: workspace-task.js <setup|test|seed|clear|recreate> [jest options]\n",
     );
     process.exitCode = 1;
+  }
 }

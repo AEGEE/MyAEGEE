@@ -7,16 +7,19 @@ const MODIFIERS = new Set(["only", "skip", "fixme", "fail"]);
 const HOOKS = new Set(["beforeEach", "afterEach", "beforeAll", "afterAll"]);
 
 const isFunction = (node) =>
-  !!node &&
+  Boolean(node) &&
   (node.type === "ArrowFunctionExpression" ||
     node.type === "FunctionExpression" ||
     node.type === "FunctionDeclaration");
 
 // The name of a property access: `a.b` and `a['b']` are both 'b'.
 const propertyName = (member) => {
-  if (!member || member.type !== "MemberExpression") return undefined;
-  if (!member.computed)
+  if (!member || member.type !== "MemberExpression") {
+    return;
+  }
+  if (!member.computed) {
     return member.property.type === "Identifier" ? member.property.name : undefined;
+  }
   return member.property.type === "Literal" && typeof member.property.value === "string"
     ? member.property.value
     : undefined;
@@ -24,31 +27,50 @@ const propertyName = (member) => {
 
 // The name of an object's key: `{ a: 1 }`, `{ 'a': 1 }` and the pattern `{ a }` are all 'a'.
 const keyName = (property) => {
-  if (!property || property.type !== "Property" || property.computed) return undefined;
-  if (property.key.type === "Identifier") return property.key.name;
+  if (!property || property.type !== "Property" || property.computed) {
+    return;
+  }
+  if (property.key.type === "Identifier") {
+    return property.key.name;
+  }
   return property.key.type === "Literal" ? String(property.key.value) : undefined;
 };
 
 // 'test' for test(...) and test.only(...), 'hook' for test.beforeEach(...), 'describe' for
 // test.describe(...) and its variants, 'step' for test.step(...); undefined for anything else.
 const kindOfCall = (call) => {
-  if (!call || call.type !== "CallExpression") return undefined;
+  if (!call || call.type !== "CallExpression") {
+    return;
+  }
   const { callee } = call;
-  if (callee.type === "Identifier") return TEST_NAMES.has(callee.name) ? "test" : undefined;
-  if (callee.type !== "MemberExpression") return undefined;
+  if (callee.type === "Identifier") {
+    return TEST_NAMES.has(callee.name) ? "test" : undefined;
+  }
+  if (callee.type !== "MemberExpression") {
+    return;
+  }
   const name = propertyName(callee);
   const { object } = callee;
   if (object.type === "Identifier" && TEST_NAMES.has(object.name)) {
-    if (MODIFIERS.has(name)) return "test";
-    if (HOOKS.has(name)) return "hook";
-    if (name === "describe") return "describe";
-    if (name === "step") return "step";
-    return undefined;
+    if (MODIFIERS.has(name)) {
+      return "test";
+    }
+    if (HOOKS.has(name)) {
+      return "hook";
+    }
+    if (name === "describe") {
+      return "describe";
+    }
+    if (name === "step") {
+      return "step";
+    }
+    return;
   }
   // test.describe.only(...), test.describe.serial(...), test.describe.serial.only(...)
   let inner = object;
-  while (inner.type === "MemberExpression" && propertyName(inner) !== "describe")
+  while (inner.type === "MemberExpression" && propertyName(inner) !== "describe") {
     inner = inner.object;
+  }
   if (
     inner.type === "MemberExpression" &&
     inner.object.type === "Identifier" &&
@@ -56,12 +78,11 @@ const kindOfCall = (call) => {
   ) {
     return name === "configure" ? undefined : "describe";
   }
-  return undefined;
 };
 
 // The function a test(), hook or describe() call runs: its last argument.
 const callbackOf = (call) => {
-  const last = call.arguments[call.arguments.length - 1];
+  const last = call.arguments.at(-1);
   return isFunction(last) ? last : undefined;
 };
 
@@ -81,19 +102,29 @@ function isInfoParameter(fn, parameter) {
   return (["test", "hook"].includes(kind) && index === 1) || (kind === "step" && index === 0);
 }
 
+// Every node around `node`, from the inside out, each with the node inside it that leads to `node`.
+function* parentsOf(node) {
+  for (let child = node; child.parent; child = child.parent) {
+    yield [child.parent, child];
+  }
+}
+
 const nearestFunction = (node) => {
   let current = node.parent;
-  while (current && !isFunction(current)) current = current.parent;
-  return current || undefined;
+  while (current && !isFunction(current)) {
+    current = current.parent;
+  }
+  return current ?? undefined;
 };
 
 // The variable an identifier stands for, from the scopes around it.
 const variableOf = (sourceCode, identifier) => {
   for (let scope = sourceCode.getScope(identifier); scope; scope = scope.upper) {
     const variable = scope.set.get(identifier.name);
-    if (variable) return variable;
+    if (variable) {
+      return variable;
+    }
   }
-  return undefined;
 };
 
 // `x as T`, `x!`, `(await x)` and `x?.y` say nothing new about what `x` is.
@@ -108,8 +139,9 @@ const WRAPPERS = new Set([
 
 const unwrap = (node) => {
   let current = node;
-  while (current && WRAPPERS.has(current.type))
+  while (current && WRAPPERS.has(current.type)) {
     current = current.type === "AwaitExpression" ? current.argument : current.expression;
+  }
   return current;
 };
 
@@ -131,30 +163,44 @@ const TEST_OBJECTS = new Set(["test", "it", "testInfo"]);
 // parameter of a step. A `skip`, `only` or `retries` of anything else is not Playwright's.
 const comesFromTest = (node, sourceCode, seen = new Set()) => {
   const root = rootOf(node);
-  if (!root) return false;
-  if (TEST_OBJECTS.has(root.name)) return true;
+  if (!root) {
+    return false;
+  }
+  if (TEST_OBJECTS.has(root.name)) {
+    return true;
+  }
   const variable = variableOf(sourceCode, root);
-  if (!variable || seen.has(variable)) return false;
+  if (!variable || seen.has(variable)) {
+    return false;
+  }
   seen.add(variable);
   return variable.defs.some((def) => {
-    if (def.type === "ImportBinding")
+    if (def.type === "ImportBinding") {
       return def.node.type === "ImportSpecifier" && def.node.imported.name === "test";
-    if (def.type === "Variable")
+    }
+    if (def.type === "Variable") {
       return (
         def.node.id.type === "Identifier" &&
-        !!def.node.init &&
+        Boolean(def.node.init) &&
         comesFromTest(def.node.init, sourceCode, seen)
       );
-    if (def.type === "Parameter") return isInfoParameter(def.node, def.name);
+    }
+    if (def.type === "Parameter") {
+      return isInfoParameter(def.node, def.name);
+    }
     return false;
   });
 };
 
 // expect(x), expect.soft(x) and expect.poll(fn): where an expectation starts.
 const isExpectStart = (node) => {
-  if (!node || node.type !== "CallExpression") return false;
+  if (!node || node.type !== "CallExpression") {
+    return false;
+  }
   const { callee } = node;
-  if (callee.type === "Identifier") return callee.name === "expect";
+  if (callee.type === "Identifier") {
+    return callee.name === "expect";
+  }
   return (
     callee.type === "MemberExpression" &&
     callee.object.type === "Identifier" &&
@@ -165,7 +211,9 @@ const isExpectStart = (node) => {
 
 // A call of one of the suite's own asserting helpers: expectShape(...), shell.expectEmptyTable(...).
 const isHelperAssertion = (node) => {
-  if (!node || node.type !== "CallExpression") return false;
+  if (!node || node.type !== "CallExpression") {
+    return false;
+  }
   const { callee } = node;
   const name = callee.type === "Identifier" ? callee.name : propertyName(callee);
   return ASSERTION_HELPERS.includes(name);
@@ -185,6 +233,7 @@ module.exports = {
   kindOfCall,
   kindOfCallback,
   nearestFunction,
+  parentsOf,
   propertyName,
   rootOf,
   unwrap,

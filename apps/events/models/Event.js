@@ -17,7 +17,7 @@ const {
 
 function isBoolean(val) {
   if (typeof val !== "boolean") {
-    throw new Error("The value should be true or false.");
+    throw new TypeError("The value should be true or false.");
   }
 }
 
@@ -45,11 +45,11 @@ const Event = sequelize.define(
             return;
           }
 
-          if (!value.match(/^[a-zA-Z0-9-]+$/)) {
+          if (!/^[a-zA-Z0-9-]+$/.test(value)) {
             throw new Error("Event URL should only contain numbers, letters and dashes.");
           }
 
-          if (value.match(/^[0-9-]+$/)) {
+          if (/^[0-9-]+$/.test(value)) {
             throw new Error("Event URL cannot contain numbers only.");
           }
         },
@@ -174,7 +174,7 @@ const Event = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Organizing bodies should be an array.");
+            throw new TypeError("Organizing bodies should be an array.");
           }
 
           if (value.length === 0) {
@@ -187,11 +187,11 @@ const Event = sequelize.define(
             }
 
             if (typeof body.body_id !== "number") {
-              throw new Error("body_id should be an integer.");
+              throw new TypeError("body_id should be an integer.");
             }
 
             if (typeof body.body_name !== "string") {
-              throw new Error("body_name should be a string.");
+              throw new TypeError("body_name should be a string.");
             }
 
             if (body.body_name.trim().length === 0) {
@@ -222,7 +222,7 @@ const Event = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Locations should be an array.");
+            throw new TypeError("Locations should be an array.");
           }
 
           for (const position of value) {
@@ -231,7 +231,7 @@ const Event = sequelize.define(
             }
 
             if (typeof position.name !== "string") {
-              throw new Error("Name is invalid.");
+              throw new TypeError("Name is invalid.");
             }
 
             if (position.name.trim().length === 0) {
@@ -243,11 +243,11 @@ const Event = sequelize.define(
             }
 
             if (typeof position.position.lat !== "number") {
-              throw new Error("Latitude is malformed.");
+              throw new TypeError("Latitude is malformed.");
             }
 
             if (typeof position.position.lng !== "number") {
-              throw new Error("Longitude is malformed.");
+              throw new TypeError("Longitude is malformed.");
             }
           }
         },
@@ -301,7 +301,7 @@ const Event = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Organizers should be an array.");
+            throw new TypeError("Organizers should be an array.");
           }
 
           if (value.length === 0) {
@@ -325,8 +325,8 @@ const Event = sequelize.define(
               throw new Error("last_name is malformed.");
             }
 
-            if (typeof organizer.comment !== "undefined" && typeof organizer.comment !== "string") {
-              throw new Error("comment is malformed.");
+            if (organizer.comment !== undefined && typeof organizer.comment !== "string") {
+              throw new TypeError("comment is malformed.");
             }
           }
         },
@@ -350,7 +350,7 @@ const Event = sequelize.define(
       validate: {
         isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Event questions should be an array of strings.");
+            throw new TypeError("Event questions should be an array of strings.");
           }
 
           for (let index = 0; index < value.length; index++) {
@@ -376,22 +376,23 @@ const Event = sequelize.define(
             }
 
             if (typeof question.type !== "string") {
-              throw new Error(`Question ${index + 1}: type should be set.`);
+              throw new TypeError(`Question ${index + 1}: type should be set.`);
             }
 
             if (typeof question.required !== "boolean") {
-              throw new Error(`Question ${index + 1}: required is not a boolean.`);
+              throw new TypeError(`Question ${index + 1}: required is not a boolean.`);
             }
 
             switch (question.type) {
               case "string":
               case "text":
               case "checkbox":
-              case "number":
+              case "number": {
                 break;
-              case "select":
+              }
+              case "select": {
                 if (!Array.isArray(question.values)) {
-                  throw new Error(`Question ${index + 1}: values is not an array.`);
+                  throw new TypeError(`Question ${index + 1}: values is not an array.`);
                 }
 
                 for (const val of question.values) {
@@ -400,8 +401,10 @@ const Event = sequelize.define(
                   }
                 }
                 break;
-              default:
+              }
+              default: {
                 throw new Error(`Question ${index + 1}: invalid question type: "${question.type}"`);
+              }
             }
           }
         },
@@ -529,7 +532,7 @@ const Event = sequelize.define(
         }
 
         if (typeof this.accommodation_type !== "string") {
-          throw new Error("Accommodation type should be a string.");
+          throw new TypeError("Accommodation type should be a string.");
         }
 
         if (this.accommodation_type.trim().length === 0) {
@@ -544,7 +547,7 @@ const Event = sequelize.define(
         }
 
         if (typeof this.budget !== "string") {
-          throw new Error('Budget should be a string when the event status is not "draft".');
+          throw new TypeError('Budget should be a string when the event status is not "draft".');
         }
 
         if (this.budget.trim().length === 0) {
@@ -557,7 +560,7 @@ const Event = sequelize.define(
         }
 
         if (typeof this.programme !== "string") {
-          throw new Error('Programme should be a string when the event status is not "draft".');
+          throw new TypeError('Programme should be a string when the event status is not "draft".');
         }
 
         if (this.programme.trim().length === 0) {
@@ -588,13 +591,20 @@ Event.beforeValidate((event, options) => {
 
 Event.beforeValidate(async (event) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof event.url === "string") event.url = event.url.toLowerCase().trim();
+  if (typeof event.url === "string") {
+    event.url = event.url.toLowerCase().trim();
+  }
 
   if (event.method === "in person") {
-    if (event.fee === null || event.fee === undefined) event.fee = 0;
-    if (event.meals_per_day === null || event.meals_per_day === undefined) event.meals_per_day = 0;
-    if (event.accommodation_type === null || event.accommodation_type === undefined)
+    if (event.fee === null || event.fee === undefined) {
+      event.fee = 0;
+    }
+    if (event.meals_per_day === null || event.meals_per_day === undefined) {
+      event.meals_per_day = 0;
+    }
+    if (event.accommodation_type === null || event.accommodation_type === undefined) {
       event.accommodation_type = "";
+    }
     // In-person events always take applications; a value that is not a boolean is
     // left for the validator.
     if (

@@ -56,13 +56,12 @@ exports.listEvents = async (req, res) => {
   for (let event of events) {
     if (
       !req.query.application_status ||
-      [].concat(req.query.application_status).includes(event.application_status)
+      [req.query.application_status].flat().includes(event.application_status)
     ) {
-      if (event.published === "full") {
-        event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
-      } else {
-        event = helpers.whitelistObject(event, constants.EVENT_MINIMAL_FIELDS);
-      }
+      event = helpers.whitelistObject(
+        event,
+        event.published === "full" ? constants.EVENT_FULL_FIELDS : constants.EVENT_MINIMAL_FIELDS,
+      );
       whitelistEvents.push(event);
     }
   }
@@ -92,10 +91,11 @@ exports.listMostRecentEvents = async (req, res) => {
     attributes: ["organizing_bodies", [Sequelize.fn("MAX", Sequelize.col("ends")), "latest_event"]],
   };
 
-  if (req.query.ends)
+  if (req.query.ends) {
     queryObj.where[Sequelize.Op.and] = {
       ends: { [Sequelize.Op.lte]: moment(req.query.ends, "YYYY-MM-DD").endOf("day").toDate() },
     };
+  }
 
   const events = await Event.findAll(queryObj);
 
@@ -255,20 +255,18 @@ async function checkOrganizers({ organizers, bodies, existingOrganizers = [], ca
     return null;
   }
 
-  const existingIds = existingOrganizers.map((organizer) => organizer.user_id);
-  const newOrganizers = organizers.filter((organizer) => !existingIds.includes(organizer.user_id));
+  const existingIds = new Set(existingOrganizers.map((organizer) => organizer.user_id));
+  const newOrganizers = organizers.filter((organizer) => !existingIds.has(organizer.user_id));
   if (newOrganizers.length === 0) {
     return null;
   }
 
-  const bodyIds = bodies.filter(Boolean).map((body) => body.body_id);
+  const bodyIds = new Set(bodies.filter(Boolean).map((body) => body.body_id));
   const adminToken = await core.getAdminToken();
   const fetched = await Promise.all(
     newOrganizers.map((organizer) => core.fetchUser(organizer, adminToken)),
   );
-  const outside = fetched.filter(
-    (organizer) => !organizer.body_ids.some((id) => bodyIds.includes(id)),
-  );
+  const outside = fetched.filter((organizer) => !organizer.body_ids.some((id) => bodyIds.has(id)));
 
   if (outside.length === 0) {
     return null;
@@ -281,18 +279,17 @@ async function checkOrganizers({ organizers, bodies, existingOrganizers = [], ca
 // The type can only be chosen by holders of edit:su_type: on create, anything but the
 // default type, and on edit, any value other than the stored type.
 const DEFAULT_TYPE = "regular";
-const changesType = (newType, currentType) =>
-  typeof newType !== "undefined" && newType !== currentType;
+const changesType = (newType, currentType) => newType !== undefined && newType !== currentType;
 
 // The fee is free for the organizers until the Summer University is submitted. After that,
 // changing it needs edit:su_fee. The stored fee is a DECIMAL string, so compare as numbers.
 const changesFee = (newFee, currentFee) =>
-  typeof newFee !== "undefined" && Number(newFee) !== Number(currentFee);
+  newFee !== undefined && Number(newFee) !== Number(currentFee);
 
 // The type and the fee are validated before their permissions are checked, so a value that
 // is not valid answers 422 (as the model would) whoever sends it.
 const validateTypeAndFee = async (data) => {
-  const fields = ["type", "fee"].filter((field) => typeof data[field] !== "undefined");
+  const fields = ["type", "fee"].filter((field) => data[field] !== undefined);
   if (fields.length > 0) {
     await Event.build(Object.fromEntries(fields.map((field) => [field, data[field]]))).validate({
       fields,
@@ -364,13 +361,14 @@ exports.addEvent = async (req, res) => {
   }
 
   // we'll catch these on validation inside the Event model.
-  if (Array.isArray(event.organizers)) {
-    if (!event.organizers.some((org) => org && org.user_id === req.user.id)) {
-      return errors.makeForbiddenError(
-        res,
-        "User creating the event should be one of the organizers.",
-      );
-    }
+  if (
+    Array.isArray(event.organizers) &&
+    !event.organizers.some((org) => org && org.user_id === req.user.id)
+  ) {
+    return errors.makeForbiddenError(
+      res,
+      "User creating the event should be one of the organizers.",
+    );
   }
 
   // Malformed bodies are caught by the Event model validation; unknown ones here.
@@ -439,11 +437,10 @@ exports.eventDetails = async (req, res) => {
     !req.permissions.manage_summeruniversity[event.type] &&
     !req.permissions.approve_summeruniversity[event.type]
   ) {
-    if (req.event.published === "full") {
-      event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
-    } else {
-      event = helpers.whitelistObject(event, constants.EVENT_MINIMAL_FIELDS);
-    }
+    event = helpers.whitelistObject(
+      event,
+      req.event.published === "full" ? constants.EVENT_FULL_FIELDS : constants.EVENT_MINIMAL_FIELDS,
+    );
   }
 
   return res.json({
@@ -460,7 +457,7 @@ exports.editEvent = async (req, res) => {
   }
 
   const data = req.body;
-  const event = req.event;
+  const { event } = req;
   const oldStatus = event.status;
 
   removeBlockedFields(data);
@@ -611,7 +608,7 @@ exports.setApprovalStatus = async (req, res) => {
   const oldStatus = req.event.status;
 
   await sequelize.transaction(async (t) => {
-    const event = req.event;
+    const { event } = req;
     const adminToken = await core.getAdminToken();
     event.organizers = await Promise.all(
       event.organizers.map((organizer) => core.fetchUser(organizer, adminToken)),
@@ -697,7 +694,7 @@ exports.setApplicationPeriod = async (req, res) => {
   }
 
   const applicationStarts =
-    typeof req.body.application_starts === "undefined" ? new Date() : req.body.application_starts;
+    req.body.application_starts === undefined ? new Date() : req.body.application_starts;
 
   const event = await req.event.update({
     application_starts: applicationStarts,
@@ -760,7 +757,7 @@ exports.setOpenCallPeriod = async (req, res) => {
     await event.update(changes, { transaction: t });
   });
   if (answered) {
-    return undefined;
+    return;
   }
 
   return res.json({

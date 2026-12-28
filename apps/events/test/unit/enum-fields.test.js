@@ -7,7 +7,7 @@ const { isOneOf } = require("../../lib/validators");
 const fieldsWithErrors = async (Model, values) => {
   const error = await Model.build(values)
     .validate()
-    .catch((err) => err);
+    .catch((error_) => error_);
   return error instanceof Error ? error.errors.map((item) => item.path) : [];
 };
 
@@ -52,7 +52,7 @@ describe("Enum fields", () => {
     const check = isOneOf(["a", "b"], "Should be a or b.");
 
     expect(() => check(null)).not.toThrow();
-    expect(() => check(undefined)).not.toThrow();
+    expect(() => check()).not.toThrow();
     expect(() => check("b")).not.toThrow();
     expect(() => check(["a"])).toThrow("Should be a or b.");
   });

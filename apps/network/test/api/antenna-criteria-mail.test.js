@@ -126,7 +126,7 @@ describe("Antenna Criteria fulfilment mail", () => {
       "a..b@aegee.eu",
       ".a@aegee.eu",
       "a.@aegee.eu",
-      "a\\@aegee.eu",
+      String.raw`a\@aegee.eu`,
       "x[]@aegee.eu",
       "x y@aegee.eu",
       "network@aegee.eu\r\nBcc: x@example.org",

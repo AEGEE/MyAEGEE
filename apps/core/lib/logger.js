@@ -12,7 +12,7 @@ const logger = bunyan.createLogger({
 // A helper to flatten the nested object. Copypasted from Google.
 function flattenObject(obj, prefix = "") {
   return Object.keys(obj).reduce((acc, k) => {
-    const pre = prefix.length ? prefix + "." : "";
+    const pre = prefix.length > 0 ? prefix + "." : "";
     if (
       typeof obj[k] === "object" &&
       obj[k] !== null &&
@@ -27,21 +27,26 @@ function flattenObject(obj, prefix = "") {
   }, {});
 }
 
-/* eslint-disable */
+// What the key before keys[index + 1] holds: a list if that next key is a number, an object if
+// it is a name, and the value itself if there is no next key.
+function levelBefore(keys, index, value) {
+  if (!Number.isNaN(Number(keys[index + 1]))) {
+    return [];
+  }
+  return keys.length - 1 === index ? value : {};
+}
+
+/* oxlint-disable guard-for-in, logical-assignment-operators */
 function unflattenObject(data) {
   const result = {};
 
   for (const i in data) {
     const keys = i.split(".");
-    keys.reduce((r, e, j) => {
-      return (
-        r[e] || (r[e] = isNaN(Number(keys[j + 1])) ? (keys.length - 1 == j ? data[i] : {}) : [])
-      );
-    }, result);
+    keys.reduce((r, e, j) => r[e] || (r[e] = levelBefore(keys, j, data[i])), result);
   }
   return result;
 }
-/* eslint-enable */
+/* oxlint-enable guard-for-in, logical-assignment-operators */
 
 const filterFields = (body) => {
   const flatten = flattenObject(body);

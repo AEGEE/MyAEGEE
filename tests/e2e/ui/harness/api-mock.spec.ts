@@ -171,7 +171,7 @@ test.describe("API mock", () => {
     expect(api.unhandled).toEqual([]);
   });
 
-  test("a route that could never match is refused where it is written", async ({ api }) => {
+  test("a route that could never match is refused where it is written", ({ api }) => {
     const refused = (route: string): string => {
       try {
         api.on(route, { json: ok([]) });
@@ -267,7 +267,9 @@ test.describe("API mock", () => {
 
     // Nothing has asked for the second one yet; the page does 300 ms from now.
     await page.evaluate(() => {
-      setTimeout(() => fetch("/api/events/mine/organizing"), 300);
+      setTimeout(() => {
+        void fetch("/api/events/mine/organizing");
+      }, 300);
     });
     expect(api.unused).toEqual(["GET events /mine/organizing"]);
     // What every test does when it ends (ui/support/test.ts): it waits for that request…
@@ -314,7 +316,7 @@ test.describe("API mock", () => {
 
   test.describe("strict mode", () => {
     // The check at the end of every test is what this is about, so do it by hand here.
-    // eslint-disable-next-line e2e-no-weakened-checks -- the strict check itself is under test here: these tests read api.unhandled by hand
+    // eslint-disable-next-line e2e/e2e-no-weakened-checks -- the strict check itself is under test here: these tests read api.unhandled by hand
     test.use({ strictApi: false });
 
     test("a request nobody answered is recorded as unhandled", async ({ page, api }) => {

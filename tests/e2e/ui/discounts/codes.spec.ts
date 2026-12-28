@@ -90,9 +90,10 @@ test.describe("managing codes", () => {
     }));
     api.on(change, ({ body }) => {
       const input = body as CodeArchiveInput;
-      if ("values" in input)
+      if ("values" in input) {
         return { status: 422, json: unprocessable("Codes not found: UNKNOWN.") };
-      archived = input.archived;
+      }
+      ({ archived } = input);
       return { json: ok({ count: 1 }) };
     });
 

@@ -23,7 +23,7 @@ exports.spyOnMailFailures = () => {
     // The fields of each 'Could not send a mail' entry.
     entries: () =>
       spy.mock.calls
-        .filter((args) => args[args.length - 1] === "Could not send a mail about a saved change")
+        .filter((args) => args.at(-1) === "Could not send a mail about a saved change")
         .map((args) => args[0]),
     // Everything that was logged as an error, as the logger would write it.
     text: () => spy.mock.calls.map((args) => JSON.stringify(args)).join("\n"),

@@ -184,7 +184,7 @@ describe("Campaign submission", () => {
   test("should refuse a password that is not a text", async () => {
     const campaign = await generator.createCampaign();
 
-    for (const password of [12345678, 12345678901, 2147483648, 1e300]) {
+    for (const password of [12_345_678, 12_345_678_901, 2_147_483_648, 1e300]) {
       const res = await request({
         path: "/signup/" + campaign.url,
         method: "POST",

@@ -365,7 +365,9 @@ test.describe("editing a circle", () => {
     test("shows only the circles of the last search while typing", async ({ page, api }) => {
       editing(api);
       api.on("GET core /circles", ({ query }) => {
-        if (query.get("query") !== "n") return { json: okList([NETCOM]) };
+        if (query.get("query") !== "n") {
+          return { json: okList([NETCOM]) };
+        }
         // The answer to the first letter would come last; the page doesn't wait for it.
         return { json: okList([circle({ name: "North Circle" })]), delayMs: 1000 };
       });

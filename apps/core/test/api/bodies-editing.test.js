@@ -236,7 +236,7 @@ describe("Bodies editing", () => {
     };
 
     test.each([
-      // eslint-disable-next-line no-script-url
+      // oxlint-disable-next-line no-script-url
       "javascript:alert(1)",
       "data:text/html,<script>alert(1)</script>",
       "https://exa mple.org",
@@ -263,7 +263,7 @@ describe("Bodies editing", () => {
       });
 
       const body = await generator.createBody();
-      await body.update({ website: "javascript:alert(1)" }, { validate: false }); // eslint-disable-line no-script-url
+      await body.update({ website: "javascript:alert(1)" }, { validate: false }); // oxlint-disable-line no-script-url
       const circle = await generator.createCircle({ body_id: body.id });
       await generator.createBodyMembership(body, user);
       await generator.createCircleMembership(circle, user);
@@ -440,7 +440,7 @@ describe("Bodies editing", () => {
     });
 
     test("should refuse a circle that does not exist", async () => {
-      expectRefused(await setShadowCircle(async () => 2147483647));
+      expectRefused(await setShadowCircle(async () => 2_147_483_647));
     });
 
     test.each([

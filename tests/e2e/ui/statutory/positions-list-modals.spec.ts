@@ -239,7 +239,7 @@ test.describe("a candidature on the positions page", () => {
     await expect(links.last()).not.toHaveAttribute("href", /javascript:/);
     await picture;
     expect(
-      await page.evaluate(() => (window as unknown as { __xss?: number }).__xss),
+      await page.evaluate(() => (globalThis as unknown as { __xss?: number }).__xss),
     ).toBeUndefined();
   });
 });
@@ -572,7 +572,7 @@ test.describe("creating and editing a position", () => {
     await expect(modal.getByText("x", { exact: true })).not.toHaveAttribute("href", /javascript:/);
     await picture;
     expect(
-      await page.evaluate(() => (window as unknown as { __xss?: number }).__xss),
+      await page.evaluate(() => (globalThis as unknown as { __xss?: number }).__xss),
     ).toBeUndefined();
   });
 });

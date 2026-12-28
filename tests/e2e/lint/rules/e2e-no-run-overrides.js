@@ -8,9 +8,15 @@ const isZero = (node) => node && node.type === "Literal" && node.value === 0;
 // The object a call is given: written in place, or a `const` of the file.
 const objectOf = (argument, sourceCode) => {
   const node = unwrap(argument);
-  if (!node) return undefined;
-  if (node.type === "ObjectExpression") return node;
-  if (node.type !== "Identifier") return undefined;
+  if (!node) {
+    return;
+  }
+  if (node.type === "ObjectExpression") {
+    return node;
+  }
+  if (node.type !== "Identifier") {
+    return;
+  }
   const [def] = variableOf(sourceCode, node)?.defs ?? [];
   const init = def && def.type === "Variable" ? unwrap(def.node.init) : undefined;
   return init && init.type === "ObjectExpression" ? init : undefined;
@@ -33,29 +39,37 @@ module.exports = {
   create: (context) => ({
     // test.describe.serial(…)
     MemberExpression(node) {
-      if (propertyName(node) === "serial" && comesFromTest(node.object, context.sourceCode))
+      if (propertyName(node) === "serial" && comesFromTest(node.object, context.sourceCode)) {
         context.report({ node: node.property, messageId: "serial" });
+      }
     },
     CallExpression(node) {
       // Only what Playwright is given: `retries` or `mode: 'serial'` in an answer of the
       // API mock or in a form's data is somebody else's.
-      if (!comesFromTest(node.callee, context.sourceCode)) return;
+      if (!comesFromTest(node.callee, context.sourceCode)) {
+        return;
+      }
       // test.setTimeout(0), testInfo.setTimeout(0)
-      if (propertyName(node.callee) === "setTimeout" && isZero(node.arguments[0]))
+      if (propertyName(node.callee) === "setTimeout" && isZero(node.arguments[0])) {
         context.report({ node, messageId: "timeout" });
+      }
       // test.use({ … }), test.describe.configure({ … }), test('…', { … }, …)
       for (const argument of node.arguments) {
         for (const property of objectOf(argument, context.sourceCode)?.properties ?? []) {
           const name = keyName(property);
-          if (name === "retries") context.report({ node: property, messageId: "retries" });
+          if (name === "retries") {
+            context.report({ node: property, messageId: "retries" });
+          }
           if (
             name === "mode" &&
             property.value.type === "Literal" &&
             property.value.value === "serial"
-          )
+          ) {
             context.report({ node: property, messageId: "serial" });
-          if (name === "timeout" && isZero(property.value))
+          }
+          if (name === "timeout" && isZero(property.value)) {
             context.report({ node: property, messageId: "timeout" });
+          }
         }
       }
     },

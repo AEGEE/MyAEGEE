@@ -10,7 +10,7 @@ import { test, expect } from "../support/test.ts";
 
 // Each payload sets window.__injected when it gets to run.
 const injected = (page: Page): Promise<unknown> =>
-  page.evaluate(() => (window as unknown as { __injected?: unknown }).__injected);
+  page.evaluate(() => (globalThis as unknown as { __injected?: unknown }).__injected);
 const PAYLOAD = '<img src="https://images.example.org/x.png" onerror="window.__injected = true">';
 
 test.describe("HTML from users and servers", () => {

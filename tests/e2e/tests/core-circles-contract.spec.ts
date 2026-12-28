@@ -1,7 +1,6 @@
 // Checks the builders of factories/core-circles.ts (what the circle and permission pages get)
 // against the real answers. See tests/core-contract.spec.ts for how the comparison works.
-import type { Api, Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Api, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
 import {
   asAdmin,
@@ -53,7 +52,9 @@ const buildTree = async (
 ): Promise<[Tree, Cleanup]> => {
   const cleanups: Cleanup[] = [];
   const cleanup = async () => {
-    for (const step of cleanups.reverse()) await step();
+    for (const step of cleanups.toReversed()) {
+      await step();
+    }
   };
   try {
     const add = async (bodyId?: number): Promise<Circle> => {
@@ -100,9 +101,9 @@ const buildTree = async (
     });
 
     return [{ grandparent, parent, circle: middle, child, permission: made }, cleanup];
-  } catch (err) {
+  } catch (error) {
     await cleanup();
-    throw err;
+    throw error;
   }
 };
 
@@ -138,7 +139,9 @@ test.describe("circle and permission page factories match the real API", () => {
         own,
       );
       const givers = (row: Row | undefined) =>
-        (row?.circle_permissions as { circle_id: number }[]).map((link) => link.circle_id);
+        (row?.circle_permissions as { circle_id: number }[] | undefined)?.map(
+          (link) => link.circle_id,
+        );
       expect(givers(own)).toEqual([tree.circle.id]);
       expect(givers(all.body.data.find((row) => row.combined === "global:view:member"))).toEqual([
         tree.parent.id,
@@ -215,7 +218,9 @@ test.describe("circle and permission page factories match the real API", () => {
       );
       // The member has it through the circle it is attached to.
       expect(
-        (member?.circle_memberships as { circle_id: number }[]).map((link) => link.circle_id),
+        (member?.circle_memberships as { circle_id: number }[] | undefined)?.map(
+          (link) => link.circle_id,
+        ),
       ).toContain(tree.circle.id);
     } finally {
       await cleanup();

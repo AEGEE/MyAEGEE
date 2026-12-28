@@ -19,14 +19,16 @@ const rejects = (spec, ...patterns) =>
     () => load(spec),
     (err) => {
       assert.match(err.message, /OpenAPI convention problem\(s\)/);
-      for (const pattern of patterns) assert.match(err.message, pattern);
+      for (const pattern of patterns) {
+        assert.match(err.message, pattern);
+      }
       return true;
     },
   );
-const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapePattern = (text) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 // "GET /x 200 (getX): #<pointer>: <message>"
 const at = (pointer, message) =>
-  new RegExp(`GET /x 200 \\(getX\\): ${escape(pointer)}: ${message}`);
+  new RegExp(`GET /x 200 \\(getX\\): ${escapePattern(pointer)}: ${message}`);
 
 const closed = (properties) => ({ type: "object", properties, additionalProperties: false });
 

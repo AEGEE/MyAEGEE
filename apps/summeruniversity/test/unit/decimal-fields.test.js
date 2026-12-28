@@ -6,7 +6,7 @@ const { sequelize } = require("../../lib/sequelize");
 const fieldErrors = async (values, fields) => {
   const error = await Event.build(values)
     .validate({ fields })
-    .catch((err) => err);
+    .catch((error_) => error_);
   return error instanceof Error ? error.errors.map((item) => item.message) : [];
 };
 
@@ -33,7 +33,7 @@ describe("Decimal fields", () => {
         { replacements: { fee } },
       );
       expect(row.length).toEqual(length);
-      expect(Number.isFinite(parseFloat(row.value))).toEqual(true);
+      expect(Number.isFinite(Number.parseFloat(row.value))).toEqual(true);
     },
   );
 });

@@ -1,4 +1,3 @@
-/* eslint-disable no-script-url */
 const moment = require("moment");
 const tk = require("timekeeper");
 
@@ -133,7 +132,7 @@ describe("Events creation", () => {
       method: "POST",
       headers: { "X-Auth-Token": "blablabla" },
       body: generator.generateEvent({
-        url: 12345,
+        url: 12_345,
       }),
     });
 
@@ -1233,22 +1232,6 @@ describe("Events creation", () => {
     expect(res.body.errors).toHaveProperty("locations");
   });
 
-  it("should return 422 if the locations is not an array", async () => {
-    const event = generator.generateEvent({ locations: false });
-
-    const res = await request({
-      path: "/",
-      headers: { "X-Auth-Token": "foobar" },
-      method: "POST",
-      body: event,
-    });
-
-    expect(res.statusCode).toEqual(422);
-    expect(res.body.success).toEqual(false);
-    expect(res.body).toHaveProperty("errors");
-    expect(res.body.errors).toHaveProperty("locations");
-  });
-
   it("should return 422 if the locations.position is not an object", async () => {
     const event = generator.generateEvent({ locations: [false] });
 
@@ -1331,7 +1314,7 @@ describe("Events creation", () => {
     expect(res.body.errors).toHaveProperty("locations");
   });
 
-  it("should return 422 if the locations.position[].position.lat is invalid", async () => {
+  it("should return 422 if the locations.position[].position.lng is invalid", async () => {
     const event = generator.generateEvent({
       locations: [{ name: "test", position: { lat: 1, lng: false } }],
     });
@@ -1484,12 +1467,12 @@ describe("Events creation", () => {
         path: "/",
         method: "POST",
         headers: { "X-Auth-Token": "blablabla" },
-        body: { ...generator.generateEvent({ type: "epm", ...fixedDates() }), id: 424242 },
+        body: { ...generator.generateEvent({ type: "epm", ...fixedDates() }), id: 424_242 },
       });
 
       expect(res.statusCode).toEqual(200);
-      expect(res.body.data.id).not.toEqual(424242);
-      expect(await Event.findByPk(424242)).toEqual(null);
+      expect(res.body.data.id).not.toEqual(424_242);
+      expect(await Event.findByPk(424_242)).toEqual(null);
       expect(await Event.count()).toEqual(1);
     });
   });
@@ -1519,6 +1502,7 @@ describe("Events creation", () => {
       [
         "a booklet folder that is a script",
         "booklet_folder",
+        // oxlint-disable-next-line no-script-url
         { booklet_folder: "javascript:alert(1)" },
       ],
       [

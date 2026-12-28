@@ -298,7 +298,7 @@ describe("Sorting and paging of lists", () => {
 
         expect(failures).toEqual([]);
       },
-      30000,
+      30_000,
     );
   });
 });

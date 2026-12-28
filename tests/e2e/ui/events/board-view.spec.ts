@@ -3,7 +3,7 @@
 import type { Page } from "@playwright/test";
 
 import { forbidden, ok, validationError } from "../support/factories/base.ts";
-import { body, circle } from "../support/factories/core.ts";
+import { body, circle, type Member } from "../support/factories/core.ts";
 import { boardviewApplication } from "../support/factories/events.ts";
 import { mockEverything } from "../support/smoke/index.ts";
 import { cellOf, expectEmptyTable, iconOf, openMenu, tableRows, toast } from "../support/shell.ts";
@@ -266,7 +266,7 @@ test.describe("events board view", () => {
     await expectEmptyTable(table(page));
   });
   test.describe("switching between bodies", () => {
-    const twoBoards = (me: import("../support/factories/core.ts").Member) => {
+    const twoBoards = (me: Member) => {
       me.bodies = [body({ id: 1, name: "AEGEE-Antenna" }), body({ id: 2, name: "AEGEE-Second" })];
     };
 

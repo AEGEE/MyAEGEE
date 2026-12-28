@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createRequestHook } = require("@myaegee/backend-test-utils/openapi");
 const config = require("../../config");
@@ -8,7 +8,9 @@ const checkResponse = createRequestHook({ serviceRoot: path.join(__dirname, ".."
 const baseUrl = "http://localhost:" + config.port;
 
 const appendQuery = (url, query) => {
-  if (!query) return url;
+  if (!query) {
+    return url;
+  }
 
   const requestUrl = new URL(url);
   for (const [key, value] of Object.entries(query)) {
@@ -28,11 +30,11 @@ const appendQuery = (url, query) => {
 
 const request = async (options) => {
   const responseType = options.responseType || "json";
-  const headers = { ...(options.headers || {}) };
+  const headers = { ...options.headers };
   const fetchOptions = { method: options.method || "GET", headers };
 
   if (options.body !== undefined) {
-    headers["Content-Type"] = headers["Content-Type"] || "application/json";
+    headers["Content-Type"] ||= "application/json";
     fetchOptions.body = JSON.stringify(options.body);
   }
 
@@ -46,7 +48,7 @@ const request = async (options) => {
   if (responseType === "json" && text) {
     try {
       body = JSON.parse(text);
-    } catch (err) {
+    } catch {
       body = text;
     }
   }

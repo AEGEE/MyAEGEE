@@ -30,7 +30,9 @@ const BodyMembership = sequelize.define(
 
 BodyMembership.beforeValidate(async (membership) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof membership.comment === "string") membership.comment = membership.comment.trim();
+  if (typeof membership.comment === "string") {
+    membership.comment = membership.comment.trim();
+  }
 });
 
 // Adding a person to a shadow circle after joining the body.

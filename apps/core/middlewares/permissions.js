@@ -18,12 +18,11 @@ exports.listAllPermissions = async (req, res) => {
   });
 };
 
-exports.getPermission = async (req, res) => {
-  return res.json({
+exports.getPermission = async (req, res) =>
+  res.json({
     success: true,
     data: req.currentPermission,
   });
-};
 
 exports.createPermission = async (req, res) => {
   if (!req.permissions.hasPermission("global:create:permission")) {

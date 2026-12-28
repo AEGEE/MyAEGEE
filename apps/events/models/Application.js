@@ -4,7 +4,7 @@ const { INT4_MAX, isOneOf, isInteger, plainSetter } = require("../lib/validators
 
 function isBoolean(val) {
   if (typeof val !== "boolean") {
-    throw new Error("The value should be true or false.");
+    throw new TypeError("The value should be true or false.");
   }
 }
 
@@ -18,7 +18,7 @@ const Application = sequelize.define(
       validate: {
         async isValid(value) {
           if (typeof value !== "number") {
-            throw new Error("User ID must be a number.");
+            throw new TypeError("User ID must be a number.");
           }
 
           const application = await Application.findOne({
@@ -129,7 +129,7 @@ const Application = sequelize.define(
       validate: {
         async isValid(value) {
           if (!Array.isArray(value)) {
-            throw new Error("Answers should be an array of strings.");
+            throw new TypeError("Answers should be an array of strings.");
           }
 
           const event = await Event.findOne({ where: { id: this.event_id } });
@@ -144,9 +144,9 @@ const Application = sequelize.define(
           for (let index = 0; index < value.length; index++) {
             switch (event.questions[index].type) {
               case "string":
-              case "text":
+              case "text": {
                 if (typeof value[index] !== "string") {
-                  throw new Error(
+                  throw new TypeError(
                     `Answer number ${index + 1} ("${event.questions[index].description}"): expected a string, got ${typeof value[index]}.`,
                   );
                 }
@@ -157,23 +157,26 @@ const Application = sequelize.define(
                   );
                 }
                 break;
-              case "number":
+              }
+              case "number": {
                 if (typeof value[index] !== "number") {
-                  throw new Error(
+                  throw new TypeError(
                     `Answer number ${index + 1} ("${event.questions[index].description}") should be a number, but got "${value[index]}".`,
                   );
                 }
                 break;
-              case "select":
+              }
+              case "select": {
                 if (!event.questions[index].values.includes(value[index])) {
                   throw new Error(
                     `Answer number ${index + 1} ("${event.questions[index].description}") should be one of these: ${event.questions[index].values.join(", ")}, but got "${value[index]}".`,
                   );
                 }
                 break;
-              case "checkbox":
+              }
+              case "checkbox": {
                 if (typeof value[index] !== "boolean") {
-                  throw new Error(
+                  throw new TypeError(
                     `Answer number ${index + 1} ("${event.questions[index].description}"): type should be boolean, but got "${typeof value[index]}".`,
                   );
                 }
@@ -184,11 +187,13 @@ const Application = sequelize.define(
                   );
                 }
                 break;
+              }
               /* istanbul ignore next -- the Event model only stores the known question types */
-              default:
+              default: {
                 throw new Error(
                   `Answer number ${index + 1} ("${event.questions[index].description}"): unknown question type: ${event.questions[index].type}`,
                 );
+              }
             }
           }
         },

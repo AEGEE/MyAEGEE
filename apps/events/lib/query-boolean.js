@@ -5,16 +5,22 @@
 // property; code that adjusts req.query afterwards keeps its changes.
 
 function parseValue(value) {
-  if (value === "true") return true;
-  if (value === "false") return false;
-  if (Array.isArray(value)) return value.map(parseValue);
+  if (value === "true") {
+    return true;
+  }
+  if (value === "false") {
+    return false;
+  }
+  if (Array.isArray(value)) {
+    return value.map(parseValue);
+  }
   if (value !== null && typeof value === "object") {
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, parseValue(item)]));
   }
   return value;
 }
 
-module.exports = () => (req, res, next) => {
+const queryBoolean = () => (req, res, next) => {
   Object.defineProperty(req, "query", {
     value: parseValue(req.query),
     writable: true,
@@ -24,4 +30,5 @@ module.exports = () => (req, res, next) => {
   next();
 };
 
+module.exports = queryBoolean;
 module.exports.parseValue = parseValue;

@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 const { default: nock } = require("nock");
 
 const config = require("../../config");
@@ -26,7 +26,7 @@ describe("Mailer client errors", () => {
   test("should name only the status for an unsuccessful response", async () => {
     mockMailer(422, { success: false, message: `Could not deliver to ${RECIPIENT}` });
 
-    const err = await mailer.sendMail(mail).catch((e) => e);
+    const err = await mailer.sendMail(mail).catch((error) => error);
 
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toEqual("Unsuccessful response from mailer (status 422)");
@@ -35,7 +35,7 @@ describe("Mailer client errors", () => {
   test("should name only the status for a malformed response", async () => {
     mockMailer(500, `Could not deliver to ${RECIPIENT}`);
 
-    const err = await mailer.sendMail(mail).catch((e) => e);
+    const err = await mailer.sendMail(mail).catch((error) => error);
 
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toEqual("Malformed response from mailer (status 500)");
@@ -44,7 +44,7 @@ describe("Mailer client errors", () => {
   test("should name only the status for an empty response", async () => {
     mockMailer(502, "");
 
-    const err = await mailer.sendMail(mail).catch((e) => e);
+    const err = await mailer.sendMail(mail).catch((error) => error);
 
     expect(err).toBeInstanceOf(Error);
     expect(err.message).toEqual("Malformed response from mailer (status 502)");
@@ -54,7 +54,7 @@ describe("Mailer client errors", () => {
       .post("/")
       .replyWithError("connection refused");
 
-    const err = await mailer.sendMail(mail).catch((e) => e);
+    const err = await mailer.sendMail(mail).catch((error) => error);
 
     expect(err).toBeTruthy();
     expect(String(err.message)).not.toContain("No answer from mailer");
@@ -62,7 +62,7 @@ describe("Mailer client errors", () => {
 
   describe("timeout", () => {
     test("should wait 10 seconds by default", () => {
-      expect(config.mailer.timeout).toEqual(10000);
+      expect(config.mailer.timeout).toEqual(10_000);
     });
 
     test("should give up when the mailer does not answer in time", async () => {
@@ -82,7 +82,7 @@ describe("Mailer client errors", () => {
 
       try {
         const started = Date.now();
-        const err = await mailer.sendMail(mail).catch((e) => e);
+        const err = await mailer.sendMail(mail).catch((error) => error);
 
         expect(err.message).toEqual("No answer from mailer within 100 ms");
         expect(Date.now() - started).toBeLessThan(1500);

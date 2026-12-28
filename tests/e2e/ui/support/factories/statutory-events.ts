@@ -293,10 +293,15 @@ export const statutoryEventSummary = (
     starts: day(41),
     ends: day(46),
   };
-  if (type !== "agora") for (const key of AGORA_ONLY) dates[key] = null;
+  if (type !== "agora") {
+    for (const key of AGORA_ONLY) {
+      dates[key] = null;
+    }
+  }
 
   const merged = { ...dates, ...overrides };
-  const time = (value: string | null | undefined): number => (value ? Date.parse(value) : NaN);
+  const time = (value: string | null | undefined): number =>
+    value ? Date.parse(value) : Number.NaN;
   const between = (from: string | null | undefined, to: string | null | undefined): boolean =>
     at >= time(from) && at <= time(to);
   const editDeadline = toIso(time(merged.starts) - 14 * DAY);
@@ -423,10 +428,12 @@ const DEFAULT_LIMITS: Record<"agora" | "other", Record<string, LimitValues>> = {
 };
 const NO_ONE: LimitValues = { delegate: 0, envoy: 0, visitor: 0, observer: 0 };
 
+const ANTENNA = { id: 1, type: "antenna" };
+
 // The generated limit of a body that has no custom one, as GET /api/statutory/limits/:type and
 // /limits/:type/defaults list it: `defaultPaxLimit({ id: 1, type: 'antenna' })`.
 export const defaultPaxLimit = (
-  body: { id: number; type: string } = { id: 1, type: "antenna" },
+  body: { id: number; type: string } = ANTENNA,
   eventType: StatutoryEventType = "agora",
 ): PaxLimit => ({
   id: null,

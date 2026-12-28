@@ -20,27 +20,27 @@ test.describe('returning', () => {
         api.json('GET events /', ok([]));
         await page.goto('/events');
         const rows = await page.getByRole('row').count();
-        // expect-lint: e2e-no-early-return
+        // expect-lint: e2e/e2e-no-early-return
         if (rows === 0) return;
         await expect(page.getByRole('row')).toHaveCount(3);
     });
 
     test('not at its end either', async ({ page }) => {
         await expect(page).toHaveTitle('MyAEGEE');
-        // expect-lint: e2e-no-early-return
+        // expect-lint: e2e/e2e-no-early-return
         return;
     });
 
     test('nor a step before its end', async ({ page }) => {
         const title = await test.step('reads the title', async () => {
-            // expect-lint: e2e-no-early-return
+            // expect-lint: e2e/e2e-no-early-return
             if (page.url() === 'about:blank') return '';
             await expect(page).toHaveTitle('MyAEGEE');
             return page.title();
         });
         await test.step('checks the rows', async () => {
             const rows = await page.getByRole('row').count();
-            // expect-lint: e2e-no-early-return
+            // expect-lint: e2e/e2e-no-early-return
             if (rows === 0) return;
             await expect(page.getByRole('row')).toHaveCount(3);
         });
@@ -55,7 +55,7 @@ test.describe('returning', () => {
 });
 
 test.describe('a group that stops declaring its tests', () => {
-    // expect-lint: e2e-no-early-return
+    // expect-lint: e2e/e2e-no-early-return
     if (!process.env.WITH_MAPS) return;
 
     test('is never declared without the variable', async ({ page }) => {

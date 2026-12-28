@@ -19,10 +19,10 @@ describe("Cirrcle testing", () => {
     try {
       await generator.createCircle({ name: null });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("name");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("name");
     }
   });
 
@@ -34,10 +34,10 @@ describe("Cirrcle testing", () => {
       await Circle.create(circle);
 
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("name");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("name");
     }
   });
 
@@ -45,10 +45,10 @@ describe("Cirrcle testing", () => {
     try {
       await generator.createCircle({ description: null });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("description");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("description");
     }
   });
 
@@ -60,10 +60,10 @@ describe("Cirrcle testing", () => {
       await Circle.create(circle);
 
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("description");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("description");
     }
   });
 

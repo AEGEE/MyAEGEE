@@ -33,7 +33,7 @@ const getAdminToken = async () => {
   });
 
   if (typeof authRequest !== "object") {
-    throw new Error("Malformed response when fetching auth request: " + authRequest);
+    throw new TypeError("Malformed response when fetching auth request: " + authRequest);
   }
 
   if (!authRequest.success) {
@@ -53,7 +53,7 @@ const fetchUser = async (user, adminToken) => {
   });
 
   if (typeof userRequest !== "object") {
-    throw new Error("Malformed response when fetching user: " + userRequest);
+    throw new TypeError("Malformed response when fetching user: " + userRequest);
   }
 
   if (!userRequest.success) {
@@ -83,7 +83,7 @@ const fetchApplicationUser = async (user, adminToken) => {
   });
 
   if (typeof userResponse !== "object") {
-    throw new Error("Malformed response when fetching user: " + userResponse);
+    throw new TypeError("Malformed response when fetching user: " + userResponse);
   }
 
   if (!userResponse.success) {
@@ -115,7 +115,7 @@ const fetchBody = async (body, token) => {
   const bodyRequest = response.body;
 
   if (typeof bodyRequest !== "object") {
-    throw new Error("Malformed response when fetching body: " + bodyRequest);
+    throw new TypeError("Malformed response when fetching body: " + bodyRequest);
   }
 
   if (!bodyRequest.success) {

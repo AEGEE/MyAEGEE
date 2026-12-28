@@ -36,9 +36,11 @@ describe("Outside tests", () => {
 
   test("a mail about a saved change that fails should be reported to Bugsnag with its template and ids", async () => {
     const event = { addMetadata: jest.fn() };
-    const notify = jest
-      .spyOn(Bugsnag, "notify")
-      .mockImplementation((err, onError) => onError(event));
+    const notify = jest.spyOn(Bugsnag, "notify").mockImplementation((error, onError) => {
+      if (error && onError) {
+        onError(event);
+      }
+    });
     jest.spyOn(log, "error").mockImplementation(() => {});
     const err = new Error("The mailer is down");
 

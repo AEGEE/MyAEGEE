@@ -24,7 +24,9 @@ exports.addEvent = async (req, res) => {
       order: [["starts", "DESC"]],
     });
 
-    if (previousAgora) req.body.previous_agora_id = previousAgora.id;
+    if (previousAgora) {
+      req.body.previous_agora_id = previousAgora.id;
+    }
   }
 
   if (
@@ -237,12 +239,11 @@ exports.changeEventStatus = async (req, res) => {
   });
 };
 
-exports.getApplicationAllFields = async (req, res) => {
-  return res.json({
+exports.getApplicationAllFields = async (req, res) =>
+  res.json({
     success: true,
     data: helpers.getApplicationFields(req.event),
   });
-};
 
 exports.getApplicationIncomingFields = async (req, res) => {
   const incomingFields = {};
@@ -256,12 +257,11 @@ exports.getApplicationIncomingFields = async (req, res) => {
   });
 };
 
-exports.getCandidatesFields = async (req, res) => {
-  return res.json({
+exports.getCandidatesFields = async (req, res) =>
+  res.json({
     success: true,
     data: constants.CANDIDATE_FIELDS,
   });
-};
 
 exports.listUserAppliedEvents = async (req, res) => {
   // Drafts are only listed for those who manage events of their type.

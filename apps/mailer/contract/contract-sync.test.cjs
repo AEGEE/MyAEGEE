@@ -52,11 +52,12 @@ test("every sender file has an example of its own", () => {
       assert.ok(withExamples.has(sender), `${name}: no example for sender ${sender}`);
     }
     for (const example of entry.examples) {
-      if (example.sender)
+      if (example.sender) {
         assert.ok(
           (entry.senders || []).includes(example.sender),
           `${name}: example "${example.name}" names a file that is not a sender`,
         );
+      }
     }
   }
 });
@@ -81,7 +82,9 @@ test("every example and its minimal and null variants are valid mails", () => {
 
 test("every schema uses only the supported keywords and resolvable references", () => {
   validate({}, manifest.envelope, "", manifest, []);
-  for (const def of Object.values(manifest.$defs)) declaredPaths(def, manifest);
+  for (const def of Object.values(manifest.$defs)) {
+    declaredPaths(def, manifest);
+  }
   for (const [name, entry] of Object.entries(manifest.templates)) {
     // Validating the example walks every keyword that applies to it; walking the
     // declared paths resolves every reference.

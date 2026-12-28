@@ -188,7 +188,7 @@ describe("Statutory future applications", () => {
     const event = await createEventStartingAt(moment().add(2, "months"));
     await generator.createApplication({ user_id: 1337 }, event);
 
-    const res = await listFor(2147483647);
+    const res = await listFor(2_147_483_647);
 
     expect(res.statusCode).toEqual(200);
     expect(res.body).toEqual({ success: true, data: [] });

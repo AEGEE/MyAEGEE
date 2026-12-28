@@ -23,10 +23,10 @@ describe("Mail changes", () => {
       const user = await generator.createUser();
       await generator.createMailChange(user, { new_email: null });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("new_email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("new_email");
     }
   });
 
@@ -35,11 +35,11 @@ describe("Mail changes", () => {
       const user = await generator.createUser();
       await generator.createMailChange(user, { new_email: "" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(2);
-      expect(err.errors[0].path).toEqual("new_email");
-      expect(err.errors[1].path).toEqual("new_email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(2);
+      expect(error.errors[0].path).toEqual("new_email");
+      expect(error.errors[1].path).toEqual("new_email");
     }
   });
 
@@ -48,10 +48,10 @@ describe("Mail changes", () => {
       const user = await generator.createUser();
       await generator.createMailChange(user, { new_email: "test" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("new_email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("new_email");
     }
   });
 
@@ -60,10 +60,10 @@ describe("Mail changes", () => {
       const user = await generator.createUser();
       await generator.createMailChange(user, { new_email: "example-test@aegee.eu" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("new_email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("new_email");
     }
   });
 
@@ -72,10 +72,10 @@ describe("Mail changes", () => {
       const user = await generator.createUser();
       await generator.createMailChange(user, { new_email: "example-test@aegee.org" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("new_email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("new_email");
     }
   });
 
@@ -96,10 +96,10 @@ describe("Mail changes", () => {
       const user = await generator.createUser();
       await generator.createMailChange(user, { old_email: null });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("old_email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("old_email");
     }
   });
 
@@ -109,11 +109,11 @@ describe("Mail changes", () => {
       await generator.createMailChange(user, { old_value: "test" });
       await generator.createMailChange(user, { old_value: "test" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].type).toEqual("unique violation");
-      expect(err.errors[0].path).toContain("old_value");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].type).toEqual("unique violation");
+      expect(error.errors[0].path).toContain("old_value");
     }
   });
 

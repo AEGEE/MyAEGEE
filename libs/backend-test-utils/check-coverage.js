@@ -23,7 +23,7 @@ function readThresholds(serviceRoot) {
     );
   }
   const missing = METRICS.filter((metric) => typeof global[metric] !== "number");
-  if (missing.length) {
+  if (missing.length > 0) {
     throw new Error(
       `jest.coverageThreshold.global needs all four metrics; missing: ${missing.join(", ")}`,
     );
@@ -33,7 +33,9 @@ function readThresholds(serviceRoot) {
 
 // Returns { lines, failed } for printing and the exit code.
 function checkCoverage({ serviceRoot, reports, expect, requireFrom }) {
-  if (reports.length === 0) throw new Error("No coverage reports given");
+  if (reports.length === 0) {
+    throw new Error("No coverage reports given");
+  }
   if (expect !== undefined && reports.length < expect) {
     throw new Error(
       `Expected ${expect} coverage report(s), got ${reports.length}: a shard is missing`,
@@ -45,8 +47,12 @@ function checkCoverage({ serviceRoot, reports, expect, requireFrom }) {
   const thresholds = readThresholds(serviceRoot);
 
   const map = createCoverageMap({});
-  for (const report of reports) map.merge(JSON.parse(fs.readFileSync(report, "utf8")));
-  if (map.files().length === 0) throw new Error("The coverage reports contain no files");
+  for (const report of reports) {
+    map.merge(JSON.parse(fs.readFileSync(report, "utf8")));
+  }
+  if (map.files().length === 0) {
+    throw new Error("The coverage reports contain no files");
+  }
   const summary = map.getCoverageSummary();
 
   let failed = false;
@@ -55,7 +61,7 @@ function checkCoverage({ serviceRoot, reports, expect, requireFrom }) {
     const actual = summary[metric].pct;
     const minimum = thresholds[metric];
     const ok = actual >= minimum;
-    failed = failed || !ok;
+    failed ||= !ok;
     const hint = actual - minimum >= 0.5 ? `  (raise to ${Math.floor(actual * 10) / 10})` : "";
     lines.push(
       `${ok ? "ok  " : "FAIL"} ${metric.padEnd(10)} ${actual.toFixed(2)}% >= ${minimum}%${hint}`,
@@ -71,15 +77,17 @@ function parseArgs(argv) {
   const reports = [];
   for (let i = 0; i < rest.length; i++) {
     if (rest[i] === "--expect") {
-      expect = parseInt(rest[++i], 10);
-      if (!Number.isInteger(expect) || expect < 1)
+      expect = Number.parseInt(rest[++i], 10);
+      if (!Number.isInteger(expect) || expect < 1) {
         throw new Error("--expect needs a positive number");
+      }
     } else {
       reports.push(rest[i]);
     }
   }
-  if (!service)
+  if (!service) {
     throw new Error("Usage: check-coverage.js <service> [--expect <n>] <coverage-final.json>...");
+  }
   return { serviceRoot: path.resolve(service), reports, expect };
 }
 
@@ -87,13 +95,14 @@ if (require.main === module) {
   try {
     const { lines, failed } = checkCoverage(parseArgs(process.argv.slice(2)));
     console.log(lines.join("\n"));
-    if (failed)
+    if (failed) {
       console.log(
         "Coverage is below the ratchet in package.json (docs/testing/backend-openapi.md).",
       );
+    }
     process.exit(failed ? 1 : 0);
-  } catch (err) {
-    console.error(err.message);
+  } catch (error) {
+    console.error(error.message);
     process.exit(1);
   }
 }

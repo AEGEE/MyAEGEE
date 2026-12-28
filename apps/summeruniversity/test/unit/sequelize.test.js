@@ -8,7 +8,7 @@ const loadDb = ({ postgres = realConfig.postgres } = {}) => {
   jest.isolateModules(() => {
     jest.doMock("../../config", () => ({ ...realConfig, postgres }));
     jest.doMock("../../lib/logger", () => logger);
-    db = require("../../lib/sequelize"); // eslint-disable-line global-require
+    db = require("../../lib/sequelize"); // oxlint-disable-line global-require
   });
   return { db, logger };
 };

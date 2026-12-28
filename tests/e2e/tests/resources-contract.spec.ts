@@ -1,8 +1,7 @@
 // The answers the forms for managing the resources page read (one section, one link), compared
 // with the factories of the mocked suite. The list of sections is checked in
 // static-contract.spec.ts, for the Resources page.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
 import { resourceCategory, resourceLink } from "../ui/support/factories/static.ts";
 

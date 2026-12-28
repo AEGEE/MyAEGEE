@@ -1,4 +1,4 @@
 {
   "type": "commonjs",
-  "//": "ESLint 8 loads the rules of --rulesdir with require(), so this folder is CommonJS."
+  "//": "The lint rules and their tests are CommonJS: oxlint-plugin.cjs loads them with require()."
 }

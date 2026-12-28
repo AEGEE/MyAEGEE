@@ -56,12 +56,11 @@ exports.findIntegration = async (req, res, next) => {
   return next();
 };
 
-exports.getIntegration = async (req, res) => {
-  return res.json({
+exports.getIntegration = async (req, res) =>
+  res.json({
     success: true,
     data: req.integration,
   });
-};
 
 exports.updateIntegration = async (req, res) => {
   if (!req.permissions.manage_discounts) {
@@ -116,7 +115,7 @@ exports.addCodesToIntegration = async (req, res) => {
 
   const { codes: input, expires_at: expiry = null } = Array.isArray(req.body)
     ? { codes: req.body }
-    : Object(req.body);
+    : (req.body ?? {});
   if (!Array.isArray(input)) {
     return errors.makeBadRequestError(res, "Provide a codes array.");
   }
@@ -157,7 +156,9 @@ exports.addCodesToIntegration = async (req, res) => {
 
   const storedCodes = await sequelize.transaction(async (transaction) => {
     const integration = await lockIntegration(req.integration.id, transaction);
-    if (!integration) return null;
+    if (!integration) {
+      return null;
+    }
 
     const existing = await Code.findAll({
       attributes: ["value"],
@@ -276,16 +277,16 @@ exports.claimCode = async (req, res) => {
       await freeCode.update({ claimed_by: req.user.id, claimed_at: claimedAt }, { transaction });
       return { code: freeCode };
     })
-    .catch((err) => {
+    .catch((error) => {
       // Postgres answers lock_not_available (55P03) when the lock timeout runs out.
-      if (err.parent && err.parent.code === "55P03") {
+      if (error.parent && error.parent.code === "55P03") {
         return {
           status: 503,
           message:
             "Other claims of this integration are being processed. Please try again in a moment.",
         };
       }
-      throw err;
+      throw error;
     });
 
   if (!result.code) {
@@ -308,9 +309,9 @@ exports.claimCode = async (req, res) => {
         }),
       },
     });
-  } catch (err) {
+  } catch (error) {
     logger.error(
-      { err, code_id: codeToClaim.id, integration_id: req.integration.id },
+      { err: error, code_id: codeToClaim.id, integration_id: req.integration.id },
       "Could not send the claimed code mail",
     );
   }

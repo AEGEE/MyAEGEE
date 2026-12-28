@@ -18,4 +18,4 @@ Test-only helpers for the Node services' jest suites and CI. How to use them:
 The package is `@myaegee/backend-test-utils`. It has no dependencies of its own: `ajv`, `ajv-formats`,
 `yaml` and `istanbul-lib-coverage` are resolved from the service being checked (`createRequire`),
 or from `core` for `check-codecov-builds.js` and the unit tests. Services require the helpers
-as `@myaegee/backend-test-utils/openapi`. Lint: `pnpm --filter @myaegee/backend-test-utils lint`.
+as `@myaegee/backend-test-utils/openapi`. Lint with Oxlint: `pnpm --filter @myaegee/backend-test-utils lint`.

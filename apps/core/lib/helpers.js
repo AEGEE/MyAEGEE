@@ -1,4 +1,4 @@
-const crypto = require("crypto");
+const crypto = require("node:crypto");
 const { Sequelize, sequelize } = require("./sequelize");
 const config = require("../config");
 const constants = require("./constants");
@@ -29,7 +29,7 @@ function traverseIndirectCircles(allCirclesMap, circlesIds) {
 }
 
 // The highest ID (and the highest limit and offset) that fits the integer columns of the database.
-const MAX_ID = 2147483647;
+const MAX_ID = 2_147_483_647;
 
 // For a value that should be the ID of something: returns it as a number, or null if it's not
 // a positive whole number that an ID can be (given as a number or as a text of digits).
@@ -62,11 +62,10 @@ function getSortableFields(model) {
   const { defaultScope } = model.options;
   const hidden = (defaultScope && defaultScope.attributes && defaultScope.attributes.exclude) || [];
 
-  return Object.keys(model.rawAttributes).filter((field) => {
-    return (
-      !hidden.includes(field) && !(model.rawAttributes[field].type instanceof Sequelize.VIRTUAL)
-    );
-  });
+  return Object.keys(model.rawAttributes).filter(
+    (field) =>
+      !hidden.includes(field) && !(model.rawAttributes[field].type instanceof Sequelize.VIRTUAL),
+  );
 }
 
 function getSorting(query, model) {
@@ -140,8 +139,7 @@ function findBy(query, fields) {
 
   const whereObject = {};
 
-  for (const field in fields) {
-    const type = fields[field];
+  for (const [field, type] of Object.entries(fields)) {
     const queryField = query[field];
 
     if (!queryField) {
@@ -241,7 +239,7 @@ const lockMailChanges = async (userId, transaction) => {
 const containsNulCharacter = (value) => {
   const pending = [value];
 
-  while (pending.length) {
+  while (pending.length > 0) {
     const item = pending.pop();
 
     if (typeof item === "string") {

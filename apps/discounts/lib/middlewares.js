@@ -17,7 +17,7 @@ exports.authenticateUser = async (req, res, next) => {
   ]);
 
   if (typeof userBody !== "object") {
-    throw new Error("Malformed response when fetching user: " + userBody);
+    throw new TypeError("Malformed response when fetching user: " + userBody);
   }
 
   // We only check user body here and not in the core helper
@@ -28,7 +28,7 @@ exports.authenticateUser = async (req, res, next) => {
   }
 
   if (typeof permissionsBody !== "object") {
-    throw new Error("Malformed response when fetching permissions: " + permissionsBody);
+    throw new TypeError("Malformed response when fetching permissions: " + permissionsBody);
   }
 
   // Same store as with user body request.
@@ -46,8 +46,8 @@ exports.authenticateUser = async (req, res, next) => {
   return next();
 };
 
-exports.healthcheck = (req, res) => {
-  return res.json({
+exports.healthcheck = (req, res) =>
+  res.json({
     success: true,
     data: {
       name: packageInfo.name,
@@ -55,13 +55,12 @@ exports.healthcheck = (req, res) => {
       version: packageInfo.version,
     },
   });
-};
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.notFound = (req, res, next) =>
   errors.makeNotFoundError(res, "No such API endpoint: " + req.method + " " + req.originalUrl);
 
-/* eslint-disable no-unused-vars */
+/* oxlint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
   // Handling invalid JSON
   if (err instanceof SyntaxError && err.status === 400 && "body" in err) {

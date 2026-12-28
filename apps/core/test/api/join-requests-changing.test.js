@@ -48,7 +48,7 @@ describe("Changing your own join request", () => {
       path: `/bodies/${body.id}/join-requests/${joinRequest.id}`,
       method: "PUT",
       headers: { "X-Auth-Token": (options.token || token).value },
-      body: typeof motivation === "undefined" ? {} : { motivation },
+      body: motivation === undefined ? {} : { motivation },
     });
 
   const withdraw = (joinRequest, options = {}) =>

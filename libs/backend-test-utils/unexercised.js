@@ -61,14 +61,16 @@ if (require.main === module) {
     process.exit(1);
   }
   const { missing, problems } = findUnexercised(spec, hitLines);
-  if (problems.length) console.log(`Spec problems:\n  ${problems.join("\n  ")}`);
+  if (problems.length > 0) {
+    console.log(`Spec problems:\n  ${problems.join("\n  ")}`);
+  }
   console.log(
-    missing.length
+    missing.length > 0
       ? "Documented but never exercised (write the test, or exempt the response on its operation with " +
           `x-untested: {'<status>': '<reason>'}):\n  ${missing.join("\n  ")}`
       : "Every documented response was exercised.",
   );
-  process.exit(missing.length || problems.length ? 1 : 0);
+  process.exit(missing.length > 0 || problems.length > 0 ? 1 : 0);
 }
 
 module.exports = { findUnexercised, readHits };

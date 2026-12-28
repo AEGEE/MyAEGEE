@@ -76,13 +76,13 @@ const getStringLength = (type) => {
     return getStringLength(type.type);
   }
 
-  // eslint-disable-next-line no-underscore-dangle
+  // oxlint-disable-next-line no-underscore-dangle
   return type instanceof Sequelize.STRING ? type._length : undefined;
 };
 
 // What a whole number column holds.
-const MIN_INTEGER = -2147483648;
-const MAX_INTEGER = 2147483647;
+const MIN_INTEGER = -2_147_483_648;
+const MAX_INTEGER = 2_147_483_647;
 
 // A validator for a string column: the value is not longer than the column.
 const fitsInStringColumn = (length) => (value) => {
@@ -101,7 +101,8 @@ const fitsInIntegerColumn = (allowNull) => (value) => {
     return;
   }
 
-  const number = ["number", "string"].includes(typeof value) && value !== "" ? Number(value) : NaN;
+  const number =
+    ["number", "string"].includes(typeof value) && value !== "" ? Number(value) : Number.NaN;
   if (!Number.isInteger(number) || number < MIN_INTEGER || number > MAX_INTEGER) {
     throw new Error(
       `The value should be a whole number between ${MIN_INTEGER} and ${MAX_INTEGER}.`,
@@ -198,7 +199,7 @@ const isAmount = (value) => {
 };
 
 // DECIMAL columns that the service sets itself, with more decimals: not amounts.
-const NOT_AMOUNTS = ["conversion_rate"];
+const NOT_AMOUNTS = new Set(["conversion_rate"]);
 
 // Every text, yes/no, whole number and date column refuses a value that does not fit it, with
 // a validation error on the field. Without it such a value fails in the database, or is
@@ -229,7 +230,7 @@ for (const model of models) {
     ) {
       attribute.set = setDate(name, attribute.type instanceof Sequelize.DATEONLY);
       attribute.validate = { ...attribute.validate, isWrittenAsDate: isDate };
-    } else if (attribute.type instanceof Sequelize.DECIMAL && !NOT_AMOUNTS.includes(name)) {
+    } else if (attribute.type instanceof Sequelize.DECIMAL && !NOT_AMOUNTS.has(name)) {
       attribute.validate = { isOneValue, ...attribute.validate, isAmount };
     } else if (
       attribute.type instanceof Sequelize.ENUM ||

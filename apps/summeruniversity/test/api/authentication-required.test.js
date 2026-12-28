@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -56,7 +56,9 @@ describe("Authentication required", () => {
     expect(res.statusCode).toEqual(401);
     expect(res.body.success).toEqual(false);
     expect(res.body).toHaveProperty("message");
-    if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
+    if (table.unchanged[op.operationId]) {
+      await table.unchanged[op.operationId](fixtures);
+    }
   });
 
   // The control: with a session, the same request goes through and changes what the 401
@@ -68,6 +70,6 @@ describe("Authentication required", () => {
     const res = await send(op, fixtures);
 
     expect(res.statusCode).toBeLessThan(300);
-    await expect(table.unchanged[op.operationId](fixtures)).rejects.toThrow();
+    await expect(table.unchanged[op.operationId](fixtures)).rejects.toThrow(/expect\(/);
   });
 });

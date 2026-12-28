@@ -25,12 +25,11 @@ exports.listAllCircles = async (req, res) => {
   });
 };
 
-exports.getCircle = async (req, res) => {
-  return res.json({
+exports.getCircle = async (req, res) =>
+  res.json({
     success: true,
     data: req.currentCircle,
   });
-};
 
 exports.getCirclePermissions = async (req, res) => {
   const indirectChildCircles = req.permissions.getIndirectParentCircles(req.currentCircle.id);
@@ -128,8 +127,8 @@ exports.setParentCircle = async (req, res) => {
       await req.currentCircle.update({ parent_circle_id: parentCircle.id }, { transaction: t });
       await Circle.throwIfAnyLoops(t);
     });
-  } catch (err) {
-    return errors.makeValidationError(res, err);
+  } catch (error) {
+    return errors.makeValidationError(res, error);
   }
 
   return res.json({

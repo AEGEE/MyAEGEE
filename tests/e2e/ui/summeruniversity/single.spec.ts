@@ -394,7 +394,7 @@ test.describe("Summer University page", () => {
       }),
     }));
     api.on("PUT summeruniversity /single/:id/status", ({ body }) => {
-      status = (body as { status: SuStatus }).status;
+      ({ status } = body as { status: SuStatus });
       return { json: { success: true, message: "Successfully changed approval status" } };
     });
 
@@ -468,7 +468,7 @@ test.describe("Summer University page", () => {
       }),
     }));
     api.on("PUT summeruniversity /single/:id/published", ({ body }) => {
-      published = (body as { published: SuEventMinimal["published"] }).published;
+      ({ published } = body as { published: SuEventMinimal["published"] });
       return { json: { success: true, message: "Successfully changed publication status" } };
     });
 
@@ -762,7 +762,7 @@ test.describe("Summer University page", () => {
       }),
     }));
     api.on("PUT summeruniversity /single/:id/status", ({ body }) => {
-      status = (body as { status: SuStatus }).status;
+      ({ status } = body as { status: SuStatus });
       return { json: { success: true, message: "Successfully changed approval status" } };
     });
 

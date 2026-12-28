@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -84,7 +84,9 @@ describe("Path parameters", () => {
     expect(res.statusCode).toEqual(404);
     expect(res.body).toEqual({ success: false, message: table.notFoundMessages[op.operationId] });
     expect(sendMailSpy).not.toHaveBeenCalled();
-    if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
+    if (table.unchanged[op.operationId]) {
+      await table.unchanged[op.operationId](fixtures);
+    }
   });
 
   test.each(badRequestRows)("%s answers 400", async (_, op, param) => {
@@ -100,6 +102,8 @@ describe("Path parameters", () => {
     expect(res.statusCode).toEqual(400);
     expect(res.body.success).toEqual(false);
     expect(sendMailSpy).not.toHaveBeenCalled();
-    if (table.unchanged[op.operationId]) await table.unchanged[op.operationId](fixtures);
+    if (table.unchanged[op.operationId]) {
+      await table.unchanged[op.operationId](fixtures);
+    }
   });
 });

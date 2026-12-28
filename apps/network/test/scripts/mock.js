@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 const { default: nock } = require("nock");
 
 const config = require("../../config");
@@ -207,10 +207,12 @@ exports.mockCoreMember = (options) => {
       .reply((mockRequest) => {
         const uri = new URL(mockRequest.url).pathname;
         const id = Number(uri.split("/").pop());
-        if ((options.notFound || []).includes(id))
+        if ((options.notFound || []).includes(id)) {
           return [404, { success: false, message: "User is not found." }];
-        if ((options.forbidden || []).includes(id))
+        }
+        if ((options.forbidden || []).includes(id)) {
           return [403, { success: false, message: "You are not allowed to see this user." }];
+        }
         return [200, { success: true, data: user }];
       });
   }

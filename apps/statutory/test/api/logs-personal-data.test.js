@@ -27,7 +27,7 @@ describe("Logs of the mass mailer and the background jobs", () => {
   const loggedFields = (message) =>
     spies
       .flatMap((spy) => spy.mock.calls)
-      .filter((args) => args[args.length - 1] === message)
+      .filter((args) => args.at(-1) === message)
       .map((args) => args[0]);
 
   const expectNothingPersonalLogged = () => {

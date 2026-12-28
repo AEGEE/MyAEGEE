@@ -23,10 +23,9 @@ const AGORA_LIMITS: PaxLimit[] = [
   paxLimit({ id: 2, body_id: 13, delegate: 3, envoy: 0, observer: 0, visitor: 30 }),
 ];
 
-const answerLimits = (
-  api: ApiMock,
-  limits: Record<string, PaxLimit[]> = { agora: AGORA_LIMITS },
-): void => {
+const ONLY_AGORA: Record<string, PaxLimit[]> = { agora: AGORA_LIMITS };
+
+const answerLimits = (api: ApiMock, limits = ONLY_AGORA): void => {
   api.on("GET statutory /limits/:type", ({ params }) => ({ json: ok(limits[params.type] ?? []) }));
   api.on("GET statutory /limits/:type/defaults", ({ params }) => ({
     json: ok(BODIES.map((item) => defaultPaxLimit(item, params.type as PaxLimit["event_type"]))),
@@ -237,13 +236,14 @@ test.describe("participants limits", () => {
     page,
     api,
   }) => {
-    let release: () => void = () => undefined;
+    let release: () => void = () => {};
     const held = new Promise<void>((resolve) => {
       release = resolve;
     });
     api.on("GET statutory /limits/:type", async ({ params }) => {
-      if (params.type !== "agora")
+      if (params.type !== "agora") {
         return { json: ok(BODIES.map((item) => defaultPaxLimit(item, "epm"))) };
+      }
       await held;
       return { json: ok(AGORA_LIMITS) };
     });

@@ -12,8 +12,12 @@ import { expect } from "@playwright/test";
 import { reasonProblem } from "../scripts/reason.ts";
 
 export const typeOf = (value: unknown): string => {
-  if (value === null) return "null";
-  if (Array.isArray(value)) return "array";
+  if (value === null) {
+    return "null";
+  }
+  if (Array.isArray(value)) {
+    return "array";
+  }
   return typeof value;
 };
 
@@ -26,16 +30,24 @@ export interface Comparison {
   uncompared: Map<string, string>;
 }
 
+const emptyComparison = (): Comparison => ({
+  differences: [],
+  compared: new Set(),
+  uncompared: new Map(),
+});
+
 // Walks `expected` (the factory's object): every field it has must exist in `actual` with the
 // same type. The real answer may have more fields. Lists are compared by their first element.
 export const compare = (
   expected: unknown,
   actual: unknown,
   at = "$",
-  into: Comparison = { differences: [], compared: new Set(), uncompared: new Map() },
+  into: Comparison = emptyComparison(),
 ): Comparison => {
   // An optional field the factory leaves out.
-  if (expected === undefined) return into;
+  if (expected === undefined) {
+    return into;
+  }
   if (expected === null || actual === null) {
     into.uncompared.set(
       at,
@@ -51,18 +63,23 @@ export const compare = (
   into.compared.add(at);
   if (Array.isArray(expected)) {
     const real = actual as unknown[];
-    if (expected.length && real.length) compare(expected[0], real[0], `${at}[0]`, into);
-    else
+    if (expected.length > 0 && real.length > 0) {
+      compare(expected[0], real[0], `${at}[0]`, into);
+    } else {
       into.uncompared.set(
         `${at}[0]`,
-        expected.length ? "an empty list in the service's answer" : "an empty list in the factory",
+        expected.length > 0
+          ? "an empty list in the service's answer"
+          : "an empty list in the factory",
       );
+    }
   } else if (typeof expected === "object") {
     for (const [key, value] of Object.entries(expected as Record<string, unknown>)) {
-      if (key in (actual as object))
+      if (key in (actual as object)) {
         compare(value, (actual as Record<string, unknown>)[key], `${at}.${key}`, into);
-      else if (value !== undefined)
+      } else if (value !== undefined) {
         into.differences.push(`${at}.${key}: missing in the service's response`);
+      }
     }
   }
   return into;
@@ -130,11 +147,19 @@ export const expectShape = (
     gaps: new Map<string, string>(),
   };
   checked.set(name, entry);
-  for (const path of result.compared)
-    if (!ignored.some((parent) => within(path, parent))) entry.compared.add(path);
-  for (const [path, why] of result.uncompared)
-    if (!ignored.some((parent) => within(path, parent))) entry.uncompared.set(path, why);
-  for (const [path, reason] of Object.entries(gaps)) entry.gaps.set(path, reason);
+  for (const path of result.compared) {
+    if (!ignored.some((parent) => within(path, parent))) {
+      entry.compared.add(path);
+    }
+  }
+  for (const [path, why] of result.uncompared) {
+    if (!ignored.some((parent) => within(path, parent))) {
+      entry.uncompared.set(path, why);
+    }
+  }
+  for (const [path, reason] of Object.entries(gaps)) {
+    entry.gaps.set(path, reason);
+  }
 };
 
 // Forgets what earlier tests compared. Called before every test.

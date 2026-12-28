@@ -65,12 +65,18 @@ const Campaign = sequelize.define(
 
 Campaign.beforeValidate(async (campaign) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof campaign.name === "string") campaign.name = campaign.name.trim();
-  if (typeof campaign.url === "string") campaign.url = campaign.url.toLowerCase().trim();
-  if (typeof campaign.description_short === "string")
+  if (typeof campaign.name === "string") {
+    campaign.name = campaign.name.trim();
+  }
+  if (typeof campaign.url === "string") {
+    campaign.url = campaign.url.toLowerCase().trim();
+  }
+  if (typeof campaign.description_short === "string") {
     campaign.description_short = campaign.description_short.trim();
-  if (typeof campaign.description_long === "string")
+  }
+  if (typeof campaign.description_long === "string") {
     campaign.description_long = campaign.description_long.trim();
+  }
 });
 
 module.exports = Campaign;

@@ -138,7 +138,9 @@ async function startServer() {
     );
     const localApp = server.listen(config.port, async (err) => {
       // Express 5 also calls this on startup errors (EADDRINUSE etc.).
-      if (err) return rej(err);
+      if (err) {
+        return rej(err);
+      }
       app = localApp;
       log.info({ host: "http://localhost:" + config.port }, "Up and running, listening");
       await db.authenticate();
@@ -152,7 +154,9 @@ async function stopServer() {
   log.info("Stopping server...");
   app.close();
   /* istanbul ignore if -- outside tests only; in tests, test/setup.js closes the pool after each file */
-  if (process.env.NODE_ENV !== "test") await db.close();
+  if (process.env.NODE_ENV !== "test") {
+    await db.close();
+  }
   app = null;
 }
 

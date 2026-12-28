@@ -159,7 +159,7 @@ describe("Bodies list", () => {
     expect(res.body.data[0].id).toEqual(firstBody.id);
   });
 
-  test("should find body by code case-sensitive", async () => {
+  test("should find body by code case-insensitive", async () => {
     const user = await generator.createUser();
     const token = await generator.createAccessToken(user);
 

@@ -479,7 +479,7 @@ describe("Events application creating", () => {
     expect(res.body.errors).toHaveProperty("answers");
   });
 
-  it("should return 422 if question.type = text, but answer is not a string", async () => {
+  it("should return 422 if question.type = text, but answer is empty", async () => {
     const event = await generator.createEvent({
       application_starts: moment().subtract(1, "weeks").toDate(),
       application_ends: moment().add(1, "week").toDate(),

@@ -118,8 +118,13 @@ const MembersList = sequelize.define(
 );
 
 // The currency rates server did not answer in time, failed, or answered something else.
-class RatesUnavailable extends Error {}
-MembersList.RatesUnavailable = RatesUnavailable;
+class RatesUnavailableError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "RatesUnavailableError";
+  }
+}
+MembersList.RatesUnavailableError = RatesUnavailableError;
 
 // The conversion rate of a currency to euro, from the European Commission's server, or null
 // for a currency the server does not list. It is fetched before the members list is saved
@@ -137,12 +142,12 @@ MembersList.fetchConversionRate = async (currency) => {
       method: "GET",
       timeout: config.conversion_rate_api.timeout,
     });
-  } catch (err) {
-    throw new RatesUnavailable(`Could not fetch the currency rates: ${err.message}`);
+  } catch (error) {
+    throw new RatesUnavailableError(`Could not fetch the currency rates: ${error.message}`);
   }
 
   if (!Array.isArray(conversion)) {
-    throw new RatesUnavailable("Malformed response when fetching the currency rates");
+    throw new RatesUnavailableError("Malformed response when fetching the currency rates");
   }
 
   const conversionForCurrency = conversion.find((c) => c.isoA2Code.toLowerCase() === code);
@@ -180,7 +185,7 @@ module.exports = MembersList;
 // Updating the users' inclusion in memberslist for this body.
 MembersList.afterSave(async (memberslist, options) => {
   // Prevent circular model loading.
-  // eslint-disable-next-line global-require
+  // oxlint-disable-next-line global-require
   const Application = require("./Application");
 
   // In the transaction of the save, if any.

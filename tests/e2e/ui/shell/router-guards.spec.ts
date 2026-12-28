@@ -198,7 +198,7 @@ test.describe("where the app lets visitors and members go", () => {
   });
 
   test("a target outside the app is never followed", async ({ page }) => {
-    for (const target of ["//example.org", "/\\example.org", "https://example.org"]) {
+    for (const target of ["//example.org", String.raw`/\example.org`, "https://example.org"]) {
       await page.goto(`/login?to=${encodeURIComponent(target)}`);
       await expect(page).toHaveURL("/dashboard");
     }

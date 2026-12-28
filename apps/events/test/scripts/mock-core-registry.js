@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 const { default: nock } = require("nock");
 
 const config = require("../../config");

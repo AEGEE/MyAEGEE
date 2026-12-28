@@ -34,11 +34,11 @@ describe("Payments testing", () => {
         invoice_address: "\t\t\ttest   \t\t \t",
       });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].type).toEqual("Validation error");
-      expect(err.errors[0].path).toEqual("expires");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].type).toEqual("Validation error");
+      expect(error.errors[0].path).toEqual("expires");
     }
   });
 
@@ -59,11 +59,11 @@ describe("Payments testing", () => {
         invoice_address: "\t\t\ttest   \t\t \t",
       });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].type).toEqual("string violation");
-      expect(err.errors[0].path).toEqual("currency");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].type).toEqual("string violation");
+      expect(error.errors[0].path).toEqual("currency");
     }
   });
 

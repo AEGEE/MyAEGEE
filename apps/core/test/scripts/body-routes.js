@@ -345,7 +345,12 @@ exports.ROUTES = [
     name: "/members/:user_id",
     path: (d) => `/members/${d.member.id}`,
     body: () => {
-      const { email, password, mail_confirmed_at: confirmed, ...fields } = userFields();
+      const {
+        email: _email,
+        password: _password,
+        mail_confirmed_at: _confirmed,
+        ...fields
+      } = userFields();
       return { ...fields, gsuite_id: "example-member@aegee.eu", primary_email: "gsuite" };
     },
     noBody: 200,

@@ -23,7 +23,9 @@ const ensureCanManage = (req, res) => {
 const pickFields = (body, fields) => {
   const picked = helpers.whitelistObject(body, fields);
   for (const field of Object.keys(picked)) {
-    if (typeof picked[field] === "undefined") delete picked[field];
+    if (picked[field] === undefined) {
+      delete picked[field];
+    }
   }
   return picked;
 };
@@ -87,7 +89,9 @@ exports.listAllResources = async (req, res) => {
 };
 
 exports.createCategory = async (req, res) => {
-  if (!ensureCanManage(req, res)) return;
+  if (!ensureCanManage(req, res)) {
+    return;
+  }
 
   const category = await sequelize.transaction(async (transaction) =>
     ResourceCategory.create(
@@ -106,7 +110,9 @@ exports.createCategory = async (req, res) => {
 };
 
 exports.setCategoriesOrder = async (req, res) => {
-  if (!ensureCanManage(req, res)) return;
+  if (!ensureCanManage(req, res)) {
+    return;
+  }
 
   const { ids } = req.body;
   const existingIds = (await ResourceCategory.findAll({ attributes: ["id"] })).map(
@@ -122,15 +128,16 @@ exports.setCategoriesOrder = async (req, res) => {
   return exports.listAllResources(req, res);
 };
 
-exports.getCategory = async (req, res) => {
-  return res.json({
+exports.getCategory = async (req, res) =>
+  res.json({
     success: true,
     data: await findCategoryWithLinks(req.currentResourceCategory.id),
   });
-};
 
 exports.updateCategory = async (req, res) => {
-  if (!ensureCanManage(req, res)) return;
+  if (!ensureCanManage(req, res)) {
+    return;
+  }
 
   await req.currentResourceCategory.update(
     pickFields(req.body, constants.FIELDS_TO_UPDATE.RESOURCE_CATEGORY),
@@ -144,7 +151,9 @@ exports.updateCategory = async (req, res) => {
 };
 
 exports.deleteCategory = async (req, res) => {
-  if (!ensureCanManage(req, res)) return;
+  if (!ensureCanManage(req, res)) {
+    return;
+  }
 
   const linksCount = await ResourceLink.count({
     where: { category_id: req.currentResourceCategory.id },
@@ -165,7 +174,9 @@ exports.deleteCategory = async (req, res) => {
 };
 
 exports.setLinksOrder = async (req, res) => {
-  if (!ensureCanManage(req, res)) return;
+  if (!ensureCanManage(req, res)) {
+    return;
+  }
 
   const { ids } = req.body;
   const existingIds = (
@@ -188,7 +199,9 @@ exports.setLinksOrder = async (req, res) => {
 };
 
 exports.createLink = async (req, res) => {
-  if (!ensureCanManage(req, res)) return;
+  if (!ensureCanManage(req, res)) {
+    return;
+  }
 
   const fields = helpers.whitelistObject(req.body, constants.FIELDS_TO_UPDATE.RESOURCE_LINK);
   const categoryId = await findCategoryId(fields.category_id);
@@ -213,23 +226,21 @@ exports.createLink = async (req, res) => {
   });
 };
 
-exports.getLink = async (req, res) => {
-  return res.json({
+exports.getLink = async (req, res) =>
+  res.json({
     success: true,
     data: req.currentResourceLink,
   });
-};
 
 exports.updateLink = async (req, res) => {
-  if (!ensureCanManage(req, res)) return;
+  if (!ensureCanManage(req, res)) {
+    return;
+  }
 
   const fields = pickFields(req.body, constants.FIELDS_TO_UPDATE.RESOURCE_LINK);
   const link = req.currentResourceLink;
 
-  if (
-    typeof fields.category_id !== "undefined" &&
-    toCategoryId(fields.category_id) !== link.category_id
-  ) {
+  if (fields.category_id !== undefined && toCategoryId(fields.category_id) !== link.category_id) {
     const categoryId = await findCategoryId(fields.category_id);
     if (!categoryId) {
       return errors.makeValidationError(res, { category_id: ["Section is not found."] });
@@ -251,7 +262,9 @@ exports.updateLink = async (req, res) => {
 };
 
 exports.deleteLink = async (req, res) => {
-  if (!ensureCanManage(req, res)) return;
+  if (!ensureCanManage(req, res)) {
+    return;
+  }
 
   await req.currentResourceLink.destroy();
 

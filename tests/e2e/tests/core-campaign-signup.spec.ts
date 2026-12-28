@@ -2,8 +2,7 @@
 // new members to a body, someone signs up through it, the admin confirms them, and the campaign's
 // members page and the body show them. How the pages behave in detail is in the mocked-API suite
 // (ui/core/); the signup form itself is tested with the auth pages.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus, loginInBrowser } from "../support/api.ts";
+import { test, expect, expectStatus, loginInBrowser, type Envelope } from "../support/api.ts";
 import { PASSWORD } from "../support/constants.ts";
 import { asAdmin } from "../support/core-data.ts";
 import { cellOf, dialog, tableRows, toast } from "../ui/support/shell.ts";
@@ -19,7 +18,7 @@ test.describe("signing up through a campaign", () => {
     const suffix = Date.now()
       .toString()
       .split("")
-      .map((digit) => String.fromCharCode(97 + Number(digit)))
+      .map((digit) => String.fromCodePoint(97 + Number(digit)))
       .join("");
     const url = `e2e-signup-${suffix}`;
     const person = { first_name: "Sam", last_name: `Signup ${suffix}` };

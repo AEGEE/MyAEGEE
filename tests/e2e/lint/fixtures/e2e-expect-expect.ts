@@ -93,27 +93,27 @@ test.describe('tests that assert', () => {
 });
 
 test.describe('tests that assert nothing', () => {
-    // expect-lint: e2e-expect-expect
+    // expect-lint: e2e/e2e-expect-expect
     test('only goes to a page', async ({ page, api }) => {
         api.json('GET events /', ok([]));
         await page.goto('/events');
         await page.getByRole('button', { name: 'Save' }).click();
     });
 
-    // expect-lint: e2e-expect-expect
+    // expect-lint: e2e/e2e-expect-expect
     test('has no body', async () => {});
 
-    // expect-lint: e2e-expect-expect
+    // expect-lint: e2e/e2e-expect-expect
     test('only uses a helper that doesn\'t assert', async ({ page }) => {
         await page.goto('/events');
         await onlyClicks(page);
         toast(page, 'Saved');
     });
 
-    // expect-lint: e2e-expect-expect
+    // expect-lint: e2e/e2e-expect-expect
     test('has a function without an assertion as its body', wholeWithoutAssertion);
 
-    // expect-lint: e2e-expect-expect
+    // expect-lint: e2e/e2e-expect-expect
     test('asserts only in a loop over what the page happens to show', async ({ page }) => {
         await page.goto('/events');
         for (const row of await page.getByRole('row').all()) {
@@ -121,7 +121,7 @@ test.describe('tests that assert nothing', () => {
         }
     });
 
-    // expect-lint: e2e-expect-expect
+    // expect-lint: e2e/e2e-expect-expect
     test('asserts only once per item of a list that may be empty', async ({ page, api }) => {
         await page.goto('/events');
         api.callsTo('GET events /').forEach((call) => expect(call.status).toBe(200));
@@ -133,7 +133,7 @@ test.describe('tests that assert nothing', () => {
         // An assertion in a hook is not one of the test.
         await expect(page).toHaveTitle(/MyAEGEE/);
     });
-    // expect-lint: e2e-expect-expect
+    // expect-lint: e2e/e2e-expect-expect
     test('leaves the assertion to a hook', { tag: '@phone-only' }, async ({ page }) => {
         await page.goto('/events');
     });

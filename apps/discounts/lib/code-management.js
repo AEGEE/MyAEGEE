@@ -14,14 +14,14 @@ const listQuery = Joi.object({
     .valid(...codeFields)
     .default("id"),
   direction: Joi.string().valid("asc", "desc").default("asc"),
-  page: Joi.number().integer().min(1).max(2147483647).default(1),
+  page: Joi.number().integer().min(1).max(2_147_483_647).default(1),
   limit: Joi.number().integer().min(1).max(100).default(50),
 });
 
 const archiveChange = Joi.alternatives()
   .try(
     Joi.object({
-      id: Joi.number().integer().min(1).max(2147483647).strict().required(),
+      id: Joi.number().integer().min(1).max(2_147_483_647).strict().required(),
       archived: Joi.boolean().strict().required(),
     }),
     Joi.object({
@@ -156,13 +156,13 @@ exports.changeArchive = async (req, res) => {
       const missing = selected.filter((item) => !found.has(item));
       const alreadyClaimed = selected.filter((item) => claimed.has(item));
       const messages = [];
-      if (missing.length) {
+      if (missing.length > 0) {
         messages.push(`Codes not found: ${missing.join(", ")}.`);
       }
-      if (alreadyClaimed.length) {
+      if (alreadyClaimed.length > 0) {
         messages.push(`Codes already claimed: ${alreadyClaimed.join(", ")}.`);
       }
-      if (messages.length) {
+      if (messages.length > 0) {
         return { status: 422, message: messages.join(" ") };
       }
       Object.assign(where, selector);

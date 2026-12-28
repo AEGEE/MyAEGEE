@@ -1,6 +1,6 @@
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const Logger = require("bunyan");
 
 const { startServer, stopServer } = require("../../lib/server");
@@ -253,7 +253,9 @@ describe("Bug report", () => {
       path: "/bug-report",
       method: "POST",
       files: {
-        screenshots: Array(4).fill({ path: "./test/assets/valid_image.png" }),
+        screenshots: Array.from({ length: 4 }, () => ({
+          path: "./test/assets/valid_image.png",
+        })),
       },
       fields,
     });

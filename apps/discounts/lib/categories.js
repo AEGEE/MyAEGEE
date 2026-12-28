@@ -42,12 +42,11 @@ exports.findCategory = async (req, res, next) => {
   return next();
 };
 
-exports.getCategory = async (req, res) => {
-  return res.json({
+exports.getCategory = async (req, res) =>
+  res.json({
     success: true,
     data: req.category,
   });
-};
 
 exports.updateCategory = async (req, res) => {
   if (!req.permissions.manage_discounts) {

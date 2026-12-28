@@ -49,7 +49,7 @@ describe("Event rules", () => {
   });
 
   describe("the search", () => {
-    test.each(["50%", "item_1", "a\\b"])(
+    test.each(["50%", "item_1", String.raw`a\b`])(
       "of the event list finds %s as it is written",
       async (search) => {
         const found = await generator.createEvent({
@@ -73,7 +73,7 @@ describe("Event rules", () => {
       },
     );
 
-    test.each(["50%", "item_1", "a\\b"])(
+    test.each(["50%", "item_1", String.raw`a\b`])(
       "of the application lists finds %s as it is written",
       async (search) => {
         const event = await generator.createEvent({ type: "agora", applications: [] });

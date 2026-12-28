@@ -1,4 +1,4 @@
-const crypto = require("crypto");
+const crypto = require("node:crypto");
 
 const helpers = require("../../lib/helpers");
 const { BadRequestError } = require("../../lib/errors");
@@ -28,8 +28,8 @@ describe("parseId", () => {
     ["a positive whole number", 15, 15],
     ["a text of digits", "15", 15],
     ["a text of digits with zeros in front", "007", 7],
-    ["the highest ID the database can hold", 2147483647, 2147483647],
-    ["the highest ID the database can hold, as a text", "2147483647", 2147483647],
+    ["the highest ID the database can hold", 2_147_483_647, 2_147_483_647],
+    ["the highest ID the database can hold, as a text", "2147483647", 2_147_483_647],
   ])("should return %s as a number", (description, value, expected) => {
     expect(helpers.parseId(value)).toEqual(expected);
   });
@@ -48,11 +48,11 @@ describe("parseId", () => {
     ["a text that starts with digits", "1abc"],
     ["an empty text", ""],
     ["a space", " "],
-    ["a number that is higher than the database can hold", 2147483648],
+    ["a number that is higher than the database can hold", 2_147_483_648],
     ["a text of a number that is higher than the database can hold", "2147483648"],
     ["a text of more digits than a number can hold exactly", "99999999999999999999"],
     ["infinity", Infinity],
-    ["something that is not a number", NaN],
+    ["something that is not a number", Number.NaN],
     ["true", true],
     ["null", null],
     ["undefined", undefined],
@@ -402,7 +402,7 @@ describe("equalsIgnoreCase", () => {
   });
 
   test("should compare with the text of a value that is not a text", () => {
-    expect(helpers.equalsIgnoreCase("username", 12345).logic).toEqual("12345");
+    expect(helpers.equalsIgnoreCase("username", 12_345).logic).toEqual("12345");
     expect(helpers.equalsIgnoreCase("username", null).logic).toEqual("null");
   });
 });

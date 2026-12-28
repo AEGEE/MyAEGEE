@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const { unmockedRequest } = require("@myaegee/backend-test-utils/unmocked-request");
 
@@ -11,7 +11,9 @@ const checkResponse = createRequestHook({ serviceRoot: path.join(__dirname, ".."
 const baseUrl = "http://localhost:" + config.port;
 
 const appendQuery = (url, query) => {
-  if (!query) return url;
+  if (!query) {
+    return url;
+  }
 
   const requestUrl = new URL(url);
   for (const [key, value] of Object.entries(query)) {
@@ -31,7 +33,9 @@ const appendQuery = (url, query) => {
 
 // The request body as the server received it (dates as strings), for the request check.
 const checkedOptions = (options, fetchOptions) => {
-  if (options.body === undefined || options.files) return options;
+  if (options.body === undefined || options.files) {
+    return options;
+  }
   return { ...options, body: JSON.parse(fetchOptions.body) };
 };
 
@@ -39,11 +43,11 @@ const request = async (options) => {
   const responseType = options.responseType || "json";
   // Connection: close, so that no keep-alive socket outlives a test that stops the server
   // (a reused socket to a closed server fails the next request with ECONNRESET).
-  const headers = { Connection: "close", ...(options.headers || {}) };
+  const headers = { Connection: "close", ...options.headers };
   const fetchOptions = { method: options.method || "GET", headers };
 
   if (options.body !== undefined) {
-    headers["Content-Type"] = headers["Content-Type"] || "application/json";
+    headers["Content-Type"] ||= "application/json";
     fetchOptions.body = JSON.stringify(options.body);
   }
 
@@ -97,7 +101,7 @@ const request = async (options) => {
   if (responseType === "json" && text) {
     try {
       body = JSON.parse(text);
-    } catch (err) {
+    } catch {
       body = text;
     }
   }

@@ -80,7 +80,7 @@ test.describe("wiki pages", () => {
       page.getByRole("main").getByRole("strong").filter({ hasText: "guides" }),
     ).toBeVisible();
     expect(
-      await page.evaluate(() => (window as { __injected?: boolean }).__injected),
+      await page.evaluate(() => (globalThis as { __injected?: boolean }).__injected),
     ).toBeUndefined();
   });
 

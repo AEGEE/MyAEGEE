@@ -980,7 +980,7 @@ describe("Applications editing", () => {
 
   test.each([
     ["a decimal number", 1.5],
-    ["a number above the largest the column holds", 2147483648],
+    ["a number above the largest the column holds", 2_147_483_648],
   ])("should return 422 if number_of_events_visited is %s", async (description, value) => {
     const event = await generator.createEvent({ applications: [] });
     const application = await generator.createApplication(

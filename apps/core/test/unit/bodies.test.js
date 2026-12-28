@@ -19,10 +19,10 @@ describe("Bodies testing", () => {
     try {
       await generator.createBody({ code: null });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("code");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("code");
     }
   });
 
@@ -30,10 +30,10 @@ describe("Bodies testing", () => {
     try {
       await generator.createBody({ code: "Ts3" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("code");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("code");
     }
   });
 
@@ -41,10 +41,10 @@ describe("Bodies testing", () => {
     try {
       await generator.createBody({ code: "testtest" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("code");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("code");
     }
   });
 
@@ -52,10 +52,10 @@ describe("Bodies testing", () => {
     try {
       await generator.createBody({ code: "ts" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("code");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("code");
     }
   });
 
@@ -67,10 +67,10 @@ describe("Bodies testing", () => {
       await Body.create(body);
 
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("code");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("code");
     }
   });
 
@@ -78,10 +78,10 @@ describe("Bodies testing", () => {
     try {
       await generator.createBody({ email: null });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("email");
     }
   });
 
@@ -89,10 +89,10 @@ describe("Bodies testing", () => {
     try {
       await generator.createBody({ email: "test" });
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("email");
     }
   });
 
@@ -104,10 +104,10 @@ describe("Bodies testing", () => {
       await Body.create(body);
 
       expect(1).toEqual(0);
-    } catch (err) {
-      expect(err).toHaveProperty("errors");
-      expect(err.errors.length).toEqual(1);
-      expect(err.errors[0].path).toEqual("email");
+    } catch (error) {
+      expect(error).toHaveProperty("errors");
+      expect(error.errors.length).toEqual(1);
+      expect(error.errors[0].path).toEqual("email");
     }
   });
 

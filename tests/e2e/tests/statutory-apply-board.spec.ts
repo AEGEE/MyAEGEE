@@ -2,8 +2,7 @@
 // who is on the board of an antenna; a member of the antenna applies, the board gives the
 // application a place, and who manages the applications accepts it. The detailed behaviour of
 // each page is covered by the mocked-API suite in ui/statutory/.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus, loginInBrowser } from "../support/api.ts";
+import { test, expect, expectStatus, loginInBrowser, type Envelope } from "../support/api.ts";
 import { completeProfile, makeBoardMember } from "../support/statutory-applications-data.ts";
 import { cellOf, tableRows, toast } from "../ui/support/shell.ts";
 

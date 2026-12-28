@@ -65,20 +65,27 @@ module.exports = {
     const { sourceCode } = context;
 
     const checkSource = (node, source, names) => {
-      if (typeof source !== "string") return;
-      if (PLAYWRIGHT.test(source))
+      if (typeof source !== "string") {
+        return;
+      }
+      if (PLAYWRIGHT.test(source)) {
         context.report({ node, messageId: "playwrightImport", data: { source } });
-      else if (names.includes("test") && !HARNESS.test(source))
+      } else if (names.includes("test") && !HARNESS.test(source)) {
         context.report({ node, messageId: "otherTest", data: { source } });
+      }
     };
 
     return {
       // import { test } from '@playwright/test'; import { test } from './my-own-test.ts'
       ImportDeclaration(node) {
-        if (node.importKind === "type") return;
+        if (node.importKind === "type") {
+          return;
+        }
         const values = node.specifiers.filter((specifier) => specifier.importKind !== "type");
         // `import type` only, or `import {} from` for its side effects.
-        if (node.specifiers.length > 0 && values.length === 0) return;
+        if (node.specifiers.length > 0 && values.length === 0) {
+          return;
+        }
         checkSource(
           node,
           node.source.value,
@@ -98,41 +105,55 @@ module.exports = {
           callee.type === "Identifier" &&
           callee.name === "require" &&
           node.arguments[0]?.type === "Literal"
-        )
+        ) {
           checkSource(node, node.arguments[0].value, []);
+        }
         // mergeTests(test, other)
-        if (callee.type === "Identifier" && callee.name === "mergeTests")
+        if (callee.type === "Identifier" && callee.name === "mergeTests") {
           context.report({ node: callee, messageId: "extend", data: { name: "mergeTests()" } });
-        if (callee.type !== "MemberExpression" || !comesFromTest(callee.object, sourceCode)) return;
+        }
+        if (callee.type !== "MemberExpression" || !comesFromTest(callee.object, sourceCode)) {
+          return;
+        }
         // test.extend({ api: … }), base.extend<Fixtures>({ … })
-        if (propertyName(callee) === "extend")
+        if (propertyName(callee) === "extend") {
           context.report({
             node: callee.property,
             messageId: "extend",
             data: { name: "test.extend()" },
           });
+        }
         // test.use({ api: …, pageErrors: … })
-        if (propertyName(callee) !== "use") return;
+        if (propertyName(callee) !== "use") {
+          return;
+        }
         const options = unwrap(node.arguments[0]);
         for (const property of options && options.type === "ObjectExpression"
           ? options.properties
           : []) {
           const name = keyName(property);
-          if (HARNESS_FIXTURES.has(name))
+          if (HARNESS_FIXTURES.has(name)) {
             context.report({ node: property, messageId: "override", data: { name } });
+          }
         }
       },
       // page.request.get(…), context.request, page.context().request: an APIRequestContext.
       // `route.request()` and `response.request()` are calls, and give the page's own request.
       MemberExpression(node) {
-        if (propertyName(node) !== "request") return;
-        if (node.parent.type === "CallExpression" && node.parent.callee === node) return;
+        if (propertyName(node) !== "request") {
+          return;
+        }
+        if (node.parent.type === "CallExpression" && node.parent.callee === node) {
+          return;
+        }
         context.report({ node, messageId: "request", data: { name: sourceCode.getText(node) } });
       },
       // test('…', async ({ request }) => …), test.beforeEach(async ({ playwright }) => …)
       "ObjectPattern > Property": (node) => {
         const name = keyName(node);
-        if (!OUTSIDE_FIXTURES.has(name)) return;
+        if (!OUTSIDE_FIXTURES.has(name)) {
+          return;
+        }
         const pattern = node.parent;
         const fn = pattern.parent;
         if (

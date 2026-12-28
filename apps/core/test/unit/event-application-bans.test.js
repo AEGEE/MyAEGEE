@@ -34,11 +34,11 @@ describe("Event application bans testing", () => {
         ban_until: moment().add(1, "month").toDate(),
         ...fields,
       });
-    } catch (err) {
-      expect(err.name).toEqual("SequelizeValidationError");
+    } catch (error_) {
+      expect(error_.name).toEqual("SequelizeValidationError");
 
       const messages = {};
-      for (const error of err.errors) {
+      for (const error of error_.errors) {
         messages[error.path] = [...(messages[error.path] || []), error.message].sort();
       }
       return messages;
@@ -260,7 +260,7 @@ describe("Event application bans testing", () => {
     test("should refuse a ban for a member who does not exist", async () => {
       await expect(
         EventApplicationBan.create({
-          user_id: 2147483647,
+          user_id: 2_147_483_647,
           banned_by_user_id: banner.id,
           ban_until: moment().add(1, "month").toDate(),
         }),

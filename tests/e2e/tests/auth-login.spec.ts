@@ -118,7 +118,9 @@ test.describe("logging in against core", () => {
     const tokens = await freshTokens(api, username);
     await page.addInitScript((refreshToken) => {
       // Only once, for the first page: what the app stores afterwards has to stay.
-      if (sessionStorage.getItem("e2e-tokens-set")) return;
+      if (sessionStorage.getItem("e2e-tokens-set")) {
+        return;
+      }
       sessionStorage.setItem("e2e-tokens-set", "1");
       localStorage.setItem("access-token", "an-access-token-core-does-not-know");
       localStorage.setItem("refresh-token", refreshToken);

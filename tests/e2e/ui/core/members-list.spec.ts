@@ -151,13 +151,15 @@ test.describe("members list", () => {
     api.json("GET core /bodies", ok(BODIES));
     api.on("GET core /members", ({ query }) => {
       // The answer to the first letter would come last; the page cancels it.
-      if (query.get("query") === "a")
+      if (query.get("query") === "a") {
         return {
           json: okList([memberListItem({ first_name: "Anna", last_name: "Early" })]),
           delayMs: 1000,
         };
-      if (query.get("query") === "ad")
+      }
+      if (query.get("query") === "ad") {
         return { json: okList([memberListItem({ first_name: "Ada", last_name: "Lovelace" })]) };
+      }
       return { json: okList([memberListItem({ first_name: "Alex", last_name: "Member" })]) };
     });
     await page.goto("/members");

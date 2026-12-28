@@ -706,18 +706,26 @@ describe("Plenary attendance marking", () => {
       },
     );
 
-    test.each([[2147483647], [2147483648], [-1], [1.5], [""], ["abc"], [null], [true], [[]], [{}]])(
-      "answers 404 for the application id %j, and stores nothing",
-      async (applicationId) => {
-        await createApplication({ participant_type: "delegate", participant_order: 1 }, event);
+    test.each([
+      [2_147_483_647],
+      [2_147_483_648],
+      [-1],
+      [1.5],
+      [""],
+      ["abc"],
+      [null],
+      [true],
+      [[]],
+      [{}],
+    ])("answers 404 for the application id %j, and stores nothing", async (applicationId) => {
+      await createApplication({ participant_type: "delegate", participant_order: 1 }, event);
 
-        const res = await mark(event, plenary, applicationId);
+      const res = await mark(event, plenary, applicationId);
 
-        expect(res.statusCode).toEqual(404);
-        expect(res.body).toEqual({ success: false, message: "The application is not found." });
-        expect(await Attendance.count()).toEqual(0);
-      },
-    );
+      expect(res.statusCode).toEqual(404);
+      expect(res.body).toEqual({ success: false, message: "The application is not found." });
+      expect(await Attendance.count()).toEqual(0);
+    });
 
     test("refuses a delegate whose application is rejected and cancelled", async () => {
       const application = await createApplication(

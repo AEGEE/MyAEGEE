@@ -49,8 +49,9 @@ const answer = (
   api.json("GET core /bodies/:id", ok(bodyDetail({ id: 1, pays_fees: paysFees })));
   api.json("GET core /bodies/:id/members", ok(members));
   permissionsFor(api, "bodies", 1, permissions);
-  if (permissions.includes("local:view:payment") && paysFees)
+  if (permissions.includes("local:view:payment") && paysFees) {
     api.json("GET core /bodies/:id/payments", ok(payments));
+  }
 };
 
 test.describe("membership fees of a body", () => {

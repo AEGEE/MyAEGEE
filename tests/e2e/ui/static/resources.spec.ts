@@ -1,6 +1,6 @@
 // The resources page (/resources): sections of links to AEGEE's tools and documents, kept in
 // core. Members only.
-import AxeBuilder from "@axe-core/playwright";
+import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { ok } from "../support/factories/base.ts";
@@ -91,18 +91,20 @@ test.describe("resources page", () => {
     const lists = section(page, "Stay informed").getByRole("link", { name: /^Mailing Lists/ });
     await expect(lists).toHaveAttribute("href", "/pages/mailing-lists");
     await expect(lists).not.toHaveAttribute("target");
-    await expect(lists).not.toHaveAccessibleName(new RegExp(NEW_TAB.replace(/[()]/g, "\\$&")));
+    await expect(lists).not.toHaveAccessibleName(
+      new RegExp(NEW_TAB.replaceAll(/[()]/g, String.raw`\$&`)),
+    );
 
     // Kept by the page as long as it isn't loaded again.
     await page.evaluate(() => {
-      (window as { resourcesOpened?: boolean }).resourcesOpened = true;
+      (globalThis as { resourcesOpened?: boolean }).resourcesOpened = true;
     });
     api.fallback(mockEverything);
     await lists.click();
 
     await expect(page).toHaveURL(/\/pages\/mailing-lists$/);
     expect(
-      await page.evaluate(() => (window as { resourcesOpened?: boolean }).resourcesOpened),
+      await page.evaluate(() => (globalThis as { resourcesOpened?: boolean }).resourcesOpened),
     ).toBe(true);
   });
 

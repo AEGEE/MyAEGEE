@@ -1,7 +1,7 @@
 const { CLAIM_BODY_TYPES } = require("./constants");
 
 // The largest Postgres INTEGER, which is the type of the IDs.
-const MAX_ID = 2147483647;
+const MAX_ID = 2_147_483_647;
 
 // Figure out if the value is an integer or a string containing only digits, within the ID range
 exports.isNumber = (value) => {
@@ -35,8 +35,8 @@ const formatBrusselsTime = (date) => {
   return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute} ${parts.timeZoneName}`;
 };
 
-exports.getMailText = ({ code, integration, user }) => {
-  return `Hey ${user.first_name},<br/>
+exports.getMailText = ({ code, integration, user }) =>
+  `Hey ${user.first_name},<br/>
     <br/>
 You've claimed the code for the discount, here are the details.<br/>
 <br/>
@@ -53,7 +53,6 @@ ${integration.description}<br/>
 <br/>
 Sincerely yours,<br/>
 MyAEGEE discounts team.`;
-};
 
 // A user may claim codes when they are a member of a body of one of the claim types
 // that still exists: core keeps a deleted body's row, with status 'deleted'.
@@ -81,11 +80,9 @@ function hasPermission(permissionsList, combinedPermission) {
   );
 }
 
-exports.getPermissions = (user, corePermissions) => {
-  return {
-    manage_discounts: hasPermission(corePermissions, "manage:discounts"),
-  };
-};
+exports.getPermissions = (user, corePermissions) => ({
+  manage_discounts: hasPermission(corePermissions, "manage:discounts"),
+});
 
 // A helper to add data to gauge Prometheus metric.
 exports.addGaugeData = (gauge, array) => {

@@ -18,7 +18,7 @@ function isOneOf(values, msg) {
   };
 }
 
-const INT4_MAX = 2147483647;
+const INT4_MAX = 2_147_483_647;
 
 // A text: a string or nothing. Sequelize's own checks compare String(value), so a number, an
 // array or an object would pass them.
@@ -53,7 +53,7 @@ function isInteger(min, max, msg) {
 // summeruniversity service has the same rule.
 const DECIMAL_FORMAT = /^[+-]?(?:([0-9]+)|([0-9]*)\.([0-9]+))(?:[eE]([+-]?[0-9]+))?$/;
 const DECIMAL_INTEGER_DIGITS_MAX = 308;
-const DECIMAL_SCALE_MAX = 16383;
+const DECIMAL_SCALE_MAX = 16_383;
 
 function isDecimalNumber(value) {
   const text = typeof value === "number" ? String(value) : value;

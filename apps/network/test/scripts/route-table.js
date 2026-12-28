@@ -8,7 +8,7 @@ const mock = require("./mock");
 const or = (override, value) => (override === undefined ? value : override);
 
 // The largest INTEGER: never an existing id.
-const NONEXISTENT_ID = 2147483647;
+const NONEXISTENT_ID = 2_147_483_647;
 
 // A body the test user is a member of (core-valid.json) and manages locally.
 const BODY_ID = 34;

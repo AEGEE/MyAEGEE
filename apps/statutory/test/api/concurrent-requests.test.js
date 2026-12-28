@@ -62,9 +62,11 @@ describe("Requests at the same time", () => {
       ),
     );
 
-    expect(responses.map((res) => res.statusCode)).toEqual(Array(COUNT).fill(200));
+    expect(responses.map((res) => res.statusCode)).toEqual(
+      Array.from({ length: COUNT }, () => 200),
+    );
     expect(elapsed).toBeLessThan(5000);
-  }, 20000);
+  }, 20_000);
 
   test(`${COUNT} edits of applications to ${COUNT} events answer within seconds`, async () => {
     mock.mockAll({ mainPermissions: { noPermissions: true } });
@@ -92,9 +94,11 @@ describe("Requests at the same time", () => {
       ),
     );
 
-    expect(responses.map((res) => res.statusCode)).toEqual(Array(COUNT).fill(200));
+    expect(responses.map((res) => res.statusCode)).toEqual(
+      Array.from({ length: COUNT }, () => 200),
+    );
     expect(elapsed).toBeLessThan(5000);
-  }, 20000);
+  }, 20_000);
 
   test(`${COUNT} board comments on applications to ${COUNT} events answer within seconds`, async () => {
     mock.mockAll({ mainPermissions: { permissions: ["global:approve_members:agora"] } });
@@ -128,7 +132,9 @@ describe("Requests at the same time", () => {
       ),
     );
 
-    expect(responses.map((res) => res.statusCode)).toEqual(Array(COUNT).fill(200));
+    expect(responses.map((res) => res.statusCode)).toEqual(
+      Array.from({ length: COUNT }, () => 200),
+    );
     expect(elapsed).toBeLessThan(5000);
-  }, 20000);
+  }, 20_000);
 });

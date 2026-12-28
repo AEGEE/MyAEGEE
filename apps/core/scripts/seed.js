@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const moment = require("moment");
 
 const { authenticate, close } = require("../lib/sequelize");
@@ -96,27 +96,23 @@ async function createBodies() {
 async function createCircles() {
   const circles = {
     members: [],
+    boardCircle: await Circle.create({
+      name: "General board circle",
+      description: "Parent board circle",
+    }),
+    otherBoardCircle: await Circle.create({
+      name: "General other board circle",
+      description: "Parent other board circle",
+    }),
+    membersCircle: await Circle.create({
+      name: "General members circle",
+      description: "Parent members circle",
+    }),
+    adminCircle: await Circle.create({
+      name: "General admin circle",
+      description: "Parent admin circle",
+    }),
   };
-
-  circles.boardCircle = await Circle.create({
-    name: "General board circle",
-    description: "Parent board circle",
-  });
-
-  circles.otherBoardCircle = await Circle.create({
-    name: "General other board circle",
-    description: "Parent other board circle",
-  });
-
-  circles.membersCircle = await Circle.create({
-    name: "General members circle",
-    description: "Parent members circle",
-  });
-
-  circles.adminCircle = await Circle.create({
-    name: "General admin circle",
-    description: "Parent admin circle",
-  });
 
   circles.comiteDirecteurCircle = await Circle.create({
     name: "Comite Directeur",
@@ -633,7 +629,7 @@ authenticate()
 
     await close();
   })
-  .catch((err) => {
-    logger.error(`[seeds         ]: Seed creation error: ${err}`);
+  .catch((error) => {
+    logger.error(`[seeds         ]: Seed creation error: ${error}`);
     process.exit(1);
   });

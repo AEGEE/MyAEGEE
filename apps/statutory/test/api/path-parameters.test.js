@@ -227,7 +227,7 @@ describe("Path parameters", () => {
     const [first] = operation.pathParams;
     const path = operation.template
       .replace(`{${first}}`, "%E0%A4%A")
-      .replace(/\{(\w+)\}/g, (__, name) => encodeURIComponent(fixtures.pathValues[name]));
+      .replaceAll(/\{(\w+)\}/g, (__, name) => encodeURIComponent(fixtures.pathValues[name]));
 
     const res = await request({
       path,

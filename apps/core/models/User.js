@@ -19,13 +19,14 @@ const User = sequelize.define(
       validate: {
         notEmpty: { msg: "Username should be set." },
         notNull: { msg: "Username should be set." },
+        isText: validators.isText("Username should be a text."),
         isValid(value) {
           if (!USERNAME_REGEX.test(value)) {
             throw new Error(
               "Username should only contain letters, numbers, dots, underscores and dashes.",
             );
           }
-          if (value.match(/^[0-9._-]+$/)) {
+          if (/^[0-9._-]+$/.test(value)) {
             throw new Error("Username should have at least 1 letter.");
           }
         },
@@ -96,6 +97,7 @@ const User = sequelize.define(
       validate: {
         notEmpty: { msg: "First name should be set." },
         notNull: { msg: "First name should be set." },
+        isText: validators.isText("First name should be a text."),
         isValid(value) {
           if (!NAME_REGEX.test(value)) {
             throw new Error("First name should only contain letters, spaces and dashes.");
@@ -109,6 +111,7 @@ const User = sequelize.define(
       validate: {
         notEmpty: { msg: "Last name should be set." },
         notNull: { msg: "Last name should be set." },
+        isText: validators.isText("Last name should be a text."),
         isValid(value) {
           if (!NAME_REGEX.test(value)) {
             throw new Error("Last name should only contain letters, spaces and dashes.");
@@ -233,19 +236,38 @@ const User = sequelize.define(
 
 User.beforeValidate(async (user) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof user.email === "string") user.email = user.email.toLowerCase().trim();
-  if (typeof user.username === "string") user.username = user.username.toLowerCase().trim();
-  if (typeof user.gsuite_id === "string") user.gsuite_id = user.gsuite_id.toLowerCase().trim();
+  if (typeof user.email === "string") {
+    user.email = user.email.toLowerCase().trim();
+  }
+  if (typeof user.username === "string") {
+    user.username = user.username.toLowerCase().trim();
+  }
+  if (typeof user.gsuite_id === "string") {
+    user.gsuite_id = user.gsuite_id.toLowerCase().trim();
+  }
 
-  if (typeof user.first_name === "string") user.first_name = user.first_name.trim();
-  if (typeof user.last_name === "string") user.last_name = user.last_name.trim();
-  if (typeof user.gender === "string") user.gender = user.gender.trim();
-  if (typeof user.phone === "string") user.phone = user.phone.trim();
-  if (typeof user.address === "string") user.address = user.address.trim();
-  if (typeof user.about_me === "string") user.about_me = user.about_me.trim();
+  if (typeof user.first_name === "string") {
+    user.first_name = user.first_name.trim();
+  }
+  if (typeof user.last_name === "string") {
+    user.last_name = user.last_name.trim();
+  }
+  if (typeof user.gender === "string") {
+    user.gender = user.gender.trim();
+  }
+  if (typeof user.phone === "string") {
+    user.phone = user.phone.trim();
+  }
+  if (typeof user.address === "string") {
+    user.address = user.address.trim();
+  }
+  if (typeof user.about_me === "string") {
+    user.about_me = user.about_me.trim();
+  }
 
-  if (typeof user.date_of_birth === "string" && user.date_of_birth === "")
+  if (typeof user.date_of_birth === "string" && user.date_of_birth === "") {
     user.date_of_birth = null;
+  }
 });
 
 async function encryptPassword(user) {

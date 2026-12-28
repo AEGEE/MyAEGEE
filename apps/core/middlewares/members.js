@@ -63,7 +63,7 @@ exports.listAllUsers = async (req, res) => {
 // Parses `body_id` (comma-separated) into unique, positive integer IDs, ignoring invalid values.
 // Returns null if the parameter is not a string (e.g. repeated in the query string).
 function parseBodyIds(bodyIdParam) {
-  if (typeof bodyIdParam === "undefined") {
+  if (bodyIdParam === undefined) {
     return [];
   }
 
@@ -83,7 +83,7 @@ function parseBodyIds(bodyIdParam) {
 
 // Search for callers without global:view:member: names only (no wildcards), or an exact email.
 function limitedSearchFilter(query) {
-  const escaped = query.replace(/[\\%_]/g, (char) => "\\" + char);
+  const escaped = query.replaceAll(/[\\%_]/g, (char) => "\\" + char);
 
   return {
     [Sequelize.Op.or]: [
@@ -129,8 +129,8 @@ exports.searchAllUsers = async (req, res) => {
       );
     }
 
-    const userBodyIds = req.user.bodies.map((body) => body.id);
-    if (!bodyIds.some((id) => userBodyIds.includes(id))) {
+    const userBodyIds = new Set(req.user.bodies.map((body) => body.id));
+    if (!bodyIds.some((id) => userBodyIds.has(id))) {
       return errors.makeForbiddenError(
         res,
         "You can only search members of bodies you are a member of.",
@@ -870,8 +870,8 @@ exports.subscribeListserv = async (req, res) => {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw new Error(`Listserv responded with status ${response.statusCode}.`);
     }
-  } catch (err) {
-    logger.error({ err }, "Could not subscribe to the mailing lists");
+  } catch (error) {
+    logger.error({ err: error }, "Could not subscribe to the mailing lists");
     return errors.makeInternalError(res);
   }
 

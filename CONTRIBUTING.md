@@ -50,6 +50,16 @@ git commit -m "feat(core)!: migrate to PostgreSQL 17
 BREAKING CHANGE: PostgreSQL 15 is no longer supported"
 ```
 
+### Pre-commit hooks
+
+Root Husky runs `lint-staged` on commit:
+
+- Everything oxfmt supports (JS, TS, JSON, YAML, Markdown): oxfmt. The code of the Vue app is left alone
+- Backend and helper JS, and the end-to-end tests with their own rules: Oxlint. It only reports: some of its fixes change what the code does, so run `pnpm exec oxlint --fix <file>` yourself and read the result
+- Frontend JS/Vue: the frontend ESLint config
+
+Commit messages are validated by `commitlint` in the same hook set.
+
 ### Commit Validation
 
 Commits are validated by `commitlint` via a git hook. If your commit fails validation:
@@ -149,11 +159,17 @@ host supports it.
 Run checks from the root, selecting a service when appropriate:
 
 ```sh
+pnpm run lint:ox
+pnpm run format:check
 pnpm lint
 pnpm run openapi:check
 pnpm --filter frontend run build
 pnpm run test:backend
 ```
+
+`pnpm lint` runs Oxlint on everything but the end-to-end tests, then ESLint on the
+frontend, then the checks of the end-to-end tests (Oxlint with their own rules and
+types, and more). Formatting is `pnpm run format` / `pnpm run format:check`.
 
 Backend tests recreate test databases; use a dedicated local PostgreSQL server.
 See [testing instructions](docs/testing/running.md) for setup, Windows commands,

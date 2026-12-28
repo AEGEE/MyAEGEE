@@ -67,7 +67,7 @@ describe("User primary body setting", () => {
       path: "/members/" + user.id + "/primary-body",
       method: "PUT",
       headers: { "X-Auth-Token": token.value },
-      body: { primary_body_id: 2147483647 },
+      body: { primary_body_id: 2_147_483_647 },
     });
 
     expect(res.statusCode).toEqual(404);
@@ -368,7 +368,7 @@ describe("User primary body setting", () => {
         path: "/members/me/primary-body",
         method: "PUT",
         headers: { "X-Auth-Token": token.value },
-        body: { primary_body_id: 2147483647 },
+        body: { primary_body_id: 2_147_483_647 },
       });
 
       expect(res.statusCode).toEqual(404);

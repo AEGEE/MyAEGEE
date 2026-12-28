@@ -38,11 +38,16 @@ const Circle = sequelize.define(
 
 Circle.beforeValidate(async (circle) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof circle.gsuite_id === "string")
+  if (typeof circle.gsuite_id === "string") {
     circle.gsuite_id = circle.gsuite_id.toLowerCase().trim();
+  }
 
-  if (typeof circle.name === "string") circle.name = circle.name.trim();
-  if (typeof circle.description === "string") circle.description = circle.description.trim();
+  if (typeof circle.name === "string") {
+    circle.name = circle.name.trim();
+  }
+  if (typeof circle.description === "string") {
+    circle.description = circle.description.trim();
+  }
 });
 
 // Checking if there isn't a loop inside circles (so no circle1 -> circle2 -> circle1).

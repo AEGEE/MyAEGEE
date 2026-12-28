@@ -111,6 +111,6 @@ describe("Lock timeouts of every operation", () => {
       expect(res.statusCode).toEqual(503);
       expect(res.body).toEqual(BUSY);
     },
-    20000,
+    20_000,
   );
 });

@@ -219,7 +219,7 @@ describe("Types of the fields", () => {
   });
 
   describe("members lists", () => {
-    test.each([0, 1.5, true, 2147483648])("a currency %j answers 422", async (currency) => {
+    test.each([0, 1.5, true, 2_147_483_648])("a currency %j answers 422", async (currency) => {
       const res = await send(
         "POST",
         "/events/" + event.id + "/memberslists/" + regularUser.bodies[0].id,

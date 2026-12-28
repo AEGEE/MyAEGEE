@@ -1,13 +1,14 @@
 // Bodies list (/bodies): what visitors and members see, searching, filtering by type, paging and
 // the deleted bodies for those who may see them.
+import type { Page } from "@playwright/test";
+
 import { forbidden, ok } from "../support/factories/base.ts";
 import { body, permission } from "../support/factories/core.ts";
 import { cellOf, sortBy, tableRows, toast, expectEmptyTable } from "../support/shell.ts";
 import { test, expect } from "../support/test.ts";
 
-const bodiesTable = (page: import("@playwright/test").Page) => page.getByRole("table");
-const loadMore = (page: import("@playwright/test").Page) =>
-  page.getByRole("button", { name: "Load more bodies" });
+const bodiesTable = (page: Page) => page.getByRole("table");
+const loadMore = (page: Page) => page.getByRole("button", { name: "Load more bodies" });
 
 // 30 bodies: a full page, so the list offers to load more.
 const fullPage = (from: number) =>

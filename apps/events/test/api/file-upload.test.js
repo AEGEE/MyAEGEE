@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const { rimraf } = require("rimraf");
 
 const { startServer, stopServer } = require("../../lib/server");
@@ -280,7 +280,7 @@ describe("File upload", () => {
     expect(fs.existsSync(oldImgPath)).toEqual(false);
   });
 
-  const upload = (eventId, file = "./test/assets/valid_image.png", filename = undefined) =>
+  const upload = (eventId, file = "./test/assets/valid_image.png", filename) =>
     request({
       path: "/single/" + eventId + "/upload",
       method: "POST",

@@ -1,4 +1,3 @@
-/* eslint-disable no-script-url */
 const { startServer, stopServer } = require("../../lib/server");
 const { request } = require("../scripts/helpers");
 const mock = require("../scripts/mock-core-registry");
@@ -185,7 +184,7 @@ describe("Events creation", () => {
       "summeruniversity_event_created.html",
       "summeruniversity_submitted.html",
     ]);
-    expect(mails[0].to).toEqual(Array(4).fill(user.notification_email));
+    expect(mails[0].to).toEqual(Array.from({ length: 4 }, () => user.notification_email));
     expect(mails[1].to).toEqual(["suct@aegee.eu"]);
   });
 
@@ -412,6 +411,7 @@ describe("Events creation", () => {
     ],
     [
       "social_media",
+      // oxlint-disable-next-line no-script-url
       { social_media: [{ name: "", description: "javascript:alert(1)" }] },
       "The link should be a valid URL starting with http:// or https://.",
     ],

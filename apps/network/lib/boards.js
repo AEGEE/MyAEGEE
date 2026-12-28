@@ -84,9 +84,9 @@ const changedMembers = (stored, board) => {
     }
   }
 
-  const storedOthers = (stored.other_members || []).map((other) => other.user_id);
+  const storedOthers = new Set((stored.other_members || []).map((other) => other.user_id));
   changed.other_members = (board.other_members || []).filter(
-    (other) => !storedOthers.includes(other.user_id),
+    (other) => !storedOthers.has(other.user_id),
   );
 
   return changed;
@@ -137,16 +137,19 @@ exports.createBoard = async (req, res) => {
         positions,
       },
     });
-  } catch (err) {
-    logger.error({ err, board_id: createdBoard.id }, "Could not send the new board mail to NetCom");
+  } catch (error) {
+    logger.error(
+      { err: error, board_id: createdBoard.id },
+      "Could not send the new board mail to NetCom",
+    );
   }
 
   // Best-effort: a failed welcome mail doesn't fail the creation. The board stays
   // unmarked, so the daily job retries it.
   try {
     await this.sendNewBoardEmail(createdBoard.id);
-  } catch (err) {
-    logger.error({ err, board_id: createdBoard.id }, "Could not send new board email");
+  } catch (error) {
+    logger.error({ err: error, board_id: createdBoard.id }, "Could not send new board email");
   }
 
   // The welcome mail may have marked the board.
@@ -300,12 +303,11 @@ exports.findBoard = async (req, res, next) => {
   return next();
 };
 
-exports.getBoard = async (req, res) => {
-  return res.json({
+exports.getBoard = async (req, res) =>
+  res.json({
     success: true,
     data: req.board,
   });
-};
 
 exports.updateBoard = async (req, res) => {
   if (!req.permissions.manage_boards[req.board.body_id] && !req.permissions.manage_boards.global) {

@@ -32,7 +32,9 @@ function fixtureApp({ skip = [], extra = () => {} } = {}) {
     const courses = express.Router({ mergeParams: true });
     app.use(express.json());
     general.use((req, res, next) => next());
-    if (!skip.includes("healthcheck")) general.get("/healthcheck", noop);
+    if (!skip.includes("healthcheck")) {
+      general.get("/healthcheck", noop);
+    }
     general.get("/metrics", noop);
     general.get("/members/me", noop);
     general.get("/members/:user_id", noop);

@@ -14,7 +14,7 @@ const isValidDay = (value) =>
   moment(value, DAY_FORMATS, true).year() >= 1000;
 
 // An empty filter (?type=) is no filter, as in the list queries below.
-const isSet = (value) => typeof value !== "undefined" && value !== "";
+const isSet = (value) => value !== undefined && value !== "";
 
 // Checks the filters of the event lists. Returns a message for the user, or null if the
 // filters are fine. Without this, an unknown type or date reaches Postgres and fails there.
@@ -62,22 +62,24 @@ exports.getDefaultQuery = (req) => {
   // The events are not inclusive, so when the event starts on 2018-01-02 and ends on 2018-01-17, querying
   // from 2018-01-05 to 2018-01-10 won't return it.
   const dateQuery = [];
-  if (req.query.starts)
+  if (req.query.starts) {
     dateQuery.push({
       starts: {
         [Sequelize.Op.gte]: moment(req.query.starts, "YYYY-MM-DD").startOf("day").toDate(),
       },
     });
-  if (req.query.ends)
+  }
+  if (req.query.ends) {
     dateQuery.push({
       ends: { [Sequelize.Op.lte]: moment(req.query.ends, "YYYY-MM-DD").endOf("day").toDate() },
     });
+  }
   queryObj.where[Sequelize.Op.and] = dateQuery;
 
   // If offset is set and is valid, use it. Like other invalid values, numbers above
   // 2147483647 are ignored (Postgres refused the largest with a 500); the same for limit.
   if (req.query.offset) {
-    const offset = parseInt(req.query.offset, 10);
+    const offset = Number.parseInt(req.query.offset, 10);
     if (!Number.isNaN(offset) && offset >= 0 && offset <= INT4_MAX) {
       queryObj.offset = offset;
     }
@@ -85,7 +87,7 @@ exports.getDefaultQuery = (req) => {
 
   // If limit is set and is valid, use it.
   if (req.query.limit) {
-    const limit = parseInt(req.query.limit, 10);
+    const limit = Number.parseInt(req.query.limit, 10);
     if (!Number.isNaN(limit) && limit > 0 && limit <= INT4_MAX) {
       queryObj.limit = limit;
     }
@@ -107,9 +109,9 @@ exports.makeFieldError = (res, field, message) =>
   exports.makeFieldErrors(res, { [field]: [message] });
 
 // A helper to flatten the nested object. Copypasted from Google.
-exports.flattenObject = (obj, prefix = "") => {
-  return Object.keys(obj).reduce((acc, k) => {
-    const pre = prefix.length ? prefix + "." : "";
+exports.flattenObject = (obj, prefix = "") =>
+  Object.keys(obj).reduce((acc, k) => {
+    const pre = prefix.length > 0 ? prefix + "." : "";
     if (
       typeof obj[k] === "object" &&
       obj[k] !== null &&
@@ -122,10 +124,9 @@ exports.flattenObject = (obj, prefix = "") => {
 
     return acc;
   }, {});
-};
 
 // The largest Postgres INTEGER, which is the type of the IDs.
-const MAX_ID = 2147483647;
+const MAX_ID = 2_147_483_647;
 
 // Figure out if the value is an integer or a string containing only digits, within the ID range
 exports.isNumber = (value) => {

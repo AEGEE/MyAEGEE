@@ -237,7 +237,7 @@ describe("Applications listing", () => {
     expect(res.body).toHaveProperty("data");
     expect(res.body.data.length).toEqual(1);
 
-    const allowedFields = constants.ALLOWED_INCOMING_FIELDS.concat(["notification_email"]);
+    const allowedFields = [...constants.ALLOWED_INCOMING_FIELDS, "notification_email"];
 
     expect(Object.keys(res.body.data[0]).length).toEqual(allowedFields.length);
     for (const field of allowedFields) {
@@ -410,7 +410,7 @@ describe("Applications listing", () => {
       },
     );
 
-    test.each(rows.filter(([, , status]) => status === 200))(
+    test.each(rows.filter((row) => row.at(-1) === 200))(
       "global:%s:epm alone answers /%s of an Agora with 403",
       async (permission, name) => {
         mock.mockAll({ mainPermissions: { permissions: [`global:${permission}:epm`] } });

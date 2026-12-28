@@ -47,12 +47,12 @@ module.exports.sendMail = async (options) => {
 module.exports.sendMailAfterSave = async ({ template, ids }, send) => {
   try {
     await send();
-  } catch (err) {
+  } catch (error) {
     failedMails.inc({ template });
-    logger.error({ err, template, ...ids }, "Could not send a mail about a saved change");
+    logger.error({ err: error, template, ...ids }, "Could not send a mail about a saved change");
 
     if (process.env.NODE_ENV !== "test") {
-      Bugsnag.notify(err, (event) => {
+      Bugsnag.notify(error, (event) => {
         event.addMetadata("mail", { template, ...ids });
       });
     }

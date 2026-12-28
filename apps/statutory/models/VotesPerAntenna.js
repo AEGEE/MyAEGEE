@@ -100,20 +100,35 @@ VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForA
   if (memberslist && body.type === "antenna") {
     const members = memberslist.members.length;
 
-    if (members >= 1 && members <= 20) votesAmount = 1;
-    else if (members >= 21 && members <= 50) votesAmount = 2;
-    else if (members >= 51 && members <= 100) votesAmount = 3;
-    else if (members >= 101 && members <= 150) votesAmount = 4;
-    else if (members >= 151 && members <= 200) votesAmount = 5;
-    else if (members >= 201 && members <= 250) votesAmount = 6;
-    else if (members >= 251 && members <= 350) votesAmount = 7;
-    else if (members >= 351 && members <= 450) votesAmount = 8;
-    else if (members >= 451 && members <= 550) votesAmount = 9;
-    else if (members >= 551 && members <= 650) votesAmount = 10;
-    else if (members >= 651 && members <= 750) votesAmount = 11;
-    else if (members >= 751 && members <= 850) votesAmount = 12;
-    else if (members >= 851 && members <= 950) votesAmount = 13;
-    else votesAmount = 14 + Math.floor((members - 950) / 250);
+    if (members >= 1 && members <= 20) {
+      votesAmount = 1;
+    } else if (members >= 21 && members <= 50) {
+      votesAmount = 2;
+    } else if (members >= 51 && members <= 100) {
+      votesAmount = 3;
+    } else if (members >= 101 && members <= 150) {
+      votesAmount = 4;
+    } else if (members >= 151 && members <= 200) {
+      votesAmount = 5;
+    } else if (members >= 201 && members <= 250) {
+      votesAmount = 6;
+    } else if (members >= 251 && members <= 350) {
+      votesAmount = 7;
+    } else if (members >= 351 && members <= 450) {
+      votesAmount = 8;
+    } else if (members >= 451 && members <= 550) {
+      votesAmount = 9;
+    } else if (members >= 551 && members <= 650) {
+      votesAmount = 10;
+    } else if (members >= 651 && members <= 750) {
+      votesAmount = 11;
+    } else if (members >= 751 && members <= 850) {
+      votesAmount = 12;
+    } else if (members >= 851 && members <= 950) {
+      votesAmount = 13;
+    } else {
+      votesAmount = 14 + Math.floor((members - 950) / 250);
+    }
   }
 
   // Upsert somehow doesn't work, so we're doing it with 2 requests. The votes of the body
@@ -128,18 +143,16 @@ VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForA
     transaction,
   });
 
-  if (existingVotes) {
-    await existingVotes.update({ votes: votesAmount }, { transaction });
-  } else {
-    await this.create(
-      {
-        event_id: event.id,
-        body_id: body.id,
-        votes: votesAmount,
-      },
-      { transaction },
-    );
-  }
+  await (existingVotes
+    ? existingVotes.update({ votes: votesAmount }, { transaction })
+    : this.create(
+        {
+          event_id: event.id,
+          body_id: body.id,
+          votes: votesAmount,
+        },
+        { transaction },
+      ));
 
   // Also recalculating votes per delegate for this antenna.
   await this.recalculateVotesForDelegates(event, body.id, transaction);

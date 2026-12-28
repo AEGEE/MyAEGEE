@@ -1,8 +1,7 @@
 // The events flow end to end against the real services: a member finds a published event,
 // applies with answers to its questions, and the organiser's side (events) has the application.
 // The detailed behaviour of these pages is covered by the mocked-API suite in ui/events/.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, loginInBrowser } from "../support/api.ts";
+import { test, expect, loginInBrowser, type Envelope } from "../support/api.ts";
 
 test.describe("applying to an event", () => {
   test("a member finds a published event, applies, and can still change the application", async ({

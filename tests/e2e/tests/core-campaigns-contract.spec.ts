@@ -1,8 +1,7 @@
 // Checks the builders of ui/support/factories/core-campaigns.ts (signup campaigns and join
 // requests) against what core really answers. See tests/core-contract.spec.ts for how the
 // comparison works.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
 import { asAdmin, fillAntenna } from "../support/core-data.ts";
 import { okList } from "../ui/support/factories/base.ts";

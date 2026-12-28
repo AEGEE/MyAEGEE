@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 const moment = require("moment");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
@@ -186,7 +186,7 @@ exports.createFixtures = async () => {
 // The path of an operation with the values of the fixtures, some of them replaced.
 exports.pathFor = (operation, fixtures, pathValues = {}) => {
   const values = { ...fixtures.pathValues, ...pathValues };
-  return operation.template.replace(/\{(\w+)\}/g, (_, name) => encodeURIComponent(values[name]));
+  return operation.template.replaceAll(/\{(\w+)\}/g, (_, name) => encodeURIComponent(values[name]));
 };
 
 // What the valid request of an operation sends besides its path.
@@ -205,7 +205,9 @@ exports.requestFor = (
   const build = requests[operation.operationId];
 
   return request({
-    path: operation.template.replace(/\{(\w+)\}/g, (_, name) => encodeURIComponent(values[name])),
+    path: operation.template.replaceAll(/\{(\w+)\}/g, (_, name) =>
+      encodeURIComponent(values[name]),
+    ),
     method: operation.method,
     headers,
     ...(build ? build(fixtures) : {}),

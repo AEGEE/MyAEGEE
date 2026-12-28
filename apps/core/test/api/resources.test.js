@@ -136,7 +136,7 @@ describe("Resources", () => {
       ["POST", () => "/resources/categories", () => ({ name: "New", theme: "red" })],
       ["PUT", () => "/resources/categories/order", () => ({ ids: [category.id] })],
       ["PUT", () => "/resources/categories/" + category.id, () => ({ name: "Renamed" })],
-      ["DELETE", () => "/resources/categories/" + category.id, () => undefined],
+      ["DELETE", () => "/resources/categories/" + category.id, () => {}],
       [
         "PUT",
         () => "/resources/categories/" + category.id + "/links/order",
@@ -148,7 +148,7 @@ describe("Resources", () => {
         () => ({ category_id: category.id, title: "T", description: "D", url: "/x" }),
       ],
       ["PUT", () => "/resources/links/" + link.id, () => ({ title: "Renamed" })],
-      ["DELETE", () => "/resources/links/" + link.id, () => undefined],
+      ["DELETE", () => "/resources/links/" + link.id, () => {}],
     ])("%s should be forbidden", async (method, path, body) => {
       const res = await call(token, method, path(), body());
 
@@ -175,12 +175,16 @@ describe("Resources", () => {
         name: " Financial ",
         theme: "blue-dark",
         position: 0,
-        id: 2147483647,
+        id: 2_147_483_647,
       });
 
       expect(res.statusCode).toEqual(200);
-      expect(res.body.data).toMatchObject({ name: "Financial", theme: "blue-dark", position: 5 });
-      expect(res.body.data.id).not.toEqual(2147483647);
+      expect(res.body.data).toMatchObject({
+        name: "Financial",
+        theme: "blue-dark",
+        position: 5,
+      });
+      expect(res.body.data.id).not.toEqual(2_147_483_647);
     });
 
     test("should create the first section at position 0", async () => {
@@ -290,7 +294,7 @@ describe("Resources", () => {
       ["not an array", () => "nope"],
       ["missing a section", (ids) => ids.slice(1)],
       ["listing a section twice", (ids) => [ids[0], ...ids]],
-      ["replacing a section with another ID", (ids) => [ids[0], 2147483647]],
+      ["replacing a section with another ID", (ids) => [ids[0], 2_147_483_647]],
       ["containing something other than IDs", (ids) => [ids[0], String(ids[1])]],
     ])("should refuse a list %s", async (_name, makeIds) => {
       const token = await createManager();
@@ -356,7 +360,7 @@ describe("Resources", () => {
 
     test.each([
       ["missing", undefined],
-      ["not existing", 2147483647],
+      ["not existing", 2_147_483_647],
       ["not a number", "abc"],
       ["not an integer", 1.5],
     ])("should refuse a section that is %s", async (_name, categoryId) => {
@@ -387,7 +391,7 @@ describe("Resources", () => {
         category_id: category.id,
         title: "Title",
         description: "Description",
-        url: "javascript:alert(document.cookie)", // eslint-disable-line no-script-url
+        url: "javascript:alert(document.cookie)", // oxlint-disable-line no-script-url
       });
 
       expect(res.statusCode).toEqual(422);
@@ -437,7 +441,7 @@ describe("Resources", () => {
       const link = await generator.createResourceLink(category);
 
       const res = await call(token, "PUT", "/resources/links/" + link.id, {
-        category_id: 2147483647,
+        category_id: 2_147_483_647,
       });
 
       expect(res.statusCode).toEqual(422);

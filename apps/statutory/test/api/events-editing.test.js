@@ -131,7 +131,7 @@ describe("Events editing", () => {
   });
 
   test.each([
-    // eslint-disable-next-line no-script-url
+    // oxlint-disable-next-line no-script-url
     "javascript:alert(1)",
     "ftp://example.org/booklet",
     "not a url",
@@ -238,7 +238,7 @@ describe("Events editing", () => {
     test.each([
       ["the type", { type: "agora" }, "type", "epm"],
       ["the status", { status: "published" }, "status", "draft"],
-      ["the id", { id: 424242 }, "id", null],
+      ["the id", { id: 424_242 }, "id", null],
     ])("should not change %s", async (description, body, field, expected) => {
       const event = await generator.createEvent({ type: "epm", status: "draft" });
 
@@ -472,7 +472,7 @@ describe("Events editing", () => {
       tk.freeze(now);
 
       const res = await edit(event, {
-        participants_list_publish_deadline: at("participants_list_publish_deadline", 60000),
+        participants_list_publish_deadline: at("participants_list_publish_deadline", 60_000),
       });
 
       expect(res.statusCode).toEqual(200);

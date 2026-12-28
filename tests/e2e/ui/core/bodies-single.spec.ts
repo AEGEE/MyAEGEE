@@ -39,7 +39,9 @@ const answer = (
 ): void => {
   api.json("GET core /bodies/:id", ok(data));
   api.json("GET network /bodies/:id/boards/current", ok(boards));
-  if (boards.length) api.json("GET core /bodies/:id/members", ok(members));
+  if (boards.length > 0) {
+    api.json("GET core /bodies/:id/members", ok(members));
+  }
   permissionsFor(api, "bodies", data.id, permissions);
 };
 
@@ -228,7 +230,7 @@ test.describe("the page of a body", () => {
     await expect(fact(page, "Description").getByText("click")).toBeVisible();
     await expect(fact(page, "Description").getByRole("link", { name: "click" })).toHaveCount(0);
     expect(
-      await page.evaluate(() => (window as unknown as { __injected?: unknown }).__injected),
+      await page.evaluate(() => (globalThis as unknown as { __injected?: unknown }).__injected),
     ).toBeUndefined();
   });
 

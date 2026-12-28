@@ -153,7 +153,7 @@ describe("Errors", () => {
 
     test("should answer false for no error at all", () => {
       expect(errors.isLockTimeout(null)).toEqual(false);
-      expect(errors.isLockTimeout(undefined)).toEqual(false);
+      expect(errors.isLockTimeout()).toEqual(false);
     });
   });
 });

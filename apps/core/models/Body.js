@@ -175,13 +175,22 @@ const Body = sequelize.define(
 
 Body.beforeValidate(async (body) => {
   // skipping these fields if they are unset, will catch it later.
-  if (typeof body.code === "string") body.code = body.code.toUpperCase().trim();
-  if (typeof body.email === "string") body.email = body.email.toLowerCase().trim();
-  if (typeof body.gsuite_id === "string") body.gsuite_id = body.gsuite_id.toLowerCase().trim();
-  if (typeof body.google_group === "string")
+  if (typeof body.code === "string") {
+    body.code = body.code.toUpperCase().trim();
+  }
+  if (typeof body.email === "string") {
+    body.email = body.email.toLowerCase().trim();
+  }
+  if (typeof body.gsuite_id === "string") {
+    body.gsuite_id = body.gsuite_id.toLowerCase().trim();
+  }
+  if (typeof body.google_group === "string") {
     body.google_group = body.google_group.toLowerCase().trim();
+  }
 
-  if (typeof body.abbreviation === "string") body.abbreviation = body.abbreviation.trim();
+  if (typeof body.abbreviation === "string") {
+    body.abbreviation = body.abbreviation.trim();
+  }
 });
 
 module.exports = Body;

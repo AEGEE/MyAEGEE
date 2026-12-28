@@ -371,7 +371,7 @@ describe("Authorization", () => {
               .map(([query]) => (typeof query === "string" ? query : query.query))
               .filter((query) => /FROM "users"/.test(query))
               .map((query) => query.match(/WHERE lower\("(\w+)"\) = /))
-              .filter((match) => match)
+              .filter(Boolean)
               .map((match) => match[1]);
 
             expect(lookups).toEqual(["email", "username", "gsuite_id"]);
@@ -400,7 +400,7 @@ describe("Authorization", () => {
       await generator.createUser({ password: "testtest" });
 
       const unknown = await login("nobody@example.com", "testtest");
-      for (const username of ["' OR ''='", "\\' OR 1=1 --", "\\", '"']) {
+      for (const username of ["' OR ''='", String.raw`\' OR 1=1 --`, "\\", '"']) {
         const res = await login(username, "testtest");
 
         expect(res.statusCode).toEqual(403);

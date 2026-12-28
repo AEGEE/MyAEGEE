@@ -34,7 +34,7 @@ describe("Cron testing", () => {
     cron.addJob(cron.JOB_TYPES.DELETE_NOT_CONFIRMED_USERS);
     expect(Object.keys(cron.jobs).length).toEqual(1);
 
-    const jobKey = Object.keys(cron.jobs)[0];
+    const [jobKey] = Object.keys(cron.jobs);
     await cron.executeJob(jobKey);
   });
 
@@ -82,7 +82,7 @@ describe("Cron testing", () => {
       cron.addJob(cron.JOB_TYPES.DELETE_NOT_CONFIRMED_USERS);
       expect(Object.keys(cron.jobs).length).toEqual(1);
 
-      const jobKey = Object.keys(cron.jobs)[0];
+      const [jobKey] = Object.keys(cron.jobs);
       await cron.executeJob(jobKey);
 
       // first and second should be left as they are, third should be removed.

@@ -9,12 +9,12 @@ const send = (body) =>
     body,
     fullResponse: true,
     timeout: config.mailer.timeout,
-  }).catch((err) => {
-    if (err && err.name === "TimeoutError") {
+  }).catch((error) => {
+    if (error && error.name === "TimeoutError") {
       throw new Error(`No answer from mailer within ${config.mailer.timeout} ms`);
     }
 
-    throw err;
+    throw error;
   });
 
 module.exports.sendMail = async (options) => {

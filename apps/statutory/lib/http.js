@@ -7,7 +7,7 @@ const parseBody = async (response) => {
 
   try {
     return JSON.parse(text);
-  } catch (err) {
+  } catch {
     return text;
   }
 };
@@ -34,7 +34,7 @@ const appendQuery = (url, query) => {
 };
 
 module.exports.request = async (options) => {
-  const headers = { ...(options.headers || {}) };
+  const headers = { ...options.headers };
   const fetchOptions = {
     method: options.method || "GET",
     headers,
@@ -46,7 +46,7 @@ module.exports.request = async (options) => {
   }
 
   if (options.body !== undefined) {
-    headers["Content-Type"] = headers["Content-Type"] || "application/json";
+    headers["Content-Type"] ||= "application/json";
     fetchOptions.body = JSON.stringify(options.body);
   }
 

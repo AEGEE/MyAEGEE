@@ -38,10 +38,14 @@ function isComment(text) {
 }
 
 function listJs(dir) {
-  if (!fs.existsSync(dir)) return [];
+  if (!fs.existsSync(dir)) {
+    return [];
+  }
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === "node_modules" ? [] : listJs(full);
+    if (entry.isDirectory()) {
+      return entry.name === "node_modules" ? [] : listJs(full);
+    }
     return entry.name.endsWith(".js") ? [full] : [];
   });
 }
@@ -52,7 +56,9 @@ function eachSource(root, fn) {
     for (const dir of SOURCE_DIRS) {
       for (const full of listJs(path.join(root, serviceDir(service), dir))) {
         const file = path.relative(root, full).split(path.sep).join("/");
-        if (!CLIENTS.has(file)) fn(file, fs.readFileSync(full, "utf8").split("\n"));
+        if (!CLIENTS.has(file)) {
+          fn(file, fs.readFileSync(full, "utf8").split("\n"));
+        }
       }
     }
   }
@@ -64,7 +70,9 @@ function scanSenders(root = REPO_ROOT) {
   const found = [];
   eachSource(root, (file, lines) => {
     lines.forEach((text, index) => {
-      if (isComment(text)) return;
+      if (isComment(text)) {
+        return;
+      }
       const match = /(?:^|[\s{,])template\s*:\s*(.*)$/.exec(text);
       if (match) {
         const literal = /^(['"`])([\w.-]+)\1\s*,?\s*(\/\/.*)?$/.exec(match[1].trim());
@@ -90,7 +98,9 @@ function scanClientUses(root = REPO_ROOT) {
   const found = [];
   eachSource(root, (file, lines) => {
     lines.forEach((text, index) => {
-      if (isComment(text)) return;
+      if (isComment(text)) {
+        return;
+      }
       for (const match of text.matchAll(/\bsendMail\b/g)) {
         const before = text.slice(0, match.index);
         const after = text.slice(match.index + match[0].length);
@@ -135,7 +145,9 @@ function checkSenders(manifest = loadManifest(), root = REPO_ROOT) {
         `${site.file}:${site.line}: sends "${site.template}", but the file is not in that template's senders`,
       );
     }
-    if (!sentBy.has(site.template)) sentBy.set(site.template, new Set());
+    if (!sentBy.has(site.template)) {
+      sentBy.set(site.template, new Set());
+    }
     sentBy.get(site.template).add(site.file);
   }
 
@@ -160,7 +172,9 @@ function checkSenders(manifest = loadManifest(), root = REPO_ROOT) {
 if (require.main === module) {
   const { sites, problems } = checkSenders();
   if (problems.length > 0) {
-    for (const problem of problems) console.log(`FAIL: ${problem}`);
+    for (const problem of problems) {
+      console.log(`FAIL: ${problem}`);
+    }
     process.exit(1);
   }
   console.log(

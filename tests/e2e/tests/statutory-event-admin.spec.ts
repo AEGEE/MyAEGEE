@@ -6,8 +6,7 @@ import path from "node:path";
 
 import type { Page } from "@playwright/test";
 
-import type { Envelope } from "../support/api.ts";
-import { test, expect, loginInBrowser } from "../support/api.ts";
+import { test, expect, loginInBrowser, type Envelope } from "../support/api.ts";
 import { serviceEnv } from "../support/constants.ts";
 import { ONE_PIXEL_PNG } from "../support/core-data.ts";
 
@@ -47,11 +46,11 @@ test.describe("statutory event administration", () => {
     test.slow();
     const suffix = Math.random()
       .toString(36)
-      .replace(/[^a-z]/g, "")
+      .replaceAll(/[^a-z]/g, "")
       .slice(0, 8);
     const name = `Agora Flow ${suffix}`;
     const slug = `agora-flow-${suffix}`;
-    const antenna = (await api.me("member")).bodies[0];
+    const [antenna] = (await api.me("member")).bodies;
 
     await loginInBrowser(page, api, "admin");
     await page.goto("/statutory");

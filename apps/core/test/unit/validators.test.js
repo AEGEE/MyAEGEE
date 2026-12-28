@@ -13,7 +13,7 @@ describe("Validators", () => {
   ])("%s", (name, validator) => {
     test("should accept null and undefined, which are for `allowNull` to judge", () => {
       expect(() => validator(null)).not.toThrow();
-      expect(() => validator(undefined)).not.toThrow();
+      expect(() => validator()).not.toThrow();
     });
   });
 
@@ -59,7 +59,7 @@ describe("Validators", () => {
       ["a text that is not a date", "tomorrow"],
       ["a date that is not written as ISO 8601", "29.02.2020"],
       ["an empty text", ""],
-      ["a number", 1582977600000],
+      ["a number", 1_582_977_600_000],
       ["an object", {}],
     ])("should refuse %s with the given message", (description, value) => {
       expect(() => isDate(value)).toThrow(new Error(MESSAGE));
@@ -142,8 +142,8 @@ describe("Validators", () => {
 
       const { isShortEnough } = model.rawAttributes.name.validate;
       expect(() => isShortEnough(null)).not.toThrow();
-      expect(() => isShortEnough(undefined)).not.toThrow();
-      expect(() => isShortEnough(12345)).not.toThrow();
+      expect(() => isShortEnough()).not.toThrow();
+      expect(() => isShortEnough(12_345)).not.toThrow();
       expect(() => isShortEnough(["a", "b", "c"])).not.toThrow();
     });
 
@@ -202,7 +202,7 @@ describe("Validators", () => {
     test("should have been applied to the models of the service", async () => {
       const user = User.build({ first_name: "a".repeat(256) });
 
-      const err = await user.validate({ fields: ["first_name"] }).catch((e) => e);
+      const err = await user.validate({ fields: ["first_name"] }).catch((error) => error);
 
       expect(err).toBeInstanceOf(Sequelize.ValidationError);
       expect(err.errors.map((item) => item.message)).toEqual([

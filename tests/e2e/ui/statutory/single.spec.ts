@@ -450,7 +450,7 @@ test.describe("statutory event page", () => {
     );
     await picture;
     expect(
-      await page.evaluate(() => (window as unknown as { __xss?: number }).__xss),
+      await page.evaluate(() => (globalThis as unknown as { __xss?: number }).__xss),
     ).toBeUndefined();
   });
 

@@ -114,14 +114,14 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[2];
+    const plenaryDetailsSheet = data.at(2);
     expect(plenaryDetailsSheet.name).toEqual("1 - Test plenary");
 
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData[0][1]).toEqual(plenary.name); // B1
     expect(plenarySheetData[1][1]).toEqual(moment(plenary.starts).format("YYYY-MM-DD HH:mm:ss")); // B2
     expect(plenarySheetData[2][1]).toEqual(moment(plenary.ends).format("YYYY-MM-DD HH:mm:ss")); // B3
-    expect(plenarySheetData[3][1]).toEqual((3600.0).toFixed(2)); // B4
+    expect(plenarySheetData[3][1]).toEqual((3600).toFixed(2)); // B4
   });
 
   test("should return right attendances details for plenary", async () => {
@@ -181,7 +181,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[2];
+    const plenaryDetailsSheet = data.at(2);
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(9); // 4 plenary details, empty line, headers, 3 attendances
 
@@ -191,7 +191,7 @@ describe("Plenaries exports", () => {
     expect(plenarySheetData[6][4]).toEqual(
       moment(firstAttendance.ends).format("YYYY-MM-DD HH:mm:ss"),
     );
-    expect(plenarySheetData[6][5]).toEqual((60.0).toFixed(2)); // only 60 seconds tracked
+    expect(plenarySheetData[6][5]).toEqual((60).toFixed(2)); // only 60 seconds tracked
     expect(plenarySheetData[6][6]).toEqual(((60 / 3600) * 100).toFixed(2) + "%");
 
     expect(plenarySheetData[7][3]).toEqual(
@@ -200,7 +200,7 @@ describe("Plenaries exports", () => {
     expect(plenarySheetData[7][4]).toEqual(
       moment(secondAttendance.ends).format("YYYY-MM-DD HH:mm:ss"),
     );
-    expect(plenarySheetData[7][5]).toEqual((120.0).toFixed(2)); // all 2 minutes tracked
+    expect(plenarySheetData[7][5]).toEqual((120).toFixed(2)); // all 2 minutes tracked
     expect(plenarySheetData[7][6]).toEqual(((120 / 3600) * 100).toFixed(2) + "%");
 
     expect(plenarySheetData[8][3]).toEqual(
@@ -209,7 +209,7 @@ describe("Plenaries exports", () => {
     expect(plenarySheetData[8][4]).toEqual(
       moment(thirdAttendance.ends).format("YYYY-MM-DD HH:mm:ss"),
     );
-    expect(plenarySheetData[8][5]).toEqual((60.0).toFixed(2)); // 60 seconds tracked
+    expect(plenarySheetData[8][5]).toEqual((60).toFixed(2)); // 60 seconds tracked
     expect(plenarySheetData[8][6]).toEqual(((60 / 3600) * 100).toFixed(2) + "%");
   });
 
@@ -250,7 +250,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[2];
+    const plenaryDetailsSheet = data.at(2);
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(7); // 4 plenary details, empty line, headers, 1 attendance
 
@@ -297,7 +297,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[2];
+    const plenaryDetailsSheet = data.at(2);
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(7); // 4 plenary details, empty line, headers, 1 attendance
 
@@ -386,17 +386,17 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[0];
+    const [plenaryDetailsSheet] = data;
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(2); // headers + 1 application
 
-    const firstApplicationSheet = plenarySheetData[1];
+    const [, firstApplicationSheet] = plenarySheetData;
     expect(firstApplicationSheet.length).toEqual(6); // application ID, first/last name, body name, plenary seconds, total, avg
 
     expect(firstApplicationSheet[0]).toEqual(application.id);
     expect(firstApplicationSheet[1]).toEqual(application.first_name + " " + application.last_name);
     expect(firstApplicationSheet[2]).toEqual(application.body_name);
-    expect(firstApplicationSheet[3]).toEqual((300.0).toFixed(2)); // 5 minutes
+    expect(firstApplicationSheet[3]).toEqual((300).toFixed(2)); // 5 minutes
     expect(firstApplicationSheet[4]).toEqual(((300 / 3600) * 100).toFixed(2) + "%"); // same in percents
     expect(firstApplicationSheet[5]).toEqual(((300 / 3600) * 100).toFixed(2) + "%"); // the avg for single plenary should be the same
   });
@@ -469,19 +469,19 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(5); // 1 general + + 1 bodies + 3 plenaries
 
-    const plenaryDetailsSheet = data[0];
+    const [plenaryDetailsSheet] = data;
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(2); // headers + 1 application
 
-    const firstApplicationSheet = plenarySheetData[1];
+    const [, firstApplicationSheet] = plenarySheetData;
     expect(firstApplicationSheet.length).toEqual(10); // application ID, first/last name, body name, 3 plenary seconds, 3 plenary total, avg
 
     expect(firstApplicationSheet[0]).toEqual(application.id);
     expect(firstApplicationSheet[1]).toEqual(application.first_name + " " + application.last_name);
     expect(firstApplicationSheet[2]).toEqual(application.body_name);
-    expect(firstApplicationSheet[3]).toEqual((3600.0).toFixed(2)); // first plenary in seconds
-    expect(firstApplicationSheet[4]).toEqual((3600.0).toFixed(2)); // second plenary in seconds
-    expect(firstApplicationSheet[5]).toEqual((0.0).toFixed(2)); // third plenary in seconds
+    expect(firstApplicationSheet[3]).toEqual((3600).toFixed(2)); // first plenary in seconds
+    expect(firstApplicationSheet[4]).toEqual((3600).toFixed(2)); // second plenary in seconds
+    expect(firstApplicationSheet[5]).toEqual((0).toFixed(2)); // third plenary in seconds
     expect(firstApplicationSheet[6]).toEqual("100.00%"); // first plenary in percents
     expect(firstApplicationSheet[7]).toEqual("100.00%"); // second plenary in percents
     expect(firstApplicationSheet[8]).toEqual("0.00%"); // third plenary in percents
@@ -591,7 +591,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(5); // 1 general + + 1 bodies + 3 plenaries
 
-    const bodiesSheets = data[1];
+    const [, bodiesSheets] = data;
     const bodiesSheetsData = bodiesSheets.data;
 
     // finding the row with the body
@@ -605,9 +605,9 @@ describe("Plenaries exports", () => {
     expect(row[3]).toEqual(regularUser.bodies[0].type);
     expect(row[4]).toEqual(3); // 3 delegates
     expect(row[5]).toEqual((33.33).toFixed(2) + "%"); // avg% for all
-    expect(row[6]).toEqual((100.0).toFixed(2) + "%"); // avg% for 1st delegate (100%)
-    expect(row[7]).toEqual((0.0).toFixed(2) + "%"); // avg% for 2st delegate (0%)
-    expect(row[8]).toEqual((0.0).toFixed(2) + "%"); // avg% for 3st delegate (0%)
+    expect(row[6]).toEqual((100).toFixed(2) + "%"); // avg% for 1st delegate (100%)
+    expect(row[7]).toEqual((0).toFixed(2) + "%"); // avg% for 2st delegate (0%)
+    expect(row[8]).toEqual((0).toFixed(2) + "%"); // avg% for 3st delegate (0%)
   });
 
   test("should count unfinished attendances as 0 for bodies", async () => {
@@ -654,8 +654,8 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     const row = data[1].data.find((r) => r[2] === regularUser.bodies[0].name);
     expect(row).toBeTruthy();
-    expect(row[5]).toEqual((0.0).toFixed(2) + "%"); // avg% for all
-    expect(row[6]).toEqual((0.0).toFixed(2) + "%"); // avg% for the delegate
+    expect(row[5]).toEqual((0).toFixed(2) + "%"); // avg% for all
+    expect(row[6]).toEqual((0).toFixed(2) + "%"); // avg% for the delegate
   });
 
   test("should not display non A/CAs on bodies stats", async () => {
@@ -673,7 +673,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(2); // 1 general + 1 bodies
 
-    const bodiesSheets = data[1];
+    const [, bodiesSheets] = data;
     const bodiesSheetsData = bodiesSheets.data;
 
     // finding the row with the body
@@ -696,7 +696,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(2); // 1 general + 1 bodies
 
-    const bodiesSheets = data[1];
+    const [, bodiesSheets] = data;
     const bodiesSheetsData = bodiesSheets.data;
 
     // finding the row with the body
@@ -710,7 +710,7 @@ describe("Plenaries exports", () => {
     expect(row[2]).toEqual(regularUser.bodies[0].name);
     expect(row[3]).toEqual(regularUser.bodies[0].type);
     expect(row[4]).toEqual(0); // 3 delegates
-    expect(row[5]).toEqual((0.0).toFixed(2) + "%"); // avg% for all
+    expect(row[5]).toEqual((0).toFixed(2) + "%"); // avg% for all
   });
 
   describe("envoys and events without plenaries", () => {
@@ -964,7 +964,7 @@ describe("Plenaries exports", () => {
     // A plenary on a fixed day, two hours long.
     const STARTS = new Date("2030-03-01T10:00:00.000Z");
     const ENDS = new Date("2030-03-01T12:00:00.000Z");
-    const body = regularUser.bodies[0];
+    const [body] = regularUser.bodies;
     let event;
 
     beforeEach(async () => {

@@ -29,10 +29,10 @@ describe("Text fields of the models", () => {
       .map(([field, attribute]) => ({
         name: `${model.name}.${field}`,
         column: `${model.getTableName()}.${attribute.field || field}`,
-        // eslint-disable-next-line no-underscore-dangle
         expected:
           attribute.type instanceof Sequelize.STRING
-            ? `character varying(${attribute.type._length})`
+            ? // oxlint-disable-next-line no-underscore-dangle
+              `character varying(${attribute.type._length})`
             : "text",
       })),
   );

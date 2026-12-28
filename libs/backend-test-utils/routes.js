@@ -19,20 +19,22 @@ function instrumentExpress(express) {
   proto.use = function use(...args) {
     // Router#use([path], ...handlers): the first argument is a path unless it is a
     // function or a (nested) array that starts with one, as in Express itself.
-    let first = args[0];
-    while (Array.isArray(first) && first.length) [first] = first;
+    let [first] = args;
+    while (Array.isArray(first) && first.length > 0) {
+      [first] = first;
+    }
     const hasPath = typeof first !== "function";
     const mountPath = hasPath ? args[0] : "/";
     const handlers = args
       .slice(hasPath ? 1 : 0)
       .flat(Infinity)
       .filter((a) => typeof a === "function");
-    (this.recordedMounts = this.recordedMounts || []).push({ mountPath, handlers });
+    (this.recordedMounts ||= []).push({ mountPath, handlers });
     return originalUse.apply(this, args);
   };
   proto.route = function route(routePath) {
     const result = originalRoute.call(this, routePath);
-    (this.recordedRoutes = this.recordedRoutes || []).push({ routePath, route: result });
+    (this.recordedRoutes ||= []).push({ routePath, route: result });
     return result;
   };
 
@@ -43,7 +45,7 @@ function instrumentExpress(express) {
 }
 
 function join(prefix, suffix) {
-  const joined = (prefix + "/" + suffix).replace(/\/+/g, "/");
+  const joined = (prefix + "/" + suffix).replaceAll(/\/+/g, "/");
   return joined.length > 1 ? joined.replace(/\/$/, "") : joined;
 }
 
@@ -53,7 +55,7 @@ function toOpenApiPath(expressPath) {
       `Route ${String(expressPath)} uses Express pattern syntax; extend toOpenApiPath() in routes.js`,
     );
   }
-  return expressPath.replace(/:(\w+)/g, "{$1}");
+  return expressPath.replaceAll(/:(\w+)/g, "{$1}");
 }
 
 // A sub-application: app.use(path, subApp) mounts a wrapper named mounted_app, and
@@ -72,7 +74,7 @@ function isRouter(handler) {
 function collect(router, prefix, out) {
   for (const { routePath, route } of router.recordedRoutes || []) {
     if (typeof routePath !== "string") {
-      throw new Error(
+      throw new TypeError(
         `A route under ${prefix || "/"} is registered with ${Array.isArray(routePath) ? "an array of paths" : "a regular expression"} ` +
           `(${String(routePath)}): routes.js cannot list it; register each path as a string`,
       );
@@ -97,7 +99,7 @@ function collect(router, prefix, out) {
   );
   for (const { mountPath, handlers } of mounts) {
     if (typeof mountPath !== "string") {
-      throw new Error(
+      throw new TypeError(
         `use() at ${prefix} with ${Array.isArray(mountPath) ? "an array of paths" : `a ${typeof mountPath} path`} ` +
           `(${String(mountPath)}): routes.js cannot list its routes; mount each path with its own use() call`,
       );
@@ -135,7 +137,9 @@ function collect(router, prefix, out) {
 
 // app: the express() instance that lib/server.js exports as `server`.
 function listExpressRoutes(app) {
-  if (!app || !app.router) throw new Error("listExpressRoutes needs an Express 5 app");
+  if (!app || !app.router) {
+    throw new Error("listExpressRoutes needs an Express 5 app");
+  }
   if (!app.router.recordedRoutes && !app.router.recordedMounts) {
     throw new Error(
       "No routes were recorded: load lib/server.js after instrumentExpress(express), " +
@@ -149,7 +153,9 @@ function listSpecOperations(spec) {
   const out = [];
   for (const [template, item] of Object.entries(spec.paths || {})) {
     for (const method of SPEC_METHODS) {
-      if (item[method]) out.push(`${method.toUpperCase()} ${template}`);
+      if (item[method]) {
+        out.push(`${method.toUpperCase()} ${template}`);
+      }
     }
   }
   return out.sort();
@@ -166,8 +172,11 @@ function listOperations(spec) {
       if (op) {
         const security = op.security || globalSecurity;
         let auth = "required";
-        if (security.length === 0) auth = "none";
-        else if (security.some((s) => Object.keys(s).length === 0)) auth = "optional";
+        if (security.length === 0) {
+          auth = "none";
+        } else if (security.some((s) => Object.keys(s).length === 0)) {
+          auth = "optional";
+        }
         out.push({
           method: method.toUpperCase(),
           template,

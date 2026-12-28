@@ -23,7 +23,9 @@ const NOW = Date.parse(FIXED_NOW);
 const eventsMenu = async (page: Page, layout: Layout) => {
   const menu = await openMenu(page, layout);
   const listing = menu.getByRole("button", { name: "Events listing" });
-  if ((await listing.getAttribute("aria-expanded")) !== "true") await listing.click();
+  if ((await listing.getAttribute("aria-expanded")) !== "true") {
+    await listing.click();
+  }
   return menu;
 };
 const PICTURE = {
@@ -519,10 +521,12 @@ test.describe("events list", () => {
 
   test("typing again drops the earlier search", async ({ page, api }) => {
     api.on("GET events /", ({ query }) => {
-      if (query.get("search") === "w")
+      if (query.get("search") === "w") {
         return { json: ok([eventSummary({ name: "Wrong Result" })]), delayMs: 1500 };
-      if (query.get("search") === "wi")
+      }
+      if (query.get("search") === "wi") {
         return { json: ok([eventSummary({ name: "Winter School" })]) };
+      }
       return { json: ok([]) };
     });
     await page.goto("/events");

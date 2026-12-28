@@ -52,7 +52,7 @@ describe("Circle add permission", () => {
       path: "/circles/" + circle.id + "/permissions",
       method: "POST",
       headers: { "X-Auth-Token": token.value },
-      body: { permission_id: 2147483647 },
+      body: { permission_id: 2_147_483_647 },
     });
 
     expect(res.statusCode).toEqual(404);

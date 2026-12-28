@@ -34,6 +34,7 @@ jobs:
       # Deliberately uncached: exercise installation on a fresh Windows checkout.
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
+      - run: pnpm run format:check
       - run: pnpm run openapi:check
       - name: Parse the launcher with Windows PowerShell 5.1
         shell: powershell

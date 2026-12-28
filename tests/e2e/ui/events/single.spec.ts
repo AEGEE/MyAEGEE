@@ -1,6 +1,7 @@
 // Event page (/events/:id): the facts about an event and what the viewer can do with it.
 import type { Page } from "@playwright/test";
 
+import type { ApiMock } from "../support/api-mock.ts";
 import { FIXED_NOW, forbidden, iso, notFound, ok } from "../support/factories/base.ts";
 import {
   eqacPermissions,
@@ -35,7 +36,7 @@ const fact = (page: Page, label: string | RegExp) =>
     .getByRole("cell");
 
 const showEvent = (
-  api: import("../support/api-mock.ts").ApiMock,
+  api: ApiMock,
   data: Event,
   permissions: EventPermissions = eventPermissions(),
 ) => {
@@ -278,7 +279,7 @@ test.describe("event page", () => {
       ),
     }));
     api.on("PUT events /single/:id/status", ({ body }) => {
-      status = (body as { status: Event["status"] }).status;
+      ({ status } = body as { status: Event["status"] });
       return { json: STATUS_CHANGED };
     });
     await page.goto("/events/draft-1");
@@ -338,7 +339,7 @@ test.describe("event page", () => {
       }),
     }));
     api.on("PUT events /single/:id/status", ({ body }) => {
-      status = (body as { status: Event["status"] }).status;
+      ({ status } = body as { status: Event["status"] });
       return { json: STATUS_CHANGED };
     });
     await page.goto("/events/nwm-1");
@@ -378,7 +379,7 @@ test.describe("event page", () => {
       }),
     }));
     api.on("PUT events /single/:id/status", ({ body }) => {
-      status = (body as { status: Event["status"] }).status;
+      ({ status } = body as { status: Event["status"] });
       return { json: STATUS_CHANGED };
     });
     await page.goto("/events/nwm-1");

@@ -7,8 +7,7 @@ import path from "node:path";
 
 import type { Page } from "@playwright/test";
 
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus, loginInBrowser } from "../support/api.ts";
+import { test, expect, expectStatus, loginInBrowser, type Envelope } from "../support/api.ts";
 import { serviceEnv } from "../support/constants.ts";
 import { grantPermission } from "../support/core-data.ts";
 import { completeProfile } from "../support/statutory-applications-data.ts";

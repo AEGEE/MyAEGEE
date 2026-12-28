@@ -253,13 +253,15 @@ test.describe("statutory events list", () => {
     api,
   }) => {
     api.on("GET statutory /", ({ query }) => {
-      if (query.get("search") === "spr")
+      if (query.get("search") === "spr") {
         return {
           json: ok([statutoryEventSummary({ id: 1, name: "Agora Spring" })]),
           delayMs: 1500,
         };
-      if (query.get("search") === "aut")
+      }
+      if (query.get("search") === "aut") {
         return { json: ok([statutoryEventSummary({ id: 2, name: "EPM Autumn", type: "epm" })]) };
+      }
       return { json: ok([]) };
     });
 
@@ -350,7 +352,7 @@ test.describe("statutory events list", () => {
     await expect(card.getByRole("img")).not.toHaveAttribute("onerror");
     await picture;
     expect(
-      await page.evaluate(() => (window as unknown as { __xss?: number }).__xss),
+      await page.evaluate(() => (globalThis as unknown as { __xss?: number }).__xss),
     ).toBeUndefined();
   });
 });
@@ -368,7 +370,9 @@ test.describe("statutory events menu", () => {
     const menu = await openMenu(page, layout);
     await expect(menu.getByText("Statutory events", { exact: true })).toBeVisible();
     const listing = menu.getByRole("button", { name: "Statutory listing" });
-    if ((await listing.getAttribute("aria-expanded")) !== "true") await listing.click();
+    if ((await listing.getAttribute("aria-expanded")) !== "true") {
+      await listing.click();
+    }
     await expect(listing).toHaveAttribute("aria-expanded", "true");
     await expect(menu.getByRole("link", { name: "All statutory events" })).toHaveAttribute(
       "href",
@@ -411,7 +415,9 @@ test.describe("statutory events menu", () => {
 
       const menu = await openMenu(page, layout);
       const listing = menu.getByRole("button", { name: "Statutory listing" });
-      if ((await listing.getAttribute("aria-expanded")) !== "true") await listing.click();
+      if ((await listing.getAttribute("aria-expanded")) !== "true") {
+        await listing.click();
+      }
       await expect(menu.getByRole("link", { name: "Create event" })).toHaveAttribute(
         "href",
         "/statutory/new",

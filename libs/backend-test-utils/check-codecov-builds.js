@@ -28,16 +28,13 @@ const REPO_ROOT = path.join(__dirname, "..", "..");
 
 function uploadStep(job) {
   for (const step of job.steps || []) {
-    if (step === "codecov/upload") return {};
-    if (
-      step &&
-      typeof step === "object" &&
-      Object.prototype.hasOwnProperty.call(step, "codecov/upload")
-    ) {
+    if (step === "codecov/upload") {
+      return {};
+    }
+    if (step && typeof step === "object" && Object.hasOwn(step, "codecov/upload")) {
       return step["codecov/upload"] || {};
     }
   }
-  return undefined;
 }
 
 // The orb's `flags` parameter: a comma-separated string.
@@ -54,31 +51,30 @@ function listUploads(circle) {
   const jobs = circle.jobs || {};
   const uploads = [];
   for (const [workflowName, workflow] of Object.entries(circle.workflows || {})) {
-    if (workflow && typeof workflow === "object" && !workflow.triggers) {
-      for (const entry of workflow.jobs || []) {
-        const name = typeof entry === "string" ? entry : Object.keys(entry)[0];
-        const settings = typeof entry === "string" ? {} : entry[name] || {};
-        const jobName = settings.name || name;
-        const job = jobs[name];
-        const step = job && uploadStep(job);
-        const onlyBranches =
-          settings.filters && settings.filters.branches && settings.filters.branches.only;
-        if (step && !onlyBranches) {
-          const parallelism = job.parallelism === undefined ? 1 : job.parallelism;
-          if (!Number.isInteger(parallelism) || parallelism < 1) {
-            throw new Error(
-              `Job ${name}: parallelism ${JSON.stringify(parallelism)} is not a number this check can count`,
-            );
-          }
-          const requires = Array.isArray(settings.requires) ? settings.requires : [];
-          uploads.push({
-            job: jobName,
-            workflow: workflowName,
-            parallelism,
-            waitedFor: requires.length === 0,
-            flags: flagsOf(step),
-          });
+    const runsOnPush = workflow && typeof workflow === "object" && !workflow.triggers;
+    for (const entry of (runsOnPush && workflow.jobs) || []) {
+      const name = typeof entry === "string" ? entry : Object.keys(entry)[0];
+      const settings = typeof entry === "string" ? {} : entry[name] || {};
+      const jobName = settings.name || name;
+      const job = jobs[name];
+      const step = job && uploadStep(job);
+      const onlyBranches =
+        settings.filters && settings.filters.branches && settings.filters.branches.only;
+      if (step && !onlyBranches) {
+        const parallelism = job.parallelism === undefined ? 1 : job.parallelism;
+        if (!Number.isInteger(parallelism) || parallelism < 1) {
+          throw new Error(
+            `Job ${name}: parallelism ${JSON.stringify(parallelism)} is not a number this check can count`,
+          );
         }
+        const requires = Array.isArray(settings.requires) ? settings.requires : [];
+        uploads.push({
+          job: jobName,
+          workflow: workflowName,
+          parallelism,
+          waitedFor: requires.length === 0,
+          flags: flagsOf(step),
+        });
       }
     }
   }
@@ -90,10 +86,14 @@ function listUploads(circle) {
 // entry that sets `carryforward`, then `flag_management.default_rules.carryforward`.
 function carriesForward(codecov, flag) {
   const legacy = codecov && codecov.flags && codecov.flags[flag];
-  if (legacy) return legacy.carryforward === true;
+  if (legacy) {
+    return legacy.carryforward === true;
+  }
   const management = (codecov && codecov.flag_management) || {};
   const individual = (management.individual_flags || []).find((f) => f && f.name === flag);
-  if (individual && typeof individual.carryforward === "boolean") return individual.carryforward;
+  if (individual && typeof individual.carryforward === "boolean") {
+    return individual.carryforward;
+  }
   return Boolean(management.default_rules && management.default_rules.carryforward === true);
 }
 
@@ -108,7 +108,7 @@ function problemsOf(uploads, codecov) {
     }
     if (!u.waitedFor && (u.flags.length === 0 || carried.length < u.flags.length)) {
       problems.push(
-        `${u.job} (workflow ${u.workflow}) runs only when the jobs it requires passed, so its upload needs a flag with carryforward: true in codecov.yml (flag_management.individual_flags)${u.flags.length ? `; ${u.flags.filter((f) => !carried.includes(f)).join(", ")} has none` : ", and it has no flag"}.`,
+        `${u.job} (workflow ${u.workflow}) runs only when the jobs it requires passed, so its upload needs a flag with carryforward: true in codecov.yml (flag_management.individual_flags)${u.flags.length > 0 ? `; ${u.flags.filter((f) => !carried.includes(f)).join(", ")} has none` : ", and it has no flag"}.`,
       );
     }
   }
@@ -148,8 +148,9 @@ if (require.main === module) {
     YAML.parse(fs.readFileSync(circlePath, "utf8")),
     YAML.parse(fs.readFileSync(codecovPath, "utf8")),
   );
-  for (const u of result.uploads)
+  for (const u of result.uploads) {
     console.log(`  ${u.job} (workflow ${u.workflow}): ${u.parallelism}`);
+  }
   for (const u of result.carried) {
     console.log(
       `  ${u.job} (workflow ${u.workflow}): ${u.parallelism}, flag ${u.flags.join(", ") || "(none)"}: runs only when the jobs it requires passed, carried forward when it does not`,
@@ -159,14 +160,17 @@ if (require.main === module) {
     console.log(`ok: after_n_builds is ${result.expected}, one per upload above`);
     process.exit(0);
   }
-  for (const problem of result.problems) console.log(`FAIL: ${problem}`);
+  for (const problem of result.problems) {
+    console.log(`FAIL: ${problem}`);
+  }
   for (const [key, value] of result.mismatches) {
     console.log(`FAIL: ${key} is ${value}, expected ${result.expected}`);
   }
-  if (result.mismatches.length)
+  if (result.mismatches.length > 0) {
     console.log(
       "Set both after_n_builds in codecov.yml to the expected value (docs/testing/coverage.md).",
     );
+  }
   process.exit(1);
 }
 

@@ -18,8 +18,8 @@ function isOneOf(values, msg) {
 }
 
 // The range of a Postgres INTEGER.
-const INTEGER_MIN = -2147483648;
-const INTEGER_MAX = 2147483647;
+const INTEGER_MIN = -2_147_483_648;
+const INTEGER_MAX = 2_147_483_647;
 
 // A whole number within the range of a Postgres INTEGER column. Forms send numbers as text,
 // so a string of digits counts too. Sequelize's own isInt reads String(value), which an
@@ -82,9 +82,7 @@ function pickKeys(value, keys) {
   }
 
   return Object.fromEntries(
-    keys
-      .filter((key) => Object.prototype.hasOwnProperty.call(value, key))
-      .map((key) => [key, value[key]]),
+    keys.filter((key) => Object.hasOwn(value, key)).map((key) => [key, value[key]]),
   );
 }
 
@@ -105,7 +103,7 @@ function listOfKeysSetter(field, keys) {
 // 308 digits are what the API still reads back as a number (DECIMAL.parse is parseFloat, and a
 // larger value became Infinity, sent as null). The events service has the same rule.
 const DECIMAL_DIGITS_MAX = 308;
-const DECIMAL_SCALE_MAX = 16383;
+const DECIMAL_SCALE_MAX = 16_383;
 
 // A decimal number as text: digits with an optional sign, decimal point and exponent (.5, +5,
 // 2.50, 1e2, 1E-2; not 5., 1,5, NaN or Infinity). The groups: the digits of a number without a
@@ -151,8 +149,8 @@ const isDateText = (value) =>
 // Whole milliseconds since 1970 (what Date.getTime() gives) within the years 0001-9999, from
 // 0001-01-01T00:00:00.000Z to 9999-12-31T23:59:59.999Z. Postgres has no year 0000 (it refuses
 // one with a 500), and larger numbers, fractions, NaN and Infinity are not dates a client means.
-const DATE_MS_MIN = -62135596800000;
-const DATE_MS_MAX = 253402300799999;
+const DATE_MS_MIN = -62_135_596_800_000;
+const DATE_MS_MAX = 253_402_300_799_999;
 const isDateMs = (value) => Number.isInteger(value) && value >= DATE_MS_MIN && value <= DATE_MS_MAX;
 
 // The setter of a DATE column. Sequelize turns any value of a DATE column into a Date before

@@ -9,7 +9,7 @@ function isWebLink(value) {
   let url = null;
   try {
     url = typeof value === "string" && new URL(value);
-  } catch (err) {
+  } catch {
     // Not a URL, handled below.
   }
 

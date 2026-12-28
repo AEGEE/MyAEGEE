@@ -185,7 +185,7 @@ describe("Seasons", () => {
     test("should return 422 if the year is beyond the database integer range", async () => {
       mock.mockAll(managerMocks);
 
-      const res = await call("POST", "/seasons", { ...body, year: 99999999999 });
+      const res = await call("POST", "/seasons", { ...body, year: 99_999_999_999 });
 
       expect(res.statusCode).toEqual(422);
       expect(res.body.errors.year).toEqual(["Season year should be a valid year."]);

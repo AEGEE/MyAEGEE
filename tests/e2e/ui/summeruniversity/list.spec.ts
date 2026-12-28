@@ -450,7 +450,9 @@ test.describe("Summer University list", () => {
     api.json("GET summeruniversity /seasons", ok([]));
     api.on("GET summeruniversity /", ({ query }) => {
       const offset = Number(query.get("offset"));
-      if (query.get("search") === "nothing") return { json: ok([]) };
+      if (query.get("search") === "nothing") {
+        return { json: ok([]) };
+      }
       const count = offset === 0 ? 30 : 2;
       return {
         json: ok(
@@ -531,7 +533,7 @@ test.describe("Summer University list", () => {
 
   test("typing on drops the answer to the earlier search", async ({ page, api }) => {
     api.json("GET summeruniversity /seasons", ok([]));
-    let release: () => void = () => undefined;
+    let release: () => void = () => {};
     const later = new Promise<void>((resolve) => {
       release = resolve;
     });
@@ -685,7 +687,9 @@ test.describe("Summer University list", () => {
       let calls = 0;
       api.on("GET core /my_permissions", async () => {
         calls += 1;
-        if (calls !== 2) return { json: ok(myPermissions) };
+        if (calls !== 2) {
+          return { json: ok(myPermissions) };
+        }
         await permissions.released;
         return { status: 500, json: { success: false, message: DATABASE_DOWN } };
       });

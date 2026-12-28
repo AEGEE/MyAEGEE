@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 const moment = require("moment");
 
 const { startServer, stopServer } = require("../../lib/server");
@@ -105,7 +105,7 @@ describe("Board creation", () => {
 
   test("should store only the board fields of the request", async () => {
     const board = generator.generateBoard({
-      id: 999999,
+      id: 999_999,
       start_date: moment().add(1, "week").format("YYYY-MM-DD"),
       new_board_email_sent_at: "2020-01-01T00:00:00.000Z",
       created_at: "2020-01-01T00:00:00.000Z",
@@ -119,7 +119,7 @@ describe("Board creation", () => {
     });
 
     expect(res.statusCode).toEqual(200);
-    expect(res.body.data.id).not.toEqual(999999);
+    expect(res.body.data.id).not.toEqual(999_999);
     expect(res.body.data.new_board_email_sent_at).toEqual(null);
     expect(res.body.data.created_at).not.toEqual("2020-01-01T00:00:00.000Z");
   });
@@ -731,7 +731,7 @@ describe("Board creation", () => {
       expect(board).not.toBeNull();
 
       expect(netcomMailErrors()).toHaveLength(1);
-      const [logged] = netcomMailErrors()[0];
+      const [[logged]] = netcomMailErrors();
       expect(Object.keys(logged).sort()).toEqual(["board_id", "err"]);
       expect(logged.board_id).toEqual(board.id);
       expect(logged.err.message).toEqual("Unsuccessful response from mailer (status 500)");

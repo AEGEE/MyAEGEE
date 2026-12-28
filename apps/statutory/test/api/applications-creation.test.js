@@ -354,7 +354,7 @@ describe("Applications creation", () => {
       event,
     );
 
-    application.id = 123456;
+    application.id = 123_456;
     application.event_id = otherEvent.id;
     application.user_id = regularUser.id + 1000;
     application.body_name = "Some other body name";
@@ -544,7 +544,7 @@ describe("Applications creation", () => {
     expect(res.body.errors).toHaveProperty("answers");
   });
 
-  test("should return 422 if the select answer is not in values", async () => {
+  test("should return 422 if the checkbox answer is not a boolean", async () => {
     mock.mockAll({ mainPermissions: { noPermissions: true } });
 
     const event = await generator.createEvent({
@@ -737,7 +737,7 @@ describe("Applications creation", () => {
     expect.assertions(1);
     try {
       await applicationPromise;
-    } catch (err) {
+    } catch {
       expect(1).toEqual(1);
     }
   });
@@ -1562,7 +1562,7 @@ describe("Applications creation", () => {
 
     test.each([
       ["a decimal number", 1.5],
-      ["a number above the largest the column holds", 2147483648],
+      ["a number above the largest the column holds", 2_147_483_648],
     ])("should return 422 if number_of_events_visited is %s", async (description, value) => {
       const event = await createOpenEvent();
 

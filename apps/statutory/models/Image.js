@@ -1,5 +1,5 @@
-const path = require("path");
-const fs = require("fs");
+const path = require("node:path");
+const fs = require("node:fs");
 
 const { Sequelize, sequelize } = require("../lib/sequelize");
 const logger = require("../lib/logger");
@@ -57,8 +57,8 @@ Image.afterDestroy(async (image) => {
   const fileName = path.join(image.file_folder, image.file_name);
   try {
     await fs.promises.unlink(fileName);
-  } catch (err) {
-    logger.warn({ err }, `Could not remove file ${fileName} when deleting image`);
+  } catch (error) {
+    logger.warn({ err: error }, `Could not remove file ${fileName} when deleting image`);
   }
 });
 
