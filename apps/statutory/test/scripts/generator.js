@@ -276,21 +276,22 @@ exports.generateMembersListMember = (options = {}) => {
     return options;
 };
 
+// The limits are never 0: that refuses every participant, so a test has to ask for it.
 exports.generatePaxLimit = (options = {}) => {
     if (notSet(options.body_id)) {
         options.body_id = nextBodyId();
     }
     if (notSet(options.delegate)) {
-        options.delegate = faker.number.int(100);
+        options.delegate = faker.number.int({ min: 1, max: 100 });
     }
     if (notSet(options.visitor)) {
-        options.visitor = faker.number.int(100);
+        options.visitor = faker.number.int({ min: 1, max: 100 });
     }
     if (notSet(options.observer)) {
-        options.observer = faker.number.int(100);
+        options.observer = faker.number.int({ min: 1, max: 100 });
     }
     if (notSet(options.envoy)) {
-        options.envoy = faker.number.int(100);
+        options.envoy = faker.number.int({ min: 1, max: 100 });
     }
     if (notSet(options.event_type)) {
         options.event_type = faker.helpers.arrayElement(['agora', 'epm']);
