@@ -34,8 +34,15 @@ try {
     process.exit(1);
 }
 
+// When the registry fails, pnpm prints an object with only an `error`. Without this
+// check that would look like a clean audit.
+if (report.error || typeof report.advisories !== 'object' || report.advisories === null) {
+    console.error(`pnpm audit failed: ${report.error ? report.error.message || report.error.code : 'no advisories in its answer'}`);
+    process.exit(1);
+}
+
 const matches = [];
-for (const advisory of Object.values(report.advisories || {})) {
+for (const advisory of Object.values(report.advisories)) {
     const paths = [];
     for (const finding of advisory.findings || []) {
         for (const depPath of finding.paths || []) {
