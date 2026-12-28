@@ -36,4 +36,4 @@ services:
 
 networks:
   default:
-    name: OMS
+    name: myaegee

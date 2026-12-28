@@ -21,7 +21,13 @@ A short perspective: the educational value of this project. Head to [roadmap.sh]
 
 ## Docker-only stack with Caddy
 
-The root `compose.yaml` starts published application images behind Caddy. Copy `.env.example` to `.env`, then run `docker compose up -d --build` and open <http://my.localhost>. This builds the portal, but application images come from the registry; use the development workflow below for local source changes. See [Caddy deployment notes](docs/caddy-rollout.md). Compose interpolates dollar signs in `.env` values: escape literal dollar signs as `$$` for this direct Compose workflow.
+The root `compose.yaml` starts published application images behind Caddy. Copy `.env.example` to `.env`, then run `docker compose up -d --build` and open <http://my.localhost>. This builds the portal, but application images come from the registry; use the development workflow below for local source changes. See [Caddy notes](docs/caddy-rollout.md), also when you update an older checkout. Compose interpolates dollar signs in `.env` values: escape literal dollar signs as `$$` for this direct Compose workflow.
+
+Portainer, pgAdmin and the API docs are not started by default, because Portainer controls Docker and Caddy listens on every network interface. Add them only on a network you trust:
+
+```bash
+docker compose -f compose.yaml -f infra/compose/stacks/compose.dev-tools.yml up -d --build
+```
 
 Initialize the portal submodule before the first Compose build:
 

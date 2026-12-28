@@ -6,7 +6,7 @@ include .env
 export $(shell sed 's/=.*//' .env)
 
 .PHONY: default init build start bootstrap refresh live_refresh list debug config monitor stop down restart hard_restart \
-        nuke_dev clean_docker_dangling_images clean_docker_images clean prune listen_frontend rebuild_frontend rebuild_core \
+        nuke_dev clean_docker_dangling_images clean_docker_images clean prune rebuild_frontend rebuild_core \
         rebuild_events rebuild_summeruniversity rebuild_statutory rebuild_discounts rebuild_mailer rebuild_network \
 	    bump backup backup_core backup_events backup_discounts backup_network backup_summeruniversity \
 	    backup_security backup_survey
@@ -77,9 +77,6 @@ prune: clean
 #  docker rm $(docker {kill|stop} $(docker ps -aq))
 
 # Development
-listen_frontend:
-	cd frontend && npm run build -- --watch
-
 rebuild_frontend:
 	#TODO: npx vue-cli-service build && chmod 775 -R dist && docker restart myaegee_frontend_1
 	#FIXME: below
