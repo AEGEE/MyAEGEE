@@ -116,7 +116,9 @@
     // oxfmt writes hexadecimal digits in lower case, this rule wants them in upper case.
     "unicorn/number-literal-case": "off",
     // It takes the `call` of support/api.ts for Function.prototype.call.
-    "no-useless-call": "off"
+    "no-useless-call": "off",
+    // It is about DOM nodes, but also changes Playwright's innerText(), the text as the user sees it.
+    "unicorn/prefer-dom-node-text-content": "off"
   },
   "overrides": [
     {

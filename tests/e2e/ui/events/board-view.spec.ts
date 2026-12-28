@@ -97,7 +97,7 @@ test.describe("events board view", () => {
     const names = async () =>
       Promise.all(
         (await rows.all()).map(async (item) =>
-          (await cellOf(table(page), item, "Name")).textContent(),
+          (await cellOf(table(page), item, "Name")).innerText(),
         ),
       );
     await expect.poll(names).toEqual(["Chris Other", "Dana Third", "Alex Member"]);

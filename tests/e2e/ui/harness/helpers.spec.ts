@@ -82,7 +82,7 @@ test.describe("tables", () => {
     const names = async () =>
       Promise.all(
         (await tableRows(table).all()).map(async (row) =>
-          (await cellOf(table, row, "First and last name")).textContent(),
+          (await cellOf(table, row, "First and last name")).innerText(),
         ),
       );
     await expect.poll(names).toEqual(["Carla Third", "Alex First", "Bea Second"]);
