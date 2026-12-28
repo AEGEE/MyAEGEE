@@ -91,5 +91,25 @@ module.exports = {
         motivation: 'Motivation',
     },
     EVENT_TYPES: ['regular', 'pilot'],
+    THEME_CATEGORIES: [
+        // The categories of the SU guidelines booklet of 2027.
+        'arts_creativity',
+        'sustainability',
+        'local_culture',
+        'mental_health',
+        'active_participation',
+        'social_equity',
+        'intercultural_dialogue',
+        'technology_digital_skills',
+        'personal_development',
+        'healthy_lifestyle',
+        'leisure_sports_outdoor',
+        'other',
+        // Categories of earlier years, which stored Summer Universities still have.
+        'sports',
+        'leisure',
+        'political_activism',
+        'volunteering'
+    ],
     CURRENT_USER_PREFIX: 'me'
 };

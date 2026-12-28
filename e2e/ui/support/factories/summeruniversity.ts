@@ -5,8 +5,9 @@ import { date, id, iso } from './base.ts';
 export type SuType = 'regular' | 'pilot';
 export type SuStatus = 'first draft' | 'first submission' | 'first approval' | 'second draft' | 'second submission' | 'second approval';
 export type SuPublished = 'none' | 'minimal' | 'full';
-export type SuThemeCategory = 'arts_creativity' | 'sustainability' | 'local_culture' | 'sports' | 'social_equity'
-    | 'political_activism' | 'mental_health' | 'leisure' | 'personal_development' | 'volunteering';
+export type SuThemeCategory = 'arts_creativity' | 'sustainability' | 'local_culture' | 'mental_health' | 'active_participation'
+    | 'social_equity' | 'intercultural_dialogue' | 'technology_digital_skills' | 'personal_development' | 'healthy_lifestyle'
+    | 'leisure_sports_outdoor' | 'other' | 'sports' | 'leisure' | 'political_activism' | 'volunteering';
 export type SuPaxConfirmation = 'no_confirmation' | 'payment' | 'ticket' | 'payment_or_ticket' | 'payment_and_ticket';
 export type SuApplicationStatus = 'pending' | 'accepted' | 'rejected';
 
@@ -182,10 +183,10 @@ export const suEvent = (overrides: Partial<SuEvent> = {}): SuEvent => {
         cooperation: [{ body_id: 4, body_name: 'AEGEE-Partner' }],
         locations: [suLocation()],
         type: 'regular',
-        theme_category: 'leisure',
+        theme_category: 'leisure_sports_outdoor',
         theme: 'Mountains and languages',
         theme_implementation: 'Every day starts with a walk and a language lesson.',
-        learning_objectives: [{ name: '', description: 'Speak a new language' }],
+        learning_objectives: [{ name: '', description: 'Speak a new language' }, { name: '', description: 'Hike safely' }],
         status: 'second approval',
         published: 'full',
         deleted: false,

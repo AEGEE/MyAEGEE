@@ -223,11 +223,29 @@ const getActiveSeasonYear = async () => {
 
 const asArray = (value) => (Array.isArray(value) ? value : []);
 
+// Every organizing body appoints a main organizer; the other tasks are appointed once.
+// Returns an error message for the user, or null if every role is filled.
+const checkRoles = (organizers, organizingBodies) => {
+    const required = [
+        ['main_coordinator', 'main organiser', Math.max(organizingBodies.length, 1)],
+        ['content_manager', 'content manager', 1],
+        ['treasurer', 'treasurer', 1],
+        ['incoming_responsible', 'incoming responsible', 1]
+    ];
+    const missing = required
+        .filter(([role, , count]) => organizers.filter((organizer) => organizer.role === role).length < count)
+        .map(([, name, count]) => `${count} ${name}${count > 1 ? 's' : ''}`);
+
+    return missing.length > 0
+        ? `These organisers are missing: at least ${missing.join(', ')}. Every organising body needs its own main organiser.`
+        : null;
+};
+
 // Organizers have to be members of one of the organizing or cooperation bodies.
 // Only organizers that aren't in `existingOrganizers` are checked, so events created
 // before this rule can still be edited. People who can manage this event type may add anyone.
 // Returns an error message for the user, or null if the organizers are fine.
-async function checkOrganizers({ organizers, bodies, existingOrganizers = [], canManage }) {
+async function checkOrganizers({ organizers, organizingBodies, cooperation, existingOrganizers = [], canManage }) {
     const isValidOrganizer = (organizer) => typeof organizer === 'object'
         && organizer !== null
         && Number.isSafeInteger(organizer.user_id)
@@ -249,13 +267,18 @@ async function checkOrganizers({ organizers, bodies, existingOrganizers = [], ca
         return null;
     }
 
+    const rolesError = checkRoles(organizers, organizingBodies);
+    if (rolesError) {
+        return rolesError;
+    }
+
     const existingIds = existingOrganizers.map((organizer) => organizer.user_id);
     const newOrganizers = organizers.filter((organizer) => !existingIds.includes(organizer.user_id));
     if (newOrganizers.length === 0) {
         return null;
     }
 
-    const bodyIds = bodies.filter(Boolean).map((body) => body.body_id);
+    const bodyIds = [...organizingBodies, ...cooperation].filter(Boolean).map((body) => body.body_id);
     const adminToken = await core.getAdminToken();
     const fetched = await Promise.all(newOrganizers.map((organizer) => core.fetchUser(organizer, adminToken)));
     const outside = fetched.filter((organizer) => !organizer.body_ids.some((id) => bodyIds.includes(id)));
@@ -357,7 +380,8 @@ exports.addEvent = async (req, res) => {
     if (Array.isArray(event.organizers)) {
         const organizersError = await checkOrganizers({
             organizers: event.organizers,
-            bodies: [...asArray(event.organizing_bodies), ...asArray(event.cooperation)],
+            organizingBodies: asArray(event.organizing_bodies),
+            cooperation: asArray(event.cooperation),
             canManage: canManageTypes(req.permissions, [event.type])
         });
         if (organizersError) {
@@ -466,7 +490,8 @@ exports.editEvent = async (req, res) => {
         const cooperation = Array.isArray(data.cooperation) ? data.cooperation : event.cooperation;
         const organizersError = await checkOrganizers({
             organizers: data.organizers,
-            bodies: [...asArray(organizingBodies), ...asArray(cooperation)],
+            organizingBodies: asArray(organizingBodies),
+            cooperation: asArray(cooperation),
             existingOrganizers: event.organizers,
             // When the type changes, the override needs both the old and the new type.
             canManage: canManageTypes(req.permissions, [event.type, data.type])

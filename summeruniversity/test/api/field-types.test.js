@@ -43,7 +43,7 @@ describe('Field types', () => {
             ['type', ['pilot'], 'SU type should be one of these: regular, pilot.'],
             ['course_level', ['beginner'], 'SU course level should be one of these: beginner, intermediate, advanced.'],
             ['pax_confirmation', ['payment'], 'Pax confirmation should be one of these: no_confirmation, payment, ticket, payment_or_ticket, payment_and_ticket.'],
-            ['theme_category', ['sports'], 'Theme should be one of these: arts_creativity, sustainability, local_culture, sports, social_equity, political_activism, mental_health, leisure, personal_development, volunteering.']
+            ['theme_category', ['sports'], 'Theme should be one of these: arts_creativity, sustainability, local_culture, mental_health, active_participation, social_equity, intercultural_dialogue, technology_digital_skills, personal_development, healthy_lifestyle, leisure_sports_outdoor, other, sports, leisure, political_activism, volunteering.']
         ];
 
         test.each(rows)('creating a Summer University refuses a %s that is a list of one of its values', async (field, value, message) => {

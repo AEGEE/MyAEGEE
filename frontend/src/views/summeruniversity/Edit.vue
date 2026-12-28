@@ -6,13 +6,13 @@
         <div class="notification is-info" v-if="!$route.params.id">
           <div class="content">
             <p>If you want to upload an image, please do it from the event page after creating the event.</p>
-            <p>If you have any questions, please refer to the <a href="https://drive.google.com/drive/folders/1D2OB5gGmyAScf-ITFK1URJ8ZuIZlWCbX" target="_blank" rel="noopener noreferrer">booklets</a> first.</p>
-            <p><i>You need a AEGEE Google Workspace account to be able to see the booklets. In case you don't have one,
+            <p>If you have any questions, please refer to the <a :href="bookletUrl" target="_blank" rel="noopener noreferrer">SU guidelines booklet</a> first.</p>
+            <p><i>You need a AEGEE Google Workspace account to be able to see the booklet. In case you don't have one,
               <a href="https://oms-project.atlassian.net/wiki/spaces/HEL/pages/248348673/Requesting+a+Gsuite+account+for+yourself" target="blank">
                 here's how to request it
               </a>.</i></p>
-            <p><strong>Once the event is saved, you are only able to edit some information.</strong> So please check everything twice.</p>
-            <p>If you will need the event info to be changed after saving, please contact <a href="mailto:suct@aegee.eu">SUCT</a>.</p>
+            <p><strong>Once the event is saved, you cannot change the fee any more.</strong> You can edit the other information until SUCT has given its final approval. So please check everything twice.</p>
+            <p>If you need something changed that you cannot edit yourself, please contact <a href="mailto:suct@aegee.eu">SUCT</a>.</p>
           </div>
         </div>
         <div class="notification is-info" v-else>
@@ -134,9 +134,13 @@
                 <a class="button is-static">€</a>
               </div>
               <div class="control">
-                <input id="su-fee" class="input" type="number" v-model="event.fee" min="0" required />
+                <input id="su-fee" class="input" type="number" v-model="event.fee" min="0" required :aria-describedby="feeIsAboveMaximum ? 'su-fee-warning' : null" />
               </div>
             </div>
+          </div>
+          <div id="su-fee-warning" class="notification is-warning" v-if="feeIsAboveMaximum">
+            <p>This is €{{ feePerNight.toFixed(2) }} per night, above the maximum of €{{ maxFeePerNight }} per night.
+              You need an exception from SUCT for this: contact <a href="mailto:suct@aegee.eu">suct@aegee.eu</a>, and add your preliminary budget below.</p>
           </div>
           <p class="help is-danger" v-if="errors.fee">{{ errors.fee.join(', ') }}</p>
         </div>
@@ -144,7 +148,7 @@
         <div class="field">
           <label class="label" for="su-max-participants">Max. participants <span class="has-text-danger">*</span></label>
           <div class="control">
-            <input id="su-max-participants" class="input" type="number" v-model="event.max_participants" min="0" @input="$root.nullifyIfEmpty(event, 'max_participants')" />
+            <input id="su-max-participants" class="input" type="number" v-model="event.max_participants" min="0" required />
           </div>
           <p class="help is-danger" v-if="errors.max_participants">{{ errors.max_participants.join(', ') }}</p>
         </div>
@@ -172,7 +176,7 @@
           <label class="label" for="su-theme-category">Theme category <span class="has-text-danger">*</span></label>
           <div class="select">
             <select id="su-theme-category" v-model="event.theme_category">
-              <option v-for="(name, theme_category) in themeCategories" v-bind:key="theme_category" v-bind:value="theme_category">{{ name }}</option>
+              <option v-for="(name, theme_category) in offeredThemeCategories" v-bind:key="theme_category" v-bind:value="theme_category">{{ name }}</option>
             </select>
           </div>
           <p class="help is-danger" v-if="errors.theme_category">{{ errors.theme_category.join(', ') }}</p>
@@ -474,7 +478,7 @@
             <p>People who are not listed as organisers won't be able to see and manage event applications, even if they are the board members.</p>
             <p><strong>You can only add people from the organising and cooperation bodies.</strong></p>
             <p>Please add at least:<br />
-              - 1 main coordinator per organising body<br />
+              - 1 main organiser per organising body<br />
               - 1 content manager<br />
               - 1 treasurer<br />
               - 1 incoming responsible</p>
@@ -545,7 +549,7 @@
           <div class="content">
             <p>You can add a location and drag it on the map to the desired point.</p>
             <p>The location name would be displayed as a map marker popup.</p>
-            <p>Please mention the name of the city in the 'Name' field, and mention the city the SU starts in and the city the SU ends in.</p>
+            <p>Please mention the name of the city in the 'Name' field, and choose the city the SU starts in and the city the SU ends in.</p>
           </div>
         </div>
 
@@ -613,6 +617,8 @@
             </tbody>
           </table>
         </div>
+
+        <p class="help is-danger" v-if="errors.locations">{{ errors.locations.join(', ') }}</p>
 
         <div class="field">
           <div class="control">
@@ -712,7 +718,7 @@
         <div class="notification is-info">
           <div class="content">
             <p>These fields are visible to SUCT only.</p>
-            <p>The preliminary budget is optional for the first submission, unless you are planning to request an exception to the maximal fee.</p>
+            <p>The preliminary budget is optional for the first submission, unless you need an exception, such as a fee above €{{ maxFeePerNight }} per night.</p>
             <p>Please provide the link to Google spreadsheets for the event programme and budget. Be sure that SUCT can open it.</p>
             <p><a href="https://docs.google.com/spreadsheets/u/1/?ftv=1&tgif=d" target="_blank" rel="noopener noreferrer">
               You can take the templates for the budget and programme here.
@@ -728,9 +734,9 @@
         </div>
 
         <div class="field">
-          <label class="label" for="su-budget">Link to preliminary budget <URLTooltip /></label>
+          <label class="label" for="su-budget">Link to preliminary budget <span class="has-text-danger" v-if="feeIsAboveMaximum">*</span> <URLTooltip /></label>
           <div class="control">
-            <input id="su-budget" class="input" type="url" v-model="event.budget" />
+            <input id="su-budget" class="input" type="url" v-model="event.budget" :required="feeIsAboveMaximum" />
           </div>
           <p class="help is-danger" v-if="errors.budget">{{ errors.budget.join(', ') }}</p>
         </div>
@@ -749,10 +755,11 @@
         <div class="notification is-info">
           <div class="content">
             <p><strong>The general SU terms are the following:</strong><br />
-              - We are able to provide meals 2x per day, also to people with specific dietary needs.<br />
+              - We are able to provide meals 2x per day, of which at least one is hot, and will accommodate people with specific dietary needs.<br />
               - We are able to provide accommodation for all the nights of the event for every participant.<br />
               - We are able to provide 2 hours of tuition per night on average.<br />
-              - We are able to provide all the activities with the participation fee of 20 EUR per night (excluding the optional fee and its activities).</p>
+              - We are able to provide all the activities with the participation fee. This includes all the costs for the programme (excluding the optional fee and its activities).<br />
+              - All activities stated to be covered by the fee do not include any additional fees, such as entrance fees or fees for elements advertised as provided by the organisers. We will clearly communicate any changes to the agreed fee to the participants in advance.</p>
           </div>
         </div>
 
@@ -777,6 +784,7 @@
 </template>
 
 <script>
+import moment from 'moment'
 import { mapGetters } from 'vuex'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import 'flatpickr/dist/flatpickr.css'
@@ -863,7 +871,9 @@ export default {
       eventTypes: constants.SUMMERUNIVERSITY_TYPES_NAMES,
       paxConfirmations: constants.SUMMERUNIVERSITY_PAX_CONFIRMATIONS,
       themeCategories: constants.SUMMERUNIVERSITY_THEMES_NAMES,
+      maxFeePerNight: constants.SUMMERUNIVERSITY_MAX_FEE_PER_NIGHT,
       roles: constants.SUMMERUNIVERSITY_ROLES,
+      bookletUrl: constants.SUMMERUNIVERSITY_BOOKLET_URL,
       courseLevels: constants.SUMMERUNIVERSITY_COURSE_LEVELS,
       bodies: [],
       selectedBody: null,
@@ -1225,6 +1235,22 @@ export default {
     // left, or the map was taken away). A computed property, so Vue doesn't observe the library.
     mapboxgl () {
       return mapboxgl
+    },
+    // The theme categories of this year, and the SU's own one if it is from an earlier year.
+    offeredThemeCategories () {
+      const isOffered = (category) => !constants.SUMMERUNIVERSITY_RETIRED_THEMES.includes(category) || category === this.event.theme_category
+
+      return Object.fromEntries(Object.entries(this.themeCategories).filter(([category]) => isOffered(category)))
+    },
+    // The fee per night, or null as long as the dates or the fee aren't filled in.
+    feePerNight () {
+      if (!this.event.starts || !this.event.ends || !this.event.fee) return null
+
+      const nights = moment(this.event.ends).startOf('day').diff(moment(this.event.starts).startOf('day'), 'days')
+      return nights > 0 ? Number(this.event.fee) / nights : null
+    },
+    feeIsAboveMaximum () {
+      return this.feePerNight !== null && this.feePerNight > this.maxFeePerNight
     }
   },
   watch: {

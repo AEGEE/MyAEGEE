@@ -303,7 +303,7 @@ describe('Events creation', () => {
         ['fee', { fee: -1 }, 'Event fee cannot be negative'],
         ['optional_fee', { optional_fee: 51 }, 'Optional fee cannot be more than 50 euros.'],
         ['type', { type: 'nwm' }, 'SU type should be one of these: regular, pilot.'],
-        ['theme_category', { theme_category: 'unknown' }, 'Theme should be one of these: arts_creativity, sustainability, local_culture, sports, social_equity, political_activism, mental_health, leisure, personal_development, volunteering.'],
+        ['theme_category', { theme_category: 'unknown' }, 'Theme should be one of these: arts_creativity, sustainability, local_culture, mental_health, active_participation, social_equity, intercultural_dialogue, technology_digital_skills, personal_development, healthy_lifestyle, leisure_sports_outdoor, other, sports, leisure, political_activism, volunteering.'],
         ['theme', { theme: '' }, 'Theme explanation should be set.'],
         ['theme_implementation', { theme_implementation: '' }, 'Explanation of theme implementation should be set.'],
         ['programme_suct', { programme_suct: 'not a url' }, 'The link should be a valid URL starting with http:// or https://.'],
@@ -339,7 +339,12 @@ describe('Events creation', () => {
         ['cooperation', { cooperation: 'abc' }, 'Cooperation should be an array.'],
         ['cooperation', { cooperation: [5] }, 'Body is malformed.'],
         ['locations', { locations: [{ name: 'Alicante', position: { lat: 1 } }] }, null],
-        ['learning_objectives', { learning_objectives: [] }, 'Learning objectives should be set.'],
+        ['locations', { locations: [{ name: 'Alicante', end: true }] }, 'Exactly one location should be the starting city.'],
+        ['locations', { locations: [{ name: 'Alicante', start: true, end: true }, { name: 'Elche', start: 'true' }] }, 'Exactly one location should be the starting city.'],
+        ['locations', { locations: [{ name: 'Alicante', start: true, end: 'false' }] }, 'Exactly one location should be the ending city.'],
+        ['learning_objectives', { learning_objectives: null }, 'Between 2 and 5 learning objectives should be set.'],
+        ['learning_objectives', { learning_objectives: ['One'] }, 'Between 2 and 5 learning objectives should be set.'],
+        ['learning_objectives', { learning_objectives: ['1', '2', '3', '4', '5', '6'] }, 'Between 2 and 5 learning objectives should be set.'],
         ['pax_confirmation', { pax_confirmation: 'x' }, 'Pax confirmation should be one of these: no_confirmation, payment, ticket, payment_or_ticket, payment_and_ticket.'],
     ])('should return 422 on an invalid %s', async (field, overrides, message) => {
         const res = await createEvent(generator.generateEventBody(overrides));
@@ -352,6 +357,17 @@ describe('Events creation', () => {
         }
         expect(await Event.count()).toEqual(0);
         expect(mails.length).toEqual(0);
+    });
+
+    test('should return 422 if the theme category is missing', async () => {
+        const body = generator.generateEventBody();
+        delete body.theme_category;
+
+        const res = await createEvent(body);
+
+        expect(res.statusCode).toEqual(422);
+        expect(res.body.errors).toHaveProperty('theme_category');
+        expect(await Event.count()).toEqual(0);
     });
 
     test.each(['name', 'video', 'accommodation_type'])('should return 422 if %s is longer than its column (255 characters)', async (field) => {

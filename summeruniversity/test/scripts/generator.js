@@ -28,14 +28,14 @@ exports.generateEvent = (options = {}) => {
     if (notSet(options.starts)) options.starts = daysFromNow(60);
     if (notSet(options.ends)) options.ends = new Date(new Date(options.starts).getTime() + 10 * DAY);
     if (notSet(options.type)) options.type = 'regular';
-    if (notSet(options.theme_category)) options.theme_category = 'leisure';
+    if (notSet(options.theme_category)) options.theme_category = 'leisure_sports_outdoor';
     if (notSet(options.theme)) options.theme = faker.lorem.sentence();
     if (notSet(options.theme_implementation)) options.theme_implementation = faker.lorem.sentence();
     if (notSet(options.learning_objectives)) options.learning_objectives = [faker.lorem.sentence(), faker.lorem.sentence()];
     if (notSet(options.fee)) options.fee = faker.number.int({ min: 0, max: 100 });
     if (notSet(options.optional_fee)) options.optional_fee = faker.number.int({ min: 0, max: 20 });
     if (notSet(options.organizing_bodies)) options.organizing_bodies = [{ body_id: 34, body_name: 'AEGEE-Alicante' }];
-    if (notSet(options.locations)) options.locations = [{ name: faker.location.city(), position: { lat: 1, lng: 2 } }];
+    if (notSet(options.locations)) options.locations = [{ name: faker.location.city(), position: { lat: 1, lng: 2 }, start: true, end: true }];
     if (notSet(options.organizers)) options.organizers = exports.generateOrganizers();
     if (notSet(options.max_participants)) options.max_participants = faker.number.int({ min: 15, max: 100 });
     if (notSet(options.accepted_participants)) options.accepted_participants = 0;
