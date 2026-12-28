@@ -394,7 +394,7 @@ paths:
         the Summer University is published, shown by its season and not deleted. `permissions` says what the caller may do;
         `apply` and `see_own_application` are only there for a logged-in caller.
       tags: [events]
-      x-permission: none (public) for a published Summer University that is not deleted; otherwise its organizers, and approvers of its type
+      x-permission: none (public) for a published Summer University that is not deleted; otherwise its organizers, and approvers and managers of its type
       security: [{}, {XAuthToken: []}]
       responses:
         '200':
@@ -408,8 +408,9 @@ paths:
       operationId: updateEvent
       summary: Edit a Summer University
       description: |
-        Saving a Summer University in `first draft` submits it (`first submission`); saving one in
-        `first approval` or `second draft` submits it for the second round (`second submission`).
+        When an organizer saves a Summer University in `first draft`, that submits it (`first
+        submission`); in `first approval` or `second draft`, it submits it for the second round
+        (`second submission`). When somebody else saves it, its status stays the same.
         Only managers of the type may change the season. Organizers and SUCT get a mail.
         The season's dates lock the organizers out: of a first submission after the first submission
         ends, of a first approval until the second submission starts, and of a second submission
@@ -573,7 +574,7 @@ paths:
       operationId: setEventOpenCall
       summary: Open or close the open call of a Summer University
       description: |
-        Only for a fully published Summer University. With max_participants, the maximum changes
+        Only for a Summer University that others see in full, except for closing the call. With max_participants, the maximum changes
         too and the accepted participants are counted again. Opening the call needs a free spot.
         The open call closes by itself when no spot is left. Runs while it holds the Summer
         University, like the application changes that take a spot.
@@ -1032,7 +1033,7 @@ components:
     Event:
       description: 'Every column of a Summer University, as organizers, managers and approvers of its type see it.'
       type: object
-      required: [id, name, url, season, image, photos, video, description, email, website, social_media, application_starts, application_ends, starts, ends, fee, optional_fee, organizing_bodies, cooperation, locations, type, theme_category, theme, theme_implementation, learning_objectives, status, published, current_publication, deleted, organizers, trainers, questions, pax_description, pax_confirmation, max_participants, accepted_participants, available_spots, application_status, open_call, budget, programme_suct, programme, activities_list, optional_programme, course_level, courses, accommodation_type, special_equipment, university_support, cancellation_rules, additional_regulation, agreed_to_su_terms, created_at, updated_at]
+      required: [id, name, url, season, image, photos, video, description, email, website, social_media, application_starts, application_ends, has_own_application_period, starts, ends, fee, optional_fee, organizing_bodies, cooperation, locations, type, theme_category, theme, theme_implementation, learning_objectives, status, published, current_publication, deleted, organizers, trainers, questions, pax_description, pax_confirmation, max_participants, accepted_participants, available_spots, application_status, open_call, budget, programme_suct, programme, activities_list, optional_programme, course_level, courses, accommodation_type, special_equipment, university_support, cancellation_rules, additional_regulation, agreed_to_su_terms, created_at, updated_at]
       properties:
         id: {type: integer}
         name: {type: string}
@@ -1047,6 +1048,7 @@ components:
         social_media: {type: [array, 'null'], items: {$ref: '#/components/schemas/SocialMedium'}}
         application_starts: {type: [string, 'null'], format: date-time, description: 'Its own application period, or that of its season if it has none.'}
         application_ends: {type: [string, 'null'], format: date-time}
+        has_own_application_period: {type: boolean, description: 'Whether the application period is its own. Otherwise it is that of its season, ending before the Summer University starts.'}
         starts: {type: string, format: date-time}
         ends: {type: string, format: date-time}
         fee: {$ref: '#/components/schemas/Decimal'}

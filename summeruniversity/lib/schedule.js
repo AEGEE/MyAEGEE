@@ -46,13 +46,19 @@ exports.unreleasedYears = (seasons, publication) => seasons
     .filter((season) => !(publication === 'full' ? isFullReleased(season) : isMinimalReleased(season)))
     .map((season) => season.year);
 
-// A Summer University's own application period, or that of its season if it has none.
-const applicationPeriod = (event, season) => {
-    const hasOwnPeriod = event.application_starts || event.application_ends || !season;
-    return hasOwnPeriod
-        ? { application_starts: event.application_starts, application_ends: event.application_ends }
-        : { application_starts: season.application_period_starts, application_ends: season.application_period_ends };
+const hasOwnPeriod = (event) => Boolean(event.application_starts || event.application_ends);
+
+// Applications have to end before the event starts. A period of its own is validated to do so,
+// that of the season ends a minute before the start.
+const endBeforeStart = (ends, event) => {
+    const last = new Date(new Date(event.starts).getTime() - 60 * 1000);
+    return ends && new Date(ends) > last ? last : ends;
 };
+
+// A Summer University's own application period, or that of its season if it has none.
+const applicationPeriod = (event, season) => (hasOwnPeriod(event) || !season
+    ? { application_starts: event.application_starts, application_ends: event.application_ends }
+    : { application_starts: season.application_period_starts, application_ends: endBeforeStart(season.application_period_ends, event) });
 
 // Applications need the full publication, as the questions are part of it.
 const applicationStatus = (event, season) => {
@@ -66,6 +72,7 @@ const applicationStatus = (event, season) => {
 // The fields of a Summer University that follow from its season.
 exports.scheduledFields = (event, season) => ({
     ...applicationPeriod(event, season),
+    has_own_application_period: hasOwnPeriod(event),
     application_status: applicationStatus(event, season),
     current_publication: exports.currentPublication(event, season)
 });

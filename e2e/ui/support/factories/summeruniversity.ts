@@ -164,6 +164,8 @@ export interface SuEvent extends SuEventFull {
     status: SuStatus;
     // What others see now: `published`, unless the season holds it back.
     current_publication: SuPublished;
+    // Whether the application period is its own. Otherwise it is that of its season.
+    has_own_application_period: boolean;
     deleted: boolean;
     organizers: SuOrganizer[];
     budget: string | null;
@@ -205,6 +207,7 @@ export const suEvent = (overrides: Partial<SuEvent> = {}): SuEvent => {
         status: 'second approval',
         published: 'full',
         current_publication: overrides.published ?? 'full',
+        has_own_application_period: true,
         deleted: false,
         organizers: [{ user_id: 7, role: 'main_coordinator' }],
         trainers: 'Two language trainers',

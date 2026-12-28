@@ -332,8 +332,9 @@ export interface paths {
         get: operations["getEvent"];
         /**
          * Edit a Summer University
-         * @description Saving a Summer University in `first draft` submits it (`first submission`); saving one in
-         *     `first approval` or `second draft` submits it for the second round (`second submission`).
+         * @description When an organizer saves a Summer University in `first draft`, that submits it (`first
+         *     submission`); in `first approval` or `second draft`, it submits it for the second round
+         *     (`second submission`). When somebody else saves it, its status stays the same.
          *     Only managers of the type may change the season. Organizers and SUCT get a mail.
          *     The season's dates lock the organizers out: of a first submission after the first submission
          *     ends, of a first approval until the second submission starts, and of a second submission
@@ -465,7 +466,7 @@ export interface paths {
         get?: never;
         /**
          * Open or close the open call of a Summer University
-         * @description Only for a fully published Summer University. With max_participants, the maximum changes
+         * @description Only for a Summer University that others see in full, except for closing the call. With max_participants, the maximum changes
          *     too and the accepted participants are counted again. Opening the call needs a free spot.
          *     The open call closes by itself when no spot is left. Runs while it holds the Summer
          *     University, like the application changes that take a spot.
@@ -801,6 +802,8 @@ export interface components {
             application_starts: string | null;
             /** Format: date-time */
             application_ends: string | null;
+            /** @description Whether the application period is its own. Otherwise it is that of its season, ending before the Summer University starts. */
+            has_own_application_period: boolean;
             /** Format: date-time */
             starts: string;
             /** Format: date-time */

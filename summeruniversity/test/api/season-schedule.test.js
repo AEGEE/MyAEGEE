@@ -112,7 +112,7 @@ describe('Season schedule', () => {
             const res = await call('PUT', `/single/${event.id}`, { name: 'After' });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data.name).toEqual('After');
+            expect(res.body.data).toMatchObject({ name: 'After', status });
         });
 
         test('should let organizers change what SUCT sent back after the deadline', async () => {
@@ -124,6 +124,16 @@ describe('Season schedule', () => {
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.status).toEqual('first submission');
+        });
+
+        test('should not submit an early edit of SUCT on their own event', async () => {
+            await generator.updateSeason({ second_submission_starts: daysFromNow(1) });
+            const event = await generator.createEvent({ status: 'first approval', published: 'none' });
+            mock.mockAll(suctMocks);
+
+            const res = await call('PUT', `/single/${event.id}`, { name: 'After' });
+
+            expect(res.body.data).toMatchObject({ name: 'After', status: 'first approval' });
         });
 
         test('should not let organizers start the second submission early, but should let SUCT', async () => {
@@ -222,14 +232,41 @@ describe('Season schedule', () => {
             expect(details.body.data).toMatchObject({ published: 'full', current_publication: 'minimal' });
         });
 
-        test('should not open an open call before the full publication', async () => {
+        test('should not open an open call before the full publication, but close one', async () => {
             await generator.updateSeason({ full_publication_starts: daysFromNow(1) });
-            const event = await generator.createEvent();
+            const event = await generator.createEvent({ open_call: true });
             mock.mockAll(organizerMocks);
 
-            const res = await call('PUT', `/single/${event.id}/open_call`, { open_call: true });
+            const opening = await call('PUT', `/single/${event.id}/open_call`, { open_call: true });
+            const closing = await call('PUT', `/single/${event.id}/open_call`, { open_call: false });
 
-            expect(res.statusCode).toEqual(403);
+            expect(opening.statusCode).toEqual(403);
+            expect(closing.statusCode).toEqual(200);
+            await event.reload();
+            expect(event.open_call).toEqual(false);
+        });
+
+        test('should show what is prepared to managers who cannot approve', async () => {
+            await generator.updateSeason({ minimal_publication_starts: daysFromNow(1) });
+            const event = await generator.createEvent({ organizers: otherOrganizers });
+            mock.mockAll({ mainPermissions: { permissions: ['global:manage_summeruniversity:regular'] } });
+
+            const res = await call('GET', `/single/${event.id}`);
+
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data.published).toEqual('full');
+        });
+
+        test('should give boards the current publication', async () => {
+            await generator.updateSeason({ minimal_publication_starts: daysFromNow(1) });
+            const event = await generator.createEvent();
+            await generator.createApplication(event);
+            mock.mockAll();
+
+            const res = await call('GET', '/boardview/34');
+
+            expect(res.body.data).toHaveLength(1);
+            expect(res.body.data[0].event.published).toEqual('none');
         });
     });
 
@@ -251,6 +288,18 @@ describe('Season schedule', () => {
             expect(open.body.data.map((listed) => listed.id)).toEqual([event.id]);
         });
 
+        test('should end the period of the season before the event starts', async () => {
+            await generator.updateSeason({ application_period_starts: daysFromNow(-10), application_period_ends: daysFromNow(10) });
+            const started = await generator.createEvent({ ...NO_PERIOD, starts: daysFromNow(-1), organizers: otherOrganizers });
+            mock.mockAll(organizerMocks);
+
+            const details = await call('GET', `/single/${started.id}`);
+            const res = await call('POST', `/single/${started.id}/applications`, generator.generateApplicationBody(started));
+
+            expect(details.body.data).toMatchObject({ application_status: 'closed', application_ends: new Date(started.starts.getTime() - 60000).toISOString() });
+            expect(res.statusCode).toEqual(403);
+        });
+
         test('should let SUCT go back to the period of the season', async () => {
             await generator.updateSeason({ application_period_starts: starts, application_period_ends: ends });
             const event = await generator.createEvent({ application_starts: daysFromNow(-10), application_ends: daysFromNow(-5) });
@@ -259,7 +308,9 @@ describe('Season schedule', () => {
             const res = await call('PUT', `/single/${event.id}/application_period`, NO_PERIOD);
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toMatchObject({ application_starts: starts.toISOString(), application_ends: ends.toISOString(), application_status: 'open' });
+            expect(res.body.data).toMatchObject({
+                application_starts: starts.toISOString(), application_ends: ends.toISOString(), application_status: 'open', has_own_application_period: false
+            });
             await event.reload();
             expect(event.application_starts).toEqual(null);
         });
@@ -291,6 +342,7 @@ describe('Season schedule', () => {
     test.each([
         ['firstSubmissionOrder', { first_submission_starts: daysFromNow(2), first_submission_ends: daysFromNow(1) }, 'The first submission cannot end before or at the same time it starts.'],
         ['secondSubmissionOrder', { second_submission_starts: daysFromNow(2), second_submission_ends: daysFromNow(1) }, 'The second submission cannot end before or at the same time it starts.'],
+        ['applicationAfterPublication', { full_publication_starts: daysFromNow(2), application_period_ends: daysFromNow(1) }, 'The application period cannot end before or at the same time as the full publication: nobody could apply.'],
         ['publicationOrder', { minimal_publication_starts: daysFromNow(2), full_publication_starts: daysFromNow(1) }, 'The full publication cannot be before the minimal publication.']
     ])('should refuse a season with dates out of order (%s)', async (name, dates, message) => {
         mock.mockAll({ mainPermissions: { permissions: ['global:manage_seasons:summeruniversity'] } });

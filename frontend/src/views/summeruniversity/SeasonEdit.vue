@@ -34,8 +34,10 @@
             </div>
             <p class="help is-danger" v-if="errors[field]">{{ errors[field].join(', ') }}</p>
           </div>
-          <!-- The check on the order of the two dates is on the season, not on one field. -->
-          <p class="help is-danger" v-if="errors[period.order]">{{ errors[period.order].join(', ') }}</p>
+          <!-- The checks on the order of the dates are on the season, not on one field. -->
+          <template v-for="order in period.orders">
+            <p class="help is-danger" v-if="errors[order]" v-bind:key="order">{{ errors[order].join(', ') }}</p>
+          </template>
         </fieldset>
 
         <timezone-notification />
@@ -57,30 +59,30 @@
 import { mapGetters } from 'vuex'
 import TimezoneNotification from '../../components/notifications/TimezoneNotification'
 
-// `order` is the name of the service's check on the two dates of the period.
+// `orders` are the names of the service's checks on the order of the dates.
 const PERIODS = [
   {
     title: 'First submission',
     help: 'Members can submit a Summer University, and organisers can edit what they submitted.',
-    order: 'firstSubmissionOrder',
+    orders: ['firstSubmissionOrder'],
     fields: { first_submission_starts: 'First submission starts', first_submission_ends: 'First submission ends' }
   },
   {
     title: 'Second submission',
     help: 'Organisers can complete their Summer University once it has its first approval. Those who are late for it can still do their second submission afterwards, but cannot edit it any more.',
-    order: 'secondSubmissionOrder',
+    orders: ['secondSubmissionOrder'],
     fields: { second_submission_starts: 'Second submission starts', second_submission_ends: 'Second submission ends' }
   },
   {
     title: 'Publication',
     help: 'Until these dates, what SUCT publishes is only prepared: others see it from then on.',
-    order: 'publicationOrder',
+    orders: ['publicationOrder'],
     fields: { minimal_publication_starts: 'Minimal publication', full_publication_starts: 'Full publication' }
   },
   {
     title: 'Applications',
     help: 'For all the fully published Summer Universities, except those SUCT gave an application period of their own.',
-    order: 'applicationPeriodOrder',
+    orders: ['applicationPeriodOrder', 'applicationAfterPublication'],
     fields: { application_period_starts: 'Application period starts', application_period_ends: 'Application period ends' }
   }
 ]

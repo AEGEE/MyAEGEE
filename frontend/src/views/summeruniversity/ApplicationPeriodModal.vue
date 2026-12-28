@@ -7,8 +7,13 @@
 
     <section class="modal-card-body">
       <form @submit.prevent="saveApplicationPeriod()">
-        <p class="field">
-          A Summer University follows the application period of its season, unless you set another one here.
+        <p class="field" v-if="event.has_own_application_period">
+          This Summer University has its own application period, so it does not follow its season.
+        </p>
+        <p class="field" v-else>
+          This Summer University follows the application period of its season<span v-if="event.application_starts && event.application_ends">
+            ({{ event.application_starts | datetime }} to {{ event.application_ends | datetime }})</span>.
+          Set another period here if it needs its own.
         </p>
 
         <div class="field">
@@ -42,7 +47,7 @@
         </div>
 
         <div class="field is-grouped is-grouped-right">
-          <div class="control">
+          <div class="control" v-if="event.has_own_application_period">
             <button type="button" class="button is-info" :disabled="isSaving" @click="useSeasonPeriod()">
               Use the season's period
             </button>
@@ -71,8 +76,9 @@ export default {
   props: ['event', 'services', 'showError', 'showSuccess', 'onUpdated'],
   data () {
     return {
-      applicationStarts: this.formatForInput(this.event.application_starts),
-      applicationEnds: this.formatForInput(this.event.application_ends),
+      // Only its own period: saving that of the season would keep the SU from following it.
+      applicationStarts: this.event.has_own_application_period ? this.formatForInput(this.event.application_starts) : '',
+      applicationEnds: this.event.has_own_application_period ? this.formatForInput(this.event.application_ends) : '',
       isSaving: false,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
     }

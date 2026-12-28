@@ -454,18 +454,14 @@
 
           <div class="notification is-info" v-if="isHeldBack">
             <p><strong>SUCT has prepared the publication of this event, but others do not see all of it yet.</strong></p>
-            <p v-if="season && event.current_publication === 'none' && season.minimal_publication_starts">
-              The basic information is shown from {{ season.minimal_publication_starts | datetime }}.
-            </p>
-            <p v-if="season && event.published === 'full' && season.full_publication_starts">
-              All the information is shown from {{ season.full_publication_starts | datetime }}.
-            </p>
+            <p v-if="basicInformationDate">The basic information is shown from {{ basicInformationDate | datetime }} (your local time).</p>
+            <p v-if="allInformationDate">All the information is shown from {{ allInformationDate | datetime }} (your local time).</p>
           </div>
 
           <div class="notification is-warning" v-if="isLocked">
             <p v-if="event.status === 'first approval'">
               <strong>Your event has its first approval. You cannot edit it until the second submission starts.</strong>
-              <span v-if="season && season.second_submission_starts">That is on {{ season.second_submission_starts | datetime }}.</span>
+              <span v-if="season && season.second_submission_starts">That is on {{ season.second_submission_starts | datetime }} (your local time).</span>
             </p>
             <p v-else><strong>The submission has ended, so you cannot edit this event any more.</strong></p>
             <p>If something has to change now, please contact <a href="mailto:suct@aegee.eu">SUCT</a>.</p>
@@ -836,6 +832,18 @@ export default {
     // long as the season holds it back.
     isHeldBack () {
       return this.event.current_publication !== undefined && this.event.current_publication !== this.event.published
+    },
+    // From when others see all of a fully published SU: without a date for it, from the minimal
+    // publication.
+    allInformationDate () {
+      if (!this.season || this.event.published !== 'full') return null
+      return this.season.full_publication_starts || this.season.minimal_publication_starts
+    },
+    // From when others see the basic information, unless they see all of it then.
+    basicInformationDate () {
+      if (!this.season || this.event.current_publication !== 'none') return null
+      const date = this.season.minimal_publication_starts
+      return date === this.allInformationDate ? null : date
     },
     // Whether the dates of the season keep the member, an organiser, from editing. After the second approval
     // that is not because of the season.

@@ -509,14 +509,21 @@ test.describe('Summer University page', () => {
 
         await page.goto('/summeruniversity/mountains');
         await expect(page.getByText('SUCT has prepared the publication of this event, but others do not see all of it yet.')).toBeVisible();
-        await expect(page.getByText('The basic information is shown from 2027-03-01 12:00.')).toBeVisible();
-        await expect(page.getByText('All the information is shown from 2027-03-20 12:00.')).toBeVisible();
+        await expect(page.getByText('The basic information is shown from 2027-03-01 12:00 (your local time).')).toBeVisible();
+        await expect(page.getByText('All the information is shown from 2027-03-20 12:00 (your local time).')).toBeVisible();
         await expect(fact(page, 'Publication status')).toHaveText('Full');
         await expect(fact(page, 'What others see now')).toHaveText('None');
 
         su = { ...su, current_publication: 'minimal' };
         await page.reload();
-        await expect(page.getByText('All the information is shown from 2027-03-20 12:00.')).toBeVisible();
+        await expect(page.getByText('All the information is shown from 2027-03-20 12:00 (your local time).')).toBeVisible();
+        await expect(page.getByText(/The basic information is shown from/)).toHaveCount(0);
+
+        // Without a date for the full publication, everything is shown at once.
+        season.full_publication_starts = null;
+        su = { ...su, current_publication: 'none' };
+        await page.reload();
+        await expect(page.getByText('All the information is shown from 2027-03-01 12:00 (your local time).')).toBeVisible();
         await expect(page.getByText(/The basic information is shown from/)).toHaveCount(0);
 
         // Nothing is held back: nothing is said, and the seasons aren't asked for.
@@ -540,7 +547,7 @@ test.describe('Summer University page', () => {
 
         await page.goto('/summeruniversity/mountains');
         await expect(page.getByText('Your event has its first approval. You cannot edit it until the second submission starts.')).toBeVisible();
-        await expect(page.getByText('That is on 2027-03-01 12:00.')).toBeVisible();
+        await expect(page.getByText('That is on 2027-03-01 12:00 (your local time).')).toBeVisible();
 
         status = 'second submission';
         await page.reload();

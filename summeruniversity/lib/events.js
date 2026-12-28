@@ -27,7 +27,8 @@ const BLOCKED_EVENT_FIELDS = [
     'accepted_participants',
     'available_spots',
     'application_status',
-    'current_publication'
+    'current_publication',
+    'has_own_application_period'
 ];
 
 const removeBlockedFields = (data) => {
@@ -148,6 +149,10 @@ exports.listBodyApplications = async (req, res) => {
         where: { body_id: bodyId },
         include: [{ model: Event, attributes: BOARDVIEW_EVENT_FIELDS }]
     });
+    const { seasonOf } = await findSeasons();
+    for (const { event } of applications) {
+        event.setDataValue('published', schedule.currentPublication(event, seasonOf(event)));
+    }
 
     return res.json({
         success: true,
@@ -475,6 +480,13 @@ exports.eventDetails = async (req, res) => {
     });
 };
 
+// The status an event gets when its organizers save it.
+const SUBMITTED_STATUS = {
+    'first draft': 'first submission',
+    'first approval': 'second submission',
+    'second draft': 'second submission'
+};
+
 exports.editEvent = async (req, res) => {
     // If user can't edit anything, return error right away
     if (!req.permissions.edit_summeruniversity) {
@@ -528,20 +540,13 @@ exports.editEvent = async (req, res) => {
         }
     }
 
-    if (oldStatus === 'first draft') {
-        data.status = 'first submission';
-
-        if (!req.permissions.change_status[data.status.replace(' ', '_')]) {
-            return errors.makeForbiddenError(res, 'You are not allowed to change status.');
-        }
-    }
-
-    if (['first approval', 'second draft'].includes(oldStatus)) {
-        data.status = 'second submission';
-
-        if (!req.permissions.change_status[data.status.replace(' ', '_')]) {
-            return errors.makeForbiddenError(res, 'You are not allowed to change status.');
-        }
+    // Organizers submit their event by saving it. When SUCT changes something in it, it stays
+    // where it is: the organizers may still be working on it.
+    const isSubmitting = oldStatus in SUBMITTED_STATUS
+        && helpers.isOrganizer(event, req.user)
+        && schedule.isEditingOpen(event, req.season);
+    if (isSubmitting) {
+        data.status = SUBMITTED_STATUS[oldStatus];
     }
 
     await sequelize.transaction(async (t) => {
@@ -563,7 +568,7 @@ exports.editEvent = async (req, res) => {
             }
         });
 
-        if (['first draft', 'first approval', 'second draft'].includes(oldStatus)) {
+        if (isSubmitting) {
             await mailer.sendMail({
                 to: config.new_event_notifications,
                 subject: 'A event was submitted.',
@@ -712,7 +717,9 @@ exports.setOpenCallPeriod = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to change the open call period.');
     }
 
-    if (schedule.currentPublication(req.event, req.season) !== 'full') {
+    // Closing the call is also possible while the season holds the event back.
+    const publication = req.body.open_call === false ? req.event.published : schedule.currentPublication(req.event, req.season);
+    if (publication !== 'full') {
         return errors.makeForbiddenError(res, 'This event publication does not allow changing the open call period');
     }
 

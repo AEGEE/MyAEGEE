@@ -5,13 +5,17 @@
       <div v-else-if="submissionIsClosed" class="notification is-warning">
         <div class="content">
           <p><strong>Summer Universities cannot be submitted at the moment.</strong></p>
-          <p v-if="activeSeason && activeSeason.first_submission_starts">
+          <p v-if="submissionHasEnded">
+            The first submission of {{ activeSeason.name }} ended on {{ activeSeason.first_submission_ends | datetime }} (your local time).
+          </p>
+          <p v-else-if="activeSeason && activeSeason.first_submission_starts">
             The first submission of {{ activeSeason.name }} starts on {{ activeSeason.first_submission_starts | datetime }}<span v-if="activeSeason.first_submission_ends">
-              and ends on {{ activeSeason.first_submission_ends | datetime }}</span>.
+              and ends on {{ activeSeason.first_submission_ends | datetime }}</span> (your local time).
           </p>
           <p>If you have any questions, please contact <a href="mailto:suct@aegee.eu">SUCT</a>.</p>
         </div>
       </div>
+      <p v-else-if="isChecking">Checking whether you can submit a Summer University…</p>
       <form v-else @submit.prevent="saveEvent()">
         <div class="notification is-info" v-if="!$route.params.id">
           <div class="content">
@@ -897,7 +901,7 @@ export default {
         disableMobile: true
       },
       seasons: [],
-      // Set once the seasons are here: until then nothing is said about the submission.
+      // Set once the request for the seasons is answered, also when it failed.
       seasonsLoaded: false,
       // The event types the user can manage. Only managers of the event's type can choose its season.
       managedTypes: [],
@@ -1160,8 +1164,9 @@ export default {
       const load = ++this.loads
       this.axios.get(this.services['summeruniversity'] + '/seasons').then((response) => {
         this.seasons = response.data.data
+      }).catch((err) => this.$root.showError('Could not fetch seasons', err)).finally(() => {
         this.seasonsLoaded = true
-      }).catch((err) => this.$root.showError('Could not fetch seasons', err))
+      })
 
       this.axios.get(this.services['core'] + '/bodies/').then((response) => {
         this.bodies = response.data.data
@@ -1254,10 +1259,18 @@ export default {
     activeSeason () {
       return this.seasons.find((season) => season.active)
     },
+    // Whether it isn't known yet if the member can submit a new SU: the form would disappear again.
+    isChecking () {
+      return !this.$route.params.id && !(this.seasonsLoaded && this.permissionsLoaded)
+    },
     // Members can only submit a new SU while the active season is open for it. SUCT always can.
+    // Without the seasons (the request failed) the service decides.
     submissionIsClosed () {
-      return !this.$route.params.id && this.seasonsLoaded && this.permissionsLoaded
+      return !this.$route.params.id && !this.isChecking && this.seasons.length > 0
         && this.managedTypes.length === 0 && !(this.activeSeason && this.activeSeason.submission_open)
+    },
+    submissionHasEnded () {
+      return Boolean(this.activeSeason && this.activeSeason.first_submission_ends) && moment(this.activeSeason.first_submission_ends).isBefore()
     },
     // The theme categories of this year, and the SU's own one if it is from an earlier year.
     offeredThemeCategories () {

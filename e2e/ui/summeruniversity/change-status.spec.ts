@@ -237,7 +237,7 @@ test.describe('Summer University statuses', () => {
         });
 
         test('without a start the period starts when it is saved', async ({ page, api }) => {
-            showList(api, [{ ...OPEN, application_starts: null, application_ends: null }]);
+            showList(api, [{ ...OPEN, application_starts: null, application_ends: null, has_own_application_period: false }]);
             api.on('PUT summeruniversity /single/:id/application_period', ({ body }) => ({
                 json: { success: true, message: 'Successfully changed application period', data: { ...OPEN, ...(body as object) } }
             }));
@@ -247,6 +247,7 @@ test.describe('Summer University statuses', () => {
             const modal = dialog(page, 'Set application period');
             await expect(modal.getByLabel('Application starts')).toHaveValue('');
             await expect(modal.getByLabel('Application ends')).toHaveValue('');
+            await expect(modal).toContainText(/follows the application period of its season\s*\./);
             await expect(modal).toContainText('Leave empty to start immediately.');
 
             await modal.getByLabel('Application ends').fill('2027-05-15T12:00');
@@ -255,6 +256,18 @@ test.describe('Summer University statuses', () => {
             await expect(toast(page, 'Event application period was updated.')).toBeVisible();
             expect(api.callsTo('PUT summeruniversity /single/:id/application_period').map((call) => call.body))
                 .toEqual([{ application_ends: '2027-05-15T10:00:00.000Z' }]);
+        });
+
+        test('the period of the season is shown, but not filled in', async ({ page, api }) => {
+            showList(api, [{ ...OPEN, has_own_application_period: false }]);
+            await page.goto('/summeruniversity/change_status');
+
+            await rowOf(page, 'Forest SU').getByRole('button', { name: 'Change application period' }).click();
+            const modal = dialog(page, 'Set application period');
+            await expect(modal).toContainText('(2027-03-01 10:00 to 2027-04-30 10:00)');
+            await expect(modal.getByLabel('Application starts')).toHaveValue('');
+            await expect(modal.getByLabel('Application ends')).toHaveValue('');
+            await expect(modal.getByRole('button', { name: 'Use the season\'s period' })).toHaveCount(0);
         });
 
         test('an SU can go back to the period of its season', async ({ page, api }) => {

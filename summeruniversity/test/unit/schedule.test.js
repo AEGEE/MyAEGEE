@@ -63,7 +63,7 @@ describe('Season schedule', () => {
 
     describe('scheduledFields', () => {
         const SEASON = { application_period_starts: past, application_period_ends: future };
-        const NO_PERIOD = { application_starts: null, application_ends: null };
+        const NO_PERIOD = { application_starts: null, application_ends: null, starts: new Date(Date.now() + 10 * DAY) };
 
         test.each([
             ['the period of the season without its own', { ...NO_PERIOD, published: 'full' }, SEASON, past, future, 'open'],

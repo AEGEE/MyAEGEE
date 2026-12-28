@@ -305,13 +305,13 @@ test.describe('Summer University editor', () => {
                 year: 2027,
                 name: 'Summer University 2027',
                 // 11:00 UTC is 12:00 in Brussels in winter.
-                first_submission_starts: '2027-01-15T11:00:00.000Z',
-                first_submission_ends: '2027-02-15T22:59:00.000Z'
+                first_submission_starts: '2097-01-15T11:00:00.000Z',
+                first_submission_ends: '2097-02-15T22:59:00.000Z'
             })]));
             await page.goto('/summeruniversity/new');
 
             await expect(page.getByText('Summer Universities cannot be submitted at the moment.')).toBeVisible();
-            await expect(page.getByText(/The first submission of Summer University 2027 starts on 2027-01-15 12:00\s+and ends on 2027-02-15 23:59\./)).toBeVisible();
+            await expect(page.getByText(/The first submission of Summer University 2027 starts on 2097-01-15 12:00\s+and ends on 2097-02-15 23:59 \(your local time\)\./)).toBeVisible();
             await expect(page.getByLabel('Title')).toHaveCount(0);
         });
 
@@ -320,9 +320,14 @@ test.describe('Summer University editor', () => {
             let season = suSeason({ year: 2027, name: 'Summer University 2027', first_submission_starts: '2027-01-15T11:00:00.000Z', first_submission_ends: null });
             api.on('GET summeruniversity /seasons', () => ({ json: ok([season]) }));
             await page.goto('/summeruniversity/new');
-            await expect(page.getByText(/The first submission of Summer University 2027 starts on 2027-01-15 12:00\s*\./)).toBeVisible();
+            await expect(page.getByText(/The first submission of Summer University 2027 starts on 2027-01-15 12:00\s*\(your local time\)\./)).toBeVisible();
 
-            season = suSeason({ year: 2027, first_submission_starts: null });
+            season = suSeason({ year: 2027, name: 'Summer University 2027', first_submission_starts: '2020-01-15T11:00:00.000Z', first_submission_ends: '2020-02-15T22:59:00.000Z' });
+            await page.reload();
+            await expect(page.getByText('The first submission of Summer University 2027 ended on 2020-02-15 23:59 (your local time).')).toBeVisible();
+            await expect(page.getByText(/starts on/)).toHaveCount(0);
+
+            season = suSeason({ year: 2027, first_submission_starts: null, first_submission_ends: null });
             await page.reload();
             await expect(page.getByText('Summer Universities cannot be submitted at the moment.')).toBeVisible();
             await expect(page.getByText(/The first submission of/)).toHaveCount(0);

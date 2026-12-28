@@ -328,7 +328,8 @@ exports.getEventPermissions = async ({ permissions, event, season, user }) => {
     // Otherwise (if it's deleted, submitted or draft) it should be accessible
     // only to LOs and those who can approve it.
     permissions.see_summeruniversity = (currentPublication !== 'none' && !event.deleted)
-        || canApproveOrIsOrganizer;
+        || canApproveOrIsOrganizer
+        || permissions.manage_summeruniversity[event.type];
 
     permissions.edit_summeruniversity = canEditAsOrganizer || permissions.manage_summeruniversity[event.type];
     permissions.delete_summeruniversity = permissions.manage_summeruniversity[event.type];
