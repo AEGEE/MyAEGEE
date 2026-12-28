@@ -3,8 +3,8 @@
 .gitmodules
 .github
 .husky
-.env
-.env.*
+**/.env
+**/.env.*
 secrets/
 **/node_modules
 **/coverage

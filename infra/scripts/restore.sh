@@ -54,7 +54,7 @@ do
     error=1
   fi
 
-  active_users=$(docker run --rm -t --network="OMS" -e "PGPASSWORD=${PW_POSTGRES:-5ecr3t}" "postgres:${POSTGRES_VERSION}" psql -U postgres -h "${name}" -t -c "SELECT COUNT(*) FROM pg_stat_activity WHERE datname != 'postgres'" | tr -d '[:space:]')
+  active_users=$(docker run --rm -t --network="myaegee" -e "PGPASSWORD=${PW_POSTGRES:-5ecr3t}" "postgres:${POSTGRES_VERSION}" psql -U postgres -h "${name}" -t -c "SELECT COUNT(*) FROM pg_stat_activity WHERE datname != 'postgres'" | tr -d '[:space:]')
   if [[ ${active_users} -gt 0 ]]
   then
     echo "Detected ${active_users} active connections to the database, the restore will most likely fail"
@@ -74,7 +74,7 @@ do
 
   if [[ $error -eq 0 ]]
   then
-    cat "${file}" | docker run -i --network="OMS" -e "PGPASSWORD=${PW_POSTGRES:-5ecr3t}" "postgres:${POSTGRES_VERSION}" psql -U postgres -h "${name}"
+    cat "${file}" | docker run -i --network="myaegee" -e "PGPASSWORD=${PW_POSTGRES:-5ecr3t}" "postgres:${POSTGRES_VERSION}" psql -U postgres -h "${name}"
   fi
 done
 

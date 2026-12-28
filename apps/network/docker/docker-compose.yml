@@ -26,6 +26,8 @@ services:
             PG_PASSWORD: "${PW_POSTGRES}"
             NODE_ENV: "${MYAEGEE_ENV}"
             HOST: "${SUBDOMAIN_FRONTEND}${BASE_URL}"
+            CORE_LOGIN: "${CORE_LOGIN}"
+            CORE_PASSWORD: "${CORE_PASSWORD}"
         healthcheck:
             test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/healthcheck"]
             interval: 30s
@@ -44,4 +46,4 @@ volumes:
 
 networks:
     default:
-        name: OMS
+        name: myaegee
