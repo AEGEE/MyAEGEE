@@ -114,10 +114,11 @@ describe("the comparison with stable", () => {
   for (const name of Object.keys(process.env).filter((key) => key.startsWith("GIT_"))) {
     delete process.env[name];
   }
-  // Git without the settings of the machine.
+  // Git without the settings of the machine. The file is not there on purpose: Git on Windows
+  // can't read the null device as Node names it.
   const env = {
-    PATH: process.env.PATH,
-    GIT_CONFIG_GLOBAL: os.devNull,
+    ...process.env,
+    GIT_CONFIG_GLOBAL: path.join(directory, "no-settings"),
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_AUTHOR_NAME: "test",
     GIT_AUTHOR_EMAIL: "test@example.com",
@@ -125,7 +126,7 @@ describe("the comparison with stable", () => {
     GIT_COMMITTER_EMAIL: "test@example.com",
   };
   const git = (...args: string[]): void => {
-    execFileSync("git", args, { cwd: directory, env, stdio: "ignore" });
+    execFileSync("git", args, { cwd: directory, env, stdio: "pipe" });
   };
   const write = (file: string): void => {
     fs.mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
