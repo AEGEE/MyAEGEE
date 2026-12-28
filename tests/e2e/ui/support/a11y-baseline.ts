@@ -9,11 +9,12 @@ import type { Area } from './areas.ts';
 
 // Rule id -> number of elements that break it.
 export type Counts = Record<string, number>;
-// Route name -> counts.
+// Page key (AXE_PAGES in routes.ts: a route name, or '<route>@<variant>') -> counts.
 export type AreaBaseline = Record<string, Counts>;
 
-// What the axe run writes per page into a11y-results/<frontend>/<route>.json.
+// What the axe run writes per page into a11y-results/<frontend>/<page>.json.
 export interface PageResult {
+    // The page's key: the route name, or '<route>@<variant>'.
     route: string;
     url: string;
     component: string;

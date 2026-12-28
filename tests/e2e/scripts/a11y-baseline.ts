@@ -1,9 +1,9 @@
 // Keeps the axe baseline (ui/support/a11y/<area>.json) in step with what the axe run found
-// (a11y-results/<frontend>/<route>.json, written by ui/a11y/pages.spec.ts).
+// (a11y-results/<frontend>/<page>.json, written by ui/a11y/pages.spec.ts).
 //
 //   node scripts/a11y-baseline.ts check-stale [--complete] [results dir ...]
 //       Fails when a page is better than its baseline, so an improvement is locked in before
-//       it can be lost again. --complete also fails when a route has no result.
+//       it can be lost again. --complete also fails when a page has no result.
 //   node scripts/a11y-baseline.ts lower [results dir ...]
 //       Lowers the baseline to what the pages have now. Never raises a count: a page that got
 //       worse has to be fixed, or its count raised by hand in a change a reviewer accepts.
@@ -17,7 +17,7 @@ import path from 'node:path';
 
 import { RESULTS_DIR, countsOf, readBaseline, writeBaseline, type AreaBaseline, type Counts, type PageResult } from '../ui/support/a11y-baseline.ts';
 import { AREAS, type Area } from '../ui/support/areas.ts';
-import { ROUTES } from '../ui/support/routes.ts';
+import { AXE_PAGES } from '../ui/support/routes.ts';
 
 // The baseline is for the Vue app on a desktop viewport.
 const FRONTEND = 'vue';
@@ -26,7 +26,7 @@ const [command, ...rest] = process.argv.slice(2);
 const flags = new Set(rest.filter((argument) => argument.startsWith('--')));
 const directories = rest.filter((argument) => !argument.startsWith('--'));
 
-// Every <frontend>/<route>.json below the directories, however deep (CI collects one
+// Every <frontend>/<page>.json below the directories, however deep (CI collects one
 // directory per shard).
 const findResults = (directory: string): string[] => {
     if (!fs.existsSync(directory)) return [];
@@ -46,7 +46,7 @@ for (const directory of directories.length ? directories : [RESULTS_DIR]) {
 }
 
 const baselines = Object.fromEntries(AREAS.map((area) => [area, readBaseline(area)])) as Record<Area, AreaBaseline>;
-const areaOf = new Map(ROUTES.map((route) => [route.name, route.area]));
+const areaOf = new Map(AXE_PAGES.map(({ key, route }) => [key, route.area]));
 
 const total = (baseline: Record<Area, AreaBaseline>): { pages: number; elements: number } => {
     const pages = Object.values(baseline).flatMap((area) => Object.values(area));
@@ -56,22 +56,22 @@ const total = (baseline: Record<Area, AreaBaseline>): { pages: number; elements:
 const checkStale = (): void => {
     const problems: string[] = [];
     for (const area of AREAS) {
-        for (const [route, counts] of Object.entries(baselines[area])) {
-            if (areaOf.get(route) !== area) {
-                problems.push(`${area}.json: "${route}" is not a route of this area any more`);
+        for (const [key, counts] of Object.entries(baselines[area])) {
+            if (areaOf.get(key) !== area) {
+                problems.push(`${area}.json: "${key}" is not a page of this area any more`);
                 continue;
             }
-            const found = results.get(route);
+            const found = results.get(key);
             if (!found) continue;
             for (const [rule, allowed] of Object.entries(counts)) {
                 const now = found[rule] ?? 0;
-                if (now < allowed) problems.push(`${area}.json: ${route} ${rule} is ${now} now, the baseline still says ${allowed}`);
+                if (now < allowed) problems.push(`${area}.json: ${key} ${rule} is ${now} now, the baseline still says ${allowed}`);
             }
         }
     }
     if (flags.has('--complete')) {
-        for (const route of ROUTES) {
-            if (!results.has(route.name)) problems.push(`no axe result for ${route.name}: did every shard of the axe run finish?`);
+        for (const { key } of AXE_PAGES) {
+            if (!results.has(key)) problems.push(`no axe result for ${key}: did every shard of the axe run finish?`);
         }
     }
 
@@ -91,20 +91,20 @@ const lower = (): void => {
     let worse = 0;
     for (const area of AREAS) {
         const next: AreaBaseline = {};
-        for (const route of ROUTES.filter((item) => item.area === area)) {
-            const allowed = baselines[area][route.name] ?? {};
-            const found = results.get(route.name);
+        for (const { key } of AXE_PAGES.filter((item) => item.route.area === area)) {
+            const allowed = baselines[area][key] ?? {};
+            const found = results.get(key);
             if (!found) {
                 // Not part of this run: leave it as it is.
-                next[route.name] = allowed;
+                next[key] = allowed;
             } else if (reset) {
-                next[route.name] = found;
+                next[key] = found;
             } else {
-                next[route.name] = Object.fromEntries(Object.entries(allowed).map(([rule, count]) => [rule, Math.min(count, found[rule] ?? 0)]));
+                next[key] = Object.fromEntries(Object.entries(allowed).map(([rule, count]) => [rule, Math.min(count, found[rule] ?? 0)]));
                 for (const [rule, count] of Object.entries(found)) {
                     if (count > (allowed[rule] ?? 0)) {
                         worse++;
-                        console.warn(`not raised: ${route.name} ${rule} is ${count}, the baseline allows ${allowed[rule] ?? 0}`);
+                        console.warn(`not raised: ${key} ${rule} is ${count}, the baseline allows ${allowed[rule] ?? 0}`);
                     }
                 }
             }

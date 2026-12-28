@@ -350,7 +350,8 @@ test.describe('event page', () => {
 
         expect(api.callsTo('PUT events /single/:id/status/european_event').map((call) => [call.params.id, call.body]))
             .toEqual([['9', { is_european_event: true }], ['9', { is_european_event: false }]]);
-        expect(api.callsTo('GET events /single/:id')).toHaveLength(3);
+        // The message comes before the page fetches the event again.
+        await expect.poll(() => api.callsTo('GET events /single/:id')).toHaveLength(3);
     });
 
     test('the European Event status is only offered for the types the member may change', async ({ page, api }) => {
