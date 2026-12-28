@@ -19,6 +19,7 @@ const User = sequelize.define(
             validate: {
                 notEmpty: { msg: 'Username should be set.' },
                 notNull: { msg: 'Username should be set.' },
+                isText: validators.isText('Username should be a text.'),
                 isValid(value) {
                     if (!USERNAME_REGEX.test(value)) {
                         throw new Error(

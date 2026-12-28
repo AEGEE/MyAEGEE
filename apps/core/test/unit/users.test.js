@@ -261,6 +261,7 @@ describe('Users testing', () => {
         test.each([
             ['username', '', ['Username should be set.']],
             ['username', null, ['Username should be set.']],
+            ['username', true, ['Username should be a text.']],
             [
                 'username',
                 'user name',
