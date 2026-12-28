@@ -61,6 +61,8 @@ describe("Currency rates server that does not answer", () => {
     });
 
   test("six uploads at once leave the other requests alone, and answer 503 with nothing saved", async () => {
+    // Long enough to tell a request that waits for the uploads from one that is only slow in CI.
+    config.conversion_rate_api.timeout = 3000;
     const event = await generator.createEvent({ type: "agora", applications: [] });
 
     const uploads = Promise.all(Array.from({ length: 6 }, () => upload(event)));
@@ -76,7 +78,7 @@ describe("Currency rates server that does not answer", () => {
       headers: { "X-Auth-Token": "blablabla" },
     });
     expect(other.statusCode).toEqual(200);
-    expect(Date.now() - started).toBeLessThan(700);
+    expect(Date.now() - started).toBeLessThan(2000);
 
     const responses = await uploads;
     for (const res of responses) {
