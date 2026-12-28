@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 const moment = require("moment");
 
 const { startServer, stopServer } = require("../../lib/server");
@@ -731,7 +731,7 @@ describe("Board creation", () => {
       expect(board).not.toBeNull();
 
       expect(netcomMailErrors()).toHaveLength(1);
-      const [logged] = netcomMailErrors()[0];
+      const [[logged]] = netcomMailErrors();
       expect(Object.keys(logged).sort()).toEqual(["board_id", "err"]);
       expect(logged.board_id).toEqual(board.id);
       expect(logged.err.message).toEqual("Unsuccessful response from mailer (status 500)");

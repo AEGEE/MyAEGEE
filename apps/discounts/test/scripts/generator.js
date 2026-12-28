@@ -72,17 +72,13 @@ exports.generateCategory = (options = {}) => {
   return options;
 };
 
-exports.createIntegration = (options = {}) => {
-  return Integration.create(exports.generateIntegration(options));
-};
+exports.createIntegration = (options = {}) =>
+  Integration.create(exports.generateIntegration(options));
 
-exports.createCode = (options = {}, integration = null) => {
-  return Code.create(exports.generateCode(options, integration));
-};
+exports.createCode = (options = {}, integration = null) =>
+  Code.create(exports.generateCode(options, integration));
 
-exports.createCategory = (options = {}) => {
-  return Category.create(exports.generateCategory(options));
-};
+exports.createCategory = (options = {}) => Category.create(exports.generateCategory(options));
 
 exports.clearAll = async () => {
   await Code.destroy({ where: {}, truncate: { cascade: true } });

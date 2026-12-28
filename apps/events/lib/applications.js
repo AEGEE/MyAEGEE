@@ -181,7 +181,7 @@ exports.updateApplication = async (req, res) => {
 
   // The application can also be edited by organizers and event managers, so the
   // applicant's details come from the applicant, not from whoever is editing.
-  const applicant = req.applicant;
+  const { applicant } = req;
   const application = helpers.whitelistObject(req.body, APPLICATION_FIELDS);
   application.first_name = applicant.first_name;
   application.last_name = applicant.last_name;
@@ -333,9 +333,9 @@ exports.exportAll = async (req, res) => {
   const resultArray = applications
     .map((application) => application.toJSON())
     .map((application) => helpers.flattenObject(application))
-    .map((application) => {
-      return Object.keys(headersNames).map((field) => helpers.beautify(application[field]));
-    });
+    .map((application) =>
+      Object.keys(headersNames).map((field) => helpers.beautify(application[field])),
+    );
 
   const resultBuffer = xlsx.build([
     {

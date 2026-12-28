@@ -252,7 +252,7 @@ describe("Memberslist fee_paid editing", () => {
 
       expect(res.statusCode).toEqual(422);
       expect(res.body).toEqual({ success: false, errors: { fee_paid: expect.any(Array) } });
-      expect(res.body.errors.fee_paid.sort()).toEqual([].concat(message).sort());
+      expect(res.body.errors.fee_paid.sort()).toEqual([message].flat().sort());
       expect(await storedFeePaid()).toEqual(12);
     });
 

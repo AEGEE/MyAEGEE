@@ -56,13 +56,12 @@ exports.listEvents = async (req, res) => {
   for (let event of events) {
     if (
       !req.query.application_status ||
-      [].concat(req.query.application_status).includes(event.application_status)
+      [req.query.application_status].flat().includes(event.application_status)
     ) {
-      if (event.published === "full") {
-        event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
-      } else {
-        event = helpers.whitelistObject(event, constants.EVENT_MINIMAL_FIELDS);
-      }
+      event = helpers.whitelistObject(
+        event,
+        event.published === "full" ? constants.EVENT_FULL_FIELDS : constants.EVENT_MINIMAL_FIELDS,
+      );
       whitelistEvents.push(event);
     }
   }
@@ -362,13 +361,14 @@ exports.addEvent = async (req, res) => {
   }
 
   // we'll catch these on validation inside the Event model.
-  if (Array.isArray(event.organizers)) {
-    if (!event.organizers.some((org) => org && org.user_id === req.user.id)) {
-      return errors.makeForbiddenError(
-        res,
-        "User creating the event should be one of the organizers.",
-      );
-    }
+  if (
+    Array.isArray(event.organizers) &&
+    !event.organizers.some((org) => org && org.user_id === req.user.id)
+  ) {
+    return errors.makeForbiddenError(
+      res,
+      "User creating the event should be one of the organizers.",
+    );
   }
 
   // Malformed bodies are caught by the Event model validation; unknown ones here.
@@ -437,11 +437,10 @@ exports.eventDetails = async (req, res) => {
     !req.permissions.manage_summeruniversity[event.type] &&
     !req.permissions.approve_summeruniversity[event.type]
   ) {
-    if (req.event.published === "full") {
-      event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
-    } else {
-      event = helpers.whitelistObject(event, constants.EVENT_MINIMAL_FIELDS);
-    }
+    event = helpers.whitelistObject(
+      event,
+      req.event.published === "full" ? constants.EVENT_FULL_FIELDS : constants.EVENT_MINIMAL_FIELDS,
+    );
   }
 
   return res.json({
@@ -458,7 +457,7 @@ exports.editEvent = async (req, res) => {
   }
 
   const data = req.body;
-  const event = req.event;
+  const { event } = req;
   const oldStatus = event.status;
 
   removeBlockedFields(data);
@@ -609,7 +608,7 @@ exports.setApprovalStatus = async (req, res) => {
   const oldStatus = req.event.status;
 
   await sequelize.transaction(async (t) => {
-    const event = req.event;
+    const { event } = req;
     const adminToken = await core.getAdminToken();
     event.organizers = await Promise.all(
       event.organizers.map((organizer) => core.fetchUser(organizer, adminToken)),

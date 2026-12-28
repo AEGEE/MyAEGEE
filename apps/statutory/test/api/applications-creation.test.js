@@ -544,7 +544,7 @@ describe("Applications creation", () => {
     expect(res.body.errors).toHaveProperty("answers");
   });
 
-  test("should return 422 if the select answer is not in values", async () => {
+  test("should return 422 if the checkbox answer is not a boolean", async () => {
     mock.mockAll({ mainPermissions: { noPermissions: true } });
 
     const event = await generator.createEvent({

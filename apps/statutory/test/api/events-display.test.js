@@ -491,8 +491,7 @@ describe("Events listing for single", () => {
 
     test.each(latest)(
       "should answer on /events/%s with the published event that starts last",
-      async (name, types) => {
-        const type = types[0];
+      async (name, [type]) => {
         const otherType = type === "agora" ? "epm" : "agora";
         const lastStart = {
           starts: at("starts", 86_400_000),
@@ -629,17 +628,13 @@ describe("Events listing for single", () => {
   // The permissions object tells the frontend what to show. Every test is outside of the
   // periods of the event unless it says otherwise, so only the caller decides the values.
   describe("permissions", () => {
-    // The events of these tests have the fixed dates: the clock stands before all of
-    // them, unless a test sets it itself.
-    beforeEach(() => {
-      tk.freeze(BEFORE_EVERYTHING);
-    });
-
     let event;
 
+    // The events of these tests have the fixed dates: the clock stands before all of
+    // them, unless a test sets it itself.
     beforeEach(async () => {
-      event = await generator.createEvent({ type: "agora", ...fixedDates() });
       tk.freeze(BEFORE_EVERYTHING);
+      event = await generator.createEvent({ type: "agora", ...fixedDates() });
     });
 
     const getPermissions = async (headers = { "X-Auth-Token": "blablabla" }) => {
@@ -892,39 +887,38 @@ describe("Events listing for single", () => {
       },
     ];
 
-    const edges = periods
-      .flatMap(({ field, from, until, permission }) => [
+    const edges = [
+      ...periods.flatMap(({ field, from, until, permission }) => [
         [field, false, `1 ms before ${from}`, from, -1, permission],
         [field, true, `exactly at ${from} (inclusive)`, from, 0, permission],
         [field, true, `exactly at ${until} (inclusive)`, until, 0, permission],
         [field, false, `1 ms after ${until}`, until, 1, permission],
-      ])
-      .concat([
-        [
-          "can_see_participants_list",
-          false,
-          "1 ms before participants_list_publish_deadline",
-          "participants_list_publish_deadline",
-          -1,
-          (permissions) => permissions.see_participants_list,
-        ],
-        [
-          "can_see_participants_list",
-          false,
-          "exactly at participants_list_publish_deadline (exclusive)",
-          "participants_list_publish_deadline",
-          0,
-          (permissions) => permissions.see_participants_list,
-        ],
-        [
-          "can_see_participants_list",
-          true,
-          "1 ms after participants_list_publish_deadline",
-          "participants_list_publish_deadline",
-          1,
-          (permissions) => permissions.see_participants_list,
-        ],
-      ]);
+      ]),
+      [
+        "can_see_participants_list",
+        false,
+        "1 ms before participants_list_publish_deadline",
+        "participants_list_publish_deadline",
+        -1,
+        (permissions) => permissions.see_participants_list,
+      ],
+      [
+        "can_see_participants_list",
+        false,
+        "exactly at participants_list_publish_deadline (exclusive)",
+        "participants_list_publish_deadline",
+        0,
+        (permissions) => permissions.see_participants_list,
+      ],
+      [
+        "can_see_participants_list",
+        true,
+        "1 ms after participants_list_publish_deadline",
+        "participants_list_publish_deadline",
+        1,
+        (permissions) => permissions.see_participants_list,
+      ],
+    ];
 
     test.each(edges)(
       "%s should be %p %s",

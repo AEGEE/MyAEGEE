@@ -72,8 +72,8 @@ exports.ensureAuthorized = async (req, res, next) => {
   return next();
 };
 
-exports.healthcheck = (req, res) => {
-  return res.json({
+exports.healthcheck = (req, res) =>
+  res.json({
     success: true,
     data: {
       name: packageInfo.name,
@@ -81,7 +81,6 @@ exports.healthcheck = (req, res) => {
       version: packageInfo.version,
     },
   });
-};
 
 /* oxlint-disable no-unused-vars */
 // The query is left out: it is the client's input, and can carry a token.

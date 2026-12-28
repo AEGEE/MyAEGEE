@@ -582,7 +582,7 @@ describe("Memberslist uploading", () => {
     expect(res.body).toHaveProperty("message");
   });
 
-  test("should fail if the body response is not JSON", async () => {
+  test("should fail if the body response is unsuccessful", async () => {
     mock.mockAll({ body: { unsuccessfulResponse: true } });
 
     const event = await generator.createEvent({

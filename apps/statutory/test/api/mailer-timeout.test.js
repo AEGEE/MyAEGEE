@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 const moment = require("moment");
 
 const { startServer, stopServer } = require("../../lib/server");

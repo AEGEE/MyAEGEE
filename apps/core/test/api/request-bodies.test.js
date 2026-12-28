@@ -107,7 +107,7 @@ describe("Request bodies", () => {
       "0000-01-01",
       "0000-01-01T00:00:00Z",
       "2001-02-30",
-      Array(300).fill("a"),
+      Array.from({ length: 300 }, () => "a"),
       ["a".repeat(300)],
       ["\u0000"],
     ];

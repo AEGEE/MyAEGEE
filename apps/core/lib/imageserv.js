@@ -1,7 +1,7 @@
-const path = require("path");
-const util = require("util");
-const fs = require("fs");
-const { randomUUID } = require("crypto");
+const path = require("node:path");
+const { promisify } = require("node:util");
+const fs = require("node:fs");
+const { randomUUID } = require("node:crypto");
 const sharp = require("sharp");
 const multer = require("multer");
 const { fileTypeFromFile } = require("file-type");
@@ -43,7 +43,7 @@ const upload = multer({
   },
 }).single("head_image");
 
-const uploadAsync = util.promisify(upload);
+const uploadAsync = promisify(upload);
 
 // Removes a file from disk. A file that's already gone (or can't be removed) is
 // only logged: by then the user points to the new image, so the request succeeded.

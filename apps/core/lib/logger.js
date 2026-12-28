@@ -27,21 +27,26 @@ function flattenObject(obj, prefix = "") {
   }, {});
 }
 
-/* oxlint-disable guard-for-in, no-eq-null, eqeqeq, logical-assignment-operators */
+// What the key before keys[index + 1] holds: a list if that next key is a number, an object if
+// it is a name, and the value itself if there is no next key.
+function levelBefore(keys, index, value) {
+  if (!Number.isNaN(Number(keys[index + 1]))) {
+    return [];
+  }
+  return keys.length - 1 === index ? value : {};
+}
+
+/* oxlint-disable guard-for-in, logical-assignment-operators */
 function unflattenObject(data) {
   const result = {};
 
   for (const i in data) {
     const keys = i.split(".");
-    keys.reduce((r, e, j) => {
-      return (
-        r[e] || (r[e] = isNaN(Number(keys[j + 1])) ? (keys.length - 1 == j ? data[i] : {}) : [])
-      );
-    }, result);
+    keys.reduce((r, e, j) => r[e] || (r[e] = levelBefore(keys, j, data[i])), result);
   }
   return result;
 }
-/* oxlint-enable guard-for-in, no-eq-null, eqeqeq, logical-assignment-operators */
+/* oxlint-enable guard-for-in, logical-assignment-operators */
 
 const filterFields = (body) => {
   const flatten = flattenObject(body);

@@ -43,7 +43,5 @@ module.exports = {
         type: Sequelize.DATE,
       },
     }),
-  down: (queryInterface) => {
-    return queryInterface.dropTable("campaigns");
-  },
+  down: (queryInterface) => queryInterface.dropTable("campaigns"),
 };

@@ -4,12 +4,11 @@ const helpers = require("../lib/helpers");
 const errors = require("../lib/errors");
 const constants = require("../lib/constants");
 
-exports.getMyPermissions = async (req, res) => {
-  return res.json({
+exports.getMyPermissions = async (req, res) =>
+  res.json({
     success: true,
     data: req.permissions.permissions,
   });
-};
 
 exports.getMyCirclesWithPermission = async (req, res) => {
   const action = helpers.stringOrEmpty(req.body.action);

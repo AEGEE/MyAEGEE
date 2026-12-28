@@ -65,7 +65,7 @@ describe("Mailer client errors", () => {
 
   test("should fail with a mail error that keeps the error of the request if the mailer cannot be reached", async () => {
     const requestError = new Error("getaddrinfo ENOTFOUND mailer");
-    const fetchSpy = jest.spyOn(global, "fetch").mockRejectedValueOnce(requestError);
+    const fetchSpy = jest.spyOn(globalThis, "fetch").mockRejectedValueOnce(requestError);
 
     try {
       const err = await mailer.sendMail(mail).catch((error) => error);

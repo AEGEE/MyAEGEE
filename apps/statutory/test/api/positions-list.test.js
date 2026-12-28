@@ -160,7 +160,7 @@ describe("Positions listing", () => {
     expect(res.body.data[0].candidates.length).toEqual(0);
   });
 
-  test("should sort positions on /all", async () => {
+  test("should sort positions on /approved", async () => {
     const firstEvent = await generator.createEvent({ type: "agora", applications: [] });
     const firstPosition = await generator.createPosition({}, firstEvent);
     const secondPosition = await generator.createPosition({}, firstEvent);

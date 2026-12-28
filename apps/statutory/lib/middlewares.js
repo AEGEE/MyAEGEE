@@ -336,8 +336,8 @@ exports.fetchSingleApplication = async (req, res, next) => {
   return next();
 };
 
-exports.healthcheck = (req, res) => {
-  return res.json({
+exports.healthcheck = (req, res) =>
+  res.json({
     success: true,
     data: {
       name: packageInfo.name,
@@ -345,7 +345,6 @@ exports.healthcheck = (req, res) => {
       version: packageInfo.version,
     },
   });
-};
 
 exports.getTasksList = (req, res) => {
   if (!req.permissions.see_background_tasks) {
@@ -392,7 +391,7 @@ exports.errorHandler = (err, req, res, next) => {
   }
 
   // The currency rates server did not answer in time or failed: nothing was saved.
-  if (err instanceof MembersList.RatesUnavailable) {
+  if (err instanceof MembersList.RatesUnavailableError) {
     logger.warn({ err }, "Could not fetch the currency rates");
     return errors.makeServiceUnavailableError(
       res,

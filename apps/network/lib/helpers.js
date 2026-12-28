@@ -148,10 +148,9 @@ exports.getPermissions = (user, corePermissions, managePermissions) => {
       "global:manage_network:netcom_assignment",
     ),
     send_mails: hasPermission(corePermissions, "global:manage_network:fulfilment_email"),
-  };
-
-  permissions.manage_boards = {
-    global: hasPermission(corePermissions, "global:manage_network:boards"),
+    manage_boards: {
+      global: hasPermission(corePermissions, "global:manage_network:boards"),
+    },
   };
 
   const manageBoardsList = getBodiesListFromPermissions(managePermissions);

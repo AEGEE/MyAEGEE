@@ -1,4 +1,4 @@
-const util = require("util");
+const { promisify } = require("node:util");
 const multer = require("multer");
 const { rateLimit, MemoryStore } = require("express-rate-limit");
 
@@ -7,7 +7,7 @@ const log = require("../lib/logger");
 const { request } = require("../lib/http");
 const config = require("../config");
 
-const upload = util.promisify(
+const upload = promisify(
   multer({
     storage: multer.memoryStorage(),
     limits: {

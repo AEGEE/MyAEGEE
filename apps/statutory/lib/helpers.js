@@ -62,8 +62,13 @@ exports.isTruthy = (value) => exports.isDefined(value) && value !== null;
 
 // A change of the board that the participants limits or the orders of a body do not allow.
 // The board routes refuse it with 403.
-class BoardChangeRefused extends Error {}
-exports.BoardChangeRefused = BoardChangeRefused;
+class BoardChangeRefusedError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "BoardChangeRefusedError";
+  }
+}
+exports.BoardChangeRefusedError = BoardChangeRefusedError;
 
 // A helper to check if the boardview update for application was okay.
 // It's run within a transaction, so if this will throw an error, the transaction will be rolled back.
@@ -98,7 +103,7 @@ exports.checkApplicationBoardviewValidity = async ({ event, application, body, t
     // that means setting the pax order for this user was a mistake and
     // this needs to be rolled back.
     if (limit[application.participant_type] < applicationsCount) {
-      throw new BoardChangeRefused(`Too much applications \
+      throw new BoardChangeRefusedError(`Too much applications \
 for body #${application.body_id} for type "${application.participant_type}": \
 expected ${limit[application.participant_type]}, got ${applicationsCount}.`);
     }
@@ -106,7 +111,7 @@ expected ${limit[application.participant_type]}, got ${applicationsCount}.`);
     // If the participant_order is bigger than the limit (e.g. envoy (4) when only 3 envoys are eligible)
     // then rolling back as well.
     if (application.participant_order > limit[application.participant_type]) {
-      throw new BoardChangeRefused(`Expected a participant order from 1 to ${limit[application.participant_type]}, \
+      throw new BoardChangeRefusedError(`Expected a participant order from 1 to ${limit[application.participant_type]}, \
 got ${application.participant_order}.`);
     }
   }
@@ -235,8 +240,8 @@ exports.shouldHideApplicationStatus = (event, permissions) => {
 };
 
 // A helper to count objects in array by field.
-exports.countByField = (array, key) => {
-  return array.reduce((acc, val) => {
+exports.countByField = (array, key) =>
+  array.reduce((acc, val) => {
     const existing = acc.find((obj) => obj.type === val[key]);
     if (existing) {
       existing.value += 1;
@@ -245,7 +250,6 @@ exports.countByField = (array, key) => {
     }
     return acc;
   }, []);
-};
 
 // A helper to add data to gauge Prometheus metric.
 exports.addGaugeData = (gauge, array) => {
@@ -261,8 +265,8 @@ exports.addGaugeData = (gauge, array) => {
 };
 
 // A helper to flatten the nested object. Copypasted from Google.
-exports.flattenObject = (obj, prefix = "") => {
-  return Object.keys(obj).reduce((acc, k) => {
+exports.flattenObject = (obj, prefix = "") =>
+  Object.keys(obj).reduce((acc, k) => {
     const pre = prefix.length > 0 ? prefix + "." : "";
     if (
       typeof obj[k] === "object" &&
@@ -276,7 +280,6 @@ exports.flattenObject = (obj, prefix = "") => {
 
     return acc;
   }, {});
-};
 
 // A helper uset to pretty-format values.
 exports.beautify = (value) => {
@@ -295,10 +298,9 @@ exports.beautify = (value) => {
 };
 
 // A helper to check if the given application matches one of the members in memberslist.
-exports.memberMatchApplication = (member, application) => {
+exports.memberMatchApplication = (member, application) =>
   // Only checking if user_id match.
-  return member.user_id === application.user_id;
-};
+  member.user_id === application.user_id;
 
 // A helper to check if the memberslist has this member on it.
 // Used on memberslist update and on applying/changing the application.
@@ -358,35 +360,29 @@ function getBodiesListFromPermissions(result) {
 // The event types whose events the user manages.
 exports.hasPermission = hasPermission;
 
-exports.getManagedEventTypes = (corePermissions) => {
-  return constants.EVENT_TYPES.filter((type) =>
+exports.getManagedEventTypes = (corePermissions) =>
+  constants.EVENT_TYPES.filter((type) =>
     hasPermission(corePermissions, "global:manage_event:" + type),
   );
-};
 
 // A draft event is only visible to those who manage events of its type.
-exports.canSeeEvent = (event, corePermissions) => {
-  return (
-    event.status === "published" ||
-    exports.getManagedEventTypes(corePermissions).includes(event.type)
-  );
-};
+exports.canSeeEvent = (event, corePermissions) =>
+  event.status === "published" ||
+  exports.getManagedEventTypes(corePermissions).includes(event.type);
 
-exports.getPermissions = (user, corePermissions) => {
-  return {
-    create_event: {
-      agora: hasPermission(corePermissions, "global:manage_event:agora"),
-      epm: hasPermission(corePermissions, "global:manage_event:epm"),
-      spm: hasPermission(corePermissions, "global:manage_event:spm"),
-    },
-    edit_pax_limits: {
-      agora: hasPermission(corePermissions, "global:manage_event:agora"),
-      epm: hasPermission(corePermissions, "global:manage_event:epm"),
-      spm: hasPermission(corePermissions, "global:manage_event:spm"),
-    },
-    see_background_tasks: hasPermission(corePermissions, "global:see_background_tasks:statutory"),
-  };
-};
+exports.getPermissions = (user, corePermissions) => ({
+  create_event: {
+    agora: hasPermission(corePermissions, "global:manage_event:agora"),
+    epm: hasPermission(corePermissions, "global:manage_event:epm"),
+    spm: hasPermission(corePermissions, "global:manage_event:spm"),
+  },
+  edit_pax_limits: {
+    agora: hasPermission(corePermissions, "global:manage_event:agora"),
+    epm: hasPermission(corePermissions, "global:manage_event:epm"),
+    spm: hasPermission(corePermissions, "global:manage_event:spm"),
+  },
+  see_background_tasks: hasPermission(corePermissions, "global:see_background_tasks:statutory"),
+});
 
 exports.getEventPermissions = (data) => {
   const {

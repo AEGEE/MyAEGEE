@@ -9,7 +9,7 @@ if (invalid.length > 0) {
   process.exit(1);
 }
 const pnpm = process.env.npm_execpath;
-if (!pnpm || !/^pnpm\//.test(process.env.npm_config_user_agent || "")) {
+if (!pnpm || !(process.env.npm_config_user_agent || "").startsWith("pnpm/")) {
   process.stderr.write("Run this command through pnpm: pnpm run test:backend\n");
   process.exit(1);
 }

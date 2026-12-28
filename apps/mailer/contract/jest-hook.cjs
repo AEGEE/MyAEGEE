@@ -119,12 +119,11 @@ function install(
     }
 
     const original = mailer.sendMail;
-    const wrapped = async function sendMail(options, ...rest) {
+    mailer.sendMail = async function sendMail(options, ...rest) {
       record(options);
       return original.call(this, options, ...rest);
     };
-    wrapped[HOOKED] = true;
-    mailer.sendMail = wrapped; // oxlint-disable-line no-param-reassign
+    mailer.sendMail[HOOKED] = true;
   }
 
   // The mails a mocked sendMail received in this test; a spy that calls through to the

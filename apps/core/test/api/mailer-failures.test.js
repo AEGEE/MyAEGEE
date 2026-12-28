@@ -65,7 +65,7 @@ describe("A mailer that fails", () => {
     expect(errorSpy).toHaveBeenCalledWith({ err: expect.any(Error), ...fields }, message);
 
     expect(notifySpy).toHaveBeenCalledTimes(1);
-    const [err, onError] = notifySpy.mock.calls[0];
+    const [[err, onError]] = notifySpy.mock.calls;
     expect(err.template).toEqual(fields.template);
     const event = { addMetadata: jest.fn() };
     onError(event);

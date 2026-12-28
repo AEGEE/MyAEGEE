@@ -126,7 +126,7 @@ describe("Input of the upserts", () => {
     });
 
     test("should answer 422 if the request has no body", async () => {
-      const res = await put(route, undefined);
+      const res = await put(route);
 
       expect(res.statusCode).toEqual(422);
       expect(res.body.success).toEqual(false);

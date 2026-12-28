@@ -128,12 +128,11 @@ exports.setCategoriesOrder = async (req, res) => {
   return exports.listAllResources(req, res);
 };
 
-exports.getCategory = async (req, res) => {
-  return res.json({
+exports.getCategory = async (req, res) =>
+  res.json({
     success: true,
     data: await findCategoryWithLinks(req.currentResourceCategory.id),
   });
-};
 
 exports.updateCategory = async (req, res) => {
   if (!ensureCanManage(req, res)) {
@@ -227,12 +226,11 @@ exports.createLink = async (req, res) => {
   });
 };
 
-exports.getLink = async (req, res) => {
-  return res.json({
+exports.getLink = async (req, res) =>
+  res.json({
     success: true,
     data: req.currentResourceLink,
   });
-};
 
 exports.updateLink = async (req, res) => {
   if (!ensureCanManage(req, res)) {

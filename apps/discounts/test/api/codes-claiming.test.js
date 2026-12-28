@@ -803,7 +803,7 @@ describe("Codes claiming: waiting for other claims of the integration", () => {
     const addHeld = new Promise((resolve) => {
       resumeAdd = resolve;
     });
-    const bulkCreate = Code.bulkCreate;
+    const { bulkCreate } = Code;
     jest.spyOn(Code, "bulkCreate").mockImplementationOnce(async function heldInsert(...args) {
       const rows = await bulkCreate.apply(this, args);
       signalAdd();
@@ -841,7 +841,7 @@ describe("Codes claiming: waiting for other claims of the integration", () => {
     const claimHeld = new Promise((resolve) => {
       resumeClaim = resolve;
     });
-    const update = Code.prototype.update;
+    const { update } = Code.prototype;
     jest.spyOn(Code.prototype, "update").mockImplementationOnce(async function heldUpdate(...args) {
       signalClaim();
       await claimHeld;

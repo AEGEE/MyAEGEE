@@ -2,7 +2,7 @@ const http = require("node:http");
 const { Socket } = require("node:net");
 
 // Loaded by the Jest setup before Nock patches Socket.prototype.connect.
-const connect = Socket.prototype.connect;
+const { connect } = Socket.prototype;
 const agent = new http.Agent({ keepAlive: false });
 agent.createConnection = (options) => {
   const socket = new Socket();
@@ -19,13 +19,13 @@ exports.unmockedRequest = (url, options) =>
       response.on("data", (chunk) => chunks.push(chunk));
       response.on("error", reject);
       response.on("end", () => {
-        const headers = new global.Headers();
+        const headers = new globalThis.Headers();
         for (let i = 0; i < response.rawHeaders.length; i += 2) {
           headers.append(response.rawHeaders[i], response.rawHeaders[i + 1]);
         }
         const empty = options.method === "HEAD" || [204, 205, 304].includes(response.statusCode);
         resolve(
-          new global.Response(empty ? null : Buffer.concat(chunks), {
+          new globalThis.Response(empty ? null : Buffer.concat(chunks), {
             status: response.statusCode,
             statusText: response.statusMessage,
             headers,

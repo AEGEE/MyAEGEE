@@ -1,6 +1,6 @@
 const moment = require("moment");
 
-const { sequelize } = require("../../lib/sequelize");
+const { Sequelize, sequelize } = require("../../lib/sequelize");
 const generator = require("../scripts/generator");
 const migration = require("../../migrations/20261124120000-add-one-open-attendance-per-plenary");
 
@@ -46,7 +46,7 @@ describe("Migration: one open attendance per member and plenary", () => {
 
     expect((await attendances()).map((row) => row.id)).toEqual([kept.id, closed.id, other.id]);
 
-    await expect(create(first, at(15), null)).rejects.toThrow();
+    await expect(create(first, at(15), null)).rejects.toThrow(Sequelize.UniqueConstraintError);
     await expect(create(first, at(15), at(16))).resolves.toBeTruthy();
   });
 });

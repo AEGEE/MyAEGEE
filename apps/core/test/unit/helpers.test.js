@@ -1,4 +1,4 @@
-const crypto = require("crypto");
+const crypto = require("node:crypto");
 
 const helpers = require("../../lib/helpers");
 const { BadRequestError } = require("../../lib/errors");

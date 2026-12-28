@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createRequestHook } = require("@myaegee/backend-test-utils/openapi");
 const config = require("../../config");

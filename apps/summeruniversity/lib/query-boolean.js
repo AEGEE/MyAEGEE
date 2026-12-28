@@ -20,7 +20,7 @@ function parseValue(value) {
   return value;
 }
 
-module.exports = () => (req, res, next) => {
+const queryBoolean = () => (req, res, next) => {
   Object.defineProperty(req, "query", {
     value: parseValue(req.query),
     writable: true,
@@ -30,4 +30,5 @@ module.exports = () => (req, res, next) => {
   next();
 };
 
+module.exports = queryBoolean;
 module.exports.parseValue = parseValue;

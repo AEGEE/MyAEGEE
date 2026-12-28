@@ -56,12 +56,11 @@ exports.findIntegration = async (req, res, next) => {
   return next();
 };
 
-exports.getIntegration = async (req, res) => {
-  return res.json({
+exports.getIntegration = async (req, res) =>
+  res.json({
     success: true,
     data: req.integration,
   });
-};
 
 exports.updateIntegration = async (req, res) => {
   if (!req.permissions.manage_discounts) {

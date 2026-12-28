@@ -162,7 +162,7 @@ describe("Export OpenSlides", () => {
     expect(fields.length).toEqual(12);
 
     // A new password of ten hexadecimal characters on every export.
-    const password = fields[10];
+    const password = fields.at(10);
     expect(password).toMatch(/^[0-9a-f]{10}$/);
 
     expect(fields).toEqual([

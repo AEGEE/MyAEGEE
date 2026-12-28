@@ -19,7 +19,7 @@ function instrumentExpress(express) {
   proto.use = function use(...args) {
     // Router#use([path], ...handlers): the first argument is a path unless it is a
     // function or a (nested) array that starts with one, as in Express itself.
-    let first = args[0];
+    let [first] = args;
     while (Array.isArray(first) && first.length > 0) {
       [first] = first;
     }

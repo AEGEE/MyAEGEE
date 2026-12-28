@@ -1,6 +1,6 @@
 // Quorum representation follows the scheduled publication time, regardless of
 // permissions or an early application-status reveal.
-module.exports = (applications, event, now = Date.now()) => {
+const getQuorum = (applications, event, now = Date.now()) => {
   const acceptedOnly = now >= new Date(event.participants_list_publish_deadline).getTime();
   const represented = applications.filter(
     (application) =>
@@ -14,3 +14,5 @@ module.exports = (applications, event, now = Date.now()) => {
     body_ids: [...new Set(represented.map((application) => application.body_id))],
   };
 };
+
+module.exports = getQuorum;

@@ -103,7 +103,7 @@ describe("Events editing", () => {
     expect(event.name).toEqual("Changed by manager");
 
     expect(mails.map((mail) => mail.template)).toEqual(["summeruniversity_event_updated.html"]);
-    expect(mails[0].to).toEqual(Array(4).fill(user.notification_email));
+    expect(mails[0].to).toEqual(Array.from({ length: 4 }, () => user.notification_email));
   });
 
   test("should allow an organizer to edit an event in first approval", async () => {
@@ -284,7 +284,7 @@ describe("Events editing", () => {
 
   test("should keep the organizers and notify them if the organizers are not in the body", async () => {
     const event = await generator.createEvent();
-    const organizers = event.organizers;
+    const { organizers } = event;
 
     const res = await request({
       path: "/single/" + event.id,
@@ -298,7 +298,7 @@ describe("Events editing", () => {
     expect(event.name).toEqual("Changed");
     expect(event.organizers).toEqual(organizers);
     expect(mails.map((mail) => mail.template)).toEqual(["summeruniversity_event_updated.html"]);
-    expect(mails[0].to).toEqual(Array(4).fill(user.notification_email));
+    expect(mails[0].to).toEqual(Array.from({ length: 4 }, () => user.notification_email));
   });
 
   describe("type and fee permissions", () => {

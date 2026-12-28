@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const { unmockedRequest } = require("@myaegee/backend-test-utils/unmocked-request");
 
@@ -81,7 +81,7 @@ const request = async (options) => {
     const entries = Object.entries(options.files);
     const formData = new FormData();
     for (const [key, value] of entries) {
-      for (const item of [].concat(value)) {
+      for (const item of [value].flat()) {
         const filename = item.filename || path.basename(item.path);
         const buffer = item.buffer || fs.readFileSync(item.path);
         formData.append(key, new Blob([buffer]), filename);

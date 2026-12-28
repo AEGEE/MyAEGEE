@@ -104,7 +104,7 @@ test("templateName strips one .html suffix only", () => {
   assert.equal(templateName("a.html"), "a");
   assert.equal(templateName("a"), "a");
   assert.equal(templateName("a.html.html"), "a.html");
-  assert.equal(templateName(undefined), undefined);
+  assert.equal(templateName(), undefined);
 });
 
 test("an unknown template is reported as such", () => {

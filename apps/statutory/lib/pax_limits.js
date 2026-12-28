@@ -34,9 +34,7 @@ exports.listAllLimits = async (req, res) => {
 
 exports.listAllDefaultLimits = async (req, res) => {
   const bodies = await core.getBodies(req);
-  const result = bodies.map((body) => {
-    return PaxLimit.getDefaultForBody(body, req.params.event_type);
-  });
+  const result = bodies.map((body) => PaxLimit.getDefaultForBody(body, req.params.event_type));
 
   return res.json({
     success: true,

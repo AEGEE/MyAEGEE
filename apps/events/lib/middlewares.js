@@ -79,7 +79,7 @@ exports.authenticateUser = async (req, res, next) => {
     req.userRequest = ANONYMOUS;
     req.permissionsRequest = ANONYMOUS;
     req.approveRequest = ANONYMOUS;
-    req.permissions = helpers.getPermissions(undefined, undefined, undefined);
+    req.permissions = helpers.getPermissions();
     return next();
   }
 
@@ -237,8 +237,8 @@ exports.fetchSingleApplication = async (req, res, next) => {
   return next();
 };
 
-exports.healthcheck = (req, res) => {
-  return res.json({
+exports.healthcheck = (req, res) =>
+  res.json({
     success: true,
     data: {
       name: packageInfo.name,
@@ -246,7 +246,6 @@ exports.healthcheck = (req, res) => {
       version: packageInfo.version,
     },
   });
-};
 
 /* oxlint-disable no-unused-vars */
 exports.notFound = (req, res, next) =>

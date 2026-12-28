@@ -8,6 +8,7 @@ exports.reportMailFailure = (err, message, ids) => {
   // Set as a property and not in the literal: the scan of the mail contract reads every
   // `template:` in this folder as the template of a mail that is sent.
   const fields = { ...ids };
+  // oxlint-disable-next-line unicorn/no-immediate-mutation
   fields.template = err.template;
 
   logger.error({ err, ...fields }, message);

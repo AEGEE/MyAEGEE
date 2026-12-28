@@ -330,7 +330,6 @@ exports.generatePosition = (options = {}, event = null) => {
   return options;
 };
 
-// oxlint-disable-next-line default-param-last
 exports.generateCandidate = (options = {}, position) => {
   if (notSet(options.user_id)) {
     options.user_id = nextUserId();
@@ -459,45 +458,34 @@ exports.generateAttendance = (options = {}, plenary = null) => {
   return options;
 };
 
-exports.createEvent = (options = {}) => {
-  return Event.create(exports.generateEvent(options), { include: [Application] });
-};
+exports.createEvent = (options = {}) =>
+  Event.create(exports.generateEvent(options), { include: [Application] });
 
-exports.createApplication = (options = {}, event = null) => {
-  return Application.create(exports.generateApplication(options, event));
-};
+exports.createApplication = (options = {}, event = null) =>
+  Application.create(exports.generateApplication(options, event));
 
-exports.createMembersList = (options = {}, event = null) => {
-  return MembersList.create(exports.generateMembersList(options, event));
-};
+exports.createMembersList = (options = {}, event = null) =>
+  MembersList.create(exports.generateMembersList(options, event));
 
-exports.createPaxLimit = (options = {}) => {
-  return PaxLimit.create(exports.generatePaxLimit(options));
-};
+exports.createPaxLimit = (options = {}) => PaxLimit.create(exports.generatePaxLimit(options));
 
-exports.createPosition = (options = {}, event = null) => {
-  return Position.create(exports.generatePosition(options, event), { include: [Candidate] });
-};
+exports.createPosition = (options = {}, event = null) =>
+  Position.create(exports.generatePosition(options, event), { include: [Candidate] });
 
-exports.createCandidate = (options = {}, position = null) => {
-  return Candidate.create(exports.generateCandidate(options, position));
-};
+exports.createCandidate = (options = {}, position = null) =>
+  Candidate.create(exports.generateCandidate(options, position));
 
-exports.createPlenary = (options = {}, plenary = null) => {
-  return Plenary.create(exports.generatePlenary(options, plenary), { include: [Attendance] });
-};
+exports.createPlenary = (options = {}, plenary = null) =>
+  Plenary.create(exports.generatePlenary(options, plenary), { include: [Attendance] });
 
-exports.createAttendance = (options = {}, attendance = null) => {
-  return Attendance.create(exports.generateAttendance(options, attendance));
-};
+exports.createAttendance = (options = {}, attendance = null) =>
+  Attendance.create(exports.generateAttendance(options, attendance));
 
-exports.createQuestionLine = (options = {}, event = null) => {
-  return QuestionLine.create(exports.generateQuestionLine(options, event), { include: [Question] });
-};
+exports.createQuestionLine = (options = {}, event = null) =>
+  QuestionLine.create(exports.generateQuestionLine(options, event), { include: [Question] });
 
-exports.createQuestion = (options = {}, questionLine = null) => {
-  return Question.create(exports.generateQuestion(options, questionLine));
-};
+exports.createQuestion = (options = {}, questionLine = null) =>
+  Question.create(exports.generateQuestion(options, questionLine));
 
 exports.clearAll = async () => {
   await Question.destroy({ where: {}, truncate: { cascade: true } });

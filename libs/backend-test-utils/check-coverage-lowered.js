@@ -65,7 +65,6 @@ function overrideReason(commitMessages, service) {
       return match[2];
     }
   }
-  return;
 }
 
 // Returns { lines, failed }.

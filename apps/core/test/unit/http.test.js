@@ -315,7 +315,7 @@ describe("HTTP client", () => {
   describe("a failing request", () => {
     test("should reject with the error of fetch", async () => {
       const requestError = new TypeError("fetch failed");
-      const fetchSpy = jest.spyOn(global, "fetch").mockRejectedValueOnce(requestError);
+      const fetchSpy = jest.spyOn(globalThis, "fetch").mockRejectedValueOnce(requestError);
 
       try {
         await expect(request({ url: HOST + "/things" })).rejects.toBe(requestError);

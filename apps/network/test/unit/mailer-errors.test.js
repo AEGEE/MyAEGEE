@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 const { default: nock } = require("nock");
 
 const config = require("../../config");
@@ -52,7 +52,7 @@ describe("Mailer client errors", () => {
 
   test("should pass on a network error", async () => {
     const requestError = new TypeError("fetch failed");
-    const fetchSpy = jest.spyOn(global, "fetch").mockRejectedValueOnce(requestError);
+    const fetchSpy = jest.spyOn(globalThis, "fetch").mockRejectedValueOnce(requestError);
 
     try {
       const err = await mailer.sendMail(mail).catch((error) => error);

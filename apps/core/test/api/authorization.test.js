@@ -371,7 +371,7 @@ describe("Authorization", () => {
               .map(([query]) => (typeof query === "string" ? query : query.query))
               .filter((query) => /FROM "users"/.test(query))
               .map((query) => query.match(/WHERE lower\("(\w+)"\) = /))
-              .filter((match) => match)
+              .filter(Boolean)
               .map((match) => match[1]);
 
             expect(lookups).toEqual(["email", "username", "gsuite_id"]);

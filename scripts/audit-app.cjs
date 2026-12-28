@@ -2,7 +2,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const app = process.argv[2];
+const app = process.argv.at(2);
 if (!app) {
   console.error("Usage: node scripts/audit-app.cjs <package>");
   process.exit(2);

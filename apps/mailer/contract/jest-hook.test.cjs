@@ -40,10 +40,10 @@ function jestMock() {
 // A fresh hook module and fake jest globals per test, as jest gives each test file.
 function setUp() {
   const hooks = { before: [], after: [], afterAll: [] };
-  global.beforeEach = (fn) => hooks.before.push(fn);
-  global.afterEach = (fn) => hooks.after.push(fn);
-  global.afterAll = (fn) => hooks.afterAll.push(fn);
-  global.expect = { getState: () => ({ currentTestName: "a test", testPath: TEST_PATH }) };
+  globalThis.beforeEach = (fn) => hooks.before.push(fn);
+  globalThis.afterEach = (fn) => hooks.after.push(fn);
+  globalThis.afterAll = (fn) => hooks.afterAll.push(fn);
+  globalThis.expect = { getState: () => ({ currentTestName: "a test", testPath: TEST_PATH }) };
   delete require.cache[require.resolve("./jest-hook.cjs")];
   const hook = require("./jest-hook.cjs"); // oxlint-disable-line global-require
   const sent = [];
@@ -172,7 +172,7 @@ test("a test file that mocks the client and never sends a mail fails at its end"
   const mailer = { sendMail: jestMock() };
   hook.install(() => mailer, { service: "network" });
 
-  await runTest(async () => undefined);
+  await runTest(async () => {});
   assert.throws(endFile, /checked no mail/);
 });
 
@@ -187,7 +187,7 @@ test("allowUncheckedMails lets a test file mock the client without a checked mai
 
   assert.throws(() => hook.allowUncheckedMails(""), /needs the reason/);
   hook.allowUncheckedMails("tests only the branches that send nothing");
-  await runTest(async () => undefined);
+  await runTest(async () => {});
   endFile();
 
   assert.deepEqual(JSON.parse(fs.readFileSync(report, "utf8")), {
@@ -203,7 +203,7 @@ test("a test file whose real client sends nothing passes at its end", async () =
   const { hook, runTest, endFile } = setUp();
   hook.install(() => ({ sendMail: async () => ({ success: true }) }), { service: "core" });
 
-  await runTest(async () => undefined);
+  await runTest(async () => {});
   endFile();
 });
 

@@ -1,4 +1,4 @@
-const crypto = require("crypto");
+const crypto = require("node:crypto");
 const { Sequelize, sequelize } = require("./sequelize");
 const config = require("../config");
 const constants = require("./constants");
@@ -62,11 +62,10 @@ function getSortableFields(model) {
   const { defaultScope } = model.options;
   const hidden = (defaultScope && defaultScope.attributes && defaultScope.attributes.exclude) || [];
 
-  return Object.keys(model.rawAttributes).filter((field) => {
-    return (
-      !hidden.includes(field) && !(model.rawAttributes[field].type instanceof Sequelize.VIRTUAL)
-    );
-  });
+  return Object.keys(model.rawAttributes).filter(
+    (field) =>
+      !hidden.includes(field) && !(model.rawAttributes[field].type instanceof Sequelize.VIRTUAL),
+  );
 }
 
 function getSorting(query, model) {
@@ -140,8 +139,7 @@ function findBy(query, fields) {
 
   const whereObject = {};
 
-  for (const field in fields) {
-    const type = fields[field];
+  for (const [field, type] of Object.entries(fields)) {
     const queryField = query[field];
 
     if (!queryField) {

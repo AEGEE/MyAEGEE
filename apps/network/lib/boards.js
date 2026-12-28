@@ -303,12 +303,11 @@ exports.findBoard = async (req, res, next) => {
   return next();
 };
 
-exports.getBoard = async (req, res) => {
-  return res.json({
+exports.getBoard = async (req, res) =>
+  res.json({
     success: true,
     data: req.board,
   });
-};
 
 exports.updateBoard = async (req, res) => {
   if (!req.permissions.manage_boards[req.board.body_id] && !req.permissions.manage_boards.global) {

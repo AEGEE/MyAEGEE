@@ -10,6 +10,7 @@
     "style": "error",
     "restriction": "error"
   },
+  "options": { "reportUnusedDisableDirectives": "error" },
   "env": {
     "node": true
   },
@@ -28,7 +29,6 @@
   ],
   "rules": {
     "no-undef": "error",
-    "no-param-reassign": ["error", { "props": false }],
     "import-js/no-unresolved": ["error", { "commonjs": true, "ignore": ["^file-type$"] }],
     "import-js/no-extraneous-dependencies": ["error", { "devDependencies": false }],
     // CommonJS until the ESM migration (phase 8).
@@ -38,7 +38,6 @@
     "import/no-relative-parent-imports": "off",
     "unicorn/prefer-module": "off",
     "unicorn/prefer-top-level-await": "off",
-    "unicorn/prefer-node-protocol": "off",
     "typescript/no-require-imports": "off",
     "typescript/no-var-requires": "off",
     "oxc/no-async-await": "off",
@@ -54,14 +53,9 @@
     "unicorn/filename-case": "off",
     // Current ESLint already turns these off.
     "prefer-template": "off",
-    "prefer-destructuring": "off",
-    "arrow-body-style": "off",
     "no-await-in-loop": "off",
     "no-continue": "off",
-    "consistent-return": "off",
     "no-plusplus": "off",
-    "guard-for-in": "off",
-    "no-underscore-dangle": "off",
     // High-churn style that the current backends never enforced.
     "sort-keys": "off",
     "no-magic-numbers": "off",
@@ -78,7 +72,7 @@
     "init-declarations": "off",
     // CommonJS modules are not scripts, and Express.Router is not a constructor.
     "no-implicit-globals": "off",
-    "new-cap": ["error", { "capIsNew": false }],
+    "new-cap": "off",
     // Express handlers stay async so a thrown error becomes a rejected promise.
     "require-await": "off",
     // These rewrites can change behavior: sort mutates, JSON clones drop values,
@@ -94,9 +88,7 @@
     "unicorn/no-array-reduce": "off",
     "no-warning-comments": "off",
     "complexity": "off",
-    "max-depth": "off",
     "import/no-named-export": "off",
-    "unicorn/import-style": "off",
     "oxc/no-optional-chaining": "off",
     "node/no-top-level-await": "off",
     // Seed, migration, image and CLI helpers are synchronous by design.
@@ -104,29 +96,8 @@
     // Remaining unicorn/oxc style that would churn tests and helpers without
     // catching bugs the current services already cover.
     "unicorn/no-array-callback-reference": "off",
-    "unicorn/new-for-builtins": "off",
-    "unicorn/prefer-spread": "off",
     "oxc/no-map-spread": "off",
-    "unicorn/no-useless-undefined": "off",
-    "unicorn/prefer-global-this": "off",
-    "unicorn/no-anonymous-default-export": "off",
-    "unicorn/custom-error-definition": "off",
-    "unicorn/no-immediate-mutation": "off",
-    "unicorn/prefer-ternary": "off",
-    "unicorn/prefer-string-slice": "off",
-    "unicorn/prefer-code-point": "off",
-    "unicorn/no-lonely-if": "off",
-    "unicorn/prefer-array-some": "off",
-    "unicorn/prefer-string-starts-ends-with": "off",
-    "unicorn/prefer-native-coercion-functions": "off",
-    "unicorn/prefer-number-properties": "off",
-    "unicorn/no-single-promise-in-promise-methods": "off",
-    "unicorn/no-unreadable-array-destructuring": "off",
-    "oxc/branches-sharing-code": "off",
-    "typescript/no-dynamic-delete": "off",
-    "no-useless-return": "off",
-    "no-nested-ternary": "off",
-    "func-name-matching": "off"
+    "typescript/no-dynamic-delete": "off"
   },
   "overrides": [
     {
@@ -150,27 +121,22 @@
       "rules": {
         "import-js/no-extraneous-dependencies": ["error", { "devDependencies": true }],
         "import/no-unassigned-import": "off",
-        "no-empty-function": ["error", { "allow": ["arrowFunctions"] }],
+        "no-empty-function": "off",
         "unicorn/no-object-as-default-parameter": "off",
         "default-param-last": "off",
-        "jest/prefer-strict-equal": "off",
-        "jest/prefer-to-be": "off",
-        "jest/prefer-expect-assertions": "off",
-        "jest/consistent-test-it": "off",
-        "jest/padding-around-all": "off",
-        "jest/padding-around-expect-groups": "off",
-        "jest/padding-around-test-blocks": "off",
-        "jest/no-hooks": "off",
-        "jest/max-expects": "off",
-        "jest/prefer-importing-jest-globals": "off",
-        "jest/prefer-lowercase-title": "off",
-        "jest/require-hook": "off",
-        "jest/prefer-expect-resolves": "off",
-        "jest/prefer-ending-with-an-expect": "off",
-        "jest/no-conditional-in-test": "off",
-        "jest/prefer-to-have-length": "off",
-        "jest/require-top-level-describe": "off",
-        "jest/prefer-hooks-in-order": "off"
+        // The groups do not reach a plugin that is only on in an override, so the jest rules are named.
+        "jest/no-focused-tests": "error",
+        "jest/no-disabled-tests": "error",
+        "jest/no-identical-title": "error",
+        "jest/no-duplicate-hooks": "error",
+        "jest/no-export": "error",
+        "jest/no-mocks-import": "error",
+        "jest/no-jasmine-globals": "error",
+        "jest/no-interpolation-in-snapshots": "error",
+        "jest/require-to-throw-message": "error",
+        "jest/valid-describe-callback": "error",
+        "jest/valid-expect": "error",
+        "jest/valid-title": "error"
       }
     }
   ]

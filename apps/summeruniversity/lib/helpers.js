@@ -137,6 +137,7 @@ exports.makeFieldError = (res, field, message) =>
 class FieldError extends Error {
   constructor(field, message) {
     super(message);
+    this.name = "FieldError";
     this.field = field;
   }
 }
@@ -182,8 +183,8 @@ exports.changeWithLockedEvent = async (req, res, change) => {
 };
 
 // A helper to flatten the nested object. Copypasted from Google.
-exports.flattenObject = (obj, prefix = "") => {
-  return Object.keys(obj).reduce((acc, k) => {
+exports.flattenObject = (obj, prefix = "") =>
+  Object.keys(obj).reduce((acc, k) => {
     const pre = prefix.length > 0 ? prefix + "." : "";
     if (
       typeof obj[k] === "object" &&
@@ -197,7 +198,6 @@ exports.flattenObject = (obj, prefix = "") => {
 
     return acc;
   }, {});
-};
 
 // Figure out if the value is an integer or a string containing only digits, within the ID range
 exports.isNumber = (value) => {
@@ -213,8 +213,8 @@ exports.isNumber = (value) => {
 };
 
 // A helper to count objects in array by field.
-exports.countByField = (array, key) => {
-  return array.reduce((acc, val) => {
+exports.countByField = (array, key) =>
+  array.reduce((acc, val) => {
     const existing = acc.find((obj) => obj.type === val[key]);
     if (existing) {
       existing.value += 1;
@@ -223,7 +223,6 @@ exports.countByField = (array, key) => {
     }
     return acc;
   }, []);
-};
 
 // A helper to add data to gauge Prometheus metric.
 exports.addGaugeData = (gauge, array) => {

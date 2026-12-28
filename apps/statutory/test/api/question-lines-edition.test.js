@@ -261,7 +261,7 @@ describe("Question line edition", () => {
       const res = await edit({ name });
 
       expect(res.statusCode).toEqual(422);
-      expect(res.body).toEqual({ success: false, errors: { name: [].concat(message) } });
+      expect(res.body).toEqual({ success: false, errors: { name: [message].flat() } });
       expect((await QuestionLine.findByPk(questionLine.id)).name).toEqual("Old name");
     });
   });

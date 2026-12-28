@@ -34,7 +34,5 @@ module.exports = {
         type: Sequelize.DATE,
       },
     }),
-  down: (queryInterface) => {
-    return queryInterface.dropTable("mail_confirmations");
-  },
+  down: (queryInterface) => queryInterface.dropTable("mail_confirmations"),
 };

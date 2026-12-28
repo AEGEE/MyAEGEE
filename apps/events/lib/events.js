@@ -410,7 +410,7 @@ exports.editEvent = async (req, res) => {
   }
 
   const data = req.body;
-  const event = req.event;
+  const { event } = req;
 
   delete data.id;
   delete data.image;

@@ -1,4 +1,4 @@
-const zlib = require("zlib");
+const zlib = require("node:zlib");
 const { rimraf } = require("rimraf");
 
 const { startServer, stopServer } = require("../../lib/server");
@@ -131,11 +131,10 @@ describe("Request values", () => {
       async (_, operation) => {
         const res = await send(operation, { body: [{ a: 1 }] });
 
+        expect(res.statusCode).toEqual(400);
         if (operation.operationId === LIST_BODY) {
-          expect(res.statusCode).toEqual(400);
           expect(res.body.success).toEqual(false);
         } else {
-          expect(res.statusCode).toEqual(400);
           expect(res.body).toEqual(NOT_AN_OBJECT);
         }
       },

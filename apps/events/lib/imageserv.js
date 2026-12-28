@@ -1,6 +1,6 @@
-const path = require("path");
-const util = require("util");
-const fs = require("fs");
+const path = require("node:path");
+const { promisify } = require("node:util");
+const fs = require("node:fs");
 const multer = require("multer");
 const { fileTypeFromFile } = require("file-type");
 
@@ -22,7 +22,7 @@ const storage = multer.diskStorage({
     const prefix = Math.random()
       .toString(36)
       .replaceAll(/[^a-z]+/g, "")
-      .substr(0, 4);
+      .slice(0, 4);
     const date = Date.now();
     const extension = path.extname(file.originalname);
 
@@ -46,7 +46,7 @@ const upload = multer({
   },
 }).single("head_image");
 
-const uploadAsync = util.promisify(upload);
+const uploadAsync = promisify(upload);
 
 // Removes a file from disk. A file that's already gone (or can't be removed) is
 // only logged: by then the event points to the new image, so the request succeeded.

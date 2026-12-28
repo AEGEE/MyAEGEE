@@ -518,7 +518,7 @@ describe("check-coverage-lowered (lowering the ratchet needs an approved trailer
   });
 
   test("a service without a ratchet on the merge base has nothing to compare", () => {
-    const { check } = repo(undefined);
+    const { check } = repo();
     assert.equal(check().failed, false);
   });
 

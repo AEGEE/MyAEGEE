@@ -744,7 +744,7 @@ describe("Applications status changes", () => {
         await generator.clearAll();
         event = await generator.createEvent({ max_participants: 1, accepted_participants: 0 });
         const applications = await Promise.all(
-          [...Array(PARALLEL).keys()].map((index) =>
+          Array.from({ length: PARALLEL }, (_, index) =>
             generator.createApplication(event, { user_id: 10 + index }),
           ),
         );
@@ -766,7 +766,7 @@ describe("Applications status changes", () => {
         await generator.clearAll();
         event = await generator.createEvent({ max_participants: 1, accepted_participants: 0 });
         const applications = await Promise.all(
-          [...Array(PARALLEL).keys()].map((index) =>
+          Array.from({ length: PARALLEL }, (_, index) =>
             generator.createApplication(event, {
               user_id: 10 + index,
               status: "accepted",
@@ -792,7 +792,7 @@ describe("Applications status changes", () => {
         await generator.clearAll();
         event = await generator.createEvent({ max_participants: null, accepted_participants: 0 });
         const applications = await Promise.all(
-          [...Array(PARALLEL).keys()].map((index) =>
+          Array.from({ length: PARALLEL }, (_, index) =>
             generator.createApplication(event, { user_id: 10 + index }),
           ),
         );

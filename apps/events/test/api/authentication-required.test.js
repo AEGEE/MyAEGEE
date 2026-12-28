@@ -1,4 +1,4 @@
-const path = require("path");
+const path = require("node:path");
 
 const { createContract } = require("@myaegee/backend-test-utils/openapi");
 const { listOperations } = require("@myaegee/backend-test-utils/routes");
@@ -53,7 +53,7 @@ describe("Authentication required", () => {
     });
 
     expect([200, 201]).toContain(res.statusCode);
-    await expect(table.unchanged[op.operationId](fixtures)).rejects.toThrow();
+    await expect(table.unchanged[op.operationId](fixtures)).rejects.toThrow(/expect\(/);
   });
 
   test.each(operations.map((op) => [`${op.method} ${op.template}`, op]))(

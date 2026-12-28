@@ -102,9 +102,7 @@ exports.generateEvent = (options = {}) => {
   return options;
 };
 
-exports.createEvent = (options = {}) => {
-  return Event.create(exports.generateEvent(options));
-};
+exports.createEvent = (options = {}) => Event.create(exports.generateEvent(options));
 
 exports.generateApplication = (event, options = {}) => {
   if (notSet(options.user_id)) {
@@ -141,9 +139,8 @@ exports.generateApplication = (event, options = {}) => {
   return options;
 };
 
-exports.createApplication = (event, options = {}) => {
-  return Application.create(exports.generateApplication(event, options));
-};
+exports.createApplication = (event, options = {}) =>
+  Application.create(exports.generateApplication(event, options));
 
 exports.clearAll = async () => {
   await Application.destroy({ where: {}, truncate: { cascade: true } });

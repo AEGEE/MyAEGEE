@@ -114,7 +114,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[2];
+    const plenaryDetailsSheet = data.at(2);
     expect(plenaryDetailsSheet.name).toEqual("1 - Test plenary");
 
     const plenarySheetData = plenaryDetailsSheet.data;
@@ -181,7 +181,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[2];
+    const plenaryDetailsSheet = data.at(2);
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(9); // 4 plenary details, empty line, headers, 3 attendances
 
@@ -250,7 +250,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[2];
+    const plenaryDetailsSheet = data.at(2);
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(7); // 4 plenary details, empty line, headers, 1 attendance
 
@@ -297,7 +297,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[2];
+    const plenaryDetailsSheet = data.at(2);
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(7); // 4 plenary details, empty line, headers, 1 attendance
 
@@ -386,11 +386,11 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(3); // 1 general + + 1 bodies + 1 plenary
 
-    const plenaryDetailsSheet = data[0];
+    const [plenaryDetailsSheet] = data;
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(2); // headers + 1 application
 
-    const firstApplicationSheet = plenarySheetData[1];
+    const [, firstApplicationSheet] = plenarySheetData;
     expect(firstApplicationSheet.length).toEqual(6); // application ID, first/last name, body name, plenary seconds, total, avg
 
     expect(firstApplicationSheet[0]).toEqual(application.id);
@@ -469,11 +469,11 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(5); // 1 general + + 1 bodies + 3 plenaries
 
-    const plenaryDetailsSheet = data[0];
+    const [plenaryDetailsSheet] = data;
     const plenarySheetData = plenaryDetailsSheet.data;
     expect(plenarySheetData.length).toEqual(2); // headers + 1 application
 
-    const firstApplicationSheet = plenarySheetData[1];
+    const [, firstApplicationSheet] = plenarySheetData;
     expect(firstApplicationSheet.length).toEqual(10); // application ID, first/last name, body name, 3 plenary seconds, 3 plenary total, avg
 
     expect(firstApplicationSheet[0]).toEqual(application.id);
@@ -591,7 +591,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(5); // 1 general + + 1 bodies + 3 plenaries
 
-    const bodiesSheets = data[1];
+    const [, bodiesSheets] = data;
     const bodiesSheetsData = bodiesSheets.data;
 
     // finding the row with the body
@@ -673,7 +673,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(2); // 1 general + 1 bodies
 
-    const bodiesSheets = data[1];
+    const [, bodiesSheets] = data;
     const bodiesSheetsData = bodiesSheets.data;
 
     // finding the row with the body
@@ -696,7 +696,7 @@ describe("Plenaries exports", () => {
     const data = xlsx.parse(res.body);
     expect(data.length).toEqual(2); // 1 general + 1 bodies
 
-    const bodiesSheets = data[1];
+    const [, bodiesSheets] = data;
     const bodiesSheetsData = bodiesSheets.data;
 
     // finding the row with the body
@@ -964,7 +964,7 @@ describe("Plenaries exports", () => {
     // A plenary on a fixed day, two hours long.
     const STARTS = new Date("2030-03-01T10:00:00.000Z");
     const ENDS = new Date("2030-03-01T12:00:00.000Z");
-    const body = regularUser.bodies[0];
+    const [body] = regularUser.bodies;
     let event;
 
     beforeEach(async () => {

@@ -12,12 +12,10 @@ const gaugesList = {
 };
 
 exports.getMetrics = async (req, res) => {
-  const [boards] = await Promise.all([
-    Board.findAll({
-      attributes: [[sequelize.fn("COUNT", "id"), "value"]],
-      raw: true,
-    }),
-  ]);
+  const boards = await Board.findAll({
+    attributes: [[sequelize.fn("COUNT", "id"), "value"]],
+    raw: true,
+  });
 
   // setting gauges with real data
   helpers.addGaugeData(gaugesList.boardsTotal, boards);

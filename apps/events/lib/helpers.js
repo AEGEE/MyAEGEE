@@ -109,8 +109,8 @@ exports.makeFieldError = (res, field, message) =>
   exports.makeFieldErrors(res, { [field]: [message] });
 
 // A helper to flatten the nested object. Copypasted from Google.
-exports.flattenObject = (obj, prefix = "") => {
-  return Object.keys(obj).reduce((acc, k) => {
+exports.flattenObject = (obj, prefix = "") =>
+  Object.keys(obj).reduce((acc, k) => {
     const pre = prefix.length > 0 ? prefix + "." : "";
     if (
       typeof obj[k] === "object" &&
@@ -124,7 +124,6 @@ exports.flattenObject = (obj, prefix = "") => {
 
     return acc;
   }, {});
-};
 
 // The largest Postgres INTEGER, which is the type of the IDs.
 const MAX_ID = 2_147_483_647;

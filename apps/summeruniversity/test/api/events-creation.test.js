@@ -184,7 +184,7 @@ describe("Events creation", () => {
       "summeruniversity_event_created.html",
       "summeruniversity_submitted.html",
     ]);
-    expect(mails[0].to).toEqual(Array(4).fill(user.notification_email));
+    expect(mails[0].to).toEqual(Array.from({ length: 4 }, () => user.notification_email));
     expect(mails[1].to).toEqual(["suct@aegee.eu"]);
   });
 

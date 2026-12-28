@@ -167,7 +167,6 @@ function reasonProblem(reason) {
   if (text.length < 10 || PLACEHOLDER_REASON.test(text)) {
     return `needs a real reason, not '${text}': say why in a few words`;
   }
-  return;
 }
 
 // x-untested is a map on the operation: x-untested: {'403': 'reason'}. Returns the
@@ -434,16 +433,17 @@ function lintSpec(spec, { allowTodo = false } = {}) {
       }
       for (const [mediaType, media] of Object.entries(responseDoc.content || {})) {
         const mediaPointer = `${pointer}/content/${escapePointer(mediaType)}`;
-        if (isJsonMediaType(mediaType)) {
-          if (!isPlainObject(media) || media.schema === undefined) {
-            report(
-              where,
-              mediaPointer,
-              "a JSON response needs a schema (mark deliberately open JSON x-free-form: <reason>)",
-            );
-          } else {
-            walk(media.schema, `${mediaPointer}/schema`, where, "normal");
-          }
+        if (!isJsonMediaType(mediaType)) {
+          continue;
+        }
+        if (!isPlainObject(media) || media.schema === undefined) {
+          report(
+            where,
+            mediaPointer,
+            "a JSON response needs a schema (mark deliberately open JSON x-free-form: <reason>)",
+          );
+        } else {
+          walk(media.schema, `${mediaPointer}/schema`, where, "normal");
         }
       }
     }

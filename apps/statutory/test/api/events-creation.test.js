@@ -1232,22 +1232,6 @@ describe("Events creation", () => {
     expect(res.body.errors).toHaveProperty("locations");
   });
 
-  it("should return 422 if the locations is not an array", async () => {
-    const event = generator.generateEvent({ locations: false });
-
-    const res = await request({
-      path: "/",
-      headers: { "X-Auth-Token": "foobar" },
-      method: "POST",
-      body: event,
-    });
-
-    expect(res.statusCode).toEqual(422);
-    expect(res.body.success).toEqual(false);
-    expect(res.body).toHaveProperty("errors");
-    expect(res.body.errors).toHaveProperty("locations");
-  });
-
   it("should return 422 if the locations.position is not an object", async () => {
     const event = generator.generateEvent({ locations: [false] });
 
@@ -1330,7 +1314,7 @@ describe("Events creation", () => {
     expect(res.body.errors).toHaveProperty("locations");
   });
 
-  it("should return 422 if the locations.position[].position.lat is invalid", async () => {
+  it("should return 422 if the locations.position[].position.lng is invalid", async () => {
     const event = generator.generateEvent({
       locations: [{ name: "test", position: { lat: 1, lng: false } }],
     });

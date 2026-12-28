@@ -35,7 +35,6 @@ function uploadStep(job) {
       return step["codecov/upload"] || {};
     }
   }
-  return;
 }
 
 // The orb's `flags` parameter: a comma-separated string.
@@ -52,31 +51,30 @@ function listUploads(circle) {
   const jobs = circle.jobs || {};
   const uploads = [];
   for (const [workflowName, workflow] of Object.entries(circle.workflows || {})) {
-    if (workflow && typeof workflow === "object" && !workflow.triggers) {
-      for (const entry of workflow.jobs || []) {
-        const name = typeof entry === "string" ? entry : Object.keys(entry)[0];
-        const settings = typeof entry === "string" ? {} : entry[name] || {};
-        const jobName = settings.name || name;
-        const job = jobs[name];
-        const step = job && uploadStep(job);
-        const onlyBranches =
-          settings.filters && settings.filters.branches && settings.filters.branches.only;
-        if (step && !onlyBranches) {
-          const parallelism = job.parallelism === undefined ? 1 : job.parallelism;
-          if (!Number.isInteger(parallelism) || parallelism < 1) {
-            throw new Error(
-              `Job ${name}: parallelism ${JSON.stringify(parallelism)} is not a number this check can count`,
-            );
-          }
-          const requires = Array.isArray(settings.requires) ? settings.requires : [];
-          uploads.push({
-            job: jobName,
-            workflow: workflowName,
-            parallelism,
-            waitedFor: requires.length === 0,
-            flags: flagsOf(step),
-          });
+    const runsOnPush = workflow && typeof workflow === "object" && !workflow.triggers;
+    for (const entry of (runsOnPush && workflow.jobs) || []) {
+      const name = typeof entry === "string" ? entry : Object.keys(entry)[0];
+      const settings = typeof entry === "string" ? {} : entry[name] || {};
+      const jobName = settings.name || name;
+      const job = jobs[name];
+      const step = job && uploadStep(job);
+      const onlyBranches =
+        settings.filters && settings.filters.branches && settings.filters.branches.only;
+      if (step && !onlyBranches) {
+        const parallelism = job.parallelism === undefined ? 1 : job.parallelism;
+        if (!Number.isInteger(parallelism) || parallelism < 1) {
+          throw new Error(
+            `Job ${name}: parallelism ${JSON.stringify(parallelism)} is not a number this check can count`,
+          );
         }
+        const requires = Array.isArray(settings.requires) ? settings.requires : [];
+        uploads.push({
+          job: jobName,
+          workflow: workflowName,
+          parallelism,
+          waitedFor: requires.length === 0,
+          flags: flagsOf(step),
+        });
       }
     }
   }

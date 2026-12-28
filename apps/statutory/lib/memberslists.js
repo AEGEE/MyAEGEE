@@ -68,7 +68,7 @@ exports.getMissingMemberslists = async (req, res) => {
 
   const missingMemberslists = bodies.filter(
     (body) =>
-      !memberslists.find((memberslist) => memberslist.dataValues.body_id === body.id) &&
+      !memberslists.some((memberslist) => memberslist.dataValues.body_id === body.id) &&
       ["antenna", "contact antenna", "contact"].includes(body.type),
   );
 

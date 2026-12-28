@@ -1,9 +1,9 @@
 const EVENTS_TABLE_NAME = "events";
 
 module.exports = {
-  up: (queryInterface, Sequelize) => {
-    return queryInterface.sequelize.transaction((t) => {
-      return Promise.all([
+  up: (queryInterface, Sequelize) =>
+    queryInterface.sequelize.transaction((t) =>
+      Promise.all([
         queryInterface.addColumn(
           EVENTS_TABLE_NAME,
           "accommodation_type",
@@ -47,12 +47,11 @@ module.exports = {
           },
           { transaction: t },
         ),
-      ]);
-    });
-  },
-  down: (queryInterface) => {
-    return queryInterface.sequelize.transaction((t) => {
-      return Promise.all([
+      ]),
+    ),
+  down: (queryInterface) =>
+    queryInterface.sequelize.transaction((t) =>
+      Promise.all([
         queryInterface.removeColumn(EVENTS_TABLE_NAME, "accommodation_type", { transaction: t }),
         queryInterface.removeColumn(EVENTS_TABLE_NAME, "meals_per_day", { transaction: t }),
         queryInterface.removeColumn(EVENTS_TABLE_NAME, "optional_fee", { transaction: t }),
@@ -60,7 +59,6 @@ module.exports = {
         queryInterface.removeColumn(EVENTS_TABLE_NAME, "link_info_travel_country", {
           transaction: t,
         }),
-      ]);
-    });
-  },
+      ]),
+    ),
 };

@@ -52,7 +52,7 @@ describe("Enum fields", () => {
     const check = isOneOf(["a", "b"], "Should be a or b.");
 
     expect(() => check(null)).not.toThrow();
-    expect(() => check(undefined)).not.toThrow();
+    expect(() => check()).not.toThrow();
     expect(() => check("b")).not.toThrow();
     expect(() => check(["a"])).toThrow("Should be a or b.");
   });

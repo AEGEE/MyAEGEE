@@ -37,9 +37,8 @@ exports.generateBoard = (options = {}) => {
   return options;
 };
 
-exports.createBoard = (options = {}, createOptions = {}) => {
-  return Board.create(exports.generateBoard(options), createOptions);
-};
+exports.createBoard = (options = {}, createOptions = {}) =>
+  Board.create(exports.generateBoard(options), createOptions);
 
 exports.generateAntennaCriterion = (options = {}) => {
   if (notSet(options.agora_id)) {
@@ -64,9 +63,8 @@ exports.generateAntennaCriterion = (options = {}) => {
   return options;
 };
 
-exports.createAntennaCriterion = (options = {}) => {
-  return AntennaCriterion.create(exports.generateAntennaCriterion(options));
-};
+exports.createAntennaCriterion = (options = {}) =>
+  AntennaCriterion.create(exports.generateAntennaCriterion(options));
 
 exports.generateNetcom = (options = {}) => {
   if (notSet(options.body_id)) {
@@ -79,9 +77,7 @@ exports.generateNetcom = (options = {}) => {
   return options;
 };
 
-exports.createNetcom = (options = {}) => {
-  return Netcom.create(exports.generateNetcom(options));
-};
+exports.createNetcom = (options = {}) => Netcom.create(exports.generateNetcom(options));
 
 exports.generateMailComponent = (options = {}) => {
   if (notSet(options.agora_id)) {
@@ -108,9 +104,8 @@ exports.generateMailComponent = (options = {}) => {
   return options;
 };
 
-exports.createMailComponent = (options = {}) => {
-  return MailComponent.create(exports.generateMailComponent(options));
-};
+exports.createMailComponent = (options = {}) =>
+  MailComponent.create(exports.generateMailComponent(options));
 
 exports.clearAll = async () => {
   await Board.destroy({ where: {}, truncate: { cascade: true } });

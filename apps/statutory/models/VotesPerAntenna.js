@@ -143,18 +143,16 @@ VotesPerAntenna.recalculateVotesForAntenna = async function recalculateVotesForA
     transaction,
   });
 
-  if (existingVotes) {
-    await existingVotes.update({ votes: votesAmount }, { transaction });
-  } else {
-    await this.create(
-      {
-        event_id: event.id,
-        body_id: body.id,
-        votes: votesAmount,
-      },
-      { transaction },
-    );
-  }
+  await (existingVotes
+    ? existingVotes.update({ votes: votesAmount }, { transaction })
+    : this.create(
+        {
+          event_id: event.id,
+          body_id: body.id,
+          votes: votesAmount,
+        },
+        { transaction },
+      ));
 
   // Also recalculating votes per delegate for this antenna.
   await this.recalculateVotesForDelegates(event, body.id, transaction);

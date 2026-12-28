@@ -155,7 +155,7 @@ function resetHitsFile(file = process.env.OPENAPI_HITS_FILE) {
 function assertHitsFileOwned(file) {
   let first = "";
   try {
-    first = fs.readFileSync(file, "utf8").split("\n", 1)[0];
+    [first] = fs.readFileSync(file, "utf8").split("\n", 1);
   } catch {
     // missing: reported below
   }

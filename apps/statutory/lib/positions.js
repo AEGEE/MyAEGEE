@@ -287,9 +287,7 @@ exports.exportAll = async (req, res) => {
   const resultArray = applications
     .map((application) => application.toJSON())
     .map((application) => helpers.flattenObject(application))
-    .map((application) => {
-      return req.query.select.map((field) => helpers.beautify(application[field]));
-    });
+    .map((application) => req.query.select.map((field) => helpers.beautify(application[field])));
 
   const resultBuffer = xlsx.build([
     {

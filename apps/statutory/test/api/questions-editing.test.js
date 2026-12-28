@@ -490,7 +490,7 @@ describe("Questions editing", () => {
       const res = await edit({ text });
 
       expect(res.statusCode).toEqual(422);
-      expect(res.body).toEqual({ success: false, errors: { text: [].concat(message) } });
+      expect(res.body).toEqual({ success: false, errors: { text: [message].flat() } });
       expect((await Question.findByPk(myQuestion.id)).text).toEqual("My question");
     });
   });

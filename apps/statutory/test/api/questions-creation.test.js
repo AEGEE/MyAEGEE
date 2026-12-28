@@ -377,7 +377,7 @@ describe("Questions creation", () => {
       const res = await ask({ text });
 
       expect(res.statusCode).toEqual(422);
-      expect(res.body).toEqual({ success: false, errors: { text: [].concat(message) } });
+      expect(res.body).toEqual({ success: false, errors: { text: [message].flat() } });
       expect(await Question.count()).toEqual(0);
     });
   });

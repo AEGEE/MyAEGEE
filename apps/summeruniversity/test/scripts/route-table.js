@@ -1,6 +1,6 @@
 // Rows for the table-driven sweeps (authentication-required.test.js, path-parameters.test.js).
 // See docs/testing/backend-openapi.md.
-const path = require("path");
+const path = require("node:path");
 
 const { Event, Application, Season } = require("../../models");
 const generator = require("./generator");

@@ -99,10 +99,10 @@ class PermissionsManager {
 
     // 2) for all the circlePermissions, get their circle
     // and their child circles recursively and push it into map
-    const circlesIds = circlePermissions
-      .map((circlePermission) => this.getIndirectChildCircles(circlePermission.circle_id))
-      .concat(circlePermissions.map((circlePermission) => circlePermission.circle_id))
-      .flat();
+    const circlesIds = circlePermissions.flatMap((circlePermission) => [
+      circlePermission.circle_id,
+      ...this.getIndirectChildCircles(circlePermission.circle_id),
+    ]);
 
     const circles = await Circle.findAll({
       where: { id: { [Sequelize.Op.in]: circlesIds } },

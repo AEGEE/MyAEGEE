@@ -118,8 +118,13 @@ const MembersList = sequelize.define(
 );
 
 // The currency rates server did not answer in time, failed, or answered something else.
-class RatesUnavailable extends Error {}
-MembersList.RatesUnavailable = RatesUnavailable;
+class RatesUnavailableError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "RatesUnavailableError";
+  }
+}
+MembersList.RatesUnavailableError = RatesUnavailableError;
 
 // The conversion rate of a currency to euro, from the European Commission's server, or null
 // for a currency the server does not list. It is fetched before the members list is saved
@@ -138,11 +143,11 @@ MembersList.fetchConversionRate = async (currency) => {
       timeout: config.conversion_rate_api.timeout,
     });
   } catch (error) {
-    throw new RatesUnavailable(`Could not fetch the currency rates: ${error.message}`);
+    throw new RatesUnavailableError(`Could not fetch the currency rates: ${error.message}`);
   }
 
   if (!Array.isArray(conversion)) {
-    throw new RatesUnavailable("Malformed response when fetching the currency rates");
+    throw new RatesUnavailableError("Malformed response when fetching the currency rates");
   }
 
   const conversionForCurrency = conversion.find((c) => c.isoA2Code.toLowerCase() === code);

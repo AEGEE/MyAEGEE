@@ -13,7 +13,7 @@ describe("Validators", () => {
   ])("%s", (name, validator) => {
     test("should accept null and undefined, which are for `allowNull` to judge", () => {
       expect(() => validator(null)).not.toThrow();
-      expect(() => validator(undefined)).not.toThrow();
+      expect(() => validator()).not.toThrow();
     });
   });
 
@@ -142,7 +142,7 @@ describe("Validators", () => {
 
       const { isShortEnough } = model.rawAttributes.name.validate;
       expect(() => isShortEnough(null)).not.toThrow();
-      expect(() => isShortEnough(undefined)).not.toThrow();
+      expect(() => isShortEnough()).not.toThrow();
       expect(() => isShortEnough(12_345)).not.toThrow();
       expect(() => isShortEnough(["a", "b", "c"])).not.toThrow();
     });

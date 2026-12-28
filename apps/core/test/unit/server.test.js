@@ -1,4 +1,4 @@
-const net = require("net");
+const net = require("node:net");
 
 const { startServer, stopServer } = require("../../lib/server");
 const config = require("../../config");

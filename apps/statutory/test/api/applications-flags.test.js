@@ -103,7 +103,7 @@ describe("Answers of the application flag routes", () => {
     );
 
     test("should answer with the same fields as the officer's list", async () => {
-      const [route, body] = flags[0];
+      const [[route, body]] = flags;
       const res = await setFlag(route, body);
 
       const list = await request({

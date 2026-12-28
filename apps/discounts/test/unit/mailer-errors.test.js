@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 const { default: nock } = require("nock");
 
 const config = require("../../config");

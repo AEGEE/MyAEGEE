@@ -43,7 +43,7 @@ describe("Cron jobs", () => {
         { key: "TEST", description: "A test job.", rule: "0 * * * *", callback },
         { days: 7 },
       );
-      const [, scheduled] = schedule.mock.calls[0];
+      const [[, scheduled]] = schedule.mock.calls;
       expect(callback).not.toHaveBeenCalled();
 
       await scheduled();

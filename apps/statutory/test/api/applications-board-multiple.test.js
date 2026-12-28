@@ -95,8 +95,7 @@ describe("Applications pax type/board comment for a body", () => {
     expect(res.body).not.toHaveProperty("errors");
     expect(res.body).toHaveProperty("message");
 
-    for (const index in applications) {
-      const application = applications[index];
+    for (const [index, application] of applications.entries()) {
       const entry = body[index];
 
       const applicationFromDb = await Application.findByPk(application.id);

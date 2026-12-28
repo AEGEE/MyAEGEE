@@ -65,9 +65,7 @@ exports.generateUser = (options = {}) => {
   return options;
 };
 
-exports.createUser = (options = {}) => {
-  return User.create(exports.generateUser(options));
-};
+exports.createUser = (options = {}) => User.create(exports.generateUser(options));
 
 exports.generateMailConfirmation = (user, options = {}) => {
   if (notSet(options.value)) {
@@ -83,9 +81,8 @@ exports.generateMailConfirmation = (user, options = {}) => {
   return options;
 };
 
-exports.createMailConfirmation = (user = null, options = {}) => {
-  return MailConfirmation.create(exports.generateMailConfirmation(user, options));
-};
+exports.createMailConfirmation = (user = null, options = {}) =>
+  MailConfirmation.create(exports.generateMailConfirmation(user, options));
 
 // Body codes are three letters and unique whatever the case, so random ones collide now and
 // then (1 in 17576 for two bodies). These count up from a random start instead.
@@ -93,7 +90,7 @@ let bodyCodeNumber = faker.number.int({ min: 0, max: 26 ** 3 - 1 });
 const nextBodyCode = () => {
   bodyCodeNumber = (bodyCodeNumber + 1) % 26 ** 3;
   return [676, 26, 1]
-    .map((unit) => String.fromCharCode(97 + (Math.floor(bodyCodeNumber / unit) % 26)))
+    .map((unit) => String.fromCodePoint(97 + (Math.floor(bodyCodeNumber / unit) % 26)))
     .join("");
 };
 
@@ -123,9 +120,7 @@ exports.generateBody = (options = {}) => {
   return options;
 };
 
-exports.createBody = (options = {}) => {
-  return Body.create(exports.generateBody(options));
-};
+exports.createBody = (options = {}) => Body.create(exports.generateBody(options));
 
 exports.generateCircle = (options = {}, circle = null) => {
   if (notSet(options.name)) {
@@ -144,9 +139,8 @@ exports.generateCircle = (options = {}, circle = null) => {
   return options;
 };
 
-exports.createCircle = (options = {}, circle = null) => {
-  return Circle.create(exports.generateCircle(options, circle));
-};
+exports.createCircle = (options = {}, circle = null) =>
+  Circle.create(exports.generateCircle(options, circle));
 
 exports.generateCampaign = (options = {}) => {
   if (notSet(options.name)) {
@@ -165,9 +159,7 @@ exports.generateCampaign = (options = {}) => {
   return options;
 };
 
-exports.createCampaign = (options = {}) => {
-  return Campaign.create(exports.generateCampaign(options));
-};
+exports.createCampaign = (options = {}) => Campaign.create(exports.generateCampaign(options));
 
 exports.generatePermission = (options = {}) => {
   if (notSet(options.scope)) {
@@ -186,9 +178,7 @@ exports.generatePermission = (options = {}) => {
   return options;
 };
 
-exports.createPermission = (options = {}) => {
-  return Permission.create(exports.generatePermission(options));
-};
+exports.createPermission = (options = {}) => Permission.create(exports.generatePermission(options));
 
 exports.generateRefreshToken = (user, options = {}) => {
   if (notSet(options.value)) {
@@ -201,9 +191,8 @@ exports.generateRefreshToken = (user, options = {}) => {
   return options;
 };
 
-exports.createRefreshToken = (user = null, options = {}) => {
-  return RefreshToken.create(exports.generateRefreshToken(user, options));
-};
+exports.createRefreshToken = (user = null, options = {}) =>
+  RefreshToken.create(exports.generateRefreshToken(user, options));
 
 exports.generateAccessToken = (user, options = {}) => {
   if (notSet(options.value)) {
@@ -219,9 +208,8 @@ exports.generateAccessToken = (user, options = {}) => {
   return options;
 };
 
-exports.createAccessToken = (user = null, options = {}) => {
-  return AccessToken.create(exports.generateAccessToken(user, options));
-};
+exports.createAccessToken = (user = null, options = {}) =>
+  AccessToken.create(exports.generateAccessToken(user, options));
 
 exports.generatePasswordReset = (user, options = {}) => {
   if (notSet(options.value)) {
@@ -237,42 +225,36 @@ exports.generatePasswordReset = (user, options = {}) => {
   return options;
 };
 
-exports.createPasswordReset = (user = null, options = {}) => {
-  return PasswordReset.create(exports.generatePasswordReset(user, options));
-};
+exports.createPasswordReset = (user = null, options = {}) =>
+  PasswordReset.create(exports.generatePasswordReset(user, options));
 
-exports.createCircleMembership = (circle, user) => {
-  return CircleMembership.create({
+exports.createCircleMembership = (circle, user) =>
+  CircleMembership.create({
     circle_id: circle.id,
     user_id: user.id,
   });
-};
 
-exports.createCirclePermission = (circle, permission) => {
-  return CirclePermission.create({
+exports.createCirclePermission = (circle, permission) =>
+  CirclePermission.create({
     circle_id: circle.id,
     permission_id: permission.id,
   });
-};
 
-exports.createBodyMembership = (body, user) => {
-  return BodyMembership.create({
+exports.createBodyMembership = (body, user) =>
+  BodyMembership.create({
     body_id: body.id,
     user_id: user.id,
   });
-};
 
-exports.createJoinRequest = (body, user, options = {}) => {
-  return JoinRequest.create({
+exports.createJoinRequest = (body, user, options = {}) =>
+  JoinRequest.create({
     body_id: body.id,
     user_id: user.id,
     ...options,
   });
-};
 
-exports.createPayment = (body, user, options = {}) => {
-  return Payment.create(exports.generatePayment(body, user, options));
-};
+exports.createPayment = (body, user, options = {}) =>
+  Payment.create(exports.generatePayment(body, user, options));
 
 exports.createEventApplicationBan = (user, bannedBy, options = {}) => {
   if (notSet(options.user_id)) {
@@ -332,9 +314,8 @@ exports.generateMailChange = (user, options = {}) => {
   return options;
 };
 
-exports.createMailChange = (user = null, options = {}) => {
-  return MailChange.create(exports.generateMailChange(user, options));
-};
+exports.createMailChange = (user = null, options = {}) =>
+  MailChange.create(exports.generateMailChange(user, options));
 
 exports.generateResourceCategory = (options = {}) => {
   if (notSet(options.name)) {
@@ -347,9 +328,8 @@ exports.generateResourceCategory = (options = {}) => {
   return options;
 };
 
-exports.createResourceCategory = (options = {}) => {
-  return ResourceCategory.create(exports.generateResourceCategory(options));
-};
+exports.createResourceCategory = (options = {}) =>
+  ResourceCategory.create(exports.generateResourceCategory(options));
 
 exports.generateResourceLink = (category, options = {}) => {
   if (category && category.id) {
@@ -368,9 +348,8 @@ exports.generateResourceLink = (category, options = {}) => {
   return options;
 };
 
-exports.createResourceLink = (category, options = {}) => {
-  return ResourceLink.create(exports.generateResourceLink(category, options));
-};
+exports.createResourceLink = (category, options = {}) =>
+  ResourceLink.create(exports.generateResourceLink(category, options));
 
 exports.clearAll = async () => {
   // The mails to the boards about join requests are sent after the answer, and look up

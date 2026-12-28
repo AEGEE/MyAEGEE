@@ -1,4 +1,4 @@
-const http = require("http");
+const http = require("node:http");
 
 // A server that takes requests and never answers them, like a mailer that hangs.
 // `requests` counts what it received; `close()` drops the open connections.

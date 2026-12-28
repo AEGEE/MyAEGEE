@@ -62,7 +62,9 @@ describe("Requests at the same time", () => {
       ),
     );
 
-    expect(responses.map((res) => res.statusCode)).toEqual(Array(COUNT).fill(200));
+    expect(responses.map((res) => res.statusCode)).toEqual(
+      Array.from({ length: COUNT }, () => 200),
+    );
     expect(elapsed).toBeLessThan(5000);
   }, 20_000);
 
@@ -92,7 +94,9 @@ describe("Requests at the same time", () => {
       ),
     );
 
-    expect(responses.map((res) => res.statusCode)).toEqual(Array(COUNT).fill(200));
+    expect(responses.map((res) => res.statusCode)).toEqual(
+      Array.from({ length: COUNT }, () => 200),
+    );
     expect(elapsed).toBeLessThan(5000);
   }, 20_000);
 
@@ -128,7 +132,9 @@ describe("Requests at the same time", () => {
       ),
     );
 
-    expect(responses.map((res) => res.statusCode)).toEqual(Array(COUNT).fill(200));
+    expect(responses.map((res) => res.statusCode)).toEqual(
+      Array.from({ length: COUNT }, () => 200),
+    );
     expect(elapsed).toBeLessThan(5000);
   }, 20_000);
 });

@@ -208,7 +208,7 @@ describe("Question line creation", () => {
       const res = await create({ name });
 
       expect(res.statusCode).toEqual(422);
-      expect(res.body).toEqual({ success: false, errors: { name: [].concat(message) } });
+      expect(res.body).toEqual({ success: false, errors: { name: [message].flat() } });
       expect(await QuestionLine.count()).toEqual(0);
     });
   });
