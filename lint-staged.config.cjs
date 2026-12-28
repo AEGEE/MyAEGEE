@@ -27,10 +27,14 @@ const commandsFor = (staged) => {
     .map((file) => path.posix.relative(FRONTEND, file));
   const backend = code.filter((file) => !inside(E2E)(file) && !inside(FRONTEND)(file));
 
+  // The colon makes markdownlint read a name with ( or { as a file, not as a pattern.
+  const markdown = files.filter((file) => file.endsWith(".md")).map((file) => `:${file}`);
+
   return [
     ...run("oxfmt --no-error-on-unmatched-pattern", files),
     ...run("oxlint --no-error-on-unmatched-pattern", backend),
     ...run(`pnpm --dir ${E2E} exec oxlint --type-aware --no-error-on-unmatched-pattern`, e2e),
+    ...run("markdownlint-cli2 --no-globs", markdown),
     ...run(`pnpm --dir ${FRONTEND} exec eslint --ext .js,.vue`, frontend),
   ];
 };

@@ -4,7 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
-- Amended: 2026-12-06, `packages/` is renamed to `libs/`, e2e moves to `tests/e2e/`, open questions answered.
+- Amended: 2026-12-06, `packages/` is renamed to `libs/`, e2e moves to `tests/e2e/`, open questions answered; 2026-12-28, the portal, pass-manager and survey stacks are removed.
 
 ## Context
 
@@ -40,7 +40,7 @@ infra/
   iac/          # future
 ```
 
-Nothing else sits at the repo root except config files and `docs/`. Stacks that are only a compose file (pass-manager, survey, dev-tools) are single files under `infra/compose/stacks/`, not folders of their own.
+Nothing else sits at the repo root except config files and `docs/`. Stacks that are only a compose file (such as dev-tools) are single files under `infra/compose/stacks/`, not folders of their own.
 
 I propose `@myaegee/shared` holds cross-cutting primitives in **purpose folders**, with one concern per file and suffix naming (`*.type.ts`, `*.enum.ts`, `*.error.ts`). `index.ts` files only re-export and never contain code. No standalone `errors` package. Capability libs stay separate when they have a clear boundary (HTTP, DB plumbing, mailer, core client).
 
@@ -79,6 +79,7 @@ Consequences of this decision:
 - Lint/ORM tool names in the proposal text may differ from ADR-0007/0008 decisions; those ADRs win.
 - Amended 2026-12-06: today's `packages/` (`api-types`, `backend-test-utils`) is renamed to `libs/`. The Playwright suites move from `e2e/` to `tests/e2e/`, not into `apps/`; the old `tests/LocalLoopbackTest` is removed. The url-shortener stack is removed (ADR-0009). Nx is not used (ADR-0001), so the Nx parts of the proposal don't apply, and `infra/gateways/` holds the Caddy configuration, not Traefik (ADR-0003). The move happens in the platform phase (ADR-0011).
 - Amended 2026-12-10: the `mailing/` library becomes `@myaegee/mail` (outbox, sender and templates, ADR-0017). `dispatcher` is deleted instead of moved, and `mailer` only lives until the last service sends through its outbox.
+- Amended 2026-12-28: the portal, pass-manager and survey stacks are removed. Nobody uses the portal, and the other two have no integration with MyAEGEE, so they do not belong in this repo.
 
 ## Related sources
 

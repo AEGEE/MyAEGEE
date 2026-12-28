@@ -41,8 +41,8 @@ Out of scope (separate trains):
 
 ## Current state
 
-Phases 0–7 were merged into `stable` on 2026-12-28 (#2500, #2506, #2508, #2509,
-#2510, #2511, #2521 and #2512).
+Phases 0–7 were merged into `stable` on 2026-12-28 (pull requests #2500, #2506, #2508
+to #2512 and #2521).
 
 - One pnpm workspace (`pnpm-workspace.yaml`, `packageManager: pnpm@12.28.0`) with one
   root lockfile. There are no npm lockfiles.
@@ -56,7 +56,8 @@ Phases 0–7 were merged into `stable` on 2026-12-28 (#2500, #2506, #2508, #2509
 - The six Node APIs share `infra/docker/node-service/Dockerfile`; the frontend and
   the mailer have their own images. CI builds the images for both CPU architectures.
 - Oxlint checks the backends, the shared helpers and the browser tests. The Vue app
-  still uses ESLint. oxfmt formats everything but the code of the Vue app.
+  still uses ESLint. oxfmt formats everything but the code of the Vue app, and
+  markdownlint checks the Markdown files.
 - The six Node APIs run Express 5. They are still CommonJS JavaScript with Jest,
   Sequelize and a hand-written `openapi.yaml`: phases 8–12 change that.
 - The root scripts (`Makefile`, `helper.sh`, `start.sh`) still wrap Compose until a

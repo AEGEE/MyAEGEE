@@ -6,7 +6,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) with MANDATO
 
 ### Format
 
-```
+```text
 <type>(<scope>): <subject>
 <BLANK LINE>
 <body>
@@ -61,6 +61,7 @@ Root Husky runs `lint-staged` on commit:
 - Everything oxfmt supports (JS, TS, JSON, YAML, Markdown): oxfmt. The code of the Vue app is left alone
 - Backend and helper JS, and the end-to-end tests with their own rules: Oxlint. It only reports: some of its fixes change what the code does, so run `pnpm exec oxlint --fix <file>` yourself and read the result
 - Frontend JS/Vue: the frontend ESLint config
+- Markdown: markdownlint, with the rules in `.markdownlint-cli2.yaml`. It only reports too
 
 Commit messages are validated by `commitlint` in the same hook set.
 
@@ -177,8 +178,9 @@ from before it:
    git clean -ffdx core discounts events frontend mailer network statutory summeruniversity dispatcher e2e packages gateways
    ```
 
-The local Docker network changed as well, see the
-[Caddy notes](docs/caddy-rollout.md#updating-an-older-checkout).
+The local Docker stack changed as well: the network has a new name, and the portal, the
+password manager and the survey tool are gone. The
+[Caddy notes](docs/caddy-rollout.md#updating-an-older-checkout) say what to do.
 
 ### Where code goes
 
@@ -192,6 +194,7 @@ Run checks from the root, selecting a service when appropriate:
 
 ```sh
 pnpm run lint:ox
+pnpm run lint:md
 pnpm run format:check
 pnpm lint
 pnpm run openapi:check
@@ -200,9 +203,9 @@ pnpm run test:backend        # all backend services
 pnpm run test:backend core   # one service, or several: core events
 ```
 
-`pnpm lint` runs Oxlint on everything but the end-to-end tests, then ESLint on the
-frontend, then the checks of the end-to-end tests (Oxlint with their own rules and
-types, and more). Formatting is `pnpm run format` / `pnpm run format:check`.
+`pnpm lint` runs Oxlint on everything but the end-to-end tests, then markdownlint, then
+ESLint on the frontend, then the checks of the end-to-end tests (Oxlint with their own
+rules and types, and more). Formatting is `pnpm run format` / `pnpm run format:check`.
 
 Backend tests recreate test databases; use a dedicated local PostgreSQL server.
 [Testing MyAEGEE](docs/testing/README.md) says which kind of test a change needs.

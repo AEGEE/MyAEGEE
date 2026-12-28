@@ -14,7 +14,7 @@ Run the frontend as part of the development stack: `./start.sh --no-traefik` on 
 
 The frontend is then at <http://localhost:8083>. Its container runs the Vue CLI dev server on your checkout, so a change in `src/` shows up in the browser without a rebuild. The dev server also passes the API requests on to the other containers ([docker/devserver/proxy.js](docker/devserver/proxy.js)). `pnpm run serve` outside Docker shows the pages too, but it can't reach the API.
 
-In the other stacks the frontend is an nginx image with the built files: rebuild the image to see a change.
+`./start.sh` without that option builds the frontend into an nginx image, so you have to rebuild it to see a change (`make rebuild_frontend`). The root `compose.yaml` runs the published image, without your changes.
 
 These commands run on your own machine, in this folder, after `pnpm install` in the root of the repository:
 
@@ -29,6 +29,6 @@ This project is a fork and rewrite of the [vue-admin project](https://github.com
 
 ## Contributors
 
-This project is maintained and developed by Sergey Peshkov (https://github.com/serge1peshcoff).
+This project is maintained and developed by Sergey Peshkov (<https://github.com/serge1peshcoff>).
 
 Also this project wouldn't be done without the vue-admin authors, which are [Fangdun Cai](https://twitter.com/_fundon) and [other contributors](https://github.com/vue-bulma/vue-admin/graphs/contributors)
