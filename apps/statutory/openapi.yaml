@@ -2788,7 +2788,7 @@ components:
             type: string,
             pattern: "^[a-zA-Z0-9-]+$",
             maxLength: 255,
-            description: "Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused.",
+            description: "Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused, and so are `latest`, `latest-agora`, `latest-epm` and `latest-spm`.",
           }
         description: { type: string, minLength: 1 }
         type: { $ref: "#/components/schemas/EventType" }
@@ -2834,7 +2834,7 @@ components:
             type: string,
             pattern: "^[a-zA-Z0-9-]+$",
             maxLength: 255,
-            description: "Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused.",
+            description: "Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused, and so are `latest`, `latest-agora`, `latest-epm` and `latest-spm`.",
           }
         description: { type: string, minLength: 1 }
         body_id: { $ref: "#/components/schemas/IntegerInput" }

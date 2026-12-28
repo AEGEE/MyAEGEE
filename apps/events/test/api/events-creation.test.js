@@ -200,7 +200,7 @@ describe("Events creation", () => {
 
     expect(res.statusCode).toEqual(422);
     expect(res.body.errors.url).toEqual([
-      'Event URL cannot be "organizing", as another page has that address.',
+      'Event URL cannot be "organizing": MyAEGEE uses that address itself.',
     ]);
   });
 

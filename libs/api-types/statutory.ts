@@ -2256,7 +2256,7 @@ export interface components {
          */
         EventCreateInput: {
             name: string;
-            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused. */
+            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused, and so are `latest`, `latest-agora`, `latest-epm` and `latest-spm`. */
             url: string;
             description: string;
             type: components["schemas"]["EventType"];
@@ -2285,7 +2285,7 @@ export interface components {
         };
         EventUpdateInput: {
             name?: string;
-            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused. */
+            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused, and so are `latest`, `latest-agora`, `latest-epm` and `latest-spm`. */
             url?: string;
             description?: string;
             body_id?: components["schemas"]["IntegerInput"];

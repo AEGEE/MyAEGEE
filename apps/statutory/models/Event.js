@@ -573,7 +573,7 @@ const Event = sequelize.define(
             RESERVED_EVENT_URLS.includes(value) &&
             this.previous("url")?.toLowerCase() !== value
           ) {
-            throw new Error(`Event URL cannot be "${value}", as another page has that address.`);
+            throw new Error(`Event URL cannot be "${value}": MyAEGEE uses that address itself.`);
           }
         },
       },

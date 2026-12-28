@@ -80,6 +80,20 @@ describe("Events editing", () => {
     expect(event.url).toEqual("seasons");
   });
 
+  test("should not block other edits when a stored link is not a link", async () => {
+    const event = await generator.createEvent();
+    await Event.sequelize.query("UPDATE events SET website = :link WHERE id = :id", {
+      replacements: { link: "To be announced ", id: event.id },
+    });
+
+    const res = await editEvent(event, { website: "To be announced ", name: "Changed" });
+
+    expect(res.statusCode).toEqual(200);
+    await event.reload();
+    expect(event.name).toEqual("Changed");
+    expect(event.website).toEqual("To be announced ");
+  });
+
   test("should return 403 for a user who is neither an organizer nor a manager", async () => {
     mock.mockAll({ core: { notSuperadmin: true }, mainPermissions: { noPermissions: true } });
     const event = await generator.createEvent({ status: "first draft", published: "none" });

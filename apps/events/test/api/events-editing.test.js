@@ -104,7 +104,7 @@ describe("Events editing", () => {
 
     expect(res.statusCode).toEqual(422);
     expect(res.body.errors.url).toEqual([
-      'Event URL cannot be "participating", as another page has that address.',
+      'Event URL cannot be "participating": MyAEGEE uses that address itself.',
     ]);
   });
 
@@ -846,6 +846,26 @@ describe("Events editing", () => {
       const eventFromDb = await Event.findByPk(event.id);
       expect(eventFromDb[field]).toEqual(stored);
     });
+
+    test.each(["To be announced ", " ", ""])(
+      "should not block other edits when the stored link is %j",
+      async (link) => {
+        await Event.sequelize.query(
+          "UPDATE events SET link_info_travel_country = :link WHERE id = :id",
+          { replacements: { link, id: event.id } },
+        );
+
+        const res = await putEvent(event.id, {
+          link_info_travel_country: link,
+          description: "Changed",
+        });
+
+        expect(res.statusCode).toEqual(200);
+        const eventFromDb = await Event.findByPk(event.id);
+        expect(eventFromDb.description).toEqual("Changed");
+        expect(eventFromDb.link_info_travel_country).toEqual(link);
+      },
+    );
 
     it("should reject a link that is not a string", async () => {
       const res = await request({

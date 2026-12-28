@@ -748,7 +748,7 @@ export interface components {
             /** @description Whether the frontend asks for an answer. */
             required?: boolean;
         };
-        /** @description A social media entry as sent. Keys other than name and description are dropped. */
+        /** @description A social media entry as sent. The description is the link, stored without spaces around it. Keys other than name and description are dropped. */
         SocialMediumInput: {
             name?: string;
             description: string;
@@ -1333,6 +1333,7 @@ export interface components {
             website?: string | null;
             /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             budget?: string | null;
+            /** @description An http or https address, stored without spaces around it. */
             programme_suct?: string;
             accommodation_type?: string;
             starts?: components["schemas"]["DateInput"];

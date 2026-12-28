@@ -334,7 +334,7 @@ describe("Events creation", () => {
       "Event URL should only contain numbers, letters and dashes.",
     ],
     ["url", { url: "1234" }, "Event URL should have at least 1 letter."],
-    ["url", { url: "Stats" }, 'Event URL cannot be "stats", as another page has that address.'],
+    ["url", { url: "Stats" }, 'Event URL cannot be "stats": MyAEGEE uses that address itself.'],
     ["programme_suct", { programme_suct: "  " }, "The programme for SUCT should be set."],
     [
       "ends",

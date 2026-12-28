@@ -173,6 +173,24 @@ describe("Events editing", () => {
     expect((await Event.findByPk(event.id)).booklet_folder).toEqual(stored);
   });
 
+  test("should not block other edits when the stored booklet folder is not a link", async () => {
+    const event = await generator.createEvent();
+    await Event.sequelize.query("UPDATE events SET booklet_folder = :link WHERE id = :id", {
+      replacements: { link: "To be announced ", id: event.id },
+    });
+
+    const res = await request({
+      path: "/events/" + event.id,
+      method: "PUT",
+      headers: { "X-Auth-Token": "blablabla" },
+      body: { booklet_folder: "To be announced ", name: "A new name" },
+    });
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.data.name).toEqual("A new name");
+    expect(res.body.data.booklet_folder).toEqual("To be announced ");
+  });
+
   describe("who may edit an event", () => {
     test.each(["agora", "epm", "spm"])(
       "should let the holder of global:manage_event:%s alone edit such an event",
@@ -403,7 +421,7 @@ describe("Events editing", () => {
       const refused = await edit({ url: "Tasks" });
       expect(refused.statusCode).toEqual(422);
       expect(refused.body.errors.url).toEqual([
-        'Event URL cannot be "tasks", as another page has that address.',
+        'Event URL cannot be "tasks": MyAEGEE uses that address itself.',
       ]);
 
       await Event.sequelize.query("UPDATE events SET url = :url WHERE id = :id", {
