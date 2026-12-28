@@ -45,7 +45,7 @@ describe("Seed environment", () => {
     (nodeEnv) => {
       const result = run(
         process.execPath,
-        ["../../libs/backend-test-utils/workspace-task.js", "recreate"],
+        ["../../scripts/workspace-task.js", "recreate"],
         nodeEnv,
       );
 
