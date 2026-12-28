@@ -8,7 +8,7 @@
               <h2 id="dashboard-member" class="title">{{ user.first_name }} {{ user.last_name }}</h2>
               <div class="content">
                 <p v-if="hasAnyBodies">You are member of these bodies:</p>
-                <ul v-if="hasAnyBodies">
+                <ul v-if="hasAnyBodies" class="link-list">
                   <li v-for="body in user.bodies" v-bind:key="body.id">
                     <router-link :to="{ name: 'oms.bodies.view', params: { id: body.id } }" :class="bodyClass(body)">{{ body.name }}</router-link>
                   </li>
@@ -16,7 +16,7 @@
                 <p v-if="!hasAnyBodies"><i>You are currently not a member of any body.</i></p>
 
                 <p v-show="user.circles.length > 0">You are member of these circles:</p>
-                <ul v-show="user.circles.length > 0">
+                <ul v-show="user.circles.length > 0" class="link-list">
                   <li v-for="circle in user.circles" v-bind:key="circle.id">
                     <router-link :to="{ name: 'oms.circles.view', params: { id: circle.id } }">{{ circle.name }}</router-link>
                   </li>
@@ -30,7 +30,7 @@
             <article class="tile is-child box" aria-labelledby="dashboard-upcoming" :aria-busy="isLoading.events">
               <h2 id="dashboard-upcoming" class="title">Upcoming events you've applied to</h2>
               <div class="content" v-show="events.future.length > 0">
-                <ul>
+                <ul class="link-list">
                   <li v-for="event in events.future" v-bind:key="event.id">
                     <router-link :to="{ name: 'oms.statutory.view', params: { id: event.url || event.id } }" v-if="constants.STATUTORY_TYPES_NAMES[event.type]">
                       {{ event.name }} - {{ event.starts | date }}
@@ -52,7 +52,7 @@
             <article class="tile is-child box" aria-labelledby="dashboard-past" :aria-busy="isLoading.events">
               <h2 id="dashboard-past" class="title">Past events you've applied to</h2>
               <div class="content" v-show="events.past.length > 0">
-                <ul>
+                <ul class="link-list">
                   <li v-for="event in events.past" v-bind:key="event.id">
                     <router-link :to="{ name: 'oms.statutory.view', params: { id: event.url || event.id } }" v-if="constants.STATUTORY_TYPES_NAMES[event.type]">
                       {{ event.name }}
@@ -81,7 +81,7 @@
                 <ul v-if="!statutory">
                   <li>No statutory events published</li>
                 </ul>
-                <ul v-if="statutory">
+                <ul v-if="statutory" class="link-list">
                   <li>
                     <strong>
                       <router-link :to="{ name: 'oms.statutory.view', params: { id: statutory.url || statutory.id } }">

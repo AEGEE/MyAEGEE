@@ -11,6 +11,10 @@
   "oms.summeruniversity.list.all": {
     "color-contrast": 4
   },
+  "oms.summeruniversity.list.all@classic": {
+    "color-contrast": 4,
+    "link-in-text-block": 1
+  },
   "oms.summeruniversity.list.organizing": {
     "color-contrast": 4
   },

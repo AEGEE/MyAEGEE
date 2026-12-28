@@ -93,14 +93,9 @@
                     <span>{{ event.application_ends | datetime }}</span>
                   </li>
                   <li v-if="event.open_call === true"><strong>Spots available:</strong> {{ event.available_spots }} </li>
-                  <li>
+                  <li class="link-list">
                     <strong>Organising bodies: </strong>
-                    <router-link
-                      v-for="(body, index) in event.organizing_bodies"
-                      v-bind:key="index"
-                      :to="{ name: 'oms.bodies.view', params: { id: body.body_id } }">
-                      {{ body.body_name }}
-                    </router-link>
+                    <span v-for="(body, index) in event.organizing_bodies" v-bind:key="index"><router-link :to="{ name: 'oms.bodies.view', params: { id: body.body_id } }">{{ body.body_name }}</router-link><template v-if="index < event.organizing_bodies.length - 1">, </template></span>
                   </li>
                 </ul>
 

@@ -184,7 +184,10 @@ test.describe('events list', () => {
         await expect(card.getByRole('listitem').filter({ hasText: 'From:' })).toHaveText('From: 2027-03-01');
         await expect(card.getByRole('listitem').filter({ hasText: 'To:' })).toHaveText('To: 2027-03-07');
         await expect(card.getByRole('listitem').filter({ hasText: 'Application period:' })).toHaveText('Application period: 2027-02-01 - 2027-02-15');
+        await expect(card.getByRole('listitem').filter({ hasText: 'Organising bodies:' })).toHaveText('Organising bodies: AEGEE-Antenna, AEGEE-Other');
+        await expect(card.getByRole('link', { name: 'AEGEE-Antenna' })).toHaveAttribute('href', '/bodies/1');
         await expect(card.getByRole('link', { name: 'AEGEE-Other' })).toHaveAttribute('href', '/bodies/2');
+        await expect(card.getByRole('link', { name: 'AEGEE-Antenna' })).toHaveCSS('text-decoration-line', 'none');
         await expect(card.getByRole('link', { name: 'Spring Training' })).toHaveAttribute('href', '/events/spring-training');
         await expect(card.getByRole('link', { name: 'Go to event page' })).toHaveAttribute('href', '/events/spring-training');
         await expect(card.getByRole('link', { name: 'My application' })).toHaveAttribute('href', '/events/spring-training/applications/me');
