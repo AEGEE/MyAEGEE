@@ -1,5 +1,5 @@
 # Build dependencies for the selected target architecture, including native modules.
-FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 ARG APP
 RUN case "$APP" in core|discounts|events|network|statutory|summeruniversity) ;; *) echo "Unsupported APP: $APP" >&2; exit 1 ;; esac
 RUN npm install -g pnpm@12.28.0
@@ -12,7 +12,7 @@ RUN pnpm install --frozen-lockfile --filter "$APP" --prod
 COPY apps/${APP}/ ./apps/${APP}/
 RUN pnpm --filter "$APP" deploy --prod --offline /out
 
-FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 ARG APP
 RUN mkdir -p /usr/app/src/state /usr/app/media/headimages /usr/app/scripts \
  && chown -R node:node /usr/app

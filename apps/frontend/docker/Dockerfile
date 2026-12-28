@@ -1,5 +1,5 @@
 # Multi-platform support (linux/amd64, linux/arm64)
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 
 # pnpm is pinned by packageManager in the root package.json. Node 26 does not
 # ship Corepack, so install it explicitly in the build stage.
@@ -31,7 +31,7 @@ RUN if [ -n "$PACKAGE_VERSION" ]; then npm pkg set version="$PACKAGE_VERSION"; f
 # the whole workspace and the source are bind-mounted and node_modules live in
 # named volumes, so this stage has no build steps of its own. Not part of the
 # default (runtime) target.
-FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS devserver
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS devserver
 
 RUN npm install -g pnpm@12.28.0
 
