@@ -24,7 +24,7 @@ describe('Circles list', () => {
         const res = await request({
             path: '/circles',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -47,7 +47,7 @@ describe('Circles list', () => {
         const res = await request({
             path: '/circles?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -72,7 +72,7 @@ describe('Circles list', () => {
         const res = await request({
             path: '/circles?sort=name&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -96,7 +96,7 @@ describe('Circles list', () => {
         const res = await request({
             path: '/circles?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -118,7 +118,7 @@ describe('Circles list', () => {
         const res = await request({
             path: '/circles?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -140,7 +140,7 @@ describe('Circles list', () => {
         const res = await request({
             path: '/circles',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -160,7 +160,7 @@ describe('Circles list', () => {
         const res = await request({
             path: '/circles?all=true',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

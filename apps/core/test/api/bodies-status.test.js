@@ -26,7 +26,7 @@ describe('Bodies status', () => {
             path: '/bodies/2147483647/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { active: false }
+            body: { active: false },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -47,7 +47,7 @@ describe('Bodies status', () => {
             path: '/bodies/' + body.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'aaa' }
+            body: { status: 'aaa' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -67,7 +67,7 @@ describe('Bodies status', () => {
             path: '/bodies/' + body.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'aaa' }
+            body: { status: 'aaa' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -88,7 +88,7 @@ describe('Bodies status', () => {
             path: '/bodies/' + body.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'deleted' }
+            body: { status: 'deleted' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -110,7 +110,7 @@ describe('Bodies status', () => {
             path: '/bodies/' + body.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'active' }
+            body: { status: 'active' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -134,7 +134,7 @@ describe('Bodies status', () => {
         const approvedJoinRequest = await JoinRequest.create({
             body_id: body.id,
             user_id: otherUser.id,
-            status: 'approved'
+            status: 'approved',
         });
         await generator.createCircleMembership(circle, user);
         await generator.createBodyMembership(body, user);
@@ -144,7 +144,7 @@ describe('Bodies status', () => {
             path: '/bodies/' + body.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'deleted' }
+            body: { status: 'deleted' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -173,7 +173,7 @@ describe('Bodies status', () => {
             path: '/bodies/' + body.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { status: 'deleted' }
+            body: { status: 'deleted' },
         });
 
         expect(res.statusCode).toEqual(200);

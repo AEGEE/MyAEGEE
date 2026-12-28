@@ -27,7 +27,7 @@ describe('User event application ban', () => {
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: moment().add(1, 'month').toISOString() }
+            body: { ban_until: moment().add(1, 'month').toISOString() },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -39,14 +39,18 @@ describe('User event application ban', () => {
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: moment().add(1, 'month').toISOString() }
+            body: { ban_until: moment().add(1, 'month').toISOString() },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -56,7 +60,7 @@ describe('User event application ban', () => {
         const userRes = await request({
             path: '/members/' + target.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(userRes.statusCode).toEqual(200);
@@ -68,12 +72,14 @@ describe('User event application ban', () => {
         const banner = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        await generator.createEventApplicationBan(user, banner, { ban_until: moment().add(1, 'month').toDate() });
+        await generator.createEventApplicationBan(user, banner, {
+            ban_until: moment().add(1, 'month').toDate(),
+        });
 
         const res = await request({
             path: '/members/me',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,12 +92,14 @@ describe('User event application ban', () => {
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
-        await generator.createEventApplicationBan(target, user, { ban_until: moment().add(1, 'month').toDate() });
+        await generator.createEventApplicationBan(target, user, {
+            ban_until: moment().add(1, 'month').toDate(),
+        });
 
         const res = await request({
             path: '/members/' + target.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -103,13 +111,17 @@ describe('User event application ban', () => {
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: moment().add(3, 'months').add(1, 'day').toISOString() }
+            body: { ban_until: moment().add(3, 'months').add(1, 'day').toISOString() },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -122,16 +134,20 @@ describe('User event application ban', () => {
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
         const firstBan = await generator.createEventApplicationBan(target, user, {
-            ban_until: moment().add(1, 'month').toDate()
+            ban_until: moment().add(1, 'month').toDate(),
         });
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: moment().add(2, 'months').toISOString() }
+            body: { ban_until: moment().add(2, 'months').toISOString() },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -145,8 +161,8 @@ describe('User event application ban', () => {
         const activeBans = await EventApplicationBan.findAll({
             where: {
                 user_id: target.id,
-                lifted_at: null
-            }
+                lifted_at: null,
+            },
         });
         expect(activeBans).toHaveLength(1);
         expect(activeBans[0].id).toEqual(res.body.data.id);
@@ -157,14 +173,20 @@ describe('User event application ban', () => {
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
-        await generator.createEventApplicationBan(target, user, { ban_until: moment().add(1, 'month').toDate() });
+        await generator.createEventApplicationBan(target, user, {
+            ban_until: moment().add(1, 'month').toDate(),
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -173,7 +195,7 @@ describe('User event application ban', () => {
         const userRes = await request({
             path: '/members/' + target.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(userRes.statusCode).toEqual(200);
@@ -185,17 +207,21 @@ describe('User event application ban', () => {
             const user = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(user);
             const member = await generator.createUser();
-            await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'update_application_ban',
+                object: 'member',
+            });
 
             return request({
                 path: '/members/' + member.id + '/event-application-ban',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body
+                body,
             });
         };
 
-        const inDays = (days) => new Date(Date.now() + (days * 24 * 60 * 60 * 1000));
+        const inDays = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
         test.each([
             ['is missing', {}],
@@ -203,17 +229,20 @@ describe('User event application ban', () => {
             ['is a number', { ban_until: inDays(10).getTime() }],
             ['is a list', { ban_until: [inDays(10).toISOString()] }],
             ['is a text that is not a date', { ban_until: 'next month' }],
-            ['is a date in another notation', { ban_until: '12/31/2099' }]
+            ['is a date in another notation', { ban_until: '12/31/2099' }],
         ])('should be refused as not valid if it %s', async (name, body) => {
             const res = await setBan(body);
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({ success: false, errors: { ban_until: ['Ban end date should be valid.'] } });
+            expect(res.body).toEqual({
+                success: false,
+                errors: { ban_until: ['Ban end date should be valid.'] },
+            });
         });
 
         test.each([
             ['a date', () => inDays(10).toISOString().slice(0, 10)],
-            ['a date with a time', () => inDays(10).toISOString()]
+            ['a date with a time', () => inDays(10).toISOString()],
         ])('should be accepted as %s in ISO notation', async (name, value) => {
             const res = await setBan({ ban_until: value() });
 
@@ -228,13 +257,17 @@ describe('User event application ban', () => {
         const token = await generator.createAccessToken(user);
         const banUntil = moment().add(1, 'month').milliseconds(0);
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: banUntil.toISOString() }
+            body: { ban_until: banUntil.toISOString() },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -247,7 +280,7 @@ describe('User event application ban', () => {
             'lifted_at',
             'lifted_by_user_id',
             'updated_at',
-            'user_id'
+            'user_id',
         ]);
 
         const bans = await EventApplicationBan.findAll();
@@ -269,13 +302,14 @@ describe('User event application ban', () => {
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: moment().add(1, 'month').toISOString() }
+            body: { ban_until: moment().add(1, 'month').toISOString() },
         });
 
         expect(res.statusCode).toEqual(403);
         expect(res.body).toEqual({
             success: false,
-            message: 'Permission global:update_application_ban:member is required, but not present.'
+            message:
+                'Permission global:update_application_ban:member is required, but not present.',
         });
 
         expect(await EventApplicationBan.count()).toEqual(0);
@@ -285,25 +319,29 @@ describe('User event application ban', () => {
         ['is not a date', 'not a date'],
         ['is a date that does not exist', '2026-02-30T12:00:00.000Z'],
         ['is null', null],
-        ['is missing', undefined]
+        ['is missing', undefined],
     ])('should reject a ban if the end date %s', async (name, value) => {
         const user = await generator.createUser({ superadmin: true });
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: value }
+            body: { ban_until: value },
         });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body).toEqual({
             success: false,
-            errors: { ban_until: ['Ban end date should be valid.'] }
+            errors: { ban_until: ['Ban end date should be valid.'] },
         });
 
         expect(await EventApplicationBan.count()).toEqual(0);
@@ -311,25 +349,29 @@ describe('User event application ban', () => {
 
     test.each([
         ['is in the past', () => moment().subtract(1, 'day').toISOString()],
-        ['is now', () => moment().toISOString()]
+        ['is now', () => moment().toISOString()],
     ])('should reject a ban if the end date %s', async (name, value) => {
         const user = await generator.createUser({ superadmin: true });
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: value() }
+            body: { ban_until: value() },
         });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body).toEqual({
             success: false,
-            errors: { ban_until: ['Ban end date should be in the future.'] }
+            errors: { ban_until: ['Ban end date should be in the future.'] },
         });
 
         expect(await EventApplicationBan.count()).toEqual(0);
@@ -340,19 +382,23 @@ describe('User event application ban', () => {
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: moment().add(3, 'months').add(1, 'day').toISOString() }
+            body: { ban_until: moment().add(3, 'months').add(1, 'day').toISOString() },
         });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body).toEqual({
             success: false,
-            errors: { ban_until: ['Ban end date cannot be more than 3 months in the future.'] }
+            errors: { ban_until: ['Ban end date cannot be more than 3 months in the future.'] },
         });
 
         expect(await EventApplicationBan.count()).toEqual(0);
@@ -362,15 +408,21 @@ describe('User event application ban', () => {
         const user = await generator.createUser({ superadmin: true });
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
-        const ban = await generator.createEventApplicationBan(target, user, { ban_until: moment().add(1, 'month').toDate() });
+        const ban = await generator.createEventApplicationBan(target, user, {
+            ban_until: moment().add(1, 'month').toDate(),
+        });
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { ban_until: moment().subtract(1, 'day').toISOString() }
+            body: { ban_until: moment().subtract(1, 'day').toISOString() },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -386,15 +438,21 @@ describe('User event application ban', () => {
         const user = await generator.createUser({ superadmin: true });
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
-        const ban = await generator.createEventApplicationBan(target, banner, { ban_until: moment().add(1, 'month').toDate() });
+        const ban = await generator.createEventApplicationBan(target, banner, {
+            ban_until: moment().add(1, 'month').toDate(),
+        });
 
-        await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_application_ban',
+            object: 'member',
+        });
 
         const before = new Date();
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -416,18 +474,21 @@ describe('User event application ban', () => {
         const user = await generator.createUser();
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
-        const ban = await generator.createEventApplicationBan(target, banner, { ban_until: moment().add(1, 'month').toDate() });
+        const ban = await generator.createEventApplicationBan(target, banner, {
+            ban_until: moment().add(1, 'month').toDate(),
+        });
 
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
         expect(res.body).toEqual({
             success: false,
-            message: 'Permission global:update_application_ban:member is required, but not present.'
+            message:
+                'Permission global:update_application_ban:member is required, but not present.',
         });
 
         await ban.reload();
@@ -439,12 +500,14 @@ describe('User event application ban', () => {
         const banner = await generator.createUser();
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
-        const ban = await generator.createEventApplicationBan(user, banner, { ban_until: moment().add(1, 'month').toDate() });
+        const ban = await generator.createEventApplicationBan(user, banner, {
+            ban_until: moment().add(1, 'month').toDate(),
+        });
 
         const res = await request({
             path: '/members/me/event-application-ban',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -459,11 +522,17 @@ describe('User event application ban', () => {
         const user = await generator.createUser();
         const target = await generator.createUser();
         const token = await generator.createAccessToken(user);
-        const ban = await generator.createEventApplicationBan(target, banner, { ban_until: moment().add(1, 'month').toDate() });
+        const ban = await generator.createEventApplicationBan(target, banner, {
+            ban_until: moment().add(1, 'month').toDate(),
+        });
 
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'update_application_ban', object: 'member' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'update_application_ban',
+            object: 'member',
+        });
         await generator.createCirclePermission(circle, permission);
         await generator.createCircleMembership(circle, user);
         await generator.createBodyMembership(body, user);
@@ -472,7 +541,7 @@ describe('User event application ban', () => {
         const res = await request({
             path: '/members/' + target.id + '/event-application-ban',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -483,17 +552,24 @@ describe('User event application ban', () => {
     });
 
     describe('lifting without an active ban', () => {
-        const NO_ACTIVE_BAN = { success: false, message: 'This user does not have an active event application ban.' };
+        const NO_ACTIVE_BAN = {
+            success: false,
+            message: 'This user does not have an active event application ban.',
+        };
 
         const lift = async (target) => {
             const user = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(user);
-            await generator.createPermission({ scope: 'global', action: 'update_application_ban', object: 'member' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'update_application_ban',
+                object: 'member',
+            });
 
             return request({
                 path: '/members/' + target.id + '/event-application-ban',
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
         };
 
@@ -514,7 +590,7 @@ describe('User event application ban', () => {
             const ban = await generator.createEventApplicationBan(target, banner, {
                 ban_until: moment().add(1, 'month').toDate(),
                 lifted_at: liftedAt,
-                lifted_by_user_id: banner.id
+                lifted_by_user_id: banner.id,
             });
 
             const res = await lift(target);
@@ -531,11 +607,14 @@ describe('User event application ban', () => {
             const banner = await generator.createUser();
             const target = await generator.createUser();
             // A ban can't be created with an end date in the past, so the validation is skipped.
-            const ban = await EventApplicationBan.create({
-                user_id: target.id,
-                banned_by_user_id: banner.id,
-                ban_until: moment().subtract(1, 'day').toDate()
-            }, { validate: false });
+            const ban = await EventApplicationBan.create(
+                {
+                    user_id: target.id,
+                    banned_by_user_id: banner.id,
+                    ban_until: moment().subtract(1, 'day').toDate(),
+                },
+                { validate: false },
+            );
 
             const res = await lift(target);
 
@@ -551,7 +630,9 @@ describe('User event application ban', () => {
             const banner = await generator.createUser();
             const target = await generator.createUser();
             const otherMember = await generator.createUser();
-            const ban = await generator.createEventApplicationBan(otherMember, banner, { ban_until: moment().add(1, 'month').toDate() });
+            const ban = await generator.createEventApplicationBan(otherMember, banner, {
+                ban_until: moment().add(1, 'month').toDate(),
+            });
 
             const res = await lift(target);
 

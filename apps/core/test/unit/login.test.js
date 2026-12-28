@@ -31,7 +31,9 @@ describe('Login', () => {
 
         test('should fail the login if it cannot be made, be made again at the next login and be kept then', async () => {
             const failure = new Error('No entropy');
-            const getRandomBytes = jest.spyOn(helpers, 'getRandomBytes').mockRejectedValueOnce(failure);
+            const getRandomBytes = jest
+                .spyOn(helpers, 'getRandomBytes')
+                .mockRejectedValueOnce(failure);
             const failed = makeResponse();
 
             await expect(login.login(req, failed)).rejects.toBe(failure);
@@ -43,14 +45,20 @@ describe('Login', () => {
 
             expect(getRandomBytes).toHaveBeenCalledTimes(2);
             expect(second.statusCode).toEqual(403);
-            expect(second.body).toEqual({ success: false, message: 'Username or password is not valid.' });
+            expect(second.body).toEqual({
+                success: false,
+                message: 'Username or password is not valid.',
+            });
 
             const third = makeResponse();
             await login.login(req, third);
 
             expect(getRandomBytes).toHaveBeenCalledTimes(2);
             expect(third.statusCode).toEqual(403);
-            expect(third.body).toEqual({ success: false, message: 'Username or password is not valid.' });
+            expect(third.body).toEqual({
+                success: false,
+                message: 'Username or password is not valid.',
+            });
         });
     });
 
@@ -70,12 +78,12 @@ describe('Login', () => {
             expect(res.status).not.toHaveBeenCalled();
             expect(res.body).toEqual({
                 success: true,
-                message: 'If this email belongs to an account, a password reset was sent to it.'
+                message: 'If this email belongs to an account, a password reset was sent to it.',
             });
             expect(errorLog).toHaveBeenCalledTimes(1);
             expect(errorLog).toHaveBeenCalledWith(
                 { err: failure, template: undefined, user_id: null, password_reset_id: null },
-                'Could not send a password reset'
+                'Could not send a password reset',
             );
             expect(count).toHaveBeenCalledTimes(1);
             expect(notify).toHaveBeenCalledTimes(1);

@@ -23,7 +23,7 @@ describe('Categories creation', () => {
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory()
+            body: generator.generateCategory(),
         });
 
         expect(res.statusCode).toEqual(403);
@@ -39,15 +39,15 @@ describe('Categories creation', () => {
                     name: 'testtest',
                     icon: 'fa-icon',
                     shortDescription: 'short',
-                    longDescription: 'long'
-                })
-            ]
+                    longDescription: 'long',
+                }),
+            ],
         });
         const res = await request({
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: category
+            body: category,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -78,7 +78,7 @@ describe('Categories creation', () => {
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ name: null })
+            body: generator.generateCategory({ name: null }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -92,7 +92,7 @@ describe('Categories creation', () => {
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ discounts: false })
+            body: generator.generateCategory({ discounts: false }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -106,7 +106,7 @@ describe('Categories creation', () => {
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ discounts: [] })
+            body: generator.generateCategory({ discounts: [] }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -120,7 +120,7 @@ describe('Categories creation', () => {
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ discounts: [false] })
+            body: generator.generateCategory({ discounts: [false] }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -129,14 +129,14 @@ describe('Categories creation', () => {
         expect(res.body.errors).toHaveProperty('discounts');
     });
 
-    test('should fail if discount\'s name is not set', async () => {
+    test("should fail if discount's name is not set", async () => {
         const res = await request({
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ discounts: [
-                generator.generateDiscount({ name: null })
-            ] })
+            body: generator.generateCategory({
+                discounts: [generator.generateDiscount({ name: null })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -145,14 +145,14 @@ describe('Categories creation', () => {
         expect(res.body.errors).toHaveProperty('discounts');
     });
 
-    test('should fail if discount\'s icon is not set', async () => {
+    test("should fail if discount's icon is not set", async () => {
         const res = await request({
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ discounts: [
-                generator.generateDiscount({ icon: null })
-            ] })
+            body: generator.generateCategory({
+                discounts: [generator.generateDiscount({ icon: null })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -161,14 +161,14 @@ describe('Categories creation', () => {
         expect(res.body.errors).toHaveProperty('discounts');
     });
 
-    test('should fail if discount\'s shortDescription is not set', async () => {
+    test("should fail if discount's shortDescription is not set", async () => {
         const res = await request({
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ discounts: [
-                generator.generateDiscount({ shortDescription: null })
-            ] })
+            body: generator.generateCategory({
+                discounts: [generator.generateDiscount({ shortDescription: null })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -177,14 +177,14 @@ describe('Categories creation', () => {
         expect(res.body.errors).toHaveProperty('discounts');
     });
 
-    test('should fail if discount\'s longDescription is not set', async () => {
+    test("should fail if discount's longDescription is not set", async () => {
         const res = await request({
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ discounts: [
-                generator.generateDiscount({ longDescription: null })
-            ] })
+            body: generator.generateCategory({
+                discounts: [generator.generateDiscount({ longDescription: null })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -201,8 +201,8 @@ describe('Categories creation', () => {
             body: generator.generateCategory({
                 id: 999,
                 created_at: '2000-01-01T00:00:00.000Z',
-                updated_at: '2000-01-01T00:00:00.000Z'
-            })
+                updated_at: '2000-01-01T00:00:00.000Z',
+            }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -218,7 +218,7 @@ describe('Categories creation', () => {
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ name: 'a'.repeat(256) })
+            body: generator.generateCategory({ name: 'a'.repeat(256) }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -232,7 +232,7 @@ describe('Categories creation', () => {
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory({ name: 'n'.repeat(255) })
+            body: generator.generateCategory({ name: 'n'.repeat(255) }),
         });
 
         expect(res.statusCode).toEqual(200);
@@ -245,8 +245,8 @@ describe('Categories creation', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: generator.generateCategory({
-                discounts: [generator.generateDiscount({ url: 'https://example.org' })]
-            })
+                discounts: [generator.generateDiscount({ url: 'https://example.org' })],
+            }),
         });
 
         expect(res.statusCode).toEqual(422);
@@ -259,7 +259,7 @@ describe('Categories creation', () => {
             path: '/categories',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateCategory()
+            body: generator.generateCategory(),
         });
 
         expect(res.statusCode).toEqual(200);

@@ -17,15 +17,19 @@ test('sends malformed encoded bytes to the service without running socket interc
             response.end(JSON.stringify({ success: false }));
         });
     });
-    await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+    await new Promise((resolve) => {
+        server.listen(0, '127.0.0.1', resolve);
+    });
     const connect = Socket.prototype.connect;
-    Socket.prototype.connect = () => { throw new Error('The socket interceptor must not see this request'); };
+    Socket.prototype.connect = () => {
+        throw new Error('The socket interceptor must not see this request');
+    };
 
     try {
         const response = await unmockedRequest(`http://127.0.0.1:${server.address().port}/`, {
             method: 'PUT',
             headers: { 'Content-Encoding': 'gzip' },
-            body: bytes
+            body: bytes,
         });
 
         assert.equal(response.status, 400);
@@ -35,7 +39,9 @@ test('sends malformed encoded bytes to the service without running socket interc
         assert.deepEqual(received, bytes);
     } finally {
         Socket.prototype.connect = connect;
-        await new Promise((resolve) => { server.close(resolve); });
+        await new Promise((resolve) => {
+            server.close(resolve);
+        });
     }
 });
 
@@ -44,15 +50,21 @@ test('keeps an empty response body and repeated response headers', async () => {
         response.writeHead(204, { 'Set-Cookie': ['first=one', 'second=two'] });
         response.end();
     });
-    await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+    await new Promise((resolve) => {
+        server.listen(0, '127.0.0.1', resolve);
+    });
 
     try {
-        const response = await unmockedRequest(`http://127.0.0.1:${server.address().port}/`, { method: 'DELETE' });
+        const response = await unmockedRequest(`http://127.0.0.1:${server.address().port}/`, {
+            method: 'DELETE',
+        });
 
         assert.equal(response.status, 204);
         assert.equal(await response.text(), '');
         assert.deepEqual(response.headers.getSetCookie(), ['first=one', 'second=two']);
     } finally {
-        await new Promise((resolve) => { server.close(resolve); });
+        await new Promise((resolve) => {
+            server.close(resolve);
+        });
     }
 });

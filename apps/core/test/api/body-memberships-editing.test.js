@@ -21,13 +21,17 @@ describe('Body membership editing', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_member', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_member',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members/lalala',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'test@test.io' }
+            body: { email: 'test@test.io' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -41,13 +45,17 @@ describe('Body membership editing', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_member', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_member',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members/2147483647',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'test@test.io' }
+            body: { email: 'test@test.io' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -63,13 +71,17 @@ describe('Body membership editing', () => {
         const body = await generator.createBody();
         const membership = await generator.createBodyMembership(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'update_member', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_member',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members/' + membership.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { comment: 'test' }
+            body: { comment: 'test' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,7 +98,11 @@ describe('Body membership editing', () => {
         const body = await generator.createBody();
         const membership = await generator.createBodyMembership(body, user);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'update_member', object: 'body' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'update_member',
+            object: 'body',
+        });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -95,7 +111,7 @@ describe('Body membership editing', () => {
             path: '/bodies/' + body.id + '/members/' + membership.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { comment: 'test' }
+            body: { comment: 'test' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -115,7 +131,7 @@ describe('Body membership editing', () => {
             path: '/bodies/' + body.id + '/members/' + membership.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { comment: 'test' }
+            body: { comment: 'test' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -126,7 +142,7 @@ describe('Body membership editing', () => {
 
     test.each([
         ['an object', { text: 'test' }],
-        ['a list', ['test']]
+        ['a list', ['test']],
     ])('should fail if the comment is %s, and keep the comment it had', async (name, comment) => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
@@ -135,19 +151,23 @@ describe('Body membership editing', () => {
         const membership = await generator.createBodyMembership(body, user);
         await membership.update({ comment: 'Paid the fee' });
 
-        await generator.createPermission({ scope: 'global', action: 'update_member', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_member',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members/' + membership.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { comment }
+            body: { comment },
         });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body).toEqual({
             success: false,
-            errors: { comment: ['comment cannot be an array or an object'] }
+            errors: { comment: ['comment cannot be an array or an object'] },
         });
 
         const membershipFromDb = await BodyMembership.findByPk(membership.id);
@@ -162,13 +182,17 @@ describe('Body membership editing', () => {
         const membership = await generator.createBodyMembership(body, user);
         await membership.update({ comment: 'Paid the fee' });
 
-        await generator.createPermission({ scope: 'global', action: 'update_member', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'update_member',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members/' + membership.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { comment: null }
+            body: { comment: null },
         });
 
         expect(res.statusCode).toEqual(200);

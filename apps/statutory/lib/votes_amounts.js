@@ -7,26 +7,26 @@ const { VotesPerAntenna, VotesPerDelegate, Application } = require('../models');
 // of a delegate's application are returned along with them.
 const delegateApplication = {
     model: Application,
-    attributes: constants.ALLOWED_VOTES_APPLICATION_FIELDS
+    attributes: constants.ALLOWED_VOTES_APPLICATION_FIELDS,
 };
 
 exports.getAllVotesPerAntenna = async (req, res) => {
     const votes = await VotesPerAntenna.findAll({ where: { event_id: req.event.id } });
     return res.json({
         success: true,
-        data: votes
+        data: votes,
     });
 };
 
 exports.getAllVotesPerDelegate = async (req, res) => {
     const votes = await VotesPerDelegate.findAll({
         where: { event_id: req.event.id },
-        include: [delegateApplication]
+        include: [delegateApplication],
     });
 
     return res.json({
         success: true,
-        data: votes
+        data: votes,
     });
 };
 
@@ -36,19 +36,19 @@ exports.getVotesPerAntenna = async (req, res) => {
     }
 
     const votesPerAntenna = await VotesPerAntenna.findOne({
-        where: { event_id: req.event.id, body_id: Number(req.params.body_id) }
+        where: { event_id: req.event.id, body_id: Number(req.params.body_id) },
     });
 
     const votesPerDelegate = await VotesPerDelegate.findAll({
         where: { event_id: req.event.id, body_id: Number(req.params.body_id) },
-        include: [delegateApplication]
+        include: [delegateApplication],
     });
 
     return res.json({
         success: true,
         data: {
             antenna: votesPerAntenna,
-            delegate: votesPerDelegate
-        }
+            delegate: votesPerDelegate,
+        },
     });
 };

@@ -21,12 +21,16 @@ describe('Circle memberships deleting', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'delete_members', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'delete_members',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + circle.id + '/members/2147483647',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -41,12 +45,16 @@ describe('Circle memberships deleting', () => {
         const token = await generator.createAccessToken(user);
         const membership = await generator.createCircleMembership(circle, user);
 
-        await generator.createPermission({ scope: 'global', action: 'delete_members', object: 'circle' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'delete_members',
+            object: 'circle',
+        });
 
         const res = await request({
             path: '/circles/' + circle.id + '/members/' + membership.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -64,7 +72,11 @@ describe('Circle memberships deleting', () => {
         const token = await generator.createAccessToken(user);
         await generator.createBodyMembership(body, user);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'delete_members', object: 'circle' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'delete_members',
+            object: 'circle',
+        });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -77,7 +89,7 @@ describe('Circle memberships deleting', () => {
         const res = await request({
             path: '/circles/' + otherCircle.id + '/members/' + membership.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -95,7 +107,7 @@ describe('Circle memberships deleting', () => {
         const res = await request({
             path: '/circles/' + circle.id + '/members/' + membership.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);

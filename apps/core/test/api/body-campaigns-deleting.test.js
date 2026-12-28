@@ -26,7 +26,7 @@ describe('Body campaigns deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/2147483647',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -35,7 +35,7 @@ describe('Body campaigns deleting', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    test('should fail for other body\'s campaign', async () => {
+    test("should fail for other body's campaign", async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
         const body = await generator.createBody();
@@ -48,7 +48,7 @@ describe('Body campaigns deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -69,7 +69,7 @@ describe('Body campaigns deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,7 +86,11 @@ describe('Body campaigns deleting', () => {
         const token = await generator.createAccessToken(user);
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'delete', object: 'campaign' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'delete',
+            object: 'campaign',
+        });
 
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -96,7 +100,7 @@ describe('Body campaigns deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -118,7 +122,7 @@ describe('Body campaigns deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);

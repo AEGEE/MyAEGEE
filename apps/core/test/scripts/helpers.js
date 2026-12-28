@@ -17,9 +17,14 @@ const checkContract = createRequestHook({ serviceRoot: path.join(__dirname, '..'
 // a text belongs is stored as a text), which the request check would report. The response is
 // still checked. A skip without a reason throws.
 const checkResponse = (options, fetchOptions, result) => {
-    if (options.skipRequestCheck !== undefined
-        && (typeof options.skipRequestCheck !== 'string' || options.skipRequestCheck.trim().length === 0)) {
-        throw new Error('skipRequestCheck needs a reason, for example skipRequestCheck: \'sends values of another type\'');
+    if (
+        options.skipRequestCheck !== undefined &&
+        (typeof options.skipRequestCheck !== 'string' ||
+            options.skipRequestCheck.trim().length === 0)
+    ) {
+        throw new Error(
+            "skipRequestCheck needs a reason, for example skipRequestCheck: 'sends values of another type'",
+        );
     }
 
     let sent = options;
@@ -93,15 +98,20 @@ const request = async (options) => {
     }
 
     // Malformed encodings must be rejected by the service, not by Nock's decompressor.
-    const encodedBody = options.rawBody !== undefined && Object.keys(headers).some((key) => key.toLowerCase() === 'content-encoding');
+    const encodedBody =
+        options.rawBody !== undefined &&
+        Object.keys(headers).some((key) => key.toLowerCase() === 'content-encoding');
     const send = encodedBody ? unmockedRequest : fetch;
-    const response = await send(appendQuery(new URL(options.path, baseUrl + '/').toString(), options.query), fetchOptions);
+    const response = await send(
+        appendQuery(new URL(options.path, baseUrl + '/').toString(), options.query),
+        fetchOptions,
+    );
     if (responseType === 'buffer') {
         const bufferResult = {
             statusCode: response.status,
             statusMessage: response.statusText,
             headers: Object.fromEntries(response.headers.entries()),
-            body: Buffer.from(await response.arrayBuffer())
+            body: Buffer.from(await response.arrayBuffer()),
         };
         checkResponse(options, fetchOptions, bufferResult);
         return bufferResult;
@@ -113,7 +123,8 @@ const request = async (options) => {
     if (responseType === 'json' && text) {
         try {
             body = JSON.parse(text);
-        } catch (err) { // eslint-disable-line no-unused-vars
+        } catch (err) {
+            // eslint-disable-line no-unused-vars
             body = text;
         }
     }
@@ -122,7 +133,7 @@ const request = async (options) => {
         statusCode: response.status,
         statusMessage: response.statusText,
         headers: Object.fromEntries(response.headers.entries()),
-        body
+        body,
     };
     checkResponse(options, fetchOptions, result);
     return result;

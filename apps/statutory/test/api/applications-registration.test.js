@@ -33,7 +33,7 @@ describe('Applications registration', () => {
             path: '/events/' + event.id + '/applications/me/registered',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { registered: true }
+            body: { registered: true },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -50,7 +50,7 @@ describe('Applications registration', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/registered',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { registered: true }
+            body: { registered: true },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -63,13 +63,16 @@ describe('Applications registration', () => {
 
     test('should fail if application is marked as departed', async () => {
         const event = await generator.createEvent();
-        const application = await generator.createApplication({ confirmed: true, registered: true, departed: true }, event);
+        const application = await generator.createApplication(
+            { confirmed: true, registered: true, departed: true },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/' + application.id + '/registered',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { registered: false }
+            body: { registered: false },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -83,13 +86,16 @@ describe('Applications registration', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent();
-        const application = await generator.createApplication({ confirmed: true, incoming: true, attended: true }, event);
+        const application = await generator.createApplication(
+            { confirmed: true, incoming: true, attended: true },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/' + application.id + '/registered',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { registered: true }
+            body: { registered: true },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -105,7 +111,7 @@ describe('Applications registration', () => {
             path: '/events/' + event.id + '/applications/333/registered',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { registered: true }
+            body: { registered: true },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -116,13 +122,16 @@ describe('Applications registration', () => {
 
     test('should return 422 if registered is invalid', async () => {
         const event = await generator.createEvent();
-        const application = await generator.createApplication({ confirmed: true, incoming: true, attended: true }, event);
+        const application = await generator.createApplication(
+            { confirmed: true, incoming: true, attended: true },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/' + application.id + '/registered',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { registered: 'lalala' }
+            body: { registered: 'lalala' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -139,7 +148,7 @@ describe('Applications registration', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/registered',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { registered: true }
+            body: { registered: true },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -157,18 +166,21 @@ describe('Applications registration', () => {
             ['global:update_memberslist_status:agora', 403],
             ['global:approve_members:agora', 403],
             ['global:manage_juridical:epm', 403],
-            ['global:manage_applications:epm', 403]
+            ['global:manage_applications:epm', 403],
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted', confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted', confirmed: true },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id + '/registered',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { registered: true }
+                body: { registered: true },
             });
 
             expect(res.statusCode).toEqual(status);

@@ -22,7 +22,9 @@ describe('Export all', () => {
     test('should log in to core once per export, not once per application', async () => {
         const { omsCoreLoginStub } = mock.mockAll();
         let logins = 0;
-        omsCoreLoginStub.on('request', () => { logins += 1; });
+        omsCoreLoginStub.on('request', () => {
+            logins += 1;
+        });
         const event = await generator.createEvent({ questions: [] });
         for (const userId of [1, 2, 3]) {
             await generator.createApplication(event, { user_id: userId, answers: [] });
@@ -31,7 +33,7 @@ describe('Export all', () => {
         const res = await request({
             path: '/single/' + event.id + '/applications/export',
             responseType: 'buffer',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -45,21 +47,21 @@ describe('Export all', () => {
             organizers: [callers.organizer(callers.member)],
             questions: [
                 { type: 'checkbox', description: 'Vegan?', required: false },
-                { type: 'string', description: 'Why?', required: true }
-            ]
+                { type: 'string', description: 'Why?', required: true },
+            ],
         });
         await generator.createApplication(event, {
             user_id: regularUser.id,
             body_id: 34,
             body_name: 'AEGEE-Example',
             status: 'accepted',
-            answers: [true, 'Because']
+            answers: [true, 'Because'],
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/export',
             responseType: 'buffer',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,7 +88,7 @@ describe('Export all', () => {
         const res = await request({
             path: '/single/' + event.id + '/applications/export',
             responseType: 'buffer',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -96,14 +98,14 @@ describe('Export all', () => {
         const event = await generator.createEvent({
             questions: [
                 { type: 'checkbox', description: 'test', required: true },
-                { type: 'string', description: 'test', required: true }
-            ]
+                { type: 'string', description: 'test', required: true },
+            ],
         });
         const res = await request({
             path: '/single/' + event.id + '/applications/export',
             method: 'GET',
             responseType: 'buffer',
-            headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' }
+            headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -120,21 +122,21 @@ describe('Export all', () => {
             questions: [
                 { type: 'checkbox', description: 'test', required: true },
                 { type: 'checkbox', description: 'test', required: false },
-                { type: 'string', description: 'test', required: true }
-            ]
+                { type: 'string', description: 'test', required: true },
+            ],
         });
 
         await generator.createApplication(event, {
             user_id: regularUser.id,
             body_id: regularUser.bodies[0].id,
-            answers: [true, false, 'string']
+            answers: [true, false, 'string'],
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/export',
             method: 'GET',
             responseType: 'buffer',
-            headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' }
+            headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -153,21 +155,21 @@ describe('Export all', () => {
             organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             questions: [
                 { type: 'checkbox', description: 'test', required: true },
-                { type: 'string', description: 'test', required: true }
-            ]
+                { type: 'string', description: 'test', required: true },
+            ],
         });
 
         await generator.createApplication(event, {
             user_id: regularUser.id,
             body_id: regularUser.bodies[0].id,
-            answers: [true, 'string']
+            answers: [true, 'string'],
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/export',
             method: 'GET',
             responseType: 'buffer',
-            headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' }
+            headers: { 'X-Auth-Token': 'blablabla', 'Content-Type': 'application/json' },
         });
 
         expect(res.statusCode).toEqual(403);

@@ -30,17 +30,22 @@ describe('Members', () => {
             const mailChange = await generator.createMailChange(user, {
                 value: 'a-token-for-the-new-address',
                 new_email: 'new@example.com',
-                expires_at: new Date('2999-12-31T00:00:00.000Z')
+                expires_at: new Date('2999-12-31T00:00:00.000Z'),
             });
             const findOne = MailChange.findOne.bind(MailChange);
-            const lookup = jest.spyOn(MailChange, 'findOne').mockImplementationOnce(async (options) => {
-                const found = await findOne(options);
-                await MailChange.destroy({ where: { id: found.id } });
-                return found;
-            });
+            const lookup = jest
+                .spyOn(MailChange, 'findOne')
+                .mockImplementationOnce(async (options) => {
+                    const found = await findOne(options);
+                    await MailChange.destroy({ where: { id: found.id } });
+                    return found;
+                });
             const res = makeResponse();
 
-            await members.confirmEmailChange({ body: { token: 'a-token-for-the-new-address' } }, res);
+            await members.confirmEmailChange(
+                { body: { token: 'a-token-for-the-new-address' } },
+                res,
+            );
 
             expect(lookup).toHaveBeenCalledTimes(2);
             expect(res.statusCode).toEqual(404);
@@ -54,7 +59,7 @@ describe('Members', () => {
             await generator.createMailChange(user, {
                 value: 'a-token-for-the-new-address',
                 new_email: 'new@example.com',
-                expires_at: new Date('2999-12-31T00:00:00.000Z')
+                expires_at: new Date('2999-12-31T00:00:00.000Z'),
             });
             const findOne = MailChange.findOne.bind(MailChange);
             jest.spyOn(MailChange, 'findOne').mockImplementationOnce(async (options) => {
@@ -64,7 +69,10 @@ describe('Members', () => {
             });
             const res = makeResponse();
 
-            await members.confirmEmailChange({ body: { token: 'a-token-for-the-new-address' } }, res);
+            await members.confirmEmailChange(
+                { body: { token: 'a-token-for-the-new-address' } },
+                res,
+            );
 
             expect(res.statusCode).toEqual(404);
             expect(res.body).toEqual({ success: false, message: 'Token is invalid.' });

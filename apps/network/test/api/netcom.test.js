@@ -28,7 +28,7 @@ describe('Netcom', () => {
         const res = await request({
             path: '/netcom',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -41,7 +41,7 @@ describe('Netcom', () => {
         const res = await request({
             path: '/netcom',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -59,7 +59,7 @@ describe('Netcom', () => {
             path: '/netcom',
             method: 'PUT',
             body: netcom,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -73,7 +73,7 @@ describe('Netcom', () => {
             path: '/netcom',
             method: 'PUT',
             body: netcom,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -90,7 +90,7 @@ describe('Netcom', () => {
             path: '/netcom',
             method: 'PUT',
             body: netcom,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -105,7 +105,7 @@ describe('Netcom', () => {
             path: '/netcom',
             method: 'PUT',
             body: { body_id: 34, netcom_id: 'x' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -120,7 +120,7 @@ describe('Netcom', () => {
             path: '/netcom',
             method: 'PUT',
             body: netcom,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -139,7 +139,7 @@ describe('Netcom', () => {
             path: '/netcom',
             method: 'PUT',
             body: netcom,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -160,7 +160,7 @@ describe('Netcom', () => {
         const res = await request({
             path: '/netcom/' + netcom.body_id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -173,7 +173,7 @@ describe('Netcom', () => {
         const res = await request({
             path: '/netcom/' + netcom.body_id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -191,7 +191,7 @@ describe('Netcom', () => {
         const res = await request({
             path: '/netcom/lalala',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -203,7 +203,7 @@ describe('Netcom', () => {
         const res = await request({
             path: '/netcom/1337',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);

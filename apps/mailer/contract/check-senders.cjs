@@ -26,7 +26,12 @@ const CLIENTS = new Set(SERVICES.map((service) => `${serviceDir(service)}/lib/ma
 const SHORTHAND = [/^\s*template\s*,?\s*$/, /[{,]\s*template\s*[,}]/];
 // Lines where `template` is a name being declared, not a property passed on: destructuring
 // assignments and destructured parameters.
-const DECLARATION = [/^\s*(const|let|var)\s*\{/, /\}\s*=(?![=>])/, /\(\s*\{[^}]*\}\s*\)\s*=>/, /function\b[^(]*\(\s*\{/];
+const DECLARATION = [
+    /^\s*(const|let|var)\s*\{/,
+    /\}\s*=(?![=>])/,
+    /\(\s*\{[^}]*\}\s*\)\s*=>/,
+    /function\b[^(]*\(\s*\{/,
+];
 
 function isComment(text) {
     return /^\s*(\/\/|\*|\/\*)/.test(text);
@@ -67,9 +72,12 @@ function scanSenders(root = REPO_ROOT) {
                     file,
                     line: index + 1,
                     template: literal ? templateName(literal[2]) : undefined,
-                    source: match[1].trim()
+                    source: match[1].trim(),
                 });
-            } else if (SHORTHAND.some((re) => re.test(text)) && !DECLARATION.some((re) => re.test(text))) {
+            } else if (
+                SHORTHAND.some((re) => re.test(text)) &&
+                !DECLARATION.some((re) => re.test(text))
+            ) {
                 found.push({ file, line: index + 1, template: undefined, source: 'template' });
             }
         });
@@ -101,23 +109,31 @@ function checkSenders(manifest = loadManifest(), root = REPO_ROOT) {
     const sentBy = new Map();
 
     for (const use of scanClientUses(root)) {
-        problems.push(`${use.file}:${use.line}: sendMail is used other than as <client>.sendMail(...) (${use.source}); `
-            + 'the jest mail contract hook only sees calls through the client module: '
-            + "require it as a module (const mailer = require('./mailer')) and call mailer.sendMail(...)");
+        problems.push(
+            `${use.file}:${use.line}: sendMail is used other than as <client>.sendMail(...) (${use.source}); ` +
+                'the jest mail contract hook only sees calls through the client module: ' +
+                "require it as a module (const mailer = require('./mailer')) and call mailer.sendMail(...)",
+        );
     }
 
     for (const site of sent) {
         if (!site.template) {
-            problems.push(`${site.file}:${site.line}: template is not a string literal (${site.source}); the contract check can't follow it: write template: '<name>.html'`);
+            problems.push(
+                `${site.file}:${site.line}: template is not a string literal (${site.source}); the contract check can't follow it: write template: '<name>.html'`,
+            );
             continue;
         }
         const entry = manifest.templates[site.template];
         if (!entry) {
-            problems.push(`${site.file}:${site.line}: unknown template "${site.template}"; add it to apps/mailer/contract/mail-templates.json and both renderers`);
+            problems.push(
+                `${site.file}:${site.line}: unknown template "${site.template}"; add it to apps/mailer/contract/mail-templates.json and both renderers`,
+            );
             continue;
         }
         if (!(entry.senders || []).includes(site.file)) {
-            problems.push(`${site.file}:${site.line}: sends "${site.template}", but the file is not in that template's senders`);
+            problems.push(
+                `${site.file}:${site.line}: sends "${site.template}", but the file is not in that template's senders`,
+            );
         }
         if (!sentBy.has(site.template)) sentBy.set(site.template, new Set());
         sentBy.get(site.template).add(site.file);
@@ -147,7 +163,9 @@ if (require.main === module) {
         for (const problem of problems) console.log(`FAIL: ${problem}`);
         process.exit(1);
     }
-    console.log(`ok: ${sites.length} mail call sites, every template in apps/mailer/contract/mail-templates.json`);
+    console.log(
+        `ok: ${sites.length} mail call sites, every template in apps/mailer/contract/mail-templates.json`,
+    );
 }
 
 module.exports = { scanSenders, scanClientUses, checkSenders, SERVICES };

@@ -36,7 +36,7 @@ describe('Events image upload', () => {
         await rimraf(config.images_dir);
     });
 
-    it('should create an upload folder if it doesn\'t exist', async () => {
+    it("should create an upload folder if it doesn't exist", async () => {
         await rimraf(config.images_dir);
 
         await request({
@@ -45,9 +45,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(fs.existsSync(config.images_dir)).toEqual(true);
@@ -60,9 +60,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/invalid_image.txt'
-                }
-            }
+                    path: './test/assets/invalid_image.txt',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -79,9 +79,9 @@ describe('Events image upload', () => {
             files: {
                 image: {
                     path: './test/assets/invalid_image.txt',
-                    filename: 'image.jpg'
-                }
-            }
+                    filename: 'image.jpg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -90,12 +90,12 @@ describe('Events image upload', () => {
         expect(res.body).toHaveProperty('message');
     });
 
-    it('should fail the \'image\' field is not specified', async () => {
+    it("should fail the 'image' field is not specified", async () => {
         const res = await request({
             path: '/events/' + event.id + '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: {}
+            files: {},
         });
 
         expect(res.statusCode).toEqual(422);
@@ -104,16 +104,16 @@ describe('Events image upload', () => {
         expect(res.body.message).toEqual('No image is specified.');
     });
 
-    it('should upload a file if it\'s valid', async () => {
+    it("should upload a file if it's valid", async () => {
         const res = await request({
             path: '/events/' + event.id + '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -127,7 +127,7 @@ describe('Events image upload', () => {
             '..',
             '..',
             config.images_dir,
-            res.body.data.image.frontend_path
+            res.body.data.image.frontend_path,
         );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
@@ -139,9 +139,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.jpg'
-                }
-            }
+                    path: './test/assets/valid_image.jpg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -155,7 +155,7 @@ describe('Events image upload', () => {
             '..',
             '..',
             config.images_dir,
-            res.body.data.image.frontend_path
+            res.body.data.image.frontend_path,
         );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
@@ -167,9 +167,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.jpeg'
-                }
-            }
+                    path: './test/assets/valid_image.jpeg',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -183,7 +183,7 @@ describe('Events image upload', () => {
             '..',
             '..',
             config.images_dir,
-            res.body.data.image.frontend_path
+            res.body.data.image.frontend_path,
         );
         expect(fs.existsSync(imgPath)).toEqual(true);
     });
@@ -196,9 +196,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -208,7 +208,7 @@ describe('Events image upload', () => {
             '..',
             '..',
             config.images_dir,
-            firstRequest.body.data.image.frontend_path
+            firstRequest.body.data.image.frontend_path,
         );
         const oldImgId = firstRequest.body.data.image.id;
 
@@ -218,9 +218,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -243,9 +243,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -262,9 +262,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -274,7 +274,7 @@ describe('Events image upload', () => {
             '..',
             '..',
             config.images_dir,
-            firstRequest.body.data.image.frontend_path
+            firstRequest.body.data.image.frontend_path,
         );
         await fs.promises.unlink(oldImgPath);
 
@@ -284,9 +284,9 @@ describe('Events image upload', () => {
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {
                 image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -294,7 +294,8 @@ describe('Events image upload', () => {
         expect(res.body).toHaveProperty('data');
     });
 
-    const listUploadedFiles = () => (fs.existsSync(config.images_dir) ? fs.readdirSync(config.images_dir) : []);
+    const listUploadedFiles = () =>
+        fs.existsSync(config.images_dir) ? fs.readdirSync(config.images_dir) : [];
 
     it('should refuse the upload before storing anything if no permissions', async () => {
         const imagesBefore = await Image.count();
@@ -304,7 +305,7 @@ describe('Events image upload', () => {
             path: '/events/' + event.id + '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { path: './test/assets/valid_image.png' } }
+            files: { image: { path: './test/assets/valid_image.png' } },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -318,7 +319,7 @@ describe('Events image upload', () => {
             path: '/events/' + event.id + '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' } }
+            files: { image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' } },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -334,7 +335,7 @@ describe('Events image upload', () => {
             path: '/events/' + event.id + '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' } }
+            files: { image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' } },
         });
 
         expect(errorLog).toHaveBeenCalledWith({ err: expect.any(Error) }, 'Could not store image');
@@ -347,7 +348,7 @@ describe('Events image upload', () => {
             path: '/events/' + event.id + '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { path: './test/assets/invalid_image.txt', filename: 'image.jpg' } }
+            files: { image: { path: './test/assets/invalid_image.txt', filename: 'image.jpg' } },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -358,20 +359,25 @@ describe('Events image upload', () => {
 
     it('should refuse a file with malformed content also when it cannot be removed from disk', async () => {
         const imagesBefore = await Image.count();
-        const unlink = jest.spyOn(fs.promises, 'unlink').mockRejectedValueOnce(new Error('The disk refuses.'));
+        const unlink = jest
+            .spyOn(fs.promises, 'unlink')
+            .mockRejectedValueOnce(new Error('The disk refuses.'));
         const warnLog = jest.spyOn(log, 'warn').mockImplementation(() => {});
 
         const res = await request({
             path: '/events/' + event.id + '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { path: './test/assets/invalid_image.txt', filename: 'image.jpg' } }
+            files: { image: { path: './test/assets/invalid_image.txt', filename: 'image.jpg' } },
         });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.message).toEqual('Malformed file content.');
         expect(await Image.count()).toEqual(imagesBefore);
-        expect(warnLog).toHaveBeenCalledWith({ err: expect.any(Error) }, 'Could not remove rejected image');
+        expect(warnLog).toHaveBeenCalledWith(
+            { err: expect.any(Error) },
+            'Could not remove rejected image',
+        );
 
         await event.reload();
         expect(event.image_id).toEqual(null);
@@ -386,7 +392,7 @@ describe('Events image upload', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             files: {},
-            fields: { some_field: 'value' }
+            fields: { some_field: 'value' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -399,18 +405,20 @@ describe('Events image upload', () => {
             path: '/events/' + event.id + '/image',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            files: { image: { path: './test/assets/valid_image.png' } }
+            files: { image: { path: './test/assets/valid_image.png' } },
         });
         expect(upload.statusCode).toEqual(200);
 
         const single = await request({
             path: '/events/' + event.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
         expect(single.statusCode).toEqual(200);
         expect(Object.keys(single.body.data.image).sort()).toEqual(IMAGE_FIELDS);
-        expect(single.body.data.image.frontend_path).toEqual('/' + single.body.data.image.file_name);
+        expect(single.body.data.image.frontend_path).toEqual(
+            '/' + single.body.data.image.file_name,
+        );
 
         const list = await request({ path: '/', method: 'GET' });
         expect(list.statusCode).toEqual(200);
@@ -419,50 +427,65 @@ describe('Events image upload', () => {
     });
 
     describe('who may upload the image', () => {
-        test.each(['agora', 'epm', 'spm'])('should let the holder of global:manage_event:%s alone upload the image of such an event', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
-            const typedEvent = await generator.createEvent({ type });
+        test.each(['agora', 'epm', 'spm'])(
+            'should let the holder of global:manage_event:%s alone upload the image of such an event',
+            async (type) => {
+                mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:' + type] } });
+                const typedEvent = await generator.createEvent({ type });
 
-            const res = await request({
-                path: '/events/' + typedEvent.id + '/image',
-                method: 'POST',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                files: { image: { path: './test/assets/valid_image.png' } }
-            });
+                const res = await request({
+                    path: '/events/' + typedEvent.id + '/image',
+                    method: 'POST',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    files: { image: { path: './test/assets/valid_image.png' } },
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.id).toEqual(typedEvent.id);
-            expect(res.body.data.image_id).toEqual(res.body.data.image.id);
-            expect(listUploadedFiles()).toEqual([res.body.data.image.file_name]);
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.id).toEqual(typedEvent.id);
+                expect(res.body.data.image_id).toEqual(res.body.data.image.id);
+                expect(listUploadedFiles()).toEqual([res.body.data.image.file_name]);
 
-            await typedEvent.reload();
-            expect(typedEvent.image_id).toEqual(res.body.data.image.id);
-        });
+                await typedEvent.reload();
+                expect(typedEvent.image_id).toEqual(res.body.data.image.id);
+            },
+        );
 
         test.each([
             ['agora', ['global:manage_event:epm', 'global:manage_event:spm']],
             ['epm', ['global:manage_event:agora', 'global:manage_event:spm']],
             ['spm', ['global:manage_event:agora', 'global:manage_event:epm']],
-            ['agora', ['global:manage_applications:agora', 'global:manage_incoming:agora', 'global:approve_members:agora']]
-        ])('should refuse the image of a published %s from somebody with %j and store nothing', async (type, permissions) => {
-            mock.mockAll({ mainPermissions: { permissions } });
-            const typedEvent = await generator.createEvent({ type });
-            const imagesBefore = await Image.count();
+            [
+                'agora',
+                [
+                    'global:manage_applications:agora',
+                    'global:manage_incoming:agora',
+                    'global:approve_members:agora',
+                ],
+            ],
+        ])(
+            'should refuse the image of a published %s from somebody with %j and store nothing',
+            async (type, permissions) => {
+                mock.mockAll({ mainPermissions: { permissions } });
+                const typedEvent = await generator.createEvent({ type });
+                const imagesBefore = await Image.count();
 
-            const res = await request({
-                path: '/events/' + typedEvent.id + '/image',
-                method: 'POST',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                files: { image: { path: './test/assets/valid_image.png' } }
-            });
+                const res = await request({
+                    path: '/events/' + typedEvent.id + '/image',
+                    method: 'POST',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                    files: { image: { path: './test/assets/valid_image.png' } },
+                });
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual('You are not allowed to update events of this type.');
-            expect(await Image.count()).toEqual(imagesBefore);
-            expect(listUploadedFiles()).toEqual([]);
+                expect(res.statusCode).toEqual(403);
+                expect(res.body.message).toEqual(
+                    'You are not allowed to update events of this type.',
+                );
+                expect(await Image.count()).toEqual(imagesBefore);
+                expect(listUploadedFiles()).toEqual([]);
 
-            await typedEvent.reload();
-            expect(typedEvent.image_id).toEqual(null);
-        });
+                await typedEvent.reload();
+                expect(typedEvent.image_id).toEqual(null);
+            },
+        );
     });
 });

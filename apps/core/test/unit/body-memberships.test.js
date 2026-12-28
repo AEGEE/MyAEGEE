@@ -22,7 +22,7 @@ describe('Body memberships testing', () => {
         const membership = await BodyMembership.create({
             user_id: user.id,
             body_id: body.id,
-            comment: '\t\t\ttest   \t\t \t'
+            comment: '\t\t\ttest   \t\t \t',
         });
         expect(membership.comment).toEqual('test');
     });
@@ -34,7 +34,7 @@ describe('Body memberships testing', () => {
         const membership = await BodyMembership.create({
             user_id: user.id,
             body_id: body.id,
-            comment: null
+            comment: null,
         });
         expect(membership.comment).toEqual(null);
     });

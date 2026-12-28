@@ -42,7 +42,12 @@ exports.mockCore = (options) => {
             .persist()
             .get('/members/me')
             .reply((mockRequest) => {
-                const body = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'oms-core-valid.json'), 'utf8'));
+                const body = JSON.parse(
+                    fs.readFileSync(
+                        path.join(__dirname, '..', 'assets', 'oms-core-valid.json'),
+                        'utf8',
+                    ),
+                );
                 const overrides = options.userByToken
                     ? options.userByToken(mockRequest.headers.get('x-auth-token'))
                     : options.user;
@@ -97,7 +102,10 @@ exports.mockCoreMainPermissions = (options) => {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get('/my_permissions')
-            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'oms-core-permissions-malformed-entry.json'));
+            .replyWithFile(
+                200,
+                path.join(__dirname, '..', 'assets', 'oms-core-permissions-malformed-entry.json'),
+            );
     }
 
     return nock(`${config.core.url}:${config.core.port}`)
@@ -143,6 +151,6 @@ exports.mockAll = (options = {}) => {
     return {
         omsCoreStub,
         omsMainPermissionsStub,
-        omsMailerStub
+        omsMailerStub,
     };
 };

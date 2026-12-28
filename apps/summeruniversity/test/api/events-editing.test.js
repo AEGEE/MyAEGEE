@@ -33,15 +33,20 @@ describe('Events editing', () => {
         mails = mock.captureMails(mock.mockAll(options).omsMailerStub);
     };
 
-    const editEvent = (event, body) => request({
-        path: '/single/' + event.id,
-        method: 'PUT',
-        headers: { 'X-Auth-Token': 'foobar' },
-        body: { organizers: event.organizers, ...body }
-    });
+    const editEvent = (event, body) =>
+        request({
+            path: '/single/' + event.id,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'foobar' },
+            body: { organizers: event.organizers, ...body },
+        });
 
     test('should return 401 if the user is not authenticated', async () => {
-        mock.mockAll({ core: { unauthorized: true }, mainPermissions: { unauthorized: true }, approvePermissions: { unauthorized: true } });
+        mock.mockAll({
+            core: { unauthorized: true },
+            mainPermissions: { unauthorized: true },
+            approvePermissions: { unauthorized: true },
+        });
         const event = await generator.createEvent();
 
         const res = await editEvent(event, { name: 'Changed' });
@@ -50,7 +55,12 @@ describe('Events editing', () => {
     });
 
     test('should return 404 if the event does not exist', async () => {
-        const res = await request({ path: '/single/1337', method: 'PUT', headers: { 'X-Auth-Token': 'foobar' }, body: { name: 'Changed' } });
+        const res = await request({
+            path: '/single/1337',
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'foobar' },
+            body: { name: 'Changed' },
+        });
 
         expect(res.statusCode).toEqual(404);
     });
@@ -77,7 +87,10 @@ describe('Events editing', () => {
     });
 
     test('should allow a manager to edit an event in second approval and notify the organizers', async () => {
-        const event = await generator.createEvent({ status: 'second approval', organizers: generator.generateOrganizers(9999) });
+        const event = await generator.createEvent({
+            status: 'second approval',
+            organizers: generator.generateOrganizers(9999),
+        });
 
         const res = await editEvent(event, { name: 'Changed by manager' });
 
@@ -95,7 +108,10 @@ describe('Events editing', () => {
 
     test('should allow an organizer to edit an event in first approval', async () => {
         mockAndCapture(organizerMocks);
-        const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
+        const event = await generator.createEvent({
+            status: 'first approval',
+            published: 'minimal',
+        });
 
         const res = await editEvent(event, { description: 'New description' });
 
@@ -106,7 +122,14 @@ describe('Events editing', () => {
     test('should ignore id, image, status, deleted and published from the body', async () => {
         const event = await generator.createEvent({ image: 'original.png' });
 
-        const res = await editEvent(event, { id: 1337, image: 'hacked.png', status: 'first draft', deleted: true, published: 'none', name: 'Changed' });
+        const res = await editEvent(event, {
+            id: 1337,
+            image: 'hacked.png',
+            status: 'first draft',
+            deleted: true,
+            published: 'none',
+            name: 'Changed',
+        });
 
         expect(res.statusCode).toEqual(200);
         await event.reload();
@@ -119,7 +142,10 @@ describe('Events editing', () => {
     });
 
     test('should ignore the application period, open call and participant counters from the body', async () => {
-        const event = await generator.createEvent({ max_participants: 20, accepted_participants: 5 });
+        const event = await generator.createEvent({
+            max_participants: 20,
+            accepted_participants: 5,
+        });
         const applicationStarts = event.application_starts.toISOString();
         const applicationEnds = event.application_ends.toISOString();
 
@@ -129,7 +155,7 @@ describe('Events editing', () => {
             open_call: true,
             accepted_participants: 0,
             available_spots: 100,
-            name: 'Changed'
+            name: 'Changed',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -154,7 +180,11 @@ describe('Events editing', () => {
     });
 
     test('should close the open call in the database if no spots are left', async () => {
-        const event = await generator.createEvent({ max_participants: 20, accepted_participants: 10, open_call: true });
+        const event = await generator.createEvent({
+            max_participants: 20,
+            accepted_participants: 10,
+            open_call: true,
+        });
 
         const res = await editEvent(event, { max_participants: 10 });
 
@@ -166,7 +196,11 @@ describe('Events editing', () => {
 
     test('should keep the open call if the edit is rolled back', async () => {
         mockAndCapture({ mailer: { netError: true } });
-        const event = await generator.createEvent({ max_participants: 20, accepted_participants: 10, open_call: true });
+        const event = await generator.createEvent({
+            max_participants: 20,
+            accepted_participants: 10,
+            open_call: true,
+        });
 
         const res = await editEvent(event, { max_participants: 10 });
 
@@ -181,11 +215,13 @@ describe('Events editing', () => {
 
         const res = await editEvent(event, {
             organizing_bodies: [{ body_id: 34, body_name: 'whatever' }],
-            cooperation: [{ body_id: 34 }]
+            cooperation: [{ body_id: 34 }],
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data.organizing_bodies).toEqual([{ body_id: 34, body_name: 'AEGEE-Alicante' }]);
+        expect(res.body.data.organizing_bodies).toEqual([
+            { body_id: 34, body_name: 'AEGEE-Alicante' },
+        ]);
         expect(res.body.data.cooperation).toEqual([{ body_id: 34, body_name: 'AEGEE-Alicante' }]);
     });
 
@@ -240,8 +276,14 @@ describe('Events editing', () => {
     });
 
     test('should not let managers of only the other type change the season', async () => {
-        mockAndCapture({ mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] } });
-        const event = await generator.createEvent({ season: 2025, type: 'regular', status: 'second submission' });
+        mockAndCapture({
+            mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] },
+        });
+        const event = await generator.createEvent({
+            season: 2025,
+            type: 'regular',
+            status: 'second submission',
+        });
 
         const res = await editEvent(event, { season: 2026, name: 'Changed' });
 
@@ -254,7 +296,12 @@ describe('Events editing', () => {
         const event = await generator.createEvent();
         const organizers = event.organizers;
 
-        const res = await request({ path: '/single/' + event.id, method: 'PUT', headers: { 'X-Auth-Token': 'foobar' }, body: { name: 'Changed' } });
+        const res = await request({
+            path: '/single/' + event.id,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'foobar' },
+            body: { name: 'Changed' },
+        });
 
         expect(res.statusCode).toEqual(200);
         await event.reload();
@@ -267,7 +314,11 @@ describe('Events editing', () => {
     describe('type and fee permissions', () => {
         test('should not let an organizer without edit:su_type change the type', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first submission', published: 'none', type: 'regular' });
+            const event = await generator.createEvent({
+                status: 'first submission',
+                published: 'none',
+                type: 'regular',
+            });
 
             const res = await editEvent(event, { type: 'pilot' });
 
@@ -279,7 +330,10 @@ describe('Events editing', () => {
         });
 
         test('should not let a manager without edit:su_type change the type', async () => {
-            const event = await generator.createEvent({ status: 'second approval', type: 'regular' });
+            const event = await generator.createEvent({
+                status: 'second approval',
+                type: 'regular',
+            });
 
             const res = await editEvent(event, { type: 'pilot' });
 
@@ -290,7 +344,11 @@ describe('Events editing', () => {
 
         test('should let an organizer send the type unchanged', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first submission', published: 'none', type: 'regular' });
+            const event = await generator.createEvent({
+                status: 'first submission',
+                published: 'none',
+                type: 'regular',
+            });
 
             const res = await editEvent(event, { type: 'regular', name: 'Changed' });
 
@@ -301,7 +359,11 @@ describe('Events editing', () => {
 
         test('should let an organizer with edit:su_type change the type', async () => {
             mockAndCapture({ mainPermissions: { permissions: ['global:edit:su_type'] } });
-            const event = await generator.createEvent({ status: 'first submission', published: 'none', type: 'regular' });
+            const event = await generator.createEvent({
+                status: 'first submission',
+                published: 'none',
+                type: 'regular',
+            });
 
             const res = await editEvent(event, { type: 'pilot' });
 
@@ -312,7 +374,11 @@ describe('Events editing', () => {
 
         test('should not let an organizer without edit:su_fee change the fee after the first submission', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first submission', published: 'none', fee: 50 });
+            const event = await generator.createEvent({
+                status: 'first submission',
+                published: 'none',
+                fee: 50,
+            });
 
             const res = await editEvent(event, { fee: 60 });
 
@@ -334,7 +400,11 @@ describe('Events editing', () => {
 
         test('should let an organizer send the fee unchanged', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first submission', published: 'none', fee: 50 });
+            const event = await generator.createEvent({
+                status: 'first submission',
+                published: 'none',
+                fee: 50,
+            });
 
             const res = await editEvent(event, { fee: '50.00', name: 'Changed' });
 
@@ -345,7 +415,11 @@ describe('Events editing', () => {
 
         test('should let an organizer change the fee of a first draft', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first draft', published: 'none', fee: 50 });
+            const event = await generator.createEvent({
+                status: 'first draft',
+                published: 'none',
+                fee: 50,
+            });
 
             const res = await editEvent(event, { fee: 60 });
 
@@ -356,7 +430,11 @@ describe('Events editing', () => {
 
         test('should let an organizer with edit:su_fee change the fee after the first submission', async () => {
             mockAndCapture({ mainPermissions: { permissions: ['global:edit:su_fee'] } });
-            const event = await generator.createEvent({ status: 'first approval', published: 'none', fee: 50 });
+            const event = await generator.createEvent({
+                status: 'first approval',
+                published: 'none',
+                fee: 50,
+            });
 
             const res = await editEvent(event, { fee: 60 });
 
@@ -369,43 +447,57 @@ describe('Events editing', () => {
             ['an array', ['pilot']],
             ['an object', { type: 'pilot' }],
             ['a number', 1],
-            ['an unknown type', 'garbage']
-        ])('should answer 422 for a type that is %s, also without edit:su_type', async (_name, type) => {
-            mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first submission', published: 'none', type: 'regular' });
+            ['an unknown type', 'garbage'],
+        ])(
+            'should answer 422 for a type that is %s, also without edit:su_type',
+            async (_name, type) => {
+                mockAndCapture(organizerMocks);
+                const event = await generator.createEvent({
+                    status: 'first submission',
+                    published: 'none',
+                    type: 'regular',
+                });
 
-            const res = await editEvent(event, { type });
+                const res = await editEvent(event, { type });
 
-            expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toHaveProperty('type');
-            await event.reload();
-            expect(event.type).toEqual('regular');
-            expect(mails).toHaveLength(0);
-        });
+                expect(res.statusCode).toEqual(422);
+                expect(res.body.errors).toHaveProperty('type');
+                await event.reload();
+                expect(event.type).toEqual('regular');
+                expect(mails).toHaveLength(0);
+            },
+        );
 
         test.each([
             ['null', null],
             ['empty', ''],
             ['not a number', 'abc'],
-            ['negative', -5]
-        ])('should answer 422 for a fee that is %s, also without edit:su_fee', async (_name, fee) => {
-            mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first submission', published: 'none', fee: 50 });
+            ['negative', -5],
+        ])(
+            'should answer 422 for a fee that is %s, also without edit:su_fee',
+            async (_name, fee) => {
+                mockAndCapture(organizerMocks);
+                const event = await generator.createEvent({
+                    status: 'first submission',
+                    published: 'none',
+                    fee: 50,
+                });
 
-            const res = await editEvent(event, { fee });
+                const res = await editEvent(event, { fee });
 
-            expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toHaveProperty('fee');
-            await event.reload();
-            expect(Number(event.fee)).toEqual(50);
-            expect(mails).toHaveLength(0);
-        });
+                expect(res.statusCode).toEqual(422);
+                expect(res.body.errors).toHaveProperty('fee');
+                await event.reload();
+                expect(Number(event.fee)).toEqual(50);
+                expect(mails).toHaveLength(0);
+            },
+        );
     });
 
     test.each([
         ['theme_category', 'sports'],
         ['pax_confirmation', 'payment'],
-        ['course_level', 'beginner']
+        ['course_level', 'beginner'],
     ])('should answer 422 for a %s that is not a string', async (field, value) => {
         const event = await generator.createEvent({ status: 'second approval' });
         const stored = event.toJSON()[field];
@@ -422,13 +514,17 @@ describe('Events editing', () => {
 
     describe('dates on partial edits', () => {
         test.each([
-            ['starts before the application period ends', { starts: generator.daysFromNow(20) }, 'application_ends'],
-            ['starts after the event ends', { starts: generator.daysFromNow(80) }, 'ends']
+            [
+                'starts before the application period ends',
+                { starts: generator.daysFromNow(20) },
+                'application_ends',
+            ],
+            ['starts after the event ends', { starts: generator.daysFromNow(80) }, 'ends'],
         ])('should return 422 if only %s is changed', async (name, body, field) => {
             const event = await generator.createEvent({
                 application_ends: generator.daysFromNow(30),
                 starts: generator.daysFromNow(60),
-                ends: generator.daysFromNow(70)
+                ends: generator.daysFromNow(70),
             });
 
             const res = await editEvent(event, body);
@@ -446,7 +542,7 @@ describe('Events editing', () => {
             const event = await generator.createEvent({
                 application_ends: generator.daysFromNow(30),
                 starts: generator.daysFromNow(60),
-                ends: generator.daysFromNow(70)
+                ends: generator.daysFromNow(70),
             });
             const starts = generator.daysFromNow(50);
 
@@ -460,10 +556,16 @@ describe('Events editing', () => {
 
     test('should let an organizer change the questions after applications exist', async () => {
         mockAndCapture(organizerMocks);
-        const event = await generator.createEvent({ status: 'first approval', published: 'minimal', questions: [{ description: 'Why?' }] });
+        const event = await generator.createEvent({
+            status: 'first approval',
+            published: 'minimal',
+            questions: [{ description: 'Why?' }],
+        });
         const application = await generator.createApplication(event, { user_id: 2 });
 
-        const res = await editEvent(event, { questions: [{ description: 'Why?' }, { description: 'Where from?' }] });
+        const res = await editEvent(event, {
+            questions: [{ description: 'Why?' }, { description: 'Where from?' }],
+        });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.questions).toHaveLength(2);
@@ -476,7 +578,7 @@ describe('Events editing', () => {
             path: '/single/' + event.id + '/applications/export',
             method: 'GET',
             headers: { 'X-Auth-Token': 'foobar' },
-            responseType: 'buffer'
+            responseType: 'buffer',
         });
         expect(exportRes.statusCode).toEqual(200);
         const [sheet] = xlsx.parse(exportRes.body);
@@ -484,7 +586,10 @@ describe('Events editing', () => {
     });
 
     test('should answer with the stored values, not the ones sent', async () => {
-        const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
+        const event = await generator.createEvent({
+            status: 'first approval',
+            published: 'minimal',
+        });
 
         const res = await editEvent(event, { max_participants: '25' });
 
@@ -493,7 +598,10 @@ describe('Events editing', () => {
     });
 
     test('should return 422 if the questions are null', async () => {
-        const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
+        const event = await generator.createEvent({
+            status: 'first approval',
+            published: 'minimal',
+        });
 
         const res = await editEvent(event, { questions: null });
 
@@ -504,7 +612,12 @@ describe('Events editing', () => {
     test('should return 422 on an empty body', async () => {
         const event = await generator.createEvent();
 
-        const res = await request({ path: '/single/' + event.id, method: 'PUT', headers: { 'X-Auth-Token': 'foobar' }, body: {} });
+        const res = await request({
+            path: '/single/' + event.id,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'foobar' },
+            body: {},
+        });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.message).toEqual('No valid field changes requested');
@@ -523,14 +636,17 @@ describe('Events editing', () => {
             expect(event.status).toEqual('first submission');
             expect(mails.map((mail) => mail.template)).toEqual([
                 'summeruniversity_event_updated.html',
-                'summeruniversity_submitted.html'
+                'summeruniversity_submitted.html',
             ]);
             expect(mails[1].to).toEqual(['suct@aegee.eu']);
         });
 
         test('should move a first approval to second submission', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
+            const event = await generator.createEvent({
+                status: 'first approval',
+                published: 'minimal',
+            });
 
             const res = await editEvent(event, { status: 'first approval' });
 
@@ -541,7 +657,10 @@ describe('Events editing', () => {
 
         test('should move a second draft to second submission', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'second draft', published: 'minimal' });
+            const event = await generator.createEvent({
+                status: 'second draft',
+                published: 'minimal',
+            });
 
             const res = await editEvent(event, { status: 'second draft' });
 
@@ -551,7 +670,10 @@ describe('Events editing', () => {
 
         test('should not change the status for other statuses', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
+            const event = await generator.createEvent({
+                status: 'first submission',
+                published: 'none',
+            });
 
             const res = await editEvent(event, { status: 'first submission', name: 'Changed' });
 
@@ -573,22 +695,35 @@ describe('Events editing', () => {
 
         test('should ignore a status in the body that differs from the stored one', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
+            const event = await generator.createEvent({
+                status: 'first submission',
+                published: 'none',
+            });
 
             const res = await editEvent(event, { status: 'first draft', name: 'Changed' });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.status).toEqual('first submission');
-            expect(mails.map((mail) => mail.template)).toEqual(['summeruniversity_event_updated.html']);
+            expect(mails.map((mail) => mail.template)).toEqual([
+                'summeruniversity_event_updated.html',
+            ]);
         });
 
         test.each([
             ['first draft', 'none'],
-            ['first approval', 'minimal']
+            ['first approval', 'minimal'],
         ])('should return 403 for a manager who cannot submit a %s', async (status, published) => {
             // A manager who is neither an organizer nor an approver can edit, but not submit.
-            mockAndCapture({ mainPermissions: { data: mock.permissionsList(['global:manage_summeruniversity:regular']) } });
-            const event = await generator.createEvent({ status, published, organizers: generator.generateOrganizers(9999) });
+            mockAndCapture({
+                mainPermissions: {
+                    data: mock.permissionsList(['global:manage_summeruniversity:regular']),
+                },
+            });
+            const event = await generator.createEvent({
+                status,
+                published,
+                organizers: generator.generateOrganizers(9999),
+            });
 
             const res = await editEvent(event, { name: 'Changed' });
 
@@ -613,7 +748,7 @@ describe('Events editing', () => {
     test.each([
         ['organizing_bodies', 'notFound'],
         ['organizing_bodies', 'forbidden'],
-        ['cooperation', 'notFound']
+        ['cooperation', 'notFound'],
     ])('should return 422 if a body in %s cannot be fetched (%s)', async (field, failure) => {
         mockAndCapture({ body: { [failure]: true } });
         const event = await generator.createEvent();

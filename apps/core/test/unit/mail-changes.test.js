@@ -86,7 +86,7 @@ describe('Mail changes', () => {
             value: 'aaa',
             expires_at: new Date(),
             new_email: '\t\t\t email@email.test\t   \t',
-            old_email: user.email
+            old_email: user.email,
         });
         expect(permission.new_email).toEqual('email@email.test');
     });
@@ -136,7 +136,7 @@ describe('Mail changes', () => {
             const user = await generator.createUser();
             const mailChange = await MailChange.createForUser(user, 'new@example.com', {
                 requestedBy: requester.id,
-                needsOldConfirmation: true
+                needsOldConfirmation: true,
             });
 
             expect(mailChange.value.length).toEqual(constants.TOKEN_LENGTH.MAIL_CHANGE);
@@ -173,7 +173,9 @@ describe('Mail changes', () => {
         test('should remove the changes that were pending and add the columns', async () => {
             const queryInterface = sequelize.getQueryInterface();
             const countChanges = async () => {
-                const [rows] = await sequelize.query('SELECT count(*)::int AS count FROM mail_changes');
+                const [rows] = await sequelize.query(
+                    'SELECT count(*)::int AS count FROM mail_changes',
+                );
                 return rows[0].count;
             };
 
@@ -189,9 +191,9 @@ describe('Mail changes', () => {
                 expect(before).not.toHaveProperty('old_value');
 
                 await sequelize.query(
-                    'INSERT INTO mail_changes (user_id, value, new_email, expires_at, created_at, updated_at) '
-                    + 'VALUES (:user_id, \'pending\', \'new@example.com\', now(), now(), now())',
-                    { replacements: { user_id: user.id } }
+                    'INSERT INTO mail_changes (user_id, value, new_email, expires_at, created_at, updated_at) ' +
+                        "VALUES (:user_id, 'pending', 'new@example.com', now(), now(), now())",
+                    { replacements: { user_id: user.id } },
                 );
             } finally {
                 await migration.up(queryInterface, Sequelize);
@@ -200,7 +202,13 @@ describe('Mail changes', () => {
             expect(await countChanges()).toEqual(0);
 
             const after = await queryInterface.describeTable('mail_changes');
-            for (const column of ['old_value', 'old_email', 'new_confirmed_at', 'old_confirmed_at', 'requested_by']) {
+            for (const column of [
+                'old_value',
+                'old_email',
+                'new_confirmed_at',
+                'old_confirmed_at',
+                'requested_by',
+            ]) {
                 expect(after).toHaveProperty(column);
             }
             expect(after.old_email.allowNull).toEqual(false);

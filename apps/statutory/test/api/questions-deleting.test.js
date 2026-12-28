@@ -32,7 +32,7 @@ describe('Questions deleting', () => {
         const res = await request({
             path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/1337',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -50,7 +50,7 @@ describe('Questions deleting', () => {
         const res = await request({
             path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/false',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -63,18 +63,30 @@ describe('Questions deleting', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({
-            user_id: regularUser.id,
-            confirmed: true
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                confirmed: true,
+            },
+            event,
+        );
 
         const questionLine = await generator.createQuestionLine({ status: 'open' }, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+            path:
+                '/events/' +
+                event.id +
+                '/question-lines/' +
+                questionLine.id +
+                '/questions/' +
+                question.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -83,39 +95,63 @@ describe('Questions deleting', () => {
 
     test('should succeed if you have the global permission', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({
-            user_id: 1337,
-            confirmed: true
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: 1337,
+                confirmed: true,
+            },
+            event,
+        );
         const questionLine = await generator.createQuestionLine({ status: 'open' }, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+            path:
+                '/events/' +
+                event.id +
+                '/question-lines/' +
+                questionLine.id +
+                '/questions/' +
+                question.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body).toEqual({ success: true, message: 'Question is deleted.' });
     });
 
-    test('should return 403 when trying to delete other user\'s question', async () => {
+    test("should return 403 when trying to delete other user's question", async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({
-            user_id: 1337,
-            confirmed: true
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: 1337,
+                confirmed: true,
+            },
+            event,
+        );
 
         const questionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
 
         const res = await request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+            path:
+                '/events/' +
+                event.id +
+                '/question-lines/' +
+                questionLine.id +
+                '/questions/' +
+                question.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -129,34 +165,62 @@ describe('Questions deleting', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: regularUser.id, confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: regularUser.id, confirmed: true },
+                event,
+            );
             const questionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-            const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+            const question = await generator.createQuestion(
+                { application_id: application.id },
+                questionLine,
+            );
 
             const res = await request({
-                path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(403);
             expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual('The question line is closed, you cannot delete questions now.');
+            expect(res.body.message).toEqual(
+                'The question line is closed, you cannot delete questions now.',
+            );
             expect(await Question.count({ where: { id: question.id } })).toEqual(1);
         });
 
         test('should let a question lines manager delete the question', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_question_lines:agora'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_question_lines:agora'] },
+            });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 1337, confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: 1337, confirmed: true },
+                event,
+            );
             const questionLine = await generator.createQuestionLine({ status: 'closed' }, event);
-            const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+            const question = await generator.createQuestion(
+                { application_id: application.id },
+                questionLine,
+            );
 
             const res = await request({
-                path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -177,19 +241,39 @@ describe('Questions deleting', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             event = await generator.createEvent({ type: 'agora', applications: [] });
             questionLine = await generator.createQuestionLine({ status: 'open' }, event);
-            myApplication = await generator.createApplication({ user_id: regularUser.id, status: 'accepted', confirmed: true }, event);
-            theirApplication = await generator.createApplication({ status: 'accepted', confirmed: true }, event);
-            myQuestion = await generator.createQuestion({ application_id: myApplication.id, text: 'My question' }, questionLine);
-            theirQuestion = await generator.createQuestion({ application_id: theirApplication.id, text: 'Their question' }, questionLine);
+            myApplication = await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted', confirmed: true },
+                event,
+            );
+            theirApplication = await generator.createApplication(
+                { status: 'accepted', confirmed: true },
+                event,
+            );
+            myQuestion = await generator.createQuestion(
+                { application_id: myApplication.id, text: 'My question' },
+                questionLine,
+            );
+            theirQuestion = await generator.createQuestion(
+                { application_id: theirApplication.id, text: 'Their question' },
+                questionLine,
+            );
         });
 
-        const remove = (question) => request({
-            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
-            method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const remove = (question) =>
+            request({
+                path:
+                    '/events/' +
+                    event.id +
+                    '/question-lines/' +
+                    questionLine.id +
+                    '/questions/' +
+                    question.id,
+                method: 'DELETE',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        const questionIds = async () => (await Question.findAll({ order: [['id', 'ASC']] })).map((question) => question.id);
+        const questionIds = async () =>
+            (await Question.findAll({ order: [['id', 'ASC']] })).map((question) => question.id);
 
         test('lets the member who asked it delete it, and leaves the other questions', async () => {
             const res = await remove(myQuestion);
@@ -200,7 +284,9 @@ describe('Questions deleting', () => {
         });
 
         test('lets a holder of global:manage_question_lines:agora alone delete the question of somebody else', async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_question_lines:agora'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_question_lines:agora'] },
+            });
 
             const res = await remove(theirQuestion);
 
@@ -211,16 +297,30 @@ describe('Questions deleting', () => {
         test.each([
             ['another member with a confirmed application', []],
             ['the permission to see question lines', ['global:see_question_lines:agora']],
-            ['the permissions for another event type', ['global:manage_question_lines:epm', 'global:see_question_lines:epm', 'global:manage_question_lines:spm', 'global:see_question_lines:spm']]
-        ])('refuses %s for the question of somebody else, and deletes nothing', async (description, permissions) => {
-            mock.mockAll({ mainPermissions: { permissions } });
+            [
+                'the permissions for another event type',
+                [
+                    'global:manage_question_lines:epm',
+                    'global:see_question_lines:epm',
+                    'global:manage_question_lines:spm',
+                    'global:see_question_lines:spm',
+                ],
+            ],
+        ])(
+            'refuses %s for the question of somebody else, and deletes nothing',
+            async (description, permissions) => {
+                mock.mockAll({ mainPermissions: { permissions } });
 
-            const res = await remove(theirQuestion);
+                const res = await remove(theirQuestion);
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({ success: false, message: 'You cannot delete this question.' });
-            expect(await questionIds()).toEqual([myQuestion.id, theirQuestion.id]);
-        });
+                expect(res.statusCode).toEqual(403);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You cannot delete this question.',
+                });
+                expect(await questionIds()).toEqual([myQuestion.id, theirQuestion.id]);
+            },
+        );
 
         test('lets the member who asked it delete it when their application is not confirmed any more', async () => {
             await myApplication.update({ confirmed: false });

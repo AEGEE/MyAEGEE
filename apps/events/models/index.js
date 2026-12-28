@@ -6,5 +6,5 @@ Application.belongsTo(Event, { foreignKey: 'event_id' });
 
 module.exports = {
     Event,
-    Application
+    Application,
 };

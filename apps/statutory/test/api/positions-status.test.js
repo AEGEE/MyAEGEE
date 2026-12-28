@@ -28,16 +28,19 @@ describe('Positions status update', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate() // status = open
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(), // status = open
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id + '/status',
             method: 'PUT',
             body: { status: 'closed' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -55,7 +58,7 @@ describe('Positions status update', () => {
             path: '/events/' + event.id + '/positions/1337/status',
             method: 'PUT',
             body: { status: 'closed' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -71,7 +74,7 @@ describe('Positions status update', () => {
             path: '/events/' + event.id + '/positions/NaN/status',
             method: 'PUT',
             body: { status: 'closed' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -80,18 +83,21 @@ describe('Positions status update', () => {
         expect(res.body).not.toHaveProperty('data');
     });
 
-    test('should succeed if everything\'s okay', async () => {
+    test("should succeed if everything's okay", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate() // status = open
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(), // status = open
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id + '/status',
             method: 'PUT',
             body: { status: 'closed' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -103,16 +109,19 @@ describe('Positions status update', () => {
 
     test('should not update anything if body is empty', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate() // status = open
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(), // status = open
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id + '/status',
             method: 'PUT',
             body: {},
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -124,16 +133,19 @@ describe('Positions status update', () => {
 
     test('should fail on validation errors', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate() // status = open
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(), // status = open
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id + '/status',
             method: 'PUT',
             body: { status: false },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -145,19 +157,22 @@ describe('Positions status update', () => {
 
     test('should not affect extra fields', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().add(1, 'week').toDate(), // status = open
-            places: 1
-        }, event);
+        const position = await generator.createPosition(
+            {
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate(), // status = open
+                places: 1,
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id + '/status',
             method: 'PUT',
             body: {
-                places: 5
+                places: 5,
             },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -175,18 +190,22 @@ describe('Positions status update', () => {
         beforeEach(async () => {
             mock.mockAll({ mainPermissions: { permissions: [MANAGE] } });
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            position = await generator.createPosition({
-                starts: moment().subtract(1, 'week').toDate(),
-                ends: moment().add(1, 'week').toDate() // status = open
-            }, event);
+            position = await generator.createPosition(
+                {
+                    starts: moment().subtract(1, 'week').toDate(),
+                    ends: moment().add(1, 'week').toDate(), // status = open
+                },
+                event,
+            );
         });
 
-        const setStatus = (status, targetEvent = event, positionId = position.id) => request({
-            path: '/events/' + targetEvent.id + '/positions/' + positionId + '/status',
-            method: 'PUT',
-            body: { status },
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const setStatus = (status, targetEvent = event, positionId = position.id) =>
+            request({
+                path: '/events/' + targetEvent.id + '/positions/' + positionId + '/status',
+                method: 'PUT',
+                body: { status },
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('lets a holder of global:manage_candidates:agora alone close a position', async () => {
             const res = await setStatus('closed');
@@ -197,10 +216,13 @@ describe('Positions status update', () => {
         });
 
         test('lets them open a position again after its period', async () => {
-            const pastPosition = await generator.createPosition({
-                starts: moment().subtract(2, 'weeks').toDate(),
-                ends: moment().subtract(1, 'week').toDate() // status = closed
-            }, event);
+            const pastPosition = await generator.createPosition(
+                {
+                    starts: moment().subtract(2, 'weeks').toDate(),
+                    ends: moment().subtract(1, 'week').toDate(), // status = closed
+                },
+                event,
+            );
 
             const res = await setStatus('open', event, pastPosition.id);
 
@@ -218,9 +240,9 @@ describe('Positions status update', () => {
                         'global:manage_event:agora',
                         'global:manage_applications:agora',
                         'global:manage_plenaries:agora',
-                        'global:manage_question_lines:agora'
-                    ]
-                }
+                        'global:manage_question_lines:agora',
+                    ],
+                },
             });
 
             const res = await setStatus('closed');
@@ -236,7 +258,7 @@ describe('Positions status update', () => {
             expect(res.statusCode).toEqual(422);
             expect(res.body).toEqual({
                 success: false,
-                errors: { status: ['Position status can be one of these: "open", "closed".'] }
+                errors: { status: ['Position status can be one of these: "open", "closed".'] },
             });
             expect((await Position.findByPk(position.id)).status).toEqual('open');
         });
@@ -248,19 +270,30 @@ describe('Positions status update', () => {
             expect(res.body).toEqual({ success: false, message: 'The position ID is invalid.' });
         });
 
-        test.each(['epm', 'spm'])('answers 400 for an %s event and changes nothing', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] } });
-            const otherEvent = await generator.createEvent({ type, applications: [] });
-            const otherPosition = await generator.createPosition({
-                starts: moment().subtract(1, 'week').toDate(),
-                ends: moment().add(1, 'week').toDate() // status = open
-            }, otherEvent);
+        test.each(['epm', 'spm'])(
+            'answers 400 for an %s event and changes nothing',
+            async (type) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] },
+                });
+                const otherEvent = await generator.createEvent({ type, applications: [] });
+                const otherPosition = await generator.createPosition(
+                    {
+                        starts: moment().subtract(1, 'week').toDate(),
+                        ends: moment().add(1, 'week').toDate(), // status = open
+                    },
+                    otherEvent,
+                );
 
-            const res = await setStatus('closed', otherEvent, otherPosition.id);
+                const res = await setStatus('closed', otherEvent, otherPosition.id);
 
-            expect(res.statusCode).toEqual(400);
-            expect(res.body).toEqual({ success: false, message: 'You can only access memberslist for Agora.' });
-            expect((await Position.findByPk(otherPosition.id)).status).toEqual('open');
-        });
+                expect(res.statusCode).toEqual(400);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You can only access memberslist for Agora.',
+                });
+                expect((await Position.findByPk(otherPosition.id)).status).toEqual('open');
+            },
+        );
     });
 });

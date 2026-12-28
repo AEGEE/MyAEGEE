@@ -8,7 +8,7 @@ const { RefreshToken, MailChange, PasswordReset, User } = require('../../models'
 
 const BUSY = {
     success: false,
-    message: 'Another request for the same data is being processed. Please try again in a moment.'
+    message: 'Another request for the same data is being processed. Please try again in a moment.',
 };
 
 // Three routes process requests for the same token or member one by one. A request that has to
@@ -43,10 +43,11 @@ describe('Waiting for another request', () => {
     });
 
     // The lock the email change routes take for a member.
-    const lockMailChanges = (user) => sequelize.query('SELECT pg_advisory_xact_lock(1, :id)', {
-        replacements: { id: user.id },
-        transaction: holder
-    });
+    const lockMailChanges = (user) =>
+        sequelize.query('SELECT pg_advisory_xact_lock(1, :id)', {
+            replacements: { id: user.id },
+            transaction: holder,
+        });
 
     test('waits 3 seconds by default', () => {
         expect(original).toEqual(3 * 1000);
@@ -55,9 +56,16 @@ describe('Waiting for another request', () => {
     test('POST /renew answers 503 and renews nothing while the token is locked', async () => {
         const user = await generator.createUser();
         const refreshToken = await generator.createRefreshToken(user);
-        await RefreshToken.findByPk(refreshToken.id, { lock: holder.LOCK.UPDATE, transaction: holder });
+        await RefreshToken.findByPk(refreshToken.id, {
+            lock: holder.LOCK.UPDATE,
+            transaction: holder,
+        });
 
-        const res = await request({ path: '/renew', method: 'POST', body: { refresh_token: refreshToken.value } });
+        const res = await request({
+            path: '/renew',
+            method: 'POST',
+            body: { refresh_token: refreshToken.value },
+        });
 
         expect(res.statusCode).toEqual(503);
         expect(res.body).toEqual(BUSY);
@@ -65,7 +73,11 @@ describe('Waiting for another request', () => {
         await holder.rollback();
         expect(await RefreshToken.count()).toEqual(1);
 
-        const again = await request({ path: '/renew', method: 'POST', body: { refresh_token: refreshToken.value } });
+        const again = await request({
+            path: '/renew',
+            method: 'POST',
+            body: { refresh_token: refreshToken.value },
+        });
         expect(again.statusCode).toEqual(200);
     });
 
@@ -79,7 +91,7 @@ describe('Waiting for another request', () => {
             path: '/members/me/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'new@example.com' }
+            body: { new_email: 'new@example.com' },
         });
 
         expect(res.statusCode).toEqual(503);
@@ -96,7 +108,11 @@ describe('Waiting for another request', () => {
         const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
         await lockMailChanges(user);
 
-        const res = await request({ path: '/confirm-email-change', method: 'POST', body: { token: mailChange.value } });
+        const res = await request({
+            path: '/confirm-email-change',
+            method: 'POST',
+            body: { token: mailChange.value },
+        });
 
         expect(res.statusCode).toEqual(503);
         expect(res.body).toEqual(BUSY);
@@ -105,7 +121,11 @@ describe('Waiting for another request', () => {
         expect((await User.findByPk(user.id)).email).toEqual('current@example.com');
         expect(mails).toEqual([]);
 
-        const again = await request({ path: '/confirm-email-change', method: 'POST', body: { token: mailChange.value } });
+        const again = await request({
+            path: '/confirm-email-change',
+            method: 'POST',
+            body: { token: mailChange.value },
+        });
         expect(again.statusCode).toEqual(200);
     });
 
@@ -117,7 +137,11 @@ describe('Waiting for another request', () => {
         const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
         await PasswordReset.findByPk(reset.id, { lock: holder.LOCK.UPDATE, transaction: holder });
 
-        const res = await request({ path: '/confirm-email-change', method: 'POST', body: { token: mailChange.value } });
+        const res = await request({
+            path: '/confirm-email-change',
+            method: 'POST',
+            body: { token: mailChange.value },
+        });
 
         expect(res.statusCode).toEqual(503);
         expect(res.body).toEqual(BUSY);
@@ -127,7 +151,11 @@ describe('Waiting for another request', () => {
         expect((await User.findByPk(user.id)).email).toEqual('current@example.com');
         expect(await MailChange.count({ where: { user_id: user.id } })).toEqual(1);
 
-        const again = await request({ path: '/confirm-email-change', method: 'POST', body: { token: mailChange.value } });
+        const again = await request({
+            path: '/confirm-email-change',
+            method: 'POST',
+            body: { token: mailChange.value },
+        });
         expect(again.statusCode).toEqual(200);
         expect(mails.map((mail) => mail.template)).toEqual(['mail_change_notice.html']);
     });
@@ -142,7 +170,7 @@ describe('Waiting for another request', () => {
             path: '/members/me/email',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { new_email: 'new@example.com' }
+            body: { new_email: 'new@example.com' },
         });
 
         expect(res.statusCode).toEqual(200);

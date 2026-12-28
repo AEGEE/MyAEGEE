@@ -39,7 +39,7 @@ describe('sendNewBoardEmail', () => {
             president: 1,
             secretary: 2,
             treasurer: 3,
-            update: jest.fn()
+            update: jest.fn(),
         };
         Board.findByPk.mockResolvedValue(board);
         core.getMails.mockResolvedValue([{ notification_email: 'president@example.com' }]);
@@ -54,7 +54,7 @@ describe('sendNewBoardEmail', () => {
         const board = {
             start_date: moment().subtract(2, 'day').toDate(),
             end_date: moment().subtract(1, 'day').toDate(),
-            update: jest.fn()
+            update: jest.fn(),
         };
         Board.findByPk.mockResolvedValue(board);
 
@@ -72,14 +72,14 @@ describe('sendNewBoardEmail', () => {
             secretary: 2,
             treasurer: 3,
             other_members: [{ user_id: 4 }, { user_id: 5 }],
-            update: jest.fn()
+            update: jest.fn(),
         };
         const mails = [
             { notification_email: 'president@example.com' },
             { notification_email: 'secretary@example.com' },
             { notification_email: 'treasurer@example.com' },
             { notification_email: 'member1@example.com' },
-            { notification_email: 'member2@example.com' }
+            { notification_email: 'member2@example.com' },
         ];
         Board.findByPk.mockResolvedValue(board);
         core.getMails.mockResolvedValue(mails);
@@ -92,7 +92,7 @@ describe('sendNewBoardEmail', () => {
             to: mails.map((member) => member.notification_email),
             subject: constants.MAIL_SUBJECTS.NEW_BOARD_EMAIL,
             template: 'network_board_welcome.html',
-            parameters: {}
+            parameters: {},
         });
         expect(board.update).toHaveBeenCalledWith({ new_board_email_sent_at: expect.any(Date) });
     });

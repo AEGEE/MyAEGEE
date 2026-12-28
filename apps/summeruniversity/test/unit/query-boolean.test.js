@@ -17,13 +17,18 @@ describe('query-boolean middleware', () => {
     });
 
     test('should leave other values untouched', () => {
-        expect(queryBoolean.parseValue({ a: 'TRUE', b: '1', c: '', d: 'no', e: 'falsey' }))
-            .toEqual({ a: 'TRUE', b: '1', c: '', d: 'no', e: 'falsey' });
+        expect(queryBoolean.parseValue({ a: 'TRUE', b: '1', c: '', d: 'no', e: 'falsey' })).toEqual(
+            { a: 'TRUE', b: '1', c: '', d: 'no', e: 'falsey' },
+        );
     });
 
     test('should convert values inside nested objects and arrays', () => {
-        expect(queryBoolean.parseValue({ filter: { active: 'false', name: 'x' }, list: ['true', 'y', ['false']] }))
-            .toEqual({ filter: { active: false, name: 'x' }, list: [true, 'y', [false]] });
+        expect(
+            queryBoolean.parseValue({
+                filter: { active: 'false', name: 'x' },
+                list: ['true', 'y', ['false']],
+            }),
+        ).toEqual({ filter: { active: false, name: 'x' }, list: [true, 'y', [false]] });
     });
 
     test('should replace req.query with the converted copy and call next', () => {

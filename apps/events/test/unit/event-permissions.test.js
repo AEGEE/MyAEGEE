@@ -6,7 +6,7 @@ const GRANTS = {
     member: [],
     organizer: [],
     approver: ['global:approve_event:nwm'],
-    manager: ['global:manage_event:nwm']
+    manager: ['global:manage_event:nwm'],
 };
 
 const permissionsFor = (role, eventFields) => {
@@ -15,9 +15,13 @@ const permissionsFor = (role, eventFields) => {
         deleted: false,
         application_status: 'closed',
         organizers: [{ user_id: role === 'organizer' ? user.id : 1 }],
-        ...eventFields
+        ...eventFields,
     };
-    const permissions = helpers.getPermissions(user, GRANTS[role].map((combined) => ({ combined })), []);
+    const permissions = helpers.getPermissions(
+        user,
+        GRANTS[role].map((combined) => ({ combined })),
+        [],
+    );
     return helpers.getEventPermissions({ permissions, event, user });
 };
 
@@ -50,8 +54,12 @@ describe('getEventPermissions', () => {
     });
 
     test('a deleted published event is hidden from members, not from its organizers', () => {
-        expect(permissionsFor('member', { status: 'published', deleted: true }).see_event).toEqual(false);
-        expect(permissionsFor('organizer', { status: 'published', deleted: true }).see_event).toEqual(true);
+        expect(permissionsFor('member', { status: 'published', deleted: true }).see_event).toEqual(
+            false,
+        );
+        expect(
+            permissionsFor('organizer', { status: 'published', deleted: true }).see_event,
+        ).toEqual(true);
     });
 
     test.each([
@@ -59,17 +67,23 @@ describe('getEventPermissions', () => {
         ['published', 'closed', false],
         ['submitted', 'open', false],
         ['draft', 'open', false],
-    ])('apply on a %s event with a %s application period: %p', (status, applicationStatus, apply) => {
-        expect(permissionsFor('member', { status, application_status: applicationStatus }).apply).toEqual(apply);
-    });
+    ])(
+        'apply on a %s event with a %s application period: %p',
+        (status, applicationStatus, apply) => {
+            expect(
+                permissionsFor('member', { status, application_status: applicationStatus }).apply,
+            ).toEqual(apply);
+        },
+    );
 });
 
 describe('getApplicationPermissions', () => {
-    const forApplication = (role, eventFields, applicantId) => helpers.getApplicationPermissions({
-        permissions: permissionsFor(role, eventFields),
-        application: { user_id: applicantId },
-        user
-    });
+    const forApplication = (role, eventFields, applicantId) =>
+        helpers.getApplicationPermissions({
+            permissions: permissionsFor(role, eventFields),
+            application: { user_id: applicantId },
+            user,
+        });
 
     test.each([
         // who, event, applicant, view_application, edit_application

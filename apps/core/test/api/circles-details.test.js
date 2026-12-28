@@ -22,7 +22,7 @@ describe('Circle details', () => {
         const res = await request({
             path: '/circles/2147483647',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -38,7 +38,7 @@ describe('Circle details', () => {
         const res = await request({
             path: '/circles/xxx',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -56,7 +56,7 @@ describe('Circle details', () => {
         const res = await request({
             path: '/circles/' + circle.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

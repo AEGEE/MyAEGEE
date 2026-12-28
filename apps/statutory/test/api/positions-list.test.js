@@ -31,7 +31,7 @@ describe('Positions listing', () => {
         const res = await request({
             path: '/events/' + event.id + '/positions/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -50,7 +50,7 @@ describe('Positions listing', () => {
         const res = await request({
             path: '/events/' + firstEvent.id + '/positions/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -70,7 +70,7 @@ describe('Positions listing', () => {
         const res = await request({
             path: '/events/' + firstEvent.id + '/positions/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -85,14 +85,17 @@ describe('Positions listing', () => {
 
     test('should list all of the approved candidates on /approved', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            candidates: [generator.generateCandidate({ status: 'approved' })]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                candidates: [generator.generateCandidate({ status: 'approved' })],
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/approved',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -110,14 +113,17 @@ describe('Positions listing', () => {
 
     test('should indicate that there is unapproved application on /approved', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const position = await generator.createPosition({
-            candidates: [generator.generateCandidate({ status: 'pending' })]
-        }, event);
+        const position = await generator.createPosition(
+            {
+                candidates: [generator.generateCandidate({ status: 'pending' })],
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/approved',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -133,14 +139,17 @@ describe('Positions listing', () => {
 
     test('should not list rejected applications on /approved', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createPosition({
-            candidates: [generator.generateCandidate({ status: 'rejected' })]
-        }, event);
+        await generator.createPosition(
+            {
+                candidates: [generator.generateCandidate({ status: 'rejected' })],
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/approved',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -159,7 +168,7 @@ describe('Positions listing', () => {
         const res = await request({
             path: '/events/' + firstEvent.id + '/positions/approved',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -174,14 +183,17 @@ describe('Positions listing', () => {
 
     test('should not list any deleted positions', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createPosition({
-            deleted: true
-        }, event);
+        await generator.createPosition(
+            {
+                deleted: true,
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/all',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -193,18 +205,21 @@ describe('Positions listing', () => {
 
     test('should list all applications on /all', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createPosition({
-            candidates: [
-                generator.generateCandidate({ user_id: 1, status: 'rejected' }),
-                generator.generateCandidate({ user_id: 2, status: 'approved' }),
-                generator.generateCandidate({ user_id: 3, status: 'pending' })
-            ]
-        }, event);
+        await generator.createPosition(
+            {
+                candidates: [
+                    generator.generateCandidate({ user_id: 1, status: 'rejected' }),
+                    generator.generateCandidate({ user_id: 2, status: 'approved' }),
+                    generator.generateCandidate({ user_id: 3, status: 'pending' }),
+                ],
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/all',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -215,22 +230,25 @@ describe('Positions listing', () => {
         expect(res.body.data[0].candidates.length).toEqual(3);
     });
 
-    test('should return 403 if you don\'t have permissions on /all', async () => {
+    test("should return 403 if you don't have permissions on /all", async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createPosition({
-            candidates: [
-                generator.generateCandidate({ user_id: 1, status: 'rejected' }),
-                generator.generateCandidate({ user_id: 2, status: 'approved' }),
-                generator.generateCandidate({ user_id: 3, status: 'pending' })
-            ]
-        }, event);
+        await generator.createPosition(
+            {
+                candidates: [
+                    generator.generateCandidate({ user_id: 1, status: 'rejected' }),
+                    generator.generateCandidate({ user_id: 2, status: 'approved' }),
+                    generator.generateCandidate({ user_id: 3, status: 'pending' }),
+                ],
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/all',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -247,7 +265,7 @@ describe('Positions listing', () => {
         const res = await request({
             path: '/events/' + firstEvent.id + '/positions/all',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -264,16 +282,22 @@ describe('Positions listing', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createPosition({
-            candidates: [
-                generator.generateCandidate({ status: 'rejected', user_id: regularUser.bodies[0].id }),
-            ]
-        }, event);
+        await generator.createPosition(
+            {
+                candidates: [
+                    generator.generateCandidate({
+                        status: 'rejected',
+                        user_id: regularUser.bodies[0].id,
+                    }),
+                ],
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/candidates/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -293,7 +317,7 @@ describe('Positions listing', () => {
         const res = await request({
             path: '/events/' + event.id + '/positions/all',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -312,14 +336,23 @@ describe('Positions listing', () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const position = await generator.createPosition({}, event);
 
-        const firstCandidate = await generator.createCandidate({ user_id: 1, status: 'approved' }, position);
-        const secondCandidate = await generator.createCandidate({ user_id: 2, status: 'approved' }, position);
-        const thirdCandidate = await generator.createCandidate({ user_id: 3, status: 'approved' }, position);
+        const firstCandidate = await generator.createCandidate(
+            { user_id: 1, status: 'approved' },
+            position,
+        );
+        const secondCandidate = await generator.createCandidate(
+            { user_id: 2, status: 'approved' },
+            position,
+        );
+        const thirdCandidate = await generator.createCandidate(
+            { user_id: 3, status: 'approved' },
+            position,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/positions/approved',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -352,7 +385,7 @@ describe('Positions listing', () => {
         const res = await request({
             path: '/events/' + event.id + '/positions/candidates/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -363,25 +396,53 @@ describe('Positions listing', () => {
 
     describe('who sees which candidatures', () => {
         const MANAGE = 'global:manage_candidates:agora';
-        const PENDING_FIELDS = ['body_name', 'created_at', 'first_name', 'id', 'last_name', 'status'];
+        const PENDING_FIELDS = [
+            'body_name',
+            'created_at',
+            'first_name',
+            'id',
+            'last_name',
+            'status',
+        ];
 
-        const get = (event, route) => request({
-            path: '/events/' + event.id + '/positions' + route,
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const get = (event, route) =>
+            request({
+                path: '/events/' + event.id + '/positions' + route,
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         // A position with one candidature of each status, of the users the mails mock knows.
-        const createPositionWithCandidates = (event) => generator.createPosition({
-            candidates: [
-                generator.generateCandidate({ user_id: 2, status: 'approved', first_name: 'Approved' }),
-                generator.generateCandidate({ user_id: 3, status: 'pending', first_name: 'Pending' }),
-                generator.generateCandidate({ user_id: 4, status: 'rejected', first_name: 'Rejected' })
-            ]
-        }, event);
+        const createPositionWithCandidates = (event) =>
+            generator.createPosition(
+                {
+                    candidates: [
+                        generator.generateCandidate({
+                            user_id: 2,
+                            status: 'approved',
+                            first_name: 'Approved',
+                        }),
+                        generator.generateCandidate({
+                            user_id: 3,
+                            status: 'pending',
+                            first_name: 'Pending',
+                        }),
+                        generator.generateCandidate({
+                            user_id: 4,
+                            status: 'rejected',
+                            first_name: 'Rejected',
+                        }),
+                    ],
+                },
+                event,
+            );
 
         test('shows a member without permissions the approved candidatures without mail addresses, the pending ones by name only and no rejected ones', async () => {
-            mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true }, memberslistPermissions: { noPermissions: true } });
+            mock.mockAll({
+                mainPermissions: { noPermissions: true },
+                approvePermissions: { noPermissions: true },
+                memberslistPermissions: { noPermissions: true },
+            });
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const position = await createPositionWithCandidates(event);
 
@@ -391,7 +452,9 @@ describe('Positions listing', () => {
             expect(res.body.data.length).toEqual(1);
             expect(res.body.data[0].id).toEqual(position.id);
 
-            const candidates = Object.fromEntries(res.body.data[0].candidates.map((candidate) => [candidate.first_name, candidate]));
+            const candidates = Object.fromEntries(
+                res.body.data[0].candidates.map((candidate) => [candidate.first_name, candidate]),
+            );
             expect(Object.keys(candidates).sort()).toEqual(['Approved', 'Pending']);
 
             expect(candidates.Approved.status).toEqual('approved');
@@ -412,7 +475,9 @@ describe('Positions listing', () => {
             const res = await get(event, '/approved');
 
             expect(res.statusCode).toEqual(200);
-            const candidates = Object.fromEntries(res.body.data[0].candidates.map((candidate) => [candidate.first_name, candidate]));
+            const candidates = Object.fromEntries(
+                res.body.data[0].candidates.map((candidate) => [candidate.first_name, candidate]),
+            );
             expect(Object.keys(candidates).sort()).toEqual(['Approved', 'Pending']);
             expect(candidates.Approved).not.toHaveProperty('notification_email');
             expect(Object.keys(candidates.Pending).sort()).toEqual(PENDING_FIELDS);
@@ -421,7 +486,7 @@ describe('Positions listing', () => {
         test('shows a holder of global:manage_candidates:agora alone every candidature on /all, with the address core has for the candidate', async () => {
             mock.mockAll({
                 mainPermissions: { permissions: [MANAGE] },
-                member: { user: { ...regularUser, notification_email: 'candidate@example.org' } }
+                member: { user: { ...regularUser, notification_email: 'candidate@example.org' } },
             });
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             await createPositionWithCandidates(event);
@@ -430,14 +495,17 @@ describe('Positions listing', () => {
 
             expect(res.statusCode).toEqual(200);
             const candidates = res.body.data[0].candidates
-                .map((candidate) => [candidate.first_name, candidate.status, candidate.notification_email])
+                .map((candidate) => [
+                    candidate.first_name,
+                    candidate.status,
+                    candidate.notification_email,
+                ])
                 .sort();
-            expect(candidates)
-                .toEqual([
-                    ['Approved', 'approved', 'candidate@example.org'],
-                    ['Pending', 'pending', 'candidate@example.org'],
-                    ['Rejected', 'rejected', 'candidate@example.org']
-                ]);
+            expect(candidates).toEqual([
+                ['Approved', 'approved', 'candidate@example.org'],
+                ['Pending', 'pending', 'candidate@example.org'],
+                ['Rejected', 'rejected', 'candidate@example.org'],
+            ]);
             expect(res.body.data[0].candidates[0]).toHaveProperty('motivation');
         });
 
@@ -449,9 +517,9 @@ describe('Positions listing', () => {
                         'global:manage_event:agora',
                         'global:manage_applications:agora',
                         'global:manage_plenaries:agora',
-                        'global:manage_question_lines:agora'
-                    ]
-                }
+                        'global:manage_question_lines:agora',
+                    ],
+                },
             });
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             await createPositionWithCandidates(event);
@@ -462,26 +530,35 @@ describe('Positions listing', () => {
             expect(res.body).toEqual({ success: false, message: 'You cannot manage positions.' });
         });
 
-        test.each([['/all'], ['/approved']])('lists on %s only the positions of this Agora that are not deleted', async (route) => {
-            const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const position = await createPositionWithCandidates(event);
-            await generator.createPosition({ deleted: true, candidates: [generator.generateCandidate({ status: 'approved' })] }, event);
+        test.each([['/all'], ['/approved']])(
+            'lists on %s only the positions of this Agora that are not deleted',
+            async (route) => {
+                const event = await generator.createEvent({ type: 'agora', applications: [] });
+                const position = await createPositionWithCandidates(event);
+                await generator.createPosition(
+                    {
+                        deleted: true,
+                        candidates: [generator.generateCandidate({ status: 'approved' })],
+                    },
+                    event,
+                );
 
-            const otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
-            await createPositionWithCandidates(otherEvent);
+                const otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
+                await createPositionWithCandidates(otherEvent);
 
-            const res = await get(event, route);
+                const res = await get(event, route);
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.map((p) => p.id)).toEqual([position.id]);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.map((p) => p.id)).toEqual([position.id]);
+            },
+        );
 
         describe.each([['/all'], ['/approved']])('on %s when core fails', (route) => {
             test.each([
                 ['is not reachable for the login of the service', { login: { netError: true } }],
                 ['refuses the login of the service', { login: { unsuccessfulResponse: true } }],
                 ['is not reachable for the candidate', { member: { netError: true } }],
-                ['does not give the candidate', { member: { unsuccessfulResponse: true } }]
+                ['does not give the candidate', { member: { unsuccessfulResponse: true } }],
             ])('answers 500 when core %s', async (description, coreMocks) => {
                 mock.mockAll(coreMocks);
                 const event = await generator.createEvent({ type: 'agora', applications: [] });
@@ -519,7 +596,7 @@ describe('Positions listing', () => {
             ['false 1 ms before the period starts', new Date(STARTS.getTime() - 1), false],
             ['true exactly when the period starts (inclusive)', STARTS, true],
             ['true exactly when the period ends (inclusive)', ENDS, true],
-            ['false 1 ms after the period ends', new Date(ENDS.getTime() + 1), false]
+            ['false 1 ms after the period ends', new Date(ENDS.getTime() + 1), false],
         ])('is %s', async (description, now, canApply) => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             await generator.createPosition({ starts: STARTS, ends: ENDS }, event);
@@ -528,7 +605,7 @@ describe('Positions listing', () => {
             const res = await request({
                 path: '/events/' + event.id + '/positions/',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -537,27 +614,36 @@ describe('Positions listing', () => {
     });
 
     describe.each(['epm', 'spm'])('of an %s event', (type) => {
-        test.each([
-            ['/export'],
-            ['/all'],
-            ['/approved'],
-            ['/candidates/mine']
-        ])('answers 400 on /positions%s', async (route) => {
-            // Every permission there is, for this type too.
-            mock.mockAll({
-                mainPermissions: { permissions: ['global:manage_candidates:agora', `global:manage_candidates:${type}`] }
-            });
-            const event = await generator.createEvent({ type, applications: [] });
-            await generator.createPosition({ candidates: [generator.generateCandidate({ user_id: regularUser.id })] }, event);
+        test.each([['/export'], ['/all'], ['/approved'], ['/candidates/mine']])(
+            'answers 400 on /positions%s',
+            async (route) => {
+                // Every permission there is, for this type too.
+                mock.mockAll({
+                    mainPermissions: {
+                        permissions: [
+                            'global:manage_candidates:agora',
+                            `global:manage_candidates:${type}`,
+                        ],
+                    },
+                });
+                const event = await generator.createEvent({ type, applications: [] });
+                await generator.createPosition(
+                    { candidates: [generator.generateCandidate({ user_id: regularUser.id })] },
+                    event,
+                );
 
-            const res = await request({
-                path: '/events/' + event.id + '/positions' + route,
-                method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
-            });
+                const res = await request({
+                    path: '/events/' + event.id + '/positions' + route,
+                    method: 'GET',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                });
 
-            expect(res.statusCode).toEqual(400);
-            expect(res.body).toEqual({ success: false, message: 'You can only access memberslist for Agora.' });
-        });
+                expect(res.statusCode).toEqual(400);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You can only access memberslist for Agora.',
+                });
+            },
+        );
     });
 });

@@ -11,11 +11,12 @@ const mock = require('../scripts/mock');
 describe('Mail change confirm', () => {
     let mails;
 
-    const confirm = (token) => request({
-        path: '/confirm-email-change',
-        method: 'POST',
-        body: { token }
-    });
+    const confirm = (token) =>
+        request({
+            path: '/confirm-email-change',
+            method: 'POST',
+            body: { token },
+        });
 
     beforeAll(async () => {
         await startServer();
@@ -50,7 +51,7 @@ describe('Mail change confirm', () => {
         const res = await request({
             path: '/confirm-email-change',
             method: 'POST',
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(404);
@@ -122,8 +123,14 @@ describe('Mail change confirm', () => {
 
     describe('when only the new address has to confirm', () => {
         test('should tell the old address that the member changed it themselves', async () => {
-            const user = await generator.createUser({ first_name: 'Some', last_name: 'One', email: 'current@example.com' });
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
+            const user = await generator.createUser({
+                first_name: 'Some',
+                last_name: 'One',
+                email: 'current@example.com',
+            });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
 
             const res = await confirm(mailChange.value);
 
@@ -131,23 +138,35 @@ describe('Mail change confirm', () => {
             expect(res.body.data).toEqual({ changed: true });
 
             expect(mails.length).toEqual(1);
-            expect(mails[0]).toEqual(expect.objectContaining({
-                to: 'current@example.com',
-                subject: constants.MAIL_SUBJECTS.MAIL_CHANGE_NOTICE,
-                template: 'mail_change_notice.html',
-                parameters: {
-                    name: 'Some',
-                    surname: 'One',
-                    new_email: 'new@example.com',
-                    changed_by: 'yourself'
-                }
-            }));
+            expect(mails[0]).toEqual(
+                expect.objectContaining({
+                    to: 'current@example.com',
+                    subject: constants.MAIL_SUBJECTS.MAIL_CHANGE_NOTICE,
+                    template: 'mail_change_notice.html',
+                    parameters: {
+                        name: 'Some',
+                        surname: 'One',
+                        new_email: 'new@example.com',
+                        changed_by: 'yourself',
+                    },
+                }),
+            );
         });
 
         test('should tell the old address who asked for the change', async () => {
-            const requester = await generator.createUser({ first_name: 'Member', last_name: 'Manager' });
-            const user = await generator.createUser({ first_name: 'Some', last_name: 'One', email: 'current@example.com' });
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com', requested_by: requester.id });
+            const requester = await generator.createUser({
+                first_name: 'Member',
+                last_name: 'Manager',
+            });
+            const user = await generator.createUser({
+                first_name: 'Some',
+                last_name: 'One',
+                email: 'current@example.com',
+            });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+                requested_by: requester.id,
+            });
 
             const res = await confirm(mailChange.value);
 
@@ -164,7 +183,7 @@ describe('Mail change confirm', () => {
                 name: 'Some',
                 surname: 'One',
                 new_email: 'new@example.com',
-                changed_by: 'Member Manager'
+                changed_by: 'Member Manager',
             });
         });
 
@@ -172,9 +191,11 @@ describe('Mail change confirm', () => {
             const user = await generator.createUser({
                 email: 'current@example.com',
                 gsuite_id: 'example-some.one@aegee.eu',
-                primary_email: 'gsuite'
+                primary_email: 'gsuite',
             });
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
 
             const res = await confirm(mailChange.value);
 
@@ -188,7 +209,9 @@ describe('Mail change confirm', () => {
 
         test('should fail if another member has the new address by now', async () => {
             const user = await generator.createUser({ email: 'current@example.com' });
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
             await generator.createUser({ email: 'new@example.com' });
 
             const res = await confirm(mailChange.value);
@@ -209,12 +232,16 @@ describe('Mail change confirm', () => {
             mock.mockAll({ mailer: { netError: true } });
 
             const user = await generator.createUser({ email: 'current@example.com' });
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
 
             const res = await confirm(mailChange.value);
 
             expect(res.statusCode).toEqual(503);
-            expect(res.body.message).toEqual('The mail could not be sent, so nothing was saved. Please try again later.');
+            expect(res.body.message).toEqual(
+                'The mail could not be sent, so nothing was saved. Please try again later.',
+            );
             expect(res.body.success).toEqual(false);
 
             const userFromDb = await User.findByPk(user.id);
@@ -224,7 +251,10 @@ describe('Mail change confirm', () => {
 
         test('should fail if the login address is not the one the change was requested for anymore', async () => {
             const user = await generator.createUser({ email: 'current@example.com' });
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com', old_email: 'earlier@example.com' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+                old_email: 'earlier@example.com',
+            });
 
             const res = await confirm(mailChange.value);
 
@@ -240,8 +270,13 @@ describe('Mail change confirm', () => {
         test('should remove the other pending changes of the member', async () => {
             const user = await generator.createUser({ email: 'current@example.com' });
             const otherUser = await generator.createUser();
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
-            await generator.createMailChange(user, { new_email: 'another@example.com', old_value: 'old-token' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
+            await generator.createMailChange(user, {
+                new_email: 'another@example.com',
+                old_value: 'old-token',
+            });
             await generator.createMailChange(otherUser);
 
             const res = await confirm(mailChange.value);
@@ -256,8 +291,14 @@ describe('Mail change confirm', () => {
 
     test('should only let one change of a member take effect if several are confirmed at the same time', async () => {
         const user = await generator.createUser({ email: 'current@example.com' });
-        await generator.createMailChange(user, { new_email: 'first@example.com', value: 'first-token' });
-        await generator.createMailChange(user, { new_email: 'second@example.com', value: 'second-token' });
+        await generator.createMailChange(user, {
+            new_email: 'first@example.com',
+            value: 'first-token',
+        });
+        await generator.createMailChange(user, {
+            new_email: 'second@example.com',
+            value: 'second-token',
+        });
 
         const responses = await Promise.all([confirm('first-token'), confirm('second-token')]);
 
@@ -282,7 +323,7 @@ describe('Mail change confirm', () => {
             const res = await request({
                 path: '/confirm-email-change',
                 method: 'POST',
-                body: { token }
+                body: { token },
             });
 
             expect(res.statusCode).toEqual(404);
@@ -297,14 +338,21 @@ describe('Mail change confirm', () => {
 
     describe('when the current address has to confirm as well', () => {
         const createPendingChange = async (options = {}) => {
-            const requester = await generator.createUser({ first_name: 'Board', last_name: 'Member' });
-            const user = await generator.createUser({ first_name: 'Some', last_name: 'One', email: 'current@example.com' });
+            const requester = await generator.createUser({
+                first_name: 'Board',
+                last_name: 'Member',
+            });
+            const user = await generator.createUser({
+                first_name: 'Some',
+                last_name: 'One',
+                email: 'current@example.com',
+            });
             const mailChange = await generator.createMailChange(user, {
                 new_email: 'new@example.com',
                 value: 'new-token',
                 old_value: 'old-token',
                 requested_by: requester.id,
-                ...options
+                ...options,
             });
 
             return { requester, user, mailChange };
@@ -346,17 +394,19 @@ describe('Mail change confirm', () => {
             expect(await MailChange.count({ where: { user_id: user.id } })).toEqual(0);
 
             expect(mails.length).toEqual(1);
-            expect(mails[0]).toEqual(expect.objectContaining({
-                to: 'current@example.com',
-                subject: constants.MAIL_SUBJECTS.MAIL_CHANGE_NOTICE,
-                template: 'mail_change_notice.html',
-                parameters: {
-                    name: 'Some',
-                    surname: 'One',
-                    new_email: 'new@example.com',
-                    changed_by: 'Board Member'
-                }
-            }));
+            expect(mails[0]).toEqual(
+                expect.objectContaining({
+                    to: 'current@example.com',
+                    subject: constants.MAIL_SUBJECTS.MAIL_CHANGE_NOTICE,
+                    template: 'mail_change_notice.html',
+                    parameters: {
+                        name: 'Some',
+                        surname: 'One',
+                        new_email: 'new@example.com',
+                        changed_by: 'Board Member',
+                    },
+                }),
+            );
         });
 
         test('should wait for the new address after the current one confirmed', async () => {
@@ -423,7 +473,10 @@ describe('Mail change confirm', () => {
         });
 
         test('should fail if the token for the current address is expired', async () => {
-            const { user } = await createPendingChange({ expires_at: new Date(), new_confirmed_at: new Date() });
+            const { user } = await createPendingChange({
+                expires_at: new Date(),
+                new_confirmed_at: new Date(),
+            });
 
             const res = await confirm('old-token');
 
@@ -443,7 +496,7 @@ describe('Mail change confirm', () => {
             await generator.createMailChange(otherUser, {
                 new_email: 'other-new@example.com',
                 value: 'other-new-token',
-                old_value: 'other-old-token'
+                old_value: 'other-old-token',
             });
 
             const res = await confirm('other-old-token');
@@ -494,16 +547,22 @@ describe('Mail change confirm', () => {
     });
 
     describe('password resets that were requested for the earlier address', () => {
-        const confirmPassword = (token) => request({
-            path: '/password_confirm',
-            method: 'POST',
-            body: { token, password: 'a-new-password' }
-        });
+        const confirmPassword = (token) =>
+            request({
+                path: '/password_confirm',
+                method: 'POST',
+                body: { token, password: 'a-new-password' },
+            });
 
         test('should stop working once the email is changed', async () => {
-            const user = await generator.createUser({ email: 'current@example.com', password: 'the-old-password' });
+            const user = await generator.createUser({
+                email: 'current@example.com',
+                password: 'the-old-password',
+            });
             const reset = await generator.createPasswordReset(user);
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
 
             const res = await confirm(mailChange.value);
             expect(res.statusCode).toEqual(200);
@@ -526,7 +585,7 @@ describe('Mail change confirm', () => {
                 new_email: 'new@example.com',
                 value: 'new-token',
                 old_value: 'old-token',
-                requested_by: requester.id
+                requested_by: requester.id,
             });
 
             const first = await confirm('new-token');
@@ -542,7 +601,9 @@ describe('Mail change confirm', () => {
             const user = await generator.createUser({ email: 'current@example.com' });
             const otherUser = await generator.createUser();
             const otherReset = await generator.createPasswordReset(otherUser);
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
 
             const res = await confirm(mailChange.value);
             expect(res.statusCode).toEqual(200);
@@ -555,7 +616,9 @@ describe('Mail change confirm', () => {
             const user = await generator.createUser({ email: 'current@example.com' });
             const reset = await generator.createPasswordReset(user);
             await generator.createUser({ email: 'new@example.com' });
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
 
             const res = await confirm(mailChange.value);
             expect(res.statusCode).toEqual(422);
@@ -572,12 +635,14 @@ describe('Mail change confirm', () => {
                 for (let i = 0; i < 150; i++) {
                     const [{ waiting }] = await sequelize.query(
                         'SELECT count(*)::int AS waiting FROM pg_locks WHERE NOT granted',
-                        { type: sequelize.QueryTypes.SELECT }
+                        { type: sequelize.QueryTypes.SELECT },
                     );
                     if (mails.length > 0 || waiting > 0) {
                         return;
                     }
-                    await new Promise((resolve) => { setTimeout(resolve, 20); });
+                    await new Promise((resolve) => {
+                        setTimeout(resolve, 20);
+                    });
                 }
                 throw new Error('The password reset neither mailed nor waited.');
             };
@@ -586,14 +651,20 @@ describe('Mail change confirm', () => {
             // changes, writes the new address and ends the resets it knows of.
             const t = await sequelize.transaction();
             try {
-                await sequelize.query('SELECT pg_advisory_xact_lock(1, :id)', { replacements: { id: user.id }, transaction: t });
-                await User.update({ email: 'new@example.com' }, { where: { id: user.id }, transaction: t });
+                await sequelize.query('SELECT pg_advisory_xact_lock(1, :id)', {
+                    replacements: { id: user.id },
+                    transaction: t,
+                });
+                await User.update(
+                    { email: 'new@example.com' },
+                    { where: { id: user.id }, transaction: t },
+                );
                 await PasswordReset.destroy({ where: { user_id: user.id }, transaction: t });
 
                 const res = await request({
                     path: '/password_reset',
                     method: 'POST',
-                    body: { email: 'current@example.com' }
+                    body: { email: 'current@example.com' },
                 });
                 expect(res.statusCode).toEqual(200);
 
@@ -612,19 +683,24 @@ describe('Mail change confirm', () => {
             const accessToken = await generator.createAccessToken(user);
             const refreshToken = await generator.createRefreshToken(user);
             await generator.createPasswordReset(user);
-            const mailChange = await generator.createMailChange(user, { new_email: 'new@example.com' });
+            const mailChange = await generator.createMailChange(user, {
+                new_email: 'new@example.com',
+            });
 
             const res = await confirm(mailChange.value);
             expect(res.statusCode).toEqual(200);
 
-            const me = await request({ path: '/members/me', headers: { 'X-Auth-Token': accessToken.value } });
+            const me = await request({
+                path: '/members/me',
+                headers: { 'X-Auth-Token': accessToken.value },
+            });
             expect(me.statusCode).toEqual(200);
             expect(me.body.data.email).toEqual('new@example.com');
 
             const renewal = await request({
                 path: '/renew',
                 method: 'POST',
-                body: { refresh_token: refreshToken.value }
+                body: { refresh_token: refreshToken.value },
             });
             expect(renewal.statusCode).toEqual(200);
         });

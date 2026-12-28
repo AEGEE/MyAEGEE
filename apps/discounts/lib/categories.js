@@ -12,7 +12,7 @@ exports.createCategory = async (req, res) => {
 
     return res.json({
         success: true,
-        data: category
+        data: category,
     });
 };
 
@@ -21,7 +21,7 @@ exports.listAllCategories = async (req, res) => {
 
     return res.json({
         success: true,
-        data: categories
+        data: categories,
     });
 };
 
@@ -45,7 +45,7 @@ exports.findCategory = async (req, res, next) => {
 exports.getCategory = async (req, res) => {
     return res.json({
         success: true,
-        data: req.category
+        data: req.category,
     });
 };
 
@@ -60,7 +60,7 @@ exports.updateCategory = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.category
+        data: req.category,
     });
 };
 
@@ -73,6 +73,6 @@ exports.deleteCategory = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.category
+        data: req.category,
     });
 };

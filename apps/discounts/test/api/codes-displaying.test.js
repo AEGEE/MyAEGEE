@@ -5,9 +5,10 @@ const generator = require('../scripts/generator');
 const user = require('../assets/oms-core-valid.json').data;
 const { Code } = require('../../models');
 
-const setCodeUpdatedAt = (code, timestamp) => Code.sequelize.query('UPDATE codes SET updated_at = :timestamp WHERE id = :id', {
-    replacements: { timestamp, id: code.id }
-});
+const setCodeUpdatedAt = (code, timestamp) =>
+    Code.sequelize.query('UPDATE codes SET updated_at = :timestamp WHERE id = :id', {
+        replacements: { timestamp, id: code.id },
+    });
 
 describe('Codes displaying', () => {
     beforeEach(async () => {
@@ -26,12 +27,15 @@ describe('Codes displaying', () => {
         const integration = await generator.createIntegration();
 
         // 1 code available
-        const code = await generator.createCode({ claimed_by: user.id, expires_at: new Date('2020-01-01T10:00:00Z') }, integration);
+        const code = await generator.createCode(
+            { claimed_by: user.id, expires_at: new Date('2020-01-01T10:00:00Z') },
+            integration,
+        );
 
         const res = await request({
             path: '/codes/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -54,7 +58,7 @@ describe('Codes displaying', () => {
         const res = await request({
             path: '/codes/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -77,7 +81,7 @@ describe('Codes displaying', () => {
         const res = await request({
             path: '/codes/mine',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);

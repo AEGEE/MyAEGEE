@@ -26,7 +26,7 @@ describe('Answers hold the stored values', () => {
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
             application_period_ends: moment().add(1, 'week').toDate(),
-            applications: []
+            applications: [],
         });
     });
 
@@ -35,15 +35,20 @@ describe('Answers hold the stored values', () => {
         mock.cleanAll();
     });
 
-    const send = (method, path, body) => request({
-        path,
-        method,
-        headers: { 'X-Auth-Token': 'blablabla' },
-        body
-    });
+    const send = (method, path, body) =>
+        request({
+            path,
+            method,
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body,
+        });
 
     test('should answer with numbers when creating an event', async () => {
-        const res = await send('POST', '/', generator.generateEvent({ type: 'epm', body_id: '34', fee: '12.50' }));
+        const res = await send(
+            'POST',
+            '/',
+            generator.generateEvent({ type: 'epm', body_id: '34', fee: '12.50' }),
+        );
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.body_id).toStrictEqual(34);
@@ -58,7 +63,11 @@ describe('Answers hold the stored values', () => {
     });
 
     test('should answer with numbers when creating a position', async () => {
-        const res = await send('POST', '/events/' + event.id + '/positions', generator.generatePosition({ places: '5' }));
+        const res = await send(
+            'POST',
+            '/events/' + event.id + '/positions',
+            generator.generatePosition({ places: '5' }),
+        );
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.places).toStrictEqual(5);
@@ -67,52 +76,92 @@ describe('Answers hold the stored values', () => {
     test('should answer with numbers when editing a position', async () => {
         const position = await generator.createPosition({ places: 1 }, event);
 
-        const res = await send('PUT', '/events/' + event.id + '/positions/' + position.id, { places: '5' });
+        const res = await send('PUT', '/events/' + event.id + '/positions/' + position.id, {
+            places: '5',
+        });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.places).toStrictEqual(5);
     });
 
     test('should answer with the stored limit when changing a participants limit', async () => {
-        await generator.createPaxLimit({ body_id: 34, event_type: 'agora', delegate: 1, envoy: 1, observer: 1, visitor: 1 });
+        await generator.createPaxLimit({
+            body_id: 34,
+            event_type: 'agora',
+            delegate: 1,
+            envoy: 1,
+            observer: 1,
+            visitor: 1,
+        });
 
-        const res = await send('POST', '/limits/agora', { body_id: '34', delegate: 3, envoy: 0, observer: 0, visitor: null });
+        const res = await send('POST', '/limits/agora', {
+            body_id: '34',
+            delegate: 3,
+            envoy: 0,
+            observer: 0,
+            visitor: null,
+        });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data).toMatchObject({ body_id: 34, delegate: 3, envoy: 0, observer: 0, visitor: null });
+        expect(res.body.data).toMatchObject({
+            body_id: 34,
+            delegate: 3,
+            envoy: 0,
+            observer: 0,
+            visitor: null,
+        });
     });
 
     test('should answer with numbers when applying', async () => {
-        const res = await send('POST', '/events/' + event.id + '/applications', generator.generateApplication({
-            body_id: regularUser.bodies[0].id,
-            number_of_events_visited: '3'
-        }, event));
+        const res = await send(
+            'POST',
+            '/events/' + event.id + '/applications',
+            generator.generateApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    number_of_events_visited: '3',
+                },
+                event,
+            ),
+        );
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.number_of_events_visited).toStrictEqual(3);
     });
 
     test('should answer with numbers when editing an application', async () => {
-        const application = await generator.createApplication({ user_id: regularUser.id, body_id: regularUser.bodies[0].id }, event);
+        const application = await generator.createApplication(
+            { user_id: regularUser.id, body_id: regularUser.bodies[0].id },
+            event,
+        );
 
-        const res = await send('PUT', '/events/' + event.id + '/applications/' + application.id, { number_of_events_visited: '3' });
+        const res = await send('PUT', '/events/' + event.id + '/applications/' + application.id, {
+            number_of_events_visited: '3',
+        });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.number_of_events_visited).toStrictEqual(3);
     });
 
     test('should answer with numbers when setting the participant order of an application', async () => {
-        const application = await generator.createApplication({
-            user_id: 1337,
-            body_id: regularUser.bodies[0].id,
-            participant_type: null,
-            participant_order: null
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: 1337,
+                body_id: regularUser.bodies[0].id,
+                participant_type: null,
+                participant_order: null,
+            },
+            event,
+        );
 
-        const res = await send('PUT', '/events/' + event.id + '/applications/' + application.id + '/board', {
-            participant_type: 'visitor',
-            participant_order: '2'
-        });
+        const res = await send(
+            'PUT',
+            '/events/' + event.id + '/applications/' + application.id + '/board',
+            {
+                participant_type: 'visitor',
+                participant_order: '2',
+            },
+        );
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.participant_order).toStrictEqual(2);
@@ -121,7 +170,11 @@ describe('Answers hold the stored values', () => {
     test('should answer with the stored amount when setting the paid fee of a memberslist', async () => {
         await generator.createMembersList({ body_id: regularUser.bodies[0].id }, event);
 
-        const res = await send('PUT', '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id + '/fee_paid', { fee_paid: 300 });
+        const res = await send(
+            'PUT',
+            '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id + '/fee_paid',
+            { fee_paid: 300 },
+        );
 
         expect(res.statusCode).toEqual(200);
         expect(Number(res.body.data.fee_paid)).toEqual(300);
@@ -134,7 +187,7 @@ describe('Answers hold the stored values', () => {
 
         const res = await send('PUT', '/events/' + event.id + '/plenaries/' + plenary.id, {
             starts: '2031-07-01T12:00:00+02:00',
-            ends: '2031-07-01T14:00:00+02:00'
+            ends: '2031-07-01T14:00:00+02:00',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -144,11 +197,18 @@ describe('Answers hold the stored values', () => {
 
     test('should answer with a number when a candidature gets its body as text', async () => {
         const position = await generator.createPosition({}, event);
-        const candidate = await generator.createCandidate({ user_id: regularUser.id, body_id: regularUser.bodies[0].id }, position);
+        const candidate = await generator.createCandidate(
+            { user_id: regularUser.id, body_id: regularUser.bodies[0].id },
+            position,
+        );
 
-        const res = await send('PUT', '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id, {
-            body_id: String(regularUser.bodies[0].id)
-        });
+        const res = await send(
+            'PUT',
+            '/events/' + event.id + '/positions/' + position.id + '/candidates/' + candidate.id,
+            {
+                body_id: String(regularUser.bodies[0].id),
+            },
+        );
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.body_id).toStrictEqual(regularUser.bodies[0].id);

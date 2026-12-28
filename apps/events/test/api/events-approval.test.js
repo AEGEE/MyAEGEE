@@ -19,13 +19,22 @@ describe('Events status change', () => {
         await generator.clearAll();
     });
 
-    const putStatus = (id, status) => request({ path: '/single/' + id + '/status', headers: { 'X-Auth-Token': 'foobar' }, method: 'PUT', body: { status } });
+    const putStatus = (id, status) =>
+        request({
+            path: '/single/' + id + '/status',
+            headers: { 'X-Auth-Token': 'foobar' },
+            method: 'PUT',
+            body: { status },
+        });
 
     it('should not include deleted or published events in approvable events', async () => {
         await generator.createEvent({ status: 'draft', deleted: true });
         await generator.createEvent({ status: 'published' });
 
-        const res = await request({ path: '/mine/approvable', headers: { 'X-Auth-Token': 'foobar' } });
+        const res = await request({
+            path: '/mine/approvable',
+            headers: { 'X-Auth-Token': 'foobar' },
+        });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data).toEqual([]);
@@ -36,7 +45,10 @@ describe('Events status change', () => {
         const nwm = await generator.createEvent({ status: 'submitted', type: 'nwm' });
         await generator.createEvent({ status: 'submitted', type: 'training' });
 
-        const res = await request({ path: '/mine/approvable', headers: { 'X-Auth-Token': 'foobar' } });
+        const res = await request({
+            path: '/mine/approvable',
+            headers: { 'X-Auth-Token': 'foobar' },
+        });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.map((e) => e.id)).toEqual([nwm.id]);
@@ -72,13 +84,18 @@ describe('Events status change', () => {
 
     it('should set a new publication date when an event is published again', async () => {
         const firstPublication = new Date('2020-01-01T00:00:00Z');
-        const event = await generator.createEvent({ status: 'published', publication_date: firstPublication });
+        const event = await generator.createEvent({
+            status: 'published',
+            publication_date: firstPublication,
+        });
 
         expect((await putStatus(event.id, 'submitted')).statusCode).toEqual(200);
         expect((await Event.findByPk(event.id)).publication_date).toEqual(firstPublication);
         expect((await putStatus(event.id, 'published')).statusCode).toEqual(200);
 
-        expect((await Event.findByPk(event.id)).publication_date.getTime()).toBeGreaterThan(firstPublication.getTime());
+        expect((await Event.findByPk(event.id)).publication_date.getTime()).toBeGreaterThan(
+            firstPublication.getTime(),
+        );
     });
 
     it('should mail the organizers the old status on every change', async () => {
@@ -96,7 +113,11 @@ describe('Events status change', () => {
     });
 
     it('should let an online event without a budget be submitted', async () => {
-        const event = await generator.createEvent({ status: 'draft', method: 'online', budget: null });
+        const event = await generator.createEvent({
+            status: 'draft',
+            method: 'online',
+            budget: null,
+        });
 
         const res = await putStatus(event.id, 'submitted');
 
@@ -105,12 +126,12 @@ describe('Events status change', () => {
 
     it('should include the event that can be changed in approvable events', async () => {
         const event = await generator.createEvent({
-            status: 'draft'
+            status: 'draft',
         });
 
         const res = await request({
             path: '/mine/approvable',
-            headers: { 'X-Auth-Token': 'foobar' }
+            headers: { 'X-Auth-Token': 'foobar' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -123,13 +144,13 @@ describe('Events status change', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         await generator.createEvent({
-            status: 'draft'
+            status: 'draft',
         });
 
         const res = await request({
             path: '/mine/approvable',
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -142,14 +163,14 @@ describe('Events status change', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({
                 status: 'draft',
-                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -163,14 +184,14 @@ describe('Events status change', () => {
         it('should work for those with permissions', async () => {
             const event = await generator.createEvent({
                 status: 'draft',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -185,14 +206,14 @@ describe('Events status change', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({
                 status: 'draft',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -212,7 +233,7 @@ describe('Events status change', () => {
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -230,7 +251,7 @@ describe('Events status change', () => {
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -242,14 +263,14 @@ describe('Events status change', () => {
         it('should not set the publication date', async () => {
             const event = await generator.createEvent({
                 status: 'draft',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -265,14 +286,14 @@ describe('Events status change', () => {
         it('should not work whatsoever', async () => {
             const event = await generator.createEvent({
                 status: 'draft',
-                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'published' }
+                body: { status: 'published' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -289,14 +310,14 @@ describe('Events status change', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({
                 status: 'submitted',
-                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'published' }
+                body: { status: 'published' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -310,14 +331,14 @@ describe('Events status change', () => {
         it('should work for those with permissions', async () => {
             const event = await generator.createEvent({
                 status: 'submitted',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'published' }
+                body: { status: 'published' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -332,14 +353,14 @@ describe('Events status change', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({
                 status: 'submitted',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'published' }
+                body: { status: 'published' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -353,14 +374,14 @@ describe('Events status change', () => {
         it('should set the publication date', async () => {
             const event = await generator.createEvent({
                 status: 'submitted',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'published' }
+                body: { status: 'published' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -377,14 +398,14 @@ describe('Events status change', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({
                 status: 'submitted',
-                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'draft' }
+                body: { status: 'draft' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -398,14 +419,14 @@ describe('Events status change', () => {
         it('should work for those with permissions', async () => {
             const event = await generator.createEvent({
                 status: 'submitted',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'draft' }
+                body: { status: 'draft' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -420,14 +441,14 @@ describe('Events status change', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({
                 status: 'submitted',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'draft' }
+                body: { status: 'draft' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -444,14 +465,14 @@ describe('Events status change', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({
                 status: 'published',
-                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -465,14 +486,14 @@ describe('Events status change', () => {
         it('should work for those with permissions', async () => {
             const event = await generator.createEvent({
                 status: 'published',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -487,14 +508,14 @@ describe('Events status change', () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const event = await generator.createEvent({
                 status: 'published',
-                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -510,14 +531,14 @@ describe('Events status change', () => {
         it('should not work whatsoever', async () => {
             const event = await generator.createEvent({
                 status: 'published',
-                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }]
+                organizers: [{ user_id: user.id, first_name: 'test', last_name: 'test' }],
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'draft' }
+                body: { status: 'draft' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -533,14 +554,14 @@ describe('Events status change', () => {
         it('should not allow changing status from draft if budget is null', async () => {
             const event = await generator.createEvent({
                 status: 'draft',
-                budget: null
+                budget: null,
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(422);
@@ -552,14 +573,14 @@ describe('Events status change', () => {
         it('should not allow changing status from draft if budget is empty', async () => {
             const event = await generator.createEvent({
                 status: 'draft',
-                budget: '\t\t\t   \t \t'
+                budget: '\t\t\t   \t \t',
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(422);
@@ -571,14 +592,14 @@ describe('Events status change', () => {
         it('should not allow changing status from draft if programme is null', async () => {
             const event = await generator.createEvent({
                 status: 'draft',
-                programme: null
+                programme: null,
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(422);
@@ -590,14 +611,14 @@ describe('Events status change', () => {
         it('should not allow changing status from draft if programme is empty', async () => {
             const event = await generator.createEvent({
                 status: 'draft',
-                programme: '\t\t\t   \t \t'
+                programme: '\t\t\t   \t \t',
             });
 
             const res = await request({
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(422);
@@ -617,7 +638,7 @@ describe('Events status change', () => {
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(500);
@@ -634,7 +655,7 @@ describe('Events status change', () => {
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(500);
@@ -651,7 +672,7 @@ describe('Events status change', () => {
                 path: '/single/' + event.id + '/status',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'PUT',
-                body: { status: 'submitted' }
+                body: { status: 'submitted' },
             });
 
             expect(res.statusCode).toEqual(500);
@@ -664,7 +685,7 @@ describe('Events status change', () => {
             ['an unknown status', { status: 'foo' }],
             ['an inherited property name', { status: 'constructor' }],
             ['a status that is not a string', { status: 123 }],
-            ['no status', {}]
+            ['no status', {}],
         ])('should return 422 for %s', async (name, body) => {
             const mails = mock.captureMails(mock.mockAll().omsMailerStub);
             const event = await generator.createEvent({ status: 'submitted' });
@@ -673,7 +694,7 @@ describe('Events status change', () => {
                 path: '/single/' + event.id + '/status',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'foobar' },
-                body
+                body,
             });
 
             expect(res.statusCode).toEqual(422);

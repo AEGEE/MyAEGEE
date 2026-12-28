@@ -28,13 +28,17 @@ describe('User subscribe listserv', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'subscribe', object: 'listserv' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'subscribe',
+            object: 'listserv',
+        });
 
         const res = await request({
             path: '/members/2147483647/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L'] }
+            body: { mailinglists: ['ANNOUNCE-L'] },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -47,13 +51,17 @@ describe('User subscribe listserv', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'subscribe', object: 'listserv' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'subscribe',
+            object: 'listserv',
+        });
 
         const res = await request({
             path: '/members/' + user.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(400);
@@ -66,13 +74,17 @@ describe('User subscribe listserv', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'subscribe', object: 'listserv' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'subscribe',
+            object: 'listserv',
+        });
 
         const res = await request({
             path: '/members/' + user.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: 'not-valid' }
+            body: { mailinglists: 'not-valid' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -85,13 +97,17 @@ describe('User subscribe listserv', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'subscribe', object: 'listserv' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'subscribe',
+            object: 'listserv',
+        });
 
         const res = await request({
             path: '/members/' + user.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: [] }
+            body: { mailinglists: [] },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -104,19 +120,25 @@ describe('User subscribe listserv', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'subscribe', object: 'listserv' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'subscribe',
+            object: 'listserv',
+        });
 
         const res = await request({
             path: '/members/' + user.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L', 'BOARDINF-L'] }
+            body: { mailinglists: ['ANNOUNCE-L', 'BOARDINF-L'] },
         });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.success).toEqual(false);
         expect(res.body).not.toHaveProperty('data');
-        expect(res.body.message).toEqual('Mailinglists must be one of the following: AEGEE-L, AEGEENEWS-L, ANNOUNCE-L, AEGEE-EVENT-L.');
+        expect(res.body.message).toEqual(
+            'Mailinglists must be one of the following: AEGEE-L, AEGEENEWS-L, ANNOUNCE-L, AEGEE-EVENT-L.',
+        );
     });
 
     // test('should fail if mailer fails', async () => {
@@ -219,7 +241,11 @@ describe('User subscribe listserv', () => {
         const token = await generator.createAccessToken(user);
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({ scope: 'local', action: 'suscribe', object: 'listserv' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'suscribe',
+            object: 'listserv',
+        });
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
@@ -230,7 +256,7 @@ describe('User subscribe listserv', () => {
             path: '/members/' + otherUser.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L'] }
+            body: { mailinglists: ['ANNOUNCE-L'] },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -249,7 +275,7 @@ describe('User subscribe listserv', () => {
             path: '/members/' + otherUser.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L'] }
+            body: { mailinglists: ['ANNOUNCE-L'] },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -268,7 +294,7 @@ describe('User subscribe listserv', () => {
             path: '/members/' + user.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L'] }
+            body: { mailinglists: ['ANNOUNCE-L'] },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -286,7 +312,7 @@ describe('User subscribe listserv', () => {
             path: '/members/' + user.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L'] }
+            body: { mailinglists: ['ANNOUNCE-L'] },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -296,30 +322,44 @@ describe('User subscribe listserv', () => {
 
     describe('for another member', () => {
         const subscribeOther = async () => {
-            const user = await generator.createUser({ first_name: 'Board', last_name: 'Member', email: 'board@example.com' });
+            const user = await generator.createUser({
+                first_name: 'Board',
+                last_name: 'Member',
+                email: 'board@example.com',
+            });
             const token = await generator.createAccessToken(user);
 
-            const permission = await generator.createPermission({ scope: 'global', action: 'subscribe', object: 'listserv' });
+            const permission = await generator.createPermission({
+                scope: 'global',
+                action: 'subscribe',
+                object: 'listserv',
+            });
             const circle = await generator.createCircle();
             await generator.createCircleMembership(circle, user);
             await generator.createCirclePermission(circle, permission);
 
-            const otherUser = await generator.createUser({ first_name: 'Some', last_name: 'One', email: 'someone@example.com' });
+            const otherUser = await generator.createUser({
+                first_name: 'Some',
+                last_name: 'One',
+                email: 'someone@example.com',
+            });
 
             return request({
                 path: '/members/' + otherUser.id + '/listserv',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: { mailinglists: ['ANNOUNCE-L', 'aegee-l'] }
+                body: { mailinglists: ['ANNOUNCE-L', 'aegee-l'] },
             });
         };
 
         test('should subscribe that member, not the one who asks', async () => {
             let sent;
-            nock(config.listserv_endpoint).post('', (body) => {
-                sent = body;
-                return true;
-            }).reply(200, 'OK');
+            nock(config.listserv_endpoint)
+                .post('', (body) => {
+                    sent = body;
+                    return true;
+                })
+                .reply(200, 'OK');
 
             const res = await subscribeOther();
 
@@ -328,26 +368,32 @@ describe('User subscribe listserv', () => {
                 token: config.listserv_token,
                 email: 'someone@example.com',
                 name: 'Some One',
-                lists: 'ANNOUNCE-L,AEGEE-L'
+                lists: 'ANNOUNCE-L,AEGEE-L',
             });
         });
     });
 
     test('should send the own address and name when subscribing oneself', async () => {
         let sent;
-        nock(config.listserv_endpoint).post('', (body) => {
-            sent = body;
-            return true;
-        }).reply(200, 'OK');
+        nock(config.listserv_endpoint)
+            .post('', (body) => {
+                sent = body;
+                return true;
+            })
+            .reply(200, 'OK');
 
-        const user = await generator.createUser({ first_name: 'Some', last_name: 'One', email: 'someone@example.com' });
+        const user = await generator.createUser({
+            first_name: 'Some',
+            last_name: 'One',
+            email: 'someone@example.com',
+        });
         const token = await generator.createAccessToken(user);
 
         const res = await request({
             path: '/members/me/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L'] }
+            body: { mailinglists: ['ANNOUNCE-L'] },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -364,18 +410,20 @@ describe('User subscribe listserv', () => {
             path: '/members/' + otherUser.id + '/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L'] }
+            body: { mailinglists: ['ANNOUNCE-L'] },
         });
 
         expect(res.statusCode).toEqual(403);
-        expect(res.body.message).toEqual('Permission global:subscribe:listserv is required, but not present.');
+        expect(res.body.message).toEqual(
+            'Permission global:subscribe:listserv is required, but not present.',
+        );
     });
 
     test.each([
         ['a number', 1],
         ['an object', { a: 1 }],
         ['a list', ['ANNOUNCE-L']],
-        ['null', null]
+        ['null', null],
     ])('should fail if a mailing list is %s', async (name, value) => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
@@ -384,7 +432,7 @@ describe('User subscribe listserv', () => {
             path: '/members/me/listserv',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { mailinglists: ['ANNOUNCE-L', value] }
+            body: { mailinglists: ['ANNOUNCE-L', value] },
         });
 
         expect(res.statusCode).toEqual(422);

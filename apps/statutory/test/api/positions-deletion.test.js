@@ -31,7 +31,7 @@ describe('Positions deletion', () => {
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -48,7 +48,7 @@ describe('Positions deletion', () => {
         const res = await request({
             path: '/events/' + event.id + '/positions/1337',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -64,7 +64,7 @@ describe('Positions deletion', () => {
         const res = await request({
             path: '/events/' + event.id + '/positions/NaN',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -73,14 +73,14 @@ describe('Positions deletion', () => {
         expect(res.body).not.toHaveProperty('data');
     });
 
-    test('should succeed if everything\'s okay', async () => {
+    test("should succeed if everything's okay", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const position = await generator.createPosition({}, event);
 
         const res = await request({
             path: '/events/' + event.id + '/positions/' + position.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -100,11 +100,12 @@ describe('Positions deletion', () => {
             position = await generator.createPosition({}, event);
         });
 
-        const remove = (targetEvent = event, targetPosition = position) => request({
-            path: '/events/' + targetEvent.id + '/positions/' + targetPosition.id,
-            method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const remove = (targetEvent = event, targetPosition = position) =>
+            request({
+                path: '/events/' + targetEvent.id + '/positions/' + targetPosition.id,
+                method: 'DELETE',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('lets a holder of global:manage_candidates:agora alone delete a position, which is kept but no longer listed', async () => {
             const kept = await generator.createPosition({}, event);
@@ -115,12 +116,15 @@ describe('Positions deletion', () => {
             expect(res.body).toEqual({ success: true, message: 'The position was deleted.' });
 
             const positions = await Position.findAll({ order: [['id', 'ASC']] });
-            expect(positions.map((p) => [p.id, p.deleted])).toEqual([[position.id, true], [kept.id, false]]);
+            expect(positions.map((p) => [p.id, p.deleted])).toEqual([
+                [position.id, true],
+                [kept.id, false],
+            ]);
 
             const list = await request({
                 path: '/events/' + event.id + '/positions/',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
             expect(list.body.data.map((p) => p.id)).toEqual([kept.id]);
         });
@@ -142,9 +146,9 @@ describe('Positions deletion', () => {
                         'global:manage_event:agora',
                         'global:manage_applications:agora',
                         'global:manage_plenaries:agora',
-                        'global:manage_question_lines:agora'
-                    ]
-                }
+                        'global:manage_question_lines:agora',
+                    ],
+                },
             });
 
             const res = await remove();
@@ -154,16 +158,24 @@ describe('Positions deletion', () => {
             expect((await Position.findByPk(position.id)).deleted).toEqual(false);
         });
 
-        test.each(['epm', 'spm'])('answers 400 for an %s event and deletes nothing', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] } });
-            const otherEvent = await generator.createEvent({ type, applications: [] });
-            const otherPosition = await generator.createPosition({}, otherEvent);
+        test.each(['epm', 'spm'])(
+            'answers 400 for an %s event and deletes nothing',
+            async (type) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: [MANAGE, `global:manage_candidates:${type}`] },
+                });
+                const otherEvent = await generator.createEvent({ type, applications: [] });
+                const otherPosition = await generator.createPosition({}, otherEvent);
 
-            const res = await remove(otherEvent, otherPosition);
+                const res = await remove(otherEvent, otherPosition);
 
-            expect(res.statusCode).toEqual(400);
-            expect(res.body).toEqual({ success: false, message: 'You can only access memberslist for Agora.' });
-            expect((await Position.findByPk(otherPosition.id)).deleted).toEqual(false);
-        });
+                expect(res.statusCode).toEqual(400);
+                expect(res.body).toEqual({
+                    success: false,
+                    message: 'You can only access memberslist for Agora.',
+                });
+                expect((await Position.findByPk(otherPosition.id)).deleted).toEqual(false);
+            },
+        );
     });
 });

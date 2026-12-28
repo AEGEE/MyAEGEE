@@ -29,12 +29,15 @@ exports.makeError = (res, statusCode, err) => {
     if (typeof err === 'string') {
         return res.status(statusCode).json({
             success: false,
-            message: err
+            message: err,
         });
     }
 
     // If the error is SequelizeValidationError or SequelizeUniqueConstraintError, pass the errors details to the user.
-    if (err.name && ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)) {
+    if (
+        err.name &&
+        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
+    ) {
         // Reformat errors.
         return res.status(statusCode).json({
             success: false,
@@ -45,21 +48,21 @@ exports.makeError = (res, statusCode, err) => {
                     acc[val.path] = [val.message];
                 }
                 return acc;
-            }, {})
+            }, {}),
         });
     }
 
     if (typeof err === 'object' && !(err instanceof Error)) {
         return res.status(statusCode).json({
             success: false,
-            errors: err
+            errors: err,
         });
     }
 
     // Otherwise, just pass the error message.
     return res.status(statusCode).json({
         success: false,
-        message: err.message
+        message: err.message,
     });
 };
 
@@ -70,14 +73,25 @@ exports.makeNotFoundError = (res, err) => exports.makeError(res, 404, err);
 exports.makeConflictError = (res, err) => exports.makeError(res, 409, err);
 // The answer never carries the text of the error: it can be a database error or the answer
 // of another service. Whoever calls this logs the error.
-exports.makeInternalError = (res) => exports.makeError(res, 500, 'Something went wrong on the server.');
+exports.makeInternalError = (res) =>
+    exports.makeError(res, 500, 'Something went wrong on the server.');
 exports.makeBadRequestError = (res, err) => exports.makeError(res, 400, err);
 
 // For a request that gave up waiting for another request that locks the same data.
-exports.makeBusyError = (res) => exports.makeError(res, 503, 'Another request for the same data is being processed. Please try again in a moment.');
+exports.makeBusyError = (res) =>
+    exports.makeError(
+        res,
+        503,
+        'Another request for the same data is being processed. Please try again in a moment.',
+    );
 
 // For a request that rolled back because its mail could not be sent.
-exports.makeMailError = (res) => exports.makeError(res, 503, 'The mail could not be sent, so nothing was saved. Please try again later.');
+exports.makeMailError = (res) =>
+    exports.makeError(
+        res,
+        503,
+        'The mail could not be sent, so nothing was saved. Please try again later.',
+    );
 
 // What Postgres answers when a statement waited for a lock for longer than `lock_timeout`.
 exports.isLockTimeout = (err) => Boolean(err && err.parent && err.parent.code === '55P03');

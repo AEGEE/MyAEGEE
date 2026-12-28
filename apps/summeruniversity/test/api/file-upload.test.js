@@ -32,17 +32,20 @@ describe('File upload', () => {
         await fs.promises.rm(config.media_dir, { recursive: true, force: true });
     });
 
-    const upload = (files, eventId = event.id) => request({
-        path: '/single/' + eventId + '/upload',
-        method: 'POST',
-        headers: { 'X-Auth-Token': 'foobar' },
-        files
-    });
+    const upload = (files, eventId = event.id) =>
+        request({
+            path: '/single/' + eventId + '/upload',
+            method: 'POST',
+            headers: { 'X-Auth-Token': 'foobar' },
+            files,
+        });
 
     const asset = (name) => path.join(__dirname, '..', 'assets', name);
 
     test('should refuse images over 5 MB without leaving a file on disk', async () => {
-        const res = await upload({ head_image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' } });
+        const res = await upload({
+            head_image: { buffer: Buffer.alloc(5 * 1024 * 1024 + 1), filename: 'big.png' },
+        });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.message).toEqual('The image should be at most 5 MB.');
@@ -50,7 +53,11 @@ describe('File upload', () => {
     });
 
     test('should return 401 if the user is not authenticated', async () => {
-        mock.mockAll({ core: { unauthorized: true }, mainPermissions: { unauthorized: true }, approvePermissions: { unauthorized: true } });
+        mock.mockAll({
+            core: { unauthorized: true },
+            mainPermissions: { unauthorized: true },
+            approvePermissions: { unauthorized: true },
+        });
 
         const res = await upload({ head_image: { path: asset('valid_image.png') } });
 
@@ -75,7 +82,7 @@ describe('File upload', () => {
         ['valid_image.png', '.png'],
         ['valid_image.jpg', '.jpg'],
         ['valid_image.jpeg', '.jpeg'],
-        ['valid_second_image.PNG', '.png']
+        ['valid_second_image.PNG', '.png'],
     ])('should upload %s and store it on the event', async (filename, extension) => {
         const res = await upload({ head_image: { path: asset(filename) } });
 
@@ -122,7 +129,9 @@ describe('File upload', () => {
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.success).toEqual(false);
-        expect(res.body.message).toEqual('Allowed extensions: \'.png\', \'.jpg\', \'.jpeg\', but \'.txt\' was passed.');
+        expect(res.body.message).toEqual(
+            "Allowed extensions: '.png', '.jpg', '.jpeg', but '.txt' was passed.",
+        );
         await event.reload();
         expect(event.image).toEqual(null);
     });
@@ -139,7 +148,9 @@ describe('File upload', () => {
     });
 
     test('should return 422 if the content does not match the extension', async () => {
-        const res = await upload({ head_image: { path: asset('valid_image.png'), filename: 'image.jpg' } });
+        const res = await upload({
+            head_image: { path: asset('valid_image.png'), filename: 'image.jpg' },
+        });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.message).toEqual('Malformed file content.');
@@ -147,7 +158,9 @@ describe('File upload', () => {
     });
 
     test('should return 422 if a JPEG is uploaded with a .png extension', async () => {
-        const res = await upload({ head_image: { path: asset('valid_image.jpeg'), filename: 'image.png' } });
+        const res = await upload({
+            head_image: { path: asset('valid_image.jpeg'), filename: 'image.png' },
+        });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.message).toEqual('Malformed file content.');
@@ -166,7 +179,7 @@ describe('File upload', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'foobar' },
             files: {},
-            fields: { some_field: 'value' }
+            fields: { some_field: 'value' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -181,7 +194,11 @@ describe('File upload', () => {
     });
 
     test('should return 403 for a user who is neither an organizer nor a manager', async () => {
-        mock.mockAll({ core: { notSuperadmin: true }, mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
+        mock.mockAll({
+            core: { notSuperadmin: true },
+            mainPermissions: { noPermissions: true },
+            approvePermissions: { noPermissions: true },
+        });
 
         const res = await upload({ head_image: { path: asset('valid_image.png') } });
 
@@ -215,9 +232,14 @@ describe('File upload', () => {
     });
 
     test('should allow a manager who is not an organizer to upload an image', async () => {
-        const managedEvent = await generator.createEvent({ organizers: generator.generateOrganizers(9999) });
+        const managedEvent = await generator.createEvent({
+            organizers: generator.generateOrganizers(9999),
+        });
 
-        const res = await upload({ head_image: { path: asset('valid_image.png') } }, managedEvent.id);
+        const res = await upload(
+            { head_image: { path: asset('valid_image.png') } },
+            managedEvent.id,
+        );
 
         expect(res.statusCode).toEqual(200);
     });

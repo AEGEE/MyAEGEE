@@ -22,7 +22,7 @@ describe('Permission members', () => {
         const res = await request({
             path: '/permissions/2147483647/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -38,7 +38,7 @@ describe('Permission members', () => {
         const res = await request({
             path: '/permissions/xxx/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -56,7 +56,7 @@ describe('Permission members', () => {
         const res = await request({
             path: '/permissions/' + permission.id + '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -76,7 +76,7 @@ describe('Permission members', () => {
         const res = await request({
             path: '/permissions/' + permission.id + '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -92,7 +92,11 @@ describe('Permission members', () => {
         const token = await generator.createAccessToken(user);
 
         const permissionCircle = await generator.createCircle();
-        const viewPermission = await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
+        const viewPermission = await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'member',
+        });
         await generator.createCircleMembership(permissionCircle, user);
         await generator.createCirclePermission(permissionCircle, viewPermission);
 
@@ -105,7 +109,7 @@ describe('Permission members', () => {
         const res = await request({
             path: '/permissions/' + permission.id + '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -121,7 +125,11 @@ describe('Permission members', () => {
         const token = await generator.createAccessToken(user);
 
         const permissionCircle = await generator.createCircle();
-        const viewPermission = await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
+        const viewPermission = await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'member',
+        });
         await generator.createCircleMembership(permissionCircle, user);
         await generator.createCirclePermission(permissionCircle, viewPermission);
 
@@ -135,7 +143,7 @@ describe('Permission members', () => {
         const res = await request({
             path: '/permissions/' + permission.id + '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -151,7 +159,11 @@ describe('Permission members', () => {
         const token = await generator.createAccessToken(user);
 
         const permissionCircle = await generator.createCircle();
-        const viewPermission = await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
+        const viewPermission = await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'member',
+        });
         await generator.createCircleMembership(permissionCircle, user);
         await generator.createCirclePermission(permissionCircle, viewPermission);
 
@@ -161,14 +173,17 @@ describe('Permission members', () => {
 
         const firstCircle = await generator.createCircle();
         const secondCircle = await generator.createCircle({ parent_circle_id: firstCircle.id });
-        const thirdCircle = await generator.createCircle({ body_id: body.id, parent_circle_id: secondCircle.id });
+        const thirdCircle = await generator.createCircle({
+            body_id: body.id,
+            parent_circle_id: secondCircle.id,
+        });
         await generator.createCircleMembership(thirdCircle, otherUser);
         await generator.createCirclePermission(firstCircle, permission);
 
         const res = await request({
             path: '/permissions/' + permission.id + '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -210,12 +225,13 @@ describe('Permission members', () => {
             await generator.createCircleMembership(otherCircle, stranger);
         });
 
-        const list = (query) => request({
-            path: '/permissions/' + permission.id + '/members',
-            method: 'GET',
-            query,
-            headers: { 'X-Auth-Token': token.value }
-        });
+        const list = (query) =>
+            request({
+                path: '/permissions/' + permission.id + '/members',
+                method: 'GET',
+                query,
+                headers: { 'X-Auth-Token': token.value },
+            });
 
         test('should count each member once', async () => {
             const res = await list({ sort: 'first_name' });
@@ -232,8 +248,11 @@ describe('Permission members', () => {
             expect(res.body.data[0].circles).toEqual([]);
             expect(res.body.data[0].circle_memberships).toEqual([]);
             expect(res.body.data[1].circles.length).toEqual(3);
-            expect(res.body.data[1].circle_memberships.map((membership) => membership.circle_id).sort())
-                .toEqual(circlesWithPermission.map((circle) => circle.id).sort());
+            expect(
+                res.body.data[1].circle_memberships
+                    .map((membership) => membership.circle_id)
+                    .sort(),
+            ).toEqual(circlesWithPermission.map((circle) => circle.id).sort());
         });
 
         test('should respect limit and offset', async () => {

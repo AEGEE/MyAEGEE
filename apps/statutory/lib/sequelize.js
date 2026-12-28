@@ -8,7 +8,8 @@ const config = require('../config');
 // not using helpers.isDefined() here because of the circular dependency caching issues
 const requiredFields = ['database', 'username', 'password', 'host', 'port'];
 for (const field of requiredFields) {
-    if (typeof config.postgres[field] === 'undefined') { // if var is set
+    if (typeof config.postgres[field] === 'undefined') {
+        // if var is set
         logger.error({ field: 'config.postgres.' + field }, 'Missing config field');
         process.exit(1);
     }
@@ -16,12 +17,13 @@ for (const field of requiredFields) {
 
 Sequelize.postgres.DECIMAL.parse = (value) => parseFloat(value);
 
-const getSequelize = () => new Sequelize(config.postgres.database, config.postgres.username, config.postgres.password, {
-    host: config.postgres.host,
-    port: config.postgres.port,
-    dialect: 'postgres',
-    logging: (query) => logger.debug({ query }, 'DB request'),
-});
+const getSequelize = () =>
+    new Sequelize(config.postgres.database, config.postgres.username, config.postgres.password, {
+        host: config.postgres.host,
+        port: config.postgres.port,
+        dialect: 'postgres',
+        logging: (query) => logger.debug({ query }, 'DB request'),
+    });
 
 let sequelize = getSequelize();
 
@@ -35,9 +37,12 @@ exports.authenticate = async () => {
 
     try {
         await sequelize.authenticate();
-        logger.info({
-            host: `postgres://${config.postgres.host}:${config.postgres.port}/${config.postgres.database}`
-        }, 'Connected to PostgreSQL');
+        logger.info(
+            {
+                host: `postgres://${config.postgres.host}:${config.postgres.port}/${config.postgres.database}`,
+            },
+            'Connected to PostgreSQL',
+        );
     } catch (err) {
         logger.error({ err }, 'Unable to connect to the database');
         process.exit(1);

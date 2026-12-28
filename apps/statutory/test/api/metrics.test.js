@@ -18,12 +18,13 @@ describe('Metrics requests', () => {
     });
 
     // Core rejects every token in these tests: the two routes never ask it.
-    const rejectTokens = () => mock.mockAll({
-        core: { unauthorized: true },
-        mainPermissions: { unauthorized: true },
-        approvePermissions: { unauthorized: true },
-        memberslistPermissions: { unauthorized: true }
-    });
+    const rejectTokens = () =>
+        mock.mockAll({
+            core: { unauthorized: true },
+            mainPermissions: { unauthorized: true },
+            approvePermissions: { unauthorized: true },
+            memberslistPermissions: { unauthorized: true },
+        });
 
     const count = (metrics, line) => {
         const found = metrics.split('\n').find((row) => row.startsWith(line + ' '));
@@ -35,13 +36,28 @@ describe('Metrics requests', () => {
 
         const event = await generator.createEvent({ type: 'agora', name: 'Agora Test' });
         await generator.createEvent({ type: 'epm', status: 'draft', name: 'EPM Test' });
-        await generator.createApplication({ body_name: 'A body', participant_type: 'delegate' }, event);
-        await generator.createApplication({ body_name: 'A body', participant_type: 'delegate' }, event);
-        await generator.createApplication({ body_name: 'A body', participant_type: 'visitor' }, event);
-        await generator.createMembersList({
-            body_id: 34,
-            members: [generator.generateMembersListMember(), generator.generateMembersListMember()]
-        }, event);
+        await generator.createApplication(
+            { body_name: 'A body', participant_type: 'delegate' },
+            event,
+        );
+        await generator.createApplication(
+            { body_name: 'A body', participant_type: 'delegate' },
+            event,
+        );
+        await generator.createApplication(
+            { body_name: 'A body', participant_type: 'visitor' },
+            event,
+        );
+        await generator.createMembersList(
+            {
+                body_id: 34,
+                members: [
+                    generator.generateMembersListMember(),
+                    generator.generateMembersListMember(),
+                ],
+            },
+            event,
+        );
         const position = await generator.createPosition({ name: 'President' }, event);
         await generator.createCandidate({ user_id: 1, status: 'pending' }, position);
         await generator.createCandidate({ user_id: 2, status: 'approved' }, position);
@@ -50,26 +66,31 @@ describe('Metrics requests', () => {
         const res = await request({
             path: '/metrics',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.headers['content-type']).toMatch(/^text\/plain/);
 
         // The rows of one metric come in the order the database gives them.
-        const lines = res.body.split('\n').filter((line) => line.startsWith('statutory_')).sort();
-        expect(lines).toEqual([
-            'statutory_events_total{type="agora",status="published"} 1',
-            'statutory_events_total{type="epm",status="draft"} 1',
-            'statutory_applications_total{body_name="A body",participant_type="delegate",event_name="Agora Test"} 2',
-            'statutory_applications_total{body_name="A body",participant_type="visitor",event_name="Agora Test"} 1',
-            'statutory_memberslists_total{event_name="Agora Test"} 1',
-            // The number of members on the list of the body.
-            'statutory_memberslists_by_event_and_body{body_id="34",event_name="Agora Test"} 2',
-            'statutory_positions_total{event_name="Agora Test"} 1',
-            // The status is the one of the position, not of the candidates.
-            'statutory_candidates_total{status="open",position_name="President",event_name="Agora Test"} 3'
-        ].sort());
+        const lines = res.body
+            .split('\n')
+            .filter((line) => line.startsWith('statutory_'))
+            .sort();
+        expect(lines).toEqual(
+            [
+                'statutory_events_total{type="agora",status="published"} 1',
+                'statutory_events_total{type="epm",status="draft"} 1',
+                'statutory_applications_total{body_name="A body",participant_type="delegate",event_name="Agora Test"} 2',
+                'statutory_applications_total{body_name="A body",participant_type="visitor",event_name="Agora Test"} 1',
+                'statutory_memberslists_total{event_name="Agora Test"} 1',
+                // The number of members on the list of the body.
+                'statutory_memberslists_by_event_and_body{body_id="34",event_name="Agora Test"} 2',
+                'statutory_positions_total{event_name="Agora Test"} 1',
+                // The status is the one of the position, not of the candidates.
+                'statutory_candidates_total{status="open",position_name="President",event_name="Agora Test"} 3',
+            ].sort(),
+        );
     });
 
     test('should name only published events and their positions on /metrics', async () => {
@@ -87,7 +108,7 @@ describe('Metrics requests', () => {
         const res = await request({
             path: '/metrics',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -100,7 +121,7 @@ describe('Metrics requests', () => {
         const res = await request({
             path: '/metrics',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -115,7 +136,7 @@ describe('Metrics requests', () => {
             const res = await request({
                 path: '/metrics/requests',
                 method: 'GET',
-                responseType: 'text'
+                responseType: 'text',
             });
 
             expect(res.statusCode).toEqual(200);
@@ -129,7 +150,7 @@ describe('Metrics requests', () => {
             event: 'statutory_requests_total{status="200",path="/events/:event_id",method="GET"}',
             // A request that is refused before it reaches its route (no session here) has no route.
             refused: 'statutory_requests_total{status="401",path="unmatched",method="GET"}',
-            unknown: 'statutory_requests_total{status="404",path="unmatched",method="GET"}'
+            unknown: 'statutory_requests_total{status="404",path="unmatched",method="GET"}',
         };
 
         const before = await read();
@@ -145,7 +166,7 @@ describe('Metrics requests', () => {
             path: '/nothing/here',
             method: 'GET',
             headers: { 'X-Auth-Token': 'blablabla' },
-            skipOpenApi: 'the not-found handler'
+            skipOpenApi: 'the not-found handler',
         });
 
         const after = await read();
@@ -159,7 +180,7 @@ describe('Metrics requests', () => {
     test('should return the name and the version on /healthcheck without a token', async () => {
         const res = await request({
             path: '/healthcheck',
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -168,8 +189,8 @@ describe('Metrics requests', () => {
             data: {
                 name: packageInfo.name,
                 description: packageInfo.description,
-                version: packageInfo.version
-            }
+                version: packageInfo.version,
+            },
         });
     });
 });

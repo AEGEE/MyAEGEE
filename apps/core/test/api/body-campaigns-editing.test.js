@@ -27,7 +27,7 @@ describe('Body campaign editing', () => {
             path: '/bodies/' + body.id + '/campaigns/2147483647',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -49,7 +49,7 @@ describe('Body campaign editing', () => {
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: '' }
+            body: { name: '' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -72,7 +72,7 @@ describe('Body campaign editing', () => {
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -87,7 +87,11 @@ describe('Body campaign editing', () => {
         const token = await generator.createAccessToken(user);
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'campaign' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'update',
+            object: 'campaign',
+        });
 
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -98,7 +102,7 @@ describe('Body campaign editing', () => {
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -119,7 +123,7 @@ describe('Body campaign editing', () => {
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name' }
+            body: { name: 'New name' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -142,7 +146,7 @@ describe('Body campaign editing', () => {
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { name: 'New name', autojoin_body_id: otherBody.id }
+            body: { name: 'New name', autojoin_body_id: otherBody.id },
         });
 
         expect(res.statusCode).toEqual(200);

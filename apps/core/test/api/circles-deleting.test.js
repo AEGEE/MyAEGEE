@@ -25,7 +25,7 @@ describe('Circles deleting', () => {
         const res = await request({
             path: '/circles/2147483647',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -45,7 +45,7 @@ describe('Circles deleting', () => {
         const res = await request({
             path: '/circles/' + circle.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -61,7 +61,11 @@ describe('Circles deleting', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'delete', object: 'circle' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'delete',
+            object: 'circle',
+        });
 
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
@@ -73,7 +77,7 @@ describe('Circles deleting', () => {
         const res = await request({
             path: '/circles/' + circle.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -94,7 +98,7 @@ describe('Circles deleting', () => {
         const res = await request({
             path: '/circles/' + circle.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);

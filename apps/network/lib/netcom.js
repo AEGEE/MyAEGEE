@@ -13,7 +13,7 @@ exports.listNetcomAssignment = async (req, res) => {
 
     return res.json({
         success: true,
-        data: netcom
+        data: netcom,
     });
 };
 
@@ -35,7 +35,7 @@ exports.setNetcomAssignment = async (req, res) => {
 
     return res.json({
         success: true,
-        data: result[0]
+        data: result[0],
     });
 };
 
@@ -50,8 +50,8 @@ exports.removeNetcomAssignment = async (req, res) => {
 
     const assignment = await Netcom.findOne({
         where: {
-            body_id: Number(req.params.body_id)
-        }
+            body_id: Number(req.params.body_id),
+        },
     });
 
     if (!assignment) {
@@ -62,6 +62,6 @@ exports.removeNetcomAssignment = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'NetCom assignment was deleted.'
+        message: 'NetCom assignment was deleted.',
     });
 };

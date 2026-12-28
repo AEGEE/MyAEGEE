@@ -11,5 +11,7 @@ module.exports = () => {
     }
 
     // eslint-disable-next-line no-console
-    console.log(`\nfaker seed: ${process.env.FAKER_SEED} (replay with FAKER_SEED=${process.env.FAKER_SEED})\n`);
+    console.log(
+        `\nfaker seed: ${process.env.FAKER_SEED} (replay with FAKER_SEED=${process.env.FAKER_SEED})\n`,
+    );
 };

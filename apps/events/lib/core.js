@@ -9,9 +9,9 @@ const makeRequest = (options) => {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'X-Auth-Token': options.token,
-            'X-Service': 'events'
+            'X-Service': 'events',
         },
-        fullResponse: options.fullResponse || false
+        fullResponse: options.fullResponse || false,
     };
 
     if (options.body) {
@@ -28,8 +28,8 @@ const getAdminToken = async () => {
         method: 'POST',
         body: {
             username: config.core.user.login,
-            password: config.core.user.password
-        }
+            password: config.core.user.password,
+        },
     });
 
     if (typeof authRequest !== 'object') {
@@ -49,7 +49,7 @@ const getAdminToken = async () => {
 const fetchUser = async (user, adminToken) => {
     const userRequest = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/members/' + user.user_id,
-        token: adminToken
+        token: adminToken,
     });
 
     if (typeof userRequest !== 'object') {
@@ -67,14 +67,14 @@ const fetchUser = async (user, adminToken) => {
         last_name: userRequest.data.last_name,
         email: userRequest.data.email,
         notification_email: userRequest.data.notification_email,
-        body_ids: userRequest.data.bodies.map((body) => body.id)
+        body_ids: userRequest.data.bodies.map((body) => body.id),
     };
 };
 
 // Fetches an applicant with the service account. Pass `adminToken` (from getAdminToken)
 // when fetching several applicants, so that the service logs in only once.
 const fetchApplicationUser = async (user, adminToken) => {
-    const token = adminToken || await getAdminToken();
+    const token = adminToken || (await getAdminToken());
 
     // Fetching user
     const userResponse = await makeRequest({
@@ -103,7 +103,7 @@ const fetchBody = async (body, token) => {
     const response = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/bodies/' + body.body_id,
         token,
-        fullResponse: true
+        fullResponse: true,
     });
 
     // Core answers 404 for an unknown body and 403 for a deleted one (unless the user may
@@ -124,7 +124,7 @@ const fetchBody = async (body, token) => {
 
     return {
         body_id: bodyRequest.data.id,
-        body_name: bodyRequest.data.name
+        body_name: bodyRequest.data.name,
     };
 };
 
@@ -132,5 +132,5 @@ module.exports = {
     getAdminToken,
     fetchUser,
     fetchApplicationUser,
-    fetchBody
+    fetchBody,
 };

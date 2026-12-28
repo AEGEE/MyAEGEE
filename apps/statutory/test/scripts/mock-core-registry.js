@@ -46,9 +46,9 @@ exports.mockCore = (options) => {
                 data: {
                     ...regularUser,
                     event_application_ban: {
-                        ban_until: options.eventApplicationBanUntil
-                    }
-                }
+                        ban_until: options.eventApplicationBanUntil,
+                    },
+                },
             });
     }
 
@@ -61,9 +61,9 @@ exports.mockCore = (options) => {
                 data: {
                     ...regularUser,
                     event_application_ban: {
-                        ban_until: new Date(Date.now() + 10 * 365 * 24 * 60 * 60 * 1000)
-                    }
-                }
+                        ban_until: new Date(Date.now() + 10 * 365 * 24 * 60 * 60 * 1000),
+                    },
+                },
             });
     }
 
@@ -113,35 +113,60 @@ exports.mockCoreMainPermissions = (options) => {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get('/my_permissions')
-            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-permissions-apply.json'));
+            .replyWithFile(
+                200,
+                path.join(__dirname, '..', 'assets', 'core-permissions-apply.json'),
+            );
     }
 
     if (options.editBetweenDeadlinesLocalPermissions) {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get('/my_permissions')
-            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-permissions-edit-between-deadlines-local.json'));
+            .replyWithFile(
+                200,
+                path.join(
+                    __dirname,
+                    '..',
+                    'assets',
+                    'core-permissions-edit-between-deadlines-local.json',
+                ),
+            );
     }
 
     if (options.editBetweenDeadlinesGlobalPermissions) {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get('/my_permissions')
-            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-permissions-edit-between-deadlines-global.json'));
+            .replyWithFile(
+                200,
+                path.join(
+                    __dirname,
+                    '..',
+                    'assets',
+                    'core-permissions-edit-between-deadlines-global.json',
+                ),
+            );
     }
 
     if (options.incomingPermissions) {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get('/my_permissions')
-            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-permissions-incoming.json'));
+            .replyWithFile(
+                200,
+                path.join(__dirname, '..', 'assets', 'core-permissions-incoming.json'),
+            );
     }
 
     if (options.seeMemberslistsPermissions) {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get('/my_permissions')
-            .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-permissions-see-memberslists.json'));
+            .replyWithFile(
+                200,
+                path.join(__dirname, '..', 'assets', 'core-permissions-see-memberslists.json'),
+            );
     }
 
     if (options.noPermissions) {
@@ -161,7 +186,7 @@ exports.mockCoreMainPermissions = (options) => {
                 data: options.permissions.map((combined) => {
                     const [scope, action, object] = combined.split(':');
                     return { scope, action, object, combined };
-                })
+                }),
             });
     }
 
@@ -171,7 +196,7 @@ exports.mockCoreMainPermissions = (options) => {
             .get('/my_permissions')
             .reply(200, {
                 success: true,
-                data: [{ combined: 'global:update_application_ban:member' }]
+                data: [{ combined: 'global:update_application_ban:member' }],
             });
     }
 
@@ -222,7 +247,10 @@ exports.mockCoreApprovePermissions = (options) => {
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .post('/my_permissions', bodyFilter)
-        .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-approve-permissions-full.json'));
+        .replyWithFile(
+            200,
+            path.join(__dirname, '..', 'assets', 'core-approve-permissions-full.json'),
+        );
 };
 
 exports.mockCoreMemberslistPermissions = (options) => {
@@ -266,7 +294,10 @@ exports.mockCoreMemberslistPermissions = (options) => {
     return nock(`${config.core.url}:${config.core.port}`)
         .persist()
         .post('/my_permissions', bodyFilter)
-        .replyWithFile(200, path.join(__dirname, '..', 'assets', 'core-approve-permissions-full.json'));
+        .replyWithFile(
+            200,
+            path.join(__dirname, '..', 'assets', 'core-approve-permissions-full.json'),
+        );
 };
 
 exports.mockCoreBodies = (options) => {
@@ -540,7 +571,10 @@ exports.mockCoreMails = (options) => {
         return nock(`${config.core.url}:${config.core.port}`)
             .persist()
             .get(/\/members_email\?query=[0-9,].*/)
-            .reply(403, { success: false, message: 'Permission global:mail:member is required, but not present.' });
+            .reply(403, {
+                success: false,
+                message: 'Permission global:mail:member is required, but not present.',
+            });
     }
 
     // Core knows none of the users.
@@ -561,8 +595,12 @@ exports.mockAll = (options = {}) => {
     nock.cleanAll();
     const coreStub = exports.mockCore(options.core || {});
     const mainPermissionsStub = exports.mockCoreMainPermissions(options.mainPermissions || {});
-    const approvePermissionsStub = exports.mockCoreApprovePermissions(options.approvePermissions || {});
-    const memberslistPermissionsStub = exports.mockCoreMemberslistPermissions(options.memberslistPermissions || {});
+    const approvePermissionsStub = exports.mockCoreApprovePermissions(
+        options.approvePermissions || {},
+    );
+    const memberslistPermissionsStub = exports.mockCoreMemberslistPermissions(
+        options.memberslistPermissions || {},
+    );
     const coreBodyMembersStub = exports.mockCoreBodyMembers(options.bodyMembers || {});
     const coreBodiesStub = exports.mockCoreBodies(options.bodies || {});
     const coreBodyStub = exports.mockCoreBody(options.body || {});
@@ -584,6 +622,6 @@ exports.mockAll = (options = {}) => {
         coreBodyMembersStub,
         mailerStub,
         coreMailsStub,
-        conversionRatesStub
+        conversionRatesStub,
     };
 };

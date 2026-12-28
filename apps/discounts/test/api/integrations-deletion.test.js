@@ -25,7 +25,7 @@ describe('Integrations deletion', () => {
         const res = await request({
             path: '/integrations/' + integration.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -37,7 +37,7 @@ describe('Integrations deletion', () => {
         const res = await request({
             path: '/integrations/' + integration.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -53,7 +53,7 @@ describe('Integrations deletion', () => {
         const res = await request({
             path: '/integrations/random',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -67,7 +67,7 @@ describe('Integrations deletion', () => {
         const res = await request({
             path: '/integrations/first',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -80,22 +80,27 @@ describe('Integrations deletion', () => {
     });
     test.each([
         ['free', {}],
-        ['claimed', { claimed_by: 1 }]
-    ])('should answer 409 and keep the integration and its codes if it has %s codes', async (_, codeOptions) => {
-        const integration = await generator.createIntegration({ code: 'first' });
-        const code = await generator.createCode(codeOptions, integration);
+        ['claimed', { claimed_by: 1 }],
+    ])(
+        'should answer 409 and keep the integration and its codes if it has %s codes',
+        async (_, codeOptions) => {
+            const integration = await generator.createIntegration({ code: 'first' });
+            const code = await generator.createCode(codeOptions, integration);
 
-        const res = await request({
-            path: '/integrations/' + integration.id,
-            method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+            const res = await request({
+                path: '/integrations/' + integration.id,
+                method: 'DELETE',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expect(res.statusCode).toEqual(409);
-        expect(res.body.success).toEqual(false);
-        expect(res.body.message).toEqual('The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays.');
+            expect(res.statusCode).toEqual(409);
+            expect(res.body.success).toEqual(false);
+            expect(res.body.message).toEqual(
+                'The integration has codes, so it cannot be deleted. Codes cannot be deleted either, so the integration stays.',
+            );
 
-        expect(await Integration.findByPk(integration.id)).toBeTruthy();
-        expect(await Code.findByPk(code.id)).toBeTruthy();
-    });
+            expect(await Integration.findByPk(integration.id)).toBeTruthy();
+            expect(await Code.findByPk(code.id)).toBeTruthy();
+        },
+    );
 });

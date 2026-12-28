@@ -12,7 +12,7 @@ const applicantMocks = {
     core: { notSuperadmin: true },
     mainPermissions: { permissions: ['global:apply:summeruniversity'] },
     approvePermissions: { noPermissions: true },
-    member: { data: applicant }
+    member: { data: applicant },
 };
 
 // User #1 (superadmin, member of bodies 34 and 9) editing user #5's application.
@@ -39,7 +39,7 @@ describe('Applications editing', () => {
             first_name: applicant.first_name,
             last_name: applicant.last_name,
             body_id: 1,
-            body_name: 'AEGEE-Dresden'
+            body_name: 'AEGEE-Dresden',
         });
     });
 
@@ -52,15 +52,20 @@ describe('Applications editing', () => {
         mails = mock.captureMails(mock.mockAll(options).omsMailerStub);
     };
 
-    const edit = (body, applicationId = application.id) => request({
-        path: '/single/' + event.id + '/applications/' + applicationId,
-        method: 'PUT',
-        headers: { 'X-Auth-Token': 'foobar' },
-        body
-    });
+    const edit = (body, applicationId = application.id) =>
+        request({
+            path: '/single/' + event.id + '/applications/' + applicationId,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'foobar' },
+            body,
+        });
 
     test('should return 401 if the user is not authenticated', async () => {
-        mock.mockAll({ core: { unauthorized: true }, mainPermissions: { unauthorized: true }, approvePermissions: { unauthorized: true } });
+        mock.mockAll({
+            core: { unauthorized: true },
+            mainPermissions: { unauthorized: true },
+            approvePermissions: { unauthorized: true },
+        });
 
         const res = await edit({ motivation: 'Changed' });
 
@@ -87,7 +92,7 @@ describe('Applications editing', () => {
         expect(mails.map((mail) => mail.template)).toEqual([
             'summeruniversity_application_edited.html',
             'summeruniversity_organizer_edited.html',
-            'summeruniversity_board_edited.html'
+            'summeruniversity_board_edited.html',
         ]);
         expect(mails[0].to).toEqual(applicant.notification_email);
     });
@@ -123,7 +128,7 @@ describe('Applications editing', () => {
             confirmed: true,
             attended: true,
             cancelled: true,
-            body_name: 'Fake body'
+            body_name: 'Fake body',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -137,7 +142,10 @@ describe('Applications editing', () => {
     });
 
     test('should return 403 if the applications are closed', async () => {
-        await event.update({ application_starts: generator.daysFromNow(-20), application_ends: generator.daysFromNow(-10) });
+        await event.update({
+            application_starts: generator.daysFromNow(-20),
+            application_ends: generator.daysFromNow(-10),
+        });
 
         const res = await edit({ motivation: 'Changed' });
 
@@ -193,20 +201,27 @@ describe('Applications editing', () => {
         expect(res.statusCode).toEqual(200);
         expect(mails.map((mail) => mail.template)).toEqual([
             'summeruniversity_application_edited.html',
-            'summeruniversity_organizer_edited.html'
+            'summeruniversity_organizer_edited.html',
         ]);
     });
 
     test('should let an organizer edit an application while the event is in second submission', async () => {
         mockAndCapture({ mainPermissions: { noPermissions: true }, member: { data: applicant } });
-        const organized = await generator.createEvent({ status: 'second submission', published: 'minimal' });
-        const other = await generator.createApplication(organized, { user_id: applicant.id, body_id: 1, body_name: 'AEGEE-Dresden' });
+        const organized = await generator.createEvent({
+            status: 'second submission',
+            published: 'minimal',
+        });
+        const other = await generator.createApplication(organized, {
+            user_id: applicant.id,
+            body_id: 1,
+            body_name: 'AEGEE-Dresden',
+        });
 
         const res = await request({
             path: '/single/' + organized.id + '/applications/' + other.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'foobar' },
-            body: { answers: ['Changed by the organizer'] }
+            body: { answers: ['Changed by the organizer'] },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -216,7 +231,12 @@ describe('Applications editing', () => {
     test('should let a banned applicant edit their application (the ban is not checked)', async () => {
         mockAndCapture({
             ...applicantMocks,
-            core: { data: { ...applicant, event_application_ban: { ban_until: generator.daysFromNow(365) } } }
+            core: {
+                data: {
+                    ...applicant,
+                    event_application_ban: { ban_until: generator.daysFromNow(365) },
+                },
+            },
         });
 
         const res = await edit({ motivation: 'Changed' });
@@ -224,7 +244,7 @@ describe('Applications editing', () => {
         expect(res.statusCode).toEqual(200);
     });
 
-    test('should return 403 for a stranger editing somebody else\'s application', async () => {
+    test("should return 403 for a stranger editing somebody else's application", async () => {
         const other = await generator.createApplication(event, { user_id: 10 });
 
         const res = await edit({ motivation: 'Changed' }, other.id);
@@ -252,10 +272,14 @@ describe('Applications editing', () => {
         expect(application.motivation).not.toEqual('Changed');
     });
 
-    test('should keep the applicant\'s details when a manager edits the application', async () => {
+    test("should keep the applicant's details when a manager edits the application", async () => {
         mockAndCapture(managerMocks);
 
-        const res = await edit({ motivation: 'Changed by manager', user_id: coreUser.id, first_name: 'Hacker' });
+        const res = await edit({
+            motivation: 'Changed by manager',
+            user_id: coreUser.id,
+            first_name: 'Hacker',
+        });
 
         expect(res.statusCode).toEqual(200);
         const dbApplication = await Application.findByPk(application.id);
@@ -296,7 +320,11 @@ describe('Applications editing', () => {
 
     test('should let a manager edit the application of someone who left the body they applied with', async () => {
         // The applicant is no longer a member of body 1, which the application is for.
-        mockAndCapture({ member: { data: { ...applicant, bodies: applicant.bodies.filter((body) => body.id !== 1) } } });
+        mockAndCapture({
+            member: {
+                data: { ...applicant, bodies: applicant.bodies.filter((body) => body.id !== 1) },
+            },
+        });
 
         // The form sends the whole application back, including the current body (as a string here).
         const res = await edit({ body_id: '1', motivation: 'Changed by manager' });

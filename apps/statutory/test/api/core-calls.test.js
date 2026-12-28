@@ -19,12 +19,18 @@ describe('Calls to core per request', () => {
 
     beforeEach(async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication({ user_id: regularUser.id, confirmed: true }, event);
+        const application = await generator.createApplication(
+            { user_id: regularUser.id, confirmed: true },
+            event,
+        );
         const position = await generator.createPosition({}, event);
         const candidate = await generator.createCandidate({ user_id: regularUser.id }, position);
         const plenary = await generator.createPlenary({}, event);
         const questionLine = await generator.createQuestionLine({}, event);
-        const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+        const question = await generator.createQuestion(
+            { application_id: application.id },
+            questionLine,
+        );
 
         const base = '/events/' + event.id;
         paths = {
@@ -38,7 +44,7 @@ describe('Calls to core per request', () => {
             plenaries: base + '/plenaries',
             plenary: base + '/plenaries/' + plenary.id,
             questionLines: base + '/question-lines',
-            question: base + '/question-lines/' + questionLine.id + '/questions/' + question.id
+            question: base + '/question-lines/' + questionLine.id + '/questions/' + question.id,
         };
     });
 
@@ -51,7 +57,7 @@ describe('Calls to core per request', () => {
         'GET /members/me',
         'GET /my_permissions',
         'POST /my_permissions',
-        'POST /my_permissions'
+        'POST /my_permissions',
     ];
 
     test.each([
@@ -66,7 +72,7 @@ describe('Calls to core per request', () => {
         ['plenaries', []],
         ['plenary', []],
         ['questionLines', []],
-        ['question', []]
+        ['question', []],
     ])('should ask core once for the user and the event on the %s route', async (name, others) => {
         const requests = [];
         for (const stub of Object.values(mock.mockAll())) {
@@ -79,7 +85,7 @@ describe('Calls to core per request', () => {
         const res = await request({
             path: paths[name],
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -98,7 +104,7 @@ describe('Calls to core per request', () => {
         const res = await request({
             path: '/recents',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);

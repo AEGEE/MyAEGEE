@@ -18,26 +18,40 @@ exports.generateEvent = (options = {}) => {
     if (notSet(options.name)) options.name = faker.lorem.sentence();
     if (notSet(options.description)) options.description = faker.lorem.paragraph();
     if (notSet(options.application_starts)) options.application_starts = faker.date.future();
-    if (notSet(options.application_ends)) options.application_ends = faker.date.future({ refDate: options.application_starts });
-    if (notSet(options.starts)) options.starts = faker.date.future({ refDate: options.application_ends });
+    if (notSet(options.application_ends))
+        options.application_ends = faker.date.future({ refDate: options.application_starts });
+    if (notSet(options.starts))
+        options.starts = faker.date.future({ refDate: options.application_ends });
     if (notSet(options.ends)) options.ends = faker.date.future({ refDate: options.starts });
-    if (notSet(options.type)) options.type = faker.helpers.arrayElement(['training', 'nwm', 'conference', 'cultural', 'thematic']);
+    if (notSet(options.type))
+        options.type = faker.helpers.arrayElement([
+            'training',
+            'nwm',
+            'conference',
+            'cultural',
+            'thematic',
+        ]);
     if (notSet(options.fee)) options.fee = faker.number.int({ min: 0, max: 100 });
     if (notSet(options.optional_fee)) options.optional_fee = faker.number.int({ min: 0, max: 20 });
     if (notSet(options.organizing_bodies)) {
-        options.organizing_bodies = [{
-            body_id: faker.number.int({ min: 0, max: 100 }),
-            body_name: faker.lorem.sentence()
-        }];
+        options.organizing_bodies = [
+            {
+                body_id: faker.number.int({ min: 0, max: 100 }),
+                body_name: faker.lorem.sentence(),
+            },
+        ];
     }
     if (notSet(options.organizers)) {
-        options.organizers = [{
-            user_id: firstUser.id,
-            first_name: faker.lorem.sentence(),
-            last_name: faker.lorem.sentence()
-        }];
+        options.organizers = [
+            {
+                user_id: firstUser.id,
+                first_name: faker.lorem.sentence(),
+                last_name: faker.lorem.sentence(),
+            },
+        ];
     }
-    if (notSet(options.max_participants)) options.max_participants = faker.number.int({ min: 5, max: 100 });
+    if (notSet(options.max_participants))
+        options.max_participants = faker.number.int({ min: 5, max: 100 });
 
     if (notSet(options.budget)) options.budget = faker.internet.url();
     if (notSet(options.programme)) options.programme = faker.internet.url();
@@ -45,7 +59,8 @@ exports.generateEvent = (options = {}) => {
     if (notSet(options.accommodation_type)) options.accommodation_type = faker.lorem.sentence();
     if (notSet(options.optional_programme)) options.optional_programme = faker.lorem.sentence();
     if (notSet(options.meals_per_day)) options.meals_per_day = faker.number.int({ min: 0, max: 3 });
-    if (notSet(options.link_info_travel_country)) options.link_info_travel_country = faker.internet.url();
+    if (notSet(options.link_info_travel_country))
+        options.link_info_travel_country = faker.internet.url();
 
     if (notSet(options.method)) options.method = 'in person';
     if (notSet(options.is_european_event)) options.is_european_event = true;

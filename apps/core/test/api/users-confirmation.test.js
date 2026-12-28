@@ -25,7 +25,7 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/2147483647/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -44,7 +44,7 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/' + user.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -61,7 +61,7 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/' + user.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -81,7 +81,7 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/' + member.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -100,7 +100,7 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/' + member.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -118,7 +118,7 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/' + member.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -135,11 +135,14 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/' + member.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
-        expect(res.body).toEqual({ success: false, message: 'Permission global:confirm:member is required, but not present.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'Permission global:confirm:member is required, but not present.',
+        });
 
         expect((await User.findByPk(member.id)).mail_confirmed_at).toBeNull();
         expect(await MailConfirmation.count({ where: { user_id: member.id } })).toEqual(1);
@@ -151,7 +154,11 @@ describe('User confirmation', () => {
 
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'confirm', object: 'member' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'confirm',
+            object: 'member',
+        });
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
 
@@ -161,7 +168,7 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/' + member.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -181,7 +188,7 @@ describe('User confirmation', () => {
         const res = await request({
             path: '/members/' + member.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -192,7 +199,9 @@ describe('User confirmation', () => {
         expect(res.body.data.mail_confirmed_at).toEqual(fromDb.mail_confirmed_at.toISOString());
 
         expect((await User.findByPk(otherMember.id)).mail_confirmed_at).toBeNull();
-        expect((await MailConfirmation.findAll()).map((item) => item.id)).toEqual([otherConfirmation.id]);
+        expect((await MailConfirmation.findAll()).map((item) => item.id)).toEqual([
+            otherConfirmation.id,
+        ]);
     });
 
     test('should let the member log in after that', async () => {
@@ -200,19 +209,23 @@ describe('User confirmation', () => {
         const token = await generator.createAccessToken(user);
         await generator.createPermission({ scope: 'global', action: 'confirm', object: 'member' });
 
-        const member = await generator.createUser({ mail_confirmed_at: null, password: 'testtest' });
-        const login = () => request({
-            path: '/login',
-            method: 'POST',
-            body: { username: member.email, password: 'testtest' }
+        const member = await generator.createUser({
+            mail_confirmed_at: null,
+            password: 'testtest',
         });
+        const login = () =>
+            request({
+                path: '/login',
+                method: 'POST',
+                body: { username: member.email, password: 'testtest' },
+            });
 
         expect((await login()).statusCode).toEqual(403);
 
         await request({
             path: '/members/' + member.id + '/confirm',
             method: 'POST',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect((await login()).statusCode).toEqual(200);

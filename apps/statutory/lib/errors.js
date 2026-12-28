@@ -9,12 +9,15 @@ exports.makeError = (res, statusCode, err) => {
     if (typeof err === 'string') {
         return res.status(statusCode).json({
             success: false,
-            message: err
+            message: err,
         });
     }
 
     // If the error is SequelizeValidationError or SequelizeUniqueConstraintError, pass the errors details to the user.
-    if (err.name && ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)) {
+    if (
+        err.name &&
+        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
+    ) {
         // Reformat errors.
         return res.status(statusCode).json({
             success: false,
@@ -25,14 +28,14 @@ exports.makeError = (res, statusCode, err) => {
                     acc[val.path] = [val.message];
                 }
                 return acc;
-            }, {})
+            }, {}),
         });
     }
 
     // Otherwise, just pass the error message.
     return res.status(statusCode).json({
         success: false,
-        message: err.message
+        message: err.message,
     });
 };
 
@@ -42,6 +45,7 @@ exports.makeForbiddenError = (res, err) => exports.makeError(res, 403, err);
 exports.makeNotFoundError = (res, err) => exports.makeError(res, 404, err);
 // A 500 has a fixed text, or one that the code chose: the details of an error are in the log only.
 exports.INTERNAL_ERROR_MESSAGE = 'Internal server error.';
-exports.makeInternalError = (res, message = exports.INTERNAL_ERROR_MESSAGE) => exports.makeError(res, 500, message);
+exports.makeInternalError = (res, message = exports.INTERNAL_ERROR_MESSAGE) =>
+    exports.makeError(res, 500, message);
 exports.makeBadRequestError = (res, err) => exports.makeError(res, 400, err);
 exports.makeServiceUnavailableError = (res, err) => exports.makeError(res, 503, err);

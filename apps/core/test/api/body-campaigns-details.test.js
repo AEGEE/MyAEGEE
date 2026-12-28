@@ -23,7 +23,7 @@ describe('Body campaign details', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/2147483647',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -40,7 +40,7 @@ describe('Body campaign details', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/xxx',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -49,7 +49,7 @@ describe('Body campaign details', () => {
         expect(res.body).not.toHaveProperty('data');
     });
 
-    test('should return 404 if campaign doesn\'t belong to this body', async () => {
+    test("should return 404 if campaign doesn't belong to this body", async () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
         const body = await generator.createBody();
@@ -60,7 +60,7 @@ describe('Body campaign details', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -81,7 +81,7 @@ describe('Body campaign details', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -96,7 +96,11 @@ describe('Body campaign details', () => {
         const token = await generator.createAccessToken(user);
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'view', object: 'campaign' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'view',
+            object: 'campaign',
+        });
 
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -106,7 +110,7 @@ describe('Body campaign details', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -126,7 +130,7 @@ describe('Body campaign details', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);

@@ -11,10 +11,10 @@ module.exports.sendMail = async (options) => {
             to: options.to,
             subject: options.subject,
             template: options.template,
-            parameters: options.parameters
+            parameters: options.parameters,
         },
         fullResponse: true,
-        timeout: config.mailer.timeout
+        timeout: config.mailer.timeout,
     });
 
     const mailerBody = response.body;

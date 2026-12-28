@@ -23,12 +23,16 @@ describe('Join requests list', () => {
         const body = await generator.createBody();
         const joinRequest = await generator.createJoinRequest(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'view', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -47,7 +51,11 @@ describe('Join requests list', () => {
         const token = await generator.createAccessToken(user);
         const body = await generator.createBody();
 
-        await generator.createPermission({ scope: 'global', action: 'view', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'join_request',
+        });
 
         const firstUser = await generator.createUser();
         await generator.createJoinRequest(body, firstUser);
@@ -60,7 +68,7 @@ describe('Join requests list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,12 +94,16 @@ describe('Join requests list', () => {
         const secondUser = await generator.createUser();
         const secondJoinRequest = await generator.createJoinRequest(body, secondUser);
 
-        await generator.createPermission({ scope: 'global', action: 'view', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests?sort=id&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -112,7 +124,11 @@ describe('Join requests list', () => {
         const body = await generator.createBody();
         const joinRequest = await generator.createJoinRequest(body, user);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'view', object: 'join_request' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'view',
+            object: 'join_request',
+        });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCirclePermission(circle, permission);
         await generator.createCircleMembership(circle, user);
@@ -120,7 +136,7 @@ describe('Join requests list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -141,7 +157,7 @@ describe('Join requests list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -156,18 +172,30 @@ describe('Join requests list', () => {
 
         const body = await generator.createBody();
 
-        const user1 = await generator.createUser({ first_name: 'aaa', last_name: 'zzz', email: 'zzz@test.io' });
+        const user1 = await generator.createUser({
+            first_name: 'aaa',
+            last_name: 'zzz',
+            email: 'zzz@test.io',
+        });
         const joinRequest = await generator.createJoinRequest(body, user1);
 
-        const user2 = await generator.createUser({ first_name: 'bbb', last_name: 'zzz', email: 'zzz2@test.io' });
+        const user2 = await generator.createUser({
+            first_name: 'bbb',
+            last_name: 'zzz',
+            email: 'zzz2@test.io',
+        });
         await generator.createJoinRequest(body, user2);
 
-        await generator.createPermission({ scope: 'global', action: 'view', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -185,18 +213,30 @@ describe('Join requests list', () => {
 
         const body = await generator.createBody();
 
-        const user1 = await generator.createUser({ first_name: 'zzz', last_name: 'aaa', email: 'zzz@test.io' });
+        const user1 = await generator.createUser({
+            first_name: 'zzz',
+            last_name: 'aaa',
+            email: 'zzz@test.io',
+        });
         const joinRequest = await generator.createJoinRequest(body, user1);
 
-        const user2 = await generator.createUser({ first_name: 'zzz', last_name: 'bbb', email: 'zzz2@test.io' });
+        const user2 = await generator.createUser({
+            first_name: 'zzz',
+            last_name: 'bbb',
+            email: 'zzz2@test.io',
+        });
         await generator.createJoinRequest(body, user2);
 
-        await generator.createPermission({ scope: 'global', action: 'view', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -214,18 +254,30 @@ describe('Join requests list', () => {
 
         const body = await generator.createBody();
 
-        const user1 = await generator.createUser({ first_name: 'zzz', last_name: 'zzz', email: 'aaa@test.io' });
+        const user1 = await generator.createUser({
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'aaa@test.io',
+        });
         const joinRequest = await generator.createJoinRequest(body, user1);
 
-        const user2 = await generator.createUser({ first_name: 'zzz', last_name: 'zzz', email: 'bbb@test.io' });
+        const user2 = await generator.createUser({
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'bbb@test.io',
+        });
         await generator.createJoinRequest(body, user2);
 
-        await generator.createPermission({ scope: 'global', action: 'view', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -247,21 +299,25 @@ describe('Join requests list', () => {
         const joinRequest = await JoinRequest.create({
             body_id: body.id,
             user_id: user1.id,
-            status: 'approved'
+            status: 'approved',
         });
 
         const user2 = await generator.createUser();
         await JoinRequest.create({
             body_id: body.id,
-            user_id: user2.id
+            user_id: user2.id,
         });
 
-        await generator.createPermission({ scope: 'global', action: 'view', object: 'join_request' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view',
+            object: 'join_request',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests?status=approved',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -280,19 +336,23 @@ describe('Join requests list', () => {
 
             const body = await generator.createBody();
             await generator.createJoinRequest(body, await generator.createUser());
-            await generator.createPermission({ scope: 'global', action: 'view', object: 'join_request' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'view',
+                object: 'join_request',
+            });
 
             return request({
                 path: '/bodies/' + body.id + '/join-requests?' + query,
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
         };
 
         test.each([
             ['a boolean', 'status=true'],
             ['a list', 'status[]=pending'],
-            ['only spaces', 'status=%20']
+            ['only spaces', 'status=%20'],
         ])('should answer 400 if the status is %s', async (name, query) => {
             const res = await listWithStatus(query);
 

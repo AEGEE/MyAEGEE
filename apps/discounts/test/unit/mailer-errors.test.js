@@ -12,7 +12,7 @@ const mail = {
     to: RECIPIENT,
     subject: 'Subject',
     template: 'custom.html',
-    parameters: { email_body: 'Hello' }
+    parameters: { email_body: 'Hello' },
 };
 
 describe('Mailer client errors', () => {
@@ -20,9 +20,8 @@ describe('Mailer client errors', () => {
         nock.cleanAll();
     });
 
-    const mockMailer = (status, body) => nock(`${config.mailer.url}:${config.mailer.port}`)
-        .post('/')
-        .reply(status, body);
+    const mockMailer = (status, body) =>
+        nock(`${config.mailer.url}:${config.mailer.port}`).post('/').reply(status, body);
 
     test('should name only the status for an unsuccessful response', async () => {
         mockMailer(422, { success: false, message: `Could not deliver to ${RECIPIENT}` });
@@ -55,10 +54,16 @@ describe('Mailer client errors', () => {
         // A local server that accepts the request and never answers. (nock's delayed
         // replies crash the process when the request was aborted before.)
         const silentServer = http.createServer(() => {});
-        await new Promise((resolve) => { silentServer.listen(0, '127.0.0.1', resolve); });
+        await new Promise((resolve) => {
+            silentServer.listen(0, '127.0.0.1', resolve);
+        });
 
         const saved = { ...config.mailer };
-        Object.assign(config.mailer, { url: 'http://127.0.0.1', port: silentServer.address().port, timeout: 50 });
+        Object.assign(config.mailer, {
+            url: 'http://127.0.0.1',
+            port: silentServer.address().port,
+            timeout: 50,
+        });
 
         try {
             const err = await mailer.sendMail(mail).catch((e) => e);
@@ -68,7 +73,9 @@ describe('Mailer client errors', () => {
         } finally {
             Object.assign(config.mailer, saved);
             silentServer.closeAllConnections();
-            await new Promise((resolve) => { silentServer.close(resolve); });
+            await new Promise((resolve) => {
+                silentServer.close(resolve);
+            });
         }
     });
 });

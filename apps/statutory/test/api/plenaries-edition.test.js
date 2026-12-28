@@ -32,7 +32,7 @@ describe('Plenaries edition', () => {
             path: '/events/' + event.id + '/plenaries/' + plenary.id,
             method: 'PUT',
             body: { name: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -50,7 +50,7 @@ describe('Plenaries edition', () => {
             path: '/events/' + event.id + '/plenaries/1337',
             method: 'PUT',
             body: { name: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -67,7 +67,7 @@ describe('Plenaries edition', () => {
             path: '/events/' + event.id + '/plenaries/NaN',
             method: 'PUT',
             body: { name: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -76,7 +76,7 @@ describe('Plenaries edition', () => {
         expect(res.body).not.toHaveProperty('data');
     });
 
-    test('should succeed if everything\'s okay', async () => {
+    test("should succeed if everything's okay", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const plenary = await generator.createPlenary({}, event);
 
@@ -84,7 +84,7 @@ describe('Plenaries edition', () => {
             path: '/events/' + event.id + '/plenaries/' + plenary.id,
             method: 'PUT',
             body: { name: 'test' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -102,7 +102,7 @@ describe('Plenaries edition', () => {
             path: '/events/' + event.id + '/plenaries/' + plenary.id,
             method: 'PUT',
             body: { starts: null },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -121,7 +121,7 @@ describe('Plenaries edition', () => {
             path: '/events/' + event.id + '/plenaries/' + plenary.id,
             method: 'PUT',
             body: { name: 'New name' },
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -137,24 +137,32 @@ describe('Plenaries edition', () => {
 
         beforeEach(async () => {
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            plenary = await generator.createPlenary({
-                name: 'Old name',
-                starts: new Date('2030-03-01T10:00:00.000Z'),
-                ends: new Date('2030-03-01T12:00:00.000Z')
-            }, event);
+            plenary = await generator.createPlenary(
+                {
+                    name: 'Old name',
+                    starts: new Date('2030-03-01T10:00:00.000Z'),
+                    ends: new Date('2030-03-01T12:00:00.000Z'),
+                },
+                event,
+            );
         });
 
-        const edit = (body) => request({
-            path: '/events/' + event.id + '/plenaries/' + plenary.id,
-            method: 'PUT',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const edit = (body) =>
+            request({
+                path: '/events/' + event.id + '/plenaries/' + plenary.id,
+                method: 'PUT',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('lets a holder of global:manage_plenaries:agora alone change the name and both times', async () => {
             mock.mockAll({ mainPermissions: { permissions: ['global:manage_plenaries:agora'] } });
 
-            const res = await edit({ name: 'New name', starts: '2030-03-02T14:00:00.000Z', ends: '2030-03-02T15:30:00.000Z' });
+            const res = await edit({
+                name: 'New name',
+                starts: '2030-03-02T14:00:00.000Z',
+                ends: '2030-03-02T15:30:00.000Z',
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data).toMatchObject({
@@ -163,7 +171,7 @@ describe('Plenaries edition', () => {
                 name: 'New name',
                 starts: '2030-03-02T14:00:00.000Z',
                 ends: '2030-03-02T15:30:00.000Z',
-                duration: 5400
+                duration: 5400,
             });
 
             const plenaryFromDb = await Plenary.findByPk(plenary.id);
@@ -175,8 +183,18 @@ describe('Plenaries edition', () => {
         test.each([
             ['the permission to see plenaries', ['global:see_plenaries:agora']],
             ['the permission to mark attendance', ['global:mark_attendance:agora']],
-            ['the permissions named after another event type', ['global:manage_plenaries:epm', 'global:manage_plenaries:spm']],
-            ['the other permissions for an Agora', ['global:manage_event:agora', 'global:manage_applications:agora', 'global:manage_candidates:agora']]
+            [
+                'the permissions named after another event type',
+                ['global:manage_plenaries:epm', 'global:manage_plenaries:spm'],
+            ],
+            [
+                'the other permissions for an Agora',
+                [
+                    'global:manage_event:agora',
+                    'global:manage_applications:agora',
+                    'global:manage_candidates:agora',
+                ],
+            ],
         ])('refuses %s and changes nothing', async (description, permissions) => {
             mock.mockAll({ mainPermissions: { permissions } });
 
@@ -197,38 +215,55 @@ describe('Plenaries edition', () => {
         beforeEach(async () => {
             mock.mockAll({ mainPermissions: { permissions: ['global:manage_plenaries:agora'] } });
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            plenary = await generator.createPlenary({
-                name: 'Old name',
-                starts: new Date(STARTS),
-                ends: new Date(ENDS),
-                created_at: new Date('2030-01-01T12:00:00.000Z')
-            }, event);
+            plenary = await generator.createPlenary(
+                {
+                    name: 'Old name',
+                    starts: new Date(STARTS),
+                    ends: new Date(ENDS),
+                    created_at: new Date('2030-01-01T12:00:00.000Z'),
+                },
+                event,
+            );
         });
 
-        const edit = (body) => request({
-            path: '/events/' + event.id + '/plenaries/' + plenary.id,
-            method: 'PUT',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const edit = (body) =>
+            request({
+                path: '/events/' + event.id + '/plenaries/' + plenary.id,
+                method: 'PUT',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('ignores the id and the creation time in the body', async () => {
-            const res = await edit({ name: 'New name', id: 4242, created_at: '2001-01-01T00:00:00.000Z' });
+            const res = await edit({
+                name: 'New name',
+                id: 4242,
+                created_at: '2001-01-01T00:00:00.000Z',
+            });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toMatchObject({ id: plenary.id, name: 'New name', created_at: '2030-01-01T12:00:00.000Z' });
+            expect(res.body.data).toMatchObject({
+                id: plenary.id,
+                name: 'New name',
+                created_at: '2030-01-01T12:00:00.000Z',
+            });
             expect(await Plenary.count()).toEqual(1);
-            expect((await Plenary.findByPk(plenary.id)).created_at.toISOString()).toEqual('2030-01-01T12:00:00.000Z');
+            expect((await Plenary.findByPk(plenary.id)).created_at.toISOString()).toEqual(
+                '2030-01-01T12:00:00.000Z',
+            );
         });
 
         test.each([
             ['an empty name', ''],
-            ['a name of spaces only', '   ']
+            ['a name of spaces only', '   '],
         ])('answers 422 for %s and changes nothing', async (description, name) => {
             const res = await edit({ name });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({ success: false, errors: { name: ['Plenary name should be set.'] } });
+            expect(res.body).toEqual({
+                success: false,
+                errors: { name: ['Plenary name should be set.'] },
+            });
             expect((await Plenary.findByPk(plenary.id)).name).toEqual('Old name');
         });
 
@@ -241,20 +276,23 @@ describe('Plenaries edition', () => {
 
         test.each([
             ['at the moment of the start (the start is not a valid end)', STARTS],
-            ['1 ms before the start', '2030-03-01T09:59:59.999Z']
+            ['1 ms before the start', '2030-03-01T09:59:59.999Z'],
         ])('answers 422 for a new end %s and changes nothing', async (description, ends) => {
             const res = await edit({ ends });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body).toEqual({
                 success: false,
-                errors: { ends: ['Plenary cannot start after or at the same time it ends.'] }
+                errors: { ends: ['Plenary cannot start after or at the same time it ends.'] },
             });
             expect((await Plenary.findByPk(plenary.id)).ends.toISOString()).toEqual(ENDS);
         });
 
         test('answers 422 when both times are sent and the end is before the start', async () => {
-            const res = await edit({ starts: '2030-03-01T13:00:00.000Z', ends: '2030-03-01T12:30:00.000Z' });
+            const res = await edit({
+                starts: '2030-03-01T13:00:00.000Z',
+                ends: '2030-03-01T12:30:00.000Z',
+            });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.errors).toHaveProperty('ends');

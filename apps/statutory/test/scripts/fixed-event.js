@@ -15,7 +15,7 @@ const DATES = {
     // Fourteen days before the start; the event computes it, it is not stored.
     memberslist_edit_deadline: '2030-04-22T09:00:00.000Z',
     starts: '2030-05-06T09:00:00.000Z',
-    ends: '2030-05-10T15:00:00.000Z'
+    ends: '2030-05-10T15:00:00.000Z',
 };
 
 // A day on which nothing of the event has begun yet.

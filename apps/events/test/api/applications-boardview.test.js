@@ -20,9 +20,14 @@ describe('Events application boardview', () => {
 
     it('should include the event of each application, also of deleted events', async () => {
         const event = await generator.createEvent({ deleted: true });
-        const application = await generator.createApplication(event, { body_id: user.bodies[0].id });
+        const application = await generator.createApplication(event, {
+            body_id: user.bodies[0].id,
+        });
 
-        const res = await request({ path: '/boardview/' + user.bodies[0].id, headers: { 'X-Auth-Token': 'foobar' } });
+        const res = await request({
+            path: '/boardview/' + user.bodies[0].id,
+            headers: { 'X-Auth-Token': 'foobar' },
+        });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.map((a) => a.id)).toEqual([application.id]);
@@ -33,7 +38,7 @@ describe('Events application boardview', () => {
         const res = await request({
             path: '/boardview/1337',
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(403);
@@ -46,7 +51,7 @@ describe('Events application boardview', () => {
         const res = await request({
             path: '/boardview/nan',
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(400);
@@ -56,14 +61,16 @@ describe('Events application boardview', () => {
     });
 
     it('should display the application of the current body', async () => {
-        const body = user.bodies.find((b) => user.circles.some((c) => c.body_id === b.id && c.name.toLowerCase().includes('board')));
+        const body = user.bodies.find((b) =>
+            user.circles.some((c) => c.body_id === b.id && c.name.toLowerCase().includes('board')),
+        );
         const event = await generator.createEvent();
         const application = await generator.createApplication(event, { body_id: body.id });
 
         const res = await request({
             path: '/boardview/' + body.id,
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -77,18 +84,20 @@ describe('Events application boardview', () => {
 
     it('should return only the public fields of the event', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
-        const body = user.bodies.find((b) => user.circles.some((c) => c.body_id === b.id && c.name.toLowerCase().includes('board')));
+        const body = user.bodies.find((b) =>
+            user.circles.some((c) => c.body_id === b.id && c.name.toLowerCase().includes('board')),
+        );
         const event = await generator.createEvent({
             budget: 'https://example.org/budget',
             programme: 'https://example.org/programme',
-            organizers: [{ user_id: 4242, first_name: 'Some', last_name: 'Organizer' }]
+            organizers: [{ user_id: 4242, first_name: 'Some', last_name: 'Organizer' }],
         });
         await generator.createApplication(event, { body_id: body.id });
 
         const res = await request({
             path: '/boardview/' + body.id,
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -102,18 +111,22 @@ describe('Events application boardview', () => {
         for (const field of ['budget', 'programme', 'organizers', 'deleted', 'is_european_event']) {
             expect(returned).not.toHaveProperty(field);
         }
-        expect(Object.keys(returned).every((field) => constants.EVENT_PUBLIC_FIELDS.includes(field))).toEqual(true);
+        expect(
+            Object.keys(returned).every((field) => constants.EVENT_PUBLIC_FIELDS.includes(field)),
+        ).toEqual(true);
     });
 
     it('should not display the application of other bodies', async () => {
-        const body = user.bodies.find((b) => user.circles.some((c) => c.body_id === b.id && c.name.toLowerCase().includes('board')));
+        const body = user.bodies.find((b) =>
+            user.circles.some((c) => c.body_id === b.id && c.name.toLowerCase().includes('board')),
+        );
         const event = await generator.createEvent({});
         await generator.createApplication(event, { body_id: 1337 });
 
         const res = await request({
             path: '/boardview/' + body.id,
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);

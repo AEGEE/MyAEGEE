@@ -22,7 +22,7 @@ describe('Mail confirmation', () => {
         const res = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(400);
@@ -35,7 +35,7 @@ describe('Mail confirmation', () => {
         const res = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: 'test' }
+            body: { token: 'test' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -46,12 +46,14 @@ describe('Mail confirmation', () => {
 
     test('should fail if the confirmation is expired', async () => {
         const user = await generator.createUser({ mail_confirmed_at: null });
-        const confirmation = await generator.createMailConfirmation(user, { expires_at: moment().subtract(1, 'day').toDate() });
+        const confirmation = await generator.createMailConfirmation(user, {
+            expires_at: moment().subtract(1, 'day').toDate(),
+        });
 
         const res = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: confirmation.value }
+            body: { token: confirmation.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -62,12 +64,14 @@ describe('Mail confirmation', () => {
 
     test('should succeed if everything is okay', async () => {
         const user = await generator.createUser({ mail_confirmed_at: null });
-        const confirmation = await generator.createMailConfirmation(user, { expires_at: moment().add(1, 'day').toDate() });
+        const confirmation = await generator.createMailConfirmation(user, {
+            expires_at: moment().add(1, 'day').toDate(),
+        });
 
         const res = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: confirmation.value }
+            body: { token: confirmation.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,12 +90,12 @@ describe('Mail confirmation', () => {
         ['a number', 5],
         ['a list', ['a']],
         ['an object', { a: 1 }],
-        ['a boolean', true]
+        ['a boolean', true],
     ])('should answer 400 if the token is %s', async (name, value) => {
         const res = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: value }
+            body: { token: value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -100,12 +104,14 @@ describe('Mail confirmation', () => {
 
     test('should say what is wrong with the token', async () => {
         const user = await generator.createUser({ mail_confirmed_at: null });
-        const expired = await generator.createMailConfirmation(user, { expires_at: moment().subtract(1, 'minute').toDate() });
+        const expired = await generator.createMailConfirmation(user, {
+            expires_at: moment().subtract(1, 'minute').toDate(),
+        });
 
         const unknownRes = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: 'does-not-exist' }
+            body: { token: 'does-not-exist' },
         });
         expect(unknownRes.statusCode).toEqual(404);
         expect(unknownRes.body).toEqual({ success: false, message: 'The token is invalid.' });
@@ -113,7 +119,7 @@ describe('Mail confirmation', () => {
         const expiredRes = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: expired.value }
+            body: { token: expired.value },
         });
         expect(expiredRes.statusCode).toEqual(403);
         expect(expiredRes.body).toEqual({ success: false, message: 'The token has expired.' });
@@ -121,12 +127,14 @@ describe('Mail confirmation', () => {
 
     test('should keep the member unconfirmed and the confirmation if it is expired', async () => {
         const user = await generator.createUser({ mail_confirmed_at: null });
-        const confirmation = await generator.createMailConfirmation(user, { expires_at: moment().subtract(1, 'day').toDate() });
+        const confirmation = await generator.createMailConfirmation(user, {
+            expires_at: moment().subtract(1, 'day').toDate(),
+        });
 
         const res = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: confirmation.value }
+            body: { token: confirmation.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -146,7 +154,7 @@ describe('Mail confirmation', () => {
         const res = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: confirmation.value }
+            body: { token: confirmation.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -165,11 +173,12 @@ describe('Mail confirmation', () => {
     test('should accept a token only once', async () => {
         const user = await generator.createUser({ mail_confirmed_at: null });
         const confirmation = await generator.createMailConfirmation(user);
-        const confirm = () => request({
-            path: '/confirm-email',
-            method: 'POST',
-            body: { token: confirmation.value }
-        });
+        const confirm = () =>
+            request({
+                path: '/confirm-email',
+                method: 'POST',
+                body: { token: confirmation.value },
+            });
 
         expect((await confirm()).statusCode).toEqual(200);
 
@@ -181,18 +190,19 @@ describe('Mail confirmation', () => {
     test('should let the member log in after the confirmation', async () => {
         const user = await generator.createUser({ mail_confirmed_at: null, password: 'testtest' });
         const confirmation = await generator.createMailConfirmation(user);
-        const login = () => request({
-            path: '/login',
-            method: 'POST',
-            body: { username: user.email, password: 'testtest' }
-        });
+        const login = () =>
+            request({
+                path: '/login',
+                method: 'POST',
+                body: { username: user.email, password: 'testtest' },
+            });
 
         expect((await login()).statusCode).toEqual(403);
 
         await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: confirmation.value }
+            body: { token: confirmation.value },
         });
 
         expect((await login()).statusCode).toEqual(200);
@@ -205,7 +215,7 @@ describe('Mail confirmation', () => {
         const res = await request({
             path: '/confirm-email',
             method: 'POST',
-            body: { token: mailChange.value }
+            body: { token: mailChange.value },
         });
 
         expect(res.statusCode).toEqual(404);

@@ -26,7 +26,7 @@ describe('Integrations edition', () => {
             path: '/integrations/' + integration.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { code: 'test' }
+            body: { code: 'test' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -39,7 +39,7 @@ describe('Integrations edition', () => {
             path: '/integrations/' + integration.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { code: 'test' }
+            body: { code: 'test' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -56,7 +56,7 @@ describe('Integrations edition', () => {
             path: '/integrations/' + integration.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { code: null }
+            body: { code: null },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -70,7 +70,7 @@ describe('Integrations edition', () => {
             path: '/integrations/random',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { code: 'test' }
+            body: { code: 'test' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -85,7 +85,7 @@ describe('Integrations edition', () => {
             path: '/integrations/first',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { code: 'test' }
+            body: { code: 'test' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -105,8 +105,8 @@ describe('Integrations edition', () => {
             body: {
                 id: 999,
                 name: 'New name',
-                created_at: '2000-01-01T00:00:00.000Z'
-            }
+                created_at: '2000-01-01T00:00:00.000Z',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -115,7 +115,9 @@ describe('Integrations edition', () => {
 
         const integrationFromDb = await Integration.findByPk(integration.id);
         expect(integrationFromDb.name).toEqual('New name');
-        expect(integrationFromDb.created_at.toISOString()).toEqual(integration.created_at.toISOString());
+        expect(integrationFromDb.created_at.toISOString()).toEqual(
+            integration.created_at.toISOString(),
+        );
         expect(await Integration.findByPk(999)).toBeNull();
     });
 
@@ -123,23 +125,29 @@ describe('Integrations edition', () => {
     test.each([
         ['name', 'Integration name should be at most 255 characters long.'],
         ['code', 'Integration code should be at most 255 characters long.'],
-        ['quota_period', 'Integration quota period should be one of these: "day", "month", "year".']
-    ])('should fail with 422 and keep the integration if the %s has 300 characters', async (field, message) => {
-        const integration = await generator.createIntegration({ code: 'first' });
-        const res = await request({
-            path: '/integrations/' + integration.id,
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { [field]: 'a'.repeat(300) }
-        });
+        [
+            'quota_period',
+            'Integration quota period should be one of these: "day", "month", "year".',
+        ],
+    ])(
+        'should fail with 422 and keep the integration if the %s has 300 characters',
+        async (field, message) => {
+            const integration = await generator.createIntegration({ code: 'first' });
+            const res = await request({
+                path: '/integrations/' + integration.id,
+                method: 'PUT',
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body: { [field]: 'a'.repeat(300) },
+            });
 
-        expect(res.statusCode).toEqual(422);
-        expect(res.body.success).toEqual(false);
-        expect(res.body.errors[field]).toEqual([message]);
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.success).toEqual(false);
+            expect(res.body.errors[field]).toEqual([message]);
 
-        const integrationFromDb = await Integration.findByPk(integration.id);
-        expect(integrationFromDb[field]).toEqual(integration[field]);
-    });
+            const integrationFromDb = await Integration.findByPk(integration.id);
+            expect(integrationFromDb[field]).toEqual(integration[field]);
+        },
+    );
 
     test('should store the name and the code without their surrounding spaces', async () => {
         const integration = await generator.createIntegration({ code: 'first' });
@@ -147,7 +155,7 @@ describe('Integrations edition', () => {
             path: '/integrations/' + integration.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { name: '  Partner\r', code: ' partner\t' }
+            body: { name: '  Partner\r', code: ' partner\t' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -166,7 +174,7 @@ describe('Integrations edition', () => {
             path: '/integrations/' + integration.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { code: 'taken ' }
+            body: { code: 'taken ' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -183,7 +191,7 @@ describe('Integrations edition', () => {
             path: '/integrations/' + integration.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { quota_amount: '7' }
+            body: { quota_amount: '7' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -199,13 +207,13 @@ describe('Integrations edition', () => {
             path: '/integrations/' + integration.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { quota_amount: '' }
+            body: { quota_amount: '' },
         });
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.errors.quota_amount).toEqual([
             'Integration quota amount should be set.',
-            'Integration quota amount should be valid.'
+            'Integration quota amount should be valid.',
         ]);
     });
 });

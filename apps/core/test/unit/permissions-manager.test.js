@@ -15,7 +15,7 @@ const CIRCLES = [
     { id: 4, parent_circle_id: 2 },
     { id: 5, parent_circle_id: 2 },
     { id: 6, parent_circle_id: 4 },
-    { id: 7, parent_circle_id: null }
+    { id: 7, parent_circle_id: null },
 ];
 
 // What the manager reads of a permission: its scope, action and object in one text, and its filters.
@@ -55,7 +55,10 @@ describe('Permission manager', () => {
 
     describe('addCircles', () => {
         test('should keep a circle that is added twice once', () => {
-            manager.addCircles([{ id: 1, parent_circle_id: null }, { id: 8, parent_circle_id: 7 }]);
+            manager.addCircles([
+                { id: 1, parent_circle_id: null },
+                { id: 8, parent_circle_id: 7 },
+            ]);
 
             expect(manager.circles.length).toEqual(8);
             expect(manager.getIndirectChildCircles(7)).toEqual([8]);
@@ -81,7 +84,7 @@ describe('Permission manager', () => {
             expect(manager.permissions).toEqual([global, local]);
             expect(manager.permissionsMap).toEqual({
                 'global:view:member': global,
-                'local:view:member': local
+                'local:view:member': local,
             });
         });
 
@@ -92,7 +95,10 @@ describe('Permission manager', () => {
             manager.addPermissions([first]);
             manager.addPermissions([second, permission('local:view:body')]);
 
-            expect(manager.permissions.map((item) => item.combined)).toEqual(['local:update:body', 'local:view:body']);
+            expect(manager.permissions.map((item) => item.combined)).toEqual([
+                'local:update:body',
+                'local:view:body',
+            ]);
             expect(manager.permissionsMap['local:update:body']).toBe(first);
         });
     });
@@ -102,14 +108,20 @@ describe('Permission manager', () => {
             expect(PermissionManager.getPermissionKeys('view:member')).toEqual([
                 'global:view:member',
                 'local:view:member',
-                'join_request:view:member'
+                'join_request:view:member',
             ]);
         });
 
         test('should give a permission with a scope as it is', () => {
-            expect(PermissionManager.getPermissionKeys('global:view:member')).toEqual(['global:view:member']);
-            expect(PermissionManager.getPermissionKeys('local:view:member')).toEqual(['local:view:member']);
-            expect(PermissionManager.getPermissionKeys('join_request:view:member')).toEqual(['join_request:view:member']);
+            expect(PermissionManager.getPermissionKeys('global:view:member')).toEqual([
+                'global:view:member',
+            ]);
+            expect(PermissionManager.getPermissionKeys('local:view:member')).toEqual([
+                'local:view:member',
+            ]);
+            expect(PermissionManager.getPermissionKeys('join_request:view:member')).toEqual([
+                'join_request:view:member',
+            ]);
         });
     });
 
@@ -119,15 +131,14 @@ describe('Permission manager', () => {
             expect(manager.hasPermission('global:view:member')).toEqual(false);
         });
 
-        test.each([
-            ['global'],
-            ['local'],
-            ['join_request']
-        ])('should find a permission without a scope if there is a %s one', (scope) => {
-            manager.addPermissions([permission(scope + ':view:member')]);
+        test.each([['global'], ['local'], ['join_request']])(
+            'should find a permission without a scope if there is a %s one',
+            (scope) => {
+                manager.addPermissions([permission(scope + ':view:member')]);
 
-            expect(manager.hasPermission('view:member')).toEqual(true);
-        });
+                expect(manager.hasPermission('view:member')).toEqual(true);
+            },
+        );
 
         test('should find a permission with a scope only in that scope', () => {
             manager.addPermissions([permission('local:view:member')]);
@@ -171,7 +182,7 @@ describe('Permission manager', () => {
             manager.addPermissions([
                 permission('join_request:update:body', ['phone']),
                 permission('local:update:body', ['email']),
-                permission('global:update:body', ['name'])
+                permission('global:update:body', ['name']),
             ]);
 
             expect(manager.getPermissionFilters('update:body')).toEqual(['name']);
@@ -180,7 +191,7 @@ describe('Permission manager', () => {
         test('should give the filters of the local permission before those of the join request one', () => {
             manager.addPermissions([
                 permission('join_request:update:body', ['phone']),
-                permission('local:update:body', ['email'])
+                permission('local:update:body', ['email']),
             ]);
 
             expect(manager.getPermissionFilters('update:body')).toEqual(['email']);
@@ -195,7 +206,7 @@ describe('Permission manager', () => {
         test('should not look further if the first permission found has no filters', () => {
             manager.addPermissions([
                 permission('global:update:body', []),
-                permission('local:update:body', ['email'])
+                permission('local:update:body', ['email']),
             ]);
 
             expect(manager.getPermissionFilters('update:body')).toBeUndefined();
@@ -204,7 +215,7 @@ describe('Permission manager', () => {
         test('should give the filters of the asked scope for a permission with a scope', () => {
             manager.addPermissions([
                 permission('global:update:body', ['name']),
-                permission('local:update:body', ['email'])
+                permission('local:update:body', ['email']),
             ]);
 
             expect(manager.getPermissionFilters('local:update:body')).toEqual(['email']);

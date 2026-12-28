@@ -31,7 +31,7 @@ describe('Question line creation', () => {
             path: '/events/' + event.id + '/question-lines/',
             method: 'POST',
             body: questionLine,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -51,7 +51,7 @@ describe('Question line creation', () => {
             path: '/events/' + event.id + '/question-lines/',
             method: 'POST',
             body: questionLine,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -60,7 +60,7 @@ describe('Question line creation', () => {
         expect(res.body).not.toHaveProperty('data');
     });
 
-    test('should succeed if everything\'s okay', async () => {
+    test("should succeed if everything's okay", async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         const questionLine = generator.generateQuestionLine({});
 
@@ -68,7 +68,7 @@ describe('Question line creation', () => {
             path: '/events/' + event.id + '/question-lines/',
             method: 'POST',
             body: questionLine,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -86,55 +86,84 @@ describe('Question line creation', () => {
             event = await generator.createEvent({ type: 'agora', applications: [] });
         });
 
-        const create = (body, targetEvent = event) => request({
-            path: '/events/' + targetEvent.id + '/question-lines',
-            method: 'POST',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const create = (body, targetEvent = event) =>
+            request({
+                path: '/events/' + targetEvent.id + '/question-lines',
+                method: 'POST',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         // Question lines exist for every type of event.
-        test.each(['agora', 'epm', 'spm'])('lets a holder of global:manage_question_lines:%s alone add one to an event of that type', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: [`global:manage_question_lines:${type}`] } });
-            const typedEvent = await generator.createEvent({ type, applications: [] });
+        test.each(['agora', 'epm', 'spm'])(
+            'lets a holder of global:manage_question_lines:%s alone add one to an event of that type',
+            async (type) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: [`global:manage_question_lines:${type}`] },
+                });
+                const typedEvent = await generator.createEvent({ type, applications: [] });
 
-            const res = await create({ name: 'Questions to the board' }, typedEvent);
+                const res = await create({ name: 'Questions to the board' }, typedEvent);
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toMatchObject({ event_id: typedEvent.id, name: 'Questions to the board', status: 'open' });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data).toMatchObject({
+                    event_id: typedEvent.id,
+                    name: 'Questions to the board',
+                    status: 'open',
+                });
 
-            const questionLines = await QuestionLine.findAll({ raw: true });
-            expect(questionLines.length).toEqual(1);
-            expect(questionLines[0]).toMatchObject({
-                id: res.body.data.id,
-                event_id: typedEvent.id,
-                name: 'Questions to the board',
-                status: 'open'
-            });
-        });
+                const questionLines = await QuestionLine.findAll({ raw: true });
+                expect(questionLines.length).toEqual(1);
+                expect(questionLines[0]).toMatchObject({
+                    id: res.body.data.id,
+                    event_id: typedEvent.id,
+                    name: 'Questions to the board',
+                    status: 'open',
+                });
+            },
+        );
 
         test.each([
-            ['the permission for another event type', ['global:manage_question_lines:epm', 'global:manage_question_lines:spm']],
+            [
+                'the permission for another event type',
+                ['global:manage_question_lines:epm', 'global:manage_question_lines:spm'],
+            ],
             ['the permission to see question lines', ['global:see_question_lines:agora']],
-            ['the other permissions for an Agora', ['global:manage_event:agora', 'global:manage_applications:agora', 'global:manage_plenaries:agora']]
+            [
+                'the other permissions for an Agora',
+                [
+                    'global:manage_event:agora',
+                    'global:manage_applications:agora',
+                    'global:manage_plenaries:agora',
+                ],
+            ],
         ])('refuses %s and stores nothing', async (description, permissions) => {
             mock.mockAll({ mainPermissions: { permissions } });
 
             const res = await create({ name: 'Questions to the board' });
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({ success: false, message: 'You cannot manage question lines.' });
+            expect(res.body).toEqual({
+                success: false,
+                message: 'You cannot manage question lines.',
+            });
             expect(await QuestionLine.count()).toEqual(0);
         });
 
         test('refuses a member with a confirmed application and stores nothing', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted', confirmed: true }, event);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted', confirmed: true },
+                event,
+            );
 
             const res = await create({ name: 'Questions to the board' });
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({ success: false, message: 'You cannot manage question lines.' });
+            expect(res.body).toEqual({
+                success: false,
+                message: 'You cannot manage question lines.',
+            });
             expect(await QuestionLine.count()).toEqual(0);
         });
     });
@@ -143,21 +172,28 @@ describe('Question line creation', () => {
         let event;
 
         beforeEach(async () => {
-            mock.mockAll({ mainPermissions: { permissions: ['global:manage_question_lines:agora'] } });
+            mock.mockAll({
+                mainPermissions: { permissions: ['global:manage_question_lines:agora'] },
+            });
             event = await generator.createEvent({ type: 'agora', applications: [] });
         });
 
-        const create = (body) => request({
-            path: '/events/' + event.id + '/question-lines',
-            method: 'POST',
-            body,
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const create = (body) =>
+            request({
+                path: '/events/' + event.id + '/question-lines',
+                method: 'POST',
+                body,
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         test('opens the new question line for the event in the URL, whatever status and event the body names', async () => {
             const otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
 
-            const res = await create({ name: 'Questions to the board', status: 'closed', event_id: otherEvent.id });
+            const res = await create({
+                name: 'Questions to the board',
+                status: 'closed',
+                event_id: otherEvent.id,
+            });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.status).toEqual('open');
@@ -171,7 +207,11 @@ describe('Question line creation', () => {
         test.each([
             ['an empty name', '', 'Question line name should be set.'],
             ['a name of spaces only', '   ', 'Question line name should be set.'],
-            ['a list as name', ['Questions'], ['name cannot be an array or an object', 'The value should be a text.']]
+            [
+                'a list as name',
+                ['Questions'],
+                ['name cannot be an array or an object', 'The value should be a text.'],
+            ],
         ])('answers 422 for %s and stores nothing', async (description, name, message) => {
             const res = await create({ name });
 

@@ -4,7 +4,10 @@ const helpers = require('../lib/helpers');
 
 exports.addPermission = async (req, res) => {
     if (!req.permissions.hasPermission('global:put_permissions:circle')) {
-        return errors.makeForbiddenError(res, 'Permission global:put_permissions:circle is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:put_permissions:circle is required, but not present.',
+        );
     }
 
     const permissionId = helpers.parseId(req.body.permission_id);
@@ -19,18 +22,21 @@ exports.addPermission = async (req, res) => {
 
     await CirclePermission.create({
         circle_id: req.currentCircle.id,
-        permission_id: permission.id
+        permission_id: permission.id,
     });
 
     return res.json({
         success: true,
-        message: 'Permission was added to circle.'
+        message: 'Permission was added to circle.',
     });
 };
 
 exports.deletePermission = async (req, res) => {
     if (!req.permissions.hasPermission('global:put_permissions:circle')) {
-        return errors.makeForbiddenError(res, 'Permission global:put_permissions:circle is required, but not present.');
+        return errors.makeForbiddenError(
+            res,
+            'Permission global:put_permissions:circle is required, but not present.',
+        );
     }
 
     const permissionId = helpers.parseId(req.params.permission_id);
@@ -41,8 +47,8 @@ exports.deletePermission = async (req, res) => {
     const circlePermission = await CirclePermission.findOne({
         where: {
             circle_id: req.currentCircle.id,
-            permission_id: permissionId
-        }
+            permission_id: permissionId,
+        },
     });
 
     if (!circlePermission) {
@@ -53,6 +59,6 @@ exports.deletePermission = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'Permission was deleted from circle.'
+        message: 'Permission was deleted from circle.',
     });
 };

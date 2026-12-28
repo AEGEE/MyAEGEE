@@ -26,7 +26,7 @@ describe('Categories edition', () => {
             path: '/categories/' + category.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { name: 'test' }
+            body: { name: 'test' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -39,7 +39,7 @@ describe('Categories edition', () => {
             path: '/categories/' + category.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { name: 'test' }
+            body: { name: 'test' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -56,7 +56,7 @@ describe('Categories edition', () => {
             path: '/categories/' + category.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { name: null }
+            body: { name: null },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -70,7 +70,7 @@ describe('Categories edition', () => {
             path: '/categories/1337',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { name: 'test' }
+            body: { name: 'test' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -84,7 +84,7 @@ describe('Categories edition', () => {
             path: '/categories/false',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { name: 'test' }
+            body: { name: 'test' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -102,8 +102,8 @@ describe('Categories edition', () => {
             body: {
                 id: 999,
                 name: 'New name',
-                created_at: '2000-01-01T00:00:00.000Z'
-            }
+                created_at: '2000-01-01T00:00:00.000Z',
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -122,7 +122,7 @@ describe('Categories edition', () => {
             path: '/categories/' + category.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { name: 'a'.repeat(300) }
+            body: { name: 'a'.repeat(300) },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -139,7 +139,7 @@ describe('Categories edition', () => {
             path: '/categories/' + category.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { name: 'test', discounts: [generator.generateDiscount()] }
+            body: { name: 'test', discounts: [generator.generateDiscount()] },
         });
 
         expect(res.statusCode).toEqual(200);

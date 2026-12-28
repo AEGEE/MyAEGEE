@@ -31,7 +31,7 @@ describe('Board deleting', () => {
         const res = await request({
             path: '/bodies/' + board.body_id + '/boards/' + board.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -44,7 +44,7 @@ describe('Board deleting', () => {
         const res = await request({
             path: '/bodies/' + board.body_id + '/boards/' + board.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -61,7 +61,7 @@ describe('Board deleting', () => {
         const res = await request({
             path: '/bodies/1/boards/1337',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -76,7 +76,7 @@ describe('Board deleting', () => {
         const res = await request({
             path: '/bodies/lalala/boards/' + board.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -90,7 +90,7 @@ describe('Board deleting', () => {
         const res = await request({
             path: '/bodies/2/boards/' + board.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -109,7 +109,7 @@ describe('Board deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/boards/' + board.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -129,7 +129,7 @@ describe('Board deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/boards/' + board.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);

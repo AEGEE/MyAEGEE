@@ -29,7 +29,7 @@ describe('Board comment of an application', () => {
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
             application_period_ends: moment().add(1, 'week').toDate(),
-            applications: []
+            applications: [],
         });
     });
 
@@ -39,34 +39,46 @@ describe('Board comment of an application', () => {
     });
 
     // A member without any permission, who is not in the board of a body either.
-    const mockApplicant = () => mock.mockAll({
-        mainPermissions: { noPermissions: true },
-        approvePermissions: { noPermissions: true }
-    });
+    const mockApplicant = () =>
+        mock.mockAll({
+            mainPermissions: { noPermissions: true },
+            approvePermissions: { noPermissions: true },
+        });
 
-    const createOwnApplication = () => generator.createApplication({
-        user_id: regularUser.id,
-        body_id: regularUser.bodies[0].id,
-        board_comment: BOARD_COMMENT
-    }, event);
+    const createOwnApplication = () =>
+        generator.createApplication(
+            {
+                user_id: regularUser.id,
+                body_id: regularUser.bodies[0].id,
+                board_comment: BOARD_COMMENT,
+            },
+            event,
+        );
 
     describe('for the applicant', () => {
         beforeEach(mockApplicant);
 
-        test.each(['me', 'id'])('should not be returned when displaying the application by %s', async (by) => {
-            const application = await createOwnApplication();
+        test.each(['me', 'id'])(
+            'should not be returned when displaying the application by %s',
+            async (by) => {
+                const application = await createOwnApplication();
 
-            const res = await request({
-                path: '/events/' + event.id + '/applications/' + (by === 'me' ? 'me' : application.id),
-                method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
-            });
+                const res = await request({
+                    path:
+                        '/events/' +
+                        event.id +
+                        '/applications/' +
+                        (by === 'me' ? 'me' : application.id),
+                    method: 'GET',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.id).toEqual(application.id);
-            expect(res.body.data).toHaveProperty('allergies');
-            expect(res.body.data).not.toHaveProperty('board_comment');
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.id).toEqual(application.id);
+                expect(res.body.data).toHaveProperty('allergies');
+                expect(res.body.data).not.toHaveProperty('board_comment');
+            },
+        );
 
         test('should not be returned when editing the application, and should stay as it is', async () => {
             const application = await createOwnApplication();
@@ -75,7 +87,7 @@ describe('Board comment of an application', () => {
                 path: '/events/' + event.id + '/applications/me',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { allergies: 'Changed' }
+                body: { allergies: 'Changed' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -91,7 +103,7 @@ describe('Board comment of an application', () => {
                 path: '/events/' + event.id + '/applications',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateApplication({ body_id: regularUser.bodies[0].id }, event)
+                body: generator.generateApplication({ body_id: regularUser.bodies[0].id }, event),
             });
 
             expect(res.statusCode).toEqual(200);
@@ -106,7 +118,7 @@ describe('Board comment of an application', () => {
                 path: '/events/' + event.id + '/applications/me/cancel',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { cancelled: true }
+                body: { cancelled: true },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -117,13 +129,17 @@ describe('Board comment of an application', () => {
     });
 
     describe('for those who select the participants', () => {
-        const createApplication = () => generator.createApplication({
-            user_id: 1337,
-            body_id: regularUser.bodies[0].id,
-            board_comment: BOARD_COMMENT
-        }, event);
+        const createApplication = () =>
+            generator.createApplication(
+                {
+                    user_id: 1337,
+                    body_id: regularUser.bodies[0].id,
+                    board_comment: BOARD_COMMENT,
+                },
+                event,
+            );
 
-        test('should be returned to a board member of the applicant\'s body', async () => {
+        test("should be returned to a board member of the applicant's body", async () => {
             // The default mock makes the user a board member of their first body.
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const application = await createApplication();
@@ -131,7 +147,7 @@ describe('Board comment of an application', () => {
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -141,14 +157,17 @@ describe('Board comment of an application', () => {
         test('should be returned to a holder of the permission to manage applications', async () => {
             mock.mockAll({
                 mainPermissions: { permissions: ['global:manage_applications:agora'] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
-            const application = await generator.createApplication({ user_id: 1337, board_comment: BOARD_COMMENT }, event);
+            const application = await generator.createApplication(
+                { user_id: 1337, board_comment: BOARD_COMMENT },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -158,14 +177,17 @@ describe('Board comment of an application', () => {
         test('should be returned in the board view to a holder of the permission to approve members of all bodies', async () => {
             mock.mockAll({
                 mainPermissions: { permissions: ['global:approve_members:agora'] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
-            const application = await generator.createApplication({ user_id: 1337, board_comment: BOARD_COMMENT }, event);
+            const application = await generator.createApplication(
+                { user_id: 1337, board_comment: BOARD_COMMENT },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/boardview/' + application.body_id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -176,14 +198,17 @@ describe('Board comment of an application', () => {
         test('should be returned with the application to a holder of the permission to approve members of all bodies', async () => {
             mock.mockAll({
                 mainPermissions: { permissions: ['global:approve_members:agora'] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
-            const application = await generator.createApplication({ user_id: 1337, board_comment: BOARD_COMMENT }, event);
+            const application = await generator.createApplication(
+                { user_id: 1337, board_comment: BOARD_COMMENT },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -200,7 +225,7 @@ describe('Board comment of an application', () => {
             const res = await request({
                 path: '/events/' + event.id + '/applications/me',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -215,7 +240,7 @@ describe('Board comment of an application', () => {
                 path: '/events/' + event.id + '/applications/' + application.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { allergies: 'Changed' }
+                body: { allergies: 'Changed' },
             });
 
             expect(res.statusCode).toEqual(200);

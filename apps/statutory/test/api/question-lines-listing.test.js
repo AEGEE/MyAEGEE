@@ -32,7 +32,7 @@ describe('Question lines listing', () => {
         const res = await request({
             path: '/events/' + firstEvent.id + '/question-lines/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -55,28 +55,50 @@ describe('Question lines listing', () => {
         const firstQuestionLine = await generator.createQuestionLine({ created_at: at(1) }, event);
         const thirdQuestionLine = await generator.createQuestionLine({ created_at: at(3) }, event);
 
-        const thirdQuestion = await generator.createQuestion({ application_id: application.id, created_at: at(6) }, firstQuestionLine);
-        const firstQuestion = await generator.createQuestion({ application_id: application.id, created_at: at(4) }, firstQuestionLine);
-        const secondQuestion = await generator.createQuestion({ application_id: application.id, created_at: at(5) }, firstQuestionLine);
-        const otherLineQuestion = await generator.createQuestion({ application_id: application.id, created_at: at(0) }, thirdQuestionLine);
+        const thirdQuestion = await generator.createQuestion(
+            { application_id: application.id, created_at: at(6) },
+            firstQuestionLine,
+        );
+        const firstQuestion = await generator.createQuestion(
+            { application_id: application.id, created_at: at(4) },
+            firstQuestionLine,
+        );
+        const secondQuestion = await generator.createQuestion(
+            { application_id: application.id, created_at: at(5) },
+            firstQuestionLine,
+        );
+        const otherLineQuestion = await generator.createQuestion(
+            { application_id: application.id, created_at: at(0) },
+            thirdQuestionLine,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/question-lines/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
         expect(res.body).not.toHaveProperty('errors');
 
-        expect(res.body.data.map((line) => line.id)).toEqual([firstQuestionLine.id, secondQuestionLine.id, thirdQuestionLine.id]);
-        expect(res.body.data[0].questions.map((question) => question.id)).toEqual([firstQuestion.id, secondQuestion.id, thirdQuestion.id]);
+        expect(res.body.data.map((line) => line.id)).toEqual([
+            firstQuestionLine.id,
+            secondQuestionLine.id,
+            thirdQuestionLine.id,
+        ]);
+        expect(res.body.data[0].questions.map((question) => question.id)).toEqual([
+            firstQuestion.id,
+            secondQuestion.id,
+            thirdQuestion.id,
+        ]);
         expect(res.body.data[1].questions).toEqual([]);
-        expect(res.body.data[2].questions.map((question) => question.id)).toEqual([otherLineQuestion.id]);
+        expect(res.body.data[2].questions.map((question) => question.id)).toEqual([
+            otherLineQuestion.id,
+        ]);
     });
 
-    test('should succeed if the user doesn\'t have permissions, but applied and is confirmed', async () => {
+    test("should succeed if the user doesn't have permissions, but applied and is confirmed", async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const firstEvent = await generator.createEvent({ type: 'agora', applications: [] });
@@ -85,16 +107,19 @@ describe('Question lines listing', () => {
         const secondEvent = await generator.createEvent({ type: 'agora', applications: [] });
         await generator.createQuestionLine({}, secondEvent);
 
-        await generator.createApplication({
-            user_id: regularUser.id,
-            status: 'accepted',
-            confirmed: true
-        }, firstEvent);
+        await generator.createApplication(
+            {
+                user_id: regularUser.id,
+                status: 'accepted',
+                confirmed: true,
+            },
+            firstEvent,
+        );
 
         const res = await request({
             path: '/events/' + firstEvent.id + '/question-lines/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -103,7 +128,7 @@ describe('Question lines listing', () => {
         expect(res.body).toHaveProperty('data');
     });
 
-    test('should fail if the user doesn\'t have permissions and not applied', async () => {
+    test("should fail if the user doesn't have permissions and not applied", async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const firstEvent = await generator.createEvent({ type: 'agora', applications: [] });
@@ -115,7 +140,7 @@ describe('Question lines listing', () => {
         const res = await request({
             path: '/events/' + firstEvent.id + '/question-lines/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -131,26 +156,30 @@ describe('Question lines listing', () => {
 
         beforeEach(async () => {
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            questionLine = await generator.createQuestionLine({ name: 'Questions to the board' }, event);
+            questionLine = await generator.createQuestionLine(
+                { name: 'Questions to the board' },
+                event,
+            );
         });
 
-        const list = (targetEvent = event) => request({
-            path: '/events/' + targetEvent.id + '/question-lines',
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const list = (targetEvent = event) =>
+            request({
+                path: '/events/' + targetEvent.id + '/question-lines',
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        test.each([
-            'global:manage_question_lines:agora',
-            'global:see_question_lines:agora'
-        ])('lets a holder of %s alone, without an application, see them', async (permission) => {
-            mock.mockAll({ mainPermissions: { permissions: [permission] } });
+        test.each(['global:manage_question_lines:agora', 'global:see_question_lines:agora'])(
+            'lets a holder of %s alone, without an application, see them',
+            async (permission) => {
+                mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
-            const res = await list();
+                const res = await list();
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.map((line) => line.id)).toEqual([questionLine.id]);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.map((line) => line.id)).toEqual([questionLine.id]);
+            },
+        );
 
         test('refuses the permissions for another event type and the other permissions for an Agora', async () => {
             mock.mockAll({
@@ -163,9 +192,9 @@ describe('Question lines listing', () => {
                         'global:manage_event:agora',
                         'global:manage_applications:agora',
                         'global:manage_plenaries:agora',
-                        'global:see_plenaries:agora'
-                    ]
-                }
+                        'global:see_plenaries:agora',
+                    ],
+                },
             });
 
             const res = await list();
@@ -176,7 +205,10 @@ describe('Question lines listing', () => {
 
         test('refuses a member whose application to the event is not confirmed', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted', confirmed: false }, event);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted', confirmed: false },
+                event,
+            );
 
             const res = await list();
 
@@ -187,7 +219,10 @@ describe('Question lines listing', () => {
         test('refuses a member whose confirmed application is to another event', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
             const otherEvent = await generator.createEvent({ type: 'agora', applications: [] });
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted', confirmed: true }, otherEvent);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted', confirmed: true },
+                otherEvent,
+            );
 
             const res = await list();
 
@@ -198,7 +233,10 @@ describe('Question lines listing', () => {
         // As for a member without an application.
         test('refuses a member whose confirmed application was cancelled', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
-            const application = await generator.createApplication({ user_id: regularUser.id, status: 'accepted', confirmed: true }, event);
+            const application = await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted', confirmed: true },
+                event,
+            );
             await application.update({ cancelled: true });
 
             const res = await list();
@@ -212,20 +250,29 @@ describe('Question lines listing', () => {
         test('gives each question with the name, the body and the participant type of the member who asked it', async () => {
             mock.mockAll({ mainPermissions: { permissions: ['global:see_question_lines:agora'] } });
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const questionLine = await generator.createQuestionLine({ name: 'Questions to the board', status: 'closed' }, event);
-            const application = await generator.createApplication({
-                first_name: 'Asker',
-                last_name: 'Example',
-                body_name: 'Example body',
-                participant_type: 'delegate',
-                participant_order: 2
-            }, event);
-            const question = await generator.createQuestion({ application_id: application.id, text: 'What about the budget?' }, questionLine);
+            const questionLine = await generator.createQuestionLine(
+                { name: 'Questions to the board', status: 'closed' },
+                event,
+            );
+            const application = await generator.createApplication(
+                {
+                    first_name: 'Asker',
+                    last_name: 'Example',
+                    body_name: 'Example body',
+                    participant_type: 'delegate',
+                    participant_order: 2,
+                },
+                event,
+            );
+            const question = await generator.createQuestion(
+                { application_id: application.id, text: 'What about the budget?' },
+                questionLine,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/question-lines',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -234,14 +281,14 @@ describe('Question lines listing', () => {
                 id: questionLine.id,
                 event_id: event.id,
                 name: 'Questions to the board',
-                status: 'closed'
+                status: 'closed',
             });
             expect(res.body.data[0].questions.length).toEqual(1);
             expect(res.body.data[0].questions[0]).toMatchObject({
                 id: question.id,
                 question_line_id: questionLine.id,
                 application_id: application.id,
-                text: 'What about the budget?'
+                text: 'What about the budget?',
             });
             // Nothing else of the application: no email, no answers, no board comment.
             expect(res.body.data[0].questions[0].application).toEqual({
@@ -253,7 +300,7 @@ describe('Question lines listing', () => {
                 participant_type: 'delegate',
                 participant_order: 2,
                 body_id: application.body_id,
-                body_name: 'Example body'
+                body_name: 'Example body',
             });
         });
 
@@ -265,7 +312,7 @@ describe('Question lines listing', () => {
             const res = await request({
                 path: '/events/' + event.id + '/question-lines',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -274,19 +321,24 @@ describe('Question lines listing', () => {
 
         // Question lines are not only for the Agora: unlike the plenaries and the positions,
         // these routes do not look at the type of the event.
-        test.each(['agora', 'epm', 'spm'])('lists the question lines of an %s event', async (type) => {
-            mock.mockAll({ mainPermissions: { permissions: [`global:see_question_lines:${type}`] } });
-            const event = await generator.createEvent({ type, applications: [] });
-            const questionLine = await generator.createQuestionLine({}, event);
+        test.each(['agora', 'epm', 'spm'])(
+            'lists the question lines of an %s event',
+            async (type) => {
+                mock.mockAll({
+                    mainPermissions: { permissions: [`global:see_question_lines:${type}`] },
+                });
+                const event = await generator.createEvent({ type, applications: [] });
+                const questionLine = await generator.createQuestionLine({}, event);
 
-            const res = await request({
-                path: '/events/' + event.id + '/question-lines',
-                method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
-            });
+                const res = await request({
+                    path: '/events/' + event.id + '/question-lines',
+                    method: 'GET',
+                    headers: { 'X-Auth-Token': 'blablabla' },
+                });
 
-            expect(res.statusCode).toEqual(200);
-            expect(res.body.data.map((line) => line.id)).toEqual([questionLine.id]);
-        });
+                expect(res.statusCode).toEqual(200);
+                expect(res.body.data.map((line) => line.id)).toEqual([questionLine.id]);
+            },
+        );
     });
 });

@@ -27,8 +27,16 @@ describe('Endpoint metrics', () => {
         PrivateRouter.get('/:secret_id', (req, res) => res.json({}));
 
         app.use(endpointsMetrics.addEndpointMetrics);
-        app.use('/things/:thing_id', endpointsMetrics.recordMountPath('/things/:thing_id'), ThingsRouter);
-        app.use('/things/:thing_id/parts', endpointsMetrics.recordMountPath('/things/:thing_id/parts'), PartsRouter);
+        app.use(
+            '/things/:thing_id',
+            endpointsMetrics.recordMountPath('/things/:thing_id'),
+            ThingsRouter,
+        );
+        app.use(
+            '/things/:thing_id/parts',
+            endpointsMetrics.recordMountPath('/things/:thing_id/parts'),
+            PartsRouter,
+        );
         app.use('/private', endpointsMetrics.recordMountPath('/private'), PrivateRouter);
         app.use('/', endpointsMetrics.recordMountPath('/'), GeneralRouter);
         app.use((req, res) => res.status(404).json({}));

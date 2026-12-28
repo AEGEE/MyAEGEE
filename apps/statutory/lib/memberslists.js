@@ -25,7 +25,7 @@ exports.getAllMemberslists = async (req, res) => {
     const memberslists = await MembersList.findAll({ where: { event_id: req.event.id } });
     return res.json({
         success: true,
-        data: memberslists
+        data: memberslists,
     });
 };
 
@@ -34,14 +34,19 @@ exports.getMemberslist = async (req, res) => {
         return errors.makeBadRequestError(res, 'The body_id parameter is invalid.');
     }
 
-    if (!req.permissions.see_memberslist.global && !req.permissions.see_memberslist[req.params.body_id]) {
+    if (
+        !req.permissions.see_memberslist.global &&
+        !req.permissions.see_memberslist[req.params.body_id]
+    ) {
         return errors.makeForbiddenError(res, 'You are not allowed to see this memberslist.');
     }
 
-    const memberslist = await MembersList.findOne({ where: {
-        event_id: req.event.id,
-        body_id: Number(req.params.body_id)
-    } });
+    const memberslist = await MembersList.findOne({
+        where: {
+            event_id: req.event.id,
+            body_id: Number(req.params.body_id),
+        },
+    });
 
     if (!memberslist) {
         return errors.makeNotFoundError(res, 'Members list is not found.');
@@ -49,7 +54,7 @@ exports.getMemberslist = async (req, res) => {
 
     return res.json({
         success: true,
-        data: memberslist
+        data: memberslist,
     });
 };
 
@@ -61,35 +66,52 @@ exports.getMissingMemberslists = async (req, res) => {
     const memberslists = await MembersList.findAll({ where: { event_id: req.event.id } });
     const bodies = await core.getBodies(req);
 
-    const missingMemberslists = bodies.filter((body) => !memberslists.find((memberslist) => memberslist.dataValues.body_id === body.id) && ['antenna', 'contact antenna', 'contact'].includes(body.type));
+    const missingMemberslists = bodies.filter(
+        (body) =>
+            !memberslists.find((memberslist) => memberslist.dataValues.body_id === body.id) &&
+            ['antenna', 'contact antenna', 'contact'].includes(body.type),
+    );
 
     const filteredMissingMembersLists = [];
-    missingMemberslists.forEach((missingMemberslist) => filteredMissingMembersLists.push(_.pick(missingMemberslist, ['id', 'name', 'type'])));
+    missingMemberslists.forEach((missingMemberslist) =>
+        filteredMissingMembersLists.push(_.pick(missingMemberslist, ['id', 'name', 'type'])),
+    );
 
     return res.json({
         success: true,
-        data: filteredMissingMembersLists
+        data: filteredMissingMembersLists,
     });
 };
 
 exports.getMemberslistsWithoutFee = async (req, res) => {
     if (!req.permissions.see_memberslist_without_fee.global) {
-        return errors.makeForbiddenError(res, 'You are not allowed to see memberslists without fee.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to see memberslists without fee.',
+        );
     }
 
     const memberslists = await MembersList.findAll({ where: { event_id: req.event.id } });
-    const memberslistsWithoutFee = memberslists.filter((memberslist) => memberslist.dataValues.members.every((member) => member.fee === 0));
+    const memberslistsWithoutFee = memberslists.filter((memberslist) =>
+        memberslist.dataValues.members.every((member) => member.fee === 0),
+    );
 
     const bodies = await core.getBodies(req);
 
-    const bodiesWithoutFee = bodies.filter((body) => memberslistsWithoutFee.find((memberslistWithoutFee) => memberslistWithoutFee.dataValues.body_id === body.id));
+    const bodiesWithoutFee = bodies.filter((body) =>
+        memberslistsWithoutFee.find(
+            (memberslistWithoutFee) => memberslistWithoutFee.dataValues.body_id === body.id,
+        ),
+    );
 
     const filteredBodiesWithoutFee = [];
-    bodiesWithoutFee.forEach((bodyWithoutFee) => filteredBodiesWithoutFee.push(_.pick(bodyWithoutFee, ['id', 'name', 'type'])));
+    bodiesWithoutFee.forEach((bodyWithoutFee) =>
+        filteredBodiesWithoutFee.push(_.pick(bodyWithoutFee, ['id', 'name', 'type'])),
+    );
 
     return res.json({
         success: true,
-        data: filteredBodiesWithoutFee
+        data: filteredBodiesWithoutFee,
     });
 };
 
@@ -99,13 +121,18 @@ exports.setMemberslistFeePaid = async (req, res) => {
     }
 
     if (!req.permissions.set_memberslists_fee_paid) {
-        return errors.makeForbiddenError(res, 'You are not allowed to set the paid fee of this memberslist.');
+        return errors.makeForbiddenError(
+            res,
+            'You are not allowed to set the paid fee of this memberslist.',
+        );
     }
 
-    const memberslist = await MembersList.findOne({ where: {
-        event_id: req.event.id,
-        body_id: Number(req.params.body_id)
-    } });
+    const memberslist = await MembersList.findOne({
+        where: {
+            event_id: req.event.id,
+            body_id: Number(req.params.body_id),
+        },
+    });
 
     if (!memberslist) {
         return errors.makeNotFoundError(res, 'Members list is not found.');
@@ -115,7 +142,7 @@ exports.setMemberslistFeePaid = async (req, res) => {
 
     return res.json({
         success: true,
-        data: memberslist
+        data: memberslist,
     });
 };
 
@@ -136,30 +163,42 @@ exports.uploadMembersList = async (req, res) => {
     req.body.user_id = req.user.id;
     req.body.event_id = req.event.id;
 
-    const existingMembersList = await MembersList.findOne({ where: {
-        event_id: req.event.id,
-        body_id: req.params.body_id
-    } });
+    const existingMembersList = await MembersList.findOne({
+        where: {
+            event_id: req.event.id,
+            body_id: req.params.body_id,
+        },
+    });
 
     // The conversion rate of the currency the list will have, fetched before the transaction
     // starts: no database connection waits for the rates server. A currency that is no text
     // is refused by the validation, before the rate would be needed.
-    const fetchRate = (currency) => (typeof currency === 'string' && currency !== ''
-        ? MembersList.fetchConversionRate(currency)
-        : undefined);
+    const fetchRate = (currency) =>
+        typeof currency === 'string' && currency !== ''
+            ? MembersList.fetchConversionRate(currency)
+            : undefined;
 
     if (existingMembersList) {
-        if (!req.permissions.edit_memberslist.global && !req.permissions.edit_memberslist[req.params.body_id]) {
+        if (
+            !req.permissions.edit_memberslist.global &&
+            !req.permissions.edit_memberslist[req.params.body_id]
+        ) {
             return errors.makeForbiddenError(res, 'You are not allowed to edit memberslist.');
         }
 
         // An edit without a currency keeps the stored one.
-        const conversionRate = await fetchRate(req.body.currency === undefined ? existingMembersList.currency : req.body.currency);
+        const conversionRate = await fetchRate(
+            req.body.currency === undefined ? existingMembersList.currency : req.body.currency,
+        );
 
         // The members list and the votes of the body change together, or not at all.
         // returning: the answer has the values as they were stored, not as they were sent.
         const result = await locks.transaction(async (t) => {
-            const updated = await existingMembersList.update(req.body, { returning: true, transaction: t, conversionRate });
+            const updated = await existingMembersList.update(req.body, {
+                returning: true,
+                transaction: t,
+                conversionRate,
+            });
             await VotesPerAntenna.recalculateVotesForAntenna(body, req.event, t);
             return updated;
         });
@@ -172,17 +211,20 @@ exports.uploadMembersList = async (req, res) => {
             parameters: {
                 body_name: body.name,
                 event_name: req.event.name,
-                membership_fee: result.fee_to_aegee
-            }
+                membership_fee: result.fee_to_aegee,
+            },
         });
 
         return res.json({
             success: true,
-            data: result
+            data: result,
         });
     }
 
-    if (!req.permissions.upload_memberslist.global && !req.permissions.upload_memberslist[req.params.body_id]) {
+    if (
+        !req.permissions.upload_memberslist.global &&
+        !req.permissions.upload_memberslist[req.params.body_id]
+    ) {
         return errors.makeForbiddenError(res, 'You are not allowed to upload memberslist.');
     }
 
@@ -203,12 +245,12 @@ exports.uploadMembersList = async (req, res) => {
         parameters: {
             body_name: body.name,
             event_name: req.event.name,
-            membership_fee: newMembersList.fee_to_aegee
-        }
+            membership_fee: newMembersList.fee_to_aegee,
+        },
     });
 
     return res.json({
         success: true,
-        data: newMembersList
+        data: newMembersList,
     });
 };

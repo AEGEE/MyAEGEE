@@ -16,7 +16,7 @@ describe('API requests', () => {
     test('should answer the health check without a token', async () => {
         const res = await request({
             path: '/healthcheck',
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -28,7 +28,7 @@ describe('API requests', () => {
     test('should fail if X-Auth-Token is not specified', async () => {
         const res = await request({
             path: '/boards',
-            method: 'GET'
+            method: 'GET',
         });
 
         expect(res.statusCode).toEqual(401);
@@ -42,8 +42,8 @@ describe('API requests', () => {
             path: '/boards',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -57,8 +57,8 @@ describe('API requests', () => {
             path: '/boards',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -72,8 +72,8 @@ describe('API requests', () => {
             path: '/boards',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(401);
@@ -87,8 +87,8 @@ describe('API requests', () => {
             path: '/boards',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -102,8 +102,8 @@ describe('API requests', () => {
             path: '/boards',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -117,8 +117,8 @@ describe('API requests', () => {
             path: '/boards',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(401);
@@ -133,7 +133,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/boards',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(401);
@@ -148,7 +148,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/boards',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -158,12 +158,15 @@ describe('API requests', () => {
     });
 
     test('should go on without local board permissions if core fails to list them', async () => {
-        mock.mockAll({ mainPermissions: { viewOnly: true }, managePermissions: { netError: true } });
+        mock.mockAll({
+            mainPermissions: { viewOnly: true },
+            managePermissions: { netError: true },
+        });
 
         const listRes = await request({
             path: '/boards',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
         expect(listRes.statusCode).toEqual(200);
 
@@ -172,7 +175,13 @@ describe('API requests', () => {
             path: '/bodies/34/boards',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { elected_date: '2026-01-01', start_date: '2026-01-02', president: 1, secretary: 2, treasurer: 3 }
+            body: {
+                elected_date: '2026-01-01',
+                start_date: '2026-01-02',
+                president: 1,
+                secretary: 2,
+                treasurer: 3,
+            },
         });
         expect(createRes.statusCode).toEqual(403);
     });
@@ -183,9 +192,9 @@ describe('API requests', () => {
             method: 'POST',
             headers: {
                 'X-Auth-Token': 'blablabla',
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
             },
-            body: 'Totally not JSON'
+            body: 'Totally not JSON',
         });
 
         expect(res.statusCode).toEqual(400);
@@ -196,7 +205,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/nonexistant',
             skipOpenApi: 'the not-found handler',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);

@@ -30,12 +30,15 @@ describe('Applications boardview list', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ applications: [] });
-        const application = await generator.createApplication({ body_id: regularUser.bodies[0].id }, event);
+        const application = await generator.createApplication(
+            { body_id: regularUser.bodies[0].id },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -47,14 +50,17 @@ describe('Applications boardview list', () => {
         expect(res.body.data[0].id).toEqual(application.id);
     });
 
-    test('should fail if the user doesn\'t have local permissions for the body on /boardview/:id', async () => {
-        mock.mockAll({ approvePermissions: { noPermissions: true }, mainPermissions: { noPermissions: true } });
+    test("should fail if the user doesn't have local permissions for the body on /boardview/:id", async () => {
+        mock.mockAll({
+            approvePermissions: { noPermissions: true },
+            mainPermissions: { noPermissions: true },
+        });
         const event = await generator.createEvent();
 
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -67,12 +73,15 @@ describe('Applications boardview list', () => {
         mock.mockAll({ approvePermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ applications: [] });
-        const application = await generator.createApplication({ body_id: regularUser.bodies[0].id }, event);
+        const application = await generator.createApplication(
+            { body_id: regularUser.bodies[0].id },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -91,7 +100,7 @@ describe('Applications boardview list', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -108,7 +117,7 @@ describe('Applications boardview list', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/invalid',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -122,54 +131,75 @@ describe('Applications boardview list', () => {
 
         const event = await generator.createEvent({ applications: [] });
         const applications = [
-            await generator.createApplication({
-                body_id: regularUser.bodies[0].id,
-                user_id: 1,
-                participant_type: 'delegate',
-                participant_order: 1
-            }, event),
-            await generator.createApplication({
-                body_id: regularUser.bodies[0].id,
-                user_id: 2,
-                participant_type: 'delegate',
-                participant_order: 2
-            }, event),
-            await generator.createApplication({
-                body_id: regularUser.bodies[0].id,
-                user_id: 3,
-                participant_type: 'visitor',
-                participant_order: 1
-            }, event),
-            await generator.createApplication({
-                body_id: regularUser.bodies[0].id,
-                user_id: 4,
-                participant_type: 'visitor',
-                participant_order: 2
-            }, event),
-            await generator.createApplication({
-                body_id: regularUser.bodies[0].id,
-                user_id: 5,
-                participant_type: 'visitor',
-                participant_order: 3
-            }, event),
-            await generator.createApplication({
-                body_id: regularUser.bodies[0].id,
-                user_id: 6,
-                participant_type: null,
-                participant_order: null
-            }, event),
-            await generator.createApplication({
-                body_id: regularUser.bodies[0].id,
-                user_id: 7,
-                participant_type: null,
-                participant_order: null
-            }, event),
+            await generator.createApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    user_id: 1,
+                    participant_type: 'delegate',
+                    participant_order: 1,
+                },
+                event,
+            ),
+            await generator.createApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    user_id: 2,
+                    participant_type: 'delegate',
+                    participant_order: 2,
+                },
+                event,
+            ),
+            await generator.createApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    user_id: 3,
+                    participant_type: 'visitor',
+                    participant_order: 1,
+                },
+                event,
+            ),
+            await generator.createApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    user_id: 4,
+                    participant_type: 'visitor',
+                    participant_order: 2,
+                },
+                event,
+            ),
+            await generator.createApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    user_id: 5,
+                    participant_type: 'visitor',
+                    participant_order: 3,
+                },
+                event,
+            ),
+            await generator.createApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    user_id: 6,
+                    participant_type: null,
+                    participant_order: null,
+                },
+                event,
+            ),
+            await generator.createApplication(
+                {
+                    body_id: regularUser.bodies[0].id,
+                    user_id: 7,
+                    participant_type: null,
+                    participant_order: null,
+                },
+                event,
+            ),
         ];
 
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -193,7 +223,7 @@ describe('Applications boardview list', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -205,14 +235,20 @@ describe('Applications boardview list', () => {
 
         const event = await generator.createEvent({ applications: [] });
         const otherEvent = await generator.createEvent({ applications: [] });
-        const application = await generator.createApplication({ user_id: 2, body_id: regularUser.bodies[0].id }, event);
+        const application = await generator.createApplication(
+            { user_id: 2, body_id: regularUser.bodies[0].id },
+            event,
+        );
         await generator.createApplication({ user_id: 3, body_id: 1337 }, event);
-        await generator.createApplication({ user_id: 2, body_id: regularUser.bodies[0].id }, otherEvent);
+        await generator.createApplication(
+            { user_id: 2, body_id: regularUser.bodies[0].id },
+            otherEvent,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -231,7 +267,7 @@ describe('Applications boardview list', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -242,19 +278,22 @@ describe('Applications boardview list', () => {
     // Seeing the board view has no deadline, unlike setting the participant types.
     test.each([
         ['1 ms before the application period starts', 'application_period_starts', -1],
-        ['1 ms after the board approve deadline', 'board_approve_deadline', 1]
+        ['1 ms after the board approve deadline', 'board_approve_deadline', 1],
     ])('should display the board view to a board member %s', async (name, field, offset) => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ applications: [] });
-        const application = await generator.createApplication({ body_id: regularUser.bodies[0].id }, event);
+        const application = await generator.createApplication(
+            { body_id: regularUser.bodies[0].id },
+            event,
+        );
 
         tk.freeze(moment(event[field]).add(offset, 'ms').toDate());
 
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/' + regularUser.bodies[0].id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -269,20 +308,23 @@ describe('Applications boardview list', () => {
             ['global:manage_applications:agora', 403],
             ['global:manage_incoming:agora', 403],
             ['global:manage_juridical:agora', 403],
-            ['global:update_memberslist_status:agora', 403]
+            ['global:update_memberslist_status:agora', 403],
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({
                 mainPermissions: { permissions: [permission] },
-                approvePermissions: { noPermissions: true }
+                approvePermissions: { noPermissions: true },
             });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 2, body_id: 1337 }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, body_id: 1337 },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/boardview/1337',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(status);

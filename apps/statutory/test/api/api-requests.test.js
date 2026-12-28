@@ -23,8 +23,8 @@ describe('API requests', () => {
             path: '/',
             method: 'POST',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -38,8 +38,8 @@ describe('API requests', () => {
             path: '/',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -53,8 +53,8 @@ describe('API requests', () => {
             path: '/',
             method: 'POST',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -68,8 +68,8 @@ describe('API requests', () => {
             path: '/',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -85,8 +85,8 @@ describe('API requests', () => {
             path: '/events/' + event.id + '/positions',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -102,8 +102,8 @@ describe('API requests', () => {
             path: '/events/' + event.id + '/positions',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -119,8 +119,8 @@ describe('API requests', () => {
             path: '/events/' + event.id + '/positions',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -136,8 +136,8 @@ describe('API requests', () => {
             path: '/events/' + event.id + '/positions',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(401);
@@ -153,8 +153,8 @@ describe('API requests', () => {
             path: '/events/' + event.id + '/positions',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(401);
@@ -170,8 +170,8 @@ describe('API requests', () => {
             path: '/events/' + event.id + '/positions',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(401);
@@ -186,8 +186,8 @@ describe('API requests', () => {
             path: '/events/' + event.id,
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -203,8 +203,8 @@ describe('API requests', () => {
             path: '/events/' + event.id + '/positions',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -220,8 +220,8 @@ describe('API requests', () => {
             path: '/events/' + event.id + '/positions',
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(401);
@@ -236,8 +236,8 @@ describe('API requests', () => {
             path: '/events/' + event.id,
             method: 'GET',
             headers: {
-                'X-Auth-Token': 'blablabla'
-            }
+                'X-Auth-Token': 'blablabla',
+            },
         });
 
         expect(res.statusCode).toEqual(500);
@@ -250,9 +250,9 @@ describe('API requests', () => {
             method: 'POST',
             headers: {
                 'X-Auth-Token': 'blablabla',
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
             },
-            body: 'Totally not JSON'
+            body: 'Totally not JSON',
         });
 
         expect(res.statusCode).toEqual(400);
@@ -263,7 +263,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/nonexistant',
             headers: { 'X-Auth-Token': 'blablabla' },
-            skipOpenApi: 'the not-found handler'
+            skipOpenApi: 'the not-found handler',
         });
 
         expect(res.statusCode).toEqual(404);

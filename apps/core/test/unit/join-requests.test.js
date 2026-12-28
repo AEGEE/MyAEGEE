@@ -22,7 +22,7 @@ describe('Join requests testing', () => {
         const request = await JoinRequest.create({
             user_id: user.id,
             body_id: body.id,
-            motivation: '\t\t\ttest   \t\t \t'
+            motivation: '\t\t\ttest   \t\t \t',
         });
         expect(request.motivation).toEqual('test');
     });
@@ -34,7 +34,7 @@ describe('Join requests testing', () => {
         const request = await JoinRequest.create({
             user_id: user.id,
             body_id: body.id,
-            motivation: null
+            motivation: null,
         });
         expect(request.motivation).toEqual(null);
     });

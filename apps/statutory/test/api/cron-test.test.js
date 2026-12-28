@@ -44,7 +44,7 @@ describe('Cron testing', () => {
 
         expect(infoSpy).toHaveBeenCalledWith(
             expect.objectContaining({ scheduled_on: time.format('YYYY-MM-DD HH:mm') + ':56' }),
-            'Added a job'
+            'Added a job',
         );
     });
 
@@ -56,12 +56,14 @@ describe('Cron testing', () => {
 
         expect(warnSpy).toHaveBeenCalledWith(
             expect.objectContaining({ scheduled_on: time.format('YYYY-MM-DD HH:mm') + ':56' }),
-            'Job is not added: is in the past, not scheduling.'
+            'Job is not added: is in the past, not scheduling.',
         );
     });
 
-    test('should not clear the events that don\'t match the params', async () => {
-        cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+    test("should not clear the events that don't match the params", async () => {
+        cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), {
+            id: 1337,
+        });
         expect(Object.keys(cron.jobs).length).toEqual(1);
 
         cron.clearJobs(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, { id: 1338 });
@@ -69,7 +71,11 @@ describe('Cron testing', () => {
     });
 
     test('should do nothing if trying to cancel nonexistant job', async () => {
-        const id = cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+        const id = cron.addJob(
+            cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS,
+            moment().add(1, 'week').toDate(),
+            { id: 1337 },
+        );
         expect(Object.keys(cron.jobs).length).toEqual(1);
 
         cron.cancelJob(id + 1);
@@ -77,7 +83,11 @@ describe('Cron testing', () => {
     });
 
     test('should cancel the scheduled job when cancelling a job', async () => {
-        const id = cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+        const id = cron.addJob(
+            cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS,
+            moment().add(1, 'week').toDate(),
+            { id: 1337 },
+        );
         expect(scheduler.scheduledJobs[String(id)]).toBeDefined();
 
         cron.cancelJob(id);
@@ -85,7 +95,11 @@ describe('Cron testing', () => {
     });
 
     test('should do nothing if trying to execute nonexistant job', async () => {
-        const id = cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+        const id = cron.addJob(
+            cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS,
+            moment().add(1, 'week').toDate(),
+            { id: 1337 },
+        );
         expect(Object.keys(cron.jobs).length).toEqual(1);
 
         await cron.executeJob(id + 1);
@@ -94,12 +108,14 @@ describe('Cron testing', () => {
 
     test('should not list the tasks without the permission to see them', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
-        cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+        cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), {
+            id: 1337,
+        });
 
         const res = await request({
             path: '/tasks',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -107,26 +123,39 @@ describe('Cron testing', () => {
     });
 
     test('should list the tasks with the permission to see them alone', async () => {
-        mock.mockAll({ mainPermissions: { permissions: ['global:see_background_tasks:statutory'] } });
-        const id = cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+        mock.mockAll({
+            mainPermissions: { permissions: ['global:see_background_tasks:statutory'] },
+        });
+        const id = cron.addJob(
+            cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS,
+            moment().add(1, 'week').toDate(),
+            { id: 1337 },
+        );
 
         const res = await request({
             path: '/tasks',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(Object.keys(res.body.data)).toEqual([String(id)]);
-        expect(res.body.data[id]).toMatchObject({ key: 'OPEN_POSITION_APPLICATIONS', params: { id: 1337 }, id });
+        expect(res.body.data[id]).toMatchObject({
+            key: 'OPEN_POSITION_APPLICATIONS',
+            params: { id: 1337 },
+            id,
+        });
     });
 
     test('should get tasks properly', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        await generator.createPosition({
-            starts: moment().add(1, 'week').toDate(),
-            ends: moment().add(2, 'week').toDate(),
-        }, event);
+        await generator.createPosition(
+            {
+                starts: moment().add(1, 'week').toDate(),
+                ends: moment().add(2, 'week').toDate(),
+            },
+            event,
+        );
 
         cron.clearAll(); // to clear all of them
         await cron.registerAllDeadlines();
@@ -134,7 +163,7 @@ describe('Cron testing', () => {
         const res = await request({
             path: '/tasks',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -145,10 +174,13 @@ describe('Cron testing', () => {
     describe('on system start', () => {
         test('should set the open and close deadline for positions on cron.registerAll()', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const position = await generator.createPosition({
-                starts: moment().add(1, 'week').toDate(),
-                ends: moment().add(2, 'week').toDate(),
-            }, event);
+            const position = await generator.createPosition(
+                {
+                    starts: moment().add(1, 'week').toDate(),
+                    ends: moment().add(2, 'week').toDate(),
+                },
+                event,
+            );
 
             cron.clearAll(); // to clear all of them
             await cron.registerAllDeadlines();
@@ -156,16 +188,23 @@ describe('Cron testing', () => {
             expect(Object.keys(cron.jobs).length).toEqual(2);
             expect(Object.values(cron.jobs)[0].params.id).toEqual(position.id);
             expect(Object.values(cron.jobs)[1].params.id).toEqual(position.id);
-            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS.key);
-            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key);
+            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(
+                cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS.key,
+            );
+            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(
+                cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key,
+            );
         });
 
         test('should set the close deadline for plenaries on cron.registerAll()', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const plenary = await generator.createPlenary({
-                starts: moment().subtract(1, 'week').toDate(),
-                ends: moment().add(1, 'week').toDate()
-            }, event);
+            const plenary = await generator.createPlenary(
+                {
+                    starts: moment().subtract(1, 'week').toDate(),
+                    ends: moment().add(1, 'week').toDate(),
+                },
+                event,
+            );
 
             cron.clearAll(); // to clear all of them
             await cron.registerAllDeadlines();
@@ -178,13 +217,19 @@ describe('Cron testing', () => {
         test('should close all attendances on cron.registerAll()', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const application = await generator.createApplication({}, event);
-            const plenary = await generator.createPlenary({
-                starts: moment().subtract(2, 'week').toDate(),
-                ends: moment().subtract(1, 'week').toDate()
-            }, event);
-            const attendance = await generator.createAttendance({
-                application_id: application.id
-            }, plenary);
+            const plenary = await generator.createPlenary(
+                {
+                    starts: moment().subtract(2, 'week').toDate(),
+                    ends: moment().subtract(1, 'week').toDate(),
+                },
+                event,
+            );
+            const attendance = await generator.createAttendance(
+                {
+                    application_id: application.id,
+                },
+                plenary,
+            );
 
             cron.clearAll(); // to clear all of them
             await cron.registerAllDeadlines();
@@ -208,7 +253,7 @@ describe('Cron testing', () => {
                 path: '/events/' + event.id + '/positions/',
                 method: 'POST',
                 body: position,
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -219,8 +264,12 @@ describe('Cron testing', () => {
             expect(Object.keys(cron.jobs).length).toEqual(2);
             expect(Object.values(cron.jobs)[0].params.id).toEqual(res.body.data.id);
             expect(Object.values(cron.jobs)[1].params.id).toEqual(res.body.data.id);
-            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS.key);
-            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key);
+            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(
+                cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS.key,
+            );
+            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(
+                cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key,
+            );
         });
 
         test('should set the close deadline if the applications started but not ended', async () => {
@@ -234,7 +283,7 @@ describe('Cron testing', () => {
                 path: '/events/' + event.id + '/positions/',
                 method: 'POST',
                 body: position,
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -244,21 +293,23 @@ describe('Cron testing', () => {
 
             expect(Object.keys(cron.jobs).length).toEqual(1);
             expect(Object.values(cron.jobs)[0].params.id).toEqual(res.body.data.id);
-            expect(Object.values(cron.jobs)[0].key).toEqual(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key);
+            expect(Object.values(cron.jobs)[0].key).toEqual(
+                cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key,
+            );
         });
 
         test('should not set the deadlines if the candidating is in the past', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const position = generator.generatePosition({
                 starts: moment().subtract(3, 'week').toDate(),
-                ends: moment().subtract(2, 'week').toDate()
+                ends: moment().subtract(2, 'week').toDate(),
             });
 
             const res = await request({
                 path: '/events/' + event.id + '/positions/',
                 method: 'POST',
                 body: position,
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -280,7 +331,7 @@ describe('Cron testing', () => {
                 path: '/events/' + event.id + '/positions/',
                 method: 'POST',
                 body: position,
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -302,14 +353,14 @@ describe('Cron testing', () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const position = generator.generatePosition({
                 starts: moment().subtract(1, 'week').toDate(),
-                ends: moment().add(1, 'hour').toDate()
+                ends: moment().add(1, 'hour').toDate(),
             });
 
             const res = await request({
                 path: '/events/' + event.id + '/positions/',
                 method: 'POST',
                 body: position,
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -338,9 +389,9 @@ describe('Cron testing', () => {
                 method: 'PUT',
                 body: {
                     starts: moment().add(1, 'week').toDate(),
-                    ends: moment().add(2, 'week').toDate()
+                    ends: moment().add(2, 'week').toDate(),
                 },
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -351,8 +402,12 @@ describe('Cron testing', () => {
             expect(Object.keys(cron.jobs).length).toEqual(2);
             expect(Object.values(cron.jobs)[0].params.id).toEqual(res.body.data.id);
             expect(Object.values(cron.jobs)[1].params.id).toEqual(res.body.data.id);
-            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS.key);
-            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key);
+            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(
+                cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS.key,
+            );
+            expect(Object.values(cron.jobs).map((job) => job.key)).toContain(
+                cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key,
+            );
         });
 
         test('should set the close deadline if the applications started but not ended', async () => {
@@ -366,7 +421,7 @@ describe('Cron testing', () => {
                     starts: moment().subtract(1, 'week').toDate(),
                     ends: moment().add(1, 'week').toDate(),
                 },
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -376,7 +431,9 @@ describe('Cron testing', () => {
 
             expect(Object.keys(cron.jobs).length).toEqual(1);
             expect(Object.values(cron.jobs)[0].params.id).toEqual(res.body.data.id);
-            expect(Object.values(cron.jobs)[0].key).toEqual(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key);
+            expect(Object.values(cron.jobs)[0].key).toEqual(
+                cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key,
+            );
         });
 
         test('should not set the deadlines if the candidating is in the past', async () => {
@@ -388,9 +445,9 @@ describe('Cron testing', () => {
                 method: 'PUT',
                 body: {
                     starts: moment().subtract(3, 'week').toDate(),
-                    ends: moment().subtract(2, 'week').toDate()
+                    ends: moment().subtract(2, 'week').toDate(),
                 },
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -404,37 +461,53 @@ describe('Cron testing', () => {
 
     describe('executing open deadlines', () => {
         test('should not open the deadline for non-existant position', async () => {
-            const id = await cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+            const id = await cron.addJob(
+                cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS,
+                moment().add(1, 'week').toDate(),
+                { id: 1337 },
+            );
             expect(Object.keys(cron.jobs).length).toEqual(1);
 
             await cron.executeJob(id);
             expect(Object.keys(cron.jobs).length).toEqual(0);
         });
 
-        test('should not open the deadline if it\'s opened already', async () => {
+        test("should not open the deadline if it's opened already", async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const position = await generator.createPosition({
-                starts: moment().subtract(2, 'week').toDate(),
-                ends: moment().add(1, 'week').toDate(),
-            }, event);
+            const position = await generator.createPosition(
+                {
+                    starts: moment().subtract(2, 'week').toDate(),
+                    ends: moment().add(1, 'week').toDate(),
+                },
+                event,
+            );
             expect(Object.keys(cron.jobs).length).toEqual(1); // closing
 
-            const id = await cron.addJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: position.id });
+            const id = await cron.addJob(
+                cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS,
+                moment().add(1, 'week').toDate(),
+                { id: position.id },
+            );
             expect(Object.keys(cron.jobs).length).toEqual(2); // opening, closing
 
             await cron.executeJob(id);
             expect(Object.keys(cron.jobs).length).toEqual(1); // closing
         });
 
-        test('should open the deadline if everything\'s okay', async () => {
+        test("should open the deadline if everything's okay", async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            await generator.createPosition({
-                starts: moment().add(1, 'week').toDate(),
-                ends: moment().add(2, 'week').toDate(),
-            }, event);
+            await generator.createPosition(
+                {
+                    starts: moment().add(1, 'week').toDate(),
+                    ends: moment().add(2, 'week').toDate(),
+                },
+                event,
+            );
             expect(Object.keys(cron.jobs).length).toEqual(2); // opening, closing
 
-            const job = Object.values(cron.jobs).find((j) => j.key === cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS.key);
+            const job = Object.values(cron.jobs).find(
+                (j) => j.key === cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS.key,
+            );
             await cron.executeJob(job.id);
             expect(Object.keys(cron.jobs).length).toEqual(1); // closing
         });
@@ -442,45 +515,61 @@ describe('Cron testing', () => {
 
     describe('executing close deadlines', () => {
         test('should not close the deadline for non-existant position', async () => {
-            const id = await cron.addJob(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: 1337 });
+            const id = await cron.addJob(
+                cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS,
+                moment().add(1, 'week').toDate(),
+                { id: 1337 },
+            );
             expect(Object.keys(cron.jobs).length).toEqual(1);
 
             await cron.executeJob(id);
             expect(Object.keys(cron.jobs).length).toEqual(0);
         });
 
-        test('should not close the deadline if it\'s closed already', async () => {
+        test("should not close the deadline if it's closed already", async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const position = await generator.createPosition({
-                starts: moment().add(1, 'week').toDate(),
-                ends: moment().add(2, 'week').toDate(),
-                places: 1
-            }, event);
+            const position = await generator.createPosition(
+                {
+                    starts: moment().add(1, 'week').toDate(),
+                    ends: moment().add(2, 'week').toDate(),
+                    places: 1,
+                },
+                event,
+            );
             cron.clearAll();
 
             expect(Object.keys(cron.jobs).length).toEqual(0);
 
-            const id = await cron.addJob(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS, moment().add(1, 'week').toDate(), { id: position.id });
+            const id = await cron.addJob(
+                cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS,
+                moment().add(1, 'week').toDate(),
+                { id: position.id },
+            );
             expect(Object.keys(cron.jobs).length).toEqual(1);
 
             await cron.executeJob(id);
             expect(Object.keys(cron.jobs).length).toEqual(0);
         });
 
-        test('should close the deadline if everything\'s okay', async () => {
+        test("should close the deadline if everything's okay", async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const position = await generator.createPosition({
-                starts: moment().subtract(1, 'week').toDate(),
-                ends: moment().add(2, 'week').toDate(),
-                places: 1,
-                candidates: [
-                    generator.generateCandidate({ user_id: 1, status: 'approved' }),
-                    generator.generateCandidate({ user_id: 2, status: 'approved' }), // so it would properly close
-                ]
-            }, event);
+            const position = await generator.createPosition(
+                {
+                    starts: moment().subtract(1, 'week').toDate(),
+                    ends: moment().add(2, 'week').toDate(),
+                    places: 1,
+                    candidates: [
+                        generator.generateCandidate({ user_id: 1, status: 'approved' }),
+                        generator.generateCandidate({ user_id: 2, status: 'approved' }), // so it would properly close
+                    ],
+                },
+                event,
+            );
             expect(Object.keys(cron.jobs).length).toEqual(1); // closing
 
-            const job = Object.values(cron.jobs).find((j) => j.key === cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key);
+            const job = Object.values(cron.jobs).find(
+                (j) => j.key === cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS.key,
+            );
             await cron.executeJob(job.id);
             expect(Object.keys(cron.jobs).length).toEqual(0);
 
@@ -491,25 +580,39 @@ describe('Cron testing', () => {
 
     describe('executing close attendance deadlines', () => {
         test('should not close the attendances for non-existant plenary', async () => {
-            const id = await cron.addJob(cron.JOB_TYPES.CLOSE_ATTENDANCES, moment().add(1, 'week').toDate(), { id: 1337 });
+            const id = await cron.addJob(
+                cron.JOB_TYPES.CLOSE_ATTENDANCES,
+                moment().add(1, 'week').toDate(),
+                { id: 1337 },
+            );
             expect(Object.keys(cron.jobs).length).toEqual(1);
 
             await cron.executeJob(id);
             expect(Object.keys(cron.jobs).length).toEqual(0);
         });
 
-        test('should close attendances if everything\'s okay', async () => {
+        test("should close attendances if everything's okay", async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const application = await generator.createApplication({}, event);
-            const plenary = await generator.createPlenary({
-                starts: moment().subtract(2, 'week').toDate(),
-                ends: moment().subtract(1, 'week').toDate()
-            }, event);
-            const attendance = await generator.createAttendance({
-                application_id: application.id
-            }, plenary);
+            const plenary = await generator.createPlenary(
+                {
+                    starts: moment().subtract(2, 'week').toDate(),
+                    ends: moment().subtract(1, 'week').toDate(),
+                },
+                event,
+            );
+            const attendance = await generator.createAttendance(
+                {
+                    application_id: application.id,
+                },
+                plenary,
+            );
 
-            const id = await cron.addJob(cron.JOB_TYPES.CLOSE_ATTENDANCES, moment().add(1, 'week').toDate(), { id: plenary.id });
+            const id = await cron.addJob(
+                cron.JOB_TYPES.CLOSE_ATTENDANCES,
+                moment().add(1, 'week').toDate(),
+                { id: plenary.id },
+            );
             expect(Object.keys(cron.jobs).length).toEqual(1);
 
             await cron.executeJob(id);
@@ -522,10 +625,13 @@ describe('Cron testing', () => {
             cron.clearAll();
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const plenary = await generator.createPlenary({
-                starts: moment().subtract(2, 'week').toDate(),
-                ends: moment().add(1, 'week').toDate()
-            }, event);
+            const plenary = await generator.createPlenary(
+                {
+                    starts: moment().subtract(2, 'week').toDate(),
+                    ends: moment().add(1, 'week').toDate(),
+                },
+                event,
+            );
 
             expect(Object.keys(cron.jobs).length).toEqual(1);
             expect(Object.values(cron.jobs)[0].params.id).toEqual(plenary.id);
@@ -533,10 +639,13 @@ describe('Cron testing', () => {
 
         test('should register close attendances deadline on editing plenary', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const plenary = await generator.createPlenary({
-                starts: moment().subtract(2, 'week').toDate(),
-                ends: moment().add(1, 'week').toDate()
-            }, event);
+            const plenary = await generator.createPlenary(
+                {
+                    starts: moment().subtract(2, 'week').toDate(),
+                    ends: moment().add(1, 'week').toDate(),
+                },
+                event,
+            );
 
             cron.clearAll();
             await plenary.update({ ends: moment().add(2, 'weeks').toDate() });
@@ -548,16 +657,22 @@ describe('Cron testing', () => {
         test('should execute the attendance closing', async () => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const application = await generator.createApplication({}, event);
-            const plenary = await generator.createPlenary({
-                starts: moment().subtract(2, 'week').toDate(),
-                ends: moment().add(1, 'hour').toDate()
-            }, event);
+            const plenary = await generator.createPlenary(
+                {
+                    starts: moment().subtract(2, 'week').toDate(),
+                    ends: moment().add(1, 'hour').toDate(),
+                },
+                event,
+            );
             // Marked as present and not as having left.
-            const attendance = await generator.createAttendance({
-                application_id: application.id,
-                starts: moment().subtract(1, 'hour').toDate(),
-                ends: null
-            }, plenary);
+            const attendance = await generator.createAttendance(
+                {
+                    application_id: application.id,
+                    starts: moment().subtract(1, 'hour').toDate(),
+                    ends: null,
+                },
+                plenary,
+            );
 
             expect(Object.keys(cron.jobs).length).toEqual(1);
 

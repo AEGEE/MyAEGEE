@@ -22,8 +22,8 @@ describe('Logout', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                refresh_token: 'test'
-            }
+                refresh_token: 'test',
+            },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -39,7 +39,7 @@ describe('Logout', () => {
             path: '/logout',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(400);
@@ -57,8 +57,8 @@ describe('Logout', () => {
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                refresh_token: token.value
-            }
+                refresh_token: token.value,
+            },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -71,7 +71,7 @@ describe('Logout', () => {
         ['a number', 5],
         ['a list', ['a']],
         ['an object', { a: 1 }],
-        ['a boolean', true]
+        ['a boolean', true],
     ])('should answer 400 if the token is %s', async (name, value) => {
         const user = await generator.createUser();
         await generator.createRefreshToken(user);
@@ -79,7 +79,7 @@ describe('Logout', () => {
         const res = await request({
             path: '/logout',
             method: 'POST',
-            body: { refresh_token: value }
+            body: { refresh_token: value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -96,7 +96,7 @@ describe('Logout', () => {
         const res = await request({
             path: '/logout',
             method: 'POST',
-            body: { refresh_token: token.value }
+            body: { refresh_token: token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -109,11 +109,12 @@ describe('Logout', () => {
     test('should answer 403 for a token that was logged out already', async () => {
         const user = await generator.createUser();
         const token = await generator.createRefreshToken(user);
-        const logout = () => request({
-            path: '/logout',
-            method: 'POST',
-            body: { refresh_token: token.value }
-        });
+        const logout = () =>
+            request({
+                path: '/logout',
+                method: 'POST',
+                body: { refresh_token: token.value },
+            });
 
         expect((await logout()).statusCode).toEqual(200);
 
@@ -130,7 +131,7 @@ describe('Logout', () => {
         await request({
             path: '/logout',
             method: 'POST',
-            body: { refresh_token: refreshToken.value }
+            body: { refresh_token: refreshToken.value },
         });
 
         expect(await AccessToken.count({ where: { user_id: user.id } })).toEqual(1);
@@ -138,7 +139,7 @@ describe('Logout', () => {
         const res = await request({
             path: '/members/me',
             method: 'GET',
-            headers: { 'X-Auth-Token': accessToken.value }
+            headers: { 'X-Auth-Token': accessToken.value },
         });
         expect(res.statusCode).toEqual(200);
     });
@@ -150,7 +151,7 @@ describe('Logout', () => {
         const res = await request({
             path: '/logout',
             method: 'POST',
-            body: { refresh_token: accessToken.value }
+            body: { refresh_token: accessToken.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -162,7 +163,7 @@ describe('Logout', () => {
         const res = await request({
             path: '/logout',
             method: 'POST',
-            body: { refresh_token: '' }
+            body: { refresh_token: '' },
         });
 
         expect(res.statusCode).toEqual(400);

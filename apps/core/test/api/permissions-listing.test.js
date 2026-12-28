@@ -24,7 +24,7 @@ describe('Permission list', () => {
         const res = await request({
             path: '/permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -47,7 +47,7 @@ describe('Permission list', () => {
         const res = await request({
             path: '/permissions?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -72,7 +72,7 @@ describe('Permission list', () => {
         const res = await request({
             path: '/permissions?sort=action&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -90,13 +90,17 @@ describe('Permission list', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
+        const permission = await generator.createPermission({
+            scope: 'global',
+            action: 'action',
+            object: 'object',
+        });
         await generator.createPermission({ scope: 'global', action: 'action2', object: 'object2' });
 
         const res = await request({
             path: '/permissions?query=global:action:object',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -118,7 +122,7 @@ describe('Permission list', () => {
         const res = await request({
             path: '/permissions?query=test',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

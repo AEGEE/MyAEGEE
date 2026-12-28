@@ -30,13 +30,14 @@ describe('Authentication required', () => {
         await fs.promises.rm(config.media_dir, { recursive: true, force: true });
     });
 
-    const send = (op, fixtures) => request({
-        method: op.method,
-        path: table.paths[op.operationId](fixtures),
-        headers: { 'X-Auth-Token': 'foobar' },
-        body: table.bodies[op.operationId],
-        files: table.files[op.operationId]
-    });
+    const send = (op, fixtures) =>
+        request({
+            method: op.method,
+            path: table.paths[op.operationId](fixtures),
+            headers: { 'X-Auth-Token': 'foobar' },
+            body: table.bodies[op.operationId],
+            files: table.files[op.operationId],
+        });
 
     test('every authenticated operation has a row in route-table.js', () => {
         expect(operations.map((op) => op.operationId).filter((id) => !table.paths[id])).toEqual([]);

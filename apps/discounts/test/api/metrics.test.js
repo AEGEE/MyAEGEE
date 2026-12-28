@@ -21,8 +21,8 @@ describe('Metrics requests', () => {
             name: 'Travel',
             discounts: [
                 generator.generateDiscount({ name: 'Partner 1' }),
-                generator.generateDiscount({ name: 'Partner 2' })
-            ]
+                generator.generateDiscount({ name: 'Partner 2' }),
+            ],
         });
 
         const integration = await generator.createIntegration({ name: 'Flixbus' });
@@ -32,7 +32,7 @@ describe('Metrics requests', () => {
         const res = await request({
             path: '/metrics',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);
@@ -40,24 +40,30 @@ describe('Metrics requests', () => {
         expect(res.body).toContain('discounts_categories_total 1');
         expect(res.body).toContain('discounts_integrations_total 1');
         expect(res.body).toContain('discounts_partners_total{category_name="Travel"} 2');
-        expect(res.body).toMatch(/discounts_codes_total\{[^\n]*claimed="false"[^\n]*integration_name="Flixbus"[^\n]*\} 1/);
-        expect(res.body).toMatch(/discounts_codes_total\{[^\n]*claimed="true"[^\n]*integration_name="Flixbus"[^\n]*\} 1/);
+        expect(res.body).toMatch(
+            /discounts_codes_total\{[^\n]*claimed="false"[^\n]*integration_name="Flixbus"[^\n]*\} 1/,
+        );
+        expect(res.body).toMatch(
+            /discounts_codes_total\{[^\n]*claimed="true"[^\n]*integration_name="Flixbus"[^\n]*\} 1/,
+        );
     });
 
     test('should return data correctly on /metrics/requests', async () => {
         await request({
             path: '/healthcheck',
-            method: 'GET'
+            method: 'GET',
         });
 
         const res = await request({
             path: '/metrics/requests',
             method: 'GET',
-            responseType: 'text'
+            responseType: 'text',
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.headers['content-type']).toContain('text/plain');
-        expect(res.body).toMatch(/discounts_requests_total\{(?=[^}]*path="\/healthcheck")(?=[^}]*status="200")[^}]*\} 1/);
+        expect(res.body).toMatch(
+            /discounts_requests_total\{(?=[^}]*path="\/healthcheck")(?=[^}]*status="200")[^}]*\} 1/,
+        );
     });
 });

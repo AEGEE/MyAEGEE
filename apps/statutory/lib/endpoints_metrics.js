@@ -1,15 +1,12 @@
 const onFinished = require('on-finished');
-const {
-    Counter,
-    Registry
-} = require('prom-client');
+const { Counter, Registry } = require('prom-client');
 
 const endpointsRegistry = new Registry();
 const responseCounter = new Counter({
     name: 'statutory_requests_total',
     help: 'Amount of total HTTP requests',
     labelNames: ['status', 'path', 'method'],
-    registers: [endpointsRegistry]
+    registers: [endpointsRegistry],
 });
 
 // Express only exposes the URL part a router matched (req.baseUrl, e.g. /bodies/42),
@@ -35,7 +32,7 @@ exports.addEndpointMetrics = async (req, res, next) => {
         const labelsObject = {
             status: res.statusCode,
             path: getPathLabel(req),
-            method: req.method
+            method: req.method,
         };
 
         responseCounter.inc(labelsObject);

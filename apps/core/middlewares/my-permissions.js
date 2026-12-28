@@ -1,8 +1,4 @@
-const {
-    Permission,
-    CircleMembership,
-    Circle
-} = require('../models');
+const { Permission, CircleMembership, Circle } = require('../models');
 const { Sequelize } = require('../lib/sequelize');
 const helpers = require('../lib/helpers');
 const errors = require('../lib/errors');
@@ -11,7 +7,7 @@ const constants = require('../lib/constants');
 exports.getMyPermissions = async (req, res) => {
     return res.json({
         success: true,
-        data: req.permissions.permissions
+        data: req.permissions.permissions,
     });
 };
 
@@ -23,7 +19,7 @@ exports.getMyCirclesWithPermission = async (req, res) => {
     }
 
     const permission = await Permission.findOne({
-        where: { scope: 'local', action, object }
+        where: { scope: 'local', action, object },
     });
 
     if (!permission) {
@@ -37,27 +33,29 @@ exports.getMyCirclesWithPermission = async (req, res) => {
     // can be counted and cut into pages by circle.
     const memberships = await CircleMembership.findAll({
         where: { user_id: req.user.id, circle_id: { [Sequelize.Op.in]: circleIds } },
-        attributes: ['circle_id']
+        attributes: ['circle_id'],
     });
 
     const result = await Circle.findAndCountAll({
         where: {
             id: { [Sequelize.Op.in]: memberships.map((membership) => membership.circle_id) },
-            ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.CIRCLE)
+            ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.CIRCLE),
         },
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, Circle),
-        include: [{
-            model: CircleMembership,
-            where: { user_id: req.user.id },
-            required: false,
-            separate: true
-        }]
+        include: [
+            {
+                model: CircleMembership,
+                where: { user_id: req.user.id },
+                required: false,
+                separate: true,
+            },
+        ],
     });
 
     return res.json({
         success: true,
         data: result.rows,
-        meta: { count: result.count }
+        meta: { count: result.count },
     });
 };

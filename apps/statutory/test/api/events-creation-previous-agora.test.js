@@ -23,14 +23,14 @@ describe('Events previous_agora_id setting', () => {
 
     test('should succeed if event.type is not Agora', async () => {
         const event = generator.generateEvent({
-            type: 'epm'
+            type: 'epm',
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'bla' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -45,18 +45,18 @@ describe('Events previous_agora_id setting', () => {
         await generator.createEvent({
             id: 1,
             type: 'agora',
-            status: 'published'
+            status: 'published',
         });
 
         const event = generator.generateEvent({
-            type: 'agora'
+            type: 'agora',
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'bla' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -71,18 +71,18 @@ describe('Events previous_agora_id setting', () => {
         await generator.createEvent({
             id: 1,
             type: 'agora',
-            status: 'draft'
+            status: 'draft',
         });
 
         const event = generator.generateEvent({
-            type: 'agora'
+            type: 'agora',
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'bla' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -95,14 +95,14 @@ describe('Events previous_agora_id setting', () => {
 
     test('should set previous_agora_id as null if no previous Agora', async () => {
         const event = generator.generateEvent({
-            type: 'agora'
+            type: 'agora',
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'bla' },
             method: 'POST',
-            body: event
+            body: event,
         });
 
         expect(res.statusCode).toEqual(200);

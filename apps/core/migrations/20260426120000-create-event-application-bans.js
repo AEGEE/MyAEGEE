@@ -5,58 +5,58 @@ module.exports = {
                 allowNull: false,
                 autoIncrement: true,
                 primaryKey: true,
-                type: Sequelize.INTEGER
+                type: Sequelize.INTEGER,
             },
             user_id: {
                 allowNull: false,
                 type: Sequelize.INTEGER,
                 references: {
                     model: 'users',
-                    key: 'id'
+                    key: 'id',
                 },
-                onDelete: 'CASCADE'
+                onDelete: 'CASCADE',
             },
             banned_by_user_id: {
                 allowNull: false,
                 type: Sequelize.INTEGER,
                 references: {
                     model: 'users',
-                    key: 'id'
+                    key: 'id',
                 },
-                onDelete: 'RESTRICT'
+                onDelete: 'RESTRICT',
             },
             ban_until: {
                 allowNull: false,
-                type: Sequelize.DATE
+                type: Sequelize.DATE,
             },
             lifted_by_user_id: {
                 allowNull: true,
                 type: Sequelize.INTEGER,
                 references: {
                     model: 'users',
-                    key: 'id'
+                    key: 'id',
                 },
-                onDelete: 'SET NULL'
+                onDelete: 'SET NULL',
             },
             lifted_at: {
                 allowNull: true,
-                type: Sequelize.DATE
+                type: Sequelize.DATE,
             },
             created_at: {
                 allowNull: false,
-                type: Sequelize.DATE
+                type: Sequelize.DATE,
             },
             updated_at: {
                 allowNull: false,
-                type: Sequelize.DATE
-            }
+                type: Sequelize.DATE,
+            },
         });
 
         await queryInterface.addIndex('event_application_bans', ['user_id'], {
             name: 'event_application_bans_one_open_ban_per_user',
             unique: true,
-            where: { lifted_at: null }
+            where: { lifted_at: null },
         });
     },
-    down: (queryInterface) => queryInterface.dropTable('event_application_bans')
+    down: (queryInterface) => queryInterface.dropTable('event_application_bans'),
 };

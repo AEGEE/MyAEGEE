@@ -15,7 +15,8 @@ const makeResponse = () => {
     return res;
 };
 
-const validationErrorItem = (message, path) => new Sequelize.ValidationErrorItem(message, 'Validation error', path);
+const validationErrorItem = (message, path) =>
+    new Sequelize.ValidationErrorItem(message, 'Validation error', path);
 
 describe('Errors', () => {
     describe('BadRequestError', () => {
@@ -44,7 +45,7 @@ describe('Errors', () => {
             const err = new Sequelize.ValidationError('Validation error', [
                 validationErrorItem('First name should be set.', 'first_name'),
                 validationErrorItem('First name is too short.', 'first_name'),
-                validationErrorItem('Email is not valid.', 'email')
+                validationErrorItem('Email is not valid.', 'email'),
             ]);
 
             errors.makeError(res, 422, err);
@@ -54,15 +55,15 @@ describe('Errors', () => {
                 success: false,
                 errors: {
                     first_name: ['First name should be set.', 'First name is too short.'],
-                    email: ['Email is not valid.']
-                }
+                    email: ['Email is not valid.'],
+                },
             });
         });
 
         test('should answer with the messages of a unique constraint error, per field', () => {
             const res = makeResponse();
             const err = new Sequelize.UniqueConstraintError({
-                errors: [validationErrorItem('email must be unique', 'email')]
+                errors: [validationErrorItem('email must be unique', 'email')],
             });
 
             errors.makeError(res, 422, err);
@@ -70,7 +71,7 @@ describe('Errors', () => {
             expect(res.statusCode).toEqual(422);
             expect(res.body).toEqual({
                 success: false,
-                errors: { email: ['email must be unique'] }
+                errors: { email: ['email must be unique'] },
             });
         });
 
@@ -82,7 +83,7 @@ describe('Errors', () => {
             expect(res.statusCode).toEqual(422);
             expect(res.body).toEqual({
                 success: false,
-                errors: { user_id: ['User is not a member.'] }
+                errors: { user_id: ['User is not a member.'] },
             });
         });
 
@@ -103,7 +104,7 @@ describe('Errors', () => {
             ['makeForbiddenError', 403],
             ['makeNotFoundError', 404],
             ['makeConflictError', 409],
-            ['makeValidationError', 422]
+            ['makeValidationError', 422],
         ])('%s should answer %i with the given error', (helper, statusCode) => {
             const res = makeResponse();
 
@@ -119,7 +120,10 @@ describe('Errors', () => {
             errors.makeInternalError(res, new Error('relation "users" does not exist'));
 
             expect(res.statusCode).toEqual(500);
-            expect(res.body).toEqual({ success: false, message: 'Something went wrong on the server.' });
+            expect(res.body).toEqual({
+                success: false,
+                message: 'Something went wrong on the server.',
+            });
         });
 
         test('makeBusyError should answer 503 and ask to try again', () => {
@@ -130,7 +134,8 @@ describe('Errors', () => {
             expect(res.statusCode).toEqual(503);
             expect(res.body).toEqual({
                 success: false,
-                message: 'Another request for the same data is being processed. Please try again in a moment.'
+                message:
+                    'Another request for the same data is being processed. Please try again in a moment.',
             });
         });
     });

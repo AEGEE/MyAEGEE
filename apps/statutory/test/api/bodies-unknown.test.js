@@ -26,7 +26,7 @@ describe('Bodies that do not exist', () => {
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
             application_period_ends: moment().add(1, 'week').toDate(),
-            applications: []
+            applications: [],
         });
     });
 
@@ -42,39 +42,45 @@ describe('Bodies that do not exist', () => {
         expect(res.body).not.toHaveProperty('data');
     };
 
-    test.each(['1337', 'abc'])('should return 404 for the participants limit of body %s', async (bodyId) => {
-        const res = await request({
-            path: '/limits/agora/' + bodyId,
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+    test.each(['1337', 'abc'])(
+        'should return 404 for the participants limit of body %s',
+        async (bodyId) => {
+            const res = await request({
+                path: '/limits/agora/' + bodyId,
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
-        expectBodyNotFound(res);
-    });
+            expectBodyNotFound(res);
+        },
+    );
 
     test('should return 404 when setting the board view of the body', async () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/boardview/1337',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: []
+            body: [],
         });
 
         expectBodyNotFound(res);
     });
 
     test('should return 404 when setting the participant type of an application of the body', async () => {
-        const application = await generator.createApplication({
-            user_id: 1337,
-            participant_type: null,
-            participant_order: null
-        }, event);
+        const application = await generator.createApplication(
+            {
+                user_id: 1337,
+                participant_type: null,
+                participant_order: null,
+            },
+            event,
+        );
 
         const res = await request({
             path: '/events/' + event.id + '/applications/' + application.id + '/board',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { participant_type: 'visitor', participant_order: 1 }
+            body: { participant_type: 'visitor', participant_order: 1 },
         });
 
         expectBodyNotFound(res);
@@ -88,7 +94,7 @@ describe('Bodies that do not exist', () => {
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({})
+            body: generator.generateMembersList({}),
         });
 
         expectBodyNotFound(res);
@@ -100,7 +106,7 @@ describe('Bodies that do not exist', () => {
             path: '/events/' + event.id + '/applications',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateApplication({ body_id: regularUser.bodies[0].id }, event)
+            body: generator.generateApplication({ body_id: regularUser.bodies[0].id }, event),
         });
 
         expectBodyNotFound(res);

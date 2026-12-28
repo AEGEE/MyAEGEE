@@ -13,7 +13,7 @@ const {
     Plenary,
     Attendance,
     QuestionLine,
-    Question
+    Question,
 } = require('../../models');
 
 const notSet = (field) => typeof field === 'undefined';
@@ -30,7 +30,7 @@ const visaFields = [
     'visa_street_and_house',
     'visa_postal_code',
     'visa_city',
-    'visa_country'
+    'visa_country',
 ];
 
 // IDs and orders are never random. A random value can collide with another generated
@@ -52,19 +52,57 @@ const nextParticipantOrder = makeCounter(1000);
 
 exports.generateEvent = (options = {}) => {
     if (notSet(options.name)) options.name = faker.lorem.sentence();
-    if (notSet(options.url)) options.url = options.name.toLowerCase().replace(/ /g, '-').replace(/[^a-zA-Z0-9-]/g, '');
+    if (notSet(options.url))
+        options.url = options.name
+            .toLowerCase()
+            .replace(/ /g, '-')
+            .replace(/[^a-zA-Z0-9-]/g, '');
     if (notSet(options.description)) options.description = faker.lorem.paragraph();
-    if (notSet(options.application_period_starts)) options.application_period_starts = faker.date.future();
-    if (notSet(options.application_period_ends)) options.application_period_ends = faker.date.future({ refDate: options.application_period_starts });
-    if (notSet(options.board_approve_deadline)) options.board_approve_deadline = faker.date.future({ refDate: options.application_period_ends });
-    if (notSet(options.participants_list_publish_deadline)) options.participants_list_publish_deadline = faker.date.future({ refDate: options.board_approve_deadline });
-    if (notSet(options.memberslist_submission_deadline)) options.memberslist_submission_deadline = faker.date.future({ refDate: options.participants_list_publish_deadline });
-    if (notSet(options.draft_proposal_deadline)) options.draft_proposal_deadline = faker.date.between({ from: options.application_period_starts, to: options.memberslist_submission_deadline });
-    if (notSet(options.final_proposal_deadline)) options.final_proposal_deadline = faker.date.between({ from: options.draft_proposal_deadline, to: options.memberslist_submission_deadline });
-    if (notSet(options.candidature_deadline)) options.candidature_deadline = faker.date.between({ from: options.application_period_starts, to: options.memberslist_submission_deadline });
-    if (notSet(options.booklet_publication_deadline)) options.booklet_publication_deadline = faker.date.between({ from: options.application_period_starts, to: options.memberslist_submission_deadline });
-    if (notSet(options.updated_booklet_publication_deadline)) options.updated_booklet_publication_deadline = faker.date.between({ from: options.booklet_publication_deadline, to: options.memberslist_submission_deadline });
-    if (notSet(options.starts)) options.starts = faker.date.future({ refDate: options.memberslist_submission_deadline });
+    if (notSet(options.application_period_starts))
+        options.application_period_starts = faker.date.future();
+    if (notSet(options.application_period_ends))
+        options.application_period_ends = faker.date.future({
+            refDate: options.application_period_starts,
+        });
+    if (notSet(options.board_approve_deadline))
+        options.board_approve_deadline = faker.date.future({
+            refDate: options.application_period_ends,
+        });
+    if (notSet(options.participants_list_publish_deadline))
+        options.participants_list_publish_deadline = faker.date.future({
+            refDate: options.board_approve_deadline,
+        });
+    if (notSet(options.memberslist_submission_deadline))
+        options.memberslist_submission_deadline = faker.date.future({
+            refDate: options.participants_list_publish_deadline,
+        });
+    if (notSet(options.draft_proposal_deadline))
+        options.draft_proposal_deadline = faker.date.between({
+            from: options.application_period_starts,
+            to: options.memberslist_submission_deadline,
+        });
+    if (notSet(options.final_proposal_deadline))
+        options.final_proposal_deadline = faker.date.between({
+            from: options.draft_proposal_deadline,
+            to: options.memberslist_submission_deadline,
+        });
+    if (notSet(options.candidature_deadline))
+        options.candidature_deadline = faker.date.between({
+            from: options.application_period_starts,
+            to: options.memberslist_submission_deadline,
+        });
+    if (notSet(options.booklet_publication_deadline))
+        options.booklet_publication_deadline = faker.date.between({
+            from: options.application_period_starts,
+            to: options.memberslist_submission_deadline,
+        });
+    if (notSet(options.updated_booklet_publication_deadline))
+        options.updated_booklet_publication_deadline = faker.date.between({
+            from: options.booklet_publication_deadline,
+            to: options.memberslist_submission_deadline,
+        });
+    if (notSet(options.starts))
+        options.starts = faker.date.future({ refDate: options.memberslist_submission_deadline });
     if (notSet(options.ends)) options.ends = faker.date.future({ refDate: options.starts });
     if (notSet(options.fee)) options.fee = faker.number.int({ min: 0, max: 100 });
     if (notSet(options.body_id)) options.body_id = nextBodyId();
@@ -74,7 +112,9 @@ exports.generateEvent = (options = {}) => {
 
     if (notSet(options.questions)) {
         const questionsCount = faker.number.int({ min: 1, max: 6 });
-        options.questions = Array.from({ length: questionsCount }, () => exports.generateQuestionForEvent());
+        options.questions = Array.from({ length: questionsCount }, () =>
+            exports.generateQuestionForEvent(),
+        );
     }
 
     if (notSet(options.applications)) {
@@ -97,7 +137,13 @@ exports.generateApplication = (options = {}, event = null) => {
     if (notSet(options.user_id)) options.user_id = nextUserId();
     if (notSet(options.body_id)) options.body_id = nextBodyId();
     if (notSet(options.board_comment)) options.board_comment = faker.lorem.paragraph();
-    if (notSet(options.participant_type)) options.participant_type = faker.helpers.arrayElement(['delegate', 'visitor', 'observer', 'envoy']);
+    if (notSet(options.participant_type))
+        options.participant_type = faker.helpers.arrayElement([
+            'delegate',
+            'visitor',
+            'observer',
+            'envoy',
+        ]);
     if (notSet(options.participant_order)) options.participant_order = nextParticipantOrder();
 
     // fields taken from application
@@ -114,7 +160,8 @@ exports.generateApplication = (options = {}, event = null) => {
     }
 
     if (notSet(options.meals)) options.meals = faker.helpers.arrayElement(['Vegetarian', 'Vegan']);
-    if (notSet(options.number_of_events_visited)) options.number_of_events_visited = faker.number.int({ min: 0, max: 100 });
+    if (notSet(options.number_of_events_visited))
+        options.number_of_events_visited = faker.number.int({ min: 0, max: 100 });
 
     if (notSet(options.answers)) {
         const answersCount = event ? event.questions.length : faker.number.int({ min: 1, max: 6 });
@@ -134,7 +181,9 @@ exports.generateMembersList = (options = {}, event = null) => {
     if (notSet(options.body_id)) options.body_id = nextBodyId();
     if (notSet(options.members)) {
         const membersCount = faker.number.int({ min: 1, max: 6 });
-        options.members = Array.from({ length: membersCount }, () => exports.generateMembersListMember());
+        options.members = Array.from({ length: membersCount }, () =>
+            exports.generateMembersListMember(),
+        );
     }
 
     if (event && event.id) {
@@ -159,7 +208,8 @@ exports.generatePaxLimit = (options = {}) => {
     if (notSet(options.visitor)) options.visitor = faker.number.int(100);
     if (notSet(options.observer)) options.observer = faker.number.int(100);
     if (notSet(options.envoy)) options.envoy = faker.number.int(100);
-    if (notSet(options.event_type)) options.event_type = faker.helpers.arrayElement(['agora', 'epm']);
+    if (notSet(options.event_type))
+        options.event_type = faker.helpers.arrayElement(['agora', 'epm']);
 
     return options;
 };
@@ -170,7 +220,8 @@ exports.generatePosition = (options = {}, event = null) => {
     if (notSet(options.starts)) options.starts = faker.date.past();
     if (notSet(options.ends)) options.ends = faker.date.future();
     if (notSet(options.deleted)) options.deleted = false;
-    if (notSet(options.start_term)) options.start_term = faker.date.future({ refDate: options.ends });
+    if (notSet(options.start_term))
+        options.start_term = faker.date.future({ refDate: options.ends });
     if (notSet(options.end_term)) options.end_term = faker.lorem.sentence();
 
     if (event && event.id) {
@@ -186,22 +237,24 @@ exports.generateCandidate = (options = {}, position) => {
     if (notSet(options.body_id)) options.body_id = nextBodyId();
     if (notSet(options.first_name)) options.first_name = faker.lorem.sentence();
     if (notSet(options.last_name)) options.last_name = faker.lorem.sentence();
-    if (notSet(options.date_of_birth)) options.date_of_birth = moment(faker.date.past()).format('YYYY-MM-DD');
+    if (notSet(options.date_of_birth))
+        options.date_of_birth = moment(faker.date.past()).format('YYYY-MM-DD');
     if (notSet(options.nationality)) options.nationality = faker.lorem.sentence();
     if (notSet(options.studies)) options.studies = faker.lorem.sentence();
     if (notSet(options.body_name)) options.body_name = faker.lorem.sentence();
     if (notSet(options.languages)) {
-        options.languages = Array.from(
-            { length: faker.number.int({ min: 1, max: 5 }) },
-            () => faker.lorem.sentence()
+        options.languages = Array.from({ length: faker.number.int({ min: 1, max: 5 }) }, () =>
+            faker.lorem.sentence(),
         );
     }
-    if (notSet(options.member_since)) options.member_since = moment(faker.date.past()).format('YYYY-MM-DD');
+    if (notSet(options.member_since))
+        options.member_since = moment(faker.date.past()).format('YYYY-MM-DD');
     if (notSet(options.european_experience)) options.european_experience = faker.lorem.paragraph();
     if (notSet(options.local_experience)) options.local_experience = faker.lorem.paragraph();
     if (notSet(options.attended_agorae)) options.attended_agorae = faker.lorem.paragraph();
     if (notSet(options.attended_epm)) options.attended_epm = faker.lorem.paragraph();
-    if (notSet(options.attended_conferences)) options.attended_conferences = faker.lorem.paragraph();
+    if (notSet(options.attended_conferences))
+        options.attended_conferences = faker.lorem.paragraph();
     if (notSet(options.related_experience)) options.related_experience = faker.lorem.paragraph();
     if (notSet(options.external_experience)) options.external_experience = faker.lorem.paragraph();
     if (notSet(options.motivation)) options.motivation = faker.lorem.paragraph();
@@ -291,7 +344,9 @@ exports.createAttendance = (options = {}, attendance = null) => {
 };
 
 exports.createQuestionLine = (options = {}, event = null) => {
-    return QuestionLine.create(exports.generateQuestionLine(options, event), { include: [Question] });
+    return QuestionLine.create(exports.generateQuestionLine(options, event), {
+        include: [Question],
+    });
 };
 
 exports.createQuestion = (options = {}, questionLine = null) => {

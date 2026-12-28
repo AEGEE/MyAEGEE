@@ -4,7 +4,7 @@ const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
 const mock = require('../scripts/mock-core-registry');
 const generator = require('../scripts/generator');
-const { VotesPerAntenna, } = require('../../models');
+const { VotesPerAntenna } = require('../../models');
 const regularUser = require('../assets/core-valid.json').data;
 
 describe('Votes per antenna calculation', () => {
@@ -27,7 +27,7 @@ describe('Votes per antenna calculation', () => {
         { members: 1000, votes: 14 },
         { members: 1100, votes: 14 },
         { members: 1200, votes: 15 },
-        { members: 1450, votes: 16 }
+        { members: 1450, votes: 16 },
     ];
 
     beforeAll(async () => {
@@ -54,21 +54,20 @@ describe('Votes per antenna calculation', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate()
+                application_period_ends: moment().add(1, 'week').toDate(),
             });
             const memberslist = generator.generateMembersList({
                 body_id: regularUser.bodies[0].id,
-                members: Array.from(
-                    { length: amount.members },
-                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-                )
+                members: Array.from({ length: amount.members }, (value, index) =>
+                    generator.generateMembersListMember({ user_id: index + 1 }),
+                ),
             });
 
             const res = await request({
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: memberslist
+                body: memberslist,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -90,22 +89,22 @@ describe('Votes per antenna calculation', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate()
+                application_period_ends: moment().add(1, 'week').toDate(),
             });
 
             const memberslist = generator.generateMembersList({
                 body_id: regularUser.bodies[0].id,
                 members: Array.from(
                     { length: 175 }, // in theory, 5 votes
-                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-                )
+                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
+                ),
             });
 
             const res = await request({
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: memberslist
+                body: memberslist,
             });
 
             expect(res.statusCode).toEqual(200);
@@ -126,21 +125,20 @@ describe('Votes per antenna calculation', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate()
+            application_period_ends: moment().add(1, 'week').toDate(),
         });
         let memberslist = generator.generateMembersList({
             body_id: regularUser.bodies[0].id,
-            members: Array.from(
-                { length: 175 },
-                (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-            )
+            members: Array.from({ length: 175 }, (value, index) =>
+                generator.generateMembersListMember({ user_id: index + 1 }),
+            ),
         });
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: memberslist
+            body: memberslist,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -158,8 +156,8 @@ describe('Votes per antenna calculation', () => {
             body_id: regularUser.bodies[0].id,
             members: Array.from(
                 { length: 30 }, // in theory, 2 votes
-                (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
-            )
+                (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
+            ),
         });
 
         // to recalculate votes amount for antenna
@@ -167,7 +165,7 @@ describe('Votes per antenna calculation', () => {
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: memberslist
+            body: memberslist,
         });
 
         expect(secondRes.statusCode).toEqual(200);
@@ -188,34 +186,58 @@ describe('Votes per antenna calculation', () => {
         // members on there is one more vote for every 250 members, counted here from 950: the
         // fifteenth vote comes with member 1200.
         test.each([
-            [1, 1], [20, 1],
-            [21, 2], [50, 2],
-            [51, 3], [100, 3],
-            [101, 4], [150, 4],
-            [151, 5], [200, 5],
-            [201, 6], [250, 6],
-            [251, 7], [350, 7],
-            [351, 8], [450, 8],
-            [451, 9], [550, 9],
-            [551, 10], [650, 10],
-            [651, 11], [750, 11],
-            [751, 12], [850, 12],
-            [851, 13], [950, 13],
-            [951, 14], [1199, 14],
-            [1200, 15], [1449, 15],
-            [1450, 16]
+            [1, 1],
+            [20, 1],
+            [21, 2],
+            [50, 2],
+            [51, 3],
+            [100, 3],
+            [101, 4],
+            [150, 4],
+            [151, 5],
+            [200, 5],
+            [201, 6],
+            [250, 6],
+            [251, 7],
+            [350, 7],
+            [351, 8],
+            [450, 8],
+            [451, 9],
+            [550, 9],
+            [551, 10],
+            [650, 10],
+            [651, 11],
+            [750, 11],
+            [751, 12],
+            [850, 12],
+            [851, 13],
+            [950, 13],
+            [951, 14],
+            [1199, 14],
+            [1200, 15],
+            [1449, 15],
+            [1450, 16],
         ])('gives an antenna with %i members %i votes', async (members, votes) => {
             const body = { id: regularUser.bodies[0].id, type: 'antenna' };
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            await generator.createMembersList({
-                body_id: body.id,
-                members: Array.from({ length: members }, () => ({ first_name: 'First', last_name: 'Last', fee: 10 }))
-            }, event);
+            await generator.createMembersList(
+                {
+                    body_id: body.id,
+                    members: Array.from({ length: members }, () => ({
+                        first_name: 'First',
+                        last_name: 'Last',
+                        fee: 10,
+                    })),
+                },
+                event,
+            );
 
             await VotesPerAntenna.recalculateVotesForAntenna(body, event);
 
             const votesInDatabase = await VotesPerAntenna.findAll();
-            expect(votesInDatabase.map((row) => [row.event_id, row.body_id, row.votes])).toEqual([[event.id, body.id, votes]]);
+            expect(votesInDatabase.map((row) => [row.event_id, row.body_id, row.votes])).toEqual([
+                [event.id, body.id, votes],
+            ]);
         });
 
         test('gives an antenna without a members list for this Agora no votes', async () => {
@@ -227,7 +249,9 @@ describe('Votes per antenna calculation', () => {
             await VotesPerAntenna.recalculateVotesForAntenna(body, event);
 
             const votesInDatabase = await VotesPerAntenna.findAll();
-            expect(votesInDatabase.map((row) => [row.event_id, row.body_id, row.votes])).toEqual([[event.id, body.id, 0]]);
+            expect(votesInDatabase.map((row) => [row.event_id, row.body_id, row.votes])).toEqual([
+                [event.id, body.id, 0],
+            ]);
         });
     });
 });

@@ -11,15 +11,19 @@ const config = require('../config');
 const uploadFolderName = `${config.media_dir}/headimages`;
 const allowedExtensions = ['.png', '.jpg', '.jpeg'];
 
-const storage = multer.diskStorage({ // multers disk storage settings
+const storage = multer.diskStorage({
+    // multers disk storage settings
     destination(req, file, cb) {
         cb(null, uploadFolderName);
     },
 
     // Filename is 4 character random string and the current datetime to avoid collisions
     filename(req, file, cb) {
-        const prefix = Math.random().toString(36).replace(/[^a-z]+/g, '').substr(0, 4);
-        const date = (new Date()).getTime();
+        const prefix = Math.random()
+            .toString(36)
+            .replace(/[^a-z]+/g, '')
+            .substr(0, 4);
+        const date = new Date().getTime();
         const extension = path.extname(file.originalname);
 
         cb(null, `${prefix}-${date}${extension}`);
@@ -92,16 +96,22 @@ exports.uploadImage = async (req, res) => {
     const type = await fileTypeFromFile(req.file.path);
 
     // file-type reports every JPEG as 'jpg', so compare '.jpeg' uploads as '.jpg'.
-    const originalExtension = path.extname(req.file.originalname).toLowerCase().replace(/^\.jpeg$/, '.jpg');
-    const determinedExtension = (type && type.ext ? `.${type.ext}` : 'unknown');
+    const originalExtension = path
+        .extname(req.file.originalname)
+        .toLowerCase()
+        .replace(/^\.jpeg$/, '.jpg');
+    const determinedExtension = type && type.ext ? `.${type.ext}` : 'unknown';
 
-    if (originalExtension !== determinedExtension || !allowedExtensions.includes(determinedExtension)) {
+    if (
+        originalExtension !== determinedExtension ||
+        !allowedExtensions.includes(determinedExtension)
+    ) {
         await removeFile(req.file.path);
         return errors.makeValidationError(res, 'Malformed file content.');
     }
 
     await req.event.update({
-        image: req.file.filename
+        image: req.file.filename,
     });
 
     // Remove old file

@@ -29,7 +29,7 @@ describe('Body payments deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments/2147483647',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -51,7 +51,7 @@ describe('Body payments deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -75,7 +75,7 @@ describe('Body payments deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -91,7 +91,11 @@ describe('Body payments deleting', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'delete', object: 'payment' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'delete',
+            object: 'payment',
+        });
 
         const body = await generator.createBody();
         const otherUser = await generator.createUser();
@@ -106,7 +110,7 @@ describe('Body payments deleting', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

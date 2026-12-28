@@ -11,7 +11,7 @@ const bugsnagClient = Bugsnag.start({
     hostname: config.host,
     releaseStage: process.env.NODE_ENV,
     // Never report errors from end-to-end test runs.
-    ...(process.env.NODE_ENV === 'e2e' && { enabledReleaseStages: [] })
+    ...(process.env.NODE_ENV === 'e2e' && { enabledReleaseStages: [] }),
 });
 
 module.exports = bugsnagClient;

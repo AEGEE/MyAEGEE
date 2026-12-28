@@ -37,7 +37,7 @@ describe('HTTP client', () => {
             method: 'POST',
             headers: { 'Content-Type': 'application/vnd.test+json' },
             body: { value: 1 },
-            fullResponse: true
+            fullResponse: true,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -49,7 +49,7 @@ describe('HTTP client', () => {
         ['a single value', { a: 1 }, '/query?a=1'],
         ['a list', { a: [1, 2] }, '/query?a=1&a=2'],
         ['an object', { a: { b: 1, c: 'x' } }, '/query?a%5Bb%5D=1&a%5Bc%5D=x'],
-        ['several keys', { a: 1, b: 'two' }, '/query?a=1&b=two']
+        ['several keys', { a: 1, b: 'two' }, '/query?a=1&b=two'],
     ])('should add %s to the query string', async (description, qs, path) => {
         nock(HOST).get(path).reply(200, { success: true });
 

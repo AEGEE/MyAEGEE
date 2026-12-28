@@ -2,181 +2,1090 @@
 // Circle permissions are referenced by their `scope:action:object` key.
 
 const PERMISSIONS = [
-    { scope: 'global', action: 'access', object: 'admin', description: 'Seeing things regular users should not be able to see, for admins only.' },
-    { scope: 'global', action: 'apply', object: 'agora', description: 'Apply to Agora/edit your application regardless if the deadline was passed or not.' },
-    { scope: 'global', action: 'approve_members', object: 'agora', description: 'Set pax type/order and board comment for Agora applications for all bodies.' },
-    { scope: 'local', action: 'approve_members', object: 'agora', description: 'Set pax type/order and board comment for Agora applications.' },
-    { scope: 'global', action: 'edit_memberslist_between_deadlines', object: 'agora', description: 'Edit memberslists between submission and edit deadlines for Agora.' },
-    { scope: 'global', action: 'manage_applications', object: 'agora', description: 'Manage Agora applications.' },
-    { scope: 'global', action: 'manage_candidates', object: 'agora', description: 'Manage positions and candidatures for Agora' },
-    { scope: 'global', action: 'manage_event', object: 'agora', description: 'Creating, updating and deleting Agorae. Should be assigned to Chair and to Superadmins.' },
-    { scope: 'global', action: 'manage_incoming', object: 'agora', description: 'Manage incoming info for Agora applications' },
-    { scope: 'global', action: 'manage_juridical', object: 'agora', description: 'See JC list and change \'registered\' and \'departed\' attributes only.' },
-    { scope: 'global', action: 'manage_memberslist', object: 'agora', description: 'Upload, edit and view memberslists for Agora for all bodies.' },
-    { scope: 'local', action: 'manage_memberslist', object: 'agora', description: 'Upload, edit and view memberslists for Agora for your local.' },
-    { scope: 'global', action: 'manage_plenaries', object: 'agora', description: 'Create, edit and see plenaries for Agora' },
-    { scope: 'global', action: 'manage_question_lines', object: 'agora', description: 'Manage question lines and edit/delete questions for Agora' },
-    { scope: 'global', action: 'see_memberslists', object: 'agora', description: 'See all memberslists for Agora' },
-    { scope: 'global', action: 'see_memberslists_without_fee', object: 'agora', description: 'See all memberslists without fee for Agora' },
-    { scope: 'global', action: 'see_missing_memberslists', object: 'agora', description: 'See all missing memberslists for Agora' },
-    { scope: 'global', action: 'see_question_lines', object: 'agora', description: 'This permission allows people to see the question lines of Agorae.' },
-    { scope: 'global', action: 'set_memberslists_fee_paid', object: 'agora', description: 'This permission is to allow setting paid membership fee before the Agora' },
-    { scope: 'global', action: 'update_memberslist_status', object: 'agora', description: 'Update the is_on_memberslist status for applications for Agora. Should be assigned to Network Director.' },
-    { scope: 'global', action: 'use_massmailer', object: 'agora', description: 'Use massmailer for Agora.' },
-    { scope: 'global', action: 'manage_network', object: 'agora_attendance', description: 'Set the fulfilment of the `agora attendance` Antenna Criterion' },
-    { scope: 'global', action: 'administer', object: 'alastair', description: 'Have full access to all alastair functions, including editing ingredients, other peoples recipes, etc' },
-    { scope: 'global', action: 'use', object: 'alastair', description: 'Being able to use alastair to do menu planning' },
-    { scope: 'global', action: 'manage_network', object: 'antenna_criteria', description: 'Manage the Antenna Criteria fulfilment of Locals' },
+    {
+        scope: 'global',
+        action: 'access',
+        object: 'admin',
+        description: 'Seeing things regular users should not be able to see, for admins only.',
+    },
+    {
+        scope: 'global',
+        action: 'apply',
+        object: 'agora',
+        description:
+            'Apply to Agora/edit your application regardless if the deadline was passed or not.',
+    },
+    {
+        scope: 'global',
+        action: 'approve_members',
+        object: 'agora',
+        description: 'Set pax type/order and board comment for Agora applications for all bodies.',
+    },
+    {
+        scope: 'local',
+        action: 'approve_members',
+        object: 'agora',
+        description: 'Set pax type/order and board comment for Agora applications.',
+    },
+    {
+        scope: 'global',
+        action: 'edit_memberslist_between_deadlines',
+        object: 'agora',
+        description: 'Edit memberslists between submission and edit deadlines for Agora.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_applications',
+        object: 'agora',
+        description: 'Manage Agora applications.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_candidates',
+        object: 'agora',
+        description: 'Manage positions and candidatures for Agora',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'agora',
+        description:
+            'Creating, updating and deleting Agorae. Should be assigned to Chair and to Superadmins.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_incoming',
+        object: 'agora',
+        description: 'Manage incoming info for Agora applications',
+    },
+    {
+        scope: 'global',
+        action: 'manage_juridical',
+        object: 'agora',
+        description: "See JC list and change 'registered' and 'departed' attributes only.",
+    },
+    {
+        scope: 'global',
+        action: 'manage_memberslist',
+        object: 'agora',
+        description: 'Upload, edit and view memberslists for Agora for all bodies.',
+    },
+    {
+        scope: 'local',
+        action: 'manage_memberslist',
+        object: 'agora',
+        description: 'Upload, edit and view memberslists for Agora for your local.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_plenaries',
+        object: 'agora',
+        description: 'Create, edit and see plenaries for Agora',
+    },
+    {
+        scope: 'global',
+        action: 'manage_question_lines',
+        object: 'agora',
+        description: 'Manage question lines and edit/delete questions for Agora',
+    },
+    {
+        scope: 'global',
+        action: 'see_memberslists',
+        object: 'agora',
+        description: 'See all memberslists for Agora',
+    },
+    {
+        scope: 'global',
+        action: 'see_memberslists_without_fee',
+        object: 'agora',
+        description: 'See all memberslists without fee for Agora',
+    },
+    {
+        scope: 'global',
+        action: 'see_missing_memberslists',
+        object: 'agora',
+        description: 'See all missing memberslists for Agora',
+    },
+    {
+        scope: 'global',
+        action: 'see_question_lines',
+        object: 'agora',
+        description: 'This permission allows people to see the question lines of Agorae.',
+    },
+    {
+        scope: 'global',
+        action: 'set_memberslists_fee_paid',
+        object: 'agora',
+        description: 'This permission is to allow setting paid membership fee before the Agora',
+    },
+    {
+        scope: 'global',
+        action: 'update_memberslist_status',
+        object: 'agora',
+        description:
+            'Update the is_on_memberslist status for applications for Agora. Should be assigned to Network Director.',
+    },
+    {
+        scope: 'global',
+        action: 'use_massmailer',
+        object: 'agora',
+        description: 'Use massmailer for Agora.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'agora_attendance',
+        description: 'Set the fulfilment of the `agora attendance` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'administer',
+        object: 'alastair',
+        description:
+            'Have full access to all alastair functions, including editing ingredients, other peoples recipes, etc',
+    },
+    {
+        scope: 'global',
+        action: 'use',
+        object: 'alastair',
+        description: 'Being able to use alastair to do menu planning',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'antenna_criteria',
+        description: 'Manage the Antenna Criteria fulfilment of Locals',
+    },
     { scope: 'global', action: 'view', object: 'board', description: 'View boards of a body' },
-    { scope: 'global', action: 'manage_network', object: 'board_election', description: 'Set the fulfilment of the `board election` Antenna Criterion' },
-    { scope: 'global', action: 'manage_network', object: 'boards', description: 'Manage boards of all locals' },
-    { scope: 'local', action: 'manage_network', object: 'boards', description: 'Manage boards of a local' },
-    { scope: 'global', action: 'add_member', object: 'body', description: 'Add member to any body' },
-    { scope: 'local', action: 'add_member', object: 'body', description: 'For board members to add existing MyAEGEE users to their body' },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'board_election',
+        description: 'Set the fulfilment of the `board election` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'boards',
+        description: 'Manage boards of all locals',
+    },
+    {
+        scope: 'local',
+        action: 'manage_network',
+        object: 'boards',
+        description: 'Manage boards of a local',
+    },
+    {
+        scope: 'global',
+        action: 'add_member',
+        object: 'body',
+        description: 'Add member to any body',
+    },
+    {
+        scope: 'local',
+        action: 'add_member',
+        object: 'body',
+        description: 'For board members to add existing MyAEGEE users to their body',
+    },
     { scope: 'global', action: 'create', object: 'body', description: 'Create new bodies.' },
-    { scope: 'global', action: 'create_member', object: 'body', description: 'Creates a member to a body that this permission was granted in' },
-    { scope: 'local', action: 'create_member', object: 'body', description: 'Creates a member to the local that this permission was granted in' },
+    {
+        scope: 'global',
+        action: 'create_member',
+        object: 'body',
+        description: 'Creates a member to a body that this permission was granted in',
+    },
+    {
+        scope: 'local',
+        action: 'create_member',
+        object: 'body',
+        description: 'Creates a member to the local that this permission was granted in',
+    },
     { scope: 'global', action: 'delete', object: 'body', description: 'Delete a body.' },
-    { scope: 'global', action: 'delete_member', object: 'body', description: 'Delete the membership status of any member in any body. Use the local permission for this if possible' },
-    { scope: 'local', action: 'delete_member', object: 'body', description: 'Delete membership status from members in the body that you got this permission from.' },
-    { scope: 'global', action: 'update', object: 'body', description: 'Update any body, even those that you are not member of. Try to use the local permission instead' },
-    { scope: 'local', action: 'update', object: 'body', description: 'Update details of the body that you got the permission from. Might be good for boards, as long as name and legacy key are filtered.', filters: ['description', 'phone', 'address', 'email', 'task_description', 'postal_address', 'website'] },
-    { scope: 'global', action: 'update_member', object: 'body', description: 'Change the data attached to a body membership in any body in the system' },
-    { scope: 'local', action: 'update_member', object: 'body', description: 'Change the data attached to a body membership in the body you got this permission from' },
-    { scope: 'global', action: 'view', object: 'body', description: 'View body details, excluding the members list' },
-    { scope: 'global', action: 'view_deleted', object: 'body', description: 'View deleted bodies listing and their page.' },
-    { scope: 'global', action: 'view_members', object: 'body', description: 'View the members of any body in the system. Be careful with assigning this permission as it means basically disclosing the complete members list to persons holding it' },
-    { scope: 'local', action: 'view_members', object: 'body', description: 'View the members in the body that you got that permission from' },
-    { scope: 'global', action: 'create', object: 'bound_circle', description: 'Creating bound circles in any body of the system, even those you are not member in' },
-    { scope: 'local', action: 'create', object: 'bound_circle', description: 'Creating bound circles to the body the permission was granted in' },
-    { scope: 'local', action: 'put_parent', object: 'bound_circle', description: 'Assign a parent to a bound circle. This only allows to assign parents that are in the same body as the circle to migitate permission escalations where someone with this permission could assign his own circle to one with a lot of permissions' },
-    { scope: 'global', action: 'create', object: 'campaign', description: 'Create recruitment campaigns through which users can sign into the system.' },
-    { scope: 'local', action: 'create', object: 'campaign', description: 'Create a bound campaign. You must hold this permission in the local that you want to bind this campaign to.' },
-    { scope: 'global', action: 'delete', object: 'campaign', description: 'Delete a recruitment campaign' },
-    { scope: 'local', action: 'delete', object: 'campaign', description: 'Delete a recruitment campaign which is bound to the body that you got this permission from' },
-    { scope: 'global', action: 'update', object: 'campaign', description: 'Edit recruitment campaigns' },
-    { scope: 'local', action: 'update', object: 'campaign', description: 'Update a campaign in the body which you got this permission from.' },
-    { scope: 'global', action: 'view', object: 'campaign', description: 'View all campaigns in the system, no matter if active or not.' },
-    { scope: 'local', action: 'view', object: 'campaign', description: 'View recruitment campaigns attached to a body' },
-    { scope: 'global', action: 'add_member', object: 'circle', description: 'Add anyone to any circle in the system, no matter if the circle is joinable or not but still respecting that bound circles can only hold members of the same body. This also allows to add yourself to any circle and thus can be used for a privilege escalation' },
-    { scope: 'local', action: 'add_member', object: 'circle', description: 'Add any member of the body you got this permission from to any bound circle in that body, no matter if the circle is joinable or not or if the member wants that or not. This also allows to add yourself to any circle so only give it to people who anyways have many rights in the body' },
-    { scope: 'global', action: 'create', object: 'circle', description: 'Creating new free circles' },
-    { scope: 'local', action: 'create', object: 'circle', description: 'Creating circles to the body the permission was granted in. Instead of creating a bound_circle, this permission is used in the new core' },
-    { scope: 'global', action: 'delete', object: 'circle', description: 'Delete any circle, even those that you are not in a circle_admin position in. Should only be assigned in case of an abandoned toplevel circle as circle_admins automatically get this permission' },
-    { scope: 'global', action: 'delete_members', object: 'circle', description: 'Delete any member from any free circle, even those that you are not in a circle_admin position in or even have member status. Should never be assigned as circle_admins automatically get this permission' },
-    { scope: 'local', action: 'delete_members', object: 'circle', description: 'Delete any member from any circle in the body that you got this permission from, even those that you are not in a circle_admin position in or even have member status. Should never be assigned as circle_admins automatically get this permission' },
-    { scope: 'global', action: 'join', object: 'circle', description: 'Allows to join circles which are joinable. Non-joinable circles can never be joined' },
-    { scope: 'local', action: 'join', object: 'circle', description: 'Allows you to join joinable circles in the body where you got the permission from' },
-    { scope: 'global', action: 'put_child', object: 'circle', description: 'Add any orphan circle in the system as a child to any circle you are circle admin in.' },
-    { scope: 'global', action: 'put_parent', object: 'circle', description: 'Assign a parent to any circle. This permission should be granted only to trustworthy persons as it is possible to assign an own circle as child to a parent circle with a lot of permissions' },
-    { scope: 'global', action: 'put_permissions', object: 'circle', description: 'Assign permission to any circle. This is effectively superadmin permission, as a user holding this can assign all permissions in the system to a circle where he is member in' },
-    { scope: 'global', action: 'update', object: 'circle', description: 'Update any circle, even those that you are not in a circle_admin position in. Should only be assigned in case of an abandoned toplevel circle as circle_admins automatically get this permission' },
-    { scope: 'global', action: 'update_members', object: 'circle', description: 'Update membership details of members of any circle, even those that you are not in a circle_admin position in or even have member status. Should never be assigned as circle_admins automatically get this permission' },
-    { scope: 'local', action: 'update_members', object: 'circle', description: 'Update membership details of members of any circle in the body that you got this permission from, even those that you are not in a circle_admin position in or even have member status. Should never be assigned as circle_admins automatically get this permission' },
-    { scope: 'global', action: 'view', object: 'circle', description: 'List and view the details of any circle, excluding members data' },
-    { scope: 'global', action: 'view_members', object: 'circle', description: 'View members of any circle, even those you are not member of. Should only be given to very trusted people as this way big portions of the members database can be accessed directly' },
-    { scope: 'local', action: 'view_members', object: 'circle', description: 'View members of any circle in the body that you got this permission from' },
-    { scope: 'global', action: 'manage_network', object: 'communication', description: 'Set the fulfilment of the `communication` Antenna Criterion' },
-    { scope: 'global', action: 'manage_network', object: 'communication_exception', description: 'Give exceptions to the `communication` Antenna Criterion' },
-    { scope: 'global', action: 'approve_event', object: 'conference', description: 'Approve/publish conference events.' },
-    { scope: 'global', action: 'manage_event', object: 'conference', description: 'Edit conference events.' },
-    { scope: 'global', action: 'approve_event', object: 'cultural', description: 'Approve cultural events.' },
-    { scope: 'global', action: 'manage_event', object: 'cultural', description: 'Edit cultural events.' },
-    { scope: 'global', action: 'manage_network', object: 'development_plan', description: 'Set the fulfilment of the `development plan` Antenna Criterion' },
-    { scope: 'global', action: 'manage', object: 'discounts', description: 'Manage discounts integrations in the system' },
-    { scope: 'global', action: 'apply', object: 'epm', description: 'Apply to EPM regardless of the deadline.' },
-    { scope: 'global', action: 'approve_members', object: 'epm', description: 'Set pax type/order and board comment for EPM applications for all bodies.' },
-    { scope: 'local', action: 'approve_members', object: 'epm', description: 'Set pax type/order and board comment for EPM applications.' },
-    { scope: 'global', action: 'manage_applications', object: 'epm', description: 'Manage applications for EPM. Should be useful for CD.' },
-    { scope: 'global', action: 'manage_event', object: 'epm', description: 'Creating, updating and deleting EPMs. Should be assigned to CD and to Superadmins.' },
-    { scope: 'global', action: 'manage_incoming', object: 'epm', description: 'Manage attendance and paid fee statuses for EPM' },
-    { scope: 'global', action: 'manage_memberslist', object: 'epm', description: 'Upload, edit and view memberslists for EPM for all bodies.' },
-    { scope: 'local', action: 'manage_memberslist', object: 'epm', description: 'Upload, edit and view memberslists for EPM for your local.' },
-    { scope: 'global', action: 'manage_question_lines', object: 'epm', description: 'Manage question lines for EPM.' },
-    { scope: 'global', action: 'see_applications', object: 'epm', description: 'See all applications for EPM' },
-    { scope: 'global', action: 'see_memberslists', object: 'epm', description: 'See all memberslists for EPM>' },
-    { scope: 'global', action: 'use_massmailer', object: 'epm', description: 'Use massmailer for EPM' },
-    { scope: 'global', action: 'create', object: 'event', description: 'Display links to \'Create event\' everywhere, so people who are not members of any body cannot see it.' },
-    { scope: 'local', action: 'approve_members', object: 'events', description: 'Put board comments for member for general events (non-statutory and SUs). For board members.' },
-    { scope: 'global', action: 'manage_network', object: 'events', description: 'Set the fulfilment of the `events` Antenna Criterion' },
-    { scope: 'global', action: 'see_boardview', object: 'events', description: 'See the Board view menu entry for events' },
-    { scope: 'global', action: 'create', object: 'free_circle', description: 'Create free circles' },
-    { scope: 'global', action: 'manage_network', object: 'fulfilment_email', description: 'Send Antenna Criteria fulfilment email to Locals' },
-    { scope: 'global', action: 'manage_network', object: 'fulfilment_report', description: 'Set the fulfilment of the `fulfilment report` Antenna Criterion' },
-    { scope: 'global', action: 'create', object: 'join_request', description: 'Allows users to request joining a body. Without these permissions the joining body process would be disabled' },
-    { scope: 'global', action: 'process', object: 'join_request', description: 'Process join requests in any body of the system, even those that you are not affiliated with.' },
-    { scope: 'local', action: 'process', object: 'join_request', description: 'Process join requests in the body that you got the permission from' },
-    { scope: 'global', action: 'view', object: 'join_request', description: 'View join requests to any body in the system. This could disclose a bigger portion of the members database and thus should be assigned carefully' },
-    { scope: 'local', action: 'view', object: 'join_request', description: 'View join request to the body you got this permission from' },
-    { scope: 'global', action: 'subscribe', object: 'listserv', description: 'Subscribe any member to mailing lists, not only yourself' },
-    { scope: 'global', action: 'manage_event', object: 'ltc', description: 'Manage and delete LTCs.' },
-    { scope: 'global', action: 'confirm', object: 'member', description: 'Allows to confirm unconfirmed users manually' },
-    { scope: 'global', action: 'create', object: 'member', description: 'Create members to any body of the system, even those you are not member or board in' },
-    { scope: 'local', action: 'create', object: 'member', description: 'Creates a member to the local that this permission was granted in' },
-    { scope: 'global', action: 'delete', object: 'member', description: 'Remove an account from the system. Don\'t assign this as any member can delete his own account anyways.' },
-    { scope: 'global', action: 'list_unconfirmed', object: 'member', description: 'Allows to list unconfirmed users' },
-    { scope: 'global', action: 'lookup', object: 'member', description: 'Lookup limited member identity and contact routing data, including notification email.' },
-    { scope: 'global', action: 'mail', object: 'member', description: 'Access notification emails of all members' },
-    { scope: 'global', action: 'search', object: 'member', description: 'Searching members to add them to a body' },
-    { scope: 'global', action: 'update', object: 'member', description: 'Update any member in the system. Don\'t assign this as any member can update his own profile anyways.' },
-    { scope: 'local', action: 'update', object: 'member', description: 'Update any member in the body you got this permission from. Notice that member information is global and several bodies might have the permission to access the same member. Also don\'t assign it when not necessary, the member can update his own profile anyways.' },
-    { scope: 'global', action: 'update_application_ban', object: 'member', description: 'Set or lift temporary bans from applying to events.' },
-    { scope: 'global', action: 'update_superadmin', object: 'member', description: 'Allows to add or remove superadmin powers to any user in the system' },
-    { scope: 'global', action: 'view', object: 'member', description: 'View all members in the system. Assign this role to trusted persons only to avoid disclosure. For local scope, use view_members:body' },
-    { scope: 'join_request', action: 'view', object: 'member', description: 'Allows you to see the member profile of people who are applying to the body you got this permission from.' },
-    { scope: 'local', action: 'view', object: 'member', description: 'View information about all members in the body. This does not allow you to perform a members listing, you might however hold the list:body_memberships permission to perform a members listing of the members in the body' },
-    { scope: 'global', action: 'view_unconfirmed', object: 'member', description: 'View unconfirmed members' },
-    { scope: 'global', action: 'manage_network', object: 'members_list', description: 'Set the fulfilment of the `members list` Antenna Criterion' },
-    { scope: 'global', action: 'manage_network', object: 'membership_fee', description: 'Set the fulfilment of the `membership fee` Antenna Criterion' },
-    { scope: 'global', action: 'manage_network', object: 'netcom_assignment', description: 'Set the assignment of NetCom to body' },
-    { scope: 'global', action: 'approve_event', object: 'nwm', description: 'Approve and publish NWMs' },
-    { scope: 'global', action: 'manage_event', object: 'nwm', description: 'Manage and delete NWMs' },
-    { scope: 'global', action: 'create', object: 'payment', description: 'Create payments globally' },
-    { scope: 'local', action: 'create', object: 'payment', description: 'Create payments in the body you\'ve got this permission from.' },
-    { scope: 'global', action: 'delete', object: 'payment', description: 'Adds ability to delete payments' },
-    { scope: 'global', action: 'update', object: 'payment', description: 'Allows updating of payments' },
-    { scope: 'global', action: 'view', object: 'payment', description: 'View payments for bodies globally.' },
-    { scope: 'local', action: 'view', object: 'payment', description: 'View payments for the body you\'ve got this permission from.' },
-    { scope: 'global', action: 'create', object: 'permission', description: 'Create new permission objects which haven\'t been in the system yet, usually only good for microservices' },
-    { scope: 'global', action: 'delete', object: 'permission', description: 'Delete a permission, should generally happen very rarely as it could break the system' },
-    { scope: 'global', action: 'update', object: 'permission', description: 'Change permissions, should generally happen very rarely as it could break the system' },
-    { scope: 'global', action: 'view', object: 'permission', description: 'View permissions available in the system' },
-    { scope: 'global', action: 'approve_summeruniversity', object: 'pilot', description: 'Permission for approving pilot SUs by SUCT' },
-    { scope: 'global', action: 'manage_summeruniversity', object: 'pilot', description: 'Permission to manage pilot SUs by SUCT' },
-    { scope: 'global', action: 'approve_summeruniversity', object: 'regular', description: 'Permission for approving regular SUs by SUCT' },
-    { scope: 'global', action: 'manage_summeruniversity', object: 'regular', description: 'Permission to manage regular SUs by SUCT' },
-    { scope: 'global', action: 'manage_seasons', object: 'summeruniversity', description: 'Create and edit Summer University seasons and set the active season' },
-    { scope: 'global', action: 'manage', object: 'resources', description: 'Add, edit, reorder and delete the sections and links of the Resources page' },
-    { scope: 'global', action: 'apply', object: 'spm', description: 'For those who missed the SPM deadline but still need to apply' },
-    { scope: 'global', action: 'approve_members', object: 'spm', description: 'Set pax type/order and board comment for SPM applications for all bodies.' },
-    { scope: 'local', action: 'approve_members', object: 'spm', description: 'Set pax type/order and board comment for SPM applications.' },
-    { scope: 'global', action: 'manage_applications', object: 'spm', description: 'See, accept/reject and modify in any way SPM applications.' },
-    { scope: 'global', action: 'manage_event', object: 'spm', description: 'Create, edit and publish Statutory Planning Meeting events.' },
-    { scope: 'global', action: 'manage_incoming', object: 'spm', description: 'for managing incoming on SPM' },
-    { scope: 'global', action: 'manage_memberslist', object: 'spm', description: 'Upload, edit and view memberslists for SPM for all bodies.' },
-    { scope: 'local', action: 'manage_memberslist', object: 'spm', description: 'Upload, edit and view memberslists for SPM for your local.' },
-    { scope: 'global', action: 'use_massmailer', object: 'spm', description: 'Use massmailer for SPM events' },
-    { scope: 'global', action: 'see_background_tasks', object: 'statutory', description: 'See background tasks for debugging/maintenance for statutory module.' },
-    { scope: 'global', action: 'edit', object: 'su_fee', description: 'Allows SUCT to edit fees of a SU after the first submission' },
-    { scope: 'global', action: 'level2_access', object: 'su_module', description: 'Gives you board functions in the SU module for any body' },
-    { scope: 'local', action: 'level2_access', object: 'su_module', description: 'Gives you access to all board functions in the SU module' },
-    { scope: 'global', action: 'level3_access', object: 'su_module', description: 'Gives you admin access in the SU module' },
-    { scope: 'global', action: 'edit', object: 'su_type', description: 'Allows SUCT to change SUs into a pilot SU' },
-    { scope: 'global', action: 'apply', object: 'summeruniversity', description: 'This permissions allows members to apply for Summer Universities within the application period' },
-    { scope: 'global', action: 'approve_event', object: 'summeruniversity', description: 'Approve/publish Summer Universities.' },
+    {
+        scope: 'global',
+        action: 'delete_member',
+        object: 'body',
+        description:
+            'Delete the membership status of any member in any body. Use the local permission for this if possible',
+    },
+    {
+        scope: 'local',
+        action: 'delete_member',
+        object: 'body',
+        description:
+            'Delete membership status from members in the body that you got this permission from.',
+    },
+    {
+        scope: 'global',
+        action: 'update',
+        object: 'body',
+        description:
+            'Update any body, even those that you are not member of. Try to use the local permission instead',
+    },
+    {
+        scope: 'local',
+        action: 'update',
+        object: 'body',
+        description:
+            'Update details of the body that you got the permission from. Might be good for boards, as long as name and legacy key are filtered.',
+        filters: [
+            'description',
+            'phone',
+            'address',
+            'email',
+            'task_description',
+            'postal_address',
+            'website',
+        ],
+    },
+    {
+        scope: 'global',
+        action: 'update_member',
+        object: 'body',
+        description: 'Change the data attached to a body membership in any body in the system',
+    },
+    {
+        scope: 'local',
+        action: 'update_member',
+        object: 'body',
+        description:
+            'Change the data attached to a body membership in the body you got this permission from',
+    },
+    {
+        scope: 'global',
+        action: 'view',
+        object: 'body',
+        description: 'View body details, excluding the members list',
+    },
+    {
+        scope: 'global',
+        action: 'view_deleted',
+        object: 'body',
+        description: 'View deleted bodies listing and their page.',
+    },
+    {
+        scope: 'global',
+        action: 'view_members',
+        object: 'body',
+        description:
+            'View the members of any body in the system. Be careful with assigning this permission as it means basically disclosing the complete members list to persons holding it',
+    },
+    {
+        scope: 'local',
+        action: 'view_members',
+        object: 'body',
+        description: 'View the members in the body that you got that permission from',
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'bound_circle',
+        description:
+            'Creating bound circles in any body of the system, even those you are not member in',
+    },
+    {
+        scope: 'local',
+        action: 'create',
+        object: 'bound_circle',
+        description: 'Creating bound circles to the body the permission was granted in',
+    },
+    {
+        scope: 'local',
+        action: 'put_parent',
+        object: 'bound_circle',
+        description:
+            'Assign a parent to a bound circle. This only allows to assign parents that are in the same body as the circle to migitate permission escalations where someone with this permission could assign his own circle to one with a lot of permissions',
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'campaign',
+        description: 'Create recruitment campaigns through which users can sign into the system.',
+    },
+    {
+        scope: 'local',
+        action: 'create',
+        object: 'campaign',
+        description:
+            'Create a bound campaign. You must hold this permission in the local that you want to bind this campaign to.',
+    },
+    {
+        scope: 'global',
+        action: 'delete',
+        object: 'campaign',
+        description: 'Delete a recruitment campaign',
+    },
+    {
+        scope: 'local',
+        action: 'delete',
+        object: 'campaign',
+        description:
+            'Delete a recruitment campaign which is bound to the body that you got this permission from',
+    },
+    {
+        scope: 'global',
+        action: 'update',
+        object: 'campaign',
+        description: 'Edit recruitment campaigns',
+    },
+    {
+        scope: 'local',
+        action: 'update',
+        object: 'campaign',
+        description: 'Update a campaign in the body which you got this permission from.',
+    },
+    {
+        scope: 'global',
+        action: 'view',
+        object: 'campaign',
+        description: 'View all campaigns in the system, no matter if active or not.',
+    },
+    {
+        scope: 'local',
+        action: 'view',
+        object: 'campaign',
+        description: 'View recruitment campaigns attached to a body',
+    },
+    {
+        scope: 'global',
+        action: 'add_member',
+        object: 'circle',
+        description:
+            'Add anyone to any circle in the system, no matter if the circle is joinable or not but still respecting that bound circles can only hold members of the same body. This also allows to add yourself to any circle and thus can be used for a privilege escalation',
+    },
+    {
+        scope: 'local',
+        action: 'add_member',
+        object: 'circle',
+        description:
+            'Add any member of the body you got this permission from to any bound circle in that body, no matter if the circle is joinable or not or if the member wants that or not. This also allows to add yourself to any circle so only give it to people who anyways have many rights in the body',
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'circle',
+        description: 'Creating new free circles',
+    },
+    {
+        scope: 'local',
+        action: 'create',
+        object: 'circle',
+        description:
+            'Creating circles to the body the permission was granted in. Instead of creating a bound_circle, this permission is used in the new core',
+    },
+    {
+        scope: 'global',
+        action: 'delete',
+        object: 'circle',
+        description:
+            'Delete any circle, even those that you are not in a circle_admin position in. Should only be assigned in case of an abandoned toplevel circle as circle_admins automatically get this permission',
+    },
+    {
+        scope: 'global',
+        action: 'delete_members',
+        object: 'circle',
+        description:
+            'Delete any member from any free circle, even those that you are not in a circle_admin position in or even have member status. Should never be assigned as circle_admins automatically get this permission',
+    },
+    {
+        scope: 'local',
+        action: 'delete_members',
+        object: 'circle',
+        description:
+            'Delete any member from any circle in the body that you got this permission from, even those that you are not in a circle_admin position in or even have member status. Should never be assigned as circle_admins automatically get this permission',
+    },
+    {
+        scope: 'global',
+        action: 'join',
+        object: 'circle',
+        description:
+            'Allows to join circles which are joinable. Non-joinable circles can never be joined',
+    },
+    {
+        scope: 'local',
+        action: 'join',
+        object: 'circle',
+        description:
+            'Allows you to join joinable circles in the body where you got the permission from',
+    },
+    {
+        scope: 'global',
+        action: 'put_child',
+        object: 'circle',
+        description:
+            'Add any orphan circle in the system as a child to any circle you are circle admin in.',
+    },
+    {
+        scope: 'global',
+        action: 'put_parent',
+        object: 'circle',
+        description:
+            'Assign a parent to any circle. This permission should be granted only to trustworthy persons as it is possible to assign an own circle as child to a parent circle with a lot of permissions',
+    },
+    {
+        scope: 'global',
+        action: 'put_permissions',
+        object: 'circle',
+        description:
+            'Assign permission to any circle. This is effectively superadmin permission, as a user holding this can assign all permissions in the system to a circle where he is member in',
+    },
+    {
+        scope: 'global',
+        action: 'update',
+        object: 'circle',
+        description:
+            'Update any circle, even those that you are not in a circle_admin position in. Should only be assigned in case of an abandoned toplevel circle as circle_admins automatically get this permission',
+    },
+    {
+        scope: 'global',
+        action: 'update_members',
+        object: 'circle',
+        description:
+            'Update membership details of members of any circle, even those that you are not in a circle_admin position in or even have member status. Should never be assigned as circle_admins automatically get this permission',
+    },
+    {
+        scope: 'local',
+        action: 'update_members',
+        object: 'circle',
+        description:
+            'Update membership details of members of any circle in the body that you got this permission from, even those that you are not in a circle_admin position in or even have member status. Should never be assigned as circle_admins automatically get this permission',
+    },
+    {
+        scope: 'global',
+        action: 'view',
+        object: 'circle',
+        description: 'List and view the details of any circle, excluding members data',
+    },
+    {
+        scope: 'global',
+        action: 'view_members',
+        object: 'circle',
+        description:
+            'View members of any circle, even those you are not member of. Should only be given to very trusted people as this way big portions of the members database can be accessed directly',
+    },
+    {
+        scope: 'local',
+        action: 'view_members',
+        object: 'circle',
+        description: 'View members of any circle in the body that you got this permission from',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'communication',
+        description: 'Set the fulfilment of the `communication` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'communication_exception',
+        description: 'Give exceptions to the `communication` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'approve_event',
+        object: 'conference',
+        description: 'Approve/publish conference events.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'conference',
+        description: 'Edit conference events.',
+    },
+    {
+        scope: 'global',
+        action: 'approve_event',
+        object: 'cultural',
+        description: 'Approve cultural events.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'cultural',
+        description: 'Edit cultural events.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'development_plan',
+        description: 'Set the fulfilment of the `development plan` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'manage',
+        object: 'discounts',
+        description: 'Manage discounts integrations in the system',
+    },
+    {
+        scope: 'global',
+        action: 'apply',
+        object: 'epm',
+        description: 'Apply to EPM regardless of the deadline.',
+    },
+    {
+        scope: 'global',
+        action: 'approve_members',
+        object: 'epm',
+        description: 'Set pax type/order and board comment for EPM applications for all bodies.',
+    },
+    {
+        scope: 'local',
+        action: 'approve_members',
+        object: 'epm',
+        description: 'Set pax type/order and board comment for EPM applications.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_applications',
+        object: 'epm',
+        description: 'Manage applications for EPM. Should be useful for CD.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'epm',
+        description:
+            'Creating, updating and deleting EPMs. Should be assigned to CD and to Superadmins.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_incoming',
+        object: 'epm',
+        description: 'Manage attendance and paid fee statuses for EPM',
+    },
+    {
+        scope: 'global',
+        action: 'manage_memberslist',
+        object: 'epm',
+        description: 'Upload, edit and view memberslists for EPM for all bodies.',
+    },
+    {
+        scope: 'local',
+        action: 'manage_memberslist',
+        object: 'epm',
+        description: 'Upload, edit and view memberslists for EPM for your local.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_question_lines',
+        object: 'epm',
+        description: 'Manage question lines for EPM.',
+    },
+    {
+        scope: 'global',
+        action: 'see_applications',
+        object: 'epm',
+        description: 'See all applications for EPM',
+    },
+    {
+        scope: 'global',
+        action: 'see_memberslists',
+        object: 'epm',
+        description: 'See all memberslists for EPM>',
+    },
+    {
+        scope: 'global',
+        action: 'use_massmailer',
+        object: 'epm',
+        description: 'Use massmailer for EPM',
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'event',
+        description:
+            "Display links to 'Create event' everywhere, so people who are not members of any body cannot see it.",
+    },
+    {
+        scope: 'local',
+        action: 'approve_members',
+        object: 'events',
+        description:
+            'Put board comments for member for general events (non-statutory and SUs). For board members.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'events',
+        description: 'Set the fulfilment of the `events` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'see_boardview',
+        object: 'events',
+        description: 'See the Board view menu entry for events',
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'free_circle',
+        description: 'Create free circles',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'fulfilment_email',
+        description: 'Send Antenna Criteria fulfilment email to Locals',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'fulfilment_report',
+        description: 'Set the fulfilment of the `fulfilment report` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'join_request',
+        description:
+            'Allows users to request joining a body. Without these permissions the joining body process would be disabled',
+    },
+    {
+        scope: 'global',
+        action: 'process',
+        object: 'join_request',
+        description:
+            'Process join requests in any body of the system, even those that you are not affiliated with.',
+    },
+    {
+        scope: 'local',
+        action: 'process',
+        object: 'join_request',
+        description: 'Process join requests in the body that you got the permission from',
+    },
+    {
+        scope: 'global',
+        action: 'view',
+        object: 'join_request',
+        description:
+            'View join requests to any body in the system. This could disclose a bigger portion of the members database and thus should be assigned carefully',
+    },
+    {
+        scope: 'local',
+        action: 'view',
+        object: 'join_request',
+        description: 'View join request to the body you got this permission from',
+    },
+    {
+        scope: 'global',
+        action: 'subscribe',
+        object: 'listserv',
+        description: 'Subscribe any member to mailing lists, not only yourself',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'ltc',
+        description: 'Manage and delete LTCs.',
+    },
+    {
+        scope: 'global',
+        action: 'confirm',
+        object: 'member',
+        description: 'Allows to confirm unconfirmed users manually',
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'member',
+        description:
+            'Create members to any body of the system, even those you are not member or board in',
+    },
+    {
+        scope: 'local',
+        action: 'create',
+        object: 'member',
+        description: 'Creates a member to the local that this permission was granted in',
+    },
+    {
+        scope: 'global',
+        action: 'delete',
+        object: 'member',
+        description:
+            "Remove an account from the system. Don't assign this as any member can delete his own account anyways.",
+    },
+    {
+        scope: 'global',
+        action: 'list_unconfirmed',
+        object: 'member',
+        description: 'Allows to list unconfirmed users',
+    },
+    {
+        scope: 'global',
+        action: 'lookup',
+        object: 'member',
+        description:
+            'Lookup limited member identity and contact routing data, including notification email.',
+    },
+    {
+        scope: 'global',
+        action: 'mail',
+        object: 'member',
+        description: 'Access notification emails of all members',
+    },
+    {
+        scope: 'global',
+        action: 'search',
+        object: 'member',
+        description: 'Searching members to add them to a body',
+    },
+    {
+        scope: 'global',
+        action: 'update',
+        object: 'member',
+        description:
+            "Update any member in the system. Don't assign this as any member can update his own profile anyways.",
+    },
+    {
+        scope: 'local',
+        action: 'update',
+        object: 'member',
+        description:
+            "Update any member in the body you got this permission from. Notice that member information is global and several bodies might have the permission to access the same member. Also don't assign it when not necessary, the member can update his own profile anyways.",
+    },
+    {
+        scope: 'global',
+        action: 'update_application_ban',
+        object: 'member',
+        description: 'Set or lift temporary bans from applying to events.',
+    },
+    {
+        scope: 'global',
+        action: 'update_superadmin',
+        object: 'member',
+        description: 'Allows to add or remove superadmin powers to any user in the system',
+    },
+    {
+        scope: 'global',
+        action: 'view',
+        object: 'member',
+        description:
+            'View all members in the system. Assign this role to trusted persons only to avoid disclosure. For local scope, use view_members:body',
+    },
+    {
+        scope: 'join_request',
+        action: 'view',
+        object: 'member',
+        description:
+            'Allows you to see the member profile of people who are applying to the body you got this permission from.',
+    },
+    {
+        scope: 'local',
+        action: 'view',
+        object: 'member',
+        description:
+            'View information about all members in the body. This does not allow you to perform a members listing, you might however hold the list:body_memberships permission to perform a members listing of the members in the body',
+    },
+    {
+        scope: 'global',
+        action: 'view_unconfirmed',
+        object: 'member',
+        description: 'View unconfirmed members',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'members_list',
+        description: 'Set the fulfilment of the `members list` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'membership_fee',
+        description: 'Set the fulfilment of the `membership fee` Antenna Criterion',
+    },
+    {
+        scope: 'global',
+        action: 'manage_network',
+        object: 'netcom_assignment',
+        description: 'Set the assignment of NetCom to body',
+    },
+    {
+        scope: 'global',
+        action: 'approve_event',
+        object: 'nwm',
+        description: 'Approve and publish NWMs',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'nwm',
+        description: 'Manage and delete NWMs',
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'payment',
+        description: 'Create payments globally',
+    },
+    {
+        scope: 'local',
+        action: 'create',
+        object: 'payment',
+        description: "Create payments in the body you've got this permission from.",
+    },
+    {
+        scope: 'global',
+        action: 'delete',
+        object: 'payment',
+        description: 'Adds ability to delete payments',
+    },
+    {
+        scope: 'global',
+        action: 'update',
+        object: 'payment',
+        description: 'Allows updating of payments',
+    },
+    {
+        scope: 'global',
+        action: 'view',
+        object: 'payment',
+        description: 'View payments for bodies globally.',
+    },
+    {
+        scope: 'local',
+        action: 'view',
+        object: 'payment',
+        description: "View payments for the body you've got this permission from.",
+    },
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'permission',
+        description:
+            "Create new permission objects which haven't been in the system yet, usually only good for microservices",
+    },
+    {
+        scope: 'global',
+        action: 'delete',
+        object: 'permission',
+        description:
+            'Delete a permission, should generally happen very rarely as it could break the system',
+    },
+    {
+        scope: 'global',
+        action: 'update',
+        object: 'permission',
+        description:
+            'Change permissions, should generally happen very rarely as it could break the system',
+    },
+    {
+        scope: 'global',
+        action: 'view',
+        object: 'permission',
+        description: 'View permissions available in the system',
+    },
+    {
+        scope: 'global',
+        action: 'approve_summeruniversity',
+        object: 'pilot',
+        description: 'Permission for approving pilot SUs by SUCT',
+    },
+    {
+        scope: 'global',
+        action: 'manage_summeruniversity',
+        object: 'pilot',
+        description: 'Permission to manage pilot SUs by SUCT',
+    },
+    {
+        scope: 'global',
+        action: 'approve_summeruniversity',
+        object: 'regular',
+        description: 'Permission for approving regular SUs by SUCT',
+    },
+    {
+        scope: 'global',
+        action: 'manage_summeruniversity',
+        object: 'regular',
+        description: 'Permission to manage regular SUs by SUCT',
+    },
+    {
+        scope: 'global',
+        action: 'manage_seasons',
+        object: 'summeruniversity',
+        description: 'Create and edit Summer University seasons and set the active season',
+    },
+    {
+        scope: 'global',
+        action: 'manage',
+        object: 'resources',
+        description: 'Add, edit, reorder and delete the sections and links of the Resources page',
+    },
+    {
+        scope: 'global',
+        action: 'apply',
+        object: 'spm',
+        description: 'For those who missed the SPM deadline but still need to apply',
+    },
+    {
+        scope: 'global',
+        action: 'approve_members',
+        object: 'spm',
+        description: 'Set pax type/order and board comment for SPM applications for all bodies.',
+    },
+    {
+        scope: 'local',
+        action: 'approve_members',
+        object: 'spm',
+        description: 'Set pax type/order and board comment for SPM applications.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_applications',
+        object: 'spm',
+        description: 'See, accept/reject and modify in any way SPM applications.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'spm',
+        description: 'Create, edit and publish Statutory Planning Meeting events.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_incoming',
+        object: 'spm',
+        description: 'for managing incoming on SPM',
+    },
+    {
+        scope: 'global',
+        action: 'manage_memberslist',
+        object: 'spm',
+        description: 'Upload, edit and view memberslists for SPM for all bodies.',
+    },
+    {
+        scope: 'local',
+        action: 'manage_memberslist',
+        object: 'spm',
+        description: 'Upload, edit and view memberslists for SPM for your local.',
+    },
+    {
+        scope: 'global',
+        action: 'use_massmailer',
+        object: 'spm',
+        description: 'Use massmailer for SPM events',
+    },
+    {
+        scope: 'global',
+        action: 'see_background_tasks',
+        object: 'statutory',
+        description: 'See background tasks for debugging/maintenance for statutory module.',
+    },
+    {
+        scope: 'global',
+        action: 'edit',
+        object: 'su_fee',
+        description: 'Allows SUCT to edit fees of a SU after the first submission',
+    },
+    {
+        scope: 'global',
+        action: 'level2_access',
+        object: 'su_module',
+        description: 'Gives you board functions in the SU module for any body',
+    },
+    {
+        scope: 'local',
+        action: 'level2_access',
+        object: 'su_module',
+        description: 'Gives you access to all board functions in the SU module',
+    },
+    {
+        scope: 'global',
+        action: 'level3_access',
+        object: 'su_module',
+        description: 'Gives you admin access in the SU module',
+    },
+    {
+        scope: 'global',
+        action: 'edit',
+        object: 'su_type',
+        description: 'Allows SUCT to change SUs into a pilot SU',
+    },
+    {
+        scope: 'global',
+        action: 'apply',
+        object: 'summeruniversity',
+        description:
+            'This permissions allows members to apply for Summer Universities within the application period',
+    },
+    {
+        scope: 'global',
+        action: 'approve_event',
+        object: 'summeruniversity',
+        description: 'Approve/publish Summer Universities.',
+    },
     { scope: 'local', action: 'approve_event', object: 'summeruniversity', description: '-' },
-    { scope: 'global', action: 'approve_members', object: 'summeruniversity', description: 'Approve members for a local/manage memberslists for SUs' },
+    {
+        scope: 'global',
+        action: 'approve_members',
+        object: 'summeruniversity',
+        description: 'Approve members for a local/manage memberslists for SUs',
+    },
     { scope: 'local', action: 'approve_members', object: 'summeruniversity', description: '-' },
-    { scope: 'global', action: 'create', object: 'summeruniversity', description: 'Allows members to create a Summer University event' },
-    { scope: 'global', action: 'see_boardview', object: 'summeruniversity', description: 'See the Board view menu entry for Summer Universities' },
-    { scope: 'global', action: 'approve_event', object: 'thematic', description: 'Approve thematic events.' },
-    { scope: 'global', action: 'manage_event', object: 'thematic', description: 'Edit thematic events.' },
-    { scope: 'global', action: 'approve_event', object: 'training', description: 'Approve/publish training events.' },
-    { scope: 'global', action: 'manage_event', object: 'training', description: 'Manage training events.' },
-    { scope: 'global', action: 'delete', object: 'user', description: 'Remove an account from the system. Don\'t assign this as any member can delete his own account anyways.' },
-    { scope: 'local', action: 'delete', object: 'user', description: 'Delete any member in your body from the system. This allows to also delete members that are in other bodies and have a quarrel in that one body with the board admin, so be careful in granting this permission. The member can delete his own profile anyways' },
-    { scope: 'global', action: 'update_active', object: 'user', description: 'Allows to suspend or activate any user in the system' },
-    { scope: 'local', action: 'update_active', object: 'user', description: 'Allows to suspend or activate users that are member in the body that you got this permission from' }
+    {
+        scope: 'global',
+        action: 'create',
+        object: 'summeruniversity',
+        description: 'Allows members to create a Summer University event',
+    },
+    {
+        scope: 'global',
+        action: 'see_boardview',
+        object: 'summeruniversity',
+        description: 'See the Board view menu entry for Summer Universities',
+    },
+    {
+        scope: 'global',
+        action: 'approve_event',
+        object: 'thematic',
+        description: 'Approve thematic events.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'thematic',
+        description: 'Edit thematic events.',
+    },
+    {
+        scope: 'global',
+        action: 'approve_event',
+        object: 'training',
+        description: 'Approve/publish training events.',
+    },
+    {
+        scope: 'global',
+        action: 'manage_event',
+        object: 'training',
+        description: 'Manage training events.',
+    },
+    {
+        scope: 'global',
+        action: 'delete',
+        object: 'user',
+        description:
+            "Remove an account from the system. Don't assign this as any member can delete his own account anyways.",
+    },
+    {
+        scope: 'local',
+        action: 'delete',
+        object: 'user',
+        description:
+            'Delete any member in your body from the system. This allows to also delete members that are in other bodies and have a quarrel in that one body with the board admin, so be careful in granting this permission. The member can delete his own profile anyways',
+    },
+    {
+        scope: 'global',
+        action: 'update_active',
+        object: 'user',
+        description: 'Allows to suspend or activate any user in the system',
+    },
+    {
+        scope: 'local',
+        action: 'update_active',
+        object: 'user',
+        description:
+            'Allows to suspend or activate users that are member in the body that you got this permission from',
+    },
 ];
 
 // Keyed by the circle's property in `data.circles` (see createCircles in seed.js).
@@ -190,7 +1099,7 @@ const CIRCLE_PERMISSIONS = {
         'local:view_members:circle',
         'global:create:event',
         'local:view:member',
-        'global:apply:summeruniversity'
+        'global:apply:summeruniversity',
     ],
     // General other board circle: matches production.
     otherBoardCircle: [
@@ -216,7 +1125,7 @@ const CIRCLE_PERMISSIONS = {
         'global:search:member',
         'join_request:view:member',
         'local:view:member',
-        'local:approve_members:spm'
+        'local:approve_members:spm',
     ],
     // General board circle: matches production.
     boardCircle: [
@@ -253,7 +1162,7 @@ const CIRCLE_PERMISSIONS = {
         'local:approve_members:spm',
         'local:level2_access:su_module',
         'local:approve_members:summeruniversity',
-        'global:see_boardview:summeruniversity'
+        'global:see_boardview:summeruniversity',
     ],
     // General admin circle: matches production.
     adminCircle: [
@@ -360,7 +1269,7 @@ const CIRCLE_PERMISSIONS = {
         'global:manage_event:thematic',
         'global:approve_event:training',
         'global:manage_event:training',
-        'global:update_active:user'
+        'global:update_active:user',
     ],
     // Comite Directeur: matches production.
     comiteDirecteurCircle: [
@@ -376,7 +1285,7 @@ const CIRCLE_PERMISSIONS = {
         'global:mail:member',
         'global:update_application_ban:member',
         'global:view:member',
-        'global:approve_event:nwm'
+        'global:approve_event:nwm',
     ],
     // Network Director: matches production.
     networkDirectorCircle: [
@@ -411,14 +1320,14 @@ const CIRCLE_PERMISSIONS = {
         'global:view:join_request',
         'global:create:member',
         'global:manage_network:members_list',
-        'global:manage_network:netcom_assignment'
+        'global:manage_network:netcom_assignment',
     ],
     // Financial Director: matches production.
     financialDirectorCircle: [
         'global:see_memberslists:agora',
         'global:set_memberslists_fee_paid:agora',
         'global:manage_network:antenna_criteria',
-        'global:manage_network:membership_fee'
+        'global:manage_network:membership_fee',
     ],
     // Summer University Coordination Team: matches production.
     suctCircle: [
@@ -429,7 +1338,7 @@ const CIRCLE_PERMISSIONS = {
         'global:manage_seasons:summeruniversity',
         'global:edit:su_fee',
         'global:edit:su_type',
-        'global:create:summeruniversity'
+        'global:create:summeruniversity',
     ],
     // Events Quality Assurance Committee: matches production.
     eqacCircle: [
@@ -444,7 +1353,7 @@ const CIRCLE_PERMISSIONS = {
         'global:approve_event:thematic',
         'global:manage_event:thematic',
         'global:approve_event:training',
-        'global:manage_event:training'
+        'global:manage_event:training',
     ],
     // Chairs: matches production.
     chairsCircle: [
@@ -454,7 +1363,7 @@ const CIRCLE_PERMISSIONS = {
         'global:view:circle',
         'global:view_members:circle',
         'global:mail:member',
-        'global:view:member'
+        'global:view:member',
     ],
     // Chair Team members: matches production.
     chairTeamMembersCircle: [
@@ -465,7 +1374,7 @@ const CIRCLE_PERMISSIONS = {
         'global:manage_memberslist:agora',
         'global:manage_question_lines:agora',
         'global:see_memberslists:agora',
-        'global:mail:member'
+        'global:mail:member',
     ],
     // Juridical Commission: matches production.
     jcCircle: [
@@ -474,7 +1383,7 @@ const CIRCLE_PERMISSIONS = {
         'global:see_memberslists:agora',
         'global:use_massmailer:agora',
         'global:mail:member',
-        'global:see_background_tasks:statutory'
+        'global:see_background_tasks:statutory',
     ],
     // Network Commission: matches production.
     netcomCircle: [
@@ -493,8 +1402,8 @@ const CIRCLE_PERMISSIONS = {
         'global:view:join_request',
         'global:manage_network:netcom_assignment',
         'global:approve_event:nwm',
-        'global:manage_event:nwm'
-    ]
+        'global:manage_event:nwm',
+    ],
 };
 
 module.exports = { PERMISSIONS, CIRCLE_PERMISSIONS };

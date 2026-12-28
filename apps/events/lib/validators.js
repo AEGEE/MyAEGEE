@@ -8,7 +8,11 @@ const moment = require('moment');
 // decides there.
 function isOneOf(values, msg) {
     return function isOneOfValues(value) {
-        if (value !== null && value !== undefined && (typeof value !== 'string' || !values.includes(value))) {
+        if (
+            value !== null &&
+            value !== undefined &&
+            (typeof value !== 'string' || !values.includes(value))
+        ) {
             throw new Error(msg);
         }
     };
@@ -60,7 +64,8 @@ function isDecimalNumber(value) {
 
     const [, whole, beforePoint, fraction = '', exponentText = '0'] = match;
     const exponent = Number(exponentText);
-    const integerDigits = (whole === undefined ? beforePoint : whole).replace(/^0+/, '').length + exponent;
+    const integerDigits =
+        (whole === undefined ? beforePoint : whole).replace(/^0+/, '').length + exponent;
     const scale = fraction.length - exponent;
     return integerDigits <= DECIMAL_INTEGER_DIGITS_MAX && scale <= DECIMAL_SCALE_MAX;
 }
@@ -91,10 +96,12 @@ function isDateInput(value) {
         return Number.isInteger(value) && isInDateRange(value);
     }
 
-    return typeof value === 'string'
-        && /^\d{4}-\d{2}-\d{2}/.test(value)
-        && moment(value, DATE_FORMATS, true).isValid()
-        && isInDateRange(new Date(value).getTime());
+    return (
+        typeof value === 'string' &&
+        /^\d{4}-\d{2}-\d{2}/.test(value) &&
+        moment(value, DATE_FORMATS, true).isValid() &&
+        isInDateRange(new Date(value).getTime())
+    );
 }
 
 // A setter for a DATE column. Without it, Sequelize turns any input into a date with
@@ -124,7 +131,8 @@ function plainSetter(field) {
     };
 }
 
-const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isPlainObject = (value) =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Keeps only the given keys of a plain object; anything else is returned as it is, for the
 // validators to refuse.
@@ -147,5 +155,5 @@ module.exports = {
     dateValidator,
     plainSetter,
     isPlainObject,
-    pickKeys
+    pickKeys,
 };

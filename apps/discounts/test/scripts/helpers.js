@@ -37,14 +37,18 @@ const request = async (options) => {
         fetchOptions.body = JSON.stringify(options.body);
     }
 
-    const response = await fetch(appendQuery(new URL(options.path, baseUrl + '/').toString(), options.query), fetchOptions);
+    const response = await fetch(
+        appendQuery(new URL(options.path, baseUrl + '/').toString(), options.query),
+        fetchOptions,
+    );
     const text = await response.text();
     let body = text;
 
     if (responseType === 'json' && text) {
         try {
             body = JSON.parse(text);
-        } catch (err) { // eslint-disable-line no-unused-vars
+        } catch (err) {
+            // eslint-disable-line no-unused-vars
             body = text;
         }
     }
@@ -53,7 +57,7 @@ const request = async (options) => {
         statusCode: response.status,
         statusMessage: response.statusText,
         headers: Object.fromEntries(response.headers.entries()),
-        body
+        body,
     };
     checkResponse(options, fetchOptions, result);
     return result;

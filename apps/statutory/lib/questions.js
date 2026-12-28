@@ -11,17 +11,19 @@ exports.findQuestion = async (req, res, next) => {
     // Only a question of the question line in the URL.
     const question = await Question.findOne({
         where: { id: Number(req.params.question_id), question_line_id: req.questionLine.id },
-        include: [{
-            model: Application,
-            attributes: constants.ALLOWED_QUESTION_LINE_APPLICATION_FIELDS
-        }]
+        include: [
+            {
+                model: Application,
+                attributes: constants.ALLOWED_QUESTION_LINE_APPLICATION_FIELDS,
+            },
+        ],
     });
     if (!question) {
         return errors.makeNotFoundError(res, 'Question is not found.');
     }
 
-    req.permissions.edit_question = question.application.user_id === req.user.id
-        || req.permissions.manage_question_lines;
+    req.permissions.edit_question =
+        question.application.user_id === req.user.id || req.permissions.manage_question_lines;
 
     req.question = question;
     return next();
@@ -33,7 +35,10 @@ exports.submitQuestion = async (req, res) => {
     }
 
     if (req.questionLine.status !== 'open') {
-        return errors.makeForbiddenError(res, 'The question line is closed, you cannot ask questions now.');
+        return errors.makeForbiddenError(
+            res,
+            'The question line is closed, you cannot ask questions now.',
+        );
     }
 
     // Only the text is saved, anything else in the request is ignored.
@@ -46,7 +51,7 @@ exports.submitQuestion = async (req, res) => {
 
     return res.json({
         success: true,
-        data: newQuestion
+        data: newQuestion,
     });
 };
 
@@ -58,7 +63,7 @@ exports.getQuestion = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.question
+        data: req.question,
     });
 };
 
@@ -69,7 +74,10 @@ exports.editQuestion = async (req, res) => {
 
     // Once the question line is closed, only those who manage question lines can edit its questions.
     if (req.questionLine.status !== 'open' && !req.permissions.manage_question_lines) {
-        return errors.makeForbiddenError(res, 'The question line is closed, you cannot edit questions now.');
+        return errors.makeForbiddenError(
+            res,
+            'The question line is closed, you cannot edit questions now.',
+        );
     }
 
     // Only the text is saved, anything else in the request is ignored.
@@ -80,7 +88,7 @@ exports.editQuestion = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.question
+        data: req.question,
     });
 };
 
@@ -91,13 +99,16 @@ exports.deleteQuestion = async (req, res) => {
 
     // Once the question line is closed, only those who manage question lines can delete its questions.
     if (req.questionLine.status !== 'open' && !req.permissions.manage_question_lines) {
-        return errors.makeForbiddenError(res, 'The question line is closed, you cannot delete questions now.');
+        return errors.makeForbiddenError(
+            res,
+            'The question line is closed, you cannot delete questions now.',
+        );
     }
 
     await req.question.destroy();
 
     return res.json({
         success: true,
-        message: 'Question is deleted.'
+        message: 'Question is deleted.',
     });
 };

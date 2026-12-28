@@ -21,7 +21,7 @@ describe('Integrations displaying', () => {
         const res = await request({
             path: '/integrations/' + integration.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -36,7 +36,7 @@ describe('Integrations displaying', () => {
         const res = await request({
             path: '/integrations/random',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -50,7 +50,7 @@ describe('Integrations displaying', () => {
         const res = await request({
             path: '/integrations/first',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -68,7 +68,7 @@ describe('Integrations displaying', () => {
         const byCode = await request({
             path: '/integrations/2024',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(byCode.statusCode).toEqual(404);
@@ -76,7 +76,7 @@ describe('Integrations displaying', () => {
         const byId = await request({
             path: '/integrations/' + integration.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(byId.statusCode).toEqual(200);

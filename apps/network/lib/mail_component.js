@@ -14,12 +14,12 @@ exports.listMailComponents = async (req, res) => {
     }
 
     const components = await MailComponent.findAll({
-        where: { agora_id: Number(req.params.agora_id) }
+        where: { agora_id: Number(req.params.agora_id) },
     });
 
     return res.json({
         success: true,
-        data: components
+        data: components,
     });
 };
 
@@ -33,7 +33,20 @@ exports.setMailComponent = async (req, res) => {
     }
 
     const input = req.body || {};
-    if (!['introduction', 'communication', 'board election', 'members list', 'membership fee', 'events', 'agora attendance', 'development plan', 'fulfilment report', 'closing'].includes(input.mail_component)) {
+    if (
+        ![
+            'introduction',
+            'communication',
+            'board election',
+            'members list',
+            'membership fee',
+            'events',
+            'agora attendance',
+            'development plan',
+            'fulfilment report',
+            'closing',
+        ].includes(input.mail_component)
+    ) {
         return errors.makeValidationError(res, 'This is not a valid mail component.');
     }
 
@@ -46,6 +59,6 @@ exports.setMailComponent = async (req, res) => {
 
     return res.json({
         success: true,
-        data: result[0]
+        data: result[0],
     });
 };

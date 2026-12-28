@@ -11,7 +11,7 @@ const {
     Payment,
     CircleMembership,
     ResourceCategory,
-    ResourceLink
+    ResourceLink,
 } = require('../models');
 
 exports.fetchUser = async (req, res, next) => {
@@ -33,8 +33,8 @@ exports.fetchUser = async (req, res, next) => {
             { model: Body, as: 'primary_body' },
             { model: BodyMembership, as: 'body_memberships' },
             { model: JoinRequest, as: 'join_requests' },
-            { model: Circle, as: 'circles' }
-        ]
+            { model: Circle, as: 'circles' },
+        ],
     });
     if (!user) {
         return errors.makeNotFoundError(res, 'User is not found.');
@@ -55,8 +55,8 @@ exports.fetchBody = async (req, res, next) => {
         where,
         include: [
             { model: Circle, as: 'circles' },
-            { model: Circle, as: 'shadow_circle' }
-        ]
+            { model: Circle, as: 'shadow_circle' },
+        ],
     });
     if (!body) {
         return errors.makeNotFoundError(res, 'Body is not found.');
@@ -84,8 +84,8 @@ exports.fetchCircle = async (req, res, next) => {
             { model: Circle, as: 'child_circles' },
             { model: Circle, as: 'parent_circle' },
             { model: Body },
-            { model: Permission, as: 'permissions' }
-        ]
+            { model: Permission, as: 'permissions' },
+        ],
     });
     if (!circle) {
         return errors.makeNotFoundError(res, 'Circle is not found.');
@@ -106,9 +106,7 @@ exports.fetchPermission = async (req, res, next) => {
 
     const permission = await Permission.findOne({
         where: { id },
-        include: [
-            { model: Circle, as: 'circles' },
-        ]
+        include: [{ model: Circle, as: 'circles' }],
     });
     if (!permission) {
         return errors.makeNotFoundError(res, 'Permission is not found.');
@@ -125,7 +123,7 @@ exports.fetchCampaign = async (req, res, next) => {
 
     const campaign = await Campaign.findOne({
         where: findObject,
-        include: [{ model: Body, as: 'autojoin_body' }]
+        include: [{ model: Body, as: 'autojoin_body' }],
     });
     if (!campaign) {
         return errors.makeNotFoundError(res, 'Campaign is not found.');
@@ -145,9 +143,9 @@ exports.fetchMembership = async (req, res, next) => {
     const membership = await BodyMembership.findOne({
         where: {
             id,
-            body_id: req.currentBody.id
+            body_id: req.currentBody.id,
         },
-        include: [User.scope('withoutImage')]
+        include: [User.scope('withoutImage')],
     });
     if (!membership) {
         return errors.makeNotFoundError(res, 'Membership is not found.');
@@ -167,8 +165,8 @@ exports.fetchJoinRequest = async (req, res, next) => {
     const request = await JoinRequest.findOne({
         where: {
             id,
-            body_id: req.currentBody.id
-        }
+            body_id: req.currentBody.id,
+        },
     });
     if (!request) {
         return errors.makeNotFoundError(res, 'Join request is not found.');
@@ -188,9 +186,9 @@ exports.fetchBodyCampaign = async (req, res, next) => {
     const campaign = await Campaign.findOne({
         where: {
             id,
-            autojoin_body_id: req.currentBody.id
+            autojoin_body_id: req.currentBody.id,
         },
-        include: [{ model: Body, as: 'autojoin_body' }]
+        include: [{ model: Body, as: 'autojoin_body' }],
     });
 
     if (!campaign) {
@@ -211,8 +209,8 @@ exports.fetchPayment = async (req, res, next) => {
     const payment = await Payment.findOne({
         where: {
             id,
-            body_id: req.currentBody.id
-        }
+            body_id: req.currentBody.id,
+        },
     });
 
     if (!payment) {
@@ -233,8 +231,8 @@ exports.fetchCircleMembership = async (req, res, next) => {
     const membership = await CircleMembership.findOne({
         where: {
             id,
-            circle_id: req.currentCircle.id
-        }
+            circle_id: req.currentCircle.id,
+        },
     });
     if (!membership) {
         return errors.makeNotFoundError(res, 'Membership is not found.');

@@ -10,7 +10,7 @@ exports.findQuestionLine = async (req, res, next) => {
 
     // Only a question line of the event in the URL.
     const questionLine = await QuestionLine.findOne({
-        where: { id: Number(req.params.question_line_id), event_id: req.event.id }
+        where: { id: Number(req.params.question_line_id), event_id: req.event.id },
     });
     if (!questionLine) {
         return errors.makeNotFoundError(res, 'Question line is not found.');
@@ -32,20 +32,24 @@ exports.listAllQuestionLines = async (req, res) => {
             ['created_at', 'ASC'],
             ['id', 'ASC'],
             [Question, 'created_at', 'ASC'],
-            [Question, 'id', 'ASC']
+            [Question, 'id', 'ASC'],
         ],
-        include: [{
-            model: Question,
-            include: [{
-                model: Application,
-                attributes: constants.ALLOWED_QUESTION_LINE_APPLICATION_FIELDS
-            }]
-        }]
+        include: [
+            {
+                model: Question,
+                include: [
+                    {
+                        model: Application,
+                        attributes: constants.ALLOWED_QUESTION_LINE_APPLICATION_FIELDS,
+                    },
+                ],
+            },
+        ],
     });
 
     return res.json({
         success: true,
-        data: questionLines
+        data: questionLines,
     });
 };
 
@@ -62,7 +66,7 @@ exports.createQuestionLine = async (req, res) => {
 
     return res.json({
         success: true,
-        data: newQuestionLine
+        data: newQuestionLine,
     });
 };
 
@@ -79,7 +83,7 @@ exports.editQuestionLine = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.questionLine
+        data: req.questionLine,
     });
 };
 
@@ -94,7 +98,7 @@ exports.updateQuestionLineStatus = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.questionLine
+        data: req.questionLine,
     });
 };
 
@@ -108,6 +112,6 @@ exports.deleteQuestionLine = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'The question line was deleted.'
+        message: 'The question line was deleted.',
     });
 };

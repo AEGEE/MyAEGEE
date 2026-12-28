@@ -18,13 +18,16 @@ describe('Events future applications', () => {
     });
 
     it('should leave out rejected applications and events that started or are deleted', async () => {
-        mock.mockAll({ mainPermissions: { applicationBanPermission: true }, approvePermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { applicationBanPermission: true },
+            approvePermissions: { noPermissions: true },
+        });
         const future = {
             application_starts: moment().subtract(1, 'week').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             starts: moment().add(1, 'month').toDate(),
             ends: moment().add(1, 'month').add(1, 'day').toDate(),
-            status: 'published'
+            status: 'published',
         };
         const kept = await generator.createEvent(future);
         await generator.createApplication(kept, { user_id: user.id, status: 'accepted' });
@@ -37,18 +40,24 @@ describe('Events future applications', () => {
             application_ends: moment().subtract(2, 'weeks').toDate(),
             starts: moment().subtract(1, 'day').toDate(),
             ends: moment().add(1, 'day').toDate(),
-            status: 'published'
+            status: 'published',
         });
         await generator.createApplication(started, { user_id: user.id, status: 'accepted' });
 
-        const res = await request({ path: '/applications/future/' + user.id, headers: { 'X-Auth-Token': 'foobar' } });
+        const res = await request({
+            path: '/applications/future/' + user.id,
+            headers: { 'X-Auth-Token': 'foobar' },
+        });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.map((a) => a.event_id)).toEqual([kept.id]);
     });
 
     it('should allow application ban managers to list future applications without event management permissions', async () => {
-        mock.mockAll({ mainPermissions: { applicationBanPermission: true }, approvePermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { applicationBanPermission: true },
+            approvePermissions: { noPermissions: true },
+        });
 
         const event = await generator.createEvent({
             name: 'Future event',
@@ -57,16 +66,16 @@ describe('Events future applications', () => {
             starts: moment().add(1, 'month').toDate(),
             ends: moment().add(1, 'month').add(1, 'day').toDate(),
             status: 'published',
-            deleted: false
+            deleted: false,
         });
         await generator.createApplication(event, {
             user_id: user.id,
-            status: 'pending'
+            status: 'pending',
         });
 
         const res = await request({
             path: '/applications/future/' + user.id,
-            headers: { 'X-Auth-Token': 'foobar' }
+            headers: { 'X-Auth-Token': 'foobar' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -76,16 +85,19 @@ describe('Events future applications', () => {
             service: 'events',
             event_id: event.id,
             event_name: 'Future event',
-            application_status: 'pending'
+            application_status: 'pending',
         });
     });
 
     it('should reject users without application ban or event management permissions', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { noPermissions: true },
+            approvePermissions: { noPermissions: true },
+        });
 
         const res = await request({
             path: '/applications/future/' + user.id,
-            headers: { 'X-Auth-Token': 'foobar' }
+            headers: { 'X-Auth-Token': 'foobar' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -93,7 +105,10 @@ describe('Events future applications', () => {
     });
 
     it('should only list applications for event types the user manages', async () => {
-        mock.mockAll({ mainPermissions: { combined: ['global:manage_event:nwm'] }, approvePermissions: { noPermissions: true } });
+        mock.mockAll({
+            mainPermissions: { combined: ['global:manage_event:nwm'] },
+            approvePermissions: { noPermissions: true },
+        });
 
         for (const type of ['nwm', 'training']) {
             const event = await generator.createEvent({
@@ -103,14 +118,14 @@ describe('Events future applications', () => {
                 starts: moment().add(1, 'month').toDate(),
                 ends: moment().add(1, 'month').add(1, 'day').toDate(),
                 status: 'published',
-                deleted: false
+                deleted: false,
             });
             await generator.createApplication(event, { user_id: user.id, status: 'pending' });
         }
 
         const res = await request({
             path: '/applications/future/' + user.id,
-            headers: { 'X-Auth-Token': 'foobar' }
+            headers: { 'X-Auth-Token': 'foobar' },
         });
 
         expect(res.statusCode).toEqual(200);

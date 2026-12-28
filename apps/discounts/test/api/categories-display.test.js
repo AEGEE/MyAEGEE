@@ -21,7 +21,7 @@ describe('Categories displaying', () => {
         const res = await request({
             path: '/categories/' + category.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -36,7 +36,7 @@ describe('Categories displaying', () => {
         const res = await request({
             path: '/categories/1337',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -49,7 +49,7 @@ describe('Categories displaying', () => {
         const res = await request({
             path: '/categories/false',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -62,7 +62,7 @@ describe('Categories displaying', () => {
         const res = await request({
             path: '/categories/1.5',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -75,7 +75,7 @@ describe('Categories displaying', () => {
         const res = await request({
             path: '/categories/2147483648',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);

@@ -26,7 +26,7 @@ const CANDIDATE_FIELDS = [
     'external_experience',
     'motivation',
     'program',
-    'agreed_to_privacy_policy'
+    'agreed_to_privacy_policy',
 ];
 
 exports.findCandidate = async (req, res, next) => {
@@ -37,7 +37,7 @@ exports.findCandidate = async (req, res, next) => {
     // Only a candidate of the position in the URL.
     const candidate = await Candidate.findOne({
         where: { id: Number(req.params.candidate_id), position_id: req.position.id },
-        include: [Image]
+        include: [Image],
     });
     if (!candidate) {
         return errors.makeNotFoundError(res, 'Candidate is not found.');
@@ -60,13 +60,13 @@ exports.getMyCandidatures = async (req, res) => {
         where: { user_id: req.user.id },
         include: [
             { model: Position, where: { event_id: req.event.id, deleted: false }, required: true },
-            Image
-        ]
+            Image,
+        ],
     });
 
     return res.json({
         success: true,
-        data: candidatures
+        data: candidatures,
     });
 };
 
@@ -77,7 +77,10 @@ exports.submitYourCandidature = async (req, res) => {
 
     const body = req.user.bodies.find((userBody) => userBody.id === Number(req.body.body_id));
     if (!body) {
-        return errors.makeForbiddenError(res, 'You cannot apply on behalf of the body you are not a member of.');
+        return errors.makeForbiddenError(
+            res,
+            'You cannot apply on behalf of the body you are not a member of.',
+        );
     }
 
     const newCandidate = await Candidate.create({
@@ -85,26 +88,34 @@ exports.submitYourCandidature = async (req, res) => {
         body_id: body.id,
         body_name: body.name,
         user_id: req.user.id,
-        position_id: req.position.id
+        position_id: req.position.id,
     });
 
     // The candidature is saved: the mail to the JC is sent afterwards, and a failure does not undo it.
-    await mailer.sendMailAfterSave({
-        template: 'candidate_applied.html',
-        ids: { candidate_id: newCandidate.id, position_id: req.position.id, event_id: req.event.id }
-    }, () => mailer.sendMail({
-        to: config.application_notification,
-        subject: 'A new application was submitted',
-        template: 'candidate_applied.html',
-        parameters: {
-            position: req.position,
-            candidate: newCandidate
-        }
-    }));
+    await mailer.sendMailAfterSave(
+        {
+            template: 'candidate_applied.html',
+            ids: {
+                candidate_id: newCandidate.id,
+                position_id: req.position.id,
+                event_id: req.event.id,
+            },
+        },
+        () =>
+            mailer.sendMail({
+                to: config.application_notification,
+                subject: 'A new application was submitted',
+                template: 'candidate_applied.html',
+                parameters: {
+                    position: req.position,
+                    candidate: newCandidate,
+                },
+            }),
+    );
 
     return res.json({
         success: true,
-        data: newCandidate
+        data: newCandidate,
     });
 };
 
@@ -115,7 +126,7 @@ exports.getCandidature = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.candidate
+        data: req.candidate,
     });
 };
 
@@ -129,10 +140,13 @@ exports.editCandidature = async (req, res) => {
     // Only a new body is checked, and it has to be one of the candidate's bodies, also when
     // someone else (like the JC) edits the candidature.
     if (candidate.body_id !== undefined && Number(candidate.body_id) !== req.candidate.body_id) {
-        const candidateUser = req.candidate.user_id === req.user.id
-            ? req.user
-            : await core.fetchApplicationUser(req.candidate.user_id);
-        const body = (candidateUser.bodies || []).find((candidateBody) => candidateBody.id === Number(candidate.body_id));
+        const candidateUser =
+            req.candidate.user_id === req.user.id
+                ? req.user
+                : await core.fetchApplicationUser(req.candidate.user_id);
+        const body = (candidateUser.bodies || []).find(
+            (candidateBody) => candidateBody.id === Number(candidate.body_id),
+        );
         if (!body) {
             return errors.makeForbiddenError(res, 'The candidate is not a member of this body.');
         }
@@ -146,7 +160,7 @@ exports.editCandidature = async (req, res) => {
 
     return res.json({
         success: true,
-        data: req.candidate
+        data: req.candidate,
     });
 };
 
@@ -161,7 +175,7 @@ exports.updateCandidateImage = async (req, res) => {
         await Image.unscoped().destroy({
             where: { id: oldImageId },
             limit: 1,
-            individualHooks: true
+            individualHooks: true,
         });
     } else {
         await req.candidate.update({ image_id: req.image.id });
@@ -172,19 +186,19 @@ exports.updateCandidateImage = async (req, res) => {
 
     return res.json({
         success: true,
-        data: candidate
+        data: candidate,
     });
 };
 
 exports.setCandidatureStatus = async (req, res) => {
     if (!req.permissions.set_candidature_status) {
-        return errors.makeForbiddenError(res, 'You cannot update this candidature\'s status.');
+        return errors.makeForbiddenError(res, "You cannot update this candidature's status.");
     }
 
     await req.candidate.update({ status: req.body.status });
 
     return res.json({
         success: true,
-        data: req.candidate
+        data: req.candidate,
     });
 };

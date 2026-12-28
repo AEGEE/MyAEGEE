@@ -27,7 +27,10 @@ describe('Question lines for applicants', () => {
 
     // An application is confirmed first and cancelled afterwards: a cancelled one cannot be confirmed.
     const createMyApplication = async (event, { cancelled, ...fields }) => {
-        const application = await generator.createApplication({ user_id: regularUser.id, status: 'accepted', ...fields }, event);
+        const application = await generator.createApplication(
+            { user_id: regularUser.id, status: 'accepted', ...fields },
+            event,
+        );
         if (cancelled) {
             await application.update({ cancelled: true });
         }
@@ -45,24 +48,33 @@ describe('Question lines for applicants', () => {
         return { event, questionLine, question };
     };
 
-    const list = (event) => request({
-        path: '/events/' + event.id + '/question-lines',
-        method: 'GET',
-        headers: { 'X-Auth-Token': 'blablabla' }
-    });
+    const list = (event) =>
+        request({
+            path: '/events/' + event.id + '/question-lines',
+            method: 'GET',
+            headers: { 'X-Auth-Token': 'blablabla' },
+        });
 
-    const ask = (event, questionLine) => request({
-        path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions',
-        method: 'POST',
-        body: { text: 'A question' },
-        headers: { 'X-Auth-Token': 'blablabla' }
-    });
+    const ask = (event, questionLine) =>
+        request({
+            path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions',
+            method: 'POST',
+            body: { text: 'A question' },
+            headers: { 'X-Auth-Token': 'blablabla' },
+        });
 
-    const display = (event, questionLine, question) => request({
-        path: '/events/' + event.id + '/question-lines/' + questionLine.id + '/questions/' + question.id,
-        method: 'GET',
-        headers: { 'X-Auth-Token': 'blablabla' }
-    });
+    const display = (event, questionLine, question) =>
+        request({
+            path:
+                '/events/' +
+                event.id +
+                '/question-lines/' +
+                questionLine.id +
+                '/questions/' +
+                question.id,
+            method: 'GET',
+            headers: { 'X-Auth-Token': 'blablabla' },
+        });
 
     describe('with a confirmed application that is cancelled', () => {
         test('the question lines are not listed', async () => {
@@ -86,7 +98,10 @@ describe('Question lines for applicants', () => {
         });
 
         test('the question of another member cannot be read', async () => {
-            const { event, questionLine, question } = await setUp({ confirmed: true, cancelled: true });
+            const { event, questionLine, question } = await setUp({
+                confirmed: true,
+                cancelled: true,
+            });
 
             const res = await display(event, questionLine, question);
 
@@ -101,7 +116,7 @@ describe('Question lines for applicants', () => {
             const res = await request({
                 path: '/events/' + event.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -126,12 +141,15 @@ describe('Question lines for applicants', () => {
     describe('the member who asked a question', () => {
         test.each([
             ['no longer confirmed', { confirmed: false }],
-            ['cancelled', { confirmed: true, cancelled: true }]
+            ['cancelled', { confirmed: true, cancelled: true }],
         ])('can read it with an application that is %s', async (description, fields) => {
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const questionLine = await generator.createQuestionLine({ status: 'open' }, event);
             const application = await createMyApplication(event, fields);
-            const question = await generator.createQuestion({ application_id: application.id }, questionLine);
+            const question = await generator.createQuestion(
+                { application_id: application.id },
+                questionLine,
+            );
 
             const res = await display(event, questionLine, question);
 

@@ -22,7 +22,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -40,7 +40,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -66,7 +66,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -85,7 +85,7 @@ describe('Users list', () => {
         const firstUser = await generator.createUser({
             first_name: 'aaa',
             mail_confirmed_at: new Date(),
-            superadmin: true
+            superadmin: true,
         });
         const token = await generator.createAccessToken(firstUser);
 
@@ -96,7 +96,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members?sort=first_name&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -111,16 +111,26 @@ describe('Users list', () => {
     });
 
     test('should find by first_name', async () => {
-        const user = await generator.createUser({ superadmin: true, first_name: 'aaa', last_name: 'bbb', email: 'ccc@test.io' });
+        const user = await generator.createUser({
+            superadmin: true,
+            first_name: 'aaa',
+            last_name: 'bbb',
+            email: 'ccc@test.io',
+        });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
-        await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'zzz', email: 'zzz@test.io' });
+        await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'zzz@test.io',
+        });
 
         const res = await request({
             path: '/members?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -133,16 +143,26 @@ describe('Users list', () => {
     });
 
     test('should find by last_name', async () => {
-        const user = await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'aaa', email: 'ccc@test.io' });
+        const user = await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'aaa',
+            email: 'ccc@test.io',
+        });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
-        await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'zzz', email: 'zzz@test.io' });
+        await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'zzz@test.io',
+        });
 
         const res = await request({
             path: '/members?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -155,16 +175,26 @@ describe('Users list', () => {
     });
 
     test('should find by email', async () => {
-        const user = await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'zzz', email: 'aaa@test.io' });
+        const user = await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'aaa@test.io',
+        });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
-        await generator.createUser({ superadmin: true, first_name: 'zzz', last_name: 'zzz', email: 'zzz@test.io' });
+        await generator.createUser({
+            superadmin: true,
+            first_name: 'zzz',
+            last_name: 'zzz',
+            email: 'zzz@test.io',
+        });
 
         const res = await request({
             path: '/members?query=aaa',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -183,11 +213,14 @@ describe('Users list', () => {
         const res = await request({
             path: '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
-        expect(res.body).toEqual({ success: false, message: 'Permission global:view:member is required, but not present.' });
+        expect(res.body).toEqual({
+            success: false,
+            message: 'Permission global:view:member is required, but not present.',
+        });
     });
 
     test('should not be enough to hold the local permission', async () => {
@@ -196,7 +229,11 @@ describe('Users list', () => {
 
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'view', object: 'member' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'view',
+            object: 'member',
+        });
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
         await generator.createBodyMembership(body, user);
@@ -204,7 +241,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -223,13 +260,18 @@ describe('Users list', () => {
         const res = await request({
             path: '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(Object.keys(res.body).sort()).toEqual(['data', 'meta', 'success']);
         expect(res.body.meta).toEqual({ count: 4 });
-        expect(res.body.data.map((item) => item.id)).toEqual([user.id, confirmed.id, unconfirmed.id, suspended.id]);
+        expect(res.body.data.map((item) => item.id)).toEqual([
+            user.id,
+            confirmed.id,
+            unconfirmed.id,
+            suspended.id,
+        ]);
     });
 
     test('should have the stored fields of each member and the notification email, without the password', async () => {
@@ -238,7 +280,7 @@ describe('Users list', () => {
             email: 'some.one@example.com',
             gsuite_id: 'example-some.one@aegee.eu',
             primary_email: 'gsuite',
-            password: 'a-secret-password'
+            password: 'a-secret-password',
         });
         const token = await generator.createAccessToken(user);
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
@@ -246,23 +288,25 @@ describe('Users list', () => {
         const res = await request({
             path: '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.length).toEqual(1);
-        expect(res.body.data[0]).toEqual(expect.objectContaining({
-            id: user.id,
-            username: user.username,
-            first_name: user.first_name,
-            last_name: user.last_name,
-            email: 'some.one@example.com',
-            gsuite_id: 'example-some.one@aegee.eu',
-            primary_email: 'gsuite',
-            notification_email: 'example-some.one@aegee.eu',
-            superadmin: true,
-            active: true
-        }));
+        expect(res.body.data[0]).toEqual(
+            expect.objectContaining({
+                id: user.id,
+                username: user.username,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                email: 'some.one@example.com',
+                gsuite_id: 'example-some.one@aegee.eu',
+                primary_email: 'gsuite',
+                notification_email: 'example-some.one@aegee.eu',
+                superadmin: true,
+                active: true,
+            }),
+        );
         expect(res.body.data[0]).not.toHaveProperty('password');
         // The list has the members only, not what they belong to.
         expect(res.body.data[0]).not.toHaveProperty('bodies');
@@ -270,18 +314,26 @@ describe('Users list', () => {
     });
 
     test('should find by the Google Workspace account, and by a first and last name together', async () => {
-        const user = await generator.createUser({ superadmin: true, first_name: 'Aaa', last_name: 'Bbb' });
+        const user = await generator.createUser({
+            superadmin: true,
+            first_name: 'Aaa',
+            last_name: 'Bbb',
+        });
         const token = await generator.createAccessToken(user);
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
 
-        const withAccount = await generator.createUser({ first_name: 'Ccc', last_name: 'Ddd', gsuite_id: 'example-zzz.account@aegee.eu' });
+        const withAccount = await generator.createUser({
+            first_name: 'Ccc',
+            last_name: 'Ddd',
+            gsuite_id: 'example-zzz.account@aegee.eu',
+        });
         const named = await generator.createUser({ first_name: 'Some', last_name: 'One' });
 
         const byAccount = await request({
             path: '/members',
             method: 'GET',
             query: { query: 'ZZZ.account' },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
         expect(byAccount.statusCode).toEqual(200);
         expect(byAccount.body.data.map((item) => item.id)).toEqual([withAccount.id]);
@@ -291,7 +343,7 @@ describe('Users list', () => {
             path: '/members',
             method: 'GET',
             query: { query: 'some one' },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
         expect(byName.statusCode).toEqual(200);
         expect(byName.body.data.map((item) => item.id)).toEqual([named.id]);
@@ -306,7 +358,7 @@ describe('Users list', () => {
             path: '/members',
             method: 'GET',
             query: { query: 'there-is-no-such-member' },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

@@ -8,34 +8,32 @@ const config = {
             port: parseInt(process.env.DB_PORT, 10) || 5432,
             username: process.env.DB_USERNAME || 'postgres',
             password: process.env.PG_PASSWORD || 'postgres',
-            database: process.env.DB_DATABASE || 'discounts'
+            database: process.env.DB_DATABASE || 'discounts',
         },
         core: {
             url: 'http://core',
-            port: 8084
+            port: 8084,
         },
         mailer: {
             url: 'http://mailer',
             port: 4000,
             // Milliseconds to wait for the mailer's answer.
-            timeout: 10000
+            timeout: 10000,
         },
         claim: {
             // Milliseconds a claim waits for other claims of the same integration
             // (Postgres lock_timeout) before it answers 503. Each waiting claim holds
             // a database connection, so the wait stays short.
-            lockTimeout: 3000
+            lockTimeout: 3000,
         },
         logger: {
             silent: false,
-            level: process.env.LOGLEVEL || 'info'
+            level: process.env.LOGLEVEL || 'info',
         },
         host: process.env.HOST || 'localhost',
-        bugsnagKey: process.env.BUGSNAG_KEY || ''
+        bugsnagKey: process.env.BUGSNAG_KEY || '',
     },
-    development: {
-
-    },
+    development: {},
     // End-to-end tests: services run as plain Node processes on localhost (see e2e/README.md).
     e2e: {
         port: Number(process.env.E2E_PORT) || 18089,
@@ -43,20 +41,20 @@ const config = {
             host: process.env.DB_HOST || 'localhost',
             username: process.env.DB_USERNAME || 'postgres',
             password: process.env.PG_PASSWORD || '5ecr3t',
-            database: process.env.E2E_DB_NAME || 'discounts-e2e'
+            database: process.env.E2E_DB_NAME || 'discounts-e2e',
         },
         core: {
             url: 'http://localhost',
-            port: Number(process.env.E2E_CORE_PORT) || 18084
+            port: Number(process.env.E2E_CORE_PORT) || 18084,
         },
         mailer: {
             url: 'http://localhost',
-            port: Number(process.env.E2E_MAILER_PORT) || 18090
+            port: Number(process.env.E2E_MAILER_PORT) || 18090,
         },
         logger: {
-            level: process.env.LOGLEVEL || 'warn'
+            level: process.env.LOGLEVEL || 'warn',
         },
-        bugsnagKey: '00000000000000000000000000000000' // valid format; reporting is disabled in e2e
+        bugsnagKey: '00000000000000000000000000000000', // valid format; reporting is disabled in e2e
     },
     test: {
         port: parseInt(process.env.TEST_PORT, 10) || 8085,
@@ -66,10 +64,13 @@ const config = {
             password: process.env.PG_PASSWORD || '5ecr3t',
         },
         logger: {
-            silent: (typeof process.env.ENABLE_LOGGING !== 'undefined') ? (!process.env.ENABLE_LOGGING) : true
+            silent:
+                typeof process.env.ENABLE_LOGGING !== 'undefined'
+                    ? !process.env.ENABLE_LOGGING
+                    : true,
         },
-        bugsnagKey: 'CHANGEME'
-    }
+        bugsnagKey: 'CHANGEME',
+    },
 };
 
 // Assuming by default that we run in 'development' environment, if no

@@ -51,7 +51,9 @@ describe('Cron Job Tests', () => {
         Board.findAll.mockResolvedValue([{ id: 1 }, { id: 2 }]);
         boards.sendNewBoardEmail.mockImplementation(async (id) => {
             events.push(`start ${id}`);
-            await new Promise((resolve) => { setImmediate(resolve); });
+            await new Promise((resolve) => {
+                setImmediate(resolve);
+            });
             events.push(`end ${id}`);
         });
 
@@ -71,7 +73,10 @@ describe('Cron Job Tests', () => {
 
             expect(boards.sendNewBoardEmail).toHaveBeenCalledTimes(2);
             expect(boards.sendNewBoardEmail).toHaveBeenLastCalledWith(2);
-            expect(logSpy).toHaveBeenCalledWith({ err: error, board_id: 1 }, 'Could not send new board email');
+            expect(logSpy).toHaveBeenCalledWith(
+                { err: error, board_id: 1 },
+                'Could not send new board email',
+            );
         } finally {
             logSpy.mockRestore();
         }

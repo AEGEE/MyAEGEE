@@ -26,12 +26,15 @@ describe('Permission scope', () => {
 
         // Outside of the application period.
         event = await generator.createEvent({ type: 'agora', applications: [] });
-        application = await generator.createApplication({
-            user_id: 1337,
-            status: 'accepted',
-            confirmed: true,
-            registered: true
-        }, event);
+        application = await generator.createApplication(
+            {
+                user_id: 1337,
+                status: 'accepted',
+                confirmed: true,
+                registered: true,
+            },
+            event,
+        );
     });
 
     afterEach(async () => {
@@ -57,7 +60,7 @@ describe('Permission scope', () => {
                 path: '/',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateEvent({ type: 'agora' })
+                body: generator.generateEvent({ type: 'agora' }),
             });
 
             expectForbidden(res);
@@ -71,7 +74,7 @@ describe('Permission scope', () => {
                 path: '/limits/agora',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generatePaxLimit({ event_type: 'agora' })
+                body: generator.generatePaxLimit({ event_type: 'agora' }),
             });
 
             expectForbidden(res);
@@ -85,7 +88,7 @@ describe('Permission scope', () => {
             const res = await request({
                 path: '/limits/agora/' + limit.body_id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expectForbidden(res);
@@ -101,7 +104,7 @@ describe('Permission scope', () => {
             ['registered', 'manage_juridical:agora', { registered: false }],
             ['departed', 'manage_juridical:agora', { departed: true }],
             ['is_on_memberslist', 'update_memberslist_status:agora', { is_on_memberslist: true }],
-            ['cancel', 'manage_applications:agora', { cancelled: true }]
+            ['cancel', 'manage_applications:agora', { cancelled: true }],
         ])('should not set "%s" of an application with %s', async (route, name, body) => {
             mock.mockAll({ mainPermissions: { permissions: [permission(name)] } });
 
@@ -109,7 +112,7 @@ describe('Permission scope', () => {
                 path: '/events/' + event.id + '/applications/' + application.id + '/' + route,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body
+                body,
             });
 
             expectForbidden(res);
@@ -120,14 +123,16 @@ describe('Permission scope', () => {
             }
         });
 
-        test('should not edit somebody else\'s application', async () => {
-            mock.mockAll({ mainPermissions: { permissions: [permission('manage_applications:agora')] } });
+        test("should not edit somebody else's application", async () => {
+            mock.mockAll({
+                mainPermissions: { permissions: [permission('manage_applications:agora')] },
+            });
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { allergies: 'Changed' }
+                body: { allergies: 'Changed' },
             });
 
             expectForbidden(res);
@@ -135,30 +140,41 @@ describe('Permission scope', () => {
 
         test('should not edit the own application outside of the application period', async () => {
             mock.mockAll({ mainPermissions: { permissions: [permission('apply:agora')] } });
-            const ownApplication = await generator.createApplication({
-                user_id: regularUser.id,
-                body_id: regularUser.bodies[0].id
-            }, event);
+            const ownApplication = await generator.createApplication(
+                {
+                    user_id: regularUser.id,
+                    body_id: regularUser.bodies[0].id,
+                },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + ownApplication.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { allergies: 'Changed' }
+                body: { allergies: 'Changed' },
             });
 
             expectForbidden(res);
         });
 
         test('should not reveal the status of the own application before it is published', async () => {
-            mock.mockAll({ mainPermissions: { permissions: [permission('manage_applications:agora')] } });
-            await event.update({ participants_list_publish_deadline: moment().add(1, 'week').toDate() }, { validate: false });
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted' }, event);
+            mock.mockAll({
+                mainPermissions: { permissions: [permission('manage_applications:agora')] },
+            });
+            await event.update(
+                { participants_list_publish_deadline: moment().add(1, 'week').toDate() },
+                { validate: false },
+            );
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted' },
+                event,
+            );
 
             const res = await request({
                 path: '/mine',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' }
+                headers: { 'X-Auth-Token': 'blablabla' },
             });
 
             expect(res.statusCode).toEqual(200);

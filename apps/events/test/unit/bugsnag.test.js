@@ -7,7 +7,7 @@ describe('Bugsnag client', () => {
 
     test.each([
         ['test', undefined],
-        ['e2e', []]
+        ['e2e', []],
     ])('should start with NODE_ENV %s and enabled release stages %p', (nodeEnv, stages) => {
         jest.isolateModules(() => {
             // eslint-disable-next-line global-require

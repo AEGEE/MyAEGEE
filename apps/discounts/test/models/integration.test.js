@@ -9,7 +9,7 @@ describe('Integration model', () => {
             code: 'flixbus',
             quota_period: 'month',
             quota_amount: 1,
-            description: 'Ride cheaper across Europe'
+            description: 'Ride cheaper across Europe',
         });
 
         await expect(integration.validate()).resolves.toBe(integration);
@@ -20,7 +20,7 @@ describe('Integration model', () => {
             name: 'Flixbus',
             code: null,
             quota_period: 'month',
-            quota_amount: 1
+            quota_amount: 1,
         });
 
         await expect(integration.validate()).rejects.toBeInstanceOf(ValidationError);
@@ -31,7 +31,7 @@ describe('Integration model', () => {
             name: 'Flixbus',
             code: 'flixbus',
             quota_period: 'week',
-            quota_amount: 1
+            quota_amount: 1,
         });
 
         await expect(integration.validate()).rejects.toBeInstanceOf(ValidationError);
@@ -42,7 +42,7 @@ describe('Integration model', () => {
             name: 'Flixbus',
             code: 'flixbus',
             quota_period: 'month',
-            quota_amount: 0
+            quota_amount: 0,
         });
 
         await expect(integration.validate()).rejects.toBeInstanceOf(ValidationError);
@@ -50,9 +50,15 @@ describe('Integration model', () => {
 
     test.each([
         ['name', 'Integration name should be at most 255 characters long.'],
-        ['code', 'Integration code should be at most 255 characters long.']
+        ['code', 'Integration code should be at most 255 characters long.'],
     ])('should fail if %s is longer than 255 characters', async (field, message) => {
-        const integration = Integration.build({ name: 'Partner', code: 'partner', quota_period: 'month', quota_amount: 1, [field]: 'a'.repeat(256) });
+        const integration = Integration.build({
+            name: 'Partner',
+            code: 'partner',
+            quota_period: 'month',
+            quota_amount: 1,
+            [field]: 'a'.repeat(256),
+        });
 
         await expect(integration.validate()).rejects.toThrow(message);
     });

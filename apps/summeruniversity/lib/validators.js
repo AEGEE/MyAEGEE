@@ -7,7 +7,11 @@ const moment = require('moment');
 // decides there.
 function isOneOf(values, msg) {
     return function isOneOfValues(value) {
-        if (value !== null && value !== undefined && (typeof value !== 'string' || !values.includes(value))) {
+        if (
+            value !== null &&
+            value !== undefined &&
+            (typeof value !== 'string' || !values.includes(value))
+        ) {
             throw new Error(msg);
         }
     };
@@ -26,7 +30,8 @@ function isInteger(msg) {
             return;
         }
 
-        const number = typeof value === 'string' && /^-?[0-9]+$/.test(value) ? Number(value) : value;
+        const number =
+            typeof value === 'string' && /^-?[0-9]+$/.test(value) ? Number(value) : value;
         if (!Number.isInteger(number) || number < INTEGER_MIN || number > INTEGER_MAX) {
             throw new Error(msg);
         }
@@ -67,7 +72,8 @@ function isList(msg) {
     };
 }
 
-const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isPlainObject = (value) =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Keeps only the given keys of a plain object; anything else is returned as it is, for the
 // validators to refuse.
@@ -76,9 +82,11 @@ function pickKeys(value, keys) {
         return value;
     }
 
-    return Object.fromEntries(keys
-        .filter((key) => Object.prototype.hasOwnProperty.call(value, key))
-        .map((key) => [key, value[key]]));
+    return Object.fromEntries(
+        keys
+            .filter((key) => Object.prototype.hasOwnProperty.call(value, key))
+            .map((key) => [key, value[key]]),
+    );
 }
 
 // The setter of a JSONB list of objects: each entry that is a plain object keeps only the
@@ -86,7 +94,10 @@ function pickKeys(value, keys) {
 // sent, for the validators to refuse.
 function listOfKeysSetter(field, keys) {
     return function setListOfKeys(value) {
-        this.setDataValue(field, Array.isArray(value) ? value.map((entry) => pickKeys(entry, keys)) : value);
+        this.setDataValue(
+            field,
+            Array.isArray(value) ? value.map((entry) => pickKeys(entry, keys)) : value,
+        );
     };
 }
 
@@ -131,10 +142,12 @@ function isDecimal(msg) {
 // A day (2027-07-01) or an ISO 8601 timestamp (2027-07-01T10:30:00.000Z, with or without
 // seconds, decimals and an offset such as +02:00 or +0200), as the frontend sends them: the ISO
 // 8601 forms the events service takes. A whole number of milliseconds is taken too (isDateMs).
-const DATE_FORMAT = /^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$/;
-const isDateText = (value) => typeof value === 'string'
-    && DATE_FORMAT.test(value)
-    && moment(value, moment.ISO_8601, true).isValid();
+const DATE_FORMAT =
+    /^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$/;
+const isDateText = (value) =>
+    typeof value === 'string' &&
+    DATE_FORMAT.test(value) &&
+    moment(value, moment.ISO_8601, true).isValid();
 
 // Whole milliseconds since 1970 (what Date.getTime() gives) within the years 0001-9999, from
 // 0001-01-01T00:00:00.000Z to 9999-12-31T23:59:59.999Z. Postgres has no year 0000 (it refuses
@@ -155,13 +168,18 @@ function dateSetter(field) {
 
 // Whether all the values are valid Dates, so that the validators that put dates in order
 // only compare dates (isDate answers for the others).
-const areDates = (...values) => values.every((value) => value instanceof Date && !Number.isNaN(value.getTime()));
+const areDates = (...values) =>
+    values.every((value) => value instanceof Date && !Number.isNaN(value.getTime()));
 
 // A valid Date within the years 0001-9999 (see dateSetter): a day or a timestamp can be in
 // the year 0000 too. allowNull decides on a missing value.
 function isDate(msg) {
     return function isDateValue(value) {
-        if (value !== null && value !== undefined && !(areDates(value) && isDateMs(value.getTime()))) {
+        if (
+            value !== null &&
+            value !== undefined &&
+            !(areDates(value) && isDateMs(value.getTime()))
+        ) {
             throw new Error(msg);
         }
     };
@@ -180,5 +198,5 @@ module.exports = {
     listOfKeysSetter,
     dateSetter,
     isDate,
-    areDates
+    areDates,
 };

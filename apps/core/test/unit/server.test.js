@@ -5,18 +5,20 @@ const config = require('../../config');
 const cron = require('../../lib/cron');
 const db = require('../../lib/sequelize');
 
-const isListening = () => new Promise((resolve) => {
-    const socket = net.connect(config.port, '127.0.0.1');
-    socket.once('connect', () => {
-        socket.destroy();
-        resolve(true);
+const isListening = () =>
+    new Promise((resolve) => {
+        const socket = net.connect(config.port, '127.0.0.1');
+        socket.once('connect', () => {
+            socket.destroy();
+            resolve(true);
+        });
+        socket.once('error', () => resolve(false));
     });
-    socket.once('error', () => resolve(false));
-});
 
-const closeServer = (server) => new Promise((resolve) => {
-    server.close(resolve);
-});
+const closeServer = (server) =>
+    new Promise((resolve) => {
+        server.close(resolve);
+    });
 
 describe('Server', () => {
     const originalEnv = process.env.NODE_ENV;
@@ -87,7 +89,9 @@ describe('Server', () => {
 
             expect(registerAllTasks).toHaveBeenCalledTimes(1);
             // The jobs read the database, so they are scheduled after it is connected.
-            expect(authenticate.mock.invocationCallOrder[0]).toBeLessThan(registerAllTasks.mock.invocationCallOrder[0]);
+            expect(authenticate.mock.invocationCallOrder[0]).toBeLessThan(
+                registerAllTasks.mock.invocationCallOrder[0],
+            );
             await stopServer();
         });
 

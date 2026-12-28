@@ -25,7 +25,7 @@ describe('Body campaign users list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id + '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -47,7 +47,7 @@ describe('Body campaign users list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id + '/members',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -74,7 +74,7 @@ describe('Body campaign users list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/campaigns/' + campaign.id + '/members?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -97,18 +97,26 @@ describe('Body campaign users list', () => {
             first_name: 'aaa',
             mail_confirmed_at: new Date(),
             superadmin: true,
-            campaign_id: campaign.id
+            campaign_id: campaign.id,
         });
         const token = await generator.createAccessToken(firstUser);
 
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
 
-        const secondUser = await generator.createUser({ first_name: 'bbb', campaign_id: campaign.id });
+        const secondUser = await generator.createUser({
+            first_name: 'bbb',
+            campaign_id: campaign.id,
+        });
 
         const res = await request({
-            path: '/bodies/' + body.id + '/campaigns/' + campaign.id + '/members?sort=first_name&direction=desc', // second one should be returned
+            path:
+                '/bodies/' +
+                body.id +
+                '/campaigns/' +
+                campaign.id +
+                '/members?sort=first_name&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

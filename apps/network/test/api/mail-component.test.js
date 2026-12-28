@@ -27,7 +27,7 @@ describe('MailComponent', () => {
         const res = await request({
             path: '/mailComponent/1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -41,7 +41,7 @@ describe('MailComponent', () => {
         const res = await request({
             path: '/mailComponent/1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -58,7 +58,7 @@ describe('MailComponent', () => {
         const res = await request({
             path: '/mailComponent/1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -76,7 +76,7 @@ describe('MailComponent', () => {
             path: '/mailComponent',
             method: 'PUT',
             body: component,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -90,7 +90,7 @@ describe('MailComponent', () => {
             path: '/mailComponent',
             method: 'PUT',
             body: component,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -107,7 +107,7 @@ describe('MailComponent', () => {
             path: '/mailComponent',
             method: 'PUT',
             body: component,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -124,7 +124,7 @@ describe('MailComponent', () => {
             path: '/mailComponent',
             method: 'PUT',
             body: component,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -139,7 +139,7 @@ describe('MailComponent', () => {
             path: '/mailComponent',
             method: 'PUT',
             body: component,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -156,7 +156,7 @@ describe('MailComponent', () => {
             path: '/mailComponent',
             method: 'PUT',
             body: component,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -169,14 +169,22 @@ describe('MailComponent', () => {
     });
 
     test('should update existing MailComponent if everything is okay', async () => {
-        await generator.createMailComponent({ agora_id: 1, mail_component: 'introduction', text: 'Hello!' });
-        const component = generator.generateMailComponent({ agora_id: 1, mail_component: 'introduction', text: 'Goodbye!' });
+        await generator.createMailComponent({
+            agora_id: 1,
+            mail_component: 'introduction',
+            text: 'Hello!',
+        });
+        const component = generator.generateMailComponent({
+            agora_id: 1,
+            mail_component: 'introduction',
+            text: 'Goodbye!',
+        });
 
         const res = await request({
             path: '/mailComponent',
             method: 'PUT',
             body: component,
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -195,7 +203,7 @@ describe('MailComponent', () => {
         const res = await request({
             path: '/mailComponent/lalala',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(400);

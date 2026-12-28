@@ -29,7 +29,7 @@ describe('Campaigns creating', () => {
             path: '/bodies/' + body.id + '/campaigns',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: campaign
+            body: campaign,
         });
 
         expect(res.statusCode).toEqual(422);
@@ -52,7 +52,7 @@ describe('Campaigns creating', () => {
             path: '/bodies/' + body.id + '/campaigns',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: campaign
+            body: campaign,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -76,7 +76,7 @@ describe('Campaigns creating', () => {
             path: '/bodies/' + body.id + '/campaigns',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: campaign
+            body: campaign,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -94,7 +94,11 @@ describe('Campaigns creating', () => {
         const token = await generator.createAccessToken(user);
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({ scope: 'local', action: 'create', object: 'campaign' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'create',
+            object: 'campaign',
+        });
 
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -105,7 +109,7 @@ describe('Campaigns creating', () => {
             path: '/bodies/' + body.id + '/campaigns',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: campaign
+            body: campaign,
         });
 
         expect(res.statusCode).toEqual(200);
@@ -126,7 +130,7 @@ describe('Campaigns creating', () => {
             path: '/bodies/' + body.id + '/campaigns',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: campaign
+            body: campaign,
         });
 
         expect(res.statusCode).toEqual(403);

@@ -10,25 +10,21 @@ const visaFields = [
     'visa_street_and_house',
     'visa_postal_code',
     'visa_city',
-    'visa_country'
+    'visa_country',
 ];
 
 module.exports = {
     up: async (queryInterface, Sequelize) => {
         for (const field of visaFields) {
-            await queryInterface.addColumn(
-                'applications',
-                field,
-                { type: Sequelize.STRING, allowNull: true }
-            );
+            await queryInterface.addColumn('applications', field, {
+                type: Sequelize.STRING,
+                allowNull: true,
+            });
         }
     },
     down: async (queryInterface) => {
         for (const field of visaFields) {
-            await queryInterface.removeColumn(
-                'applications',
-                field
-            );
+            await queryInterface.removeColumn('applications', field);
         }
-    }
+    },
 };

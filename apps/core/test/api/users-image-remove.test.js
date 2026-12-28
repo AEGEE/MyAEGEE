@@ -29,7 +29,7 @@ describe('Users image remove', () => {
         const res = await request({
             path: '/members/' + user.id + '/image',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -48,9 +48,9 @@ describe('Users image remove', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -60,14 +60,21 @@ describe('Users image remove', () => {
         const res = await request({
             path: '/members/' + user.id + '/image',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
         expect(res.body).toHaveProperty('message');
 
-        const oldImgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
+        const oldImgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            userFromDb.image,
+        );
         expect(fs.existsSync(oldImgPath)).toEqual(false);
         expect(fs.existsSync(oldImgPath + '.webp')).toEqual(false);
 
@@ -88,9 +95,9 @@ describe('Users image remove', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_image.png'
-                }
-            }
+                    path: './test/assets/valid_image.png',
+                },
+            },
         });
 
         expect(firstRequest.statusCode).toEqual(200);
@@ -103,9 +110,9 @@ describe('Users image remove', () => {
             headers: { 'X-Auth-Token': token.value },
             files: {
                 head_image: {
-                    path: './test/assets/valid_second_image.PNG'
-                }
-            }
+                    path: './test/assets/valid_second_image.PNG',
+                },
+            },
         });
 
         expect(secondRequest.statusCode).toEqual(200);
@@ -115,14 +122,21 @@ describe('Users image remove', () => {
         const res = await request({
             path: '/members/' + user.id + '/image',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
         expect(res.body).toHaveProperty('message');
 
-        const oldImgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', userFromDb.image);
+        const oldImgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            userFromDb.image,
+        );
         expect(fs.existsSync(oldImgPath)).toEqual(false);
 
         userFromDb = await User.findByPk(user.id);
@@ -133,7 +147,14 @@ describe('Users image remove', () => {
         expect(adminFromDb.image).not.toEqual(null);
         expect(adminFromDbBeforeChange.image).toEqual(adminFromDb.image);
 
-        const adminImgPath = path.join(__dirname, '..', '..', config.media_dir, 'headimages', adminFromDb.image);
+        const adminImgPath = path.join(
+            __dirname,
+            '..',
+            '..',
+            config.media_dir,
+            'headimages',
+            adminFromDb.image,
+        );
         expect(fs.existsSync(adminImgPath)).toEqual(true);
     });
 
@@ -147,14 +168,14 @@ describe('Users image remove', () => {
             path: '/members/' + otherUser.id + '/upload',
             method: 'POST',
             headers: { 'X-Auth-Token': otherToken.value },
-            files: { head_image: { path: './test/assets/valid_image.png' } }
+            files: { head_image: { path: './test/assets/valid_image.png' } },
         });
         expect(uploadRes.statusCode).toEqual(200);
 
         const res = await request({
             path: '/members/' + otherUser.id + '/image',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -173,7 +194,7 @@ describe('Users image remove', () => {
         const res = await request({
             path: '/members/' + user.id + '/image',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

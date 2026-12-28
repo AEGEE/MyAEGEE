@@ -31,12 +31,15 @@ const routePattern = (req) => {
 // Request bodies, headers, query strings, concrete paths and user details stay out of
 // the log, because they can hold personal data, passwords and tokens.
 module.exports = morgan((tokens, req, res) => {
-    log.info({
-        method: tokens.method(req, res),
-        path: routePattern(req),
-        status: tokens.status(req, res),
-        length: tokens.res(req, res, 'content-length'),
-        'response-time': tokens['response-time'](req, res),
-        user_id: req.user ? req.user.id : undefined
-    }, 'Request processed');
+    log.info(
+        {
+            method: tokens.method(req, res),
+            path: routePattern(req),
+            status: tokens.status(req, res),
+            length: tokens.res(req, res, 'content-length'),
+            'response-time': tokens['response-time'](req, res),
+            user_id: req.user ? req.user.id : undefined,
+        },
+        'Request processed',
+    );
 });

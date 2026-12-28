@@ -7,7 +7,8 @@ const parseBody = async (response) => {
 
     try {
         return JSON.parse(text);
-    } catch (err) { // eslint-disable-line no-unused-vars
+    } catch (err) {
+        // eslint-disable-line no-unused-vars
         return text;
     }
 };
@@ -16,7 +17,7 @@ module.exports.request = async (options) => {
     const headers = { ...(options.headers || {}) };
     const fetchOptions = {
         method: options.method || 'GET',
-        headers
+        headers,
     };
 
     // Fails with a TimeoutError if the other side takes longer than options.timeout milliseconds.
@@ -37,7 +38,7 @@ module.exports.request = async (options) => {
             statusCode: response.status,
             statusMessage: response.statusText,
             headers: Object.fromEntries(response.headers.entries()),
-            body
+            body,
         };
     }
 

@@ -70,8 +70,22 @@ module.exports = {
             ],
         },
         CAMPAIGN: {
-            CREATE: ['name', 'url', 'active', 'description_short', 'description_long', 'activate_user'],
-            UPDATE: ['name', 'url', 'active', 'description_short', 'description_long', 'activate_user'],
+            CREATE: [
+                'name',
+                'url',
+                'active',
+                'description_short',
+                'description_long',
+                'activate_user',
+            ],
+            UPDATE: [
+                'name',
+                'url',
+                'active',
+                'description_short',
+                'description_long',
+                'activate_user',
+            ],
         },
         CIRCLE: {
             CREATE: ['name', 'description'],
@@ -128,7 +142,14 @@ module.exports = {
         // Fields returned to everyone who can search.
         FIELDS: ['id', 'first_name', 'last_name'],
         // Extra fields only returned to holders of global:view:member.
-        FIELDS_WITH_VIEW_MEMBER: ['id', 'first_name', 'last_name', 'username', 'email', 'gsuite_id'],
+        FIELDS_WITH_VIEW_MEMBER: [
+            'id',
+            'first_name',
+            'last_name',
+            'username',
+            'email',
+            'gsuite_id',
+        ],
         // Without global:view:member, shorter queries return nothing and pages are capped.
         MIN_QUERY_LENGTH: 2,
         MAX_LIMIT: 50,

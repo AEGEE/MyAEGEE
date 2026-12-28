@@ -10,19 +10,21 @@ const member = require('../assets/oms-core-valid-not-superadmin.json').data;
 exports.member = member;
 
 // The member, with the given global permissions (e.g. ['global:manage_event:nwm']).
-exports.asMember = (combined = [], options = {}) => mock.mockAll({
-    core: { notSuperadmin: true },
-    mainPermissions: combined.length > 0 ? { combined } : { noPermissions: true },
-    approvePermissions: { noPermissions: true },
-    ...options
-});
+exports.asMember = (combined = [], options = {}) =>
+    mock.mockAll({
+        core: { notSuperadmin: true },
+        mainPermissions: combined.length > 0 ? { combined } : { noPermissions: true },
+        approvePermissions: { noPermissions: true },
+        ...options,
+    });
 
 // No valid session: core answers 401 to all three requests.
-exports.asAnonymous = () => mock.mockAll({
-    core: { unauthorized: true },
-    mainPermissions: { unauthorized: true },
-    approvePermissions: { unauthorized: true }
-});
+exports.asAnonymous = () =>
+    mock.mockAll({
+        core: { unauthorized: true },
+        mainPermissions: { unauthorized: true },
+        approvePermissions: { unauthorized: true },
+    });
 
 // The superadmin with every permission, with `user` merged into the GET /members/me answer.
 exports.asSuperadminWith = (user, options = {}) => {

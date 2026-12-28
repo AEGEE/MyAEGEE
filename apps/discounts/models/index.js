@@ -8,5 +8,5 @@ Code.belongsTo(Integration, { foreignKey: 'integration_id' });
 module.exports = {
     Integration,
     Code,
-    Category
+    Category,
 };

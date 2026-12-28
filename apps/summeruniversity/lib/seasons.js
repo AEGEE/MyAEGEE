@@ -9,7 +9,7 @@ const EDITABLE_FIELDS = [
     'name',
     'event_submission_deadline',
     'application_period_starts',
-    'application_period_ends'
+    'application_period_ends',
 ];
 
 const findSeason = (year) => {
@@ -26,7 +26,7 @@ exports.listSeasons = async (req, res) => {
 
     return res.json({
         success: true,
-        data: seasons
+        data: seasons,
     });
 };
 
@@ -38,7 +38,7 @@ exports.getActiveSeason = async (req, res) => {
 
     return res.json({
         success: true,
-        data: season
+        data: season,
     });
 };
 
@@ -48,12 +48,14 @@ exports.createSeason = async (req, res) => {
     }
 
     // The year can't be changed later, as events refer to the season by its year.
-    const season = await Season.create(helpers.whitelistObject(req.body, ['year', ...EDITABLE_FIELDS]));
+    const season = await Season.create(
+        helpers.whitelistObject(req.body, ['year', ...EDITABLE_FIELDS]),
+    );
 
     return res.status(201).json({
         success: true,
         message: 'Season successfully created.',
-        data: season
+        data: season,
     });
 };
 
@@ -72,7 +74,7 @@ exports.updateSeason = async (req, res) => {
     return res.json({
         success: true,
         message: 'Season successfully updated.',
-        data: season
+        data: season,
     });
 };
 
@@ -88,13 +90,16 @@ exports.setActiveSeason = async (req, res) => {
 
     // Deactivating the other season first, so the unique index on the active season holds.
     await sequelize.transaction(async (t) => {
-        await Season.update({ active: false }, { where: { active: true, id: { [Sequelize.Op.ne]: season.id } }, transaction: t });
+        await Season.update(
+            { active: false },
+            { where: { active: true, id: { [Sequelize.Op.ne]: season.id } }, transaction: t },
+        );
         await season.update({ active: true }, { transaction: t });
     });
 
     return res.json({
         success: true,
         message: 'Season successfully set as active.',
-        data: season
+        data: season,
     });
 };

@@ -26,7 +26,7 @@ describe('Body memberships list wth permission', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'GET',
             query: { holds_permission: { action: 'action', object: 'object' } },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -42,13 +42,17 @@ describe('Body memberships list wth permission', () => {
         const body = await generator.createBody();
         await generator.createBodyMembership(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members',
             method: 'GET',
             query: { holds_permission: { object: 'object' } },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -64,13 +68,17 @@ describe('Body memberships list wth permission', () => {
         const body = await generator.createBody();
         await generator.createBodyMembership(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members',
             method: 'GET',
             query: { holds_permission: { action: 'action' } },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -86,13 +94,17 @@ describe('Body memberships list wth permission', () => {
         const body = await generator.createBody();
         await generator.createBodyMembership(body, user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const res = await request({
             path: '/bodies/' + body.id + '/members',
             method: 'GET',
             query: { holds_permission: { action: 'action', object: 'object' } },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -105,10 +117,18 @@ describe('Body memberships list wth permission', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const body = await generator.createBody();
-        const permission = await generator.createPermission({ scope: 'local', action: 'action', object: 'object' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'action',
+            object: 'object',
+        });
         const circle = await generator.createCircle({ body_id: body.id });
         const otherUser = await generator.createUser();
         await generator.createBodyMembership(body, otherUser);
@@ -119,7 +139,7 @@ describe('Body memberships list wth permission', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'GET',
             query: { holds_permission: { action: 'action', object: 'object' } },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -135,14 +155,25 @@ describe('Body memberships list wth permission', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const body = await generator.createBody();
-        const permission = await generator.createPermission({ scope: 'local', action: 'action', object: 'object' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'action',
+            object: 'object',
+        });
 
         const firstCircle = await generator.createCircle();
         const secondCircle = await generator.createCircle({ parent_circle_id: firstCircle.id });
-        const thirdCircle = await generator.createCircle({ parent_circle_id: secondCircle.id, body_id: body.id });
+        const thirdCircle = await generator.createCircle({
+            parent_circle_id: secondCircle.id,
+            body_id: body.id,
+        });
 
         const otherUser = await generator.createUser();
         await generator.createBodyMembership(body, otherUser);
@@ -153,7 +184,7 @@ describe('Body memberships list wth permission', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'GET',
             query: { holds_permission: { action: 'action', object: 'object' } },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -169,16 +200,27 @@ describe('Body memberships list wth permission', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'action', object: 'object' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'action',
+            object: 'object',
+        });
         const baseCircle = await generator.createCircle();
         await generator.createCirclePermission(baseCircle, permission);
 
         const body = await generator.createBody();
         const otherBody = await generator.createBody();
         await generator.createCircle({ body_id: body.id, parent_circle_id: baseCircle.id });
-        const otherCircle = await generator.createCircle({ body_id: otherBody.id, parent_circle_id: baseCircle.id });
+        const otherCircle = await generator.createCircle({
+            body_id: otherBody.id,
+            parent_circle_id: baseCircle.id,
+        });
 
         const otherUser = await generator.createUser();
 
@@ -190,7 +232,7 @@ describe('Body memberships list wth permission', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'GET',
             query: { holds_permission: { action: 'action', object: 'object' } },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -212,13 +254,21 @@ describe('Body memberships list wth permission', () => {
         beforeEach(async () => {
             const user = await generator.createUser({ superadmin: true });
             token = await generator.createAccessToken(user);
-            await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+            await generator.createPermission({
+                scope: 'global',
+                action: 'view_members',
+                object: 'body',
+            });
 
             body = await generator.createBody();
-            const permission = await generator.createPermission({ scope: 'local', action: 'action', object: 'object' });
+            const permission = await generator.createPermission({
+                scope: 'local',
+                action: 'action',
+                object: 'object',
+            });
             circles = [
                 await generator.createCircle({ body_id: body.id }),
-                await generator.createCircle({ body_id: body.id })
+                await generator.createCircle({ body_id: body.id }),
             ];
             const circleWithoutPermission = await generator.createCircle({ body_id: body.id });
             for (const circle of circles) {
@@ -237,18 +287,22 @@ describe('Body memberships list wth permission', () => {
             await generator.createCircleMembership(circles[1], second);
         });
 
-        const list = (query = {}) => request({
-            path: '/bodies/' + body.id + '/members',
-            method: 'GET',
-            query: { holds_permission: { action: 'action', object: 'object' }, ...query },
-            headers: { 'X-Auth-Token': token.value }
-        });
+        const list = (query = {}) =>
+            request({
+                path: '/bodies/' + body.id + '/members',
+                method: 'GET',
+                query: { holds_permission: { action: 'action', object: 'object' }, ...query },
+                headers: { 'X-Auth-Token': token.value },
+            });
 
         test('should count each member once', async () => {
             const res = await list();
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data.map((membership) => membership.user_id)).toEqual([first.id, second.id]);
+            expect(res.body.data.map((membership) => membership.user_id)).toEqual([
+                first.id,
+                second.id,
+            ]);
             expect(res.body.meta.count).toEqual(2);
         });
 
@@ -257,7 +311,8 @@ describe('Body memberships list wth permission', () => {
 
             expect(res.statusCode).toEqual(200);
 
-            const circleIds = (membership) => membership.user.circle_memberships.map((m) => m.circle_id).sort();
+            const circleIds = (membership) =>
+                membership.user.circle_memberships.map((m) => m.circle_id).sort();
             expect(circleIds(res.body.data[0])).toEqual(circles.map((circle) => circle.id).sort());
             expect(circleIds(res.body.data[1])).toEqual([circles[1].id]);
             expect(res.body.data[0].user.circle_memberships[0].circle.body_id).toEqual(body.id);
@@ -274,7 +329,9 @@ describe('Body memberships list wth permission', () => {
             const secondPage = await list({ limit: 1, offset: 1 });
 
             expect(secondPage.statusCode).toEqual(200);
-            expect(secondPage.body.data.map((membership) => membership.user_id)).toEqual([second.id]);
+            expect(secondPage.body.data.map((membership) => membership.user_id)).toEqual([
+                second.id,
+            ]);
             expect(secondPage.body.meta.count).toEqual(2);
         });
 
@@ -292,22 +349,34 @@ describe('Body memberships list wth permission', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'body' });
+        await generator.createPermission({
+            scope: 'global',
+            action: 'view_members',
+            object: 'body',
+        });
 
         const body = await generator.createBody();
-        const permission = await generator.createPermission({ scope: 'local', action: 'action', object: 'object' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'action',
+            object: 'object',
+        });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCirclePermission(circle, permission);
 
         const members = [
-            await generator.createUser({ first_name: 'Anna', last_name: 'Personal', email: 'anna@example.com' }),
+            await generator.createUser({
+                first_name: 'Anna',
+                last_name: 'Personal',
+                email: 'anna@example.com',
+            }),
             await generator.createUser({
                 first_name: 'Bert',
                 last_name: 'Workspace',
                 email: 'bert@example.com',
                 gsuite_id: 'example-bert@aegee.eu',
-                primary_email: 'gsuite'
-            })
+                primary_email: 'gsuite',
+            }),
         ];
         for (const member of members) {
             await generator.createBodyMembership(body, member);
@@ -318,18 +387,30 @@ describe('Body memberships list wth permission', () => {
             path: '/bodies/' + body.id + '/members',
             method: 'GET',
             query: { holds_permission: { action: 'action', object: 'object' } },
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(res.body.data.map((membership) => ({
-            user_id: membership.user_id,
-            first_name: membership.user.first_name,
-            last_name: membership.user.last_name,
-            notification_email: membership.user.notification_email
-        }))).toEqual([
-            { user_id: members[0].id, first_name: 'Anna', last_name: 'Personal', notification_email: 'anna@example.com' },
-            { user_id: members[1].id, first_name: 'Bert', last_name: 'Workspace', notification_email: 'example-bert@aegee.eu' }
+        expect(
+            res.body.data.map((membership) => ({
+                user_id: membership.user_id,
+                first_name: membership.user.first_name,
+                last_name: membership.user.last_name,
+                notification_email: membership.user.notification_email,
+            })),
+        ).toEqual([
+            {
+                user_id: members[0].id,
+                first_name: 'Anna',
+                last_name: 'Personal',
+                notification_email: 'anna@example.com',
+            },
+            {
+                user_id: members[1].id,
+                first_name: 'Bert',
+                last_name: 'Workspace',
+                notification_email: 'example-bert@aegee.eu',
+            },
         ]);
     });
 });

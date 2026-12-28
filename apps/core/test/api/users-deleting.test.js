@@ -25,7 +25,7 @@ describe('User deleting', () => {
         const res = await request({
             path: '/members/2147483647',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -43,7 +43,7 @@ describe('User deleting', () => {
         const res = await request({
             path: '/members/' + user.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -64,7 +64,7 @@ describe('User deleting', () => {
         const res = await request({
             path: '/members/' + otherUser.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -87,7 +87,7 @@ describe('User deleting', () => {
         const res = await request({
             path: '/members/' + user.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -101,7 +101,9 @@ describe('User deleting', () => {
         const bodyMembershipsCount = await BodyMembership.count({ where: { user_id: user.id } });
         expect(bodyMembershipsCount).toEqual(0);
 
-        const circleMembershipsCount = await CircleMembership.count({ where: { user_id: user.id } });
+        const circleMembershipsCount = await CircleMembership.count({
+            where: { user_id: user.id },
+        });
         expect(circleMembershipsCount).toEqual(0);
     });
 
@@ -116,14 +118,16 @@ describe('User deleting', () => {
         const res = await request({
             path: '/members/' + member.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body).toEqual({ success: true, message: 'User is deleted.' });
 
         const users = await User.findAll({ order: [['id', 'ASC']] });
-        expect(users.map((item) => item.id)).toEqual([user.id, otherMember.id].sort((a, b) => a - b));
+        expect(users.map((item) => item.id)).toEqual(
+            [user.id, otherMember.id].sort((a, b) => a - b),
+        );
     });
 
     test('should find the member to delete by username', async () => {
@@ -136,7 +140,7 @@ describe('User deleting', () => {
         const res = await request({
             path: '/members/SomeOne',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -155,20 +159,20 @@ describe('User deleting', () => {
         await request({
             path: '/members/' + member.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         const res = await request({
             path: '/members/me',
             method: 'GET',
-            headers: { 'X-Auth-Token': memberToken.value }
+            headers: { 'X-Auth-Token': memberToken.value },
         });
         expect(res.statusCode).toEqual(401);
 
         const renewed = await request({
             path: '/renew',
             method: 'POST',
-            body: { refresh_token: memberRefreshToken.value }
+            body: { refresh_token: memberRefreshToken.value },
         });
         expect(renewed.statusCode).toEqual(403);
     });
@@ -179,11 +183,12 @@ describe('User deleting', () => {
         await generator.createPermission({ scope: 'global', action: 'delete', object: 'member' });
 
         const member = await generator.createUser();
-        const remove = () => request({
-            path: '/members/' + member.id,
-            method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
-        });
+        const remove = () =>
+            request({
+                path: '/members/' + member.id,
+                method: 'DELETE',
+                headers: { 'X-Auth-Token': token.value },
+            });
 
         expect((await remove()).statusCode).toEqual(200);
 
@@ -192,26 +197,36 @@ describe('User deleting', () => {
         expect(res.body).toEqual({ success: false, message: 'User is not found.' });
     });
 
-    test.each(['themselves', 'another member'])('should name the permission and keep the member for %s without it', async (who) => {
-        const user = await generator.createUser();
-        const token = await generator.createAccessToken(user);
-        const member = who === 'themselves' ? user : await generator.createUser();
+    test.each(['themselves', 'another member'])(
+        'should name the permission and keep the member for %s without it',
+        async (who) => {
+            const user = await generator.createUser();
+            const token = await generator.createAccessToken(user);
+            const member = who === 'themselves' ? user : await generator.createUser();
 
-        const res = await request({
-            path: '/members/' + (who === 'themselves' ? 'me' : member.id),
-            method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value }
-        });
+            const res = await request({
+                path: '/members/' + (who === 'themselves' ? 'me' : member.id),
+                method: 'DELETE',
+                headers: { 'X-Auth-Token': token.value },
+            });
 
-        expect(res.statusCode).toEqual(403);
-        expect(res.body).toEqual({ success: false, message: 'Permission delete:member is required, but not present.' });
-        expect(await User.findByPk(member.id)).not.toBeNull();
-    });
+            expect(res.statusCode).toEqual(403);
+            expect(res.body).toEqual({
+                success: false,
+                message: 'Permission delete:member is required, but not present.',
+            });
+            expect(await User.findByPk(member.id)).not.toBeNull();
+        },
+    );
 
     describe('with the local permission', () => {
         const createLocalManager = async (body) => {
             const manager = await generator.createUser();
-            const permission = await generator.createPermission({ scope: 'local', action: 'delete', object: 'member' });
+            const permission = await generator.createPermission({
+                scope: 'local',
+                action: 'delete',
+                object: 'member',
+            });
             const circle = await generator.createCircle({ body_id: body.id });
             await generator.createCircleMembership(circle, manager);
             await generator.createCirclePermission(circle, permission);
@@ -228,7 +243,7 @@ describe('User deleting', () => {
             const res = await request({
                 path: '/members/' + member.id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(200);
@@ -245,7 +260,7 @@ describe('User deleting', () => {
             const res = await request({
                 path: '/members/' + member.id,
                 method: 'DELETE',
-                headers: { 'X-Auth-Token': token.value }
+                headers: { 'X-Auth-Token': token.value },
             });
 
             expect(res.statusCode).toEqual(403);

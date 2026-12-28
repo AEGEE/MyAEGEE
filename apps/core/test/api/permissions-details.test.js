@@ -22,7 +22,7 @@ describe('Permission details', () => {
         const res = await request({
             path: '/permissions/2147483647',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -38,7 +38,7 @@ describe('Permission details', () => {
         const res = await request({
             path: '/permissions/xxx',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(400);
@@ -56,7 +56,7 @@ describe('Permission details', () => {
         const res = await request({
             path: '/permissions/' + permission.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);

@@ -17,7 +17,7 @@ describe('HTTP client', () => {
                     id: ['1', '2'],
                     limit: '5',
                     'holds_permission[action]': 'approve_members',
-                    'holds_permission[object]': 'summeruniversity'
+                    'holds_permission[object]': 'summeruniversity',
                 });
                 return true;
             })
@@ -25,7 +25,11 @@ describe('HTTP client', () => {
 
         const body = await request({
             url: BASE + '/members',
-            qs: { id: [1, 2], holds_permission: { action: 'approve_members', object: 'summeruniversity' }, limit: 5 }
+            qs: {
+                id: [1, 2],
+                holds_permission: { action: 'approve_members', object: 'summeruniversity' },
+                limit: 5,
+            },
         });
 
         expect(body).toEqual({ success: true });
@@ -56,7 +60,7 @@ describe('HTTP client', () => {
             url: BASE + '/custom',
             method: 'POST',
             headers: { 'Content-Type': 'application/vnd.custom+json' },
-            body: { a: 1 }
+            body: { a: 1 },
         });
 
         expect(body).toEqual({ success: true });

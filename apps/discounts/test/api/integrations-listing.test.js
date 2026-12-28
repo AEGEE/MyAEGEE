@@ -21,7 +21,7 @@ describe('Integrations listing', () => {
         const res = await request({
             path: '/integrations',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);

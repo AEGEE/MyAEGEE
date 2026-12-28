@@ -27,7 +27,7 @@ describe('Body payments list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -57,7 +57,7 @@ describe('Body payments list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments?limit=1&offset=1', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -88,7 +88,7 @@ describe('Body payments list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments?sort=id&direction=desc', // second one should be returned
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -109,7 +109,11 @@ describe('Body payments list', () => {
         const body = await generator.createBody();
         const payment = await generator.createPayment(body, user);
 
-        const permission = await generator.createPermission({ scope: 'local', action: 'view', object: 'payment' });
+        const permission = await generator.createPermission({
+            scope: 'local',
+            action: 'view',
+            object: 'payment',
+        });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCirclePermission(circle, permission);
         await generator.createCircleMembership(circle, user);
@@ -117,7 +121,7 @@ describe('Body payments list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -138,7 +142,7 @@ describe('Body payments list', () => {
         const res = await request({
             path: '/bodies/' + body.id + '/payments',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value }
+            headers: { 'X-Auth-Token': token.value },
         });
 
         expect(res.statusCode).toEqual(403);

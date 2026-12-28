@@ -18,7 +18,7 @@ const {
     Payment,
     EventApplicationBan,
     ResourceCategory,
-    ResourceLink
+    ResourceLink,
 } = require('../../models');
 const joinRequests = require('../../middlewares/join-requests');
 
@@ -59,10 +59,12 @@ exports.createMailConfirmation = (user = null, options = {}) => {
 
 // Body codes are three letters and unique whatever the case, so random ones collide now and
 // then (1 in 17576 for two bodies). These count up from a random start instead.
-let bodyCodeNumber = faker.number.int({ min: 0, max: (26 ** 3) - 1 });
+let bodyCodeNumber = faker.number.int({ min: 0, max: 26 ** 3 - 1 });
 const nextBodyCode = () => {
-    bodyCodeNumber = (bodyCodeNumber + 1) % (26 ** 3);
-    return [676, 26, 1].map((unit) => String.fromCharCode(97 + (Math.floor(bodyCodeNumber / unit) % 26))).join('');
+    bodyCodeNumber = (bodyCodeNumber + 1) % 26 ** 3;
+    return [676, 26, 1]
+        .map((unit) => String.fromCharCode(97 + (Math.floor(bodyCodeNumber / unit) % 26)))
+        .join('');
 };
 
 exports.generateBody = (options = {}) => {
@@ -109,8 +111,10 @@ exports.createCampaign = (options = {}) => {
 
 exports.generatePermission = (options = {}) => {
     if (notSet(options.scope)) options.scope = 'global';
-    if (notSet(options.action)) options.action = faker.string.alphanumeric({ length: 16, casing: 'lower' });
-    if (notSet(options.object)) options.object = faker.string.alphanumeric({ length: 16, casing: 'lower' });
+    if (notSet(options.action))
+        options.action = faker.string.alphanumeric({ length: 16, casing: 'lower' });
+    if (notSet(options.object))
+        options.object = faker.string.alphanumeric({ length: 16, casing: 'lower' });
     if (notSet(options.description)) options.description = faker.lorem.paragraph();
 
     return options;
@@ -158,21 +162,21 @@ exports.createPasswordReset = (user = null, options = {}) => {
 exports.createCircleMembership = (circle, user) => {
     return CircleMembership.create({
         circle_id: circle.id,
-        user_id: user.id
+        user_id: user.id,
     });
 };
 
 exports.createCirclePermission = (circle, permission) => {
     return CirclePermission.create({
         circle_id: circle.id,
-        permission_id: permission.id
+        permission_id: permission.id,
     });
 };
 
 exports.createBodyMembership = (body, user) => {
     return BodyMembership.create({
         body_id: body.id,
-        user_id: user.id
+        user_id: user.id,
     });
 };
 
@@ -180,7 +184,7 @@ exports.createJoinRequest = (body, user, options = {}) => {
     return JoinRequest.create({
         body_id: body.id,
         user_id: user.id,
-        ...options
+        ...options,
     });
 };
 

@@ -38,7 +38,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/me/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -55,7 +55,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -74,7 +74,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.statutory_id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -95,7 +95,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         expect(res.statusCode).toEqual(403);
@@ -111,7 +111,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/333/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         expect(res.statusCode).toEqual(404);
@@ -128,7 +128,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'lalala' }
+            body: { status: 'lalala' },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -145,7 +145,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'waiting_list' }
+            body: { status: 'waiting_list' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -164,7 +164,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         mock.mockAll({ mainPermissions: { noPermissions: true } });
@@ -172,7 +172,7 @@ describe('Applications status', () => {
         const res = await request({
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(res.statusCode).toEqual(200);
@@ -187,7 +187,7 @@ describe('Applications status', () => {
         const event = await generator.createEvent();
         await event.update({
             participants_list_publish_deadline: moment().subtract(1, 'day').toDate(),
-            application_status_revealed_at: null
+            application_status_revealed_at: null,
         });
 
         const application = await generator.createApplication({ user_id: regularUser.id }, event);
@@ -196,7 +196,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: 'accepted' }
+            body: { status: 'accepted' },
         });
 
         mock.mockAll({ mainPermissions: { noPermissions: true } });
@@ -204,7 +204,7 @@ describe('Applications status', () => {
         const beforeRes = await request({
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(beforeRes.statusCode).toEqual(200);
@@ -217,8 +217,10 @@ describe('Applications status', () => {
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                participants_list_publish_deadline: moment(event.starts).subtract(1, 'day').toDate()
-            }
+                participants_list_publish_deadline: moment(event.starts)
+                    .subtract(1, 'day')
+                    .toDate(),
+            },
         });
 
         expect(editRes.statusCode).toEqual(200);
@@ -231,7 +233,7 @@ describe('Applications status', () => {
         const afterRes = await request({
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
+            headers: { 'X-Auth-Token': 'blablabla' },
         });
 
         expect(afterRes.statusCode).toEqual(200);
@@ -247,18 +249,21 @@ describe('Applications status', () => {
             ['global:manage_juridical:agora', 403],
             ['global:update_memberslist_status:agora', 403],
             ['global:approve_members:agora', 403],
-            ['global:manage_event:agora', 403]
+            ['global:manage_event:agora', 403],
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, status: 'accepted' },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id + '/status',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status: 'rejected' }
+                body: { status: 'rejected' },
             });
 
             expect(res.statusCode).toEqual(status);
@@ -269,18 +274,21 @@ describe('Applications status', () => {
             expect(applicationFromDb.status).toEqual(status === 200 ? 'rejected' : 'accepted');
         });
 
-        test('should return 403 for a board member of the applicant\'s body', async () => {
+        test("should return 403 for a board member of the applicant's body", async () => {
             // The core mock makes the user a board member of their first body.
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication({ user_id: 2, body_id: regularUser.bodies[0].id }, event);
+            const application = await generator.createApplication(
+                { user_id: 2, body_id: regularUser.bodies[0].id },
+                event,
+            );
 
             const res = await request({
                 path: '/events/' + event.id + '/applications/' + application.id + '/status',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { status: 'accepted' }
+                body: { status: 'accepted' },
             });
 
             expect(res.statusCode).toEqual(403);
@@ -293,7 +301,7 @@ describe('Applications status', () => {
     test.each([
         ['an empty string', ''],
         ['a status in capitals', 'ACCEPTED'],
-        ['a number', 5]
+        ['a number', 5],
     ])('should return 422 if status is %s', async (description, value) => {
         const event = await generator.createEvent();
         const application = await generator.createApplication({}, event);
@@ -302,7 +310,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: value }
+            body: { status: value },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -317,7 +325,7 @@ describe('Applications status', () => {
         ['null', null],
         ['a list', ['accepted']],
         ['an object', { value: 'accepted' }],
-        ['true', true]
+        ['true', true],
     ])('should return 422 if status is %s', async (description, value) => {
         const event = await generator.createEvent();
         const application = await generator.createApplication({ status: 'waiting_list' }, event);
@@ -326,7 +334,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { status: value }
+            body: { status: value },
         });
 
         expect(res.statusCode).toEqual(422);
@@ -345,7 +353,7 @@ describe('Applications status', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/status',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: {}
+            body: {},
         });
 
         expect(res.statusCode).toEqual(200);
@@ -360,71 +368,106 @@ describe('Applications status', () => {
 
         beforeEach(async () => {
             event = await generator.createEvent({ type: 'agora', applications: [] });
-            await generator.createApplication({ user_id: regularUser.id, status: 'accepted' }, event);
+            await generator.createApplication(
+                { user_id: regularUser.id, status: 'accepted' },
+                event,
+            );
         });
 
-        const get = (path) => request({
-            path,
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' }
-        });
+        const get = (path) =>
+            request({
+                path,
+                method: 'GET',
+                headers: { 'X-Auth-Token': 'blablabla' },
+            });
 
         // Each route that shows the status, with what it reads for this application, and
         // what it reads before the deadline for those who manage the applications.
         const routes = [
-            ['GET /events/:event_id/applications/me', async () => {
-                const res = await get('/events/' + event.id + '/applications/me');
-                expect(res.statusCode).toEqual(200);
-                return res.body.data.status;
-            }, 'accepted'],
-            ['GET /mine', async () => {
-                const res = await get('/mine');
-                expect(res.statusCode).toEqual(200);
-                expect(res.body.data.length).toEqual(1);
-                return res.body.data[0].applications[0].status;
-            }, 'accepted'],
-            ['GET /events/:event_id/applications/stats', async () => {
-                const res = await get('/events/' + event.id + '/applications/stats');
-                expect(res.statusCode).toEqual(200);
+            [
+                'GET /events/:event_id/applications/me',
+                async () => {
+                    const res = await get('/events/' + event.id + '/applications/me');
+                    expect(res.statusCode).toEqual(200);
+                    return res.body.data.status;
+                },
+                'accepted',
+            ],
+            [
+                'GET /mine',
+                async () => {
+                    const res = await get('/mine');
+                    expect(res.statusCode).toEqual(200);
+                    expect(res.body.data.length).toEqual(1);
+                    return res.body.data[0].applications[0].status;
+                },
+                'accepted',
+            ],
+            [
+                'GET /events/:event_id/applications/stats',
+                async () => {
+                    const res = await get('/events/' + event.id + '/applications/stats');
+                    expect(res.statusCode).toEqual(200);
 
-                const { accepted, pending } = res.body.data.numbers;
-                expect(accepted + pending).toEqual(1);
-                return accepted === 1 ? 'accepted' : 'pending';
-            }, 'accepted']
+                    const { accepted, pending } = res.body.data.numbers;
+                    expect(accepted + pending).toEqual(1);
+                    return accepted === 1 ? 'accepted' : 'pending';
+                },
+                'accepted',
+            ],
         ];
 
         const moments = [
             ['1 ms before the participants list deadline', -1, 'pending'],
             ['exactly at the participants list deadline (inclusive)', 0, 'accepted'],
-            ['1 ms after the participants list deadline', 1, 'accepted']
+            ['1 ms after the participants list deadline', 1, 'accepted'],
         ];
 
         describe.each(routes)('%s', (route, readStatus, forManagers) => {
-            test.each(moments)('for a member, %s (%i ms) reads "%s"', async (description, offset, status) => {
-                mock.mockAll({ mainPermissions: { noPermissions: true } });
-                tk.freeze(moment(event.participants_list_publish_deadline).add(offset, 'ms').toDate());
+            test.each(moments)(
+                'for a member, %s (%i ms) reads "%s"',
+                async (description, offset, status) => {
+                    mock.mockAll({ mainPermissions: { noPermissions: true } });
+                    tk.freeze(
+                        moment(event.participants_list_publish_deadline).add(offset, 'ms').toDate(),
+                    );
 
-                expect(await readStatus()).toEqual(status);
-            });
+                    expect(await readStatus()).toEqual(status);
+                },
+            );
 
             test('reads "accepted" before the deadline once the event has revealed the statuses', async () => {
                 mock.mockAll({ mainPermissions: { noPermissions: true } });
-                await event.update({ application_status_revealed_at: moment(event.application_period_starts).toDate() });
-                tk.freeze(moment(event.participants_list_publish_deadline).subtract(1, 'ms').toDate());
+                await event.update({
+                    application_status_revealed_at: moment(
+                        event.application_period_starts,
+                    ).toDate(),
+                });
+                tk.freeze(
+                    moment(event.participants_list_publish_deadline).subtract(1, 'ms').toDate(),
+                );
 
                 expect(await readStatus()).toEqual('accepted');
             });
 
             test(`reads "${forManagers}" before the deadline for those who manage the applications`, async () => {
-                mock.mockAll({ mainPermissions: { permissions: ['global:manage_applications:agora'] } });
-                tk.freeze(moment(event.participants_list_publish_deadline).subtract(1, 'ms').toDate());
+                mock.mockAll({
+                    mainPermissions: { permissions: ['global:manage_applications:agora'] },
+                });
+                tk.freeze(
+                    moment(event.participants_list_publish_deadline).subtract(1, 'ms').toDate(),
+                );
 
                 expect(await readStatus()).toEqual(forManagers);
             });
 
             test('reads "pending" before the deadline for those who manage the applications of another event type', async () => {
-                mock.mockAll({ mainPermissions: { permissions: ['global:manage_applications:epm'] } });
-                tk.freeze(moment(event.participants_list_publish_deadline).subtract(1, 'ms').toDate());
+                mock.mockAll({
+                    mainPermissions: { permissions: ['global:manage_applications:epm'] },
+                });
+                tk.freeze(
+                    moment(event.participants_list_publish_deadline).subtract(1, 'ms').toDate(),
+                );
 
                 expect(await readStatus()).toEqual('pending');
             });

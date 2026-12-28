@@ -11,7 +11,9 @@ const hasSeed = fs.existsSync(path.join(cwd, 'scripts', 'seed.js'));
 
 function runNode(modulePath, argv, options = {}) {
     const result = spawnSync(process.execPath, [...(options.nodeArgs || []), modulePath, ...argv], {
-        cwd, env: options.env || env, stdio: 'inherit'
+        cwd,
+        env: options.env || env,
+        stdio: 'inherit',
     });
     if (result.error) throw result.error;
     if (result.status !== 0 && !options.allowFailure) process.exit(result.status || 1);
@@ -27,36 +29,41 @@ function setup() {
 }
 function seed() {
     runNode(path.join(cwd, 'scripts', 'seed.js'), [], {
-        env: { ...env, LOGLEVEL: 'info' }, nodeArgs: ['--experimental-repl-await']
+        env: { ...env, LOGLEVEL: 'info' },
+        nodeArgs: ['--experimental-repl-await'],
     });
     fs.mkdirSync(path.dirname(marker()), { recursive: true });
     fs.closeSync(fs.openSync(marker(), 'w'));
 }
 switch (task) {
-case 'setup':
-    setup();
-    break;
-case 'test':
-    env.NODE_ENV = 'test';
-    setup();
-    runNode(require.resolve('jest/bin/jest', { paths: [cwd] }), args, {
-        env, nodeArgs: ['--experimental-vm-modules']
-    });
-    break;
-case 'seed':
-    seed();
-    break;
-case 'clear':
-    runNode(path.join(cwd, 'scripts', 'clear.js'), [], {
-        env: { ...env, LOGLEVEL: 'info' }, nodeArgs: ['--experimental-repl-await']
-    });
-    fs.rmSync(marker(), { force: true });
-    break;
-case 'recreate':
-    setup();
-    seed();
-    break;
-default:
-    process.stderr.write('Usage: workspace-task.js <setup|test|seed|clear|recreate> [jest options]\n');
-    process.exitCode = 1;
+    case 'setup':
+        setup();
+        break;
+    case 'test':
+        env.NODE_ENV = 'test';
+        setup();
+        runNode(require.resolve('jest/bin/jest', { paths: [cwd] }), args, {
+            env,
+            nodeArgs: ['--experimental-vm-modules'],
+        });
+        break;
+    case 'seed':
+        seed();
+        break;
+    case 'clear':
+        runNode(path.join(cwd, 'scripts', 'clear.js'), [], {
+            env: { ...env, LOGLEVEL: 'info' },
+            nodeArgs: ['--experimental-repl-await'],
+        });
+        fs.rmSync(marker(), { force: true });
+        break;
+    case 'recreate':
+        setup();
+        seed();
+        break;
+    default:
+        process.stderr.write(
+            'Usage: workspace-task.js <setup|test|seed|clear|recreate> [jest options]\n',
+        );
+        process.exitCode = 1;
 }
