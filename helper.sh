@@ -7,51 +7,12 @@
 
 # with this file you can:
 
-# CATEGORY: DEV
-# bump the version of the oms submodules and commit (currently not there)
-bump_repo ()
-{
-    git submodule foreach "git checkout stable && git pull"
-    git add "$(git submodule status | grep '^+' |  awk '{ print $2 }')"
-    #if something is staged, do the following two lines
-    git diff --cached --quiet
-    #shellcheck disable=SC2181
-    if (( "$?" )); then
-        git checkout -b "bump-submodules-$(date '+%d-%m')-$(head /dev/urandom | tr -dc A-Za-z0-9 | head -c 4)"
-        git commit -m "chore(bump): Bump version of the submodules via make bump"
-    fi
-}
-
-bump_single_module ()
-{
-    cd "${1}" || { echo "no folder ${1}!" && exit 189 ; }
-    git checkout stable && git pull
-    cd ..
-    git add "${1}"
-    #if something is staged, do the following two lines
-    git diff --cached --quiet
-    #shellcheck disable=SC2181
-    if (( "$?" )); then
-        git checkout -b "bump-submodules-$(date '+%d-%m')-$(head /dev/urandom | tr -dc A-Za-z0-9 | head -c 4)"
-        git commit -m "chore(bump): Bump version of the submodule via make bump module=${1}"
-    fi
-}
-
-# bump the version of the oms submodules and do not commit
-bump_nocommit ()
-{
-    git submodule foreach "git checkout stable && git pull"
-}
-
 #CATEGORY: DEPLOY
 # 'create first secrets' is in start.sh
 # FIRST DEPLOYMENT
 init_boot ()
 {
   if [[ ! -f .init ]]; then
-    #always check if the repo is "complete"
-    git submodule update --init
-
     echo -e "\n[Deployment] Setting secrets\n"
     bash "${DIR}"/infra/scripts/generate_secrets.sh
 
@@ -107,7 +68,7 @@ compose_file_for ()
 {
     case "${1}" in
         gateways) echo "${DIR}/infra/gateways/docker/docker-compose.yml" ;;
-        dev-tools|pass-manager|survey) echo "${DIR}/infra/compose/stacks/compose.${1}.yml" ;;
+        dev-tools) echo "${DIR}/infra/compose/stacks/compose.dev-tools.yml" ;;
         *)
             echo "${DIR}/apps/${1}/docker/docker-compose.yml"
             ;;
@@ -115,23 +76,9 @@ compose_file_for ()
 }
 
 # wrapper for the compose mess (ACCEPTS PARAMETERS)
-# Existing checkouts keep .init after the portal submodule path moves.
-ensure_portal_submodule ()
-{
-    git -C "${DIR}" submodule sync -- infra/gateways/docker/portal/files || return 1
-    if [[ ! -f "${DIR}/infra/gateways/docker/portal/files/index.php" ]]; then
-        git -C "${DIR}" submodule update --init -- infra/gateways/docker/portal/files || return 1
-    fi
-}
-
 compose_wrapper ()
 { #TO DO: put hostname check and do not accept the nuke and stop in production
     service_string=$(printenv ENABLED_SERVICES)
-    # Only the image of the portal needs the submodule. To stderr, so that the
-    # output of `--debug` stays valid YAML.
-    if [[ "${1}" == "up" || "${1}" == "build" ]] && [[ "${MYAEGEE_GATEWAY}" != "devserver" && ":${service_string}:" == *:gateways:* ]]; then
-        ensure_portal_submodule >&2 || return 1
-    fi
     # shellcheck disable=SC2206
     services=( ${service_string//:/ } )
     # shellcheck disable=SC2207
@@ -261,8 +208,6 @@ stop=false;
 down=false;
 restart=false;
 nuke=false;
-bump=false;
-bumpmodules=false;
 execute=false;
 debug=false;
 list=false;
@@ -285,8 +230,6 @@ if [[ "$#" -ge 1 ]]; then
             --down) down=true; ((command_num++)); shift ;;
             --restart) restart=true; ((command_num++)); shift ;;
             --nuke) nuke=true; ((command_num++)); shift ;;
-            --bump) bump=true; ((command_num++)); shift ;;
-            --bumpmodules) bumpmodules=true; ((command_num++)); shift ;;
             --execute) execute=true; ((command_num++)); shift ;;
             --debug) debug=true; ((command_num++)); shift ;;
             --list) list=true; ((command_num++)); shift ;;
@@ -298,7 +241,7 @@ if [[ "$#" -ge 1 ]]; then
             --) shift ; arguments+=("${@}"); break ;;
 
             -*) echo "unknown option: ${1}" 2>&1;
-                echo "Usage: helper.sh {--init|--build|--start|--refresh|--monitor|--stop|--down|--restart|--nuke|--execute|--bump|--pull|--wait-until-healthy|--docker} [-v]"; exit 1;;
+                echo "Usage: helper.sh {--init|--build|--start|--refresh|--monitor|--stop|--down|--restart|--nuke|--execute|--pull|--wait-until-healthy|--docker} [-v]"; exit 1;;
             *) arguments+=("${1}"); shift;;
 
         esac
@@ -306,14 +249,14 @@ if [[ "$#" -ge 1 ]]; then
 
 else
     echo "Too few parameters"
-    echo "Usage: helper.sh {--init|--build|--start|--refresh|--monitor|--stop|--down|--restart|--nuke|--execute|--bump|--docker} [-v]"
+    echo "Usage: helper.sh {--init|--build|--start|--refresh|--monitor|--stop|--down|--restart|--nuke|--execute|--docker} [-v]"
     exit 1
 fi
 
 # shellcheck disable=SC2004
 if (( ${command_num} > 1 )); then
     echo "Too many commands! Only one command per time"
-    echo "Usage: helper.sh {--init|--build|--start|--refresh|--monitor|--stop|--down|--restart|--nuke|--execute|--bump|--docker} [-v]"; exit 1
+    echo "Usage: helper.sh {--init|--build|--start|--refresh|--monitor|--stop|--down|--restart|--nuke|--execute|--docker} [-v]"; exit 1
 fi
 
 # FIRST DEPLOYMENT
@@ -371,20 +314,6 @@ fi
 #
 #DEV/UTILS
 #
-
-#Brings the submodules to stable and commits
-if ( $bump ); then
-    if [ -z "${arguments[*]}" ]; then
-      bump_repo
-    else
-      bump_single_module "${arguments[*]}"
-    fi
-fi
-
-#Brings the submodules to stable, no commit. Launched by operator
-if ( $bumpmodules ); then
-    bump_nocommit
-fi
 
 #Shows compiled docker-compose manifests
 if ( $debug ); then
