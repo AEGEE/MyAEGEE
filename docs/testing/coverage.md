@@ -180,17 +180,19 @@ upload is a session: one per container of the six service test jobs (core and st
 four, the other four services one), one from `mailer-test`, and one
 from `frontend-coverage`: 14.
 
-`frontend-coverage` only runs when `frontend-mocked-test` and `e2e-test` passed. The flag
+`frontend-coverage` only runs when `frontend-mocked-test` and `e2e-test` passed, and it stops
+before its upload when the branch can skip the mocked tests ([running.md](running.md#ci)). The flag
 `frontend` is therefore carried forward (`flag_management` in `codecov.yml`): when the first
 upload of a commit arrives, Codecov copies the frontend's coverage of the parent commit into the
 new report as a session of its own, and when the frontend's upload arrives it replaces that
 copy. The report has one frontend session from the start, whether `frontend-coverage` runs or
 not, so the fourteenth session is always the last upload of the services or mailer:
 
-| `frontend-tests` | Sessions                                               | Codecov posts                                                                                                                                                            |
-| ---------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| green            | 13 uploads and the frontend's, which replaced the copy | all statuses once all 13 are in. When the frontend's upload comes last, Codecov has reported with the copy and reports again with the commit's own numbers               |
-| red, cancelled   | 13 uploads and the copy                                | all statuses once all 13 are in; the two frontend statuses show the parent's numbers. They are informational, and the red workflow is what says the frontend is not fine |
+| `frontend-tests`            | Sessions                                               | Codecov posts                                                                                                                                                            |
+| --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| green                       | 13 uploads and the frontend's, which replaced the copy | all statuses once all 13 are in. When the frontend's upload comes last, Codecov has reported with the copy and reports again with the commit's own numbers               |
+| green, mocked tests skipped | 13 uploads and the copy                                | all statuses once all 13 are in; the two frontend statuses show the parent's numbers, which the branch didn't change                                                     |
+| red, cancelled              | 13 uploads and the copy                                | all statuses once all 13 are in; the two frontend statuses show the parent's numbers. They are informational, and the red workflow is what says the frontend is not fine |
 
 The two ways that were not chosen:
 

@@ -24,6 +24,19 @@ commands:
             GH_TOKEN="$(node "$(git rev-parse --show-toplevel)/.circleci/github-app-token.mjs")"
             export GH_TOKEN GITHUB_TOKEN="${GH_TOKEN}" GIT_CREDENTIALS="x-access-token:${GH_TOKEN}"
             pnpm run semantic-release
+  skip-without-frontend-changes:
+    description: >-
+      End the job here, as passed, when the branch changes nothing that the mocked
+      frontend tests use. The job has to start for that: the required check
+      frontend-tests never reports when the workflow is filtered out.
+    steps:
+      - run:
+          name: Skip the rest when nothing the mocked tests use has changed
+          command: |
+            # Any other result than a clear yes runs the tests, also a crash.
+            if node tests/e2e/scripts/can-skip-mocked-tests.ts; then
+              circleci-agent step halt
+            fi
 jobs:
   node-image-platforms:
     parameters:
@@ -2178,6 +2191,7 @@ jobs:
       E2E_COVERAGE: "1"
     steps:
       - checkout
+      - skip-without-frontend-changes
       - node/install-pnpm:
           version: "12.28.0"
       - node/install-packages:
@@ -2326,6 +2340,8 @@ jobs:
     resource_class: medium
     steps:
       - checkout
+      # The same answer as in frontend-mocked-test: without its results there is nothing to check.
+      - skip-without-frontend-changes
       - node/install-pnpm:
           version: "12.28.0"
       - node/install-packages:

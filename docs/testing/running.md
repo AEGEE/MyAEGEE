@@ -160,6 +160,15 @@ Artifacts: the HTML reports (`playwright-report-ui`, `playwright-report`), trace
 tests, the axe results per page (`a11y-results`), the coverage report (`coverage-report`) and its
 summary (`coverage-summary.md`).
 
+The mocked suite is the slowest job, so a branch that can't affect it skips it: right after the
+checkout, `frontend-mocked-test` and `frontend-coverage` end as passed when none of the files the
+branch changes since it left `stable` can matter (`tests/e2e/scripts/can-skip-mocked-tests.ts`).
+Changes to `docs/` or to a service's `lib/` skip it, for example. The script lists what the suite
+doesn't read; a file it doesn't know, or a branch it can't compare with `stable`, runs the tests.
+They always run on `stable`, and `e2e-test` runs on every push. The jobs have to start for this:
+the required check `frontend-tests` never reports when its workflow is filtered out. The first
+step of `frontend-mocked-test` says why the tests ran or not.
+
 The reporter of the mocked suite fails a run in which a test was skipped or passed only on its
 retry, so a green `frontend-mocked-test` means every test passed at the first try.
 
