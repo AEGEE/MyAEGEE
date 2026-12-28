@@ -214,7 +214,7 @@ const fetchApplicationUser = async (user) => {
   });
   const { body: userResponse } = response;
 
-  if (typeof userResponse !== "object") {
+  if (!userResponse || typeof userResponse !== "object") {
     throw new TypeError("Malformed response when fetching user: " + userResponse);
   }
 

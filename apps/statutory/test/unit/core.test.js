@@ -57,14 +57,20 @@ describe("Core client", () => {
       await expect(core.fetchApplicationUser(1337)).resolves.toBeNull();
     });
 
-    test("should fail when a 404 is not an answer of core", async () => {
-      login(200, { success: true, access_token: "service-token" });
-      member(404, "404 page not found");
+    test.each([
+      ["another text", "404 page not found", "404 page not found"],
+      ["nothing", "", "null"],
+    ])(
+      "should fail when a 404 has %s instead of an answer of core",
+      async (description, answer, shown) => {
+        login(200, { success: true, access_token: "service-token" });
+        member(404, answer);
 
-      await expect(core.fetchApplicationUser(1337)).rejects.toThrow(
-        "Malformed response when fetching user: 404 page not found",
-      );
-    });
+        await expect(core.fetchApplicationUser(1337)).rejects.toThrow(
+          "Malformed response when fetching user: " + shown,
+        );
+      },
+    );
 
     test("should fail when core does not give the member", async () => {
       login(200, { success: true, access_token: "service-token" });
