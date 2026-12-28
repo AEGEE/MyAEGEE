@@ -31,40 +31,6 @@
 	import api summeruniversity
 	import api discounts
 
-	# Keep historical monitoring URLs working while checks are migrated.
-	handle /services/oms-core-elixir/api/healthcheck {
-		rewrite * /healthcheck
-		reverse_proxy core:8084
-	}
-	handle /services/oms-core/api/healthcheck {
-		rewrite * /healthcheck
-		reverse_proxy core:8084
-	}
-	handle /services/oms-events/api/healthcheck {
-		rewrite * /healthcheck
-		reverse_proxy events:8084
-	}
-	handle /services/oms-statutory/api/healthcheck {
-		rewrite * /healthcheck
-		reverse_proxy statutory:8084
-	}
-	handle /services/oms-network/api/healthcheck {
-		rewrite * /healthcheck
-		reverse_proxy network:8084
-	}
-	handle /services/oms-summeruniversity/api/healthcheck {
-		rewrite * /healthcheck
-		reverse_proxy summeruniversity:8084
-	}
-	handle /services/oms-discounts/api/healthcheck {
-		rewrite * /healthcheck
-		reverse_proxy discounts:8084
-	}
-	handle /services/oms-mailer/api/healthcheck {
-		rewrite * /healthcheck
-		reverse_proxy mailer:4000
-	}
-
 	@mailer_health {
 		method GET
 		path /api/mailer/healthcheck
@@ -125,14 +91,6 @@
 
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_APIDOCS}{$BASE_URL} {
 	reverse_proxy swagger:8080
-}
-
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_BITWARDEN}{$BASE_URL} {
-	reverse_proxy bitwarden:80
-}
-
-{$CADDY_SITE_SCHEME}{$SUBDOMAIN_SURVEY}{$BASE_URL} {
-	reverse_proxy survey:80
 }
 
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_RABBITMQ}{$BASE_URL} {

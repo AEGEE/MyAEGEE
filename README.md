@@ -170,8 +170,6 @@ Caddy routes these names when the matching stack is running:
 | portainer | Container management (development only) | portainer |
 | pgadmin | Database admin (development only) | pgadmin |
 | apidocs | OpenAPI UI (development only) | swagger |
-| pass | Bitwarden, if `pass-manager` is enabled | bitwarden |
-| survey | LimeSurvey, if `survey` is enabled | survey |
 | rabbit | RabbitMQ UI, if dispatcher is enabled | rabbit |
 | mailpit | Mailpit UI, if dispatcher is enabled | mailpit |
 | traefik | Caddy metrics | caddy |
