@@ -1,11 +1,15 @@
+// This empties the whole database. Check it before loading the config, which turns an empty
+// NODE_ENV into "development".
+if (process.env.NODE_ENV !== "development") {
+  process.stderr.write(
+    `Not clearing the database: NODE_ENV is "${process.env.NODE_ENV ?? ""}", it has to be development.\n`,
+  );
+  process.exit(1);
+}
+
 const { authenticate, close } = require("../lib/sequelize");
 const logger = require("../lib/logger");
 const { Application, Event } = require("../models");
-
-if (process.env.NODE_ENV === "production") {
-  logger.error("Not clearing db in production.");
-  process.exit(0);
-}
 
 authenticate()
   .then(async () => {
