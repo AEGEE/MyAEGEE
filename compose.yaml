@@ -3,8 +3,8 @@
 #   cp .env.example .env
 #   docker compose up -d
 #
-# Portainer, pgAdmin and the API docs are not part of this: Portainer controls
-# Docker, and Caddy listens on every network interface. To add them, see the README.
+# Portainer, pgAdmin and the API docs are not part of this: MyAEGEE runs without
+# them, and Portainer can control everything in Docker. To add them, see the README.
 #
 # App:  http://my.localhost
 # Login: admin@example.com / 5ecr3t5ecr3t
