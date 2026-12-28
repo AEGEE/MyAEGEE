@@ -56,7 +56,8 @@ export const freshYear = async (api: Api): Promise<number> => {
 };
 
 // A new season, created by SUCT. It is not active: making it active would change the season
-// every other test's SUs and applications belong to.
+// every other test's SUs and applications belong to. Its publications are out and its applications
+// are open.
 export const createSeason = async (api: Api, overrides: Record<string, unknown> = {}): Promise<SuSeason> => {
     const year = await freshYear(api);
     return asSu<SuSeason>(api, 'suct', 'POST', '/seasons', {
@@ -64,6 +65,10 @@ export const createSeason = async (api: Api, overrides: Record<string, unknown> 
         name: `E2E season ${year}`,
         first_submission_starts: at(-60),
         first_submission_ends: at(-30),
+        second_submission_starts: at(-20),
+        second_submission_ends: at(-10),
+        minimal_publication_starts: at(-20),
+        full_publication_starts: at(-5),
         application_period_starts: at(-1),
         application_period_ends: at(30),
         ...overrides
