@@ -55,6 +55,36 @@ test.describe('dashboard', () => {
         expect(api.callsTo('GET core /members/me').length).toBe(1);
     });
 
+    test('lists the bodies, circles and events as plain links without an underline', async ({ page, api, me }) => {
+        api.json('GET events /mine/participating', ok([
+            appliedEvent({ name: 'Spring Training', starts: '2027-04-10T08:00:00Z', ends: '2027-04-15T16:00:00Z' }),
+            appliedEvent({ name: 'Winter Network Meeting', starts: '2027-01-10T08:00:00Z', ends: '2027-01-12T16:00:00Z' })
+        ]));
+        api.json('GET statutory /mine', ok([]));
+        api.json('GET summeruniversity /mine/participating', ok([]));
+        api.json('GET statutory /events/latest', ok(latestStatutoryEvent({
+            name: 'Spring Agora Utrecht',
+            application_period_starts: iso(-1, NOW),
+            application_period_ends: iso(10, NOW),
+            can_apply: true
+        })));
+        me!.circles = [circle({ id: 21, name: 'Web team' })];
+
+        await page.goto('/dashboard');
+
+        const links = [
+            tile(page, 'Alex Member').getByRole('link', { name: 'Web team' }),
+            upcoming(page).getByRole('link', { name: /Spring Training/ }),
+            past(page).getByRole('link', { name: 'Winter Network Meeting' }),
+            statutory(page).getByRole('link', { name: 'Spring Agora Utrecht' }),
+            statutory(page).getByRole('link', { name: 'Manage my application' })
+        ];
+        await expect(tile(page, 'Alex Member').getByRole('link').first()).toHaveCSS('text-decoration-line', 'none');
+        for (const link of links) {
+            await expect(link).toHaveCSS('text-decoration-line', 'none');
+        }
+    });
+
     test('logging out from the dashboard ends on the login page', async ({ page, api, layout }) => {
         nothingYet(api);
         await page.goto('/dashboard');
