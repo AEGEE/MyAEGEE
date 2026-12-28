@@ -8,7 +8,7 @@ const { test } = require("node:test");
 
 const root = path.resolve(__dirname, "../../..");
 const services = ["core", "discounts", "events", "network", "statutory", "summeruniversity"];
-const refused = [undefined, "", "production", "Production", "developement"];
+const refused = [undefined, "", "production", "Production", "developement", "e2e"];
 
 const scriptsOf = (service) =>
   JSON.parse(fs.readFileSync(path.join(root, "apps", service, "package.json"), "utf8")).scripts;
@@ -33,7 +33,9 @@ for (const service of services) {
   for (const script of ["db:setup", "db:clear", "db:recreate"]) {
     if (script in scriptsOf(service)) {
       test(`${service}: ${script} refuses to run outside development`, () => {
-        for (const nodeEnv of refused) {
+        // Tests don't use db:clear.
+        const values = script === "db:clear" ? [...refused, "test"] : refused;
+        for (const nodeEnv of values) {
           const result = run(service, script, nodeEnv);
           assert.equal(result.status, 1, `NODE_ENV ${nodeEnv}`);
           assert.match(result.stderr, /^Not .*NODE_ENV is ".*", it has to be /);
