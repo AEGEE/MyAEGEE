@@ -39,15 +39,36 @@ describe("Seed environment", () => {
     expect(result.status).toEqual(0);
     expect(result.stderr).toEqual("");
   });
+
+  test.each([undefined, "production"])(
+    "should not drop the database in db:recreate with NODE_ENV %p",
+    (nodeEnv) => {
+      const result = run(
+        process.execPath,
+        ["../../libs/backend-test-utils/workspace-task.js", "recreate"],
+        nodeEnv,
+      );
+
+      expect(result.status).toEqual(1);
+      expect(result.stderr).toContain("Not seeding");
+      // Sequelize, which drops the database, prints its name when it starts.
+      expect(result.stdout).toEqual("");
+    },
+  );
 });
 
-describe("Container start", () => {
+// The script needs `sh`, which Windows doesn't have.
+const describeWithShell = process.platform === "win32" ? describe.skip : describe;
+
+describeWithShell("Container start", () => {
   let binDir;
 
-  // An `npm` that only prints what it was asked to run.
+  // An `npm` that only prints what it was asked to run, and fails for $FAILS.
   beforeAll(() => {
     binDir = fs.mkdtempSync(path.join(os.tmpdir(), "seed-environment-"));
-    fs.writeFileSync(path.join(binDir, "npm"), '#!/bin/sh\necho "npm $*"\n', { mode: 0o755 });
+    fs.writeFileSync(path.join(binDir, "npm"), '#!/bin/sh\necho "npm $*"\n[ "$2" != "$FAILS" ]\n', {
+      mode: 0o755,
+    });
   });
 
   afterAll(() => {
@@ -71,4 +92,17 @@ describe("Container start", () => {
     expect(result.stdout).toContain("npm run db:migrate");
     expect(result.stdout.includes("npm run db:seed")).toEqual(seeds);
   });
+
+  test.each([undefined, "production", "development"])(
+    "should not start the service with NODE_ENV %p when the migrations fail",
+    (nodeEnv) => {
+      const result = run("sh", ["docker/events/bootstrap.sh"], nodeEnv, {
+        PATH: `${binDir}:${process.env.PATH}`,
+        FAILS: "db:migrate",
+      });
+
+      expect(result.status).toEqual(1);
+      expect(result.stdout).not.toContain("npm run db:seed");
+    },
+  );
 });
