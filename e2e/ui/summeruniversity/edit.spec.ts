@@ -84,6 +84,7 @@ const fillRequired = async (page: Page, { ends = true } = {}) => {
     await fillDate(page.getByLabel('Event start date'), '2027-07-01 10:00');
     if (ends) await fillDate(page.getByLabel('Event end date'), '2027-07-14 18:00');
     await page.getByLabel(/^Fee/).fill('150');
+    await page.getByLabel('Max. participants').fill('25');
     await page.getByLabel('Email').fill('mountain@example.org');
     await page.getByLabel('Accommodation type').fill('Hostel');
     await page.getByLabel('Theme (including explanation)').fill('Mountains and languages');
@@ -144,7 +145,7 @@ test.describe('Summer University editor', () => {
             await expect.poll(() => api.callsTo('GET url ' + STYLE)).toHaveLength(1);
 
             await expect(page.getByText('If you want to upload an image, please do it from the event page after creating the event.')).toBeVisible();
-            await expect(page.getByRole('link', { name: 'booklets' })).toHaveAttribute('target', '_blank');
+            await expect(page.getByRole('link', { name: 'SU guidelines booklet' })).toHaveAttribute('target', '_blank');
             await expect(page.getByRole('link', { name: 'SUCT', exact: true })).toHaveAttribute('href', 'mailto:suct@aegee.eu');
             await expect(page.getByText('Event URL is the "short name of the event"')).toBeVisible();
 
@@ -171,9 +172,8 @@ test.describe('Summer University editor', () => {
             await page.goto('/summeruniversity/new');
 
             await fillRequired(page);
-            await page.getByLabel('Max. participants').fill('25');
             await page.getByRole('checkbox', { name: 'Our SU has university support' }).check();
-            await page.getByLabel('Theme category').selectOption({ label: 'Leisure' });
+            await page.getByLabel('Theme category').selectOption({ label: 'Leisure, Sports and Outdoor Activities' });
             await page.getByRole('button', { name: 'Add learning objective' }).click();
             await page.getByRole('textbox', { name: 'Learning objective 1' }).fill('Speak a new language');
             await rowWith(page, 'Learning objective 1').getByRole('button', { name: 'Add learning objective' }).click();
@@ -190,7 +190,7 @@ test.describe('Summer University editor', () => {
             await page.getByRole('combobox', { name: 'Add cooperation' }).selectOption({ label: 'AEGEE-Partner' });
             await page.getByRole('button', { name: 'Add cooperation body' }).click();
 
-            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main coordinator' });
+            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main organiser' });
             await page.getByRole('textbox', { name: 'Add organiser' }).fill('Lov');
             await option(page, 'Ada Lovelace').click();
             await page.getByRole('combobox', { name: 'Role of Ada Lovelace' }).selectOption({ label: 'Treasurer' });
@@ -235,7 +235,7 @@ test.describe('Summer University editor', () => {
                     { name: 'Brussels', description: 'Where we meet', position: centre, start: true },
                     { name: 'Ghent', description: '', position: centre, end: true }
                 ],
-                theme_category: 'leisure',
+                theme_category: 'leisure_sports_outdoor',
                 theme: 'Mountains and languages',
                 theme_implementation: 'Every day starts with a walk.',
                 learning_objectives: [{ name: '', description: 'Speak a new language' }, { name: '', description: 'Hike safely' }],
@@ -270,7 +270,7 @@ test.describe('Summer University editor', () => {
             await expect(type.getByRole('option')).toHaveText(['Regular SU', 'Pilot SU']);
             await type.selectOption({ label: 'Pilot SU' });
             await fillRequired(page);
-            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main coordinator' });
+            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main organiser' });
             await save(page);
 
             await expect(toast(page, 'Event is saved.')).toBeVisible();
@@ -292,11 +292,47 @@ test.describe('Summer University editor', () => {
             await season.selectOption({ label: 'Summer University 2026' });
 
             await fillRequired(page);
-            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main coordinator' });
+            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main organiser' });
             await save(page);
 
             await expect(toast(page, 'Event is saved.')).toBeVisible();
             expect(api.callsTo('POST summeruniversity /').map((call) => (call.body as SuEvent).season)).toEqual([2026]);
+        });
+
+        test('offers the theme categories of this year only', async ({ page, api }) => {
+            showForm(api);
+            await page.goto('/summeruniversity/new');
+
+            await expect(page.getByLabel('Theme category').getByRole('option')).toHaveText([
+                'Arts and Creativity', 'Sustainability', 'Local Culture', 'Mental Health and Well-being', 'Active Participation and Civic Engagement',
+                'Social Equity', 'Intercultural Dialogue', 'Technology and Digital Skills', 'Personal Development', 'Healthy Lifestyle',
+                'Leisure, Sports and Outdoor Activities', 'Other (explain it in the theme)'
+            ]);
+        });
+
+        test('warns about a fee above €20 per night and then requires the budget', async ({ page, api }) => {
+            showForm(api);
+            await page.goto('/summeruniversity/new');
+            const fee = page.getByLabel(/^Fee/);
+            const budget = page.getByLabel('Link to preliminary budget');
+            const warning = page.getByText('per night, above the maximum of €20 per night.');
+
+            // 13 nights: 260 euros is exactly the maximum.
+            await fee.fill('500');
+            await expect(warning).toHaveCount(0);
+            await fillRequired(page);
+            await fee.fill('260');
+            await expect(warning).toHaveCount(0);
+            await expect(budget).toHaveJSProperty('required', false);
+
+            await fee.fill('273');
+            await expect(page.getByText('This is €21.00 per night, above the maximum of €20 per night.')).toBeVisible();
+            await expect(fee).toHaveAccessibleDescription(/You need an exception from SUCT/);
+            await expect(budget).toHaveJSProperty('required', true);
+
+            // An SU that ends on the day it starts has no nights to count.
+            await fillDate(page.getByLabel('Event end date'), '2027-07-01 18:00');
+            await expect(warning).toHaveCount(0);
         });
 
         test('learning objectives: at least 2, at most 5', async ({ page, api }) => {
@@ -509,10 +545,10 @@ test.describe('Summer University editor', () => {
                 max_participants: ['Max amount of participants cannot be negative'],
                 accommodation_type: ['The type of accommodation should be set.'],
                 university_support: ['The value should be true or false.'],
-                theme_category: ['Theme should be one of these: arts_creativity, sustainability, local_culture, sports, social_equity, political_activism, mental_health, leisure, personal_development, volunteering.'],
+                theme_category: ['Theme should be one of these: arts_creativity, sustainability, local_culture, mental_health, active_participation, social_equity, intercultural_dialogue, technology_digital_skills, personal_development, healthy_lifestyle, leisure_sports_outdoor, other, sports, leisure, political_activism, volunteering.'],
                 theme: ['Theme explanation should be set.'],
                 theme_implementation: ['Explanation of theme implementation should be set.'],
-                learning_objectives: ['Learning objectives should be set.'],
+                learning_objectives: ['Between 2 and 5 learning objectives should be set.'],
                 activities_list: [TEXT],
                 trainers: [TEXT],
                 optional_fee: ['Optional fee cannot be more than 50 euros.'],
@@ -522,6 +558,7 @@ test.describe('Summer University editor', () => {
                 social_media: ['Every social media entry should have a link.'],
                 photos: ['Photos should be a list.'],
                 video: ['This text should be at most 255 characters long.'],
+                locations: ['Exactly one location should be the starting city.'],
                 organizing_bodies: ['These bodies do not exist: 99.'],
                 cooperation: ['These bodies do not exist: 98.'],
                 organizers: ['Organizers should be members of one of the organizing or cooperation bodies (user ID 8).'],
@@ -539,12 +576,12 @@ test.describe('Summer University editor', () => {
             await page.goto('/summeruniversity/new');
 
             await fillRequired(page);
-            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main coordinator' });
+            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main organiser' });
             await save(page);
 
             await expect(toast(page, 'Some of the event data is invalid.')).toBeVisible();
             const once = Object.values(errors).flat().filter((message) => message !== TEXT && message !== LINK);
-            expect(once).toHaveLength(28);
+            expect(once).toHaveLength(29);
             for (const message of once) {
                 await expect(page.getByText(message, { exact: true })).toBeVisible();
             }
@@ -595,7 +632,7 @@ test.describe('Summer University editor', () => {
             await expect(toast(page, 'Could not fetch seasons: Network Error')).toBeVisible();
             await expect(page.getByLabel('Season').getByRole('option')).toHaveCount(0);
             await fillRequired(page);
-            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main coordinator' });
+            await page.getByRole('combobox', { name: 'Role of Alex Member' }).selectOption({ label: 'Main organiser' });
             await save(page);
 
             await expect(toast(page, 'Event is saved.')).toBeVisible();
@@ -668,6 +705,16 @@ test.describe('Summer University editor', () => {
             await expect(page.getByLabel(/^Fee/)).toHaveValue('150');
         });
 
+        test('an SU with a theme category of an earlier year keeps it', async ({ page, api, me }) => {
+            showEdit(api, me, { ...EDITED, theme_category: 'sports' });
+            await page.goto('/summeruniversity/mountain-su/edit');
+
+            const category = page.getByLabel('Theme category');
+            await expect(category).toHaveValue('sports');
+            await expect(category.getByRole('option', { name: 'Sports', exact: true })).toHaveCount(1);
+            await expect(category.getByRole('option', { name: 'Volunteering' })).toHaveCount(0);
+        });
+
         test('the fee is shown for an SU in its first draft', async ({ page, api, me }) => {
             showEdit(api, me);
             await page.goto('/summeruniversity/mountain-su/edit');
@@ -687,17 +734,17 @@ test.describe('Summer University editor', () => {
             await expect(page.getByLabel('Season')).toHaveCount(0);
         });
 
-        test('an emptied max. participants is sent as null', async ({ page, api, me }) => {
+        test('max. participants is required', async ({ page, api, me }) => {
             showEdit(api, me);
-            answerSave(api, 'PUT summeruniversity /single/:id');
             await page.goto('/summeruniversity/mountain-su/edit');
 
-            await expect(page.getByLabel('Max. participants')).toHaveValue('25');
-            await page.getByLabel('Max. participants').fill('');
+            const participants = page.getByLabel('Max. participants');
+            await expect(participants).toHaveValue('25');
+            await participants.fill('');
             await save(page);
 
-            await expect(toast(page, 'Event is saved.')).toBeVisible();
-            expect(api.callsTo('PUT summeruniversity /single/:id').map((call) => (call.body as SuEvent).max_participants)).toEqual([null]);
+            expect(await participants.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
+            expect(api.callsTo('PUT summeruniversity /single/:id')).toHaveLength(0);
         });
 
         test('an emptied optional fee is sent as null', async ({ page, api, me }) => {

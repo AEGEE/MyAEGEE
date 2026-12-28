@@ -3,6 +3,7 @@ const moment = require('moment');
 
 const { Sequelize, sequelize } = require('../lib/sequelize');
 const { isWebLink } = require('../lib/links');
+const { THEME_CATEGORIES } = require('../lib/constants');
 const {
     isOneOf, isInteger, plainSetter, isBoolean, isText, isDecimal, isList, isPlainObject, listOfKeysSetter, dateSetter, isDate, areDates
 } = require('../lib/validators');
@@ -17,7 +18,7 @@ const STRING_LENGTH = {
 const organizersSchema = Joi.array().min(4).items(Joi.object().keys({
     user_id: Joi.number().integer().required(),
     body_id: Joi.number().integer(),
-    role: Joi.string().required() // TODO: validate that there is 1 main_coordinator per organizing body, 1 content_manager, 1 treasurer and 1 incoming_responsible
+    role: Joi.string().required() // Which roles there should be is checked in lib/events.js
 }));
 
 const locationsSchema = Joi.array().min(1).items(Joi.object().keys({
@@ -31,9 +32,16 @@ const locationsSchema = Joi.array().min(1).items(Joi.object().keys({
     // them as booleans; the location is stored as sent). The edit forms sent the starting and
     // ending city as the text 'true', stored Summer Universities hold it, and the second edit
     // form sends the stored locations back as they are.
-    start: Joi.boolean(), // TODO: validate that there is 1 starting city
-    end: Joi.boolean() // TODO: validate that there is 1 ending city
+    start: Joi.boolean(),
+    end: Joi.boolean()
 }));
+
+// The number of locations with this flag (`start` or `end`) set, also as the text 'true'.
+const countFlagged = (locations, flag) => locations.filter((location) => [true, 'true'].includes(location[flag])).length;
+
+const LEARNING_OBJECTIVES_MIN = 2;
+const LEARNING_OBJECTIVES_MAX = 5;
+const LEARNING_OBJECTIVES_MESSAGE = `Between ${LEARNING_OBJECTIVES_MIN} and ${LEARNING_OBJECTIVES_MAX} learning objectives should be set.`;
 
 const Event = sequelize.define(
     'event',
@@ -345,6 +353,14 @@ const Event = sequelize.define(
                         throw error;
                     }
 
+                    if (countFlagged(locationsValue, 'start') !== 1) {
+                        throw new Error('Exactly one location should be the starting city.');
+                    }
+
+                    if (countFlagged(locationsValue, 'end') !== 1) {
+                        throw new Error('Exactly one location should be the ending city.');
+                    }
+
                     // eslint-disable-next-line no-param-reassign
                     locationsValue = value;
                 }
@@ -360,12 +376,11 @@ const Event = sequelize.define(
             }
         },
         theme_category: {
-            type: Sequelize.ENUM('arts_creativity', 'sustainability', 'local_culture', 'sports', 'social_equity', 'political_activism', 'mental_health', 'leisure', 'personal_development', 'volunteering'),
+            type: Sequelize.ENUM(...THEME_CATEGORIES),
             allowNull: false,
-            defaultValue: 'leisure',
             validate: {
                 notEmpty: { msg: 'Theme should be set.' },
-                isOneOf: isOneOf(['arts_creativity', 'sustainability', 'local_culture', 'sports', 'social_equity', 'political_activism', 'mental_health', 'leisure', 'personal_development', 'volunteering'], 'Theme should be one of these: arts_creativity, sustainability, local_culture, sports, social_equity, political_activism, mental_health, leisure, personal_development, volunteering.')
+                isOneOf: isOneOf(THEME_CATEGORIES, `Theme should be one of these: ${THEME_CATEGORIES.join(', ')}.`)
             }
         },
         theme: {
@@ -389,10 +404,16 @@ const Event = sequelize.define(
         learning_objectives: {
         // TODO: change this to an array of strings since we do not store anything else than the learning objective itself
             type: Sequelize.JSONB,
+            allowNull: false,
             validate: {
+                notNull: { msg: LEARNING_OBJECTIVES_MESSAGE },
                 isList: isList('Learning objectives should be a list.'),
-                notEmpty: { msg: 'Learning objectives should be set.' },
-            // TODO: min 2 and max 5 learning objectives
+                hasRightLength(value) {
+                    // Not a list: isList answers.
+                    if (Array.isArray(value) && (value.length < LEARNING_OBJECTIVES_MIN || value.length > LEARNING_OBJECTIVES_MAX)) {
+                        throw new Error(LEARNING_OBJECTIVES_MESSAGE);
+                    }
+                }
             }
         },
         status: {

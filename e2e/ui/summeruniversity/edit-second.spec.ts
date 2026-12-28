@@ -397,6 +397,7 @@ test.describe('Summer University second submission editor', () => {
             social_media: ['Every social media entry should have a link.'],
             photos: ['Photos should be a list.'],
             video: ['This text should be at most 255 characters long.'],
+            locations: ['Exactly one location should be the ending city.'],
             organizers: ['Organizers should be members of one of the organizing or cooperation bodies (user ID 8).'],
             organizing_bodies: ['These bodies do not exist: 99.'],
             cooperation: ['These bodies do not exist: 98.'],
@@ -415,7 +416,7 @@ test.describe('Summer University second submission editor', () => {
 
         await expect(toast(page, 'Some of the event data is invalid.')).toBeVisible();
         const once = Object.values(errors).flat().filter((message) => message !== TEXT && message !== LINK);
-        expect(once).toHaveLength(14);
+        expect(once).toHaveLength(15);
         for (const message of once) {
             await expect(page.getByText(message, { exact: true })).toBeVisible();
         }

@@ -118,6 +118,47 @@ describe('Events organizers', () => {
             expect(res.body.errors.organizers[0]).toEqual('A Summer University can have at most 50 organizers.');
         });
 
+        test('should return 422 if a role is missing', async () => {
+            mock.mockAll(creatorMocks());
+            const organizers = generator.generateOrganizers();
+            organizers[1].role = 'general_organizer';
+            organizers[3].role = 'general_organizer';
+
+            const res = await createEvent(generator.generateEventBody({ organizers }));
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.errors.organizers).toEqual(['These organisers are missing: at least 1 content manager, 1 incoming responsible. There should be a main organiser for every organising body.']);
+            expect(await Event.count()).toEqual(0);
+        });
+
+        test('should ask for a main organiser for every organising body', async () => {
+            mock.mockAll(creatorMocks());
+            const organizingBodies = [{ body_id: ORGANIZING_BODY }, { body_id: COOPERATION_BODY }];
+            const organizers = generator.generateOrganizers();
+
+            const refused = await createEvent(generator.generateEventBody({ organizing_bodies: organizingBodies, organizers }));
+
+            expect(refused.statusCode).toEqual(422);
+            expect(refused.body.errors.organizers).toEqual(['These organisers are missing: at least 2 main organisers. There should be a main organiser for every organising body.']);
+
+            mock.mockAll(creatorMocks());
+            const accepted = await createEvent(generator.generateEventBody({
+                organizing_bodies: organizingBodies,
+                organizers: [...organizers, { user_id: 1004, role: 'main_coordinator' }]
+            }));
+
+            expect(accepted.statusCode).toEqual(201);
+        });
+
+        test('should let people who manage the type leave a role empty', async () => {
+            mock.mockAll({ mainPermissions: { permissions: ['global:create:summeruniversity', 'global:manage_summeruniversity:regular'] } });
+            const organizers = generator.generateOrganizers().map((organizer) => ({ ...organizer, role: 'general_organizer' }));
+
+            const res = await createEvent(generator.generateEventBody({ organizers }));
+
+            expect(res.statusCode).toEqual(201);
+        });
+
         test('should return 422 if core gives an organizer without bodies', async () => {
             mock.mockAll({
                 mainPermissions: { permissions: ['global:create:summeruniversity'] },
@@ -134,6 +175,18 @@ describe('Events organizers', () => {
     });
 
     describe('editing', () => {
+        test('should ask for a main organiser for every organising body when only the bodies change', async () => {
+            mock.mockAll(creatorMocks());
+            const event = await generator.createEvent({ status: 'first draft', published: 'none' });
+
+            const res = await editEvent(event, { organizing_bodies: [{ body_id: ORGANIZING_BODY }, { body_id: COOPERATION_BODY }] });
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.errors.organizers[0]).toContain('at least 2 main organisers');
+            await event.reload();
+            expect(event.organizing_bodies).toHaveLength(1);
+        });
+
         // An organizer without global permissions, editing an event in first approval.
         const organizerMocks = (bodiesById) => ({
             mainPermissions: { noPermissions: true },

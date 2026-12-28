@@ -710,8 +710,11 @@ export interface components {
         EventStatus: "first draft" | "first submission" | "first approval" | "second draft" | "second submission" | "second approval";
         /** @enum {string} */
         EventPublished: "none" | "minimal" | "full";
-        /** @enum {string} */
-        EventThemeCategory: "arts_creativity" | "sustainability" | "local_culture" | "sports" | "social_equity" | "political_activism" | "mental_health" | "leisure" | "personal_development" | "volunteering";
+        /**
+         * @description The last four are from earlier years; the form no longer offers them.
+         * @enum {string}
+         */
+        EventThemeCategory: "arts_creativity" | "sustainability" | "local_culture" | "mental_health" | "active_participation" | "social_equity" | "intercultural_dialogue" | "technology_digital_skills" | "personal_development" | "healthy_lifestyle" | "leisure_sports_outdoor" | "other" | "sports" | "leisure" | "political_activism" | "volunteering";
         /** @description An organizing or cooperation body, with its name from core when it was saved. */
         BodyRef: {
             body_id: number;
@@ -1319,7 +1322,10 @@ export interface components {
         /**
          * @description The fields of a Summer University. id, image, status, deleted, published, the application
          *     period, open_call, the participant counters and the timestamps are ignored; season is
-         *     ignored unless the caller manages the type.
+         *     ignored unless the caller manages the type. Exactly one location is the starting city and
+         *     exactly one the ending city, and there are 2 to 5 learning objectives. Unless the caller
+         *     manages the type, the organizers include a content_manager, a treasurer, an
+         *     incoming_responsible and at least as many main_coordinators as there are organizing bodies.
          */
         EventInput: {
             name?: string;

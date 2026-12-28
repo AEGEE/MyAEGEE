@@ -34,8 +34,8 @@
       <form @submit.prevent="saveEvent()">
         <div class="notification is-info">
           <div class="content">
-            <p>If you have any questions, please refer to the <a href="https://drive.google.com/drive/folders/1D2OB5gGmyAScf-ITFK1URJ8ZuIZlWCbX" target="_blank" rel="noopener noreferrer">booklets</a> first.</p>
-            <p><i>You need a AEGEE Google Workspace account to be able to see the booklets. In case you don't have one,
+            <p>If you have any questions, please refer to the <a :href="bookletUrl" target="_blank" rel="noopener noreferrer">SU guidelines booklet</a> first.</p>
+            <p><i>You need a AEGEE Google Workspace account to be able to see the booklet. In case you don't have one,
               <a href="https://oms-project.atlassian.net/wiki/spaces/HEL/pages/248348673/Requesting+a+Gsuite+account+for+yourself" target="blank">
                 here's how to request it
               </a>.</i></p>
@@ -205,7 +205,7 @@
             <p>People who are not listed as organisers won't be able to see and manage event applications, even if they are the board members.</p>
             <p><strong>You can only add people from the organising and cooperation bodies.</strong></p>
             <p>Please add at least:<br />
-              - 1 main coordinator per organising body<br />
+              - 1 main organiser per organising body<br />
               - 1 content manager<br />
               - 1 treasurer<br />
               - 1 incoming responsible</p>
@@ -348,6 +348,8 @@
             </tbody>
           </table>
         </div>
+
+        <p class="help is-danger" v-if="errors.locations">{{ errors.locations.join(', ') }}</p>
 
         <div class="field">
           <div class="control">
@@ -530,6 +532,7 @@ export default {
       eventTypes: constants.SUMMERUNIVERSITY_TYPES_NAMES,
       paxConfirmations: constants.SUMMERUNIVERSITY_PAX_CONFIRMATIONS,
       roles: constants.SUMMERUNIVERSITY_ROLES,
+      bookletUrl: constants.SUMMERUNIVERSITY_BOOKLET_URL,
       courseLevels: constants.SUMMERUNIVERSITY_COURSE_LEVELS,
       file: null,
       seasons: [],

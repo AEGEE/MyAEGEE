@@ -77,7 +77,7 @@ test.describe('Summer University page', () => {
         await expect(fact(page, 'Event name')).toHaveText('Mountains and Languages');
         await expect(fact(page, 'Description').getByText('hiking')).toHaveJSProperty('tagName', 'STRONG');
         await expect(fact(page, 'Event type')).toHaveText('Regular SU');
-        await expect(fact(page, 'Theme category')).toHaveText('Leisure');
+        await expect(fact(page, 'Theme category')).toHaveText('Leisure, Sports and Outdoor Activities');
         await expect(fact(page, 'Theme')).toHaveText('Mountains and languages');
         await expect(fact(page, 'Max. participants')).toHaveText('25');
         await expect(fact(page, 'Application status')).toHaveText('Open');

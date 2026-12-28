@@ -5,6 +5,7 @@ const { request } = require('../scripts/helpers');
 const mock = require('../scripts/mock-core-registry');
 const generator = require('../scripts/generator');
 const user = require('../assets/oms-core-valid.json').data;
+const { Event } = require('../../models');
 
 // The organizer (user #1) without any global permissions.
 const organizerMocks = { mainPermissions: { noPermissions: true } };
@@ -508,6 +509,18 @@ describe('Events editing', () => {
 
         expect(res.statusCode).toEqual(422);
         expect(res.body.message).toEqual('No valid field changes requested');
+    });
+
+    test('should still save a stored event that breaks newer rules, as long as those fields stay the same', async () => {
+        const old = { learning_objectives: ['One'], locations: [{ name: 'Alicante', position: { lat: 1, lng: 2 }, end: 'true' }], theme_category: 'leisure' };
+        const event = await Event.build(generator.generateEvent({ ...old, status: 'second submission', published: 'none' })).save({ validate: false });
+
+        const saved = await editEvent(event, { ...old, name: 'Changed' });
+        const refused = await editEvent(event, { learning_objectives: ['Another'] });
+
+        expect(saved.statusCode).toEqual(200);
+        expect(saved.body.data).toMatchObject({ ...old, name: 'Changed' });
+        expect(refused.statusCode).toEqual(422);
     });
 
     describe('status transitions when saving', () => {
