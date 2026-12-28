@@ -7,7 +7,7 @@ const { Sequelize } = require("./sequelize");
 // Custom validators also run for null, which is for `allowNull` to judge.
 const isSet = (value) => value !== null && value !== undefined;
 
-// For a BOOLEAN field. Sequelize has made true or false of 'true', 'false', 1 and 0 by now.
+// For a BOOLEAN field.
 exports.isBoolean = (message) =>
   function isBoolean(value) {
     if (isSet(value) && typeof value !== "boolean") {
@@ -15,7 +15,8 @@ exports.isBoolean = (message) =>
     }
   };
 
-// For a STRING field that has to be a text, such as one that is hashed before it is stored.
+// For a STRING, TEXT or ENUM field. Without it, `true` is stored as the text "true", and a
+// list with one of the values of an ENUM as the text "{antenna}": `isIn` compares it as a text.
 exports.isText = (message) =>
   function isText(value) {
     if (isSet(value) && typeof value !== "string") {
@@ -73,6 +74,39 @@ exports.isOneOf = (values, message) =>
     }
   };
 
+// For an INTEGER field: a whole number that fits in the column, or a text of digits.
+const MAX_INTEGER = 2_147_483_647;
+exports.isWholeNumber = (message) =>
+  function isWholeNumber(value) {
+    if (!isSet(value)) {
+      return;
+    }
+
+    const isNumber =
+      Number.isInteger(value) || (typeof value === "string" && /^-?\d+$/.test(value));
+    if (!isNumber || Math.abs(Number(value)) > MAX_INTEGER) {
+      throw new Error(message);
+    }
+  };
+
+// For a DECIMAL field. Other validators read a list with one number in it as that number. A
+// number without end is stored as it comes, but cannot be read back.
+const DECIMAL_LIMIT = 10_000_000_000;
+exports.isNumber = (label) =>
+  function isNumber(value) {
+    if (!isSet(value)) {
+      return;
+    }
+
+    if (!["number", "string"].includes(typeof value)) {
+      throw new Error(`${label} should be a number.`);
+    }
+
+    if (Math.abs(Number(value)) >= DECIMAL_LIMIT) {
+      throw new Error(`${label} should be less than ${DECIMAL_LIMIT}.`);
+    }
+  };
+
 // 'first_name' -> 'First name'
 const toLabel = (field) => (field.charAt(0).toUpperCase() + field.slice(1)).replaceAll("_", " ");
 
@@ -95,6 +129,72 @@ exports.addLengthValidators = (model) => {
         }
       },
     };
+  }
+
+  model.refreshAttributes();
+};
+
+// The setter of a BOOLEAN field: it keeps the value as it was sent, for the validator. Without
+// it, Sequelize would make true or false of 'true', 'false', 1 and 0.
+const setAsSent = (field) =>
+  function setValue(value) {
+    this.setDataValue(field, value);
+  };
+
+// What a column needs, by its type: the validators, and the setter if Sequelize would change
+// the value before a validator sees it.
+const forType = (type, field) => {
+  const label = toLabel(field);
+
+  if ([Sequelize.STRING, Sequelize.TEXT, Sequelize.ENUM].some((kind) => type instanceof kind)) {
+    return { validate: { isText: exports.isText(`${label} should be a text.`) } };
+  }
+
+  if (type instanceof Sequelize.BOOLEAN) {
+    return {
+      validate: { isBoolean: exports.isBoolean(`${label} should be true or false.`) },
+      set: setAsSent(field),
+    };
+  }
+
+  if (type instanceof Sequelize.INTEGER) {
+    return {
+      validate: { isWholeNumber: exports.isWholeNumber(`${label} should be a whole number.`) },
+    };
+  }
+
+  if (type instanceof Sequelize.DECIMAL) {
+    return { validate: { isNumber: exports.isNumber(label) } };
+  }
+
+  if (type instanceof Sequelize.DATE || type instanceof Sequelize.DATEONLY) {
+    return {
+      validate: { isDate: exports.isDate(`${label} should be a valid date.`) },
+      set: exports.setDate(field),
+    };
+  }
+
+  if (type instanceof Sequelize.ARRAY && type.type instanceof Sequelize.STRING) {
+    return {
+      validate: { isListOfTexts: exports.isListOfTexts(`${label} should be a list of texts.`) },
+    };
+  }
+
+  throw new Error(`There is no validator for the type of the column ${field}.`);
+};
+
+// Gives every column of a model the validator for its type, so that a value of the wrong kind
+// is a validation error on its field. A validator or setter that the model has under the same
+// name stays. Called for all models in models/index.js, so a new column gets one as well.
+exports.addTypeValidators = (model) => {
+  for (const [field, attribute] of Object.entries(model.rawAttributes)) {
+    if (attribute.type instanceof Sequelize.VIRTUAL) {
+      continue;
+    }
+
+    const { validate, set } = forType(attribute.type, field);
+    attribute.validate = { ...validate, ...attribute.validate };
+    attribute.set ||= set;
   }
 
   model.refreshAttributes();

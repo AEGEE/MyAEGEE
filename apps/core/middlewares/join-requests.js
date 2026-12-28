@@ -177,8 +177,6 @@ exports.updateJoinRequest = async (req, res) => {
   await req.currentJoinRequest.update({
     motivation: req.body.motivation === undefined ? null : req.body.motivation,
   });
-  // A number is stored as a text: answer with what is stored.
-  await req.currentJoinRequest.reload();
 
   // The board hears about a new motivation, not about a save that changed nothing.
   if (req.currentJoinRequest.motivation !== oldMotivation) {
