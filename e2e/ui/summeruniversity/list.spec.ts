@@ -201,6 +201,8 @@ test.describe('Summer University list', () => {
         await expect(open.getByText('Spots available:')).toHaveCount(0);
         await expect(open.getByRole('link', { name: 'Mountains and Languages' })).toHaveAttribute('href', '/summeruniversity/mountains');
         await expect(open.getByRole('link', { name: 'AEGEE-Antenna' })).toHaveAttribute('href', '/bodies/1');
+        await expect(open.getByRole('listitem').filter({ hasText: 'Organising bodies:' })).toHaveText('Organising bodies: AEGEE-Antenna');
+        await expect(open.getByRole('link', { name: 'AEGEE-Antenna' })).toHaveCSS('text-decoration-line', 'none');
         await expect(open.getByRole('link', { name: 'Apply' })).toHaveAttribute('href', '/summeruniversity/mountains/applications/me');
 
         const openCall = page.getByRole('article', { name: 'Open Call Island' });
