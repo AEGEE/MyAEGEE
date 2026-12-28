@@ -33,7 +33,7 @@
   },
   "scripts": {
     "prepare": "husky || true",
-    "postinstall": "echo '✓ Workspace setup complete - all 9 modules ready'",
+    "postinstall": "echo 'Workspace setup complete'",
     "test": "pnpm run test:backend",
     "lint": "pnpm -r lint",
     "openapi:lint": "redocly lint && pnpm --filter @myaegee/backend-test-utils spec-lint",
