@@ -19,16 +19,11 @@
             {{ props.row.name }}
           </b-table-column>
 
-          <b-table-column field="event_submission_deadline" label="Event submission deadline" v-slot="props">
-            <span v-if="props.row.event_submission_deadline">{{ props.row.event_submission_deadline | datetime }}</span>
+          <b-table-column v-for="period in periods" v-bind:key="period.label" :label="period.label" v-slot="props">
+            <span v-if="props.row[period.starts]">{{ props.row[period.starts] | datetime }}</span>
             <span v-else>-</span>
-          </b-table-column>
-
-          <b-table-column label="Application period" v-slot="props">
-            <span v-if="props.row.application_period_starts">{{ props.row.application_period_starts | datetime }}</span>
-            <span v-else>-</span>
-            to
-            <span v-if="props.row.application_period_ends">{{ props.row.application_period_ends | datetime }}</span>
+            {{ period.separator }}
+            <span v-if="props.row[period.ends]">{{ props.row[period.ends] | datetime }}</span>
             <span v-else>-</span>
           </b-table-column>
 
@@ -60,6 +55,12 @@ export default {
       // Set once the member left the page: what arrives after that is not shown.
       left: false,
       seasons: [],
+      periods: [
+        { label: 'First submission', starts: 'first_submission_starts', separator: 'to', ends: 'first_submission_ends' },
+        { label: 'Second submission', starts: 'second_submission_starts', separator: 'to', ends: 'second_submission_ends' },
+        { label: 'Publication (minimal, full)', starts: 'minimal_publication_starts', separator: 'and', ends: 'full_publication_starts' },
+        { label: 'Application period', starts: 'application_period_starts', separator: 'to', ends: 'application_period_ends' }
+      ],
       isLoading: false
     }
   },
@@ -73,7 +74,7 @@ export default {
     askSetActive (season) {
       this.$buefy.dialog.confirm({
         title: 'Set the active season',
-        message: 'Are you sure you want to make this season the active one? New events will be created in this season.',
+        message: 'Are you sure you want to make this season the active one? New events will be created in this season, and its dates decide when members can submit them.',
         confirmText: 'Set active',
         type: 'is-info',
         hasIcon: true,

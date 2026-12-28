@@ -11,7 +11,12 @@ const SEASON = suSeason({
     name: 'Summer University 2027',
     active: true,
     // 09:00 UTC is 10:00 in Brussels in winter, 08:00 UTC is 10:00 in summer.
-    event_submission_deadline: '2027-01-15T09:00:00.000Z',
+    first_submission_starts: '2027-01-15T11:00:00.000Z',
+    first_submission_ends: '2027-02-15T22:59:00.000Z',
+    second_submission_starts: '2027-03-01T11:00:00.000Z',
+    second_submission_ends: '2027-03-15T22:59:00.000Z',
+    minimal_publication_starts: '2027-03-01T11:00:00.000Z',
+    full_publication_starts: '2027-03-20T11:00:00.000Z',
     application_period_starts: '2027-03-01T09:00:00.000Z',
     application_period_ends: '2027-04-30T08:00:00.000Z'
 });
@@ -39,7 +44,8 @@ test.describe('Summer University season editor', () => {
 
         await year.fill('2028');
         await page.getByLabel('Name').fill('Summer University 2028');
-        await page.getByLabel('Event submission deadline').fill('2028-01-15T10:00');
+        await page.getByLabel('First submission starts').fill('2028-01-15T10:00');
+        await page.getByLabel('Full publication').fill('2028-03-20T12:00');
         // Summer time: 10:00 in Brussels is 08:00 UTC.
         await page.getByLabel('Application period starts').fill('2028-04-03T10:00');
         await page.getByRole('button', { name: 'Save season' }).click();
@@ -50,7 +56,12 @@ test.describe('Summer University season editor', () => {
         expect(api.callsTo('POST summeruniversity /seasons').map((call) => call.body)).toEqual([{
             year: 2028,
             name: 'Summer University 2028',
-            event_submission_deadline: '2028-01-15T09:00:00.000Z',
+            first_submission_starts: '2028-01-15T09:00:00.000Z',
+            first_submission_ends: null,
+            second_submission_starts: null,
+            second_submission_ends: null,
+            minimal_publication_starts: null,
+            full_publication_starts: '2028-03-20T11:00:00.000Z',
             application_period_starts: '2028-04-03T08:00:00.000Z',
             application_period_ends: null
         }]);
@@ -71,12 +82,17 @@ test.describe('Summer University season editor', () => {
         await expect(page.getByText('The year can\'t be changed, as events refer to the season by its year.')).toBeVisible();
         await expect(page.getByLabel('Name')).toHaveValue('Summer University 2027');
         // The dates are shown in local time.
-        await expect(page.getByLabel('Event submission deadline')).toHaveValue('2027-01-15T10:00');
+        await expect(page.getByLabel('First submission starts')).toHaveValue('2027-01-15T12:00');
+        await expect(page.getByLabel('First submission ends')).toHaveValue('2027-02-15T23:59');
+        await expect(page.getByLabel('Second submission starts')).toHaveValue('2027-03-01T12:00');
+        await expect(page.getByLabel('Second submission ends')).toHaveValue('2027-03-15T23:59');
+        await expect(page.getByLabel('Minimal publication')).toHaveValue('2027-03-01T12:00');
+        await expect(page.getByLabel('Full publication')).toHaveValue('2027-03-20T12:00');
         await expect(page.getByLabel('Application period starts')).toHaveValue('2027-03-01T10:00');
         await expect(page.getByLabel('Application period ends')).toHaveValue('2027-04-30T10:00');
 
         await page.getByLabel('Name').fill('Summer University 2027, renamed');
-        await page.getByLabel('Event submission deadline').fill('');
+        await page.getByLabel('First submission ends').fill('');
         await page.getByRole('button', { name: 'Save season' }).click();
 
         await expect(toast(page, 'Season is saved.')).toBeVisible();
@@ -84,7 +100,12 @@ test.describe('Summer University season editor', () => {
         expect(api.callsTo('PUT summeruniversity /seasons/:year').map((call) => [call.params.year, call.body])).toEqual([['2027', {
             year: 2027,
             name: 'Summer University 2027, renamed',
-            event_submission_deadline: null,
+            first_submission_starts: '2027-01-15T11:00:00.000Z',
+            first_submission_ends: null,
+            second_submission_starts: '2027-03-01T11:00:00.000Z',
+            second_submission_ends: '2027-03-15T22:59:00.000Z',
+            minimal_publication_starts: '2027-03-01T11:00:00.000Z',
+            full_publication_starts: '2027-03-20T11:00:00.000Z',
             application_period_starts: '2027-03-01T09:00:00.000Z',
             application_period_ends: '2027-04-30T08:00:00.000Z'
         }]]);
@@ -92,14 +113,23 @@ test.describe('Summer University season editor', () => {
 
     test('a season without dates leaves the date fields empty', async ({ page, api }) => {
         api.json('GET summeruniversity /seasons', ok([suSeason({
-            year: 2026, active: false, event_submission_deadline: null, application_period_starts: null, application_period_ends: null
+            year: 2026,
+            active: false,
+            first_submission_starts: null,
+            first_submission_ends: null,
+            second_submission_starts: null,
+            second_submission_ends: null,
+            minimal_publication_starts: null,
+            full_publication_starts: null,
+            application_period_starts: null,
+            application_period_ends: null
         })]));
         await page.goto('/summeruniversity/seasons/2026/edit');
 
         await expect(page.getByLabel('Year')).toHaveValue('2026');
-        await expect(page.getByLabel('Event submission deadline')).toHaveValue('');
-        await expect(page.getByLabel('Application period starts')).toHaveValue('');
-        await expect(page.getByLabel('Application period ends')).toHaveValue('');
+        for (const label of ['First submission starts', 'First submission ends', 'Second submission starts', 'Second submission ends', 'Minimal publication', 'Full publication', 'Application period starts', 'Application period ends']) {
+            await expect(page.getByLabel(label)).toHaveValue('');
+        }
     });
 
     test('an unknown year goes back to the list', async ({ page, api }) => {
@@ -138,6 +168,27 @@ test.describe('Summer University season editor', () => {
         await expect(page).toHaveURL('/summeruniversity/seasons/new');
         // The form can be sent again.
         await expect(page.getByRole('button', { name: 'Save season' })).toBeEnabled();
+    });
+
+    test('the service\'s errors about the dates show in their period', async ({ page, api }) => {
+        // The service checks the order of the dates only once each of them is a date.
+        const errors = {
+            first_submission_starts: ['First submission start should be valid.'],
+            firstSubmissionOrder: ['The first submission cannot end before or at the same time it starts.'],
+            secondSubmissionOrder: ['The second submission cannot end before or at the same time it starts.'],
+            publicationOrder: ['The full publication cannot be before the minimal publication.']
+        };
+        api.on('POST summeruniversity /seasons', { status: 422, json: validationError(errors) });
+        await page.goto('/summeruniversity/seasons/new');
+
+        await page.getByLabel('Year').fill('2028');
+        await page.getByLabel('Name').fill('Summer University 2028');
+        await page.getByRole('button', { name: 'Save season' }).click();
+
+        await expect(page.getByRole('group', { name: 'First submission' })).toContainText(errors.first_submission_starts[0]);
+        await expect(page.getByRole('group', { name: 'First submission' })).toContainText(errors.firstSubmissionOrder[0]);
+        await expect(page.getByRole('group', { name: 'Second submission' })).toContainText(errors.secondSubmissionOrder[0]);
+        await expect(page.getByRole('group', { name: 'Publication' })).toContainText(errors.publicationOrder[0]);
     });
 
     test('an application period that ends before it starts says why', async ({ page, api }) => {

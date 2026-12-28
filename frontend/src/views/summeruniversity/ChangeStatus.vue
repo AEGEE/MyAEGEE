@@ -40,6 +40,7 @@
 
           <b-table-column field="published" label="Current publication" sortable v-slot="props">
             {{ props.row.published | capitalize }}
+            <span v-if="props.row.current_publication !== props.row.published">(prepared, others see: {{ props.row.current_publication }})</span>
           </b-table-column>
 
           <b-table-column field="application_status" label="Current application status" sortable v-slot="props">
@@ -170,10 +171,11 @@ export default {
     changePublication (event, newPublication) {
       this.axios.put(this.services['summeruniversity'] + '/single/' + event.id + '/published', {
         published: newPublication
-      }).then(() => {
+      }).then((response) => {
         this.$root.showSuccess(`Event publication is now "${newPublication}".`)
 
-        event.published = newPublication
+        // What others see, and the application status, follow from the publication and the season.
+        Object.assign(event, response.data.data)
       }).catch((err) => {
         this.$root.showError('Could not update event publication', err)
       })
@@ -190,12 +192,9 @@ export default {
           services: this.services,
           showError: this.$root.showError,
           showSuccess: this.$root.showSuccess,
-          onUpdated: (updatedEvent) => this.changeApplicationPeriod(event, updatedEvent)
+          onUpdated: (updatedEvent) => Object.assign(event, updatedEvent)
         }
       })
-    },
-    changeApplicationPeriod (event, updatedEvent) {
-      Object.assign(event, updatedEvent)
     },
     fetchData () {
       this.isLoading = true

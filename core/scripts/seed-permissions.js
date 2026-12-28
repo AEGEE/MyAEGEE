@@ -183,14 +183,16 @@ const PERMISSIONS = [
 const CIRCLE_PERMISSIONS = {
     // General members circle: matches production, after the planned removal of
     // global:search:member (members search their organizing bodies with the scoped
-    // /members_search instead; boards and NetCom keep it through their circles).
+    // /members_search instead; boards and NetCom keep it through their circles) and the planned
+    // grant of global:create:summeruniversity (the dates of the season decide when it can be used).
     membersCircle: [
         'local:view_members:body',
         'global:join:circle',
         'local:view_members:circle',
         'global:create:event',
         'local:view:member',
-        'global:apply:summeruniversity'
+        'global:apply:summeruniversity',
+        'global:create:summeruniversity'
     ],
     // General other board circle: matches production.
     otherBoardCircle: [

@@ -11,7 +11,7 @@ export const smoke = (api: ApiMock): void => {
         suEvent({ id: 1, url: '1', status: 'first draft', locations: [], photos: [], social_media: [] }),
         { permissions: suPermissions({ apply: false, edit_summeruniversity: true }) }
     ));
-    api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2027 })]));
+    api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2027, submission_open: true })]));
     // The member hasn't applied yet: the application form.
     api.on('GET summeruniversity /single/:id/applications/:application_id', { status: 404, json: notFound('Application with id me not found') });
     // The statistics of the season.

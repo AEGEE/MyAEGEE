@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import type { ApiMock } from '../support/api-mock.ts';
 import { forbidden, iso, notFound, ok, validationError } from '../support/factories/base.ts';
 import {
-    suctPermissions, suEvent, suEventFull, suEventMinimal, suLocation, suOrganizerPermissions, suPermissions,
+    suctPermissions, suEvent, suEventFull, suEventMinimal, suLocation, suOrganizerPermissions, suPermissions, suSeason,
     type SuEventMinimal, type SuPermissions, type SuStatus
 } from '../support/factories/summeruniversity.ts';
 import { delayMapLibrary, mockMap } from '../support/map.ts';
@@ -499,6 +499,67 @@ test.describe('Summer University page', () => {
 
         await expect(page.getByText('This event is visible to SUCT and organisers only because it\'s not published yet.')).toBeVisible();
         await expect(page.getByText('Once the event will be published, others would be able to access it.')).toBeVisible();
+    });
+
+    test('says from when others see what SUCT prepared', async ({ page, api }) => {
+        const season = suSeason({ year: 2027, minimal_publication_starts: '2027-03-01T11:00:00.000Z', full_publication_starts: '2027-03-20T11:00:00.000Z' });
+        let su = suEvent({ url: 'mountains', season: 2027, published: 'full', current_publication: 'none', locations: [] });
+        api.on('GET summeruniversity /single/:id', () => ({ json: ok(su, { permissions: suctPermissions('second approval') }) }));
+        api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2026, active: false }), season]));
+
+        await page.goto('/summeruniversity/mountains');
+        await expect(page.getByText('SUCT has prepared the publication of this event, but others do not see all of it yet.')).toBeVisible();
+        await expect(page.getByText('The basic information is shown from 2027-03-01 12:00.')).toBeVisible();
+        await expect(page.getByText('All the information is shown from 2027-03-20 12:00.')).toBeVisible();
+        await expect(fact(page, 'Publication status')).toHaveText('Full');
+        await expect(fact(page, 'What others see now')).toHaveText('None');
+
+        su = { ...su, current_publication: 'minimal' };
+        await page.reload();
+        await expect(page.getByText('All the information is shown from 2027-03-20 12:00.')).toBeVisible();
+        await expect(page.getByText(/The basic information is shown from/)).toHaveCount(0);
+
+        // Nothing is held back: nothing is said, and the seasons aren't asked for.
+        su = { ...su, current_publication: 'full' };
+        const asked = api.callsTo('GET summeruniversity /seasons').length;
+        await page.reload();
+        await expect(fact(page, 'Publication status')).toHaveText('Full');
+        await expect(fact(page, 'What others see now')).toHaveCount(0);
+        expect(api.callsTo('GET summeruniversity /seasons')).toHaveLength(asked);
+    });
+
+    test('an organiser who can\'t edit because of the season sees why', async ({ page, api }) => {
+        let status: SuStatus = 'first approval';
+        api.on('GET summeruniversity /single/:id', () => ({
+            json: ok(
+                suEvent({ url: 'mountains', season: 2027, status, published: 'none', organizers: [{ user_id: 2, role: 'main_coordinator' }], locations: [] }),
+                { permissions: suOrganizerPermissions(status, { edit_summeruniversity: false }) }
+            )
+        }));
+        api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2027, second_submission_starts: '2027-03-01T11:00:00.000Z' })]));
+
+        await page.goto('/summeruniversity/mountains');
+        await expect(page.getByText('Your event has its first approval. You cannot edit it until the second submission starts.')).toBeVisible();
+        await expect(page.getByText('That is on 2027-03-01 12:00.')).toBeVisible();
+
+        status = 'second submission';
+        await page.reload();
+        await expect(page.getByText('The submission has ended, so you cannot edit this event any more.')).toBeVisible();
+
+        status = 'second approval';
+        await page.reload();
+        await expect(page.getByRole('link', { name: 'View applications' })).toBeVisible();
+        await expect(page.getByText(/you cannot edit/i)).toHaveCount(0);
+    });
+
+    test('the page still says what is held back when the seasons can\'t be loaded', async ({ page, api }) => {
+        showSu(api, suEvent({ url: 'mountains', published: 'full', current_publication: 'minimal', locations: [] }), suctPermissions('second approval'));
+        api.on('GET summeruniversity /seasons', { status: 500, json: { success: false, message: DATABASE_DOWN } });
+
+        await page.goto('/summeruniversity/mountains');
+        await expect(toast(page, `Could not fetch the season: ${DATABASE_DOWN}`)).toBeVisible();
+        await expect(page.getByText('SUCT has prepared the publication of this event, but others do not see all of it yet.')).toBeVisible();
+        await expect(page.getByText(/is shown from/)).toHaveCount(0);
     });
 
     test('SUCT sees the budget and programme links, also when only one is set', async ({ page, api }) => {

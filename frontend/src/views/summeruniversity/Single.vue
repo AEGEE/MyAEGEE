@@ -367,6 +367,10 @@
                   <th>Publication status</th>
                   <td>{{ event.published | capitalize }}</td>
                 </tr>
+                <tr v-if="isHeldBack">
+                  <th>What others see now</th>
+                  <td>{{ event.current_publication | capitalize }}</td>
+                </tr>
                 <tr>
                   <th>Organising bodies</th>
                   <td>
@@ -446,6 +450,25 @@
               >
             </p>
             <p>Once the event will be published, others would be able to access it.</p>
+          </div>
+
+          <div class="notification is-info" v-if="isHeldBack">
+            <p><strong>SUCT has prepared the publication of this event, but others do not see all of it yet.</strong></p>
+            <p v-if="season && event.current_publication === 'none' && season.minimal_publication_starts">
+              The basic information is shown from {{ season.minimal_publication_starts | datetime }}.
+            </p>
+            <p v-if="season && event.published === 'full' && season.full_publication_starts">
+              All the information is shown from {{ season.full_publication_starts | datetime }}.
+            </p>
+          </div>
+
+          <div class="notification is-warning" v-if="isLocked">
+            <p v-if="event.status === 'first approval'">
+              <strong>Your event has its first approval. You cannot edit it until the second submission starts.</strong>
+              <span v-if="season && season.second_submission_starts">That is on {{ season.second_submission_starts | datetime }}.</span>
+            </p>
+            <p v-else><strong>The submission has ended, so you cannot edit this event any more.</strong></p>
+            <p>If something has to change now, please contact <a href="mailto:suct@aegee.eu">SUCT</a>.</p>
           </div>
 
           <div
@@ -542,6 +565,8 @@ export default {
         zoom: 3
       },
       isLoading: false,
+      // The season of the event, once it is needed for its dates.
+      season: null,
       can: {
         edit_summeruniversity: false,
         approve_summeruniversity: {
@@ -722,6 +747,14 @@ export default {
           this.$root.showError('Could not change event open call', err)
         })
     },
+    fetchSeason () {
+      this.axios.get(this.services['summeruniversity'] + '/seasons').then((response) => {
+        this.season = response.data.data.find((season) => season.year === this.event.season) || null
+      }).catch((err) => {
+        if (this.left) return
+        this.$root.showError('Could not fetch the season', err)
+      })
+    },
     onMapLoaded (event) {
       this.map.actions = event.component.actions
 
@@ -799,6 +832,20 @@ export default {
     mapboxgl () {
       return mapboxgl
     },
+    // Only organisers and SUCT get `current_publication`. It is less than what SUCT published as
+    // long as the season holds it back.
+    isHeldBack () {
+      return this.event.current_publication !== undefined && this.event.current_publication !== this.event.published
+    },
+    // Whether the dates of the season keep the member, an organiser, from editing. After the second approval
+    // that is not because of the season.
+    isLocked () {
+      const isOrganizer = this.loginUser && (this.event.organizers || []).some((organizer) => organizer.user_id === this.loginUser.id)
+      return Boolean(isOrganizer) && !this.can.edit_summeruniversity && this.event.status !== 'second approval'
+    },
+    needsSeason () {
+      return this.isHeldBack || this.isLocked
+    },
     // The city where the SU starts or ends: the edit forms used to store the flag as the text 'true'.
     startLocation () {
       const location = this.event.locations.find((item) => item.start === 'true' || item.start === true)
@@ -810,6 +857,11 @@ export default {
     },
     activeEventApplicationBan () {
       return this.loginUser && this.loginUser.event_application_ban && new Date(this.loginUser.event_application_ban.ban_until) > new Date()
+    }
+  },
+  watch: {
+    needsSeason (isNeeded) {
+      if (isNeeded) this.fetchSeason()
     }
   },
   beforeDestroy () {

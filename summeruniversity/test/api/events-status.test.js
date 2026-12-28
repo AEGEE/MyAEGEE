@@ -780,7 +780,8 @@ describe('Events status, publication, periods and deletion', () => {
             expect(res.statusCode).toEqual(200);
             await event.reload();
             expect(event.open_call).toEqual(true);
-            expect(event.application_status).toEqual('open');
+            const details = await request({ path: `/single/${event.id}`, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
+            expect(details.body.data.application_status).toEqual('open');
         });
 
         test('should allow a manager who is not an organizer', async () => {

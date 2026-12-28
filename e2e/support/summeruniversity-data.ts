@@ -62,7 +62,8 @@ export const createSeason = async (api: Api, overrides: Record<string, unknown> 
     return asSu<SuSeason>(api, 'suct', 'POST', '/seasons', {
         year,
         name: `E2E season ${year}`,
-        event_submission_deadline: at(-30),
+        first_submission_starts: at(-60),
+        first_submission_ends: at(-30),
         application_period_starts: at(-1),
         application_period_ends: at(30),
         ...overrides

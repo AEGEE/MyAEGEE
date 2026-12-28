@@ -19,31 +19,24 @@
           <p class="help is-danger" v-if="errors.name">{{ errors.name.join(', ') }}</p>
         </div>
 
-        <div class="field">
-          <label class="label" for="season-event-submission-deadline">Event submission deadline</label>
-          <div class="control">
-            <input id="season-event-submission-deadline" class="input" type="datetime-local" v-model="dates.event_submission_deadline" />
-          </div>
-          <p class="help is-danger" v-if="errors.event_submission_deadline">{{ errors.event_submission_deadline.join(', ') }}</p>
+        <div class="content">
+          <p>These dates open and close everything by themselves. You can change them at any time, for example to give late organisers more time.
+            Without a first submission start only SUCT can submit Summer Universities. Any other date you leave empty holds nothing back.</p>
         </div>
 
-        <div class="field">
-          <label class="label" for="season-application-period-starts">Application period starts</label>
-          <div class="control">
-            <input id="season-application-period-starts" class="input" type="datetime-local" v-model="dates.application_period_starts" />
+        <fieldset v-for="period in periods" v-bind:key="period.title" class="field">
+          <legend class="subtitle">{{ period.title }}</legend>
+          <p class="help">{{ period.help }}</p>
+          <div class="field" v-for="(label, field) in period.fields" v-bind:key="field">
+            <label class="label" :for="'season-' + field">{{ label }}</label>
+            <div class="control">
+              <input :id="'season-' + field" class="input" type="datetime-local" v-model="dates[field]" />
+            </div>
+            <p class="help is-danger" v-if="errors[field]">{{ errors[field].join(', ') }}</p>
           </div>
-          <p class="help is-danger" v-if="errors.application_period_starts">{{ errors.application_period_starts.join(', ') }}</p>
-        </div>
-
-        <div class="field">
-          <label class="label" for="season-application-period-ends">Application period ends</label>
-          <div class="control">
-            <input id="season-application-period-ends" class="input" type="datetime-local" v-model="dates.application_period_ends" />
-          </div>
-          <p class="help is-danger" v-if="errors.application_period_ends">{{ errors.application_period_ends.join(', ') }}</p>
-          <!-- The check that the period ends after it starts is on the season, not on one field. -->
-          <p class="help is-danger" v-if="errors.applicationPeriodOrder">{{ errors.applicationPeriodOrder.join(', ') }}</p>
-        </div>
+          <!-- The check on the order of the two dates is on the season, not on one field. -->
+          <p class="help is-danger" v-if="errors[period.order]">{{ errors[period.order].join(', ') }}</p>
+        </fieldset>
 
         <timezone-notification />
 
@@ -64,7 +57,34 @@
 import { mapGetters } from 'vuex'
 import TimezoneNotification from '../../components/notifications/TimezoneNotification'
 
-const DATE_FIELDS = ['event_submission_deadline', 'application_period_starts', 'application_period_ends']
+// `order` is the name of the service's check on the two dates of the period.
+const PERIODS = [
+  {
+    title: 'First submission',
+    help: 'Members can submit a Summer University, and organisers can edit what they submitted.',
+    order: 'firstSubmissionOrder',
+    fields: { first_submission_starts: 'First submission starts', first_submission_ends: 'First submission ends' }
+  },
+  {
+    title: 'Second submission',
+    help: 'Organisers can complete their Summer University once it has its first approval. Those who are late for it can still do their second submission afterwards, but cannot edit it any more.',
+    order: 'secondSubmissionOrder',
+    fields: { second_submission_starts: 'Second submission starts', second_submission_ends: 'Second submission ends' }
+  },
+  {
+    title: 'Publication',
+    help: 'Until these dates, what SUCT publishes is only prepared: others see it from then on.',
+    order: 'publicationOrder',
+    fields: { minimal_publication_starts: 'Minimal publication', full_publication_starts: 'Full publication' }
+  },
+  {
+    title: 'Applications',
+    help: 'For all the fully published Summer Universities, except those SUCT gave an application period of their own.',
+    order: 'applicationPeriodOrder',
+    fields: { application_period_starts: 'Application period starts', application_period_ends: 'Application period ends' }
+  }
+]
+const DATE_FIELDS = PERIODS.flatMap((period) => Object.keys(period.fields))
 
 export default {
   name: 'SummerUniversitySeasonEdit',
@@ -79,11 +99,8 @@ export default {
         year: null,
         name: ''
       },
-      dates: {
-        event_submission_deadline: '',
-        application_period_starts: '',
-        application_period_ends: ''
-      },
+      periods: PERIODS,
+      dates: Object.fromEntries(DATE_FIELDS.map((field) => [field, ''])),
       errors: {},
       isLoading: false,
       isSaving: false

@@ -7,7 +7,12 @@ const { Sequelize, sequelize } = require('./sequelize');
 // `active` can only be changed through PUT /seasons/:year/active.
 const EDITABLE_FIELDS = [
     'name',
-    'event_submission_deadline',
+    'first_submission_starts',
+    'first_submission_ends',
+    'second_submission_starts',
+    'second_submission_ends',
+    'minimal_publication_starts',
+    'full_publication_starts',
     'application_period_starts',
     'application_period_ends'
 ];

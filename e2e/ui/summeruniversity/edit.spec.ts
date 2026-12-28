@@ -13,7 +13,7 @@ import { fillDate, openAccountMenu, openMenu, toast } from '../support/shell.ts'
 import { test, expect } from '../support/test.ts';
 
 const BODIES = [body({ id: 1, name: 'AEGEE-Antenna' }), body({ id: 4, name: 'AEGEE-Partner' }), body({ id: 5, name: 'AEGEE-Third' })];
-const SEASONS = [suSeason({ year: 2027, name: 'Summer University 2027', active: true }), suSeason({ year: 2026, name: 'Summer University 2026', active: false })];
+const SEASONS = [suSeason({ year: 2027, name: 'Summer University 2027', active: true, submission_open: true }), suSeason({ year: 2026, name: 'Summer University 2026', active: false })];
 
 // Names core gives for the organisers' user ids.
 const NAMES: Record<number, [string, string]> = { 2: ['Alex', 'Member'], 7: ['Olga', 'Organiser'], 8: ['Ada', 'Lovelace'] };
@@ -297,6 +297,50 @@ test.describe('Summer University editor', () => {
 
             await expect(toast(page, 'Event is saved.')).toBeVisible();
             expect(api.callsTo('POST summeruniversity /').map((call) => (call.body as SuEvent).season)).toEqual([2026]);
+        });
+
+        test('without an open submission members get its dates instead of the form', async ({ page, api }) => {
+            showForm(api);
+            api.json('GET summeruniversity /seasons', ok([suSeason({
+                year: 2027,
+                name: 'Summer University 2027',
+                // 11:00 UTC is 12:00 in Brussels in winter.
+                first_submission_starts: '2027-01-15T11:00:00.000Z',
+                first_submission_ends: '2027-02-15T22:59:00.000Z'
+            })]));
+            await page.goto('/summeruniversity/new');
+
+            await expect(page.getByText('Summer Universities cannot be submitted at the moment.')).toBeVisible();
+            await expect(page.getByText(/The first submission of Summer University 2027 starts on 2027-01-15 12:00\s+and ends on 2027-02-15 23:59\./)).toBeVisible();
+            await expect(page.getByLabel('Title')).toHaveCount(0);
+        });
+
+        test('a first submission without an end, or no active season, says only what is known', async ({ page, api }) => {
+            showForm(api);
+            let season = suSeason({ year: 2027, name: 'Summer University 2027', first_submission_starts: '2027-01-15T11:00:00.000Z', first_submission_ends: null });
+            api.on('GET summeruniversity /seasons', () => ({ json: ok([season]) }));
+            await page.goto('/summeruniversity/new');
+            await expect(page.getByText(/The first submission of Summer University 2027 starts on 2027-01-15 12:00\s*\./)).toBeVisible();
+
+            season = suSeason({ year: 2027, first_submission_starts: null });
+            await page.reload();
+            await expect(page.getByText('Summer Universities cannot be submitted at the moment.')).toBeVisible();
+            await expect(page.getByText(/The first submission of/)).toHaveCount(0);
+
+            season = suSeason({ year: 2026, active: false, submission_open: true });
+            await page.reload();
+            await expect(page.getByText('Summer Universities cannot be submitted at the moment.')).toBeVisible();
+        });
+
+        test('SUCT gets the form while the submission is closed', async ({ page, api, myPermissions }) => {
+            myPermissions.push(permission('global:manage_summeruniversity:regular'));
+            showForm(api);
+            api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2027 })]));
+            await page.goto('/summeruniversity/new');
+
+            // The season field is there once both the seasons and the permissions are.
+            await expect(page.getByLabel('Season').getByRole('option')).toHaveCount(1);
+            await expect(page.getByLabel('Title')).toBeVisible();
         });
 
         test('offers the theme categories of this year only', async ({ page, api }) => {

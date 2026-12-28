@@ -18,6 +18,7 @@ describe('Events creation', () => {
 
     beforeEach(async () => {
         mails = mock.captureMails(mock.mockAll().omsMailerStub);
+        await generator.openSubmission();
     });
 
     afterEach(async () => {

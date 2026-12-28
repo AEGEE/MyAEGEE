@@ -115,6 +115,12 @@ exports.activateSeason = async (year) => {
     await Season.update({ active: true }, { where: { year } });
 };
 
+// Sets dates of the season with this year, by default the active one.
+exports.updateSeason = (dates, year = 2026) => Season.update(dates, { where: { year } });
+
+// Lets members submit a Summer University.
+exports.openSubmission = () => exports.updateSeason({ first_submission_starts: daysFromNow(-10) });
+
 // A valid request body for POST / (event creation).
 exports.generateEventBody = (options = {}) => {
     const body = exports.generateEvent(options);

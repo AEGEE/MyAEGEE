@@ -61,7 +61,7 @@ describe('Seasons', () => {
         const body = {
             year: 2027,
             name: 'Summer University 2027',
-            event_submission_deadline: '2026-12-01T00:00:00.000Z',
+            first_submission_ends: '2026-12-01T00:00:00.000Z',
             application_period_starts: '2027-02-01T00:00:00.000Z',
             application_period_ends: '2027-03-01T00:00:00.000Z'
         };
@@ -97,7 +97,7 @@ describe('Seasons', () => {
 
             const season = await Season.findOne({ where: { year: 2027 } });
             expect(season.name).toEqual('Summer University 2027');
-            expect(season.event_submission_deadline.toISOString()).toEqual(body.event_submission_deadline);
+            expect(season.first_submission_ends.toISOString()).toEqual(body.first_submission_ends);
             expect(season.application_period_starts.toISOString()).toEqual(body.application_period_starts);
             expect(season.application_period_ends.toISOString()).toEqual(body.application_period_ends);
         });
@@ -143,7 +143,7 @@ describe('Seasons', () => {
             expect(await Season.count()).toEqual(6);
         });
 
-        test.each(['event_submission_deadline', 'application_period_starts', 'application_period_ends'])('should return 422 if %s is not a date', async (field) => {
+        test.each(['first_submission_ends', 'application_period_starts', 'application_period_ends'])('should return 422 if %s is not a date', async (field) => {
             mock.mockAll(managerMocks);
 
             const res = await call('POST', '/seasons', { ...body, [field]: 'x' });
@@ -206,14 +206,14 @@ describe('Seasons', () => {
                 name: 'Changed',
                 year: 2028,
                 active: true,
-                event_submission_deadline: '2026-12-01T00:00:00.000Z'
+                first_submission_ends: '2026-12-01T00:00:00.000Z'
             });
 
             expect(res.statusCode).toEqual(200);
             const season = await Season.findOne({ where: { year: 2027 } });
             expect(season.name).toEqual('Changed');
             expect(season.active).toEqual(false);
-            expect(season.event_submission_deadline.toISOString()).toEqual('2026-12-01T00:00:00.000Z');
+            expect(season.first_submission_ends.toISOString()).toEqual('2026-12-01T00:00:00.000Z');
             expect(await Season.count({ where: { year: 2028 } })).toEqual(0);
         });
 

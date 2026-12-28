@@ -274,7 +274,7 @@ describe('Field types', () => {
         const rows = (fields) => fields.flatMap(([field, message]) => values.map(([name, value]) => [field, name, value, message]));
         const EVENT_DATES = [['starts', 'Event start date should be valid.'], ['ends', 'Event end date should be valid.']];
         const PERIOD_DATES = [['application_starts', 'Event application starts date should be valid.'], ['application_ends', 'Event application end date should be valid.']];
-        const SEASON_DATES = [['event_submission_deadline', 'Event submission deadline should be valid.'],
+        const SEASON_DATES = [['first_submission_ends', 'First submission end should be valid.'],
             ['application_period_starts', 'Application period start should be valid.'], ['application_period_ends', 'Application period end should be valid.']];
 
         test.each(rows(EVENT_DATES))('creating a Summer University refuses a %s that is %s', async (field, _name, value, message) => {
@@ -372,11 +372,11 @@ describe('Field types', () => {
             ['creating', 'POST', '/seasons', { year: 2040, name: 'Summer University 2040' }, 2040],
             ['editing', 'PUT', '/seasons/2026', {}, 2026]
         ])('%s a season takes dates in milliseconds', async (_name, method, path, body, year) => {
-            const res = await call(method, path, { ...body, event_submission_deadline: STARTS, application_period_starts: STARTS, application_period_ends: ENDS });
+            const res = await call(method, path, { ...body, first_submission_ends: STARTS, application_period_starts: STARTS, application_period_ends: ENDS });
 
             expect(res.statusCode).toBeLessThan(300);
             const season = await Season.findOne({ where: { year } });
-            expect(season.event_submission_deadline.toISOString()).toEqual('2027-07-01T10:30:00.000Z');
+            expect(season.first_submission_ends.toISOString()).toEqual('2027-07-01T10:30:00.000Z');
             expect(season.application_period_ends.toISOString()).toEqual('2027-07-11T00:00:00.000Z');
         });
 
@@ -384,10 +384,10 @@ describe('Field types', () => {
             ['the first millisecond of the year 0001', -62135596800000, '0001-01-01T00:00:00.000Z'],
             ['the last millisecond of the year 9999', 253402300799999, '9999-12-31T23:59:59.999Z']
         ])('a season takes %s', async (_name, value, stored) => {
-            const res = await call('PUT', '/seasons/2026', { event_submission_deadline: value });
+            const res = await call('PUT', '/seasons/2026', { first_submission_ends: value });
 
             expect(res.statusCode).toEqual(200);
-            expect((await Season.findOne({ where: { year: 2026 } })).event_submission_deadline.toISOString()).toEqual(stored);
+            expect((await Season.findOne({ where: { year: 2026 } })).first_submission_ends.toISOString()).toEqual(stored);
         });
 
         test.each([
@@ -399,10 +399,10 @@ describe('Field types', () => {
             ['a timestamp with four decimals of a second', '2027-07-01T10:30:00.1234Z', '2027-07-01T10:30:00.123Z'],
             ['a timestamp without seconds', '2027-07-01T10:30Z', '2027-07-01T10:30:00.000Z']
         ])('a season takes %s', async (_name, value, stored) => {
-            const res = await call('PUT', '/seasons/2026', { event_submission_deadline: value });
+            const res = await call('PUT', '/seasons/2026', { first_submission_ends: value });
 
             expect(res.statusCode).toEqual(200);
-            expect((await Season.findOne({ where: { year: 2026 } })).event_submission_deadline.toISOString()).toEqual(stored);
+            expect((await Season.findOne({ where: { year: 2026 } })).first_submission_ends.toISOString()).toEqual(stored);
         });
     });
 

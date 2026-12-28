@@ -55,7 +55,9 @@ test.describe('a Summer University from its season to an application', () => {
         // SUCT creates the season on the Seasons pages.
         const year = await freshYear(api);
         const seasonName = `E2E lifecycle season ${year}`;
-        const deadline = minuteFromNow(-30);
+        const submissionStarts = minuteFromNow(-60);
+        const submissionEnds = minuteFromNow(-30);
+        const publication = minuteFromNow(-2);
         const periodStarts = minuteFromNow(-1);
         const periodEnds = minuteFromNow(30);
 
@@ -65,7 +67,9 @@ test.describe('a Summer University from its season to an application', () => {
         await expect(page).toHaveURL('/summeruniversity/seasons/new');
         await page.getByLabel('Year').fill(String(year));
         await page.getByLabel('Name').fill(seasonName);
-        await page.getByLabel('Event submission deadline').fill(local(deadline));
+        await page.getByLabel('First submission starts').fill(local(submissionStarts));
+        await page.getByLabel('First submission ends').fill(local(submissionEnds));
+        await page.getByLabel('Minimal publication').fill(local(publication));
         await page.getByLabel('Application period starts').fill(local(periodStarts));
         await page.getByLabel('Application period ends').fill(local(periodEnds));
         await page.getByRole('button', { name: 'Save season' }).click();
@@ -80,7 +84,11 @@ test.describe('a Summer University from its season to an application', () => {
         expect(seasons.find((season) => season.year === year)).toMatchObject({
             name: seasonName,
             active: false,
-            event_submission_deadline: deadline.toISOString(),
+            submission_open: false,
+            first_submission_starts: submissionStarts.toISOString(),
+            first_submission_ends: submissionEnds.toISOString(),
+            minimal_publication_starts: publication.toISOString(),
+            full_publication_starts: null,
             application_period_starts: periodStarts.toISOString(),
             application_period_ends: periodEnds.toISOString()
         });

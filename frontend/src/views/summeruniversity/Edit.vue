@@ -2,6 +2,16 @@
   <div class="tile is-ancestor">
     <div class="tile is-child">
       <p v-if="editDenied">You are not allowed to edit this event.</p>
+      <div v-else-if="submissionIsClosed" class="notification is-warning">
+        <div class="content">
+          <p><strong>Summer Universities cannot be submitted at the moment.</strong></p>
+          <p v-if="activeSeason && activeSeason.first_submission_starts">
+            The first submission of {{ activeSeason.name }} starts on {{ activeSeason.first_submission_starts | datetime }}<span v-if="activeSeason.first_submission_ends">
+              and ends on {{ activeSeason.first_submission_ends | datetime }}</span>.
+          </p>
+          <p>If you have any questions, please contact <a href="mailto:suct@aegee.eu">SUCT</a>.</p>
+        </div>
+      </div>
       <form v-else @submit.prevent="saveEvent()">
         <div class="notification is-info" v-if="!$route.params.id">
           <div class="content">
@@ -11,7 +21,7 @@
               <a href="https://oms-project.atlassian.net/wiki/spaces/HEL/pages/248348673/Requesting+a+Gsuite+account+for+yourself" target="blank">
                 here's how to request it
               </a>.</i></p>
-            <p><strong>Once the event is saved, you cannot change the fee any more.</strong> You can edit the other information until SUCT has given its final approval. So please check everything twice.</p>
+            <p><strong>Once the event is saved, you cannot change the fee any more.</strong> You can edit the other information until the first submission ends, and again during the second submission. So please check everything twice.</p>
             <p>If you need something changed that you cannot edit yourself, please contact <a href="mailto:suct@aegee.eu">SUCT</a>.</p>
           </div>
         </div>
@@ -887,8 +897,11 @@ export default {
         disableMobile: true
       },
       seasons: [],
+      // Set once the seasons are here: until then nothing is said about the submission.
+      seasonsLoaded: false,
       // The event types the user can manage. Only managers of the event's type can choose its season.
       managedTypes: [],
+      permissionsLoaded: false,
       can: {
         editEventType: false,
         editFee: false
@@ -1147,6 +1160,7 @@ export default {
       const load = ++this.loads
       this.axios.get(this.services['summeruniversity'] + '/seasons').then((response) => {
         this.seasons = response.data.data
+        this.seasonsLoaded = true
       }).catch((err) => this.$root.showError('Could not fetch seasons', err))
 
       this.axios.get(this.services['core'] + '/bodies/').then((response) => {
@@ -1159,6 +1173,7 @@ export default {
         this.can.editEventType = response.data.data.some(permission => permission.combined.endsWith('global:edit:su_type'))
         this.managedTypes = Object.keys(this.eventTypes).filter(type => response.data.data.some(permission => permission.combined.endsWith('global:manage_summeruniversity:' + type)))
         this.can.editFee = response.data.data.some(permission => permission.combined.endsWith('global:edit:su_fee'))
+        this.permissionsLoaded = true
 
         if (!this.$route.params.id) {
           this.isLoading = false
@@ -1235,6 +1250,14 @@ export default {
     // left, or the map was taken away). A computed property, so Vue doesn't observe the library.
     mapboxgl () {
       return mapboxgl
+    },
+    activeSeason () {
+      return this.seasons.find((season) => season.active)
+    },
+    // Members can only submit a new SU while the active season is open for it. SUCT always can.
+    submissionIsClosed () {
+      return !this.$route.params.id && this.seasonsLoaded && this.permissionsLoaded
+        && this.managedTypes.length === 0 && !(this.activeSeason && this.activeSeason.submission_open)
     },
     // The theme categories of this year, and the SU's own one if it is from an earlier year.
     offeredThemeCategories () {

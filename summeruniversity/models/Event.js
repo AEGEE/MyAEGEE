@@ -534,14 +534,6 @@ const Event = sequelize.define(
                 return this.max_participants - this.accepted_participants;
             }
         },
-        application_status: {
-            type: Sequelize.VIRTUAL,
-            get() {
-                return (moment().isBetween(this.application_starts, this.application_ends, null, '[]') || this.open_call === true)
-                    ? 'open'
-                    : 'closed'; // inclusive
-            }
-        },
         open_call: {
             type: Sequelize.BOOLEAN,
             set: plainSetter('open_call'),

@@ -7,6 +7,10 @@
 
     <section class="modal-card-body">
       <form @submit.prevent="saveApplicationPeriod()">
+        <p class="field">
+          A Summer University follows the application period of its season, unless you set another one here.
+        </p>
+
         <div class="field">
           <label class="label" for="application-period-starts">Application starts</label>
           <div class="control">
@@ -38,6 +42,11 @@
         </div>
 
         <div class="field is-grouped is-grouped-right">
+          <div class="control">
+            <button type="button" class="button is-info" :disabled="isSaving" @click="useSeasonPeriod()">
+              Use the season's period
+            </button>
+          </div>
           <div class="control">
             <button type="button" class="button" @click="$parent.close()">
               Cancel
@@ -89,8 +98,6 @@ export default {
         return
       }
 
-      this.isSaving = true
-
       const payload = {
         application_ends: new Date(this.applicationEnds).toISOString()
       }
@@ -98,6 +105,15 @@ export default {
       if (this.applicationStarts) {
         payload.application_starts = new Date(this.applicationStarts).toISOString()
       }
+
+      this.send(payload)
+    },
+    // Without dates of its own, the SU follows its season.
+    useSeasonPeriod () {
+      this.send({ application_starts: null, application_ends: null })
+    },
+    send (payload) {
+      this.isSaving = true
 
       this.axios.put(this.services['summeruniversity'] + '/single/' + this.event.id + '/application_period', payload).then((response) => {
         this.showSuccess('Event application period was updated.')

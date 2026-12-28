@@ -1,6 +1,7 @@
 const moment = require('moment');
 
 const constants = require('./constants');
+const schedule = require('./schedule');
 const errors = require('./errors');
 const { Application, Event } = require('../models');
 const { Sequelize, sequelize } = require('./sequelize');
@@ -317,17 +318,19 @@ exports.getPermissions = (user, corePermissions, approvePermissions) => {
     return permissions;
 };
 
-exports.getEventPermissions = async ({ permissions, event, user }) => {
+exports.getEventPermissions = async ({ permissions, event, season, user }) => {
     const canApprove = permissions.approve_summeruniversity[event.type];
     const canApproveOrIsOrganizer = exports.isOrganizer(event, user) || canApprove;
+    const canEditAsOrganizer = exports.isOrganizer(event, user) && schedule.isEditingOpen(event, season);
+    const { application_status: applicationStatus, current_publication: currentPublication } = schedule.scheduledFields(event, season);
 
     // The event can only be seen to public if it's published and not deleted.
     // Otherwise (if it's deleted, submitted or draft) it should be accessible
     // only to LOs and those who can approve it.
-    permissions.see_summeruniversity = (event.published !== 'none' && !event.deleted)
+    permissions.see_summeruniversity = (currentPublication !== 'none' && !event.deleted)
         || canApproveOrIsOrganizer;
 
-    permissions.edit_summeruniversity = (event.status !== 'second approval' && exports.isOrganizer(event, user)) || permissions.manage_summeruniversity[event.type];
+    permissions.edit_summeruniversity = canEditAsOrganizer || permissions.manage_summeruniversity[event.type];
     permissions.delete_summeruniversity = permissions.manage_summeruniversity[event.type];
 
     if (user) {
@@ -352,8 +355,7 @@ exports.getEventPermissions = async ({ permissions, event, user }) => {
 
         // TODO: when is this permission checked? It should be done everytime an application is created or updated
         // TODO: we've seen duplicate applications and people confirmed for two separate events
-        permissions.apply = event.application_status === 'open'
-            && event.published === 'full'
+        permissions.apply = applicationStatus === 'open'
             && !event.deleted
             && permissions.apply_general
             && applicationCount === 0
@@ -381,7 +383,7 @@ exports.getEventPermissions = async ({ permissions, event, user }) => {
     // 2) first submission -> first draft - by those who can approve (reject approval)
     // 3) first submission -> first approval - by those who can approve (approve)
     // 4) first approval -> first submission - by those who can approve (unpublish)
-    // 5) first approval -> second submission - by event creator / LOs (when saving second submission)
+    // 5) first approval -> second submission - by event creator / LOs (when saving second submission), once the season's second submission has started
     // 6) second draft -> second submission - by event creator / LOs (when saving second submission)
     // 7) second submission -> second draft - by those who can approve (reject approval)
     // 8) second submission -> second approval - by those who can approve (approve)
@@ -395,7 +397,7 @@ exports.getEventPermissions = async ({ permissions, event, user }) => {
         second_approval: event.status === 'second submission' && canApprove, // 8
         second_submission: (event.status === 'second approval' && canApprove) // 9
             || (event.status === 'second draft' && canApproveOrIsOrganizer) // 6
-            || (event.status === 'first approval' && canApproveOrIsOrganizer) // 5
+            || (event.status === 'first approval' && (canApprove || canEditAsOrganizer)) // 5
     };
 
     return permissions;
