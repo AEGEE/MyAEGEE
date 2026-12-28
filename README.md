@@ -185,8 +185,9 @@ You can customise these subdomains by editing the `.env` file.
 | make build | Build the containers registered in the `.env` file |
 | make start | Run the containers registered in the `.env` file |
 | make monitor | Follow logs |
-| make live-refresh | Rebuild and restart |
-| make stop/restart/hard-restart | Stop or restart containers |
+| make live_refresh | Rebuild and restart |
+| make stop/restart | Stop or restart all containers |
+| make hard_restart | Delete the containers **and the databases**, then start again |
 | make bump | Updates the submodules |
 
 In development (`MYAEGEE_ENV=development`) the containers don't restart by themselves: they don't come back after a reboot, so run `make start` when you want to work on MyAEGEE. A container that fails stays down; check why with `./helper.sh --monitor <service>`, then `make start` again.
@@ -231,7 +232,7 @@ List of defined variables:
 To drop a service, remove it from `ENABLED_SERVICES` and stop its containers. To add one, append its name to `ENABLED_SERVICES` and run `make start`.
 
 ### Compose files
-App stacks still live under `<service>/docker/`. Shared local infra lives under `infra/`: Caddy and the portal in `infra/gateways/`, compose-only stacks in `infra/compose/stacks/`, and the shared nginx image in `infra/docker/nginx-static/`.
+App stacks live under `apps/<service>/docker/`. Shared local infra lives under `infra/`: Caddy and the portal in `infra/gateways/`, compose-only stacks in `infra/compose/stacks/`, and the shared nginx image in `infra/docker/nginx-static/`.
 
 # Troubleshooting
 
@@ -244,7 +245,7 @@ App stacks still live under `<service>/docker/`. Shared local infra lives under 
 
 ## Default credentials
 
-From the [core readme](./core/README.md): there are test users. All users have `5ecr3t5ecr3t` as password.
+From the [core readme](./apps/core/README.md): there are test users. All users have `5ecr3t5ecr3t` as password.
 
 - `admin@example.com` - admin
 - `board@example.com` - board member of antenna

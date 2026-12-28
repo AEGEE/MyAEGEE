@@ -83,7 +83,7 @@ Deciding factors (review of #2485, 2026-12-10):
 ## Related sources
 
 - ADR-0010, ADR-0017
-- `frontend/src/components/notifications/TimezoneNotification.vue`
+- `apps/frontend/src/components/notifications/TimezoneNotification.vue`
 
 ## Open questions for the team
 

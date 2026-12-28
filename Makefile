@@ -45,16 +45,16 @@ config: debug
 monitor: #by default it logs everything, to log some containers only, add the name
 	./helper.sh --monitor
 
-stop: # docker-compose stop
-	./helper.sh --stop
+stop: # docker compose stop, for one container: ./helper.sh --stop <name>
+	./helper.sh --docker -- stop
 
-down: # docker-compose down
-	./helper.sh --down
+down: # docker compose down, keeps the volumes (databases, uploads)
+	./helper.sh --docker -- down
 
 restart:
-	./helper.sh --down
+	./helper.sh --docker -- restart
 
-hard_restart: nuke_dev restart
+hard_restart: nuke_dev start
 
 nuke_dev:   #docker-compose down -v #TODO if needed: make this nuke take into account the .env like in deploy
 	./helper.sh --nuke

@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-These ADRs record how we harden and evolve MyAEGEE. They started as proposals; ADR-0001 to ADR-0009 close the round from [PR #2309](https://github.com/AEGEE/MyAEGEE/pull/2309) and follow-up chat. ADR-0010 to ADR-0021, and the amendments to the earlier ones, come from an interview with WikiRik on 2026-12-06 and the team review of [PR #2485](https://github.com/AEGEE/MyAEGEE/pull/2485).
+These ADRs record how we harden and evolve MyAEGEE. They started as proposals; ADR-0001 to ADR-0009 close the round from [PR #2309](https://github.com/AEGEE/MyAEGEE/pull/2309) and follow-up chat. ADR-0010 to ADR-0021 and the amendments to the earlier ones, come from an interview with WikiRik on 2026-12-06 and the team review of [PR #2485](https://github.com/AEGEE/MyAEGEE/pull/2485).
 
 ## Why this exists
 
@@ -44,6 +44,8 @@ I propose a **small, shared toolset** so contributing stays as simple as possibl
 | [0019](0019-observability.md) | Observability in the apps | Accepted |
 | [0020](0020-media-storage.md) | Media storage | Accepted |
 | [0021](0021-api-and-dependency-policies.md) | API change and dependency policies | Accepted |
+
+For the current implementation order, see the [monorepo train plan](../plans/monorepo-train.md).
 
 ## Template
 

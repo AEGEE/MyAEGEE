@@ -8,7 +8,7 @@
 ## Context
 
 There are two mail systems, and every mail template exists twice:
-- **The Elixir mailer** (`mailer/`): every service calls it synchronously over HTTP today. It renders `.eex` templates. Some flows depend on the synchronous call: when the mail fails, the change is rolled back and the user is told nothing was saved.
+- **The Elixir mailer** (`apps/mailer/`): every service calls it synchronously over HTTP today. It renders `.eex` templates. Some flows depend on the synchronous call: when the mail fails, the change is rolled back and the user is told nothing was saved.
 - **The Python dispatcher** (`dispatcher/`): it consumes a RabbitMQ queue, renders Jinja2 templates, retries through parking queues and sends alerts. It is meant to replace the mailer, but **nothing sends to it yet**.
 
 Both render the same contract (`apps/mailer/contract/mail-templates.json`), and tests keep the two template sets in sync. Every new mail is written twice, in two languages.
