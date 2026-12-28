@@ -66,4 +66,4 @@ volumes:
 
 networks:
     default:
-        name: OMS
+        name: myaegee
