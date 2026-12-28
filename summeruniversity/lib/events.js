@@ -485,11 +485,12 @@ exports.editEvent = async (req, res) => {
         return helpers.makeFieldErrors(res, bodyErrors);
     }
 
-    if (Array.isArray(data.organizers)) {
+    // Other organizing bodies need other main organisers.
+    if (Array.isArray(data.organizers) || Array.isArray(data.organizing_bodies)) {
         const organizingBodies = Array.isArray(data.organizing_bodies) ? data.organizing_bodies : event.organizing_bodies;
         const cooperation = Array.isArray(data.cooperation) ? data.cooperation : event.cooperation;
         const organizersError = await checkOrganizers({
-            organizers: data.organizers,
+            organizers: Array.isArray(data.organizers) ? data.organizers : event.organizers,
             organizingBodies: asArray(organizingBodies),
             cooperation: asArray(cooperation),
             existingOrganizers: event.organizers,

@@ -175,6 +175,18 @@ describe('Events organizers', () => {
     });
 
     describe('editing', () => {
+        test('should ask for a main organiser for every organising body when only the bodies change', async () => {
+            mock.mockAll(creatorMocks());
+            const event = await generator.createEvent({ status: 'first draft', published: 'none' });
+
+            const res = await editEvent(event, { organizing_bodies: [{ body_id: ORGANIZING_BODY }, { body_id: COOPERATION_BODY }] });
+
+            expect(res.statusCode).toEqual(422);
+            expect(res.body.errors.organizers[0]).toContain('at least 2 main organisers');
+            await event.reload();
+            expect(event.organizing_bodies).toHaveLength(1);
+        });
+
         // An organizer without global permissions, editing an event in first approval.
         const organizerMocks = (bodiesById) => ({
             mainPermissions: { noPermissions: true },
