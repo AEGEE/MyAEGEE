@@ -68,6 +68,8 @@ switch (task) {
     break;
   }
   case "recreate": {
+    // Before the database is dropped, not after.
+    runNode(path.join(cwd, "scripts", "check-seed-environment.js"), []);
     setup();
     seed();
     break;
