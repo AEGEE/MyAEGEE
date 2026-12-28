@@ -1,73 +1,35 @@
+# Local development only. Production has its own Caddyfile in the private
+# infrastructure repository (docs/adr/0003-deployment-architecture.md): a new
+# route has to be added there too.
 {
 	metrics
 }
 
+# The API of one service, for example `import api core`. The matcher needs both
+# paths: the frontend calls the bare /api/events, and /api/events/* does not
+# match that. scripts/check-gateway.sh tests this.
+(api) {
+	handle /api/{args[0]}/metrics* {
+		basic_auth {
+			admin {env.METRICS_CREDENTIALS}
+		}
+		uri strip_prefix /api/{args[0]}
+		reverse_proxy {args[0]}:8084
+	}
+	@{args[0]} path /api/{args[0]} /api/{args[0]}/*
+	handle @{args[0]} {
+		uri strip_prefix /api/{args[0]}
+		reverse_proxy {args[0]}:8084
+	}
+}
+
 {$CADDY_SITE_SCHEME}{$SUBDOMAIN_FRONTEND}{$BASE_URL} {
-	handle /api/core/metrics* {
-		basic_auth {
-			admin {env.METRICS_CREDENTIALS}
-		}
-		uri strip_prefix /api/core
-		reverse_proxy core:8084
-	}
-	handle_path /api/core/* {
-		reverse_proxy core:8084
-	}
-
-	handle /api/events/metrics* {
-		basic_auth {
-			admin {env.METRICS_CREDENTIALS}
-		}
-		uri strip_prefix /api/events
-		reverse_proxy events:8084
-	}
-	handle_path /api/events/* {
-		reverse_proxy events:8084
-	}
-
-	handle /api/statutory/metrics* {
-		basic_auth {
-			admin {env.METRICS_CREDENTIALS}
-		}
-		uri strip_prefix /api/statutory
-		reverse_proxy statutory:8084
-	}
-	handle_path /api/statutory/* {
-		reverse_proxy statutory:8084
-	}
-
-	handle /api/network/metrics* {
-		basic_auth {
-			admin {env.METRICS_CREDENTIALS}
-		}
-		uri strip_prefix /api/network
-		reverse_proxy network:8084
-	}
-	handle_path /api/network/* {
-		reverse_proxy network:8084
-	}
-
-	handle /api/summeruniversity/metrics* {
-		basic_auth {
-			admin {env.METRICS_CREDENTIALS}
-		}
-		uri strip_prefix /api/summeruniversity
-		reverse_proxy summeruniversity:8084
-	}
-	handle_path /api/summeruniversity/* {
-		reverse_proxy summeruniversity:8084
-	}
-
-	handle /api/discounts/metrics* {
-		basic_auth {
-			admin {env.METRICS_CREDENTIALS}
-		}
-		uri strip_prefix /api/discounts
-		reverse_proxy discounts:8084
-	}
-	handle_path /api/discounts/* {
-		reverse_proxy discounts:8084
-	}
+	import api core
+	import api events
+	import api statutory
+	import api network
+	import api summeruniversity
+	import api discounts
 
 	# Keep historical monitoring URLs working while checks are migrated.
 	handle /services/oms-core-elixir/api/healthcheck {

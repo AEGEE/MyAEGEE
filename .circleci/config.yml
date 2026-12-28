@@ -43,6 +43,16 @@ jobs:
           name: Build and smoke-test both image architectures
           command: sh scripts/check-node-image.sh << parameters.app >>
           no_output_timeout: 20m
+  gateway:
+    docker:
+      - image: cimg/base:2026.11
+    steps:
+      - checkout
+      - setup_remote_docker:
+          version: default
+      - run:
+          name: Check the routes of the local Caddyfile
+          command: scripts/check-gateway.sh
   yamllint:
     docker:
       - image: cimg/python:3.15.2
@@ -2486,6 +2496,9 @@ workflows:
           filters:
             branches:
               ignore: stable
+  gateway:
+    jobs:
+      - gateway
   lint-yaml:
     jobs:
       - yamllint
