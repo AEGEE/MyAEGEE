@@ -47,6 +47,10 @@ exports.unreleasedYears = (seasons, publication) => seasons
     .filter((season) => !(publication === 'full' ? isFullReleased(season) : isMinimalReleased(season)))
     .map((season) => season.year);
 
+// An open call ends when the event starts.
+exports.hasStarted = (event) => isReached(event.starts);
+const openCall = (event) => (exports.hasStarted(event) ? false : event.open_call);
+
 const hasOwnPeriod = (event) => Boolean(event.application_starts || event.application_ends);
 
 // The application period of the season for this event. Applications have to end before the event
@@ -69,7 +73,7 @@ const applicationPeriod = (event, season) => (hasOwnPeriod(event) || !season
 const applicationStatus = (event, season) => {
     const { application_starts: starts, application_ends: ends } = applicationPeriod(event, season);
     const isInPeriod = Boolean(starts && ends) && isReached(starts) && !isOver(ends);
-    const isOpen = exports.currentPublication(event, season) === 'full' && (isInPeriod || event.open_call === true);
+    const isOpen = exports.currentPublication(event, season) === 'full' && (isInPeriod || openCall(event) === true);
 
     return isOpen ? 'open' : 'closed';
 };
@@ -78,6 +82,7 @@ const applicationStatus = (event, season) => {
 exports.scheduledFields = (event, season) => ({
     ...applicationPeriod(event, season),
     has_own_application_period: hasOwnPeriod(event),
+    open_call: openCall(event),
     application_status: applicationStatus(event, season),
     current_publication: exports.currentPublication(event, season)
 });

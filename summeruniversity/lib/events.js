@@ -733,6 +733,10 @@ exports.setOpenCallPeriod = async (req, res) => {
     // Locked like the application changes that take a spot, so that the call is not opened
     // while an acceptance fills the last spot.
     const answered = await helpers.changeWithLockedEvent(req, res, async (event, t) => {
+        if (req.body.open_call === true && schedule.hasStarted(event)) {
+            throw new helpers.FieldError('open_call', 'The Summer University has started, so there cannot be an open call any more.');
+        }
+
         const acceptedParticipants = await Application.count({
             where: { event_id: event.id, status: 'accepted', cancelled: false },
             transaction: t

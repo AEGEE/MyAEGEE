@@ -67,6 +67,7 @@
             v-if="
               can.edit_summeruniversity_open_call
                 && event.current_publication === 'full'
+                && !hasStarted
                 && event.open_call !== true
                 && event.available_spots !== 0
             "
@@ -832,6 +833,10 @@ export default {
     // left, or the map was taken away). A computed property, so Vue doesn't observe the library.
     mapboxgl () {
       return mapboxgl
+    },
+    // An open call ends when the SU starts.
+    hasStarted () {
+      return new Date(this.event.starts) <= new Date()
     },
     // Only organisers and SUCT get `current_publication`. It is less than what SUCT published as
     // long as the season holds it back.

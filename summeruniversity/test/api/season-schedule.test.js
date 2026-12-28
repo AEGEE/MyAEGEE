@@ -246,6 +246,18 @@ describe('Season schedule', () => {
             expect(event.open_call).toEqual(false);
         });
 
+        test('should end an open call when the event starts', async () => {
+            const event = await generator.createEvent({ open_call: true, starts: daysFromNow(-1), application_starts: daysFromNow(-10), application_ends: daysFromNow(-5) });
+            mock.mockAll(organizerMocks);
+
+            const details = await call('GET', `/single/${event.id}`);
+            const opening = await call('PUT', `/single/${event.id}/open_call`, { open_call: true });
+
+            expect(details.body.data).toMatchObject({ open_call: false, application_status: 'closed' });
+            expect(opening.statusCode).toEqual(422);
+            expect(opening.body.errors.open_call).toEqual(['The Summer University has started, so there cannot be an open call any more.']);
+        });
+
         test('should show what is prepared to managers who cannot approve', async () => {
             await generator.updateSeason({ minimal_publication_starts: daysFromNow(1) });
             const event = await generator.createEvent({ organizers: otherOrganizers });

@@ -324,7 +324,7 @@ describe('Applications creation', () => {
         expect(await Application.count()).toEqual(0);
     });
 
-    test('should accept applications during an open call after the event started', async () => {
+    test('should return 403 for an open call after the event started', async () => {
         const started = await generator.createEvent({
             organizers: generator.generateOrganizers(9999),
             season: 2025,
@@ -337,7 +337,7 @@ describe('Applications creation', () => {
 
         const res = await apply(generator.generateApplicationBody(started, { body_id: 1 }), started.id);
 
-        expect(res.statusCode).toEqual(200);
+        expect(res.statusCode).toEqual(403);
     });
 
     test.each([

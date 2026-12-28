@@ -386,6 +386,15 @@ test.describe('Summer University page', () => {
         await expect(page.getByRole('button', { name: 'Start open call' })).toHaveCount(0);
     });
 
+    test('there is no "Start open call" once the SU has started', async ({ page, api }) => {
+        showSu(api, suEvent({ url: 'mountains', max_participants: 25, starts: '2020-07-01T10:00:00.000Z', locations: [] }), suOrganizerPermissions());
+
+        await page.goto('/summeruniversity/mountains');
+
+        await expect(page.getByRole('link', { name: 'View applications' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Start open call' })).toHaveCount(0);
+    });
+
     test('there is no "Start open call" when no spots are left', async ({ page, api }) => {
         showSu(api, suEvent({ url: 'mountains', max_participants: 25, accepted_participants: 25, available_spots: 0, locations: [] }), suOrganizerPermissions());
 

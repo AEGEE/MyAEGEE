@@ -469,7 +469,8 @@ export interface paths {
          * Open or close the open call of a Summer University
          * @description Only for a Summer University that others see in full, except for closing the call. With max_participants, the maximum changes
          *     too and the accepted participants are counted again. Opening the call needs a free spot.
-         *     The open call closes by itself when no spot is left. Runs while it holds the Summer
+         *     The open call closes by itself when no spot is left, and ends when the Summer University
+         *     starts: after that it cannot be opened. Runs while it holds the Summer
          *     University, like the application changes that take a spot.
          */
         put: operations["setEventOpenCall"];

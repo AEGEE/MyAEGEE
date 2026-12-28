@@ -766,7 +766,7 @@ describe('Events status, publication, periods and deletion', () => {
             expect(event.max_participants).toEqual(1);
         });
 
-        test('should let an organizer open the call after the event started', async () => {
+        test('should not let an organizer open the call after the event started', async () => {
             mockAndCapture(organizerMocks);
             const event = await generator.createEvent({
                 starts: generator.daysFromNow(-2),
@@ -777,11 +777,9 @@ describe('Events status, publication, periods and deletion', () => {
 
             const res = await put(event, '/open_call', { open_call: true });
 
-            expect(res.statusCode).toEqual(200);
+            expect(res.statusCode).toEqual(422);
             await event.reload();
-            expect(event.open_call).toEqual(true);
-            const details = await request({ path: `/single/${event.id}`, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
-            expect(details.body.data.application_status).toEqual('open');
+            expect(event.open_call).toEqual(false);
         });
 
         test('should allow a manager who is not an organizer', async () => {
