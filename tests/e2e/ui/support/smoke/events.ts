@@ -1,8 +1,11 @@
 // Answers for the pages of the area `events` in the smoke and accessibility runs (see index.ts).
+import { expect } from '@playwright/test';
+
 import type { ApiMock } from '../api-mock.ts';
 import { notFound, ok } from '../factories/base.ts';
 import { event, eventPermissions, eventSummary, organizer, participatingEvent, question } from '../factories/events.ts';
 import { mockMap } from '../map.ts';
+import type { PageVariant } from './index.ts';
 
 export const smoke = (api: ApiMock): void => {
     // A few events of different kinds, so lists and cards render (and get checked by axe).
@@ -43,3 +46,14 @@ export const redirects: Record<string, { url: string; title: string }> = {};
 
 // Error messages that are the expected result of the generic answers.
 export const expectedAlerts: Record<string, RegExp> = {};
+
+// Route name -> other states of the page for the axe run.
+export const variants: Record<string, PageVariant[]> = {
+    'oms.events.list.all': [{
+        name: 'classic',
+        open: async (page) => {
+            await page.getByText('Display classic list view').click();
+            await expect(page.getByRole('article', { name: 'Spring Training' }).getByText('Organising bodies:')).toBeVisible();
+        }
+    }]
+};

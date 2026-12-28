@@ -4,5 +4,8 @@
   },
   "oms.events.edit": {
     "color-contrast": 37
+  },
+  "oms.events.list.all@classic": {
+    "link-in-text-block": 3
   }
 }
