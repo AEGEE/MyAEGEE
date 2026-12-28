@@ -24,7 +24,7 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
 
 ## Options
 
-**Whose "today" when the server checks a calendar date**
+### Whose "today" when the server checks a calendar date
 
 | Option                                                               | Upside                               | Downside                                       |
 | -------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------- |
@@ -32,7 +32,7 @@ AEGEE spans roughly UTC−1 to UTC+4. Events happen in one place, while their de
 | One organisation zone (`Europe/Brussels`)                            | Simple                               | Rejects honest users far east or west          |
 | **Today anywhere in the network (up to today in UTC+4)**             | Simple, never rejects an honest user | Allows a few hours early for users in the west |
 
-**Which zone a typed deadline is read in**
+### Which zone a typed deadline is read in
 
 | Option                                      | Upside                                         | Downside                                        |
 | ------------------------------------------- | ---------------------------------------------- | ----------------------------------------------- |

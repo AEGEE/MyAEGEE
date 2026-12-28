@@ -2,7 +2,7 @@
 
 [![Maintainability](https://api.codeclimate.com/v1/badges/fab731e5b48ec139320b/maintainability)](https://codeclimate.com/github/AEGEE/frontend/maintainability)
 
-This repository contains the united frontend for MyAEGEE (aka "the new frontend for AEGEE", aka https://my.aegee.eu), written in Vue.
+This repository contains the united frontend for MyAEGEE (aka "the new frontend for AEGEE", aka <https://my.aegee.eu>), written in Vue.
 
 ## Technologies used
 
@@ -39,6 +39,6 @@ This project is a fork and rewrite of the [vue-admin project](https://github.com
 
 ## Contributors
 
-This project is maintained and developed by Sergey Peshkov (https://github.com/serge1peshcoff).
+This project is maintained and developed by Sergey Peshkov (<https://github.com/serge1peshcoff>).
 
 Also this project wouldn't be done without the vue-admin authors, which are [Fangdun Cai](https://twitter.com/_fundon) and [other contributors](https://github.com/vue-bulma/vue-admin/graphs/contributors)
