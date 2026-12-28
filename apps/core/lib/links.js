@@ -18,4 +18,12 @@ function isWebLink(value) {
   }
 }
 
-module.exports = { isWebLink };
+// The setter of a link field: the link is stored without the spaces around it, and a blank one
+// as null. Anything that is not a text stays as sent, for isWebLink to refuse.
+function linkSetter(field) {
+  return function setLink(value) {
+    this.setDataValue(field, typeof value === "string" ? value.trim() || null : value);
+  };
+}
+
+module.exports = { isWebLink, linkSetter };

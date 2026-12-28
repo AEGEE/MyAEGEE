@@ -3,7 +3,8 @@ const moment = require("moment-timezone");
 moment.tz.setDefault("CET");
 
 const { Sequelize, sequelize } = require("../lib/sequelize");
-const { isWebLink } = require("../lib/links");
+const { isWebLink, linkSetter } = require("../lib/links");
+const { RESERVED_EVENT_URLS } = require("../lib/constants");
 
 // A lot of workarounds here like this one:
 // allowNull: false,
@@ -58,6 +59,7 @@ const Event = sequelize.define(
     booklet_folder: {
       type: Sequelize.STRING,
       allowNull: true,
+      set: linkSetter("booklet_folder"),
       validate: {
         isWebLink,
       },
@@ -547,6 +549,10 @@ const Event = sequelize.define(
     url: {
       type: Sequelize.STRING,
       allowNull: false,
+      // Not in a hook: a second assignment would make previous("url") the value that was sent.
+      set(value) {
+        this.setDataValue("url", typeof value === "string" ? value.toLowerCase().trim() : value);
+      },
       unique: {
         args: true,
         msg: "URL is already taken",
@@ -561,6 +567,15 @@ const Event = sequelize.define(
             throw new Error("Event URL cannot contain numbers only.");
           }
         },
+        isNotReserved(value) {
+          // An event that already has such a URL can keep it.
+          if (
+            RESERVED_EVENT_URLS.includes(value) &&
+            this.previous("url")?.toLowerCase() !== value
+          ) {
+            throw new Error(`Event URL cannot be "${value}", as another page has that address.`);
+          }
+        },
       },
     },
   },
@@ -570,12 +585,5 @@ const Event = sequelize.define(
     updatedAt: "updated_at",
   },
 );
-
-Event.beforeValidate(async (event) => {
-  // skipping these fields if they are unset, will catch it later.
-  if (typeof event.url === "string") {
-    event.url = event.url.toLowerCase().trim();
-  }
-});
 
 module.exports = Event;

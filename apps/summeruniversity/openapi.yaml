@@ -2118,7 +2118,12 @@ components:
       type: object
       properties:
         name: { type: string, maxLength: 255 }
-        url: { type: [string, "null"], maxLength: 255 }
+        url:
+          {
+            type: [string, "null"],
+            maxLength: 255,
+            description: "Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused.",
+          }
         season:
           {
             type: [integer, string, "null"],
@@ -2129,8 +2134,18 @@ components:
         description: { type: string }
         email: { type: string, maxLength: 255 }
         video: { type: [string, "null"], maxLength: 255 }
-        website: { type: [string, "null"], maxLength: 255 }
-        budget: { type: [string, "null"], maxLength: 255 }
+        website:
+          {
+            type: [string, "null"],
+            maxLength: 255,
+            description: "An http or https address, stored without spaces around it; a blank one is stored as null.",
+          }
+        budget:
+          {
+            type: [string, "null"],
+            maxLength: 255,
+            description: "An http or https address, stored without spaces around it; a blank one is stored as null.",
+          }
         programme_suct: { type: string, maxLength: 255 }
         accommodation_type: { type: string, maxLength: 255 }
         starts: { $ref: "#/components/schemas/DateInput" }

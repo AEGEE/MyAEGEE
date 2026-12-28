@@ -154,6 +154,25 @@ describe("Events editing", () => {
     expect(eventFromDb.booklet_folder).toEqual("https://drive.google.com/booklet");
   });
 
+  test.each([
+    [" https://drive.google.com/booklet ", "https://drive.google.com/booklet"],
+    ["   ", null],
+    ["", null],
+  ])("should store %j as the booklet folder as %j", async (link, stored) => {
+    const event = await generator.createEvent({ booklet_folder: "https://drive.google.com/old" });
+
+    const res = await request({
+      path: "/events/" + event.id,
+      method: "PUT",
+      headers: { "X-Auth-Token": "blablabla" },
+      body: { booklet_folder: link },
+    });
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.data.booklet_folder).toEqual(stored);
+    expect((await Event.findByPk(event.id)).booklet_folder).toEqual(stored);
+  });
+
   describe("who may edit an event", () => {
     test.each(["agora", "epm", "spm"])(
       "should let the holder of global:manage_event:%s alone edit such an event",
@@ -369,6 +388,30 @@ describe("Events editing", () => {
       expect(res.statusCode).toEqual(422);
       expect(res.body.errors).toHaveProperty("url");
       expect((await Event.findByPk(event.id)).url).toEqual("autumn-agora");
+    });
+
+    test("should refuse the address of another page as the url, unless it stays the same", async () => {
+      const event = await generator.createEvent({ url: "autumn-agora" });
+      const edit = (body) =>
+        request({
+          path: "/events/" + event.id,
+          method: "PUT",
+          headers: { "X-Auth-Token": "blablabla" },
+          body,
+        });
+
+      const refused = await edit({ url: "Tasks" });
+      expect(refused.statusCode).toEqual(422);
+      expect(refused.body.errors.url).toEqual([
+        'Event URL cannot be "tasks", as another page has that address.',
+      ]);
+
+      await Event.sequelize.query("UPDATE events SET url = :url WHERE id = :id", {
+        replacements: { url: "Tasks", id: event.id },
+      });
+      const kept = await edit({ url: "tasks", name: "A new name" });
+      expect(kept.statusCode).toEqual(200);
+      expect(kept.body.data.name).toEqual("A new name");
     });
 
     test("should store a url in lower case", async () => {

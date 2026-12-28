@@ -1323,12 +1323,15 @@ export interface components {
          */
         EventInput: {
             name?: string;
+            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused. */
             url?: string | null;
             season?: number | string | null;
             description?: string;
             email?: string;
             video?: string | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             website?: string | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             budget?: string | null;
             programme_suct?: string;
             accommodation_type?: string;

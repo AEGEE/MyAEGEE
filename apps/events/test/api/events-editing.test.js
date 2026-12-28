@@ -99,6 +99,27 @@ describe("Events editing", () => {
     expect(res.body.errors).toHaveProperty("url");
   });
 
+  it("should return 422 if the URL is the address of another page", async () => {
+    const res = await putEvent(event.id, { url: "Participating" });
+
+    expect(res.statusCode).toEqual(422);
+    expect(res.body.errors.url).toEqual([
+      'Event URL cannot be "participating", as another page has that address.',
+    ]);
+  });
+
+  it("should let an event keep a URL that is the address of another page", async () => {
+    await Event.sequelize.query("UPDATE events SET url = :url WHERE id = :id", {
+      replacements: { url: "Boardview", id: event.id },
+    });
+
+    const res = await putEvent(event.id, { url: "boardview", description: "Changed" });
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.data.description).toEqual("Changed");
+    expect(res.body.data.url).toEqual("boardview");
+  });
+
   it("should not change the event if the mail cannot be sent", async () => {
     mock.mockAll({ mailer: { netError: true } });
 
@@ -807,10 +828,12 @@ describe("Events editing", () => {
       fields.flatMap((field) => [
         [field, "https://docs.google.com/spreadsheets/d/abc"],
         [field, "http://www.aegee.org"],
-        [field, ""],
         [field, null],
+        [field, "", null],
+        [field, "   ", null],
+        [field, " https://www.aegee.org/travel ", "https://www.aegee.org/travel"],
       ]),
-    )("should accept %s %j", async (field, link) => {
+    )("should accept %s %j", async (field, link, stored = link) => {
       const res = await request({
         path: "/single/" + event.id,
         method: "PUT",
@@ -821,7 +844,7 @@ describe("Events editing", () => {
       expect(res.statusCode).toEqual(200);
 
       const eventFromDb = await Event.findByPk(event.id);
-      expect(eventFromDb[field]).toEqual(link);
+      expect(eventFromDb[field]).toEqual(stored);
     });
 
     it("should reject a link that is not a string", async () => {

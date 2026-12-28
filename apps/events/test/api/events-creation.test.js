@@ -195,6 +195,15 @@ describe("Events creation", () => {
     expect(res.body.data.url).toEqual("my-event");
   });
 
+  it("should return 422 if the URL is the address of another page", async () => {
+    const res = await createEvent(validEvent({ url: " Organizing " }));
+
+    expect(res.statusCode).toEqual(422);
+    expect(res.body.errors.url).toEqual([
+      'Event URL cannot be "organizing", as another page has that address.',
+    ]);
+  });
+
   test.each([
     ["starts", "not a date"],
     ["optional_fee", -1],

@@ -2256,6 +2256,7 @@ export interface components {
          */
         EventCreateInput: {
             name: string;
+            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused. */
             url: string;
             description: string;
             type: components["schemas"]["EventType"];
@@ -2273,6 +2274,7 @@ export interface components {
             candidature_deadline?: components["schemas"]["DateInput"] | null;
             booklet_publication_deadline?: components["schemas"]["DateInput"] | null;
             updated_booklet_publication_deadline?: components["schemas"]["DateInput"] | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             booklet_folder?: string | null;
             locations?: components["schemas"]["EventLocationInput"][];
             questions: components["schemas"]["EventQuestionInput"][];
@@ -2283,6 +2285,7 @@ export interface components {
         };
         EventUpdateInput: {
             name?: string;
+            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused. */
             url?: string;
             description?: string;
             body_id?: components["schemas"]["IntegerInput"];
@@ -2298,6 +2301,7 @@ export interface components {
             candidature_deadline?: components["schemas"]["DateInput"] | null;
             booklet_publication_deadline?: components["schemas"]["DateInput"] | null;
             updated_booklet_publication_deadline?: components["schemas"]["DateInput"] | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             booklet_folder?: string | null;
             locations?: components["schemas"]["EventLocationInput"][];
             questions?: components["schemas"]["EventQuestionInput"][];

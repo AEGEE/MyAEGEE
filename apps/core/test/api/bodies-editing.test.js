@@ -284,11 +284,17 @@ describe("Bodies editing", () => {
       expect(bodyFromDb.name).toEqual(body.name);
     });
 
-    test.each(["https://www.aegee-enschede.nl", "", null])("should accept %j", async (website) => {
+    test.each([
+      ["https://www.aegee-enschede.nl", "https://www.aegee-enschede.nl"],
+      [" https://www.aegee-enschede.nl ", "https://www.aegee-enschede.nl"],
+      ["", null],
+      ["   ", null],
+      [null, null],
+    ])("should store %j as %j", async (website, stored) => {
       const { res, bodyFromDb } = await updateWebsite(website);
 
       expect(res.statusCode).toEqual(200);
-      expect(bodyFromDb.website).toEqual(website);
+      expect(bodyFromDb.website).toEqual(stored);
     });
   });
 

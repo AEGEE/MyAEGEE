@@ -2,7 +2,8 @@ const Joi = require("joi");
 const moment = require("moment");
 
 const { Sequelize, sequelize } = require("../lib/sequelize");
-const { isWebLink } = require("../lib/links");
+const { isWebLink, linkSetter } = require("../lib/links");
+const { RESERVED_EVENT_URLS } = require("../lib/constants");
 const {
   isOneOf,
   isInteger,
@@ -54,6 +55,8 @@ const locationsSchema = Joi.array()
     }),
   );
 
+const setSocialMedia = listOfKeysSetter("social_media", ["name", "description"]);
+
 const Event = sequelize.define(
   "event",
   {
@@ -70,6 +73,10 @@ const Event = sequelize.define(
     url: {
       type: Sequelize.STRING,
       allowNull: true,
+      // Not in a hook: a second assignment would make previous("url") the value that was sent.
+      set(value) {
+        this.setDataValue("url", typeof value === "string" ? value.toLowerCase().trim() : value);
+      },
       validate: {
         isText,
         ...STRING_LENGTH,
@@ -85,6 +92,15 @@ const Event = sequelize.define(
 
           if (/^[0-9-]+$/.test(value)) {
             throw new Error("Event URL should have at least 1 letter.");
+          }
+        },
+        isNotReserved(value) {
+          // An event that already has such a URL can keep it.
+          if (
+            RESERVED_EVENT_URLS.includes(value) &&
+            this.previous("url")?.toLowerCase() !== value
+          ) {
+            throw new Error(`Event URL cannot be "${value}", as another page has that address.`);
           }
         },
       },
@@ -142,6 +158,7 @@ const Event = sequelize.define(
     website: {
       type: Sequelize.STRING,
       allowNull: true,
+      set: linkSetter("website"),
       validate: {
         isText,
         ...STRING_LENGTH,
@@ -153,7 +170,19 @@ const Event = sequelize.define(
       type: Sequelize.JSONB,
       allowNull: true,
       // The frontend sends a name (left empty) next to the link; other keys are dropped.
-      set: listOfKeysSetter("social_media", ["name", "description"]),
+      // The links are stored without the spaces around them.
+      set(value) {
+        setSocialMedia.call(
+          this,
+          Array.isArray(value)
+            ? value.map((medium) =>
+                typeof medium?.description === "string"
+                  ? { ...medium, description: medium.description.trim() }
+                  : medium,
+              )
+            : value,
+        );
+      },
       validate: {
         isValid(socialMedia) {
           if (socialMedia === null || socialMedia === undefined) {
@@ -612,6 +641,7 @@ const Event = sequelize.define(
     budget: {
       type: Sequelize.STRING,
       allowNull: true,
+      set: linkSetter("budget"),
       validate: {
         isText,
         ...STRING_LENGTH,
@@ -621,10 +651,11 @@ const Event = sequelize.define(
     programme_suct: {
       type: Sequelize.STRING,
       allowNull: false,
+      set: linkSetter("programme_suct"),
       validate: {
         isText,
         ...STRING_LENGTH,
-        notEmpty: { msg: "The programme for SUCT should be set." },
+        notNull: { msg: "The programme for SUCT should be set." },
         isWebLink,
       },
     },
@@ -750,13 +781,6 @@ Event.beforeValidate((event, options) => {
   }
 
   options.skip = options.skip.filter((field) => !DATE_FIELDS.includes(field));
-});
-
-Event.beforeValidate(async (event) => {
-  // skipping these fields if they are unset, will catch it later.
-  if (typeof event.url === "string") {
-    event.url = event.url.toLowerCase().trim();
-  }
 });
 
 Event.afterSave(async (event, options) => {
