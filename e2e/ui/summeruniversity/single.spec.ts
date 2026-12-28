@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 import type { ApiMock } from '../support/api-mock.ts';
 import { forbidden, iso, notFound, ok, validationError } from '../support/factories/base.ts';
 import {
-    suctPermissions, suEvent, suEventFull, suEventMinimal, suLocation, suOrganizerPermissions, suPermissions,
+    suctPermissions, suEvent, suEventFull, suEventMinimal, suLocation, suOrganizerPermissions, suPermissions, suSeason,
     type SuEventMinimal, type SuPermissions, type SuStatus
 } from '../support/factories/summeruniversity.ts';
 import { delayMapLibrary, mockMap } from '../support/map.ts';
@@ -376,6 +376,25 @@ test.describe('Summer University page', () => {
         expect(api.callsTo('PUT summeruniversity /single/:id/open_call')).toEqual([]);
     });
 
+    test('there is no "Start open call" while the season holds the SU back', async ({ page, api }) => {
+        showSu(api, suEvent({ url: 'mountains', max_participants: 25, current_publication: 'minimal', locations: [] }), suOrganizerPermissions());
+        api.json('GET summeruniversity /seasons', ok([suSeason()]));
+
+        await page.goto('/summeruniversity/mountains');
+
+        await expect(page.getByText('SUCT has prepared the publication of this event')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Start open call' })).toHaveCount(0);
+    });
+
+    test('there is no "Start open call" once the SU has started', async ({ page, api }) => {
+        showSu(api, suEvent({ url: 'mountains', max_participants: 25, starts: '2020-07-01T10:00:00.000Z', locations: [] }), suOrganizerPermissions());
+
+        await page.goto('/summeruniversity/mountains');
+
+        await expect(page.getByRole('link', { name: 'View applications' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Start open call' })).toHaveCount(0);
+    });
+
     test('there is no "Start open call" when no spots are left', async ({ page, api }) => {
         showSu(api, suEvent({ url: 'mountains', max_participants: 25, accepted_participants: 25, available_spots: 0, locations: [] }), suOrganizerPermissions());
 
@@ -499,6 +518,105 @@ test.describe('Summer University page', () => {
 
         await expect(page.getByText('This event is visible to SUCT and organisers only because it\'s not published yet.')).toBeVisible();
         await expect(page.getByText('Once the event will be published, others would be able to access it.')).toBeVisible();
+    });
+
+    test('says from when others see what SUCT prepared', async ({ page, api }) => {
+        const season = suSeason({ year: 2027, minimal_publication_starts: '2027-03-01T11:00:00.000Z', full_publication_starts: '2027-03-20T11:00:00.000Z' });
+        let su = suEvent({ url: 'mountains', season: 2027, published: 'full', current_publication: 'none', locations: [] });
+        api.on('GET summeruniversity /single/:id', () => ({ json: ok(su, { permissions: suctPermissions('second approval') }) }));
+        api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2026, active: false }), season]));
+
+        await page.goto('/summeruniversity/mountains');
+        await expect(page.getByText('SUCT has prepared the publication of this event, but others do not see all of it yet.')).toBeVisible();
+        await expect(page.getByText('The basic information is shown from 2027-03-01 12:00 (your local time).')).toBeVisible();
+        await expect(page.getByText('All the information is shown from 2027-03-20 12:00 (your local time).')).toBeVisible();
+        await expect(fact(page, 'Publication status')).toHaveText('Full');
+        await expect(fact(page, 'What others see now')).toHaveText('None');
+
+        su = { ...su, current_publication: 'minimal' };
+        await page.reload();
+        await expect(page.getByText('All the information is shown from 2027-03-20 12:00 (your local time).')).toBeVisible();
+        await expect(page.getByText(/The basic information is shown from/)).toHaveCount(0);
+
+        // Without a date for the full publication, everything is shown at once.
+        season.full_publication_starts = null;
+        su = { ...su, current_publication: 'none' };
+        await page.reload();
+        await expect(page.getByText('All the information is shown from 2027-03-01 12:00 (your local time).')).toBeVisible();
+        await expect(page.getByText(/The basic information is shown from/)).toHaveCount(0);
+
+        // Nothing is held back: nothing is said, and the seasons aren't asked for.
+        su = { ...su, current_publication: 'full' };
+        const asked = api.callsTo('GET summeruniversity /seasons').length;
+        await page.reload();
+        await expect(fact(page, 'Publication status')).toHaveText('Full');
+        await expect(fact(page, 'What others see now')).toHaveCount(0);
+        expect(api.callsTo('GET summeruniversity /seasons')).toHaveLength(asked);
+    });
+
+    test('an organiser who can\'t edit because of the season sees why', async ({ page, api }) => {
+        let status: SuStatus = 'first approval';
+        api.on('GET summeruniversity /single/:id', () => ({
+            json: ok(
+                suEvent({ url: 'mountains', season: 2027, status, published: 'none', organizers: [{ user_id: 2, role: 'main_coordinator' }], locations: [] }),
+                { permissions: suOrganizerPermissions(status, { edit_summeruniversity: false }) }
+            )
+        }));
+        api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2027, second_submission_starts: '2027-03-01T11:00:00.000Z' })]));
+
+        await page.goto('/summeruniversity/mountains');
+        await expect(page.getByText('Your event has its first approval. You cannot edit it until the second submission starts.')).toBeVisible();
+        await expect(page.getByText('That is on 2027-03-01 12:00 (your local time).')).toBeVisible();
+
+        status = 'first submission';
+        await page.reload();
+        await expect(page.getByText('The first submission has ended, so you cannot edit this event now.')).toBeVisible();
+        await expect(page.getByText('You can again in the second submission, if your event gets its first approval.')).toBeVisible();
+
+        status = 'second submission';
+        await page.reload();
+        await expect(page.getByText('The submission has ended, so you cannot edit this event any more.')).toBeVisible();
+
+        status = 'second approval';
+        await page.reload();
+        await expect(page.getByRole('link', { name: 'View applications' })).toBeVisible();
+        await expect(page.getByText(/you cannot edit/i)).toHaveCount(0);
+    });
+
+    test('the page still says what is held back when the seasons can\'t be loaded', async ({ page, api }) => {
+        showSu(api, suEvent({ url: 'mountains', published: 'full', current_publication: 'minimal', locations: [] }), suctPermissions('second approval'));
+        api.on('GET summeruniversity /seasons', { status: 500, json: { success: false, message: DATABASE_DOWN } });
+
+        await page.goto('/summeruniversity/mountains');
+        await expect(toast(page, `Could not fetch the season: ${DATABASE_DOWN}`)).toBeVisible();
+        await expect(page.getByText('SUCT has prepared the publication of this event, but others do not see all of it yet.')).toBeVisible();
+        await expect(page.getByText(/is shown from/)).toHaveCount(0);
+    });
+
+    test('the notice about what is held back goes once SUCT unpublishes the SU, without asking for the seasons again', async ({ page, api }) => {
+        let published: SuEventMinimal['published'] = 'full';
+        // The season of the SU is not in the list: the page can't tell from when it is shown.
+        api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2026 })]));
+        api.on('GET summeruniversity /single/:id', () => ({
+            json: ok(suEvent({ url: 'mountains', season: 2027, published, current_publication: 'none', locations: [] }), { permissions: suctPermissions('second approval') })
+        }));
+        api.on('PUT summeruniversity /single/:id/published', ({ body }) => {
+            published = (body as { published: SuEventMinimal['published'] }).published;
+            return { json: { success: true, message: 'Successfully changed publication status' } };
+        });
+        const notice = page.getByText('SUCT has prepared the publication of this event, but others do not see all of it yet.');
+
+        await page.goto('/summeruniversity/mountains');
+        await expect(notice).toBeVisible();
+        await expect.poll(() => api.callsTo('GET summeruniversity /seasons').length).toBe(1);
+        await expect(page.getByText(/is shown from/)).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Unpublish event' }).click();
+        await dialog(page, 'Change status').getByRole('button', { name: 'Change publication' }).click();
+
+        await expect(fact(page, 'Publication status')).toHaveText('None');
+        await expect(notice).toHaveCount(0);
+        expect(api.callsTo('GET summeruniversity /seasons')).toHaveLength(1);
     });
 
     test('SUCT sees the budget and programme links, also when only one is set', async ({ page, api }) => {
@@ -641,6 +759,33 @@ test.describe('Summer University page', () => {
         // Counted at once: a retrying matcher would only wait until a toast has gone.
         expect(await toast(page, /Event is not found/).count()).toBe(0);
         await expect(page).toHaveURL('/dashboard');
+    });
+
+    test('a member who leaves while the season loads does not get its late error', async ({ page, api, layout }) => {
+        let release!: () => void;
+        const released = new Promise<void>((resolve) => { release = resolve; });
+        showSu(api, suEvent({ url: 'mountains', published: 'full', current_publication: 'minimal', locations: [] }), suctPermissions('second approval'));
+        api.on('GET summeruniversity /seasons', async () => {
+            await released;
+            return { status: 500, json: { success: false, message: DATABASE_DOWN } };
+        });
+        // The page the member goes to belongs to another area: any answer will do for it.
+        api.fallback(mockEverything);
+        const isLate = (url: string) => new URL(url).pathname.replace(/\/$/, '') === '/api/summeruniversity/seasons';
+        const asked = page.waitForRequest((request) => isLate(request.url()));
+        await page.goto('/summeruniversity/mountains');
+        await asked;
+        await (await openMenu(page, layout)).getByRole('link', { name: 'Dashboard' }).click();
+        await expect(page).toHaveURL('/dashboard');
+
+        const late = page.waitForResponse((response) => isLate(response.url()));
+        release();
+        await late;
+        // Two frames: the page has handled the answer by then.
+        await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+
+        // Counted at once: a retrying matcher would only wait until a toast has gone.
+        expect(await toast(page, /Could not fetch the season/).count()).toBe(0);
     });
 
     test('leaving before the map library has loaded throws nothing', async ({ page, api, layout }) => {

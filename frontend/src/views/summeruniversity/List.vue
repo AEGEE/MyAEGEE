@@ -58,7 +58,7 @@
           </div>
         </div>
 
-        <div class="field" v-if="can.createEvent">
+        <div class="field" v-if="can.createEvent && (can.manage || submissionIsOpen)">
           <div class="control">
             <router-link class="button is-primary" :to="{ name: 'oms.summeruniversity.create' }">Create event</router-link>
           </div>
@@ -267,6 +267,7 @@ export default {
       left: false,
       can: {
         createEvent: false,
+        manage: false,
         apply: false
       }
     }
@@ -293,6 +294,10 @@ export default {
 
       // The route can change before this view is destroyed.
       return null
+    },
+    // Whether members can submit a new SU now, which the dates of the active season decide.
+    submissionIsOpen () {
+      return this.seasons.some((item) => item.active && item.submission_open)
     },
     isLoadingSomething () {
       return this.isLoading.permissions || this.isLoading.events
@@ -352,6 +357,7 @@ export default {
 
       this.axios.get(this.services['core'] + '/my_permissions').then((response) => {
         this.can.createEvent = response.data.data.some(permission => permission.combined === 'global:create:summeruniversity')
+        this.can.manage = response.data.data.some(permission => permission.combined.startsWith('global:manage_summeruniversity:'))
         this.can.apply = response.data.data.some(permission => permission.combined === 'global:apply:summeruniversity')
 
         this.isLoading.permissions = false

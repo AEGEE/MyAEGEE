@@ -127,10 +127,14 @@ test.describe('the boards of a body', () => {
 });
 
 test.describe('editing a board', () => {
-    const openEdit = async (page: Page): Promise<void> => {
+    const openEdit = async (page: Page, header: string | RegExp = 'Board 2027 (2027-01-01 - 2027-12-31)'): Promise<void> => {
         await page.goto('/bodies/1/boards');
-        await boardCard(page, 'Board 2027 (2027-01-01 - 2027-12-31)').click();
-        await page.getByRole('button', { name: 'Edit board' }).first().click();
+        await boardCard(page, header).click();
+        // The card cuts the button off until it has slid open. Before that the button still moves, so
+        // a click can miss it.
+        const edit = page.getByRole('button', { name: 'Edit board' }).first();
+        await expect(edit).toBeInViewport({ ratio: 1 });
+        await edit.click();
     };
 
     test('starts from the board as it is and saves the changes', async ({ page, api }) => {
@@ -203,9 +207,7 @@ test.describe('editing a board', () => {
         answer(api, { boards: [board({ ...current(), name: null, end_date: null })], permissions: ['global:manage_network:boards'] });
         api.on('DELETE network /bodies/:id/boards/:board_id', { status: 404, json: notFound('The board is not found.') });
 
-        await page.goto('/bodies/1/boards');
-        await boardCard(page, /^2027-01-01 -\s*$/).click();
-        await page.getByRole('button', { name: 'Edit board' }).click();
+        await openEdit(page, /^2027-01-01 -\s*$/);
         await dialog(page, 'Edit board').getByRole('button', { name: 'Delete board' }).click();
         // A board without a name or end is named by the start of its term.
         await expect(dialog(page, 'Deleting a board')).toContainText('Are you sure you want to delete the board 2027-01-01 - ? This action cannot be undone.');

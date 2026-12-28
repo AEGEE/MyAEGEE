@@ -3,6 +3,7 @@ const errors = require('./errors');
 const merge = require('./merge');
 const constants = require('./constants');
 const helpers = require('./helpers');
+const schedule = require('./schedule');
 const { Application, Event, Season } = require('../models');
 const { Sequelize, sequelize } = require('./sequelize');
 const core = require('./core');
@@ -24,13 +25,42 @@ const BLOCKED_EVENT_FIELDS = [
     'application_ends',
     'open_call',
     'accepted_participants',
-    'available_spots'
+    'available_spots',
+    'application_status',
+    'current_publication',
+    'has_own_application_period'
 ];
 
 const removeBlockedFields = (data) => {
     for (const field of BLOCKED_EVENT_FIELDS) {
         delete data[field];
     }
+};
+
+const findSeasons = async () => {
+    const seasons = await Season.findAll();
+    return { seasons, seasonOf: (event) => seasons.find((season) => season.year === event.season) || null };
+};
+
+const findSeason = (event) => Season.findOne({ where: { year: event.season } });
+
+// A Summer University as its organizers and SUCT get it: every field, with `published` as SUCT
+// prepared it and `current_publication` as others see it now.
+const eventForStaff = (event, season) => ({ ...event.toJSON(), ...schedule.scheduledFields(event, season) });
+
+// A Summer University as everybody else gets it: the fields of its current publication.
+const eventForPublic = (event, season) => {
+    const data = eventForStaff(event, season);
+    const fields = data.current_publication === 'full' ? constants.EVENT_FULL_FIELDS : constants.EVENT_MINIMAL_FIELDS;
+    return helpers.whitelistObject({ ...data, published: data.current_publication }, fields);
+};
+
+// The conditions that leave out what the seasons do not show yet.
+const releasedConditions = (seasons, publication) => {
+    const years = schedule.unreleasedYears(seasons, publication);
+    return years.length === 0
+        ? []
+        : [{ season: { [Sequelize.Op.or]: [{ [Sequelize.Op.notIn]: years }, { [Sequelize.Op.is]: null }] } }];
 };
 
 exports.listEvents = async (req, res) => {
@@ -41,32 +71,23 @@ exports.listEvents = async (req, res) => {
 
     // Get default query obj.
     const defaultQueryObj = helpers.getDefaultQuery(req);
+    const { seasons, seasonOf } = await findSeasons();
 
-    // Applying custom filter: deleted = false, published != none.
+    // Applying custom filter: deleted = false, published != none and released by the season.
     const queryObj = merge(defaultQueryObj, {
         where: {
             deleted: false,
             published: { [Sequelize.Op.not]: 'none' }
         }
     });
+    queryObj.where[Sequelize.Op.and].push(...releasedConditions(seasons, 'minimal'));
 
-    const events = await Event.findAll(queryObj);
-    const whitelistEvents = [];
-
-    for (let event of events) {
-        if (!req.query.application_status || [].concat(req.query.application_status).includes(event.application_status)) {
-            if (event.published === 'full') {
-                event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
-            } else {
-                event = helpers.whitelistObject(event, constants.EVENT_MINIMAL_FIELDS);
-            }
-            whitelistEvents.push(event);
-        }
-    }
+    const events = (await Event.findAll(queryObj)).map((event) => eventForPublic(event, seasonOf(event)));
+    const statuses = req.query.application_status ? [].concat(req.query.application_status) : null;
 
     return res.json({
         success: true,
-        data: whitelistEvents,
+        data: events.filter((event) => !statuses || statuses.includes(event.application_status)),
         meta: {
             offset: queryObj.offset,
             limit: queryObj.limit
@@ -80,10 +101,12 @@ exports.listMostRecentEvents = async (req, res) => {
         return errors.makeValidationError(res, queryError);
     }
 
+    const { seasons } = await findSeasons();
     const queryObj = {
         where: {
             deleted: false,
-            published: 'full'
+            published: 'full',
+            [Sequelize.Op.and]: releasedConditions(seasons, 'full')
         },
         group: 'organizing_bodies',
         attributes: [
@@ -92,7 +115,7 @@ exports.listMostRecentEvents = async (req, res) => {
         ]
     };
 
-    if (req.query.ends) queryObj.where[Sequelize.Op.and] = { ends: { [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate() } };
+    if (req.query.ends) queryObj.where[Sequelize.Op.and].push({ ends: { [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate() } });
 
     const events = await Event.findAll(queryObj);
 
@@ -121,11 +144,15 @@ exports.listBodyApplications = async (req, res) => {
 
     // A board needs to know which event an application is for and its questions (to read
     // the answers), not its internal fields. application_status is left out: it is
-    // computed from the application period, which this list does not load.
+    // computed from the application period and the season, which this list does not load.
     const applications = await Application.findAll({
         where: { body_id: bodyId },
         include: [{ model: Event, attributes: BOARDVIEW_EVENT_FIELDS }]
     });
+    const { seasonOf } = await findSeasons();
+    for (const { event } of applications) {
+        event.setDataValue('published', schedule.currentPublication(event, seasonOf(event)));
+    }
 
     return res.json({
         success: true,
@@ -148,11 +175,11 @@ exports.listUserOrganizedEvents = async (req, res) => {
         }
     });
 
-    const events = await Event.findAll(queryObj);
+    const [events, { seasonOf }] = await Promise.all([Event.findAll(queryObj), findSeasons()]);
 
     return res.json({
         success: true,
-        data: events,
+        data: events.map((event) => eventForStaff(event, seasonOf(event))),
     });
 };
 
@@ -169,7 +196,8 @@ exports.listUserAppliedEvents = async (req, res) => {
             deleted: false,
             '$applications.user_id$': req.user.id
         },
-        attributes: constants.EVENT_MINIMAL_FIELDS, // TODO: check if these fields are enough or too much
+        // The last three are not part of the answer: application_status is computed from them.
+        attributes: [...constants.EVENT_MINIMAL_FIELDS.filter((field) => field !== 'application_status'), 'application_starts', 'application_ends', 'open_call'],
         subQuery: false,
         include: [{
             model: Application,
@@ -183,11 +211,15 @@ exports.listUserAppliedEvents = async (req, res) => {
     // error. It's a regression bug in Sequelize, more info
     // here: https://github.com/sequelize/sequelize/issues/9869
 
-    const events = await Event.findAll(queryObj);
+    const [events, { seasonOf }] = await Promise.all([Event.findAll(queryObj), findSeasons()]);
 
     return res.json({
         success: true,
-        data: events,
+        // TODO: check if these fields are enough or too much
+        data: events.map((event) => helpers.whitelistObject({
+            ...eventForStaff(event, seasonOf(event)),
+            published: schedule.currentPublication(event, seasonOf(event))
+        }, [...constants.EVENT_MINIMAL_FIELDS, 'applications'])),
     });
 };
 
@@ -195,16 +227,19 @@ exports.listApprovableEvents = async (req, res) => {
     const allowedEventTypes = Object.keys(req.permissions.approve_summeruniversity)
         .filter((key) => req.permissions.approve_summeruniversity[key]);
 
-    const events = await Event.findAll({
-        where: {
-            deleted: false,
-            type: { [Sequelize.Op.in]: allowedEventTypes }
-        }
-    });
+    const [events, { seasonOf }] = await Promise.all([
+        Event.findAll({
+            where: {
+                deleted: false,
+                type: { [Sequelize.Op.in]: allowedEventTypes }
+            }
+        }),
+        findSeasons()
+    ]);
 
     return res.json({
         success: true,
-        data: events,
+        data: events.map((event) => eventForStaff(event, seasonOf(event))),
     });
 };
 
@@ -215,11 +250,8 @@ const canManageTypes = (permissions, types) => types
     .filter(Boolean)
     .every((type) => permissions.manage_summeruniversity[type] === true);
 
-// The year of the active season, which new events belong to by default.
-const getActiveSeasonYear = async () => {
-    const season = await Season.findOne({ where: { active: true } });
-    return season ? season.year : null;
-};
+// The active season, which new events belong to by default.
+const getActiveSeason = () => Season.findOne({ where: { active: true } });
 
 const asArray = (value) => (Array.isArray(value) ? value : []);
 
@@ -358,10 +390,17 @@ exports.addEvent = async (req, res) => {
     }
 
     const event = new Event(data);
+    const activeSeason = await getActiveSeason();
+    const canManage = canManageTypes(req.permissions, [event.type]);
+
+    // Managers can submit a Summer University at any time.
+    if (!canManage && !schedule.isSubmissionOpen(activeSeason)) {
+        return errors.makeForbiddenError(res, 'Summer Universities cannot be submitted at the moment: the submission is not open.');
+    }
 
     // Only managers can choose the season, other events get the active one.
-    if (!event.season || !canManageTypes(req.permissions, [event.type])) {
-        event.season = await getActiveSeasonYear();
+    if (!event.season || !canManage) {
+        event.season = activeSeason ? activeSeason.year : null;
     }
 
     // we'll catch these on validation inside the Event model.
@@ -382,7 +421,7 @@ exports.addEvent = async (req, res) => {
             organizers: event.organizers,
             organizingBodies: asArray(event.organizing_bodies),
             cooperation: asArray(event.cooperation),
-            canManage: canManageTypes(req.permissions, [event.type])
+            canManage
         });
         if (organizersError) {
             return makeOrganizersError(res, organizersError);
@@ -420,7 +459,7 @@ exports.addEvent = async (req, res) => {
     return res.status(201).json({
         success: true,
         message: 'Event successfully created',
-        data: event,
+        data: eventForStaff(event, await findSeason(event)),
     });
 };
 
@@ -429,24 +468,23 @@ exports.eventDetails = async (req, res) => {
         return errors.makeForbiddenError(res, 'You cannot see this event.');
     }
 
-    let event = req.event.toJSON();
-
     // Some fields shouldn't be public and only should be displayed to EQAC/CD/admins/organizers.
-    if (!helpers.isOrganizer(event, req.user)
-        && !req.permissions.manage_summeruniversity[event.type]
-        && !req.permissions.approve_summeruniversity[event.type]) {
-        if (req.event.published === 'full') {
-            event = helpers.whitelistObject(event, constants.EVENT_FULL_FIELDS);
-        } else {
-            event = helpers.whitelistObject(event, constants.EVENT_MINIMAL_FIELDS);
-        }
-    }
+    const isStaff = helpers.isOrganizer(req.event, req.user)
+        || req.permissions.manage_summeruniversity[req.event.type]
+        || req.permissions.approve_summeruniversity[req.event.type];
 
     return res.json({
         success: true,
-        data: event,
+        data: isStaff ? eventForStaff(req.event, req.season) : eventForPublic(req.event, req.season),
         permissions: req.permissions
     });
+};
+
+// The status an event gets when its organizers save it.
+const SUBMITTED_STATUS = {
+    'first draft': 'first submission',
+    'first approval': 'second submission',
+    'second draft': 'second submission'
 };
 
 exports.editEvent = async (req, res) => {
@@ -502,20 +540,15 @@ exports.editEvent = async (req, res) => {
         }
     }
 
-    if (oldStatus === 'first draft') {
-        data.status = 'first submission';
-
-        if (!req.permissions.change_status[data.status.replace(' ', '_')]) {
-            return errors.makeForbiddenError(res, 'You are not allowed to change status.');
-        }
-    }
-
-    if (['first approval', 'second draft'].includes(oldStatus)) {
-        data.status = 'second submission';
-
-        if (!req.permissions.change_status[data.status.replace(' ', '_')]) {
-            return errors.makeForbiddenError(res, 'You are not allowed to change status.');
-        }
+    // Organizers submit their event by saving it. When SUCT changes something in it, it stays
+    // where it is: the organizers may still be working on it. That is also so when SUCT is listed
+    // as organizer; it can submit the event by changing its status.
+    const isSubmitting = oldStatus in SUBMITTED_STATUS
+        && helpers.isOrganizer(event, req.user)
+        && !canManageTypes(req.permissions, [event.type])
+        && schedule.isEditingOpen(event, req.season);
+    if (isSubmitting) {
+        data.status = SUBMITTED_STATUS[oldStatus];
     }
 
     await sequelize.transaction(async (t) => {
@@ -537,7 +570,7 @@ exports.editEvent = async (req, res) => {
             }
         });
 
-        if (['first draft', 'first approval', 'second draft'].includes(oldStatus)) {
+        if (isSubmitting) {
             await mailer.sendMail({
                 to: config.new_event_notifications,
                 subject: 'A event was submitted.',
@@ -554,7 +587,7 @@ exports.editEvent = async (req, res) => {
 
     return res.json({
         success: true,
-        data: event.toJSON()
+        data: eventForStaff(event, await findSeason(event))
     });
 };
 
@@ -651,6 +684,7 @@ exports.setPublished = async (req, res) => {
     return res.json({
         success: true,
         message: 'Successfully changed publication status',
+        data: eventForStaff(req.event, req.season)
     });
 };
 
@@ -667,6 +701,7 @@ exports.setApplicationPeriod = async (req, res) => {
         ? new Date()
         : req.body.application_starts;
 
+    // Without a period of its own (both null), the period of the season applies.
     const event = await req.event.update({
         application_starts: applicationStarts,
         application_ends: req.body.application_ends
@@ -675,7 +710,7 @@ exports.setApplicationPeriod = async (req, res) => {
     return res.json({
         success: true,
         message: 'Successfully changed application period',
-        data: event
+        data: eventForStaff(event, req.season)
     });
 };
 
@@ -684,7 +719,9 @@ exports.setOpenCallPeriod = async (req, res) => {
         return errors.makeForbiddenError(res, 'You are not allowed to change the open call period.');
     }
 
-    if (req.event.published !== 'full') {
+    // Closing the call is also possible while the season holds the event back.
+    const publication = req.body.open_call === false ? req.event.published : schedule.currentPublication(req.event, req.season);
+    if (publication !== 'full') {
         return errors.makeForbiddenError(res, 'This event publication does not allow changing the open call period');
     }
 
@@ -696,6 +733,10 @@ exports.setOpenCallPeriod = async (req, res) => {
     // Locked like the application changes that take a spot, so that the call is not opened
     // while an acceptance fills the last spot.
     const answered = await helpers.changeWithLockedEvent(req, res, async (event, t) => {
+        if (req.body.open_call === true && schedule.hasStarted(event)) {
+            throw new helpers.FieldError('open_call', 'The Summer University has started, so there cannot be an open call any more.');
+        }
+
         const acceptedParticipants = await Application.count({
             where: { event_id: event.id, status: 'accepted', cancelled: false },
             transaction: t

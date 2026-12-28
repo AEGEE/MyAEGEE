@@ -19,7 +19,14 @@ export interface SuSeason {
     year: number;
     name: string;
     active: boolean;
-    event_submission_deadline: string | null;
+    // Computed: whether members can submit an SU now.
+    submission_open: boolean;
+    first_submission_starts: string | null;
+    first_submission_ends: string | null;
+    second_submission_starts: string | null;
+    second_submission_ends: string | null;
+    minimal_publication_starts: string | null;
+    full_publication_starts: string | null;
     application_period_starts: string | null;
     application_period_ends: string | null;
     created_at: string;
@@ -33,7 +40,13 @@ export const suSeason = (overrides: Partial<SuSeason> = {}): SuSeason => {
         year,
         name: `Summer University ${year}`,
         active: true,
-        event_submission_deadline: iso(-60),
+        submission_open: false,
+        first_submission_starts: iso(-90),
+        first_submission_ends: iso(-60),
+        second_submission_starts: iso(-50),
+        second_submission_ends: iso(-30),
+        minimal_publication_starts: iso(-50),
+        full_publication_starts: iso(-20),
         application_period_starts: iso(-5),
         application_period_ends: iso(30),
         created_at: iso(-200),
@@ -149,6 +162,10 @@ export interface SuEvent extends SuEventFull {
     theme_implementation: string;
     learning_objectives: { name?: string; description: string }[] | null;
     status: SuStatus;
+    // What others see now: `published`, unless the season holds it back.
+    current_publication: SuPublished;
+    // Whether the application period is its own. Otherwise it is that of its season.
+    has_own_application_period: boolean;
     deleted: boolean;
     organizers: SuOrganizer[];
     budget: string | null;
@@ -189,6 +206,8 @@ export const suEvent = (overrides: Partial<SuEvent> = {}): SuEvent => {
         learning_objectives: [{ name: '', description: 'Speak a new language' }, { name: '', description: 'Hike safely' }],
         status: 'second approval',
         published: 'full',
+        current_publication: overrides.published ?? 'full',
+        has_own_application_period: true,
         deleted: false,
         organizers: [{ user_id: 7, role: 'main_coordinator' }],
         trainers: 'Two language trainers',

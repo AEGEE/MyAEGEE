@@ -12,7 +12,12 @@ const ACTIVE = suSeason({
     name: 'Summer University 2027',
     active: true,
     // 09:00 UTC is 10:00 in Brussels in winter, 08:00 UTC is 10:00 in summer.
-    event_submission_deadline: '2027-01-15T09:00:00.000Z',
+    first_submission_starts: '2027-01-15T11:00:00.000Z',
+    first_submission_ends: '2027-02-15T22:59:00.000Z',
+    second_submission_starts: '2027-03-01T11:00:00.000Z',
+    second_submission_ends: '2027-03-15T22:59:00.000Z',
+    minimal_publication_starts: '2027-03-01T11:00:00.000Z',
+    full_publication_starts: '2027-03-20T11:00:00.000Z',
     application_period_starts: '2027-03-01T09:00:00.000Z',
     application_period_ends: '2027-04-30T08:00:00.000Z'
 });
@@ -20,7 +25,12 @@ const PREVIOUS = suSeason({
     year: 2026,
     name: 'Summer University 2026',
     active: false,
-    event_submission_deadline: null,
+    first_submission_starts: null,
+    first_submission_ends: null,
+    second_submission_starts: null,
+    second_submission_ends: null,
+    minimal_publication_starts: null,
+    full_publication_starts: null,
     application_period_starts: null,
     application_period_ends: null
 });
@@ -44,13 +54,15 @@ test.describe('Summer University seasons', () => {
         await expect(tableRows(table)).toHaveCount(2);
 
         await expect(await cellOf(table, current, 'Year')).toHaveText('2027');
-        await expect(await cellOf(table, current, 'Event submission deadline')).toHaveText('2027-01-15 10:00');
+        await expect(await cellOf(table, current, 'First submission')).toHaveText(/^2027-01-15 12:00\s+to\s+2027-02-15 23:59$/);
+        await expect(await cellOf(table, current, 'Second submission')).toHaveText(/^2027-03-01 12:00\s+to\s+2027-03-15 23:59$/);
+        await expect(await cellOf(table, current, 'Publication (minimal, full)')).toHaveText(/^2027-03-01 12:00\s+and\s+2027-03-20 12:00$/);
         await expect(await cellOf(table, current, 'Application period')).toHaveText(/^2027-03-01 10:00\s+to\s+2027-04-30 10:00$/);
         await expect(await cellOf(table, current, 'Active')).toHaveText('Active');
         await expect(current.getByRole('button', { name: 'Set active' })).toHaveCount(0);
 
         // Dates that aren't set yet are a dash.
-        await expect(await cellOf(table, previous, 'Event submission deadline')).toHaveText('-');
+        await expect(await cellOf(table, previous, 'First submission')).toHaveText(/^-\s+to\s+-$/);
         await expect(await cellOf(table, previous, 'Application period')).toHaveText(/^-\s+to\s+-$/);
         await expect(previous.getByRole('button', { name: 'Set active' })).toBeVisible();
 
@@ -71,7 +83,7 @@ test.describe('Summer University seasons', () => {
         // Cancelling changes nothing.
         await previous.getByRole('button', { name: 'Set active' }).click();
         const confirm = dialog(page, 'Set the active season');
-        await expect(confirm).toContainText('Are you sure you want to make this season the active one? New events will be created in this season.');
+        await expect(confirm).toContainText('Are you sure you want to make this season the active one? New events will be created in this season, and its dates decide when members can submit them.');
         await confirm.getByRole('button', { name: 'Cancel' }).click();
         await expect(confirm).toBeHidden();
         expect(api.callsTo('PUT summeruniversity /seasons/:year/active')).toHaveLength(0);

@@ -64,8 +64,9 @@ export interface paths {
         };
         /**
          * List the published Summer Universities
-         * @description Deleted and unpublished Summer Universities are left out. Each item has the fields of its
-         *     publication level (`EventFull` or `EventMinimal`), whoever asks.
+         * @description Deleted and unpublished Summer Universities are left out, and so are those that their season
+         *     does not show yet. Each item has the fields of its current publication level (`EventFull`
+         *     or `EventMinimal`), whoever asks.
          */
         get: operations["listEvents"];
         put?: never;
@@ -75,6 +76,7 @@ export interface paths {
          *     (managers of its type may choose another), and its organizers get a mail, as does SUCT.
          *     The caller must be one of the organizers. Organizers must be members of one of the
          *     organizing or cooperation bodies, unless the caller manages Summer Universities of the type.
+         *     Everybody but those managers can only submit during the first submission of the active season.
          */
         post: operations["createEvent"];
         delete?: never;
@@ -323,16 +325,21 @@ export interface paths {
         /**
          * One Summer University
          * @description Organizers, and managers and approvers of the type, get every field (`Event`). Others get
-         *     the fields of the publication level (`EventFull` or `EventMinimal`), and only when the
-         *     Summer University is published and not deleted. `permissions` says what the caller may do;
+         *     the fields of the current publication level (`EventFull` or `EventMinimal`), and only when
+         *     the Summer University is published, shown by its season and not deleted. `permissions` says what the caller may do;
          *     `apply` and `see_own_application` are only there for a logged-in caller.
          */
         get: operations["getEvent"];
         /**
          * Edit a Summer University
-         * @description Saving a Summer University in `first draft` submits it (`first submission`); saving one in
-         *     `first approval` or `second draft` submits it for the second round (`second submission`).
+         * @description When an organizer saves a Summer University in `first draft`, that submits it (`first
+         *     submission`); in `first approval` or `second draft`, it submits it for the second round
+         *     (`second submission`). When a manager of the type saves it, its status stays the same, also
+         *     if they are an organizer.
          *     Only managers of the type may change the season. Organizers and SUCT get a mail.
+         *     The season's dates lock the organizers out: of a first submission after the first submission
+         *     ends, of a first approval until the second submission starts, and of a second submission
+         *     after the second submission ends.
          */
         put: operations["updateEvent"];
         post?: never;
@@ -361,7 +368,8 @@ export interface paths {
          * Move a Summer University to another status
          * @description Allowed transitions: first draft to first submission (organizers, approvers), first
          *     submission to first draft or first approval (approvers), first approval to first submission
-         *     (approvers) or second submission (organizers, approvers), second draft to second submission
+         *     (approvers) or second submission (approvers, and organizers once the season's second
+         *     submission has started), second draft to second submission
          *     (organizers, approvers), second submission to second draft or second approval (approvers),
          *     second approval to second submission (approvers). Organizers get a mail, and SUCT too when
          *     the new status is a submission.
@@ -411,6 +419,7 @@ export interface paths {
         /**
          * Set the publication level of a Summer University
          * @description minimal needs first approval or later; full needs second approval; none is always allowed.
+         *     Others see it once the season's publication date has passed, or right away without one.
          */
         put: operations["setEventPublished"];
         post?: never;
@@ -433,7 +442,9 @@ export interface paths {
         get?: never;
         /**
          * Set the application period of a Summer University
-         * @description Only for a fully published Summer University. Without application_starts, the period starts now.
+         * @description Only for a Summer University that SUCT published in full, also when its season does not show it
+         *     yet. Without application_starts, the period starts now. With both dates null, the period of
+         *     the season applies.
          */
         put: operations["setEventApplicationPeriod"];
         post?: never;
@@ -456,9 +467,10 @@ export interface paths {
         get?: never;
         /**
          * Open or close the open call of a Summer University
-         * @description Only for a fully published Summer University. With max_participants, the maximum changes
+         * @description Only for a Summer University that others see in full, except for closing the call. With max_participants, the maximum changes
          *     too and the accepted participants are counted again. Opening the call needs a free spot.
-         *     The open call closes by itself when no spot is left. Runs while it holds the Summer
+         *     The open call closes by itself when no spot is left, and ends when the Summer University
+         *     starts: after that it cannot be opened. Runs while it holds the Summer
          *     University, like the application changes that take a spot.
          */
         put: operations["setEventOpenCall"];
@@ -785,10 +797,15 @@ export interface components {
             email: string;
             website: string | null;
             social_media: components["schemas"]["SocialMedium"][] | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Its own application period, or that of its season if it has none.
+             */
             application_starts: string | null;
             /** Format: date-time */
             application_ends: string | null;
+            /** @description Whether the application period is its own. Otherwise it is that of its season, ending before the Summer University starts (null if there is none). */
+            has_own_application_period: boolean;
             /** Format: date-time */
             starts: string;
             /** Format: date-time */
@@ -804,7 +821,10 @@ export interface components {
             theme_implementation: string;
             learning_objectives: components["schemas"]["LearningObjective"][] | null;
             status: components["schemas"]["EventStatus"];
+            /** @description What SUCT prepared. */
             published: components["schemas"]["EventPublished"];
+            /** @description What others see now: the season's dates can hold back what SUCT prepared. */
+            current_publication: components["schemas"]["EventPublished"];
             deleted: boolean;
             organizers: components["schemas"]["Organizer"][];
             trainers: string | null;
@@ -817,7 +837,7 @@ export interface components {
             /** @description max_participants minus accepted_participants (computed; negative when more are accepted than there are spots, 0 without a maximum). */
             available_spots: number;
             /**
-             * @description Computed: open within the application period, or while the open call is on.
+             * @description Computed: open while others see the full publication, within the application period or while the open call is on.
              * @enum {string}
              */
             application_status: "open" | "closed";
@@ -888,7 +908,7 @@ export interface components {
             cancellation_rules: string | null;
             additional_regulation: string | null;
             /**
-             * @description Computed: open within the application period, or while the open call is on.
+             * @description Computed: open while others see the full publication, within the application period or while the open call is on.
              * @enum {string}
              */
             application_status: "open" | "closed";
@@ -929,7 +949,7 @@ export interface components {
             optional_programme: string | null;
             published: components["schemas"]["EventPublished"];
             /**
-             * @description Computed: open within the application period, or while the open call is on.
+             * @description Computed: open while others see the full publication, within the application period or while the open call is on.
              * @enum {string}
              */
             application_status: "open" | "closed";
@@ -997,7 +1017,7 @@ export interface components {
             optional_programme: string | null;
             published: components["schemas"]["EventPublished"];
             /**
-             * @description Computed: open within the application period, or while the open call is on.
+             * @description Computed: open while others see the full publication, within the application period or while the open call is on.
              * @enum {string}
              */
             application_status: "open" | "closed";
@@ -1292,9 +1312,42 @@ export interface components {
             year: number;
             name: string;
             active: boolean;
-            /** Format: date-time */
-            event_submission_deadline: string | null;
-            /** Format: date-time */
+            /** @description Computed: whether members can submit a Summer University for this season now, if it is the active one. */
+            submission_open: boolean;
+            /**
+             * Format: date-time
+             * @description From when members can submit a Summer University. Without it only managers can.
+             */
+            first_submission_starts: string | null;
+            /**
+             * Format: date-time
+             * @description Until when members can submit, and organizers can edit what they submitted.
+             */
+            first_submission_ends: string | null;
+            /**
+             * Format: date-time
+             * @description From when organizers can edit a Summer University with its first approval.
+             */
+            second_submission_starts: string | null;
+            /**
+             * Format: date-time
+             * @description Until when organizers can edit their second submission.
+             */
+            second_submission_ends: string | null;
+            /**
+             * Format: date-time
+             * @description Until then no Summer University of the season is shown to others.
+             */
+            minimal_publication_starts: string | null;
+            /**
+             * Format: date-time
+             * @description Until then a fully published Summer University is shown as minimal.
+             */
+            full_publication_starts: string | null;
+            /**
+             * Format: date-time
+             * @description The application period of the Summer Universities without one of their own.
+             */
             application_period_starts: string | null;
             /** Format: date-time */
             application_period_ends: string | null;
@@ -1396,7 +1449,12 @@ export interface components {
         SeasonCreateInput: {
             year?: number | string;
             name?: string;
-            event_submission_deadline?: components["schemas"]["NullableDateInput"];
+            first_submission_starts?: components["schemas"]["NullableDateInput"];
+            first_submission_ends?: components["schemas"]["NullableDateInput"];
+            second_submission_starts?: components["schemas"]["NullableDateInput"];
+            second_submission_ends?: components["schemas"]["NullableDateInput"];
+            minimal_publication_starts?: components["schemas"]["NullableDateInput"];
+            full_publication_starts?: components["schemas"]["NullableDateInput"];
             application_period_starts?: components["schemas"]["NullableDateInput"];
             application_period_ends?: components["schemas"]["NullableDateInput"];
         } & {
@@ -1405,7 +1463,12 @@ export interface components {
         /** @description The year and the active flag are ignored. */
         SeasonUpdateInput: {
             name?: string;
-            event_submission_deadline?: components["schemas"]["NullableDateInput"];
+            first_submission_starts?: components["schemas"]["NullableDateInput"];
+            first_submission_ends?: components["schemas"]["NullableDateInput"];
+            second_submission_starts?: components["schemas"]["NullableDateInput"];
+            second_submission_ends?: components["schemas"]["NullableDateInput"];
+            minimal_publication_starts?: components["schemas"]["NullableDateInput"];
+            full_publication_starts?: components["schemas"]["NullableDateInput"];
             application_period_starts?: components["schemas"]["NullableDateInput"];
             application_period_ends?: components["schemas"]["NullableDateInput"];
         } & {
@@ -1423,7 +1486,7 @@ export interface components {
         };
         ApplicationPeriodInput: {
             /** @description Defaults to now. */
-            application_starts?: components["schemas"]["DateInput"];
+            application_starts?: components["schemas"]["NullableDateInput"];
             application_ends?: components["schemas"]["NullableDateInput"];
         } & {
             [key: string]: unknown;
@@ -1919,7 +1982,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One item per distinct list of organizing bodies, over the fully published Summer Universities that are not deleted. */
+            /** @description One item per distinct list of organizing bodies, over the Summer Universities that others see in full and that are not deleted. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2227,13 +2290,13 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Changed. */
+            /** @description The changed Summer University. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MessageResponse"];
+                    "application/json": components["schemas"]["EventMessageResponse"];
                 };
             };
             400: components["responses"]["BadRequest"];

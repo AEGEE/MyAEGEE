@@ -7,6 +7,15 @@
 
     <section class="modal-card-body">
       <form @submit.prevent="saveApplicationPeriod()">
+        <p class="field" v-if="event.has_own_application_period">
+          This Summer University has its own application period, so it does not follow its season.
+        </p>
+        <p class="field" v-else>
+          This Summer University follows the application period of its season<span v-if="event.application_starts && event.application_ends">
+            ({{ event.application_starts | datetime }} to {{ event.application_ends | datetime }})</span>.
+          Set another period here if it needs its own.
+        </p>
+
         <div class="field">
           <label class="label" for="application-period-starts">Application starts</label>
           <div class="control">
@@ -38,6 +47,11 @@
         </div>
 
         <div class="field is-grouped is-grouped-right">
+          <div class="control" v-if="event.has_own_application_period">
+            <button type="button" class="button is-info" :disabled="isSaving" @click="useSeasonPeriod()">
+              Use the season's period
+            </button>
+          </div>
           <div class="control">
             <button type="button" class="button" @click="$parent.close()">
               Cancel
@@ -62,8 +76,9 @@ export default {
   props: ['event', 'services', 'showError', 'showSuccess', 'onUpdated'],
   data () {
     return {
-      applicationStarts: this.formatForInput(this.event.application_starts),
-      applicationEnds: this.formatForInput(this.event.application_ends),
+      // Only its own period: saving that of the season would keep the SU from following it.
+      applicationStarts: this.event.has_own_application_period ? this.formatForInput(this.event.application_starts) : '',
+      applicationEnds: this.event.has_own_application_period ? this.formatForInput(this.event.application_ends) : '',
       isSaving: false,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
     }
@@ -89,8 +104,6 @@ export default {
         return
       }
 
-      this.isSaving = true
-
       const payload = {
         application_ends: new Date(this.applicationEnds).toISOString()
       }
@@ -98,6 +111,15 @@ export default {
       if (this.applicationStarts) {
         payload.application_starts = new Date(this.applicationStarts).toISOString()
       }
+
+      this.send(payload)
+    },
+    // Without dates of its own, the SU follows its season.
+    useSeasonPeriod () {
+      this.send({ application_starts: null, application_ends: null })
+    },
+    send (payload) {
+      this.isSaving = true
 
       this.axios.put(this.services['summeruniversity'] + '/single/' + this.event.id + '/application_period', payload).then((response) => {
         this.showSuccess('Event application period was updated.')

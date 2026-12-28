@@ -5,7 +5,7 @@ const constants = require('./constants');
 const core = require('./core');
 const errors = require('./errors');
 const logger = require('./logger');
-const { Application, Event } = require('../models');
+const { Application, Event, Season } = require('../models');
 const helpers = require('./helpers');
 const { isPlainObject } = require('./validators');
 const config = require('../config');
@@ -112,11 +112,13 @@ exports.fetchSingleEvent = async (req, res, next) => {
     }
 
     req.event = event;
+    req.season = await Season.findOne({ where: { year: event.season } });
     req.permissions = await helpers.getEventPermissions({
         permissions: req.permissions,
         corePermissions: req.corePermissions,
         user: req.user,
-        event
+        event,
+        season: req.season
     });
     return next();
 };

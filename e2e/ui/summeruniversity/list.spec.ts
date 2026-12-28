@@ -238,17 +238,41 @@ test.describe('Summer University list', () => {
         await expect(minimal.getByText('Applications are closed')).toBeVisible();
     });
 
+    test('"Create event" is there while the first submission is open, and always for SUCT', async ({ page, api, myPermissions }) => {
+        let isOpen = false;
+        // Only the active season counts.
+        api.on('GET summeruniversity /seasons', () => ({ json: ok([suSeason({ year: 2027, submission_open: isOpen }), suSeason({ year: 2026, active: false, submission_open: true })]) }));
+        api.json('GET summeruniversity /', ok([mountains()]));
+        const create = page.getByRole('main').getByRole('link', { name: 'Create event' });
+
+        await page.goto('/summeruniversity');
+        // Apply is there once the permissions are.
+        await expect(page.getByRole('main').getByRole('link', { name: 'Apply' })).toBeVisible();
+        await expect(create).toHaveCount(0);
+
+        isOpen = true;
+        await page.reload();
+        await expect(create).toBeVisible();
+
+        isOpen = false;
+        myPermissions.push(permission('global:manage_summeruniversity:pilot'));
+        await page.reload();
+        await expect(create).toBeVisible();
+    });
+
     test('"Create event" and "Apply" follow the member\'s permissions', async ({ page, api, myPermissions }) => {
-        api.json('GET summeruniversity /seasons', ok([]));
+        api.json('GET summeruniversity /seasons', ok([suSeason({ year: 2027, submission_open: true })]));
         api.json('GET summeruniversity /', ok([mountains()]));
         const main = page.getByRole('main');
+        const without = (combined: string) => myPermissions.splice(0, myPermissions.length, ...myPermissions.filter((item) => item.combined !== combined));
 
-        // A member may apply, but not create Summer Universities.
+        // Somebody who may apply, but not create Summer Universities.
+        without('global:create:summeruniversity');
         await page.goto('/summeruniversity');
         await expect(main.getByRole('link', { name: 'Apply' })).toBeVisible();
         await expect(main.getByRole('link', { name: 'Create event' })).toHaveCount(0);
 
-        myPermissions.splice(0, myPermissions.length, ...myPermissions.filter((item) => item.combined !== 'global:apply:summeruniversity'));
+        without('global:apply:summeruniversity');
         myPermissions.push(permission('global:create:summeruniversity'));
         await page.reload();
 

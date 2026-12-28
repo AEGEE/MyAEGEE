@@ -73,8 +73,9 @@ paths:
       operationId: listEvents
       summary: List the published Summer Universities
       description: |
-        Deleted and unpublished Summer Universities are left out. Each item has the fields of its
-        publication level (`EventFull` or `EventMinimal`), whoever asks.
+        Deleted and unpublished Summer Universities are left out, and so are those that their season
+        does not show yet. Each item has the fields of its current publication level (`EventFull`
+        or `EventMinimal`), whoever asks.
       tags: [events]
       x-permission: none (public)
       security: [{}, {XAuthToken: []}]
@@ -108,6 +109,7 @@ paths:
         (managers of its type may choose another), and its organizers get a mail, as does SUCT.
         The caller must be one of the organizers. Organizers must be members of one of the
         organizing or cooperation bodies, unless the caller manages Summer Universities of the type.
+        Everybody but those managers can only submit during the first submission of the active season.
       tags: [events]
       x-permission: create:summeruniversity
       requestBody:
@@ -279,7 +281,7 @@ paths:
           schema: {type: string, format: date}
       responses:
         '200':
-          description: One item per distinct list of organizing bodies, over the fully published Summer Universities that are not deleted.
+          description: One item per distinct list of organizing bodies, over the Summer Universities that others see in full and that are not deleted.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/RecentEventListResponse'}
@@ -388,11 +390,11 @@ paths:
       summary: One Summer University
       description: |
         Organizers, and managers and approvers of the type, get every field (`Event`). Others get
-        the fields of the publication level (`EventFull` or `EventMinimal`), and only when the
-        Summer University is published and not deleted. `permissions` says what the caller may do;
+        the fields of the current publication level (`EventFull` or `EventMinimal`), and only when
+        the Summer University is published, shown by its season and not deleted. `permissions` says what the caller may do;
         `apply` and `see_own_application` are only there for a logged-in caller.
       tags: [events]
-      x-permission: none (public) for a published Summer University that is not deleted; otherwise its organizers, and approvers of its type
+      x-permission: none (public) for a published Summer University that is not deleted; otherwise its organizers, and approvers and managers of its type
       security: [{}, {XAuthToken: []}]
       responses:
         '200':
@@ -406,11 +408,16 @@ paths:
       operationId: updateEvent
       summary: Edit a Summer University
       description: |
-        Saving a Summer University in `first draft` submits it (`first submission`); saving one in
-        `first approval` or `second draft` submits it for the second round (`second submission`).
+        When an organizer saves a Summer University in `first draft`, that submits it (`first
+        submission`); in `first approval` or `second draft`, it submits it for the second round
+        (`second submission`). When a manager of the type saves it, its status stays the same, also
+        if they are an organizer.
         Only managers of the type may change the season. Organizers and SUCT get a mail.
+        The season's dates lock the organizers out: of a first submission after the first submission
+        ends, of a first approval until the second submission starts, and of a second submission
+        after the second submission ends.
       tags: [events]
-      x-permission: organizer while the status is not second approval, or manage_summeruniversity:<type>
+      x-permission: organizer while the status is not second approval and the season's dates allow it, or manage_summeruniversity:<type>
       requestBody:
         $ref: '#/components/requestBodies/EventInput'
       responses:
@@ -450,7 +457,8 @@ paths:
       description: |
         Allowed transitions: first draft to first submission (organizers, approvers), first
         submission to first draft or first approval (approvers), first approval to first submission
-        (approvers) or second submission (organizers, approvers), second draft to second submission
+        (approvers) or second submission (approvers, and organizers once the season's second
+        submission has started), second draft to second submission
         (organizers, approvers), second submission to second draft or second approval (approvers),
         second approval to second submission (approvers). Organizers get a mail, and SUCT too when
         the new status is a submission.
@@ -482,7 +490,7 @@ paths:
       summary: Upload the head image of a Summer University
       description: A .png, .jpg or .jpeg file of at most 5 MB whose content matches its extension. The previous image is removed.
       tags: [images]
-      x-permission: organizer while the status is not second approval, or manage_summeruniversity:<type>
+      x-permission: organizer while the status is not second approval and the season's dates allow it, or manage_summeruniversity:<type>
       requestBody:
         required: true
         content:
@@ -508,7 +516,9 @@ paths:
     put:
       operationId: setEventPublished
       summary: Set the publication level of a Summer University
-      description: minimal needs first approval or later; full needs second approval; none is always allowed.
+      description: |
+        minimal needs first approval or later; full needs second approval; none is always allowed.
+        Others see it once the season's publication date has passed, or right away without one.
       tags: [events]
       x-permission: manage_summeruniversity:<type>
       requestBody:
@@ -518,10 +528,10 @@ paths:
             schema: {$ref: '#/components/schemas/EventPublishedInput'}
       responses:
         '200':
-          description: Changed.
+          description: The changed Summer University.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MessageResponse'}
+              schema: {$ref: '#/components/schemas/EventMessageResponse'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
@@ -534,7 +544,10 @@ paths:
     put:
       operationId: setEventApplicationPeriod
       summary: Set the application period of a Summer University
-      description: Only for a fully published Summer University. Without application_starts, the period starts now.
+      description: |
+        Only for a Summer University that SUCT published in full, also when its season does not show it
+        yet. Without application_starts, the period starts now. With both dates null, the period of
+        the season applies.
       tags: [events]
       x-permission: manage_summeruniversity:<type>
       requestBody:
@@ -562,9 +575,10 @@ paths:
       operationId: setEventOpenCall
       summary: Open or close the open call of a Summer University
       description: |
-        Only for a fully published Summer University. With max_participants, the maximum changes
+        Only for a Summer University that others see in full, except for closing the call. With max_participants, the maximum changes
         too and the accepted participants are counted again. Opening the call needs a free spot.
-        The open call closes by itself when no spot is left. Runs while it holds the Summer
+        The open call closes by itself when no spot is left, and ends when the Summer University
+        starts: after that it cannot be opened. Runs while it holds the Summer
         University, like the application changes that take a spot.
       tags: [events]
       x-permission: organizer or manage_summeruniversity:<type>
@@ -1021,7 +1035,7 @@ components:
     Event:
       description: 'Every column of a Summer University, as organizers, managers and approvers of its type see it.'
       type: object
-      required: [id, name, url, season, image, photos, video, description, email, website, social_media, application_starts, application_ends, starts, ends, fee, optional_fee, organizing_bodies, cooperation, locations, type, theme_category, theme, theme_implementation, learning_objectives, status, published, deleted, organizers, trainers, questions, pax_description, pax_confirmation, max_participants, accepted_participants, available_spots, application_status, open_call, budget, programme_suct, programme, activities_list, optional_programme, course_level, courses, accommodation_type, special_equipment, university_support, cancellation_rules, additional_regulation, agreed_to_su_terms, created_at, updated_at]
+      required: [id, name, url, season, image, photos, video, description, email, website, social_media, application_starts, application_ends, has_own_application_period, starts, ends, fee, optional_fee, organizing_bodies, cooperation, locations, type, theme_category, theme, theme_implementation, learning_objectives, status, published, current_publication, deleted, organizers, trainers, questions, pax_description, pax_confirmation, max_participants, accepted_participants, available_spots, application_status, open_call, budget, programme_suct, programme, activities_list, optional_programme, course_level, courses, accommodation_type, special_equipment, university_support, cancellation_rules, additional_regulation, agreed_to_su_terms, created_at, updated_at]
       properties:
         id: {type: integer}
         name: {type: string}
@@ -1034,8 +1048,9 @@ components:
         email: {type: string}
         website: {type: [string, 'null']}
         social_media: {type: [array, 'null'], items: {$ref: '#/components/schemas/SocialMedium'}}
-        application_starts: {type: [string, 'null'], format: date-time}
+        application_starts: {type: [string, 'null'], format: date-time, description: 'Its own application period, or that of its season if it has none.'}
         application_ends: {type: [string, 'null'], format: date-time}
+        has_own_application_period: {type: boolean, description: 'Whether the application period is its own. Otherwise it is that of its season, ending before the Summer University starts (null if there is none).'}
         starts: {type: string, format: date-time}
         ends: {type: string, format: date-time}
         fee: {$ref: '#/components/schemas/Decimal'}
@@ -1049,7 +1064,8 @@ components:
         theme_implementation: {type: string}
         learning_objectives: {type: [array, 'null'], items: {$ref: '#/components/schemas/LearningObjective'}}
         status: {$ref: '#/components/schemas/EventStatus'}
-        published: {$ref: '#/components/schemas/EventPublished'}
+        published: {$ref: '#/components/schemas/EventPublished', description: What SUCT prepared.}
+        current_publication: {$ref: '#/components/schemas/EventPublished', description: 'What others see now: the season''s dates can hold back what SUCT prepared.'}
         deleted: {type: boolean}
         organizers: {type: array, items: {$ref: '#/components/schemas/Organizer'}}
         trainers: {type: [string, 'null']}
@@ -1059,7 +1075,7 @@ components:
         max_participants: {type: [integer, 'null']}
         accepted_participants: {type: [integer, 'null']}
         available_spots: {type: integer, description: 'max_participants minus accepted_participants (computed; negative when more are accepted than there are spots, 0 without a maximum).'}
-        application_status: {type: string, enum: [open, closed], description: 'Computed: open within the application period, or while the open call is on.'}
+        application_status: {type: string, enum: [open, closed], description: 'Computed: open while others see the full publication, within the application period or while the open call is on.'}
         open_call: {type: [boolean, 'null']}
         budget: {type: [string, 'null']}
         programme_suct: {type: string}
@@ -1119,7 +1135,7 @@ components:
         optional_programme: {type: [string, 'null']}
         cancellation_rules: {type: [string, 'null']}
         additional_regulation: {type: [string, 'null']}
-        application_status: {type: string, enum: [open, closed], description: 'Computed: open within the application period, or while the open call is on.'}
+        application_status: {type: string, enum: [open, closed], description: 'Computed: open while others see the full publication, within the application period or while the open call is on.'}
         published: {$ref: '#/components/schemas/EventPublished'}
         application_starts: {type: [string, 'null'], format: date-time}
         application_ends: {type: [string, 'null'], format: date-time}
@@ -1151,7 +1167,7 @@ components:
         optional_fee: {oneOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]}
         optional_programme: {type: [string, 'null']}
         published: {$ref: '#/components/schemas/EventPublished'}
-        application_status: {type: string, enum: [open, closed], description: 'Computed: open within the application period, or while the open call is on.'}
+        application_status: {type: string, enum: [open, closed], description: 'Computed: open while others see the full publication, within the application period or while the open call is on.'}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
       additionalProperties: false
@@ -1209,7 +1225,7 @@ components:
         optional_fee: {oneOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]}
         optional_programme: {type: [string, 'null']}
         published: {$ref: '#/components/schemas/EventPublished'}
-        application_status: {type: string, enum: [open, closed], description: 'Computed: open within the application period, or while the open call is on.'}
+        application_status: {type: string, enum: [open, closed], description: 'Computed: open while others see the full publication, within the application period or while the open call is on.'}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
         applications: {type: array, items: {$ref: '#/components/schemas/OwnApplicationStatus'}}
@@ -1588,14 +1604,20 @@ components:
       additionalProperties: false
     Season:
       type: object
-      required: [id, year, name, active, event_submission_deadline, application_period_starts, application_period_ends, created_at, updated_at]
+      required: [id, year, name, active, submission_open, first_submission_starts, first_submission_ends, second_submission_starts, second_submission_ends, minimal_publication_starts, full_publication_starts, application_period_starts, application_period_ends, created_at, updated_at]
       properties:
         id: {type: integer}
         year: {type: integer}
         name: {type: string}
         active: {type: boolean}
-        event_submission_deadline: {type: [string, 'null'], format: date-time}
-        application_period_starts: {type: [string, 'null'], format: date-time}
+        submission_open: {type: boolean, description: 'Computed: whether members can submit a Summer University for this season now, if it is the active one.'}
+        first_submission_starts: {type: [string, 'null'], format: date-time, description: 'From when members can submit a Summer University. Without it only managers can.'}
+        first_submission_ends: {type: [string, 'null'], format: date-time, description: 'Until when members can submit, and organizers can edit what they submitted.'}
+        second_submission_starts: {type: [string, 'null'], format: date-time, description: 'From when organizers can edit a Summer University with its first approval.'}
+        second_submission_ends: {type: [string, 'null'], format: date-time, description: 'Until when organizers can edit their second submission.'}
+        minimal_publication_starts: {type: [string, 'null'], format: date-time, description: 'Until then no Summer University of the season is shown to others.'}
+        full_publication_starts: {type: [string, 'null'], format: date-time, description: 'Until then a fully published Summer University is shown as minimal.'}
+        application_period_starts: {type: [string, 'null'], format: date-time, description: The application period of the Summer Universities without one of their own.}
         application_period_ends: {type: [string, 'null'], format: date-time}
         created_at: {type: string, format: date-time}
         updated_at: {type: string, format: date-time}
@@ -1700,7 +1722,12 @@ components:
       properties:
         year: {type: [integer, string], pattern: '^[0-9]+$', minimum: 2000, maximum: 2147483647}
         name: {type: string, maxLength: 255}
-        event_submission_deadline: {$ref: '#/components/schemas/NullableDateInput'}
+        first_submission_starts: {$ref: '#/components/schemas/NullableDateInput'}
+        first_submission_ends: {$ref: '#/components/schemas/NullableDateInput'}
+        second_submission_starts: {$ref: '#/components/schemas/NullableDateInput'}
+        second_submission_ends: {$ref: '#/components/schemas/NullableDateInput'}
+        minimal_publication_starts: {$ref: '#/components/schemas/NullableDateInput'}
+        full_publication_starts: {$ref: '#/components/schemas/NullableDateInput'}
         application_period_starts: {$ref: '#/components/schemas/NullableDateInput'}
         application_period_ends: {$ref: '#/components/schemas/NullableDateInput'}
       additionalProperties: true
@@ -1709,7 +1736,12 @@ components:
       type: object
       properties:
         name: {type: string, maxLength: 255}
-        event_submission_deadline: {$ref: '#/components/schemas/NullableDateInput'}
+        first_submission_starts: {$ref: '#/components/schemas/NullableDateInput'}
+        first_submission_ends: {$ref: '#/components/schemas/NullableDateInput'}
+        second_submission_starts: {$ref: '#/components/schemas/NullableDateInput'}
+        second_submission_ends: {$ref: '#/components/schemas/NullableDateInput'}
+        minimal_publication_starts: {$ref: '#/components/schemas/NullableDateInput'}
+        full_publication_starts: {$ref: '#/components/schemas/NullableDateInput'}
         application_period_starts: {$ref: '#/components/schemas/NullableDateInput'}
         application_period_ends: {$ref: '#/components/schemas/NullableDateInput'}
       additionalProperties: true
@@ -1728,7 +1760,7 @@ components:
     ApplicationPeriodInput:
       type: object
       properties:
-        application_starts: {$ref: '#/components/schemas/DateInput', description: Defaults to now.}
+        application_starts: {$ref: '#/components/schemas/NullableDateInput', description: Defaults to now.}
         application_ends: {$ref: '#/components/schemas/NullableDateInput'}
       additionalProperties: true
     OpenCallInput:

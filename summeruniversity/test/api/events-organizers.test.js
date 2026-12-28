@@ -29,8 +29,9 @@ describe('Events organizers', () => {
         await stopServer();
     });
 
-    beforeEach(() => {
+    beforeEach(async () => {
         mock.mockAll();
+        await generator.openSubmission();
     });
 
     afterEach(async () => {

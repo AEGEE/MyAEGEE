@@ -10,7 +10,6 @@ import { permission } from '../support/factories/core.ts';
 import { test, expect } from '../support/test.ts';
 
 const STATUS_CHANGED = { success: true, message: 'Successfully changed approval status' };
-const PUBLICATION_CHANGED = { success: true, message: 'Successfully changed publication status' };
 
 const list = (page: Page) => page.getByRole('table');
 const rowOf = (page: Page, name: string) => tableRows(list(page)).filter({ hasText: name });
@@ -139,8 +138,13 @@ test.describe('Summer University statuses', () => {
     });
 
     test('publishing as minimal, then in full, then unpublishing', async ({ page, api }) => {
-        showList(api, [suEvent({ id: 23, name: 'Forest SU', status: 'second approval', published: 'none' })]);
-        api.json('PUT summeruniversity /single/:id/published', PUBLICATION_CHANGED);
+        const su = suEvent({ id: 23, name: 'Forest SU', status: 'second approval', published: 'none', application_status: 'closed' });
+        showList(api, [su]);
+        api.on('PUT summeruniversity /single/:id/published', ({ body }) => {
+            const { published } = body as Pick<SuEvent, 'published'>;
+            const data = { ...su, published, current_publication: published, application_status: published === 'full' ? 'open' : 'closed' };
+            return { json: { success: true, message: 'Successfully changed publication status', data } };
+        });
         await page.goto('/summeruniversity/change_status');
 
         const row = rowOf(page, 'Forest SU');
@@ -155,6 +159,8 @@ test.describe('Summer University statuses', () => {
 
         await expect(toast(page, 'Event publication is now "full".')).toBeVisible();
         await expect(await cell(page, row, 'Current publication')).toHaveText('Full');
+        // The applications follow the period of the season as soon as the SU is published in full.
+        await expect(await cell(page, row, 'Current application status')).toHaveText('Open');
         await expect(row.getByRole('button', { name: 'Publish full event' })).toHaveCount(0);
         await row.getByRole('button', { name: 'Unpublish event' }).click();
 
@@ -163,6 +169,20 @@ test.describe('Summer University statuses', () => {
         await expect(row.getByRole('button', { name: 'Publish minimal event' })).toBeVisible();
         expect(api.callsTo('PUT summeruniversity /single/:id/published').map((call) => [call.params.id, call.body]))
             .toEqual([['23', { published: 'minimal' }], ['23', { published: 'full' }], ['23', { published: 'none' }]]);
+    });
+
+    test('a publication that the season holds back says what others see', async ({ page, api }) => {
+        const su = suEvent({ id: 23, name: 'Forest SU', status: 'second approval', published: 'minimal', current_publication: 'none' });
+        showList(api, [su]);
+        api.json('PUT summeruniversity /single/:id/published', {
+            success: true, message: 'Successfully changed publication status', data: { ...su, published: 'full' }
+        });
+        await page.goto('/summeruniversity/change_status');
+
+        const row = rowOf(page, 'Forest SU');
+        await expect(await cell(page, row, 'Current publication')).toHaveText('Minimal (prepared, others see: none)');
+        await row.getByRole('button', { name: 'Publish full event' }).click();
+        await expect(await cell(page, row, 'Current publication')).toHaveText('Full (prepared, others see: none)');
     });
 
     test('a refused publication shows the error and keeps the publication', async ({ page, api }) => {
@@ -217,7 +237,7 @@ test.describe('Summer University statuses', () => {
         });
 
         test('without a start the period starts when it is saved', async ({ page, api }) => {
-            showList(api, [{ ...OPEN, application_starts: null, application_ends: null }]);
+            showList(api, [{ ...OPEN, application_starts: null, application_ends: null, has_own_application_period: false }]);
             api.on('PUT summeruniversity /single/:id/application_period', ({ body }) => ({
                 json: { success: true, message: 'Successfully changed application period', data: { ...OPEN, ...(body as object) } }
             }));
@@ -227,6 +247,7 @@ test.describe('Summer University statuses', () => {
             const modal = dialog(page, 'Set application period');
             await expect(modal.getByLabel('Application starts')).toHaveValue('');
             await expect(modal.getByLabel('Application ends')).toHaveValue('');
+            await expect(modal).toContainText(/follows the application period of its season\s*\./);
             await expect(modal).toContainText('Leave empty to start immediately.');
 
             await modal.getByLabel('Application ends').fill('2027-05-15T12:00');
@@ -235,6 +256,37 @@ test.describe('Summer University statuses', () => {
             await expect(toast(page, 'Event application period was updated.')).toBeVisible();
             expect(api.callsTo('PUT summeruniversity /single/:id/application_period').map((call) => call.body))
                 .toEqual([{ application_ends: '2027-05-15T10:00:00.000Z' }]);
+        });
+
+        test('the period of the season is shown, but not filled in', async ({ page, api }) => {
+            showList(api, [{ ...OPEN, has_own_application_period: false }]);
+            await page.goto('/summeruniversity/change_status');
+
+            await rowOf(page, 'Forest SU').getByRole('button', { name: 'Change application period' }).click();
+            const modal = dialog(page, 'Set application period');
+            await expect(modal).toContainText('(2027-03-01 10:00 to 2027-04-30 10:00)');
+            await expect(modal.getByLabel('Application starts')).toHaveValue('');
+            await expect(modal.getByLabel('Application ends')).toHaveValue('');
+            await expect(modal.getByRole('button', { name: 'Use the season\'s period' })).toHaveCount(0);
+        });
+
+        test('an SU can go back to the period of its season', async ({ page, api }) => {
+            showList(api, [OPEN]);
+            api.json('PUT summeruniversity /single/:id/application_period', {
+                success: true, message: 'Successfully changed application period', data: { ...OPEN, application_status: 'open' }
+            });
+            await page.goto('/summeruniversity/change_status');
+
+            const row = rowOf(page, 'Forest SU');
+            await row.getByRole('button', { name: 'Change application period' }).click();
+            const modal = dialog(page, 'Set application period');
+            await modal.getByRole('button', { name: 'Use the season\'s period' }).click();
+
+            await expect(toast(page, 'Event application period was updated.')).toBeVisible();
+            await expect(modal).toBeHidden();
+            await expect(await cell(page, row, 'Current application status')).toHaveText('Open');
+            expect(api.callsTo('PUT summeruniversity /single/:id/application_period').map((call) => call.body))
+                .toEqual([{ application_starts: null, application_ends: null }]);
         });
 
         test('a start after the end is refused before sending', async ({ page, api }) => {

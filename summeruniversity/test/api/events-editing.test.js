@@ -597,18 +597,19 @@ describe('Events editing', () => {
 
         test.each([
             ['first draft', 'none'],
-            ['first approval', 'minimal']
-        ])('should return 403 for a manager who cannot submit a %s', async (status, published) => {
-            // A manager who is neither an organizer nor an approver can edit, but not submit.
-            mockAndCapture({ mainPermissions: { data: mock.permissionsList(['global:manage_summeruniversity:regular']) } });
+            ['first approval', 'minimal'],
+            ['second draft', 'minimal']
+        ])('should not submit a %s that somebody else than its organizers saves', async (status, published) => {
+            mockAndCapture();
             const event = await generator.createEvent({ status, published, organizers: generator.generateOrganizers(9999) });
 
             const res = await editEvent(event, { name: 'Changed' });
 
-            expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual('You are not allowed to change status.');
+            expect(res.statusCode).toEqual(200);
+            expect(res.body.data).toMatchObject({ name: 'Changed', status });
             await event.reload();
             expect(event.status).toEqual(status);
+            expect(mails.map((mail) => mail.template)).toEqual(['summeruniversity_event_updated.html']);
         });
     });
 
