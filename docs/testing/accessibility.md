@@ -15,13 +15,16 @@ same instant. Two runs of the same code give identical result files.
 
 Members-only pages are opened as a superadmin with every permission, public ones anonymously.
 A page that only some members get to see is given such a member in `profiles` of its area's
-smoke file (the page for completing a profile needs an incomplete one). Each test checks, after
+smoke file (the page for completing a profile needs an incomplete one). A state of a page that has
+no address of its own is listed under `variants` there, with the steps that open it, and gets a
+test of its own: the classic view of the Events and Summer University lists. Each test checks, after
 the page has settled, that it is still on the route it opened: a page that sends the viewer on
 fails until it is listed under `redirects`, so no page is "checked" by scanning another one.
 
 ## The baseline
 
-`e2e/ui/support/a11y/<area>.json` says, per route, how many elements break each rule:
+`e2e/ui/support/a11y/<area>.json` says, per route, how many elements break each rule. A variant
+has an entry of its own, `<route>@<variant>`:
 
 ```json
 {
@@ -30,19 +33,19 @@ fails until it is listed under `redirects`, so no page is "checked" by scanning 
 }
 ```
 
-A route that isn't in its area's file has no violations and must keep none.
+A page that isn't in its area's file has no violations and must keep none.
 
 | When | What happens |
 |---|---|
 | A page breaks a rule on more elements than its baseline allows, or a rule that isn't in its baseline | Its axe test fails, and says which rule, how many elements and where |
 | A page breaks a rule on fewer elements than its baseline says | The tests pass, but CI's `frontend-coverage` job fails until the baseline is lowered, so the improvement can't be lost again |
-| A route is removed or moves to another area | CI fails until its entry is removed (the lowering command does that) |
+| A route or variant is removed or moves to another area | CI fails until its entry is removed (the lowering command does that) |
 
 ## After fixing markup
 
 ```sh
 cd e2e
-pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y   # writes a11y-results/vue/<route>.json
+pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y   # writes a11y-results/vue/<page>.json
 pnpm run a11y:lower                                            # lowers the baseline to what the pages have now
 git add ui/support/a11y
 ```

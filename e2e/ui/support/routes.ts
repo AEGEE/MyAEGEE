@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { isArea, type Area } from './areas.ts';
 import type { Member } from './factories/core.ts';
-import { SMOKE } from './smoke/index.ts';
+import { SMOKE, type PageVariant } from './smoke/index.ts';
 
 interface RouteDefinition {
     name: string;
@@ -67,7 +67,7 @@ export const ROUTES: AppRoute[] = definitions.map((route) => {
 // A key in an area's smoke file must be a route of that area. Anything else is left over from
 // a route that was renamed, moved or removed, and would silently stop doing its job.
 for (const [area, data] of Object.entries(SMOKE)) {
-    for (const [kind, keys] of Object.entries({ params: data.params, redirects: data.redirects, expectedAlerts: data.expectedAlerts, profiles: data.profiles ?? {} })) {
+    for (const [kind, keys] of Object.entries({ params: data.params, redirects: data.redirects, expectedAlerts: data.expectedAlerts, profiles: data.profiles ?? {}, variants: data.variants ?? {} })) {
         for (const name of Object.keys(keys)) {
             const route = ROUTES.find((item) => item.name === name);
             if (!route) throw new Error(`ui/support/smoke/${area}.ts: \`${kind}\` has "${name}", which is not a route in frontend/src/router/routes.js`);
@@ -75,6 +75,19 @@ for (const [area, data] of Object.entries(SMOKE)) {
         }
     }
 }
+
+// What the axe run checks: every route, and the variants its area lists for it.
+export interface AxePage {
+    // Its name in the baseline and the results: the route's name, with '@<variant>' for a variant.
+    key: string;
+    route: AppRoute;
+    variant?: PageVariant;
+}
+
+export const AXE_PAGES: AxePage[] = ROUTES.flatMap((route) => [
+    { key: route.name, route },
+    ...(SMOKE[route.area].variants?.[route.name] ?? []).map((variant) => ({ key: `${route.name}@${variant.name}`, route, variant }))
+]);
 
 export const redirectOf = (route: AppRoute): { url: string; title: string } | undefined => SMOKE[route.area].redirects[route.name];
 
