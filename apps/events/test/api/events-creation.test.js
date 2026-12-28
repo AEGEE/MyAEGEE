@@ -33,45 +33,29 @@ describe('Events creation', () => {
         organizing_bodies: [{ body_id: user.bodies[0].id }],
         organizers: [{ user_id: user.id }],
         accommodation_type: 'ritz hotel',
-        ...fields,
+        ...fields
     });
-    const createEvent = (body) =>
-        request({ path: '/', headers: { 'X-Auth-Token': 'foobar' }, method: 'POST', body });
+    const createEvent = (body) => request({ path: '/', headers: { 'X-Auth-Token': 'foobar' }, method: 'POST', body });
 
     // Without a list of organizing bodies the organizers are not rebuilt from core, so the
     // model checks the organizers as sent.
     test.each([
         ['an organizer that is not an object', ['someone'], 'Organizer is malformed.'],
         ['a user_id that is not a number', [{ user_id: 'someone' }], 'user_id is malformed.'],
-        [
-            'a comment that is not a text',
-            [{ user_id: 2, first_name: 'A', last_name: 'B', comment: 5 }],
-            'comment is malformed.',
-        ],
-    ])(
-        'should return 422 for %s when the organizing bodies are not a list',
-        async (_name, others, message) => {
-            const before = await Event.count();
-            const self = {
-                user_id: user.id,
-                first_name: user.first_name,
-                last_name: user.last_name,
-            };
+        ['a comment that is not a text', [{ user_id: 2, first_name: 'A', last_name: 'B', comment: 5 }], 'comment is malformed.']
+    ])('should return 422 for %s when the organizing bodies are not a list', async (_name, others, message) => {
+        const before = await Event.count();
+        const self = { user_id: user.id, first_name: user.first_name, last_name: user.last_name };
 
-            const res = await createEvent(
-                validEvent({ organizing_bodies: 'garbage', organizers: [self, ...others] }),
-            );
+        const res = await createEvent(validEvent({ organizing_bodies: 'garbage', organizers: [self, ...others] }));
 
-            expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.organizers).toEqual([message]);
-            expect(await Event.count()).toEqual(before);
-        },
-    );
+        expect(res.statusCode).toEqual(422);
+        expect(res.body.errors.organizers).toEqual([message]);
+        expect(await Event.count()).toEqual(before);
+    });
 
     it('should return 422 if the creator is the only organizer and not a member of an organizing body', async () => {
-        callers.asMember(['global:create:event'], {
-            member: { bodies: [{ id: 9, name: 'Another body' }] },
-        });
+        callers.asMember(['global:create:event'], { member: { bodies: [{ id: 9, name: 'Another body' }] } });
         const before = await Event.count();
 
         const res = await createEvent(validEvent({ organizers: [{ user_id: callers.member.id }] }));
@@ -82,9 +66,7 @@ describe('Events creation', () => {
     });
 
     it('should let a member with create:event create an event of a body they belong to', async () => {
-        callers.asMember(['global:create:event'], {
-            member: { bodies: [{ id: user.bodies[0].id, name: 'Organizing body' }] },
-        });
+        callers.asMember(['global:create:event'], { member: { bodies: [{ id: user.bodies[0].id, name: 'Organizing body' }] } });
 
         const res = await createEvent(validEvent({ organizers: [{ user_id: callers.member.id }] }));
 
@@ -93,15 +75,7 @@ describe('Events creation', () => {
     });
 
     it('should ignore id, image, status, deleted and is_european_event on / POST', async () => {
-        const res = await createEvent(
-            validEvent({
-                id: 999,
-                image: 'image.png',
-                status: 'published',
-                deleted: true,
-                is_european_event: false,
-            }),
-        );
+        const res = await createEvent(validEvent({ id: 999, image: 'image.png', status: 'published', deleted: true, is_european_event: false }));
 
         expect(res.statusCode).toEqual(201);
         expect(res.body.data.id).not.toEqual(999);
@@ -128,10 +102,7 @@ describe('Events creation', () => {
         const res = await createEvent(validEvent());
 
         expect(res.statusCode).toEqual(201);
-        expect(mails.map((mail) => mail.template)).toEqual([
-            'events_event_created.html',
-            'events_spc_info.html',
-        ]);
+        expect(mails.map((mail) => mail.template)).toEqual(['events_event_created.html', 'events_spc_info.html']);
         expect(mails[0].to).toEqual([user.notification_email]);
         expect(mails[0].parameters.event.id).toEqual(res.body.data.id);
         expect(mails[1].to).toEqual([user.notification_email]);
@@ -140,9 +111,7 @@ describe('Events creation', () => {
     });
 
     it('should never make an online event European', async () => {
-        const res = await createEvent(
-            validEvent({ method: 'online', accommodation_type: undefined }),
-        );
+        const res = await createEvent(validEvent({ method: 'online', accommodation_type: undefined }));
 
         expect(res.statusCode).toEqual(201);
         expect(res.body.data.is_european_event).toEqual(false);
@@ -156,15 +125,12 @@ describe('Events creation', () => {
         expect(res.body.data.meals_per_day).toEqual(0);
     });
 
-    test.each(['name', 'url', 'accommodation_type'])(
-        'should return 422 if %s is longer than its column',
-        async (field) => {
-            const res = await createEvent(validEvent({ [field]: 'a'.repeat(256) }));
+    test.each(['name', 'url', 'accommodation_type'])('should return 422 if %s is longer than its column', async (field) => {
+        const res = await createEvent(validEvent({ [field]: 'a'.repeat(256) }));
 
-            expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toHaveProperty(field);
-        },
-    );
+        expect(res.statusCode).toEqual(422);
+        expect(res.body.errors).toHaveProperty(field);
+    });
 
     it('should accept a name of 255 characters', async () => {
         const res = await createEvent(validEvent({ name: 'a'.repeat(255) }));
@@ -180,19 +146,16 @@ describe('Events creation', () => {
         expect(res.body.data.meals_per_day).toEqual(2);
     });
 
-    test.each(['first_name', 'last_name'])(
-        'should return 422 if core has no %s for an organizer',
-        async (field) => {
-            callers.withMember(mock.mockAll(), { [field]: '' });
-            const before = await Event.count();
+    test.each(['first_name', 'last_name'])('should return 422 if core has no %s for an organizer', async (field) => {
+        callers.withMember(mock.mockAll(), { [field]: '' });
+        const before = await Event.count();
 
-            const res = await createEvent(validEvent());
+        const res = await createEvent(validEvent());
 
-            expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toHaveProperty('organizers');
-            expect(await Event.count()).toEqual(before);
-        },
-    );
+        expect(res.statusCode).toEqual(422);
+        expect(res.body.errors).toHaveProperty('organizers');
+        expect(await Event.count()).toEqual(before);
+    });
 
     it('should store the URL in lower case without spaces', async () => {
         const res = await createEvent(validEvent({ url: ' My-Event ' }));
@@ -233,7 +196,7 @@ describe('Events creation', () => {
                 organizers: [{ user_id: user.id }],
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(201);
@@ -280,7 +243,7 @@ describe('Events creation', () => {
                 organizing_bodies: [{ body_id: user.bodies[0].id }],
                 organizers: [{ user_id: user.id }],
                 method: 'online',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(201);
@@ -326,8 +289,8 @@ describe('Events creation', () => {
                 organizing_bodies: [{ body_id: user.bodies[0].id }],
                 organizers: [{ user_id: user.id }],
                 method: 'online',
-                has_applications: false,
-            },
+                has_applications: false
+            }
         });
 
         expect(res.statusCode).toEqual(201);
@@ -368,19 +331,18 @@ describe('Events creation', () => {
                 starts: '2017-12-11 15:00',
                 ends: '2017-12-14 12:00',
                 type: 'cultural',
-                description:
-                    'A training event to boost your self-confidence and teamworking skills',
+                description: 'A training event to boost your self-confidence and teamworking skills',
                 max_participants: 22,
                 questions: [
                     {
                         description: 'Really',
                         type: 'string',
-                        required: false,
+                        required: false
                     },
                     {
                         description: '42?',
                         type: 'string',
-                        required: false,
+                        required: false
                     },
                 ],
                 organizers: [{ user_id: user.id }],
@@ -389,8 +351,8 @@ describe('Events creation', () => {
                 accommodation_type: 'ritz hotel',
                 optional_programme: 'visit of the joke factory',
                 optional_fee: 21.45,
-                link_info_travel_country: 'https://en.wikipedia.org/wiki/Human_mission_to_Mars',
-            },
+                link_info_travel_country: 'https://en.wikipedia.org/wiki/Human_mission_to_Mars'
+            }
         });
 
         expect(res.statusCode).toEqual(201);
@@ -427,8 +389,7 @@ describe('Events creation', () => {
             method: 'POST',
             body: {
                 name: 'Develop Yourself 4',
-                description:
-                    'A training event to boost your self-confidence and teamworking skills',
+                description: 'A training event to boost your self-confidence and teamworking skills',
                 application_starts: '2017-12-05 13:00',
                 application_ends: '2017-12-05 15:00',
                 starts: '2017-12-11 15:00',
@@ -439,8 +400,8 @@ describe('Events creation', () => {
                 accommodation_type: 'camping',
                 meals_per_day: 2,
                 status: 'published',
-                has_applications: false,
-            },
+                has_applications: false
+            }
         });
 
         expect(res.statusCode).toEqual(201);
@@ -463,8 +424,8 @@ describe('Events creation', () => {
                 fee: -150,
                 meals_per_day: 5,
                 optional_fee: 'string',
-                accommodation_type: 3,
-            },
+                accommodation_type: 3
+            }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -490,7 +451,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -507,7 +468,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(403);
@@ -524,7 +485,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(500);
@@ -541,7 +502,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(500);
@@ -558,7 +519,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(500);
@@ -574,7 +535,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -591,7 +552,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -600,7 +561,7 @@ describe('Events creation', () => {
         expect(res.body.errors).toHaveProperty('locations');
     });
 
-    it("should return 422 if the location's name is not set or invalid", async () => {
+    it('should return 422 if the location\'s name is not set or invalid', async () => {
         const event = generator.generateEvent({ body_id: user.bodies[0].id });
         event.locations = [{ name: null, position: { lat: 1, lng: 1 } }];
 
@@ -608,7 +569,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -617,7 +578,7 @@ describe('Events creation', () => {
         expect(res.body.errors).toHaveProperty('locations');
     });
 
-    it("should return 422 if the location's name is empty", async () => {
+    it('should return 422 if the location\'s name is empty', async () => {
         const event = generator.generateEvent({ body_id: user.bodies[0].id });
         event.locations = [{ name: '', position: { lat: 1, lng: 1 } }];
 
@@ -625,7 +586,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -634,7 +595,7 @@ describe('Events creation', () => {
         expect(res.body.errors).toHaveProperty('locations');
     });
 
-    it("should return 422 if the location's object is not an object", async () => {
+    it('should return 422 if the location\'s object is not an object', async () => {
         const event = generator.generateEvent({ body_id: user.bodies[0].id });
         event.locations = [{ name: 'test', position: false }];
 
@@ -642,7 +603,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -651,7 +612,7 @@ describe('Events creation', () => {
         expect(res.body.errors).toHaveProperty('locations');
     });
 
-    it("should return 422 if the location's object is null", async () => {
+    it('should return 422 if the location\'s object is null', async () => {
         const event = generator.generateEvent({ body_id: user.bodies[0].id });
         event.locations = [{ name: 'test', position: null }];
 
@@ -659,7 +620,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -668,7 +629,7 @@ describe('Events creation', () => {
         expect(res.body.errors).toHaveProperty('locations');
     });
 
-    it("should return 422 if the location's latitude is not set", async () => {
+    it('should return 422 if the location\'s latitude is not set', async () => {
         const event = generator.generateEvent({ body_id: user.bodies[0].id });
         event.locations = [{ name: 'test', position: { lat: false, lng: 1 } }];
 
@@ -676,7 +637,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -685,7 +646,7 @@ describe('Events creation', () => {
         expect(res.body.errors).toHaveProperty('locations');
     });
 
-    it("should return 422 if the location's longitude is not set", async () => {
+    it('should return 422 if the location\'s longitude is not set', async () => {
         const event = generator.generateEvent({ body_id: user.bodies[0].id });
         event.locations = [{ name: 'test', position: { lat: 1, lng: false } }];
 
@@ -693,7 +654,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -710,7 +671,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(201);
@@ -723,14 +684,14 @@ describe('Events creation', () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
             application_starts: moment().subtract(1, 'week').toDate(),
-            application_ends: moment().subtract(2, 'week').toDate(),
+            application_ends: moment().subtract(2, 'week').toDate()
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -745,14 +706,14 @@ describe('Events creation', () => {
             application_starts: moment().subtract(4, 'week').toDate(),
             application_ends: moment().subtract(3, 'week').toDate(),
             starts: moment().subtract(1, 'week').toDate(),
-            ends: moment().subtract(2, 'week').toDate(),
+            ends: moment().subtract(2, 'week').toDate()
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -767,14 +728,14 @@ describe('Events creation', () => {
             application_starts: moment().subtract(4, 'week').toDate(),
             application_ends: moment().subtract(2, 'week').toDate(),
             starts: moment().subtract(3, 'week').toDate(),
-            ends: moment().subtract(1, 'week').toDate(),
+            ends: moment().subtract(1, 'week').toDate()
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -786,14 +747,14 @@ describe('Events creation', () => {
     it('should return 422 if questions is not an array', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: false,
+            questions: false
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -805,14 +766,14 @@ describe('Events creation', () => {
     it('should return 422 if question is not an object', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [false],
+            questions: [false]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -824,14 +785,14 @@ describe('Events creation', () => {
     it('should return 422 if question.description is not a string', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: false }],
+            questions: [{ description: false }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -843,14 +804,14 @@ describe('Events creation', () => {
     it('should return 422 if question.description is empty', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: '' }],
+            questions: [{ description: '' }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -862,14 +823,14 @@ describe('Events creation', () => {
     it('should return 422 if question.type is not a string', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: 'test', type: false }],
+            questions: [{ description: 'test', type: false }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -881,14 +842,14 @@ describe('Events creation', () => {
     it('should return 422 if question.required is not a boolean', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: 'test', type: 'checkbox', required: 'test' }],
+            questions: [{ description: 'test', type: 'checkbox', required: 'test' }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -900,14 +861,14 @@ describe('Events creation', () => {
     it('should return 422 if question.type = select and values is not an array', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: 'test', type: 'select', required: true, values: false }],
+            questions: [{ description: 'test', type: 'select', required: true, values: false }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -919,14 +880,14 @@ describe('Events creation', () => {
     it('should return 422 if question.type = select and values has value that is not a string', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: 'test', type: 'select', required: true, values: [false] }],
+            questions: [{ description: 'test', type: 'select', required: true, values: [false] }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -938,14 +899,14 @@ describe('Events creation', () => {
     it('should return 422 if question.type = select and values has value that is empty', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: 'test', type: 'select', required: true, values: [''] }],
+            questions: [{ description: 'test', type: 'select', required: true, values: [''] }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -957,14 +918,14 @@ describe('Events creation', () => {
     it('should return 200 if question.type = select and values are okay', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: 'test', type: 'select', required: true, values: ['test'] }],
+            questions: [{ description: 'test', type: 'select', required: true, values: ['test'] }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(201);
@@ -976,14 +937,14 @@ describe('Events creation', () => {
     it('should return 422 if question.type is invalid', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            questions: [{ description: 'test', type: 'nonexistant', required: true }],
+            questions: [{ description: 'test', type: 'nonexistant', required: true }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1000,7 +961,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(201);
@@ -1017,7 +978,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(201);
@@ -1028,14 +989,14 @@ describe('Events creation', () => {
 
     it.each([
         ['type', 'training'],
-        ['method', 'online'],
+        ['method', 'online']
     ])('should answer 422 for a %s that is not a string', async (field, value) => {
         for (const sent of [[value], { [field]: value }, 1]) {
             const res = await request({
                 path: '/',
                 headers: { 'X-Auth-Token': 'foobar' },
                 method: 'POST',
-                body: generator.generateEvent({ [field]: sent }),
+                body: generator.generateEvent({ [field]: sent })
             });
 
             expect(res.statusCode).toEqual(422);
@@ -1052,7 +1013,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1068,7 +1029,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1084,7 +1045,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1100,7 +1061,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1116,7 +1077,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1132,7 +1093,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1143,14 +1104,14 @@ describe('Events creation', () => {
     it('should return 422 if URL is invalid', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            url: 'http://test.eu hello',
+            url: 'http://test.eu hello'
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1162,14 +1123,14 @@ describe('Events creation', () => {
     it('should return 422 if URL contains numbers only', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            url: '12345',
+            url: '12345'
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1183,14 +1144,14 @@ describe('Events creation', () => {
 
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            url: 'non-unique-URL',
+            url: 'non-unique-URL'
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1202,14 +1163,14 @@ describe('Events creation', () => {
     it('should return 200 if URL is valid', async () => {
         const event = generator.generateEvent({
             organizing_bodies: [{ body_id: user.bodies[0].id }],
-            url: 'some-valid-url',
+            url: 'some-valid-url'
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(201);
@@ -1220,14 +1181,14 @@ describe('Events creation', () => {
 
     it('should return 422 if organizing_bodies is not an array', async () => {
         const event = generator.generateEvent({
-            organizing_bodies: false,
+            organizing_bodies: false
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1238,14 +1199,14 @@ describe('Events creation', () => {
 
     it('should return 422 if organizing_bodies is empty', async () => {
         const event = generator.generateEvent({
-            organizing_bodies: [],
+            organizing_bodies: []
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1256,14 +1217,14 @@ describe('Events creation', () => {
 
     it('should return 422 if organizing_bodies.body is not an object', async () => {
         const event = generator.generateEvent({
-            organizing_bodies: [false],
+            organizing_bodies: [false]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1274,14 +1235,14 @@ describe('Events creation', () => {
 
     it('should return 422 if organizing_bodies[].body_id is not a number', async () => {
         const event = generator.generateEvent({
-            organizing_bodies: [{ body_id: false }],
+            organizing_bodies: [{ body_id: false }]
         });
 
         const res = await request({
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1298,7 +1259,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(500);
@@ -1313,7 +1274,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(500);
@@ -1328,33 +1289,30 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(500);
         expect(res.body.success).toEqual(false);
     });
 
-    test.each(['notFound', 'forbidden'])(
-        'should return 422 if an organizing body cannot be fetched (%s)',
-        async (failure) => {
-            mock.mockAll({ body: { [failure]: true } });
-            const event = generator.generateEvent();
+    test.each(['notFound', 'forbidden'])('should return 422 if an organizing body cannot be fetched (%s)', async (failure) => {
+        mock.mockAll({ body: { [failure]: true } });
+        const event = generator.generateEvent();
 
-            const res = await request({
-                path: '/',
-                headers: { 'X-Auth-Token': 'foobar' },
-                method: 'POST',
-                body: event,
-            });
+        const res = await request({
+            path: '/',
+            headers: { 'X-Auth-Token': 'foobar' },
+            method: 'POST',
+            body: event
+        });
 
-            expect(res.statusCode).toEqual(422);
-            expect(res.body.success).toEqual(false);
-            expect(res.body.errors).toHaveProperty('organizing_bodies');
-            expect(res.body.message).toEqual(Object.values(res.body.errors).flat().join(' '));
-            expect(await Event.count()).toEqual(0);
-        },
-    );
+        expect(res.statusCode).toEqual(422);
+        expect(res.body.success).toEqual(false);
+        expect(res.body.errors).toHaveProperty('organizing_bodies');
+        expect(res.body.message).toEqual(Object.values(res.body.errors).flat().join(' '));
+        expect(await Event.count()).toEqual(0);
+    });
 
     it('should return an error if organizers is not an array', async () => {
         const event = generator.generateEvent({ organizers: false });
@@ -1364,7 +1322,7 @@ describe('Events creation', () => {
             path: '/',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'POST',
-            body: event,
+            body: event
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1373,19 +1331,15 @@ describe('Events creation', () => {
     });
 
     it('should return an error if body name is not a string', async () => {
-        await expect(
-            generator.createEvent({
-                organizing_bodies: [{ body_id: 3, body_name: false }],
-            }),
-        ).rejects.toThrow('Validation error');
+        await expect(generator.createEvent({
+            organizing_bodies: [{ body_id: 3, body_name: false }]
+        })).rejects.toThrow('Validation error');
     });
 
     it('should return an error if body name is empty', async () => {
-        await expect(
-            generator.createEvent({
-                organizing_bodies: [{ body_id: 3, body_name: '\t\t  \t' }],
-            }),
-        ).rejects.toThrow('Validation error');
+        await expect(generator.createEvent({
+            organizing_bodies: [{ body_id: 3, body_name: '\t\t  \t' }]
+        })).rejects.toThrow('Validation error');
     });
 
     it('should return 403 if the user does not have create:event', async () => {
@@ -1407,7 +1361,7 @@ describe('Events creation', () => {
                 organizers: [{ user_id: user.id }],
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -1418,7 +1372,7 @@ describe('Events creation', () => {
     it('should return 422 if an organizer is not a member of an organizing body', async () => {
         mock.mockAll({
             mainPermissions: { combined: ['global:create:event'] },
-            member: { bodies: [{ id: 999, name: 'Other body' }] },
+            member: { bodies: [{ id: 999, name: 'Other body' }] }
         });
 
         const res = await request({
@@ -1437,7 +1391,7 @@ describe('Events creation', () => {
                 organizers: [{ user_id: user.id }],
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1448,7 +1402,7 @@ describe('Events creation', () => {
     it('should allow event managers to add organizers from other bodies', async () => {
         mock.mockAll({
             mainPermissions: { combined: ['global:create:event', 'global:manage_event:cultural'] },
-            member: { bodies: [{ id: 999, name: 'Other body' }] },
+            member: { bodies: [{ id: 999, name: 'Other body' }] }
         });
 
         const res = await request({
@@ -1467,7 +1421,7 @@ describe('Events creation', () => {
                 organizers: [{ user_id: user.id }],
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(201);
@@ -1494,7 +1448,7 @@ describe('Events creation', () => {
                 organizers: [{ user_id: user.id }],
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -1520,7 +1474,7 @@ describe('Events creation', () => {
                 organizers: [{ user_id: user.id }],
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -1546,18 +1500,13 @@ describe('Events creation', () => {
                 organizers: [{ user_id: user.id, comment: 'Creator' }, { user_id: 4242 }],
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(201);
         expect(res.body.data.organizers).toEqual([
-            {
-                user_id: user.id,
-                first_name: 'Member' + user.id,
-                last_name: 'Mocked',
-                comment: 'Creator',
-            },
-            { user_id: 4242, first_name: 'Member4242', last_name: 'Mocked' },
+            { user_id: user.id, first_name: 'Member' + user.id, last_name: 'Mocked', comment: 'Creator' },
+            { user_id: 4242, first_name: 'Member4242', last_name: 'Mocked' }
         ]);
     });
 
@@ -1565,7 +1514,7 @@ describe('Events creation', () => {
         const invalidOrganizerLists = [
             [{ user_id: user.id }, { user_id: 'admin' }],
             [{ user_id: user.id }, { user_id: -1 }],
-            [{ user_id: user.id }, null],
+            [{ user_id: user.id }, null]
         ];
 
         for (const organizers of invalidOrganizerLists) {
@@ -1585,7 +1534,7 @@ describe('Events creation', () => {
                     organizers,
                     meals_per_day: 2,
                     accommodation_type: 'ritz hotel',
-                },
+                }
             });
 
             expect(res.statusCode).toEqual(422);
@@ -1615,7 +1564,7 @@ describe('Events creation', () => {
                 organizers,
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1639,7 +1588,7 @@ describe('Events creation', () => {
                 organizers: [{ user_id: user.id }, { user_id: user.id }],
                 meals_per_day: 2,
                 accommodation_type: 'ritz hotel',
-            },
+            }
         });
 
         expect(res.statusCode).toEqual(422);

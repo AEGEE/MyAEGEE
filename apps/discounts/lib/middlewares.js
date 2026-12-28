@@ -13,7 +13,7 @@ exports.authenticateUser = async (req, res, next) => {
 
     const [userBody, permissionsBody] = await Promise.all([
         core.getMyProfile(req),
-        core.getMyPermissions(req),
+        core.getMyPermissions(req)
     ]);
 
     if (typeof userBody !== 'object') {
@@ -33,10 +33,7 @@ exports.authenticateUser = async (req, res, next) => {
 
     // Same store as with user body request.
     if (!permissionsBody.success) {
-        return errors.makeUnauthorizedError(
-            res,
-            'Error fetching permissions: user is not authenticated.',
-        );
+        return errors.makeUnauthorizedError(res, 'Error fetching permissions: user is not authenticated.');
     }
 
     req.user = userBody.data;
@@ -52,14 +49,13 @@ exports.healthcheck = (req, res) => {
         data: {
             name: packageInfo.name,
             description: packageInfo.description,
-            version: packageInfo.version,
-        },
+            version: packageInfo.version
+        }
     });
 };
 
 /* eslint-disable no-unused-vars */
-exports.notFound = (req, res, next) =>
-    errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl);
+exports.notFound = (req, res, next) => errors.makeNotFoundError(res, 'No such API endpoint: ' + req.method + ' ' + req.originalUrl);
 
 /* eslint-disable no-unused-vars */
 exports.errorHandler = (err, req, res, next) => {
@@ -69,10 +65,7 @@ exports.errorHandler = (err, req, res, next) => {
     }
 
     // Handling validation errors
-    if (
-        err.name &&
-        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
-    ) {
+    if (err.name && ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)) {
         return errors.makeValidationError(res, err);
     }
 

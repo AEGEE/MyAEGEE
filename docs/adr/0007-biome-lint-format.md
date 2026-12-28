@@ -4,7 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
-- Amended: 2026-12-06, open questions answered.
+- Amended: 2026-12-06, open questions answered; 2026-12-28, oxfmt on its default settings.
 
 ## Context
 
@@ -63,6 +63,7 @@ Consequences of this decision:
 - Root lint/format scripts target Ox, not Biome.
 - Per-app ESLint/Prettier still get dropped as apps are touched.
 - Vertical-whitespace convention can stay review-only until Ox/ESLint stylistic rules earn a place.
+- **Amended (2026-12-28):** oxfmt runs with its default settings (2 spaces, double quotes, 100 characters). It formats everything it supports, including the end-to-end tests, Markdown, YAML and JSON. The Vue app keeps its own style until it is removed, and generated files are skipped.
 
 ## Related sources
 

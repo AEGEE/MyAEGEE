@@ -60,27 +60,20 @@ describe('HTTP client', () => {
         });
 
         test('should add plain values to the URL', async () => {
-            const scope = nock(HOST)
-                .get('/things?limit=10&query=two%20words&all=true')
-                .reply(200, {});
+            const scope = nock(HOST).get('/things?limit=10&query=two%20words&all=true').reply(200, {});
 
-            await request({
-                url: HOST + '/things',
-                qs: { limit: 10, query: 'two words', all: true },
-            });
+            await request({ url: HOST + '/things', qs: { limit: 10, query: 'two words', all: true } });
 
             expect(scope.isDone()).toEqual(true);
         });
 
         test('should repeat the name for each item of a list', async () => {
             let path;
-            nock(HOST)
-                .get(/^\/things/)
-                .reply(200, (mockRequest) => {
-                    const url = new URL(mockRequest.url);
-                    path = url.pathname + url.search;
-                    return {};
-                });
+            nock(HOST).get(/^\/things/).reply(200, (mockRequest) => {
+                const url = new URL(mockRequest.url);
+                path = url.pathname + url.search;
+                return {};
+            });
 
             await request({ url: HOST + '/things', qs: { ids: [1, 2, 3] } });
 
@@ -89,33 +82,24 @@ describe('HTTP client', () => {
 
         test('should write the fields of an object in brackets', async () => {
             let path;
-            nock(HOST)
-                .get(/^\/things/)
-                .reply(200, (mockRequest) => {
-                    const url = new URL(mockRequest.url);
-                    path = url.pathname + url.search;
-                    return {};
-                });
-
-            await request({
-                url: HOST + '/things',
-                qs: { filter: { status: 'accepted', body_id: 5 } },
+            nock(HOST).get(/^\/things/).reply(200, (mockRequest) => {
+                const url = new URL(mockRequest.url);
+                path = url.pathname + url.search;
+                return {};
             });
 
-            expect(decodeURIComponent(path)).toEqual(
-                '/things?filter[status]=accepted&filter[body_id]=5',
-            );
+            await request({ url: HOST + '/things', qs: { filter: { status: 'accepted', body_id: 5 } } });
+
+            expect(decodeURIComponent(path)).toEqual('/things?filter[status]=accepted&filter[body_id]=5');
         });
 
         test('should add to a query that the URL has already', async () => {
             let path;
-            nock(HOST)
-                .get(/^\/things/)
-                .reply(200, (mockRequest) => {
-                    const url = new URL(mockRequest.url);
-                    path = url.pathname + url.search;
-                    return {};
-                });
+            nock(HOST).get(/^\/things/).reply(200, (mockRequest) => {
+                const url = new URL(mockRequest.url);
+                path = url.pathname + url.search;
+                return {};
+            });
 
             await request({ url: HOST + '/things?page=2', qs: { limit: 10 } });
 
@@ -129,23 +113,17 @@ describe('HTTP client', () => {
                 .post('/things', { name: 'Thing', tags: ['a', 'b'] })
                 .reply(201, { success: true });
 
-            await request({
-                url: HOST + '/things',
-                method: 'POST',
-                body: { name: 'Thing', tags: ['a', 'b'] },
-            });
+            await request({ url: HOST + '/things', method: 'POST', body: { name: 'Thing', tags: ['a', 'b'] } });
 
             expect(scope.isDone()).toEqual(true);
         });
 
         test('should be sent for a value that is empty, like false', async () => {
             let sent;
-            nock(HOST)
-                .put('/things/1/active')
-                .reply(200, async (mockRequest) => {
-                    sent = await mockRequest.json();
-                    return {};
-                });
+            nock(HOST).put('/things/1/active').reply(200, async (mockRequest) => {
+                sent = await mockRequest.json();
+                return {};
+            });
 
             await request({ url: HOST + '/things/1/active', method: 'PUT', body: false });
 
@@ -161,7 +139,7 @@ describe('HTTP client', () => {
                 url: HOST + '/things',
                 method: 'POST',
                 headers: { 'Content-Type': 'application/vnd.api+json' },
-                body: { name: 'Thing' },
+                body: { name: 'Thing' }
             });
 
             expect(scope.isDone()).toEqual(true);
@@ -170,13 +148,11 @@ describe('HTTP client', () => {
         test('should not be sent, nor a content type, if there is none', async () => {
             let headers;
             let sent;
-            nock(HOST)
-                .post('/things')
-                .reply(200, async (mockRequest) => {
-                    headers = Object.fromEntries(mockRequest.headers);
-                    sent = await mockRequest.text();
-                    return {};
-                });
+            nock(HOST).post('/things').reply(200, async (mockRequest) => {
+                headers = Object.fromEntries(mockRequest.headers);
+                sent = await mockRequest.text();
+                return {};
+            });
 
             await request({ url: HOST + '/things', method: 'POST' });
 
@@ -189,18 +165,16 @@ describe('HTTP client', () => {
         test('should be sent URL-encoded', async () => {
             let headers;
             let sent;
-            nock(HOST)
-                .post('/subscribe')
-                .reply(200, async (mockRequest) => {
-                    headers = Object.fromEntries(mockRequest.headers);
-                    sent = await mockRequest.text();
-                    return 'OK';
-                });
+            nock(HOST).post('/subscribe').reply(200, async (mockRequest) => {
+                headers = Object.fromEntries(mockRequest.headers);
+                sent = await mockRequest.text();
+                return 'OK';
+            });
 
             await request({
                 url: HOST + '/subscribe',
                 method: 'POST',
-                form: { email: 'member@example.com', list: 'ANNOUNCE-L & more' },
+                form: { email: 'member@example.com', list: 'ANNOUNCE-L & more' }
             });
 
             expect(headers['content-type']).toEqual('application/x-www-form-urlencoded');
@@ -208,9 +182,7 @@ describe('HTTP client', () => {
         });
 
         test('should keep a content type that the caller gives', async () => {
-            const scope = nock(HOST, {
-                reqheaders: { 'content-type': 'application/x-www-form-urlencoded; charset=utf-8' },
-            })
+            const scope = nock(HOST, { reqheaders: { 'content-type': 'application/x-www-form-urlencoded; charset=utf-8' } })
                 .post('/subscribe', 'email=member%40example.com')
                 .reply(200, 'OK');
 
@@ -218,7 +190,7 @@ describe('HTTP client', () => {
                 url: HOST + '/subscribe',
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8' },
-                form: { email: 'member@example.com' },
+                form: { email: 'member@example.com' }
             });
 
             expect(scope.isDone()).toEqual(true);
@@ -229,13 +201,11 @@ describe('HTTP client', () => {
         test('should be sent as multipart, with the boundary that fetch chooses', async () => {
             let headers;
             let sent;
-            nock(HOST)
-                .post('/upload')
-                .reply(200, async (mockRequest) => {
-                    headers = Object.fromEntries(mockRequest.headers);
-                    sent = await mockRequest.text();
-                    return {};
-                });
+            nock(HOST).post('/upload').reply(200, async (mockRequest) => {
+                headers = Object.fromEntries(mockRequest.headers);
+                sent = await mockRequest.text();
+                return {};
+            });
             const formData = new FormData();
             formData.append('summary', 'A bug');
 
@@ -265,9 +235,7 @@ describe('HTTP client', () => {
         });
 
         test('should be parsed if it is JSON', async () => {
-            nock(HOST)
-                .get('/things')
-                .reply(200, { success: true, data: [{ id: 1 }] });
+            nock(HOST).get('/things').reply(200, { success: true, data: [{ id: 1 }] });
 
             const body = await request({ url: HOST + '/things' });
 
@@ -300,22 +268,15 @@ describe('HTTP client', () => {
             expect(response).toEqual({
                 statusCode: 404,
                 statusMessage: 'Not Found',
-                headers: expect.objectContaining({
-                    'x-request-id': 'abc',
-                    'content-type': 'application/json',
-                }),
-                body: { success: false },
+                headers: expect.objectContaining({ 'x-request-id': 'abc', 'content-type': 'application/json' }),
+                body: { success: false }
             });
         });
 
         test('should have null as the body of a response without one', async () => {
             nock(HOST).delete('/things/1').reply(204);
 
-            const response = await request({
-                url: HOST + '/things/1',
-                method: 'DELETE',
-                fullResponse: true,
-            });
+            const response = await request({ url: HOST + '/things/1', method: 'DELETE', fullResponse: true });
 
             expect(response.statusCode).toEqual(204);
             expect(response.body).toBeNull();
@@ -349,10 +310,7 @@ describe('HTTP client', () => {
         test('should give up a request that is not answered in time', async () => {
             const started = Date.now();
 
-            const err = await request({
-                url: `http://127.0.0.1:${silentServer.port}/things`,
-                timeout: 200,
-            }).catch((e) => e);
+            const err = await request({ url: `http://127.0.0.1:${silentServer.port}/things`, timeout: 200 }).catch((e) => e);
 
             expect(err.name).toEqual('TimeoutError');
             expect(silentServer.requests).toEqual(1);

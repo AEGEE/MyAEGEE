@@ -12,7 +12,7 @@ const mail = {
     to: RECIPIENT,
     subject: 'Subject',
     template: 'custom.html',
-    parameters: { email_body: 'Hello' },
+    parameters: { email_body: 'Hello' }
 };
 
 describe('Mailer client errors', () => {
@@ -20,8 +20,9 @@ describe('Mailer client errors', () => {
         nock.cleanAll();
     });
 
-    const mockMailer = (status, body) =>
-        nock(`${config.mailer.url}:${config.mailer.port}`).post('/').reply(status, body);
+    const mockMailer = (status, body) => nock(`${config.mailer.url}:${config.mailer.port}`)
+        .post('/')
+        .reply(status, body);
 
     test('should name only the status for an unsuccessful response', async () => {
         mockMailer(422, { success: false, message: `Could not deliver to ${RECIPIENT}` });
@@ -78,9 +79,7 @@ describe('Mailer client errors', () => {
         test('should give up when the mailer does not answer in time', async () => {
             // A local server that accepts the request and never answers.
             const server = http.createServer(() => {});
-            await new Promise((resolve) => {
-                server.listen(0, '127.0.0.1', resolve);
-            });
+            await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
             const { url, port } = config.mailer;
 
             try {
@@ -95,9 +94,7 @@ describe('Mailer client errors', () => {
                 config.mailer.url = url;
                 config.mailer.port = port;
                 server.closeAllConnections();
-                await new Promise((resolve) => {
-                    server.close(resolve);
-                });
+                await new Promise((resolve) => { server.close(resolve); });
             }
         });
     });

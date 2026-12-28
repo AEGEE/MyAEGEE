@@ -72,20 +72,15 @@ const request = async (options) => {
     }
 
     // Malformed encodings must be rejected by the service, not by Nock's decompressor.
-    const encodedBody =
-        options.rawBody !== undefined &&
-        Object.keys(headers).some((key) => key.toLowerCase() === 'content-encoding');
+    const encodedBody = options.rawBody !== undefined && Object.keys(headers).some((key) => key.toLowerCase() === 'content-encoding');
     const send = encodedBody ? unmockedRequest : fetch;
-    const response = await send(
-        appendQuery(new URL(options.path, baseUrl + '/').toString(), options.query),
-        fetchOptions,
-    );
+    const response = await send(appendQuery(new URL(options.path, baseUrl + '/').toString(), options.query), fetchOptions);
     if (responseType === 'buffer') {
         const result = {
             statusCode: response.status,
             statusMessage: response.statusText,
             headers: Object.fromEntries(response.headers.entries()),
-            body: Buffer.from(await response.arrayBuffer()),
+            body: Buffer.from(await response.arrayBuffer())
         };
         checkResponse(checkedOptions(options, fetchOptions), fetchOptions, result);
         return result;
@@ -98,7 +93,6 @@ const request = async (options) => {
         try {
             body = JSON.parse(text);
         } catch (err) {
-            // eslint-disable-line no-unused-vars
             body = text;
         }
     }
@@ -107,7 +101,7 @@ const request = async (options) => {
         statusCode: response.status,
         statusMessage: response.statusText,
         headers: Object.fromEntries(response.headers.entries()),
-        body,
+        body
     };
     checkResponse(checkedOptions(options, fetchOptions), fetchOptions, result);
     return result;

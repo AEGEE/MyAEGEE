@@ -41,9 +41,9 @@ wires it up ("Wiring up a service", below). Until then its tests run as before.
   `info.license: {name: ISC, identifier: ISC}`.
 - `servers: [{url: /api/<service>}]`, the gateway prefix the frontend uses. Paths are the
   service-local paths that `lib/server.js` registers, the same ones the tests call.
-- The repository's yamllint config allows no spaces inside braces: write `{type: string}`,
-  not `{ type: string }`, and quote any flow-style value that contains a comma. CI's
-  `yamllint` job checks it; "Running locally" has the command.
+- `pnpm run format` formats the YAML, for example `{ type: string }` with spaces inside the
+  braces. Quote any flow-style value that contains a comma. CI's `yamllint` job checks the
+  YAML too; "Running locally" has the command.
 - Describe what the code does today, including the odd parts (for example core's login
   response has no `data`). Changing behaviour that a client can see is a separate change with
   its own pull request.

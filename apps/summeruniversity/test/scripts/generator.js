@@ -14,7 +14,7 @@ exports.generateOrganizers = (mainUserId = firstUser.id) => [
     { user_id: mainUserId, body_id: 34, role: 'main_coordinator' },
     { user_id: 1001, role: 'content_manager' },
     { user_id: 1002, role: 'treasurer' },
-    { user_id: 1003, role: 'incoming_responsible' },
+    { user_id: 1003, role: 'incoming_responsible' }
 ];
 
 // By default generates an event that is fully published, approved and open for applications.
@@ -26,23 +26,18 @@ exports.generateEvent = (options = {}) => {
     if (notSet(options.application_starts)) options.application_starts = daysFromNow(-1);
     if (notSet(options.application_ends)) options.application_ends = daysFromNow(30);
     if (notSet(options.starts)) options.starts = daysFromNow(60);
-    if (notSet(options.ends))
-        options.ends = new Date(new Date(options.starts).getTime() + 10 * DAY);
+    if (notSet(options.ends)) options.ends = new Date(new Date(options.starts).getTime() + 10 * DAY);
     if (notSet(options.type)) options.type = 'regular';
     if (notSet(options.theme_category)) options.theme_category = 'leisure';
     if (notSet(options.theme)) options.theme = faker.lorem.sentence();
     if (notSet(options.theme_implementation)) options.theme_implementation = faker.lorem.sentence();
-    if (notSet(options.learning_objectives))
-        options.learning_objectives = [faker.lorem.sentence(), faker.lorem.sentence()];
+    if (notSet(options.learning_objectives)) options.learning_objectives = [faker.lorem.sentence(), faker.lorem.sentence()];
     if (notSet(options.fee)) options.fee = faker.number.int({ min: 0, max: 100 });
     if (notSet(options.optional_fee)) options.optional_fee = faker.number.int({ min: 0, max: 20 });
-    if (notSet(options.organizing_bodies))
-        options.organizing_bodies = [{ body_id: 34, body_name: 'AEGEE-Alicante' }];
-    if (notSet(options.locations))
-        options.locations = [{ name: faker.location.city(), position: { lat: 1, lng: 2 } }];
+    if (notSet(options.organizing_bodies)) options.organizing_bodies = [{ body_id: 34, body_name: 'AEGEE-Alicante' }];
+    if (notSet(options.locations)) options.locations = [{ name: faker.location.city(), position: { lat: 1, lng: 2 } }];
     if (notSet(options.organizers)) options.organizers = exports.generateOrganizers();
-    if (notSet(options.max_participants))
-        options.max_participants = faker.number.int({ min: 15, max: 100 });
+    if (notSet(options.max_participants)) options.max_participants = faker.number.int({ min: 15, max: 100 });
     if (notSet(options.accepted_participants)) options.accepted_participants = 0;
     if (notSet(options.programme_suct)) options.programme_suct = faker.internet.url();
     if (notSet(options.accommodation_type)) options.accommodation_type = faker.lorem.word();
@@ -90,8 +85,7 @@ exports.generateApplication = (event, options = {}) => {
     return options;
 };
 
-exports.createApplication = (event, options = {}) =>
-    Application.create(exports.generateApplication(event, options));
+exports.createApplication = (event, options = {}) => Application.create(exports.generateApplication(event, options));
 
 exports.clearAll = async () => {
     await Application.destroy({ where: {}, truncate: { cascade: true } });
@@ -99,13 +93,11 @@ exports.clearAll = async () => {
 
     // Back to the seasons that the migration creates.
     await Season.destroy({ where: {}, truncate: true });
-    await Season.bulkCreate(
-        [2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
-            year,
-            name: 'Summer University ' + year,
-            active: year === 2026,
-        })),
-    );
+    await Season.bulkCreate([2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
+        year,
+        name: 'Summer University ' + year,
+        active: year === 2026
+    })));
 };
 
 exports.createSeason = (options = {}) => {

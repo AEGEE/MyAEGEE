@@ -15,14 +15,9 @@ describe('Core client', () => {
             nock(CORE).post('/login').reply(200, { success: true, access_token: 'service-token' });
             nock(CORE, { reqheaders: { 'x-auth-token': 'service-token' } })
                 .get('/members_email?query=1,2')
-                .reply(200, {
-                    success: true,
-                    data: [{ id: 1, notification_email: 'one@example.org' }],
-                });
+                .reply(200, { success: true, data: [{ id: 1, notification_email: 'one@example.org' }] });
 
-            await expect(core.getMails('1,2')).resolves.toEqual([
-                { id: 1, notification_email: 'one@example.org' },
-            ]);
+            await expect(core.getMails('1,2')).resolves.toEqual([{ id: 1, notification_email: 'one@example.org' }]);
         });
 
         test('should use the given token instead of logging in', async () => {
@@ -36,15 +31,11 @@ describe('Core client', () => {
         test('should fail if the login answer is not JSON', async () => {
             nock(CORE).post('/login').reply(500, 'Some error happened.');
 
-            await expect(core.getMails('1')).rejects.toThrow(
-                'Malformed response when fetching auth request',
-            );
+            await expect(core.getMails('1')).rejects.toThrow('Malformed response when fetching auth request');
         });
 
         test('should fail if the login is refused', async () => {
-            nock(CORE)
-                .post('/login')
-                .reply(422, { success: false, message: 'Login is incorrect.' });
+            nock(CORE).post('/login').reply(422, { success: false, message: 'Login is incorrect.' });
 
             await expect(core.getMails('1')).rejects.toThrow('Error fetching auth request');
         });

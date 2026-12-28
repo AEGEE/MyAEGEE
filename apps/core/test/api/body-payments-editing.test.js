@@ -30,7 +30,7 @@ describe('Body payments editing', () => {
             path: '/bodies/' + body.id + '/payments/2147483647',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { amount: 1 },
+            body: { amount: 1 }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -53,7 +53,7 @@ describe('Body payments editing', () => {
             path: '/bodies/' + body.id + '/payments/lalala',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { amount: 1 },
+            body: { amount: 1 }
         });
 
         expect(res.statusCode).toEqual(400);
@@ -76,7 +76,7 @@ describe('Body payments editing', () => {
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { amount: 1 },
+            body: { amount: 1 }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -101,7 +101,7 @@ describe('Body payments editing', () => {
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { amount: 1 },
+            body: { amount: 1 }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -115,11 +115,7 @@ describe('Body payments editing', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'update',
-            object: 'payment',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'payment' });
 
         const body = await generator.createBody();
         const otherUser = await generator.createUser();
@@ -135,7 +131,7 @@ describe('Body payments editing', () => {
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { amount: 1 },
+            body: { amount: 1 }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -161,7 +157,7 @@ describe('Body payments editing', () => {
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { amount: -1 },
+            body: { amount: -1 }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -187,7 +183,7 @@ describe('Body payments editing', () => {
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { body_id: 2147483647, user_id: 2147483647 },
+            body: { body_id: 2147483647, user_id: 2147483647 }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -199,27 +195,11 @@ describe('Body payments editing', () => {
     });
 
     test.each([
-        [
-            'an end before the start that is stored',
-            { expires: '2026-02-28' },
-            { expires: ['Expiration date should be after the start date.'] },
-        ],
-        [
-            'a start after the end that is stored',
-            { starts: '2027-03-02' },
-            { expires: ['Expiration date should be after the start date.'] },
-        ],
-        [
-            'a start that is not a date',
-            { starts: 'abc' },
-            { starts: ['Starts date should be valid.'] },
-        ],
-        [
-            'an amount that is not a number',
-            { amount: 'abc' },
-            { amount: ['Amount should be valid.'] },
-        ],
-        ['an empty currency', { currency: '' }, { currency: ['Currency should be set.'] }],
+        ['an end before the start that is stored', { expires: '2026-02-28' }, { expires: ['Expiration date should be after the start date.'] }],
+        ['a start after the end that is stored', { starts: '2027-03-02' }, { expires: ['Expiration date should be after the start date.'] }],
+        ['a start that is not a date', { starts: 'abc' }, { starts: ['Starts date should be valid.'] }],
+        ['an amount that is not a number', { amount: 'abc' }, { amount: ['Amount should be valid.'] }],
+        ['an empty currency', { currency: '' }, { currency: ['Currency should be set.'] }]
     ])('should fail for %s, and keep the payment as it was', async (name, fields, errors) => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
@@ -234,14 +214,14 @@ describe('Body payments editing', () => {
             starts: '2026-03-01',
             expires: '2027-03-01',
             amount: 30,
-            currency: 'EUR',
+            currency: 'EUR'
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/payments/' + payment.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: fields,
+            body: fields
         });
 
         expect(res.statusCode).toEqual(422);

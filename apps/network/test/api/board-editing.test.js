@@ -32,7 +32,7 @@ describe('Board editing', () => {
             path: '/bodies/' + board.body_id + '/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: board,
+            body: board
         });
 
         expect(res.statusCode).toEqual(403);
@@ -47,14 +47,14 @@ describe('Board editing', () => {
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
             body: {
-                message: 'a new text',
-            },
+                message: 'a new text'
+            }
         });
 
         const res = await request({
             path: '/bodies/' + board.body_id + '/boards/' + board.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -72,7 +72,7 @@ describe('Board editing', () => {
             path: '/bodies/lalala/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { message: 'a new text' },
+            body: { message: 'a new text' }
         });
 
         expect(res.statusCode).toEqual(400);
@@ -87,7 +87,7 @@ describe('Board editing', () => {
             path: '/bodies/2/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { message: 'a new text' },
+            body: { message: 'a new text' }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -108,7 +108,7 @@ describe('Board editing', () => {
             path: '/bodies/' + body.id + '/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { body_id: 1337, message: 'a new text' },
+            body: { body_id: 1337, message: 'a new text' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -130,7 +130,7 @@ describe('Board editing', () => {
             path: '/bodies/' + body.id + '/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { message: 'a new text' },
+            body: { message: 'a new text' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -150,7 +150,7 @@ describe('Board editing', () => {
             path: '/bodies/' + body.id + '/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { message: 'a new text' },
+            body: { message: 'a new text' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -167,7 +167,7 @@ describe('Board editing', () => {
             path: '/bodies/1337/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { message: 'a new text' },
+            body: { message: 'a new text' }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -178,10 +178,7 @@ describe('Board editing', () => {
     });
 
     test('should not let a member with only the view permission edit a board', async () => {
-        mock.mockAll({
-            mainPermissions: { viewOnly: true },
-            managePermissions: { noPermissions: true },
-        });
+        mock.mockAll({ mainPermissions: { viewOnly: true }, managePermissions: { noPermissions: true } });
 
         const board = await generator.createBoard({ body_id: body.id, message: 'some text' });
 
@@ -189,7 +186,7 @@ describe('Board editing', () => {
             path: '/bodies/' + body.id + '/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { message: 'a new text' },
+            body: { message: 'a new text' }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -206,11 +203,7 @@ describe('Board editing', () => {
             path: '/bodies/' + body.id + '/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: {
-                id: 999999,
-                new_board_email_sent_at: '2020-01-01T00:00:00.000Z',
-                message: 'a new text',
-            },
+            body: { id: 999999, new_board_email_sent_at: '2020-01-01T00:00:00.000Z', message: 'a new text' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -230,7 +223,7 @@ describe('Board editing', () => {
             path: '/bodies/' + body.id + '/boards/' + board.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { start_date: '2026-01-10', end_date: '2026-01-09' },
+            body: { start_date: '2026-01-10', end_date: '2026-01-09' }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -243,18 +236,13 @@ describe('Board editing', () => {
     describe('members of the board', () => {
         test('should save a board whose officer core no longer knows, if the request leaves it in place', async () => {
             mock.mockAll({ member: { notFound: [404] } });
-            const board = await generator.createBoard({
-                president: 1,
-                secretary: 404,
-                treasurer: 2,
-                message: 'some text',
-            });
+            const board = await generator.createBoard({ president: 1, secretary: 404, treasurer: 2, message: 'some text' });
 
             const res = await request({
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { secretary: 404, message: 'a new text' },
+                body: { secretary: 404, message: 'a new text' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -266,17 +254,13 @@ describe('Board editing', () => {
 
         test('should look up a stored member who moves to another position', async () => {
             mock.mockAll({ member: { notFound: [404] } });
-            const board = await generator.createBoard({
-                president: 1,
-                secretary: 2,
-                treasurer: 404,
-            });
+            const board = await generator.createBoard({ president: 1, secretary: 2, treasurer: 404 });
 
             const res = await request({
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { president: 404, treasurer: 1 },
+                body: { president: 404, treasurer: 1 }
             });
 
             expect(res.statusCode).toEqual(422);
@@ -295,7 +279,7 @@ describe('Board editing', () => {
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { president: 404 },
+                body: { president: 404 }
             });
 
             expect(res.statusCode).toEqual(422);
@@ -313,13 +297,11 @@ describe('Board editing', () => {
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { other_members: [{ function: 'Comms', user_id: 99 }] },
+                body: { other_members: [{ function: 'Comms', user_id: 99 }] }
             });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toEqual({
-                other_members: ['The member of the position Comms is not found.'],
-            });
+            expect(res.body.errors).toEqual({ other_members: ['The member of the position Comms is not found.'] });
 
             const boardFromDB = await Board.findByPk(board.id);
             expect(boardFromDB.other_members).toEqual(null);
@@ -327,24 +309,17 @@ describe('Board editing', () => {
 
         test('should fail with 422 if the caller may not see the officer the request sets', async () => {
             mock.mockAll({ member: { forbidden: [403] } });
-            const board = await generator.createBoard({
-                president: 1,
-                secretary: 2,
-                treasurer: 3,
-                message: 'some text',
-            });
+            const board = await generator.createBoard({ president: 1, secretary: 2, treasurer: 3, message: 'some text' });
 
             const res = await request({
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { president: 403, message: 'a new text' },
+                body: { president: 403, message: 'a new text' }
             });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toEqual({
-                president: ['You are not allowed to see this member.'],
-            });
+            expect(res.body.errors).toEqual({ president: ['You are not allowed to see this member.'] });
 
             const boardFromDB = await Board.findByPk(board.id);
             expect(boardFromDB.president).toEqual(1);
@@ -359,37 +334,28 @@ describe('Board editing', () => {
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { other_members: [{ function: 'Comms', user_id: 99 }] },
+                body: { other_members: [{ function: 'Comms', user_id: 99 }] }
             });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toEqual({
-                other_members: ['You are not allowed to see the member of the position Comms.'],
-            });
+            expect(res.body.errors).toEqual({ other_members: ['You are not allowed to see the member of the position Comms.'] });
 
             const boardFromDB = await Board.findByPk(board.id);
             expect(boardFromDB.other_members).toEqual(null);
         });
 
         test('should fail with 422 for a stored position without a member the request leaves unchanged', async () => {
-            const board = await generator.createBoard(
-                { other_members: [{ function: 'Comms' }], message: 'some text' },
-                { validate: false },
-            );
+            const board = await generator.createBoard({ other_members: [{ function: 'Comms' }], message: 'some text' }, { validate: false });
 
             const res = await request({
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { message: 'a new text' },
+                body: { message: 'a new text' }
             });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toEqual({
-                other_members: [
-                    'Other members should be a list of positions, each with a function and a member.',
-                ],
-            });
+            expect(res.body.errors).toEqual({ other_members: ['Other members should be a list of positions, each with a function and a member.'] });
 
             const boardFromDB = await Board.findByPk(board.id);
             expect(boardFromDB.message).toEqual('some text');
@@ -400,14 +366,14 @@ describe('Board editing', () => {
                 president: 1,
                 secretary: 2,
                 treasurer: 3,
-                other_members: [{ function: 'Comms', user_id: 4 }],
+                other_members: [{ function: 'Comms', user_id: 4 }]
             });
 
             const res = await request({
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { president: 5, message: 'a new text' },
+                body: { president: 5, message: 'a new text' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -426,7 +392,7 @@ describe('Board editing', () => {
                 path: '/bodies/' + board.body_id + '/boards/' + board.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { president: 7, message: 'a new text' },
+                body: { president: 7, message: 'a new text' }
             });
 
             expect(res.statusCode).toEqual(500);
@@ -442,7 +408,7 @@ describe('Board editing', () => {
     // is gone (404). Only the members a request adds or changes are looked up.
     describe.each([
         ['a board manager of the body', { mainPermissions: { viewOnly: true } }],
-        ['a global board manager', {}],
+        ['a global board manager', {}]
     ])('a board with former members, edited by %s', (_, permissions) => {
         const FORMER = 403;
         const DELETED = 404;
@@ -451,23 +417,21 @@ describe('Board editing', () => {
             mock.mockAll({ ...permissions, member: { forbidden: [FORMER], notFound: [DELETED] } });
         });
 
-        const createOldBoard = () =>
-            generator.createBoard({
-                body_id: body.id,
-                president: FORMER,
-                secretary: 2,
-                treasurer: DELETED,
-                other_members: [{ function: 'Comms', user_id: FORMER }],
-                message: 'some text',
-            });
+        const createOldBoard = () => generator.createBoard({
+            body_id: body.id,
+            president: FORMER,
+            secretary: 2,
+            treasurer: DELETED,
+            other_members: [{ function: 'Comms', user_id: FORMER }],
+            message: 'some text'
+        });
 
-        const edit = (board, fields) =>
-            request({
-                path: '/bodies/' + body.id + '/boards/' + board.id,
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: fields,
-            });
+        const edit = (board, fields) => request({
+            path: '/bodies/' + body.id + '/boards/' + board.id,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body: fields
+        });
 
         test('should save the board unchanged, as the edit dialog sends it', async () => {
             const board = await createOldBoard();
@@ -482,15 +446,11 @@ describe('Board editing', () => {
                 treasurer: DELETED,
                 other_members: [{ function: 'Comms', user_id: FORMER }],
                 name: null,
-                message: 'some text',
+                message: 'some text'
             });
 
             expect(res.statusCode).toEqual(200);
-            expect(res.body.data).toMatchObject({
-                president: FORMER,
-                treasurer: DELETED,
-                other_members: [{ function: 'Comms', user_id: FORMER }],
-            });
+            expect(res.body.data).toMatchObject({ president: FORMER, treasurer: DELETED, other_members: [{ function: 'Comms', user_id: FORMER }] });
         });
 
         test('should save a change of the message only', async () => {
@@ -505,14 +465,10 @@ describe('Board editing', () => {
         test('should keep another member whose function changes', async () => {
             const board = await createOldBoard();
 
-            const res = await edit(board, {
-                other_members: [{ function: 'Communications', user_id: FORMER }],
-            });
+            const res = await edit(board, { other_members: [{ function: 'Communications', user_id: FORMER }] });
 
             expect(res.statusCode).toEqual(200);
-            expect((await Board.findByPk(board.id)).other_members).toEqual([
-                { function: 'Communications', user_id: FORMER },
-            ]);
+            expect((await Board.findByPk(board.id)).other_members).toEqual([{ function: 'Communications', user_id: FORMER }]);
         });
 
         test('should save a secretary replaced by a member core knows', async () => {
@@ -530,29 +486,18 @@ describe('Board editing', () => {
             const res = await edit(board, { secretary: FORMER });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toEqual({
-                secretary: ['You are not allowed to see this member.'],
-            });
+            expect(res.body.errors).toEqual({ secretary: ['You are not allowed to see this member.'] });
             expect((await Board.findByPk(board.id)).secretary).toEqual(2);
         });
 
         test('should refuse an unknown member added to another position', async () => {
             const board = await createOldBoard();
 
-            const res = await edit(board, {
-                other_members: [
-                    { function: 'Comms', user_id: FORMER },
-                    { function: 'PR', user_id: DELETED },
-                ],
-            });
+            const res = await edit(board, { other_members: [{ function: 'Comms', user_id: FORMER }, { function: 'PR', user_id: DELETED }] });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors).toEqual({
-                other_members: ['The member of the position PR is not found.'],
-            });
-            expect((await Board.findByPk(board.id)).other_members).toEqual([
-                { function: 'Comms', user_id: FORMER },
-            ]);
+            expect(res.body.errors).toEqual({ other_members: ['The member of the position PR is not found.'] });
+            expect((await Board.findByPk(board.id)).other_members).toEqual([{ function: 'Comms', user_id: FORMER }]);
         });
     });
 });

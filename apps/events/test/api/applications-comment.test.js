@@ -18,20 +18,17 @@ describe('Events application comments', () => {
         await generator.clearAll();
     });
 
-    const putComment = (event, application, body) =>
-        request({
-            path: '/single/' + event.id + '/applications/' + application.id + '/comment',
-            headers: { 'X-Auth-Token': 'foobar' },
-            method: 'PUT',
-            body,
-        });
+    const putComment = (event, application, body) => request({
+        path: '/single/' + event.id + '/applications/' + application.id + '/comment',
+        headers: { 'X-Auth-Token': 'foobar' },
+        method: 'PUT',
+        body
+    });
 
     it('should not let the board of another body comment', async () => {
         // The mocked board rights are for body 34 (user.bodies[0]); the application is for body 9.
         const event = await generator.createEvent();
-        const application = await generator.createApplication(event, {
-            body_id: user.bodies[1].id,
-        });
+        const application = await generator.createApplication(event, { body_id: user.bodies[1].id });
 
         const res = await putComment(event, application, { board_comment: 'Not ours.' });
 
@@ -41,10 +38,7 @@ describe('Events application comments', () => {
 
     it('should let the board remove its comment', async () => {
         const event = await generator.createEvent();
-        const application = await generator.createApplication(event, {
-            body_id: user.bodies[0].id,
-            board_comment: 'Old comment',
-        });
+        const application = await generator.createApplication(event, { body_id: user.bodies[0].id, board_comment: 'Old comment' });
 
         const res = await putComment(event, application, { board_comment: null });
 
@@ -52,7 +46,7 @@ describe('Events application comments', () => {
         expect(res.body.data.board_comment).toEqual(null);
     });
 
-    it("should disallow changing comment if you don't have rights for it", async () => {
+    it('should disallow changing comment if you don\'t have rights for it', async () => {
         mock.mockAll({ approvePermissions: { noPermissions: true } });
 
         const event = await generator.createEvent();
@@ -62,7 +56,7 @@ describe('Events application comments', () => {
             path: '/single/' + event.id + '/applications/' + application.id + '/comment',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { board_comment: 'Not good.' },
+            body: { board_comment: 'Not good.' }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -81,7 +75,7 @@ describe('Events application comments', () => {
             path: '/single/' + event.id + '/applications/1337/comment',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { board_comment: 'Not good.' },
+            body: { board_comment: 'Not good.' }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -100,7 +94,7 @@ describe('Events application comments', () => {
             path: '/single/' + event.id + '/applications/false/comment',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { board_comment: 'Not good.' },
+            body: { board_comment: 'Not good.' }
         });
 
         expect(res.statusCode).toEqual(400);
@@ -111,15 +105,13 @@ describe('Events application comments', () => {
 
     it('should return 400 if the application ID is not an integer', async () => {
         const event = await generator.createEvent();
-        const application = await generator.createApplication(event, {
-            body_id: user.bodies[0].id,
-        });
+        const application = await generator.createApplication(event, { body_id: user.bodies[0].id });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/' + application.id + '.0/comment',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { board_comment: 'Not good.' },
+            body: { board_comment: 'Not good.' }
         });
 
         expect(res.statusCode).toEqual(400);
@@ -135,7 +127,7 @@ describe('Events application comments', () => {
             path: '/single/' + event.id + '/applications/2147483648/comment',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { board_comment: 'Not good.' },
+            body: { board_comment: 'Not good.' }
         });
 
         expect(res.statusCode).toEqual(400);
@@ -148,14 +140,14 @@ describe('Events application comments', () => {
         const event = await generator.createEvent();
         const application = await generator.createApplication(event, {
             body_id: user.bodies[0].id,
-            board_comment: 'Awesome person.',
+            board_comment: 'Awesome person.'
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/' + application.id + '/comment',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { board_comment: 'Not good.' },
+            body: { board_comment: 'Not good.' }
         });
 
         expect(res.statusCode).toEqual(200);

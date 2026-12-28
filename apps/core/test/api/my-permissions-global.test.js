@@ -19,11 +19,7 @@ describe('My permissions global', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({
-            scope: 'global',
-            action: 'action',
-            object: 'object',
-        });
+        const permission = await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
         const circle = await generator.createCircle();
         await generator.createCirclePermission(circle, permission);
         await generator.createCircleMembership(circle, user);
@@ -31,7 +27,7 @@ describe('My permissions global', () => {
         const res = await request({
             path: '/my_permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -46,11 +42,7 @@ describe('My permissions global', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'action',
-            object: 'object',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'action', object: 'object' });
         const circle = await generator.createCircle();
         await generator.createCirclePermission(circle, permission);
         await generator.createCircleMembership(circle, user);
@@ -58,7 +50,7 @@ describe('My permissions global', () => {
         const res = await request({
             path: '/my_permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -72,11 +64,7 @@ describe('My permissions global', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({
-            scope: 'global',
-            action: 'action',
-            object: 'object',
-        });
+        const permission = await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
         const firstCircle = await generator.createCircle();
         const secondCircle = await generator.createCircle({ parent_circle_id: firstCircle.id });
         const thirdCircle = await generator.createCircle({ parent_circle_id: secondCircle.id });
@@ -87,7 +75,7 @@ describe('My permissions global', () => {
         const res = await request({
             path: '/my_permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -102,18 +90,14 @@ describe('My permissions global', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({
-            scope: 'global',
-            action: 'action',
-            object: 'object',
-        });
+        const permission = await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
         const circle = await generator.createCircle();
         await generator.createCirclePermission(circle, permission);
 
         const res = await request({
             path: '/my_permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -127,18 +111,14 @@ describe('My permissions global', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({
-            scope: 'global',
-            action: 'action',
-            object: 'object',
-        });
+        const permission = await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
         const circle = await generator.createCircle();
         await generator.createCirclePermission(circle, permission);
 
         const res = await request({
             path: '/my_permissions',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -152,22 +132,14 @@ describe('My permissions global', () => {
     describe('shape of the rows', () => {
         const getPermissions = async (user, path = '/my_permissions') => {
             const token = await generator.createAccessToken(user);
-            const res = await request({
-                path,
-                method: 'GET',
-                headers: { 'X-Auth-Token': token.value },
-            });
+            const res = await request({ path, method: 'GET', headers: { 'X-Auth-Token': token.value } });
 
             expect(res.statusCode).toEqual(200);
             return res.body.data;
         };
 
         test('should be the same for a superadmin as for any other member', async () => {
-            const permission = await generator.createPermission({
-                scope: 'global',
-                action: 'action',
-                object: 'object',
-            });
+            const permission = await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
             const circle = await generator.createCircle();
             await generator.createCirclePermission(circle, permission);
 
@@ -185,16 +157,8 @@ describe('My permissions global', () => {
         });
 
         test('should list the circles of a superadmin that give the permission, and no others', async () => {
-            const permission = await generator.createPermission({
-                scope: 'global',
-                action: 'action',
-                object: 'object',
-            });
-            const otherPermission = await generator.createPermission({
-                scope: 'local',
-                action: 'other',
-                object: 'object',
-            });
+            const permission = await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
+            const otherPermission = await generator.createPermission({ scope: 'local', action: 'other', object: 'object' });
             const ownCircle = await generator.createCircle();
             const otherCircle = await generator.createCircle();
             await generator.createCirclePermission(ownCircle, permission);
@@ -206,10 +170,7 @@ describe('My permissions global', () => {
 
             const rows = await getPermissions(superadmin);
 
-            expect(rows.map((row) => row.combined).sort()).toEqual([
-                'global:action:object',
-                'local:other:object',
-            ]);
+            expect(rows.map((row) => row.combined).sort()).toEqual(['global:action:object', 'local:other:object']);
 
             const row = rows.find((item) => item.id === permission.id);
             expect(row.circle_permissions.map((item) => item.circle_id)).toEqual([ownCircle.id]);
@@ -219,11 +180,7 @@ describe('My permissions global', () => {
         });
 
         test('should be the same for a superadmin on the permissions for a body, a circle and a member', async () => {
-            await generator.createPermission({
-                scope: 'local',
-                action: 'action',
-                object: 'object',
-            });
+            await generator.createPermission({ scope: 'local', action: 'action', object: 'object' });
             const body = await generator.createBody();
             const circle = await generator.createCircle({ body_id: body.id });
             const superadmin = await generator.createUser({ superadmin: true });
@@ -232,7 +189,7 @@ describe('My permissions global', () => {
             for (const path of [
                 '/bodies/' + body.id + '/my_permissions',
                 '/circles/' + circle.id + '/my_permissions',
-                '/members/' + member.id + '/my_permissions',
+                '/members/' + member.id + '/my_permissions'
             ]) {
                 const rows = await getPermissions(superadmin, path);
 
@@ -251,7 +208,7 @@ describe('My permissions global', () => {
                 scope: 'global',
                 action: 'view',
                 object: 'member',
-                description: 'See every member.',
+                description: 'See every member.'
             });
             const circle = await generator.createCircle();
             await generator.createCirclePermission(circle, permission);
@@ -260,43 +217,35 @@ describe('My permissions global', () => {
             const res = await request({
                 path: '/my_permissions',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value },
+                headers: { 'X-Auth-Token': token.value }
             });
 
             expect(res.statusCode).toEqual(200);
             expect(Object.keys(res.body).sort()).toEqual(['data', 'success']);
-            expect(res.body.data).toEqual([
-                {
-                    id: permission.id,
-                    scope: 'global',
-                    action: 'view',
-                    object: 'member',
-                    combined: 'global:view:member',
-                    description: 'See every member.',
-                    filters: [],
+            expect(res.body.data).toEqual([{
+                id: permission.id,
+                scope: 'global',
+                action: 'view',
+                object: 'member',
+                combined: 'global:view:member',
+                description: 'See every member.',
+                filters: [],
+                created_at: expect.any(String),
+                updated_at: expect.any(String),
+                circle_permissions: [{
+                    circle_id: circle.id,
+                    permission_id: permission.id,
                     created_at: expect.any(String),
-                    updated_at: expect.any(String),
-                    circle_permissions: [
-                        {
-                            circle_id: circle.id,
-                            permission_id: permission.id,
-                            created_at: expect.any(String),
-                            updated_at: expect.any(String),
-                        },
-                    ],
-                },
-            ]);
+                    updated_at: expect.any(String)
+                }]
+            }]);
         });
 
         test('should list a permission once if several circles of the member give it, with each of those circles', async () => {
             const user = await generator.createUser();
             const token = await generator.createAccessToken(user);
 
-            const permission = await generator.createPermission({
-                scope: 'global',
-                action: 'view',
-                object: 'member',
-            });
+            const permission = await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
             const firstCircle = await generator.createCircle();
             const secondCircle = await generator.createCircle();
             const otherCircle = await generator.createCircle();
@@ -309,35 +258,28 @@ describe('My permissions global', () => {
             const res = await request({
                 path: '/my_permissions',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value },
+                headers: { 'X-Auth-Token': token.value }
             });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.length).toEqual(1);
             expect(res.body.data[0].combined).toEqual('global:view:member');
-            expect(
-                res.body.data[0].circle_permissions
-                    .map((item) => item.circle_id)
-                    .sort((a, b) => a - b),
-            ).toEqual([firstCircle.id, secondCircle.id]);
+            expect(res.body.data[0].circle_permissions.map((item) => item.circle_id).sort((a, b) => a - b))
+                .toEqual([firstCircle.id, secondCircle.id]);
         });
 
         test('should answer with an empty list for a member without circles', async () => {
             const user = await generator.createUser();
             const token = await generator.createAccessToken(user);
 
-            const permission = await generator.createPermission({
-                scope: 'global',
-                action: 'view',
-                object: 'member',
-            });
+            const permission = await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
             const circle = await generator.createCircle();
             await generator.createCirclePermission(circle, permission);
 
             const res = await request({
                 path: '/my_permissions',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value },
+                headers: { 'X-Auth-Token': token.value }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -352,7 +294,7 @@ describe('My permissions global', () => {
                 scope: 'global',
                 action: 'view',
                 object: 'member',
-                filters: ['email', 'phone'],
+                filters: ['email', 'phone']
             });
             const circle = await generator.createCircle();
             await generator.createCirclePermission(circle, permission);
@@ -361,7 +303,7 @@ describe('My permissions global', () => {
             const res = await request({
                 path: '/my_permissions',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value },
+                headers: { 'X-Auth-Token': token.value }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -374,11 +316,7 @@ describe('My permissions global', () => {
 
             const body = await generator.createBody();
             const circle = await generator.createCircle({ body_id: body.id });
-            const permission = await generator.createPermission({
-                scope: 'join_request',
-                action: 'view',
-                object: 'member',
-            });
+            const permission = await generator.createPermission({ scope: 'join_request', action: 'view', object: 'member' });
             await generator.createCirclePermission(circle, permission);
             await generator.createCircleMembership(circle, user);
             await generator.createBodyMembership(body, user);
@@ -386,7 +324,7 @@ describe('My permissions global', () => {
             const res = await request({
                 path: '/my_permissions',
                 method: 'GET',
-                headers: { 'X-Auth-Token': token.value },
+                headers: { 'X-Auth-Token': token.value }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -397,21 +335,16 @@ describe('My permissions global', () => {
             const user = await generator.createUser();
             const token = await generator.createAccessToken(user);
 
-            const permission = await generator.createPermission({
-                scope: 'global',
-                action: 'view',
-                object: 'member',
-            });
+            const permission = await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
             const circle = await generator.createCircle();
             await generator.createCirclePermission(circle, permission);
             const membership = await generator.createCircleMembership(circle, user);
 
-            const getPermissions = () =>
-                request({
-                    path: '/my_permissions',
-                    method: 'GET',
-                    headers: { 'X-Auth-Token': token.value },
-                });
+            const getPermissions = () => request({
+                path: '/my_permissions',
+                method: 'GET',
+                headers: { 'X-Auth-Token': token.value }
+            });
 
             expect((await getPermissions()).body.data.length).toEqual(1);
 

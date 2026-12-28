@@ -16,7 +16,7 @@ if (!fs.existsSync(manifest) || JSON.parse(fs.readFileSync(manifest, 'utf8')).na
 
 const result = spawnSync('pnpm', ['audit', '--prod', '--json'], {
     encoding: 'utf8',
-    shell: process.platform === 'win32',
+    shell: process.platform === 'win32'
 });
 
 if (result.error) {
@@ -37,9 +37,7 @@ try {
 // When the registry fails, pnpm prints an object with only an `error`. Without this
 // check that would look like a clean audit.
 if (report.error || typeof report.advisories !== 'object' || report.advisories === null) {
-    console.error(
-        `pnpm audit failed: ${report.error ? report.error.message || report.error.code : 'no advisories in its answer'}`,
-    );
+    console.error(`pnpm audit failed: ${report.error ? report.error.message || report.error.code : 'no advisories in its answer'}`);
     process.exit(1);
 }
 
@@ -48,13 +46,7 @@ for (const advisory of Object.values(report.advisories)) {
     const paths = [];
     for (const finding of advisory.findings || []) {
         for (const depPath of finding.paths || []) {
-            if (
-                depPath === app ||
-                depPath.startsWith(`${app}>`) ||
-                depPath === `apps__${app}` ||
-                depPath.startsWith(`apps__${app}>`)
-            )
-                paths.push(depPath);
+            if (depPath === app || depPath.startsWith(`${app}>`) || depPath === `apps__${app}` || depPath.startsWith(`apps__${app}>`)) paths.push(depPath);
         }
     }
     if (paths.length) matches.push({ advisory, paths });
@@ -72,7 +64,5 @@ for (const { advisory, paths } of matches) {
     for (const depPath of paths) console.log(`  ${depPath}`);
 }
 
-console.log(
-    `${matches.length} production ${matches.length === 1 ? 'advisory' : 'advisories'} for ${app}.`,
-);
+console.log(`${matches.length} production ${matches.length === 1 ? 'advisory' : 'advisories'} for ${app}.`);
 process.exit(1);

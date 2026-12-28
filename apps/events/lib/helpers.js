@@ -8,10 +8,9 @@ const { Sequelize } = require('./sequelize');
 // strictly; the list queries read their date part. The year must be at least 1000: Postgres
 // refuses some earlier dates in the form the queries send them.
 const DAY_FORMATS = ['YYYY-MM-DD', moment.ISO_8601];
-const isValidDay = (value) =>
-    typeof value === 'string' &&
-    moment(value, DAY_FORMATS, true).isValid() &&
-    moment(value, DAY_FORMATS, true).year() >= 1000;
+const isValidDay = (value) => typeof value === 'string'
+    && moment(value, DAY_FORMATS, true).isValid()
+    && moment(value, DAY_FORMATS, true).year() >= 1000;
 
 // An empty filter (?type=) is no filter, as in the list queries below.
 const isSet = (value) => typeof value !== 'undefined' && value !== '';
@@ -40,40 +39,28 @@ exports.getDefaultQuery = (req) => {
     // Default filter is empty.
     const queryObj = {
         where: {},
-        order: [['starts', 'ASC']],
+        order: [['starts', 'ASC']]
     };
 
     // If search is set, searching for event by name or description case-insensitive.
     if (req.query.search) {
         queryObj.where[Sequelize.Op.or] = [
             { name: { [Sequelize.Op.iLike]: '%' + req.query.search + '%' } },
-            { description: { [Sequelize.Op.iLike]: '%' + req.query.search + '%' } },
+            { description: { [Sequelize.Op.iLike]: '%' + req.query.search + '%' } }
         ];
     }
 
     // If event type is set, filter on it.
     if (req.query.type) {
-        queryObj.where.type = Array.isArray(req.query.type)
-            ? { [Sequelize.Op.in]: req.query.type }
-            : req.query.type;
+        queryObj.where.type = Array.isArray(req.query.type) ? { [Sequelize.Op.in]: req.query.type } : req.query.type;
     }
 
     // Filtering by event start and end dates.
     // The events are not inclusive, so when the event starts on 2018-01-02 and ends on 2018-01-17, querying
     // from 2018-01-05 to 2018-01-10 won't return it.
     const dateQuery = [];
-    if (req.query.starts)
-        dateQuery.push({
-            starts: {
-                [Sequelize.Op.gte]: moment(req.query.starts, 'YYYY-MM-DD').startOf('day').toDate(),
-            },
-        });
-    if (req.query.ends)
-        dateQuery.push({
-            ends: {
-                [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate(),
-            },
-        });
+    if (req.query.starts) dateQuery.push({ starts: { [Sequelize.Op.gte]: moment(req.query.starts, 'YYYY-MM-DD').startOf('day').toDate() } });
+    if (req.query.ends) dateQuery.push({ ends: { [Sequelize.Op.lte]: moment(req.query.ends, 'YYYY-MM-DD').endOf('day').toDate() } });
     queryObj.where[Sequelize.Op.and] = dateQuery;
 
     // If offset is set and is valid, use it. Like other invalid values, numbers above
@@ -98,25 +85,19 @@ exports.getDefaultQuery = (req) => {
 
 // A 422 for fields the handler checks itself: `errors` in the shape of a model validation
 // error, and `message`, which the frontend shows, with the same text.
-exports.makeFieldErrors = (res, fieldErrors) =>
-    res.status(422).json({
-        success: false,
-        message: Object.values(fieldErrors).flat().join(' '),
-        errors: fieldErrors,
-    });
+exports.makeFieldErrors = (res, fieldErrors) => res.status(422).json({
+    success: false,
+    message: Object.values(fieldErrors).flat().join(' '),
+    errors: fieldErrors
+});
 
-exports.makeFieldError = (res, field, message) =>
-    exports.makeFieldErrors(res, { [field]: [message] });
+exports.makeFieldError = (res, field, message) => exports.makeFieldErrors(res, { [field]: [message] });
 
 // A helper to flatten the nested object. Copypasted from Google.
 exports.flattenObject = (obj, prefix = '') => {
     return Object.keys(obj).reduce((acc, k) => {
         const pre = prefix.length ? prefix + '.' : '';
-        if (
-            typeof obj[k] === 'object' &&
-            obj[k] !== null &&
-            Object.prototype.toString.call(obj[k]) !== '[object Date]'
-        ) {
+        if (typeof obj[k] === 'object' && obj[k] !== null && Object.prototype.toString.call(obj[k]) !== '[object Date]') {
             Object.assign(acc, exports.flattenObject(obj[k], pre + k));
         } else {
             acc[pre + k] = obj[k];
@@ -149,7 +130,10 @@ exports.addGaugeData = (gauge, array) => {
 
     // and set it with values
     for (const element of array) {
-        const { value, ...data } = element;
+        const {
+            value,
+            ...data
+        } = element;
 
         gauge.set(data, value);
     }
@@ -231,16 +215,13 @@ exports.getPermissions = (user, corePermissions, approvePermissions) => {
     const permissions = {
         approve_event: {},
         manage_event: {},
-        change_european_event_status: {},
+        change_european_event_status: {}
     };
 
     for (const type of constants.EVENT_TYPES) {
         permissions.approve_event[type] = hasPermission(corePermissions, 'approve_event:' + type);
         permissions.manage_event[type] = hasPermission(corePermissions, 'manage_event:' + type);
-        permissions.change_european_event_status[type] = hasPermission(
-            corePermissions,
-            'change_european_event_status:' + type,
-        );
+        permissions.change_european_event_status[type] = hasPermission(corePermissions, 'change_european_event_status:' + type);
     }
 
     permissions.create_event = hasPermission(corePermissions, 'create:event');
@@ -265,25 +246,18 @@ exports.getEventPermissions = ({ permissions, event, user }) => {
     // The event can only be seen to public if it's published and not deleted.
     // Otherwise (if it's deleted, submitted or draft) it should be accessible
     // only to LOs and those who can approve it.
-    permissions.see_event =
-        (event.status === 'published' && !event.deleted) || canApproveOrIsOrganizer;
+    permissions.see_event = (event.status === 'published' && !event.deleted)
+        || canApproveOrIsOrganizer;
 
-    permissions.edit_event =
-        (event.status === 'draft' && exports.isOrganizer(event, user)) ||
-        permissions.manage_event[event.type];
+    permissions.edit_event = (event.status === 'draft' && exports.isOrganizer(event, user)) || permissions.manage_event[event.type];
     permissions.delete_event = permissions.manage_event[event.type];
 
-    permissions.apply =
-        event.application_status === 'open' && event.status === 'published' && !event.deleted;
+    permissions.apply = event.application_status === 'open' && event.status === 'published' && !event.deleted;
 
-    permissions.list_applications =
-        exports.isOrganizer(event, user) || permissions.manage_event[event.type];
-    permissions.approve_participants =
-        exports.isOrganizer(event, user) || permissions.manage_event[event.type];
-    permissions.set_participants_attended =
-        exports.isOrganizer(event, user) || permissions.manage_event[event.type];
-    permissions.set_participants_confirmed =
-        exports.isOrganizer(event, user) || permissions.manage_event[event.type];
+    permissions.list_applications = exports.isOrganizer(event, user) || permissions.manage_event[event.type];
+    permissions.approve_participants = exports.isOrganizer(event, user) || permissions.manage_event[event.type];
+    permissions.set_participants_attended = exports.isOrganizer(event, user) || permissions.manage_event[event.type];
+    permissions.set_participants_confirmed = exports.isOrganizer(event, user) || permissions.manage_event[event.type];
     permissions.export = exports.isOrganizer(event, user) || permissions.manage_event[event.type];
 
     // Status transitions.
@@ -296,9 +270,8 @@ exports.getEventPermissions = ({ permissions, event, user }) => {
     permissions.change_status = {
         draft: event.status === 'submitted' && canApprove, // 2
         published: event.status === 'submitted' && canApprove, // 3
-        submitted:
-            (event.status === 'published' && canApprove) || // 4
-            (event.status === 'draft' && canApproveOrIsOrganizer), // 1
+        submitted: (event.status === 'published' && canApprove) // 4
+            || (event.status === 'draft' && canApproveOrIsOrganizer) // 1
     };
 
     return permissions;
@@ -310,9 +283,8 @@ exports.getEventPermissions = ({ permissions, event, user }) => {
 exports.applicationForCaller = (application, { user, permissions }) => {
     const data = application.toJSON();
     const isApplicant = Boolean(user) && data.user_id === user.id;
-    const maySeeBoardComment =
-        permissions.list_applications ||
-        (permissions.set_board_comment && permissions.set_board_comment[data.body_id]);
+    const maySeeBoardComment = permissions.list_applications
+        || (permissions.set_board_comment && permissions.set_board_comment[data.body_id]);
 
     if (isApplicant && !maySeeBoardComment) {
         delete data.board_comment;

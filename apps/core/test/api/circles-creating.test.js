@@ -27,7 +27,7 @@ describe('Circles creating', () => {
             path: '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle,
+            body: circle
         });
 
         expect(res.statusCode).toEqual(422);
@@ -49,7 +49,7 @@ describe('Circles creating', () => {
             path: '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle,
+            body: circle
         });
 
         expect(res.statusCode).toEqual(200);
@@ -65,11 +65,7 @@ describe('Circles creating', () => {
 
         const body = await generator.createBody();
         const bodyCircle = await generator.createCircle({ body_id: body.id });
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'create',
-            object: 'circle',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'create', object: 'circle' });
         await generator.createCirclePermission(bodyCircle, permission);
         await generator.createCircleMembership(bodyCircle, user);
 
@@ -79,7 +75,7 @@ describe('Circles creating', () => {
             path: '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle,
+            body: circle
         });
 
         expect(res.statusCode).toEqual(403);
@@ -98,7 +94,7 @@ describe('Circles creating', () => {
             path: '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle,
+            body: circle
         });
 
         expect(res.statusCode).toEqual(403);
@@ -120,7 +116,7 @@ describe('Circles creating', () => {
             path: '/circles/',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: circle,
+            body: circle
         });
 
         expect(res.statusCode).toEqual(200);

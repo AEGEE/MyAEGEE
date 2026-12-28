@@ -17,7 +17,7 @@ describe('Bugsnag client', () => {
                 start: (given) => {
                     options = given;
                     return { notify: () => {} };
-                },
+                }
             }));
 
             // eslint-disable-next-line global-require

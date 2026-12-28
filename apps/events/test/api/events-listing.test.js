@@ -38,9 +38,7 @@ describe('Events listing', () => {
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data).toHaveLength(1);
-        expect(Object.keys(res.body.data[0]).sort()).toEqual(
-            [...constants.EVENT_PUBLIC_FIELDS].sort(),
-        );
+        expect(Object.keys(res.body.data[0]).sort()).toEqual([...constants.EVENT_PUBLIC_FIELDS].sort());
     });
 
     it('should not list deleted, unpublished or non-European events as most recent events', async () => {
@@ -51,12 +49,7 @@ describe('Events listing', () => {
             starts: moment().subtract(8, 'days').toDate(),
             ends: moment().subtract(7, 'days').toDate(),
         };
-        await generator.createEvent({
-            ...past,
-            status: 'published',
-            is_european_event: true,
-            deleted: true,
-        });
+        await generator.createEvent({ ...past, status: 'published', is_european_event: true, deleted: true });
         await generator.createEvent({ ...past, status: 'submitted', is_european_event: true });
         await generator.createEvent({ ...past, status: 'published', is_european_event: false });
 
@@ -72,43 +65,28 @@ describe('Events listing', () => {
             application_ends: moment().subtract(9, 'days').toDate(),
             starts: moment().subtract(8, 'days').toDate(),
             status: 'published',
-            is_european_event: true,
+            is_european_event: true
         };
-        const alone = await generator.createEvent({
-            ...past,
-            ends: moment().subtract(7, 'days').toDate(),
-            organizing_bodies: [{ body_id: 1, body_name: 'One' }],
-        });
+        const alone = await generator.createEvent({ ...past, ends: moment().subtract(7, 'days').toDate(), organizing_bodies: [{ body_id: 1, body_name: 'One' }] });
         const together = await generator.createEvent({
             ...past,
             ends: moment().subtract(6, 'days').toDate(),
-            organizing_bodies: [
-                { body_id: 1, body_name: 'One' },
-                { body_id: 2, body_name: 'Two' },
-            ],
+            organizing_bodies: [{ body_id: 1, body_name: 'One' }, { body_id: 2, body_name: 'Two' }]
         });
 
         const res = await request({ path: '/recents', headers: { 'X-Auth-Token': 'foobar' } });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data).toHaveLength(2);
-        const byBodies = Object.fromEntries(
-            res.body.data.map((row) => [
-                row.organizing_bodies.map((b) => b.body_id).join(','),
-                row.latest_event,
-            ]),
-        );
-        expect(byBodies).toEqual({
-            1: alone.ends.toISOString(),
-            '1,2': together.ends.toISOString(),
-        });
+        const byBodies = Object.fromEntries(res.body.data.map((row) => [row.organizing_bodies.map((b) => b.body_id).join(','), row.latest_event]));
+        expect(byBodies).toEqual({ 1: alone.ends.toISOString(), '1,2': together.ends.toISOString() });
     });
 
     it('should work without authorization on / GET', async () => {
         mock.mockAll({
             core: { unauthorized: true },
             mainPermissions: { unauthorized: true },
-            approvePermissions: { unauthorized: true },
+            approvePermissions: { unauthorized: true }
         });
 
         const event = await generator.createEvent({ status: 'published', vegetarian: true });
@@ -116,7 +94,7 @@ describe('Events listing', () => {
 
         const res = await request({
             path: '/',
-            method: 'GET',
+            method: 'GET'
         });
 
         expect(res.statusCode).toEqual(200);
@@ -151,7 +129,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -182,7 +160,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?limit=nan',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -200,7 +178,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?limit=-1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -219,7 +197,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?limit=1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -237,15 +215,11 @@ describe('Events listing', () => {
         '/?limit=99999999999999999999',
         '/?offset=2147483648&limit=2147483648',
         '/mine/organizing?offset=99999999999999999999',
-        '/mine/participating?limit=99999999999999999999',
+        '/mine/participating?limit=99999999999999999999'
     ])('should ignore an offset or limit beyond 2147483647 in %s', async (path) => {
         const event = await generator.createEvent({ status: 'published' });
 
-        const res = await request({
-            path,
-            method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
-        });
+        const res = await request({ path, method: 'GET', headers: { 'X-Auth-Token': 'blablabla' } });
 
         expect(res.statusCode).toEqual(200);
         if (path.startsWith('/?')) {
@@ -257,7 +231,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?offset=nan',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -273,7 +247,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?offset=-1',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -292,7 +266,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?offset=100',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -311,7 +285,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?type[]=training',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -329,7 +303,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?type=training',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -359,7 +333,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?starts=' + moment().format('YYYY-MM-DD'),
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -390,7 +364,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/?ends=' + moment().format('YYYY-MM-DD'),
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -404,13 +378,13 @@ describe('Events listing', () => {
     it('should filter by name case-insensitive', async () => {
         await generator.createEvent({
             status: 'published',
-            name: 'NWM Voronezh',
+            name: 'NWM Voronezh'
         });
 
         const res = await request({
             path: '/?search=nwm',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -425,13 +399,13 @@ describe('Events listing', () => {
     it('should filter by description case-insensitive', async () => {
         await generator.createEvent({
             status: 'published',
-            description: 'Drafting Action Agenda',
+            description: 'Drafting Action Agenda'
         });
 
         const res = await request({
             path: '/?search=action agenda',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -449,27 +423,27 @@ describe('Events listing', () => {
             application_starts: moment().add(1, 'day').toDate(),
             application_ends: moment().add(2, 'days').toDate(),
             starts: moment().add(3, 'days').toDate(),
-            ends: moment().add(4, 'days').toDate(),
+            ends: moment().add(4, 'days').toDate()
         });
         const third = await generator.createEvent({
             status: 'published',
             application_starts: moment().add(9, 'day').toDate(),
             application_ends: moment().add(10, 'days').toDate(),
             starts: moment().add(11, 'days').toDate(),
-            ends: moment().add(12, 'days').toDate(),
+            ends: moment().add(12, 'days').toDate()
         });
         const second = await generator.createEvent({
             status: 'published',
             application_starts: moment().add(5, 'day').toDate(),
             application_ends: moment().add(6, 'days').toDate(),
             starts: moment().add(7, 'days').toDate(),
-            ends: moment().add(8, 'days').toDate(),
+            ends: moment().add(8, 'days').toDate()
         });
 
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -506,7 +480,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/recents',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -541,7 +515,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/recents?ends=' + ends,
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -574,7 +548,7 @@ describe('Events listing', () => {
         const res = await request({
             path: '/recents',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -584,8 +558,7 @@ describe('Events listing', () => {
         expect(res.body.data[0].latest_event).toEqual(mostRecentEuropeanEvent.ends.toISOString());
     });
     describe('invalid filters', () => {
-        const get = (path) =>
-            request({ path, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
+        const get = (path) => request({ path, method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
 
         test.each([
             '/?type=foo',
@@ -604,7 +577,7 @@ describe('Events listing', () => {
             // Read strictly: nothing after the date but an ISO 8601 time, and four digits of year.
             '/?starts=2027-03-01junk',
             '/?ends=10000-01-01',
-            '/?starts=2027-3-1',
+            '/?starts=2027-3-1'
         ])('should return 422 for %s', async (path) => {
             await generator.createEvent({ status: 'published' });
 
@@ -621,7 +594,7 @@ describe('Events listing', () => {
             '/?starts=2020-01-01&ends=2040-12-31',
             '/?starts=1000-01-01&ends=9999-12-31',
             '/?starts=2027-03-01T10:00:00.000Z&ends=2027-03-31T10:00:00%2B0200',
-            '/recents?ends=2040-12-31',
+            '/recents?ends=2040-12-31'
         ])('should accept %s', async (path) => {
             const res = await get(path);
 
@@ -635,7 +608,7 @@ describe('Events listing', () => {
             '/?starts=&ends=',
             '/mine/organizing?type=',
             '/mine/participating?starts=',
-            '/recents?ends=',
+            '/recents?ends='
         ])('should treat the empty filters of %s as absent', async (path) => {
             await generator.createEvent({ status: 'published' });
 

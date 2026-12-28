@@ -20,16 +20,12 @@ describe('Permissions deleting', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'delete',
-            object: 'permission',
-        });
+        await generator.createPermission({ scope: 'global', action: 'delete', object: 'permission' });
 
         const res = await request({
             path: '/permissions/2147483647',
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -47,7 +43,7 @@ describe('Permissions deleting', () => {
         const res = await request({
             path: '/permissions/' + permission.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -60,18 +56,14 @@ describe('Permissions deleting', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'delete',
-            object: 'permission',
-        });
+        await generator.createPermission({ scope: 'global', action: 'delete', object: 'permission' });
 
         const permission = await generator.createPermission();
 
         const res = await request({
             path: '/permissions/' + permission.id,
             method: 'DELETE',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);

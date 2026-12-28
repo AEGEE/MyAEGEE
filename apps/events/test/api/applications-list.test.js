@@ -22,10 +22,7 @@ describe('Events application listing', () => {
         const event = await generator.createEvent({ deleted: true });
         await generator.createApplication(event, { user_id: user.id });
 
-        const res = await request({
-            path: '/mine/participating',
-            headers: { 'X-Auth-Token': 'foobar' },
-        });
+        const res = await request({ path: '/mine/participating', headers: { 'X-Auth-Token': 'foobar' } });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data).toEqual([]);
@@ -36,10 +33,7 @@ describe('Events application listing', () => {
         await generator.createApplication(event, { user_id: user.id, status: 'accepted' });
         await generator.createApplication(event, { user_id: 1337 });
 
-        const res = await request({
-            path: '/mine/participating',
-            headers: { 'X-Auth-Token': 'foobar' },
-        });
+        const res = await request({ path: '/mine/participating', headers: { 'X-Auth-Token': 'foobar' } });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data).toHaveLength(1);
@@ -48,15 +42,10 @@ describe('Events application listing', () => {
 
     it('should display applications to an organizer without permissions', async () => {
         callers.asMember();
-        const event = await generator.createEvent({
-            organizers: [callers.organizer(callers.member)],
-        });
+        const event = await generator.createEvent({ organizers: [callers.organizer(callers.member)] });
         const application = await generator.createApplication(event);
 
-        const res = await request({
-            path: '/single/' + event.id + '/applications',
-            headers: { 'X-Auth-Token': 'foobar' },
-        });
+        const res = await request({ path: '/single/' + event.id + '/applications', headers: { 'X-Auth-Token': 'foobar' } });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.map((a) => a.id)).toEqual([application.id]);
@@ -66,10 +55,7 @@ describe('Events application listing', () => {
         callers.asMember(['global:manage_event:nwm']);
         const event = await generator.createEvent({ type: 'training' });
 
-        const res = await request({
-            path: '/single/' + event.id + '/applications',
-            headers: { 'X-Auth-Token': 'foobar' },
-        });
+        const res = await request({ path: '/single/' + event.id + '/applications', headers: { 'X-Auth-Token': 'foobar' } });
 
         expect(res.statusCode).toEqual(403);
         expect(res.body.success).toEqual(false);
@@ -80,10 +66,7 @@ describe('Events application listing', () => {
         const event = await generator.createEvent({ type: 'nwm' });
         await generator.createApplication(event);
 
-        const res = await request({
-            path: '/single/' + event.id + '/applications',
-            headers: { 'X-Auth-Token': 'foobar' },
-        });
+        const res = await request({ path: '/single/' + event.id + '/applications', headers: { 'X-Auth-Token': 'foobar' } });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data).toHaveLength(1);
@@ -91,20 +74,16 @@ describe('Events application listing', () => {
 
     it('should return 403 if you cannot view applications', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
-        const event = await generator.createEvent({
-            organizers: [
-                {
-                    first_name: 'test',
-                    last_name: 'test',
-                    user_id: 1337,
-                },
-            ],
-        });
+        const event = await generator.createEvent({ organizers: [{
+            first_name: 'test',
+            last_name: 'test',
+            user_id: 1337
+        }] });
 
         const res = await request({
             path: '/single/' + event.id + '/applications',
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET',
+            method: 'GET'
         });
 
         expect(res.statusCode).toEqual(403);
@@ -114,21 +93,17 @@ describe('Events application listing', () => {
     });
 
     it('should display applications if you can see them', async () => {
-        const event = await generator.createEvent({
-            organizers: [
-                {
-                    first_name: 'test',
-                    last_name: 'test',
-                    user_id: user.id,
-                },
-            ],
-        });
+        const event = await generator.createEvent({ organizers: [{
+            first_name: 'test',
+            last_name: 'test',
+            user_id: user.id
+        }] });
 
         const application = await generator.createApplication(event);
         const res = await request({
             path: '/single/' + event.id + '/applications',
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET',
+            method: 'GET'
         });
 
         expect(res.statusCode).toEqual(200);
@@ -140,15 +115,11 @@ describe('Events application listing', () => {
     });
 
     it('should sort applications properly', async () => {
-        const event = await generator.createEvent({
-            organizers: [
-                {
-                    first_name: 'test',
-                    last_name: 'test',
-                    user_id: user.id,
-                },
-            ],
-        });
+        const event = await generator.createEvent({ organizers: [{
+            first_name: 'test',
+            last_name: 'test',
+            user_id: user.id
+        }] });
 
         const first = await generator.createApplication(event, { user_id: 1 });
         const second = await generator.createApplication(event, { user_id: 2 });
@@ -159,7 +130,7 @@ describe('Events application listing', () => {
         const res = await request({
             path: '/single/' + event.id + '/applications',
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET',
+            method: 'GET'
         });
 
         expect(res.statusCode).toEqual(200);
@@ -173,14 +144,14 @@ describe('Events application listing', () => {
         expect(res.body.data[2].id).toEqual(third.id);
     });
 
-    it("should not display events I haven't applied at /mine/participating", async () => {
+    it('should not display events I haven\'t applied at /mine/participating', async () => {
         const event = await generator.createEvent();
         await generator.createApplication(event, { user_id: 1337 });
 
         const res = await request({
             path: '/mine/participating',
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET',
+            method: 'GET'
         });
 
         expect(res.statusCode).toEqual(200);
@@ -190,14 +161,14 @@ describe('Events application listing', () => {
         expect(res.body.data.length).toEqual(0);
     });
 
-    it("should display events I've applied at /mine/participating", async () => {
+    it('should display events I\'ve applied at /mine/participating', async () => {
         const event = await generator.createEvent();
         await generator.createApplication(event, { user_id: user.id });
 
         const res = await request({
             path: '/mine/participating',
             headers: { 'X-Auth-Token': 'foobar' },
-            method: 'GET',
+            method: 'GET'
         });
 
         expect(res.statusCode).toEqual(200);

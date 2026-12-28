@@ -37,11 +37,7 @@ describe('Mailer that does not answer', () => {
 
     beforeEach(() => {
         mock.mockAll();
-        Object.assign(config.mailer, {
-            url: 'http://127.0.0.1',
-            port: silentMailer.address().port,
-            timeout: 200,
-        });
+        Object.assign(config.mailer, { url: 'http://127.0.0.1', port: silentMailer.address().port, timeout: 200 });
     });
 
     afterEach(async () => {
@@ -55,7 +51,7 @@ describe('Mailer that does not answer', () => {
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
             application_period_ends: moment().add(1, 'week').toDate(),
-            applications: [],
+            applications: []
         });
 
         const started = Date.now();
@@ -63,7 +59,7 @@ describe('Mailer that does not answer', () => {
             path: '/events/' + event.id + '/applications',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateApplication({ body_id: regularUser.bodies[0].id }, event),
+            body: generator.generateApplication({ body_id: regularUser.bodies[0].id }, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -78,7 +74,7 @@ describe('Mailer that does not answer', () => {
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
             application_period_ends: moment().add(1, 'week').toDate(),
-            applications: [],
+            applications: []
         });
 
         const started = Date.now();
@@ -86,7 +82,7 @@ describe('Mailer that does not answer', () => {
             path: '/events/' + event.id + '/applications',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateApplication({ body_id: regularUser.bodies[0].id }, event),
+            body: generator.generateApplication({ body_id: regularUser.bodies[0].id }, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -98,17 +94,14 @@ describe('Mailer that does not answer', () => {
     test('should send the two mails of an edit at once, so the answer waits one timeout', async () => {
         Object.assign(config.mailer, { timeout: 1500 });
         const event = await generator.createEvent({ type: 'agora', applications: [] });
-        const application = await generator.createApplication(
-            { body_id: regularUser.bodies[0].id },
-            event,
-        );
+        const application = await generator.createApplication({ body_id: regularUser.bodies[0].id }, event);
 
         const started = Date.now();
         const res = await request({
             path: '/events/' + event.id + '/applications/' + application.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { allergies: 'None' },
+            body: { allergies: 'None' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -119,17 +112,12 @@ describe('Mailer that does not answer', () => {
 
     test('should give up on core after core.timeout', async () => {
         const originalCore = { ...config.core };
-        Object.assign(config.core, {
-            url: 'http://127.0.0.1',
-            port: silentMailer.address().port,
-            timeout: 200,
-        });
+        Object.assign(config.core, { url: 'http://127.0.0.1', port: silentMailer.address().port, timeout: 200 });
 
         const started = Date.now();
         try {
-            await expect(
-                core.getBodyUsersForPermission({ action: 'approve_members', object: 'agora' }, 1),
-            ).rejects.toThrow('The operation was aborted due to timeout');
+            await expect(core.getBodyUsersForPermission({ action: 'approve_members', object: 'agora' }, 1))
+                .rejects.toThrow('The operation was aborted due to timeout');
         } finally {
             Object.assign(config.core, originalCore);
         }

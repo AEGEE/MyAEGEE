@@ -27,7 +27,7 @@ describe('User primary body setting', () => {
             path: '/members/2147483647/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: null },
+            body: { primary_body_id: null }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -47,7 +47,7 @@ describe('User primary body setting', () => {
             path: '/members/' + user.id + '/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: null },
+            body: { primary_body_id: null }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -58,7 +58,7 @@ describe('User primary body setting', () => {
     });
 
     test('should fail if body is not found', async () => {
-        const user = await generator.createUser({ superadmin: true });
+        const user = await generator.createUser({ superadmin: true, });
         const token = await generator.createAccessToken(user);
 
         await generator.createPermission({ scope: 'local', action: 'update', object: 'member' });
@@ -67,7 +67,7 @@ describe('User primary body setting', () => {
             path: '/members/' + user.id + '/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: 2147483647 },
+            body: { primary_body_id: 2147483647 }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -88,7 +88,7 @@ describe('User primary body setting', () => {
             path: '/members/' + user.id + '/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: body.id },
+            body: { primary_body_id: body.id }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -110,7 +110,7 @@ describe('User primary body setting', () => {
             path: '/members/' + user.id + '/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: body.id },
+            body: { primary_body_id: body.id }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -129,7 +129,7 @@ describe('User primary body setting', () => {
             path: '/members/' + user.id + '/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: null },
+            body: { primary_body_id: null }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -144,11 +144,7 @@ describe('User primary body setting', () => {
 
         const body = await generator.createBody();
         const otherUser = await generator.createUser({ primary_body_id: body.id });
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'update',
-            object: 'member',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'update', object: 'member' });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
         await generator.createCirclePermission(circle, permission);
@@ -158,7 +154,7 @@ describe('User primary body setting', () => {
             path: '/members/' + otherUser.id + '/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: null },
+            body: { primary_body_id: null }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -179,7 +175,7 @@ describe('User primary body setting', () => {
             path: '/members/' + otherUser.id + '/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: null },
+            body: { primary_body_id: null }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -194,7 +190,7 @@ describe('User primary body setting', () => {
         ['an object', { id: 1 }],
         ['a fraction', 1.5],
         ['a negative number', -1],
-        ['true', true],
+        ['true', true]
     ])('should answer 400 if the body id is %s', async (name, value) => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
@@ -206,7 +202,7 @@ describe('User primary body setting', () => {
             path: '/members/me/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: value },
+            body: { primary_body_id: value }
         });
 
         expect(res.statusCode).toEqual(400);
@@ -226,7 +222,7 @@ describe('User primary body setting', () => {
             path: '/members/me/primary-body',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { primary_body_id: String(body.id) },
+            body: { primary_body_id: String(body.id) }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -235,43 +231,40 @@ describe('User primary body setting', () => {
         expect(userFromDb.primary_body_id).toEqual(body.id);
     });
 
-    test.each(['me', 'id'])(
-        'should answer with the primary body that is set now (addressed by %s)',
-        async (address) => {
-            const user = await generator.createUser();
-            const token = await generator.createAccessToken(user);
-            const body = await generator.createBody();
-            const otherBody = await generator.createBody();
-            await generator.createBodyMembership(body, user);
-            await generator.createBodyMembership(otherBody, user);
-            await user.update({ primary_body_id: body.id });
+    test.each(['me', 'id'])('should answer with the primary body that is set now (addressed by %s)', async (address) => {
+        const user = await generator.createUser();
+        const token = await generator.createAccessToken(user);
+        const body = await generator.createBody();
+        const otherBody = await generator.createBody();
+        await generator.createBodyMembership(body, user);
+        await generator.createBodyMembership(otherBody, user);
+        await user.update({ primary_body_id: body.id });
 
-            const path = '/members/' + (address === 'me' ? 'me' : user.id) + '/primary-body';
+        const path = '/members/' + (address === 'me' ? 'me' : user.id) + '/primary-body';
 
-            const changed = await request({
-                path,
-                method: 'PUT',
-                headers: { 'X-Auth-Token': token.value },
-                body: { primary_body_id: String(otherBody.id) },
-            });
+        const changed = await request({
+            path,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': token.value },
+            body: { primary_body_id: String(otherBody.id) }
+        });
 
-            expect(changed.statusCode).toEqual(200);
-            expect(changed.body.data.primary_body_id).toEqual(otherBody.id);
-            expect(changed.body.data.primary_body.id).toEqual(otherBody.id);
-            expect(changed.body.data.bodies.length).toEqual(2);
+        expect(changed.statusCode).toEqual(200);
+        expect(changed.body.data.primary_body_id).toEqual(otherBody.id);
+        expect(changed.body.data.primary_body.id).toEqual(otherBody.id);
+        expect(changed.body.data.bodies.length).toEqual(2);
 
-            const unset = await request({
-                path,
-                method: 'PUT',
-                headers: { 'X-Auth-Token': token.value },
-                body: { primary_body_id: null },
-            });
+        const unset = await request({
+            path,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': token.value },
+            body: { primary_body_id: null }
+        });
 
-            expect(unset.statusCode).toEqual(200);
-            expect(unset.body.data.primary_body_id).toEqual(null);
-            expect(unset.body.data.primary_body).toEqual(null);
-        },
-    );
+        expect(unset.statusCode).toEqual(200);
+        expect(unset.body.data.primary_body_id).toEqual(null);
+        expect(unset.body.data.primary_body).toEqual(null);
+    });
 
     describe('what is stored', () => {
         test('should store the primary body of that member only', async () => {
@@ -287,7 +280,7 @@ describe('User primary body setting', () => {
                 path: '/members/me/primary-body',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { primary_body_id: body.id },
+                body: { primary_body_id: body.id }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -310,7 +303,7 @@ describe('User primary body setting', () => {
                 path: '/members/me/primary-body',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: {},
+                body: {}
             });
 
             expect(res.statusCode).toEqual(200);
@@ -331,14 +324,11 @@ describe('User primary body setting', () => {
                 path: '/members/me/primary-body',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { primary_body_id: otherBody.id },
+                body: { primary_body_id: otherBody.id }
             });
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({
-                success: false,
-                message: 'User is not a member of this body.',
-            });
+            expect(res.body).toEqual({ success: false, message: 'User is not a member of this body.' });
             expect((await User.findByPk(user.id)).primary_body_id).toEqual(body.id);
         });
 
@@ -352,14 +342,11 @@ describe('User primary body setting', () => {
                 path: '/members/me/primary-body',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { primary_body_id: body.id },
+                body: { primary_body_id: body.id }
             });
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({
-                success: false,
-                message: 'User is not a member of this body.',
-            });
+            expect(res.body).toEqual({ success: false, message: 'User is not a member of this body.' });
             expect((await User.findByPk(user.id)).primary_body_id).toBeNull();
         });
 
@@ -374,7 +361,7 @@ describe('User primary body setting', () => {
                 path: '/members/me/primary-body',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { primary_body_id: 2147483647 },
+                body: { primary_body_id: 2147483647 }
             });
 
             expect(res.statusCode).toEqual(404);
@@ -395,14 +382,11 @@ describe('User primary body setting', () => {
                 path: '/members/' + otherUser.id + '/primary-body',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { primary_body_id: null },
+                body: { primary_body_id: null }
             });
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body).toEqual({
-                success: false,
-                message: 'Permission update:member is required, but not present.',
-            });
+            expect(res.body).toEqual({ success: false, message: 'Permission update:member is required, but not present.' });
             expect((await User.findByPk(otherUser.id)).primary_body_id).toEqual(body.id);
         });
     });

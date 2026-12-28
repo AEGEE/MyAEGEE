@@ -7,8 +7,9 @@ import { fillDate, permissionsFor, toast } from '../support/shell.ts';
 import { test, expect } from '../support/test.ts';
 
 const save = (page: Page) => page.getByRole('button', { name: 'Save user' });
-// eslint-disable-next-line no-restricted-syntax -- the icons are decorative and hidden from assistive tech, so they have no role or name
-const iconOf = (page: Page, label: string) => page.locator('.control', { has: page.getByLabel(label, { exact: true }) }).locator('svg');
+const iconOf = (page: Page, label: string) =>
+    // eslint-disable-next-line no-restricted-syntax -- the icons are decorative and hidden from assistive tech, so they have no role or name
+    page.locator('.control', { has: page.getByLabel(label, { exact: true }) }).locator('svg');
 
 const fillRequired = async (page: Page): Promise<void> => {
     await page.getByLabel('First name').fill('Jane');

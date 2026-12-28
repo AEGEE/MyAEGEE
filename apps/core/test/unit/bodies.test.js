@@ -126,31 +126,16 @@ describe('Bodies testing', () => {
         ['null name', { name: null }, 'name', 'body.name cannot be null'],
         ['empty name', { name: '' }, 'name', 'Name must be set.'],
         ['name of spaces', { name: '  \t ' }, 'name', 'Name must be set.'],
-        [
-            'null description',
-            { description: null },
-            'description',
-            'body.description cannot be null',
-        ],
+        ['null description', { description: null }, 'description', 'body.description cannot be null'],
         ['empty description', { description: '' }, 'description', 'Description must be set.'],
         ['empty phone', { phone: '' }, 'phone', 'Phone must be set.'],
         ['empty address', { address: '' }, 'address', 'Address must be set.'],
-        [
-            'type that does not exist',
-            { type: 'club' },
-            'type',
-            expect.stringMatching(/^Type must be one of these: /),
-        ],
-        [
-            'status that does not exist',
-            { status: 'gone' },
-            'status',
-            'Status must be one of these: "active", "deleted".',
-        ],
+        ['type that does not exist', { type: 'club' }, 'type', expect.stringMatching(/^Type must be one of these: /)],
+        ['status that does not exist', { status: 'gone' }, 'status', 'Status must be one of these: "active", "deleted".']
     ])('should fail with %s', async (name, fields, path, message) => {
         await expect(generator.createBody(fields)).rejects.toMatchObject({
             name: 'SequelizeValidationError',
-            errors: [expect.objectContaining({ path, message })],
+            errors: [expect.objectContaining({ path, message })]
         });
         expect(await Body.count()).toEqual(0);
     });
@@ -161,9 +146,7 @@ describe('Bodies testing', () => {
 
         await expect(Body.create(body)).rejects.toMatchObject({
             name: 'SequelizeValidationError',
-            errors: [
-                expect.objectContaining({ path: field, message: `body.${field} cannot be null` }),
-            ],
+            errors: [expect.objectContaining({ path: field, message: `body.${field} cannot be null` })]
         });
     });
 

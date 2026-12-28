@@ -32,7 +32,7 @@ describe('Draft events', () => {
             url: 'draft-agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
             application_period_ends: moment().add(1, 'week').toDate(),
-            applications: [],
+            applications: []
         });
     });
 
@@ -54,7 +54,7 @@ describe('Draft events', () => {
                 core: { unauthorized: true },
                 mainPermissions: { unauthorized: true },
                 approvePermissions: { unauthorized: true },
-                memberslistPermissions: { unauthorized: true },
+                memberslistPermissions: { unauthorized: true }
             });
 
             const res = await request({ path: '/events/' + draft.id, method: 'GET' });
@@ -68,7 +68,7 @@ describe('Draft events', () => {
             const res = await request({
                 path: '/events/' + draft.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expectEventNotFound(res);
@@ -80,23 +80,19 @@ describe('Draft events', () => {
             const res = await request({
                 path: '/events/draft-agora',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expectEventNotFound(res);
         });
 
         test('should not display a draft to those who manage events of another type', async () => {
-            mock.mockAll({
-                mainPermissions: {
-                    permissions: ['global:manage_event:epm', 'global:manage_event:spm'],
-                },
-            });
+            mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:epm', 'global:manage_event:spm'] } });
 
             const res = await request({
                 path: '/events/' + draft.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expectEventNotFound(res);
@@ -110,15 +106,15 @@ describe('Draft events', () => {
                         'global:manage_incoming:agora',
                         'global:manage_juridical:agora',
                         'global:approve_members:agora',
-                        'global:apply:agora',
-                    ],
-                },
+                        'global:apply:agora'
+                    ]
+                }
             });
 
             const res = await request({
                 path: '/events/' + draft.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expectEventNotFound(res);
@@ -130,7 +126,7 @@ describe('Draft events', () => {
             const res = await request({
                 path: '/events/' + draft.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -145,7 +141,7 @@ describe('Draft events', () => {
             const res = await request({
                 path: '/events/draft-agora',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -159,7 +155,7 @@ describe('Draft events', () => {
             const res = await request({
                 path: '/events/' + draft.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -181,7 +177,7 @@ describe('Draft events', () => {
             'global:manage_candidates:agora',
             'global:manage_plenaries:agora',
             'global:see_plenaries:agora',
-            'global:manage_question_lines:agora',
+            'global:manage_question_lines:agora'
         ];
 
         const routes = [
@@ -198,39 +194,32 @@ describe('Draft events', () => {
             { method: 'GET', suffix: '/positions/1/candidates/1' },
             { method: 'GET', suffix: '/question-lines' },
             { method: 'GET', suffix: '/question-lines/1/questions/1' },
-            { method: 'GET', suffix: '/plenaries' },
+            { method: 'GET', suffix: '/plenaries' }
         ];
 
-        test.each(routes)(
-            'should answer 404 on $method /events/:event_id$suffix',
-            async ({ method, suffix, body }) => {
-                mock.mockAll({ mainPermissions: { permissions: everythingButManageEvent } });
-                await generator.createApplication({ user_id: regularUser.id }, draft);
+        test.each(routes)('should answer 404 on $method /events/:event_id$suffix', async ({ method, suffix, body }) => {
+            mock.mockAll({ mainPermissions: { permissions: everythingButManageEvent } });
+            await generator.createApplication({ user_id: regularUser.id }, draft);
 
-                const res = await request({
-                    path: '/events/' + draft.id + suffix,
-                    method,
-                    headers: { 'X-Auth-Token': 'blablabla' },
-                    body,
-                });
+            const res = await request({
+                path: '/events/' + draft.id + suffix,
+                method,
+                headers: { 'X-Auth-Token': 'blablabla' },
+                body
+            });
 
-                expectEventNotFound(res);
-            },
-        );
+            expectEventNotFound(res);
+        });
     });
 
     describe('listing', () => {
         test('should not list a draft, also not for those who manage events of its type', async () => {
-            const published = await generator.createEvent({
-                type: 'agora',
-                status: 'published',
-                applications: [],
-            });
+            const published = await generator.createEvent({ type: 'agora', status: 'published', applications: [] });
 
             const res = await request({
                 path: '/',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -240,18 +229,14 @@ describe('Draft events', () => {
         test('should not list a draft among the events a member applied to', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
-            const published = await generator.createEvent({
-                type: 'agora',
-                status: 'published',
-                applications: [],
-            });
+            const published = await generator.createEvent({ type: 'agora', status: 'published', applications: [] });
             await generator.createApplication({ user_id: regularUser.id }, draft);
             await generator.createApplication({ user_id: regularUser.id }, published);
 
             const res = await request({
                 path: '/mine',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -261,18 +246,14 @@ describe('Draft events', () => {
         test('should list a draft among the events its manager applied to', async () => {
             mock.mockAll({ mainPermissions: { permissions: ['global:manage_event:agora'] } });
 
-            const epmDraft = await generator.createEvent({
-                type: 'epm',
-                status: 'draft',
-                applications: [],
-            });
+            const epmDraft = await generator.createEvent({ type: 'epm', status: 'draft', applications: [] });
             await generator.createApplication({ user_id: regularUser.id }, draft);
             await generator.createApplication({ user_id: regularUser.id }, epmDraft);
 
             const res = await request({
                 path: '/mine',
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -281,13 +262,9 @@ describe('Draft events', () => {
     });
 
     describe('applying', () => {
-        const application = () =>
-            generator.generateApplication(
-                {
-                    body_id: regularUser.bodies[0].id,
-                },
-                draft,
-            );
+        const application = () => generator.generateApplication({
+            body_id: regularUser.bodies[0].id
+        }, draft);
 
         test('should not let a member apply to a draft', async () => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
@@ -296,7 +273,7 @@ describe('Draft events', () => {
                 path: '/events/' + draft.id + '/applications',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application(),
+                body: application()
             });
 
             expectEventNotFound(res);
@@ -307,44 +284,34 @@ describe('Draft events', () => {
             // Also not with the permissions that normally allow applying outside of the application period.
             mock.mockAll({
                 mainPermissions: {
-                    permissions: [
-                        'global:manage_event:agora',
-                        'global:manage_applications:agora',
-                        'global:apply:agora',
-                    ],
-                },
+                    permissions: ['global:manage_event:agora', 'global:manage_applications:agora', 'global:apply:agora']
+                }
             });
 
             const res = await request({
                 path: '/events/' + draft.id + '/applications',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application(),
+                body: application()
             });
 
             expect(res.statusCode).toEqual(403);
             expect(res.body.success).toEqual(false);
-            expect(res.body.message).toEqual(
-                'You cannot apply to this event, as it is not published yet.',
-            );
+            expect(res.body.message).toEqual('You cannot apply to this event, as it is not published yet.');
             expect(await Application.count()).toEqual(0);
         });
 
         test('should tell those who manage the event that nobody can apply to a draft', async () => {
             mock.mockAll({
                 mainPermissions: {
-                    permissions: [
-                        'global:manage_event:agora',
-                        'global:manage_applications:agora',
-                        'global:apply:agora',
-                    ],
-                },
+                    permissions: ['global:manage_event:agora', 'global:manage_applications:agora', 'global:apply:agora']
+                }
             });
 
             const res = await request({
                 path: '/events/' + draft.id,
                 method: 'GET',
-                headers: { 'X-Auth-Token': 'blablabla' },
+                headers: { 'X-Auth-Token': 'blablabla' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -359,7 +326,7 @@ describe('Draft events', () => {
                 path: '/events/' + draft.id + '/applications',
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: application(),
+                body: application()
             });
 
             expect(res.statusCode).toEqual(200);

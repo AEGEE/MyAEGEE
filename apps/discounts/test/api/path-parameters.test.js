@@ -16,15 +16,12 @@ const bodies = {
     addIntegrationCodes: () => ['NEW-CODE'],
     changeIntegrationCodeArchive: () => ({ values: ['NEW-CODE'], archived: true }),
     updateIntegration: () => ({ name: 'New name' }),
-    updateCategory: () => ({ name: 'New name' }),
+    updateCategory: () => ({ name: 'New name' })
 };
 
-const rows = (paramName, values) =>
-    operations
-        .filter((operation) => operation.pathParams.includes(paramName))
-        .flatMap((operation) =>
-            values.map((value) => [`${operation.method} ${operation.template}`, value, operation]),
-        );
+const rows = (paramName, values) => operations
+    .filter((operation) => operation.pathParams.includes(paramName))
+    .flatMap((operation) => values.map((value) => [`${operation.method} ${operation.template}`, value, operation]));
 
 const requestFor = (operation, paramName, value) => {
     const body = bodies[operation.operationId];
@@ -32,7 +29,7 @@ const requestFor = (operation, paramName, value) => {
         path: operation.template.replace(`{${paramName}}`, encodeURIComponent(value)),
         method: operation.method,
         headers: { 'X-Auth-Token': 'blablabla' },
-        body: body ? body() : undefined,
+        body: body ? body() : undefined
     });
 };
 
@@ -65,7 +62,7 @@ describe('Path parameters', () => {
             'getIntegration',
             'listIntegrationCodes',
             'updateCategory',
-            'updateIntegration',
+            'updateIntegration'
         ]);
     });
 
@@ -78,7 +75,7 @@ describe('Path parameters', () => {
             expect(res.statusCode).toEqual(404);
             expect(res.body.success).toEqual(false);
             expect(res.body.message).toEqual('The integration is not found.');
-        },
+        }
     );
 
     test.each(rows('category_id', ['1337']))(
@@ -89,7 +86,7 @@ describe('Path parameters', () => {
             expect(res.statusCode).toEqual(404);
             expect(res.body.success).toEqual(false);
             expect(res.body.message).toEqual('The category is not found.');
-        },
+        }
     );
 
     test.each(rows('category_id', ['abc', '1.5', '-1', '2147483648']))(
@@ -100,6 +97,6 @@ describe('Path parameters', () => {
             expect(res.statusCode).toEqual(400);
             expect(res.body.success).toEqual(false);
             expect(res.body.message).toEqual('The category ID is not a number.');
-        },
+        }
     );
 });

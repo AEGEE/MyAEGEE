@@ -1,27 +1,10 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "printWidth": 100,
-  "tabWidth": 4,
-  "useTabs": false,
-  "semi": true,
-  "singleQuote": true,
-  "trailingComma": "all",
-  "sortPackageJson": false,
   "ignorePatterns": [
-    "apps/frontend",
-    "tests/e2e",
+    "apps/frontend/**/*.{js,vue,html,css,scss}",
     "libs/api-types",
     "libs/backend-test-utils/test/fixtures/openapi.ts",
-    "**/coverage",
-    "**/node_modules",
-    "**/.nyc_output",
-    "**/*.md",
-    "**/*.yml",
-    "**/*.yaml",
-    "**/*.json",
-    "**/*.vue",
-    "**/*.d.ts",
-    "**/*.d.cts",
+    "tests/e2e/lint/fixtures",
     "pnpm-lock.yaml"
   ]
 }

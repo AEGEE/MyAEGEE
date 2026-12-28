@@ -40,43 +40,13 @@ GeneralRouter.use(middlewares.authenticateUser);
 // integrations and codes
 GeneralRouter.get('/integrations', integrations.listAllIntegrations);
 GeneralRouter.post('/integrations', integrations.createIntegration);
-GeneralRouter.get(
-    '/integrations/:integration_id/codes',
-    codeManagement.requireManager,
-    integrations.findIntegration,
-    codeManagement.list,
-);
-GeneralRouter.patch(
-    '/integrations/:integration_id/codes',
-    codeManagement.requireManager,
-    integrations.findIntegration,
-    codeManagement.changeArchive,
-);
-GeneralRouter.post(
-    '/integrations/:integration_id/codes',
-    integrations.findIntegration,
-    integrations.addCodesToIntegration,
-);
-GeneralRouter.post(
-    '/integrations/:integration_id/claim',
-    integrations.findIntegration,
-    integrations.claimCode,
-);
-GeneralRouter.get(
-    '/integrations/:integration_id',
-    integrations.findIntegration,
-    integrations.getIntegration,
-);
-GeneralRouter.put(
-    '/integrations/:integration_id',
-    integrations.findIntegration,
-    integrations.updateIntegration,
-);
-GeneralRouter.delete(
-    '/integrations/:integration_id',
-    integrations.findIntegration,
-    integrations.deleteIntegration,
-);
+GeneralRouter.get('/integrations/:integration_id/codes', codeManagement.requireManager, integrations.findIntegration, codeManagement.list);
+GeneralRouter.patch('/integrations/:integration_id/codes', codeManagement.requireManager, integrations.findIntegration, codeManagement.changeArchive);
+GeneralRouter.post('/integrations/:integration_id/codes', integrations.findIntegration, integrations.addCodesToIntegration);
+GeneralRouter.post('/integrations/:integration_id/claim', integrations.findIntegration, integrations.claimCode);
+GeneralRouter.get('/integrations/:integration_id', integrations.findIntegration, integrations.getIntegration);
+GeneralRouter.put('/integrations/:integration_id', integrations.findIntegration, integrations.updateIntegration);
+GeneralRouter.delete('/integrations/:integration_id', integrations.findIntegration, integrations.deleteIntegration);
 
 GeneralRouter.get('/codes/mine', integrations.getMyCodes);
 
@@ -85,11 +55,7 @@ GeneralRouter.get('/categories', categories.listAllCategories);
 GeneralRouter.post('/categories', categories.createCategory);
 GeneralRouter.get('/categories/:category_id', categories.findCategory, categories.getCategory);
 GeneralRouter.put('/categories/:category_id', categories.findCategory, categories.updateCategory);
-GeneralRouter.delete(
-    '/categories/:category_id',
-    categories.findCategory,
-    categories.deleteCategory,
-);
+GeneralRouter.delete('/categories/:category_id', categories.findCategory, categories.deleteCategory);
 
 server.use(endpointsMetrics.addEndpointMetrics);
 server.use('/', endpointsMetrics.recordMountPath('/'), GeneralRouter);
@@ -100,10 +66,7 @@ let app;
 async function startServer() {
     return new Promise((res, rej) => {
         // Host, port and environment only: the configuration holds passwords and keys.
-        log.info(
-            { host: config.host, port: config.port, env: process.env.NODE_ENV },
-            'Starting server',
-        );
+        log.info({ host: config.host, port: config.port, env: process.env.NODE_ENV }, 'Starting server');
         const localApp = server.listen(config.port, async (err) => {
             // Express 5 also calls this on startup errors (EADDRINUSE etc.).
             if (err) return rej(err);
@@ -127,5 +90,5 @@ module.exports = {
     app,
     server,
     stopServer,
-    startServer,
+    startServer
 };

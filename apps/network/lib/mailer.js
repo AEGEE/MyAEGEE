@@ -26,9 +26,9 @@ module.exports.sendMail = async (options) => {
             subject: options.subject,
             template: options.template,
             parameters: options.parameters,
-            reply_to: options.reply_to,
+            reply_to: options.reply_to
         },
-        fullResponse: true,
+        fullResponse: true
     });
 
     const mailerBody = response.body;

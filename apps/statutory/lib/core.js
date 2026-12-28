@@ -10,10 +10,10 @@ const makeRequest = (options) => {
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
             'X-Auth-Token': options.token,
-            'X-Service': 'statutory',
+            'X-Service': 'statutory'
         },
         fullResponse: options.fullResponse || false,
-        timeout: config.core.timeout,
+        timeout: config.core.timeout
     };
 
     if (options.body) {
@@ -30,7 +30,7 @@ const makeRequest = (options) => {
 const getMember = async (req, id) => {
     const user = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/members/' + id,
-        token: req.headers['x-auth-token'],
+        token: req.headers['x-auth-token']
     });
 
     return user.data;
@@ -43,7 +43,7 @@ const getMails = async (req, ids) => {
     const response = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/members_email?query=' + ids,
         token: req.headers['x-auth-token'],
-        fullResponse: true,
+        fullResponse: true
     });
     const mails = response.body;
 
@@ -60,7 +60,7 @@ const getBody = async (req, id) => {
     const response = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/bodies/' + encodeURIComponent(id),
         token: req.headers['x-auth-token'],
-        fullResponse: true,
+        fullResponse: true
     });
     const { body } = response;
 
@@ -89,8 +89,8 @@ const getApprovePermissions = async (req, event) => {
         fullResponse: true,
         body: {
             action: 'approve_members',
-            object: event.type,
-        },
+            object: event.type
+        }
     });
 
     return approveRequest;
@@ -106,8 +106,8 @@ const getMemberslistPermissions = async (req, event) => {
         fullResponse: true,
         body: {
             action: 'manage_memberslist',
-            object: event.type,
-        },
+            object: event.type
+        }
     });
 
     return memberslistRequest;
@@ -116,7 +116,7 @@ const getMemberslistPermissions = async (req, event) => {
 const getBodies = async (req) => {
     const bodies = await makeRequest({
         url: config.core.url + ':' + config.core.port + '/bodies',
-        token: req.headers['x-auth-token'],
+        token: req.headers['x-auth-token']
     });
 
     return bodies.data;
@@ -127,7 +127,7 @@ const getMyProfile = async (req) => {
         url: config.core.url + ':' + config.core.port + '/members/me',
         method: 'GET',
         token: req.headers['x-auth-token'],
-        fullResponse: true,
+        fullResponse: true
     });
 
     return myProfileBody;
@@ -138,7 +138,7 @@ const getMyPermissions = async (req) => {
         url: config.core.url + ':' + config.core.port + '/my_permissions',
         method: 'GET',
         token: req.headers['x-auth-token'],
-        fullResponse: true,
+        fullResponse: true
     });
 
     return permissionsBody;
@@ -151,8 +151,8 @@ const getBodyUsersForPermission = async (permission, bodyId) => {
         method: 'POST',
         body: {
             username: config.core.user.login,
-            password: config.core.user.password,
-        },
+            password: config.core.user.password
+        }
     });
 
     if (typeof authRequest !== 'object') {
@@ -168,20 +168,16 @@ const getBodyUsersForPermission = async (permission, bodyId) => {
         url: config.core.url + ':' + config.core.port + '/bodies/' + bodyId + '/members',
         token: authRequest.access_token,
         qs: {
-            holds_permission: { action: permission.action, object: permission.object },
-        },
+            holds_permission: { action: permission.action, object: permission.object }
+        }
     });
 
     if (typeof membersResponse !== 'object') {
-        throw new Error(
-            'Malformed response when fetching members for permission: ' + membersResponse,
-        );
+        throw new Error('Malformed response when fetching members for permission: ' + membersResponse);
     }
 
     if (!membersResponse.success) {
-        throw new Error(
-            'Error fetching members for permission: ' + JSON.stringify(membersResponse),
-        );
+        throw new Error('Error fetching members for permission: ' + JSON.stringify(membersResponse));
     }
 
     return membersResponse.data;
@@ -194,8 +190,8 @@ const fetchApplicationUser = async (user) => {
         method: 'POST',
         body: {
             username: config.core.user.login,
-            password: config.core.user.password,
-        },
+            password: config.core.user.password
+        }
     });
 
     if (typeof authRequest !== 'object') {
@@ -233,5 +229,5 @@ module.exports = {
     getBodies,
     getMyProfile,
     getMyPermissions,
-    getBodyUsersForPermission,
+    getBodyUsersForPermission
 };

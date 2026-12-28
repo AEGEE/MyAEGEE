@@ -52,18 +52,22 @@ exports.captureMails = () => {
 
 exports.mockAtlassian = (options) => {
     if (options.netError) {
-        return nock(config.bug_report.url).persist().post(/.*/).replyWithError('Some net error');
+        return nock(config.bug_report.url)
+            .persist()
+            .post(/.*/)
+            .replyWithError('Some net error');
     }
 
     if (options.uploadError) {
-        nock(config.bug_report.url).persist().post('/upload').reply(500, 'Some error happened.');
+        nock(config.bug_report.url)
+            .persist()
+            .post('/upload')
+            .reply(500, 'Some error happened.');
     } else {
         nock(config.bug_report.url)
             .persist()
             .post('/upload')
-            .reply(200, [
-                { temporaryAttachmentId: 'temp-attachment-id', fileName: 'valid_image.png' },
-            ]);
+            .reply(200, [{ temporaryAttachmentId: 'temp-attachment-id', fileName: 'valid_image.png' }]);
     }
 
     if (options.requestError) {
@@ -71,12 +75,7 @@ exports.mockAtlassian = (options) => {
             .persist()
             .post('/request')
             .query(true)
-            .reply(400, {
-                friendlyReason: {
-                    title: "We couldn't create a request",
-                    body: 'E-mail field is required',
-                },
-            });
+            .reply(400, { friendlyReason: { title: 'We couldn\'t create a request', body: 'E-mail field is required' } });
     }
 
     if (options.requestServerError) {
@@ -102,6 +101,6 @@ exports.mockAll = (options = {}) => {
 
     return {
         mailer,
-        atlassian,
+        atlassian
     };
 };

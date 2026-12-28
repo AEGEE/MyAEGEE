@@ -1,12 +1,7 @@
 const { describe, test } = require('node:test');
 const assert = require('node:assert/strict');
 
-const {
-    instrumentExpress,
-    listExpressRoutes,
-    listSpecOperations,
-    listOperations,
-} = require('../routes');
+const { instrumentExpress, listExpressRoutes, listSpecOperations, listOperations } = require('../routes');
 const { createContract } = require('../openapi');
 const { FIXTURES, REQUIRE_FROM, requireFromService } = require('./helpers');
 
@@ -59,7 +54,7 @@ describe('listExpressRoutes', () => {
             'GET /members/me',
             'GET /members/{user_id}',
             'GET /metrics',
-            'POST /courses',
+            'POST /courses'
         ]);
     });
 
@@ -68,17 +63,12 @@ describe('listExpressRoutes', () => {
     });
 
     test('route parity fails both ways: a route missing from the spec, and a spec operation the router lacks', () => {
-        const routes = listExpressRoutes(
-            fixtureApp({ skip: ['healthcheck'], extra: (r) => r.put('/members/:user_id', noop) }),
-        );
+        const routes = listExpressRoutes(fixtureApp({ skip: ['healthcheck'], extra: (r) => r.put('/members/:user_id', noop) }));
         const documented = listSpecOperations(spec);
-        assert.deepEqual(
-            {
-                undocumented: routes.filter((r) => !documented.includes(r)),
-                notInExpress: documented.filter((d) => !routes.includes(d)),
-            },
-            { undocumented: ['PUT /members/{user_id}'], notInExpress: ['GET /healthcheck'] },
-        );
+        assert.deepEqual({
+            undocumented: routes.filter((r) => !documented.includes(r)),
+            notInExpress: documented.filter((d) => !routes.includes(d))
+        }, { undocumented: ['PUT /members/{user_id}'], notInExpress: ['GET /healthcheck'] });
     });
 
     test('ignores HEAD and records deeper nesting', () => {
@@ -91,10 +81,7 @@ describe('listExpressRoutes', () => {
             server.use('/a/:a_id/', outer);
             return server;
         });
-        assert.deepEqual(listExpressRoutes(app), [
-            'GET /a/{a_id}/b/{b_id}/items/{item_id}',
-            'PUT /a/{a_id}/b/{b_id}/items/{item_id}',
-        ]);
+        assert.deepEqual(listExpressRoutes(app), ['GET /a/{a_id}/b/{b_id}/items/{item_id}', 'PUT /a/{a_id}/b/{b_id}/items/{item_id}']);
     });
 
     test('a route registered with a regular expression or an array of paths throws', () => {
@@ -103,19 +90,13 @@ describe('listExpressRoutes', () => {
             server.get(/ab+c/, noop);
             return server;
         });
-        assert.throws(
-            () => listExpressRoutes(regexp),
-            /registered with a regular expression .*register each path as a string/,
-        );
+        assert.throws(() => listExpressRoutes(regexp), /registered with a regular expression .*register each path as a string/);
         const paths = record(() => {
             const server = express();
             server.get(['/a', '/b'], noop);
             return server;
         });
-        assert.throws(
-            () => listExpressRoutes(paths),
-            /registered with an array of paths .*register each path as a string/,
-        );
+        assert.throws(() => listExpressRoutes(paths), /registered with an array of paths .*register each path as a string/);
     });
 
     test('all() throws: every method must be registered and documented explicitly', () => {
@@ -124,10 +105,7 @@ describe('listExpressRoutes', () => {
             server.all('/anything', noop);
             return server;
         });
-        assert.throws(
-            () => listExpressRoutes(appAll),
-            /all\(\) on \/anything: register each method explicitly/,
-        );
+        assert.throws(() => listExpressRoutes(appAll), /all\(\) on \/anything: register each method explicitly/);
         const routeAll = record(() => {
             const server = express();
             const router = express.Router();
@@ -155,10 +133,7 @@ describe('listExpressRoutes', () => {
             server.use(['/a', '/b'], router);
             return server;
         });
-        assert.throws(
-            () => listExpressRoutes(app),
-            /use\(\) at \/ with an array of paths \(\/a,\/b\): routes\.js cannot list its routes/,
-        );
+        assert.throws(() => listExpressRoutes(app), /use\(\) at \/ with an array of paths \(\/a,\/b\): routes\.js cannot list its routes/);
     });
 
     test('a mounted Express application throws instead of being dropped', () => {
@@ -169,10 +144,7 @@ describe('listExpressRoutes', () => {
             server.use('/sub', sub);
             return server;
         });
-        assert.throws(
-            () => listExpressRoutes(viaApp),
-            /An Express application is mounted at \/sub: routes\.js cannot list its routes; mount an express\.Router\(\) instead/,
-        );
+        assert.throws(() => listExpressRoutes(viaApp), /An Express application is mounted at \/sub: routes\.js cannot list its routes; mount an express\.Router\(\) instead/);
         const viaRouter = record(() => {
             const server = express();
             const router = express.Router();
@@ -181,10 +153,7 @@ describe('listExpressRoutes', () => {
             server.use('/outer', router);
             return server;
         });
-        assert.throws(
-            () => listExpressRoutes(viaRouter),
-            /An Express application is mounted at \/outer\/inner/,
-        );
+        assert.throws(() => listExpressRoutes(viaRouter), /An Express application is mounted at \/outer\/inner/);
     });
 
     test('a plain handler mounted under a prefix without a router throws', () => {
@@ -195,23 +164,17 @@ describe('listExpressRoutes', () => {
             server.use('/files', serveFiles);
             return server;
         });
-        assert.throws(
-            () => listExpressRoutes(app),
-            /serveFiles is mounted at \/files without a router: it may answer requests that the route parity test cannot see/,
-        );
+        assert.throws(() => listExpressRoutes(app), /serveFiles is mounted at \/files without a router: it may answer requests that the route parity test cannot see/);
     });
 
-    test("middleware mounted at a router's prefix, in the same use() call or another, is the router's middleware", () => {
+    test('middleware mounted at a router\'s prefix, in the same use() call or another, is the router\'s middleware', () => {
         const app = record(() => {
             const server = express();
             const single = express.Router();
             const other = express.Router();
             single.get('/', noop);
             other.get('/', noop);
-            const recordMountPath = () =>
-                function recordPath(req, res, next) {
-                    next();
-                };
+            const recordMountPath = () => function recordPath(req, res, next) { next(); };
             server.use((req, res, next) => next());
             server.use('/single/:event_id', recordMountPath(), single);
             server.use('/other', recordMountPath());
@@ -257,7 +220,7 @@ describe('listOperations', () => {
             operationId: 'getCourse',
             auth: 'required',
             statuses: ['200', '400', '404'],
-            pathParams: ['course_id'],
+            pathParams: ['course_id']
         });
     });
 });

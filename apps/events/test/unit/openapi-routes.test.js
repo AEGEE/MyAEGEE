@@ -2,11 +2,7 @@ const path = require('path');
 const express = require('express');
 
 const { createContract } = require('@myaegee/backend-test-utils/openapi');
-const {
-    instrumentExpress,
-    listExpressRoutes,
-    listSpecOperations,
-} = require('@myaegee/backend-test-utils/routes');
+const { instrumentExpress, listExpressRoutes, listSpecOperations } = require('@myaegee/backend-test-utils/routes');
 
 describe('OpenAPI spec completeness', () => {
     let app;
@@ -29,7 +25,7 @@ describe('OpenAPI spec completeness', () => {
 
         expect({
             undocumented: routes.filter((r) => !documented.includes(r)),
-            notInExpress: documented.filter((d) => !routes.includes(d)),
+            notInExpress: documented.filter((d) => !routes.includes(d))
         }).toEqual({ undocumented: [], notInExpress: [] });
     });
 });

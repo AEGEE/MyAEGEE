@@ -19,12 +19,8 @@ for (const service of requested) {
     const jsEntry = /\.[cm]?js$/i.test(pnpm);
     const cmdEntry = /\.(cmd|bat)$/i.test(pnpm);
     const result = cmdEntry
-        ? spawnSync(process.env.ComSpec, ['/d', '/s', '/c', `"${pnpm}" ${args.join(' ')}`], {
-              stdio: 'inherit',
-          })
-        : spawnSync(jsEntry ? process.execPath : pnpm, jsEntry ? [pnpm, ...args] : args, {
-              stdio: 'inherit',
-          });
+        ? spawnSync(process.env.ComSpec, ['/d', '/s', '/c', `"${pnpm}" ${args.join(' ')}`], { stdio: 'inherit' })
+        : spawnSync(jsEntry ? process.execPath : pnpm, jsEntry ? [pnpm, ...args] : args, { stdio: 'inherit' });
     if (result.error) throw result.error;
     if (result.status !== 0) process.exit(result.status || 1);
 }

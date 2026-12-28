@@ -28,22 +28,18 @@ describe('Memberslist uploading', () => {
     });
 
     test('should fail if user has no permissions', async () => {
-        mock.mockAll({
-            mainPermissions: { noPermissions: true },
-            approvePermissions: { noPermissions: true },
-            memberslistPermissions: { noPermissions: true },
-        });
+        mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true }, memberslistPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -58,13 +54,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[1].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -79,13 +75,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'epm',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(400);
@@ -99,13 +95,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -119,13 +115,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -139,23 +135,20 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
 
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -164,21 +157,18 @@ describe('Memberslist uploading', () => {
     });
 
     test('should fail if user has only approve_members but not manage_memberslist permission', async () => {
-        mock.mockAll({
-            mainPermissions: { noPermissions: true },
-            memberslistPermissions: { noPermissions: true },
-        });
+        mock.mockAll({ mainPermissions: { noPermissions: true }, memberslistPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -187,21 +177,18 @@ describe('Memberslist uploading', () => {
     });
 
     test('should succeed if user has manage_memberslist but not approve_members permission', async () => {
-        mock.mockAll({
-            mainPermissions: { noPermissions: true },
-            approvePermissions: { noPermissions: true },
-        });
+        mock.mockAll({ mainPermissions: { noPermissions: true }, approvePermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -220,13 +207,13 @@ describe('Memberslist uploading', () => {
             participants_list_publish_deadline: moment().subtract(4, 'days'),
             memberslist_submission_deadline: moment().subtract(3, 'days'),
             starts: moment().subtract(2, 'days'),
-            ends: moment().subtract(1, 'days'),
+            ends: moment().subtract(1, 'days')
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -245,13 +232,13 @@ describe('Memberslist uploading', () => {
             participants_list_publish_deadline: moment().subtract(4, 'days'),
             memberslist_submission_deadline: moment().subtract(3, 'days'),
             starts: moment().subtract(2, 'days'),
-            ends: moment().subtract(1, 'days'),
+            ends: moment().subtract(1, 'days')
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -270,23 +257,20 @@ describe('Memberslist uploading', () => {
             participants_list_publish_deadline: moment().subtract(4, 'days'),
             memberslist_submission_deadline: moment().subtract(3, 'days'),
             starts: moment().subtract(2, 'days'),
-            ends: moment().subtract(1, 'days'),
+            ends: moment().subtract(1, 'days')
         });
 
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -305,23 +289,20 @@ describe('Memberslist uploading', () => {
             participants_list_publish_deadline: moment().subtract(18, 'days'),
             memberslist_submission_deadline: moment().subtract(1, 'days'),
             starts: moment().add(20, 'days'),
-            ends: moment().add(21, 'days'),
+            ends: moment().add(21, 'days')
         });
 
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -340,23 +321,20 @@ describe('Memberslist uploading', () => {
             participants_list_publish_deadline: moment().subtract(18, 'days'),
             memberslist_submission_deadline: moment().subtract(1, 'days'),
             starts: moment().add(20, 'days'),
-            ends: moment().add(21, 'days'),
+            ends: moment().add(21, 'days')
         });
 
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -375,23 +353,20 @@ describe('Memberslist uploading', () => {
             participants_list_publish_deadline: moment().subtract(18, 'days'),
             memberslist_submission_deadline: moment().subtract(1, 'days'),
             starts: moment().add(20, 'days'),
-            ends: moment().add(21, 'days'),
+            ends: moment().add(21, 'days')
         });
 
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -402,7 +377,7 @@ describe('Memberslist uploading', () => {
     test('should succeed to update memberslist between submission and edit deadlines with dedicated global permission', async () => {
         mock.mockAll({
             mainPermissions: { editBetweenDeadlinesGlobalPermissions: true },
-            approvePermissions: { noPermissions: true },
+            approvePermissions: { noPermissions: true }
         });
 
         const event = await generator.createEvent({
@@ -413,23 +388,20 @@ describe('Memberslist uploading', () => {
             participants_list_publish_deadline: moment().subtract(18, 'days'),
             memberslist_submission_deadline: moment().subtract(1, 'days'),
             starts: moment().add(20, 'days'),
-            ends: moment().add(21, 'days'),
+            ends: moment().add(21, 'days')
         });
 
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -443,7 +415,7 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
 
         const body = generator.generateMembersList({});
@@ -453,7 +425,7 @@ describe('Memberslist uploading', () => {
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body,
+            body
         });
 
         expect(res.statusCode).toEqual(200);
@@ -469,20 +441,22 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
 
         const body = generator.generateMembersList({
             currency: 'EU', // conversion rate == 1
             fee_to_aegee: 0,
-            members: [generator.generateMembersListMember({ fee: 100 })],
+            members: [
+                generator.generateMembersListMember({ fee: 100 })
+            ]
         });
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body,
+            body
         });
 
         expect(res.statusCode).toEqual(200);
@@ -498,20 +472,22 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
 
         const body = generator.generateMembersList({
             currency: 'EU', // conversion rate == 1
             fee_to_aegee: 0,
-            members: [generator.generateMembersListMember({ fee: 1 })],
+            members: [
+                generator.generateMembersListMember({ fee: 1 })
+            ]
         });
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/1337',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body,
+            body
         });
 
         expect(res.statusCode).toEqual(200);
@@ -521,19 +497,19 @@ describe('Memberslist uploading', () => {
         expect(res.body.data.fee_to_aegee).toEqual(2);
     });
 
-    test("should return 403 if user has local permission for his body, but deadline has passed or hasn't started yet", async () => {
+    test('should return 403 if user has local permission for his body, but deadline has passed or hasn\'t started yet', async () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().add(1, 'week').toDate(),
-            application_period_ends: moment().add(2, 'week').toDate(),
+            application_period_ends: moment().add(2, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -548,13 +524,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(500);
@@ -568,13 +544,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(500);
@@ -588,13 +564,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(500);
@@ -606,13 +582,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/invalid',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(400);
@@ -624,13 +600,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({ currency: null }, event),
+            body: generator.generateMembersList({ currency: null }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -642,7 +618,7 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const membersList = generator.generateMembersList({ members: null }, event);
         delete membersList.members;
@@ -651,7 +627,7 @@ describe('Memberslist uploading', () => {
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: membersList,
+            body: membersList
         });
 
         expect(res.statusCode).toEqual(422);
@@ -663,13 +639,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({ members: 'test' }, event),
+            body: generator.generateMembersList({ members: 'test' }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -681,13 +657,13 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({ members: [] }, event),
+            body: generator.generateMembersList({ members: [] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -699,13 +675,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({ members: [false] }, event),
+            body: generator.generateMembersList({ members: [
+                false
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -717,13 +695,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({ members: [null] }, event),
+            body: generator.generateMembersList({ members: [
+                null
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -735,16 +715,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [generator.generateMembersListMember({ fee: -1 })] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                generator.generateMembersListMember({ fee: -1 })
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -756,16 +735,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [generator.generateMembersListMember({ fee: 'test' })] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                generator.generateMembersListMember({ fee: 'test' })
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -777,16 +755,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [{ last_name: 'test', fee: 3, user_id: 1 }] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                { last_name: 'test', fee: 3, user_id: 1 }
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -798,16 +775,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [generator.generateMembersListMember({ first_name: '' })] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                generator.generateMembersListMember({ first_name: '' })
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -819,16 +795,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [generator.generateMembersListMember({ first_name: false })] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                generator.generateMembersListMember({ first_name: false })
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -840,16 +815,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [{ first_name: 'test', fee: 3, user_id: 1 }] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                { first_name: 'test', fee: 3, user_id: 1 }
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -861,16 +835,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [generator.generateMembersListMember({ last_name: '' })] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                generator.generateMembersListMember({ last_name: '' })
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -882,16 +855,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [generator.generateMembersListMember({ last_name: false })] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                generator.generateMembersListMember({ last_name: false })
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -903,16 +875,15 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [generator.generateMembersListMember({ user_id: false })] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                generator.generateMembersListMember({ user_id: false })
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -924,25 +895,21 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                { members: [{ first_name: 'not', last_name: 'not', fee: 5, user_id: 2 }] },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                { first_name: 'not', last_name: 'not', fee: 5, user_id: 2 }
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(200);
@@ -968,23 +935,20 @@ describe('Memberslist uploading', () => {
             participants_list_publish_deadline: moment().subtract(4, 'days'),
             memberslist_submission_deadline: moment().subtract(3, 'days'),
             starts: moment().subtract(2, 'days'),
-            ends: moment().subtract(1, 'days'),
+            ends: moment().subtract(1, 'days')
         });
 
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList({}, event),
+            body: generator.generateMembersList({}, event)
         });
 
         expect(res.statusCode).toEqual(403);
@@ -996,29 +960,21 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                user_id: regularUser.id,
-                members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }],
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            user_id: regularUser.id,
+            members: [{ first_name: 'test', last_name: 'test', fee: 3, user_id: 1 }]
+        }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: generator.generateMembersList(
-                {
-                    members: [
-                        { first_name: 'not', last_name: 'not', fee: 5, user_id: 2, extra: 'field' },
-                    ],
-                },
-                event,
-            ),
+            body: generator.generateMembersList({ members: [
+                { first_name: 'not', last_name: 'not', fee: 5, user_id: 2, extra: 'field' }
+            ] }, event)
         });
 
         expect(res.statusCode).toEqual(422);
@@ -1032,27 +988,21 @@ describe('Memberslist uploading', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
-            const application = await generator.createApplication(
-                {
-                    user_id: 100,
-                    body_id: regularUser.bodies[0].id,
-                },
-                event,
-            );
+            const application = await generator.createApplication({
+                user_id: 100,
+                body_id: regularUser.bodies[0].id
+            }, event);
             expect(application.is_on_memberslist).toEqual(false);
 
             const res = await request({
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList(
-                    {
-                        members: [generator.generateMembersListMember({ user_id: 100 })],
-                    },
-                    event,
-                ),
+                body: generator.generateMembersList({
+                    members: [generator.generateMembersListMember({ user_id: 100 })]
+                }, event)
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1067,35 +1017,27 @@ describe('Memberslist uploading', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
-            const application = await generator.createApplication(
-                {
-                    user_id: 100,
-                    first_name: 'testing',
-                    last_name: 'stuff',
-                    body_id: regularUser.bodies[0].id,
-                },
-                event,
-            );
+            const application = await generator.createApplication({
+                user_id: 100,
+                first_name: 'testing',
+                last_name: 'stuff',
+                body_id: regularUser.bodies[0].id
+            }, event);
             expect(application.is_on_memberslist).toEqual(false);
 
             const res = await request({
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList(
-                    {
-                        members: [
-                            generator.generateMembersListMember({
-                                user_id: null,
-                                first_name: 'testing',
-                                last_name: 'stuff',
-                            }),
-                        ],
-                    },
-                    event,
-                ),
+                body: generator.generateMembersList({
+                    members: [generator.generateMembersListMember({
+                        user_id: null,
+                        first_name: 'testing',
+                        last_name: 'stuff'
+                    })]
+                }, event)
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1110,48 +1052,35 @@ describe('Memberslist uploading', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
-            await generator.createMembersList(
-                {
-                    body_id: regularUser.bodies[0].id,
-                    members: [
-                        generator.generateMembersListMember({
-                            user_id: 100,
-                            first_name: 'testing',
-                            last_name: 'stuff',
-                        }),
-                    ],
-                },
-                event,
-            );
-            const application = await generator.createApplication(
-                {
+            await generator.createMembersList({
+                body_id: regularUser.bodies[0].id,
+                members: [generator.generateMembersListMember({
                     user_id: 100,
                     first_name: 'testing',
-                    last_name: 'stuff',
-                    body_id: regularUser.bodies[0].id,
-                },
-                event,
-            );
+                    last_name: 'stuff'
+                })]
+            }, event);
+            const application = await generator.createApplication({
+                user_id: 100,
+                first_name: 'testing',
+                last_name: 'stuff',
+                body_id: regularUser.bodies[0].id
+            }, event);
             expect(application.is_on_memberslist).toEqual(true);
 
             const res = await request({
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList(
-                    {
-                        members: [
-                            generator.generateMembersListMember({
-                                user_id: 200,
-                                first_name: 'another',
-                                last_name: 'name',
-                            }),
-                        ],
-                    },
-                    event,
-                ),
+                body: generator.generateMembersList({
+                    members: [generator.generateMembersListMember({
+                        user_id: 200,
+                        first_name: 'another',
+                        last_name: 'name'
+                    })]
+                }, event)
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1168,13 +1097,13 @@ describe('Memberslist uploading', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
             const res = await request({
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList({ currency: 'HU' }, event),
+                body: generator.generateMembersList({ currency: 'HU' }, event)
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1189,7 +1118,7 @@ describe('Memberslist uploading', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
 
             // EU is BE in the conversion rate API.
@@ -1197,7 +1126,7 @@ describe('Memberslist uploading', () => {
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList({ currency: 'EU' }, event),
+                body: generator.generateMembersList({ currency: 'EU' }, event)
             });
 
             expect(res.statusCode).toEqual(200);
@@ -1212,7 +1141,7 @@ describe('Memberslist uploading', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
 
             // EU is BE in the conversion rate API.
@@ -1220,7 +1149,7 @@ describe('Memberslist uploading', () => {
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList({ currency: 'TEST' }, event),
+                body: generator.generateMembersList({ currency: 'TEST' }, event)
             });
 
             expect(res.statusCode).toEqual(422);
@@ -1234,18 +1163,15 @@ describe('Memberslist uploading', () => {
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
-            await generator.createMembersList(
-                { body_id: regularUser.bodies[0].id, currency: 'EU' },
-                event,
-            );
+            await generator.createMembersList({ body_id: regularUser.bodies[0].id, currency: 'EU' }, event);
 
             const res = await request({
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList({ currency: 'TEST' }, event),
+                body: generator.generateMembersList({ currency: 'TEST' }, event)
             });
 
             expect(res.statusCode).toEqual(422);
@@ -1255,13 +1181,13 @@ describe('Memberslist uploading', () => {
             expect(memberslistFromDb.currency).toEqual('EU');
         });
 
-        test("should return 503 on conversion rate API's net error", async () => {
+        test('should return 503 on conversion rate API\'s net error', async () => {
             mock.mockAll({ conversion: { netError: true } });
 
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
 
             // EU is BE in the conversion rate API.
@@ -1269,7 +1195,7 @@ describe('Memberslist uploading', () => {
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList({ currency: 'HU' }, event),
+                body: generator.generateMembersList({ currency: 'HU' }, event)
             });
 
             expect(res.statusCode).toEqual(503);
@@ -1278,13 +1204,13 @@ describe('Memberslist uploading', () => {
             expect(res.body).toHaveProperty('message');
         });
 
-        test("should return 503 on conversion rate API's bad response", async () => {
+        test('should return 503 on conversion rate API\'s bad response', async () => {
             mock.mockAll({ conversion: { badResponse: true } });
 
             const event = await generator.createEvent({
                 type: 'agora',
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
 
             // EU is BE in the conversion rate API.
@@ -1292,7 +1218,7 @@ describe('Memberslist uploading', () => {
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: generator.generateMembersList({ currency: 'HU' }, event),
+                body: generator.generateMembersList({ currency: 'HU' }, event)
             });
 
             expect(res.statusCode).toEqual(503);
@@ -1306,12 +1232,9 @@ describe('Memberslist uploading', () => {
         const event = await generator.createEvent({
             type: 'agora',
             application_period_starts: moment().subtract(1, 'week').toDate(),
-            application_period_ends: moment().add(1, 'week').toDate(),
+            application_period_ends: moment().add(1, 'week').toDate()
         });
-        const application = await generator.createApplication(
-            { user_id: 7, body_id: regularUser.bodies[0].id },
-            event,
-        );
+        const application = await generator.createApplication({ user_id: 7, body_id: regularUser.bodies[0].id }, event);
 
         const res = await request({
             path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
@@ -1321,21 +1244,21 @@ describe('Memberslist uploading', () => {
                 currency: 'EU',
                 members: [
                     { first_name: ' Anna ', last_name: ' Member ', user_id: '7', fee: '0' },
-                    { first_name: 'Bob', last_name: 'Member', fee: '20.5' },
-                ],
-            },
+                    { first_name: 'Bob', last_name: 'Member', fee: '20.5' }
+                ]
+            }
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.members).toMatchObject([
             { first_name: 'Anna', last_name: 'Member', user_id: 7, fee: 0 },
-            { first_name: 'Bob', last_name: 'Member', fee: 20.5 },
+            { first_name: 'Bob', last_name: 'Member', fee: 20.5 }
         ]);
 
         const memberslistFromDb = await MembersList.findOne({ where: { event_id: event.id } });
         expect(memberslistFromDb.getDataValue('members')).toEqual([
             { first_name: 'Anna', last_name: 'Member', user_id: 7, fee: 0 },
-            { first_name: 'Bob', last_name: 'Member', fee: 20.5 },
+            { first_name: 'Bob', last_name: 'Member', fee: 20.5 }
         ]);
 
         // The member with that user ID is on the list.
@@ -1364,24 +1287,21 @@ describe('Memberslist uploading', () => {
         // The board of the local: the default mocks make the caller a board member of their first body.
         // The manager holds global:manage_memberslist:agora and is on no board.
         const callers = {
-            board: {
-                name: 'the board of the local',
-                mocks: (permissions) => ({ mainPermissions: { permissions } }),
-            },
+            board: { name: 'the board of the local', mocks: (permissions) => ({ mainPermissions: { permissions } }) },
             manager: {
                 name: 'a holder of ' + MANAGE,
                 mocks: (permissions) => ({
                     mainPermissions: { permissions: [MANAGE, ...permissions] },
-                    memberslistPermissions: { noPermissions: true },
-                }),
+                    memberslistPermissions: { noPermissions: true }
+                })
             },
             member: {
                 name: 'a member',
                 mocks: (permissions) => ({
                     mainPermissions: { permissions },
-                    memberslistPermissions: { noPermissions: true },
-                }),
-            },
+                    memberslistPermissions: { noPermissions: true }
+                })
+            }
         };
 
         // A row of the tables below: who, with which extra permissions, when, and the answer.
@@ -1390,34 +1310,30 @@ describe('Memberslist uploading', () => {
             verb === 'accepts' ? 200 : 403,
             caller,
             permissions,
-            date,
+            date
         ];
 
-        const createAgora = () =>
-            generator.createEvent({
-                type: 'agora',
-                application_period_starts: PERIOD_STARTS,
-                application_period_ends: new Date('2031-06-10T10:00:00.000Z'),
-                board_approve_deadline: new Date('2031-06-15T10:00:00.000Z'),
-                participants_list_publish_deadline: new Date('2031-06-20T10:00:00.000Z'),
-                memberslist_submission_deadline: SUBMISSION_DEADLINE,
-                starts: EVENT_STARTS,
-                ends: new Date('2031-07-25T10:00:00.000Z'),
-            });
+        const createAgora = () => generator.createEvent({
+            type: 'agora',
+            application_period_starts: PERIOD_STARTS,
+            application_period_ends: new Date('2031-06-10T10:00:00.000Z'),
+            board_approve_deadline: new Date('2031-06-15T10:00:00.000Z'),
+            participants_list_publish_deadline: new Date('2031-06-20T10:00:00.000Z'),
+            memberslist_submission_deadline: SUBMISSION_DEADLINE,
+            starts: EVENT_STARTS,
+            ends: new Date('2031-07-25T10:00:00.000Z')
+        });
 
-        const upload = (event, toBodyId = bodyId) =>
-            request({
-                path: '/events/' + event.id + '/memberslists/' + toBodyId,
-                method: 'POST',
-                headers: { 'X-Auth-Token': 'blablabla' },
-                body: { currency: 'EU', members: sentMembers },
-            });
+        const upload = (event, toBodyId = bodyId) => request({
+            path: '/events/' + event.id + '/memberslists/' + toBodyId,
+            method: 'POST',
+            headers: { 'X-Auth-Token': 'blablabla' },
+            body: { currency: 'EU', members: sentMembers }
+        });
 
         const membersInDb = async () => {
             const memberslists = await MembersList.findAll({ where: {} });
-            return memberslists.map((memberslist) =>
-                memberslist.members.map((member) => member.first_name),
-            );
+            return memberslists.map((memberslist) => memberslist.members.map((member) => member.first_name));
         };
 
         afterEach(() => {
@@ -1432,85 +1348,19 @@ describe('Memberslist uploading', () => {
 
         describe('of a first members list', () => {
             test.each([
-                row(
-                    'refuses',
-                    'board',
-                    [],
-                    '1 ms before the application period starts',
-                    ms(PERIOD_STARTS, -1),
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [],
-                    'exactly when the application period starts (inclusive)',
-                    PERIOD_STARTS,
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [],
-                    'exactly at the submission deadline (inclusive)',
-                    SUBMISSION_DEADLINE,
-                ),
-                row(
-                    'refuses',
-                    'board',
-                    [],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'refuses',
-                    'board',
-                    [BETWEEN],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
+                row('refuses', 'board', [], '1 ms before the application period starts', ms(PERIOD_STARTS, -1)),
+                row('accepts', 'board', [], 'exactly when the application period starts (inclusive)', PERIOD_STARTS),
+                row('accepts', 'board', [], 'exactly at the submission deadline (inclusive)', SUBMISSION_DEADLINE),
+                row('refuses', 'board', [], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('refuses', 'board', [BETWEEN], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
                 // The late permission is a global one: in another scope it counts nothing.
-                row(
-                    'refuses',
-                    'board',
-                    [LATE_LOCAL],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [LATE_GLOBAL],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [LATE_GLOBAL],
-                    'after the event started',
-                    ms(EVENT_STARTS, 1),
-                ),
-                row(
-                    'refuses',
-                    'member',
-                    [LATE_GLOBAL],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'accepts',
-                    'manager',
-                    [],
-                    '1 ms before the application period starts',
-                    ms(PERIOD_STARTS, -1),
-                ),
-                row(
-                    'accepts',
-                    'manager',
-                    [],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row('accepts', 'manager', [], '1 ms after the edit deadline', ms(EDIT_DEADLINE, 1)),
+                row('refuses', 'board', [LATE_LOCAL], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('accepts', 'board', [LATE_GLOBAL], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('accepts', 'board', [LATE_GLOBAL], 'after the event started', ms(EVENT_STARTS, 1)),
+                row('refuses', 'member', [LATE_GLOBAL], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('accepts', 'manager', [], '1 ms before the application period starts', ms(PERIOD_STARTS, -1)),
+                row('accepts', 'manager', [], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('accepts', 'manager', [], '1 ms after the edit deadline', ms(EDIT_DEADLINE, 1))
             ])('%s', async (name, status, caller, permissions, date) => {
                 mock.mockAll(callers[caller].mocks(permissions));
                 const event = await createAgora();
@@ -1522,10 +1372,7 @@ describe('Memberslist uploading', () => {
                 if (status === 200) {
                     expect(await membersInDb()).toEqual([['sent']]);
                 } else {
-                    expect(res.body).toEqual({
-                        success: false,
-                        message: 'You are not allowed to upload memberslist.',
-                    });
+                    expect(res.body).toEqual({ success: false, message: 'You are not allowed to upload memberslist.' });
                     expect(await membersInDb()).toEqual([]);
                 }
             });
@@ -1533,148 +1380,37 @@ describe('Memberslist uploading', () => {
 
         describe('of an edit of a members list', () => {
             test.each([
-                row(
-                    'refuses',
-                    'board',
-                    [],
-                    '1 ms before the application period starts',
-                    ms(PERIOD_STARTS, -1),
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [],
-                    'exactly when the application period starts (inclusive)',
-                    PERIOD_STARTS,
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [],
-                    'exactly at the submission deadline (inclusive)',
-                    SUBMISSION_DEADLINE,
-                ),
-                row(
-                    'refuses',
-                    'board',
-                    [],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [BETWEEN],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
+                row('refuses', 'board', [], '1 ms before the application period starts', ms(PERIOD_STARTS, -1)),
+                row('accepts', 'board', [], 'exactly when the application period starts (inclusive)', PERIOD_STARTS),
+                row('accepts', 'board', [], 'exactly at the submission deadline (inclusive)', SUBMISSION_DEADLINE),
+                row('refuses', 'board', [], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('accepts', 'board', [BETWEEN], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
                 row('refuses', 'board', [], 'exactly at the edit deadline', EDIT_DEADLINE),
-                row(
-                    'accepts',
-                    'board',
-                    [BETWEEN],
-                    'exactly at the edit deadline (inclusive)',
-                    EDIT_DEADLINE,
-                ),
-                row(
-                    'refuses',
-                    'board',
-                    [BETWEEN],
-                    '1 ms after the edit deadline',
-                    ms(EDIT_DEADLINE, 1),
-                ),
+                row('accepts', 'board', [BETWEEN], 'exactly at the edit deadline (inclusive)', EDIT_DEADLINE),
+                row('refuses', 'board', [BETWEEN], '1 ms after the edit deadline', ms(EDIT_DEADLINE, 1)),
                 // The late permission is a global one: in another scope it counts nothing.
-                row(
-                    'refuses',
-                    'board',
-                    [LATE_LOCAL],
-                    '1 ms after the edit deadline',
-                    ms(EDIT_DEADLINE, 1),
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [LATE_GLOBAL],
-                    '1 ms after the edit deadline',
-                    ms(EDIT_DEADLINE, 1),
-                ),
+                row('refuses', 'board', [LATE_LOCAL], '1 ms after the edit deadline', ms(EDIT_DEADLINE, 1)),
+                row('accepts', 'board', [LATE_GLOBAL], '1 ms after the edit deadline', ms(EDIT_DEADLINE, 1)),
                 // BUG: the late permission lets a board edit after the edit deadline, but not in the days before it:
                 // between the deadlines it still needs the permission for that period. Expected: accepted.
-                row(
-                    'refuses',
-                    'board',
-                    [LATE_GLOBAL],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'refuses',
-                    'board',
-                    [LATE_GLOBAL],
-                    'exactly at the edit deadline',
-                    EDIT_DEADLINE,
-                ),
-                row(
-                    'accepts',
-                    'board',
-                    [LATE_GLOBAL, BETWEEN],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'refuses',
-                    'member',
-                    [BETWEEN],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'accepts',
-                    'manager',
-                    [],
-                    '1 ms before the application period starts',
-                    ms(PERIOD_STARTS, -1),
-                ),
-                row(
-                    'accepts',
-                    'manager',
-                    [],
-                    'exactly at the submission deadline (inclusive)',
-                    SUBMISSION_DEADLINE,
-                ),
-                row(
-                    'refuses',
-                    'manager',
-                    [],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
-                row(
-                    'accepts',
-                    'manager',
-                    [BETWEEN],
-                    '1 ms after the submission deadline',
-                    ms(SUBMISSION_DEADLINE, 1),
-                ),
+                row('refuses', 'board', [LATE_GLOBAL], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('refuses', 'board', [LATE_GLOBAL], 'exactly at the edit deadline', EDIT_DEADLINE),
+                row('accepts', 'board', [LATE_GLOBAL, BETWEEN], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('refuses', 'member', [BETWEEN], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('accepts', 'manager', [], '1 ms before the application period starts', ms(PERIOD_STARTS, -1)),
+                row('accepts', 'manager', [], 'exactly at the submission deadline (inclusive)', SUBMISSION_DEADLINE),
+                row('refuses', 'manager', [], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
+                row('accepts', 'manager', [BETWEEN], '1 ms after the submission deadline', ms(SUBMISSION_DEADLINE, 1)),
                 row('refuses', 'manager', [], 'exactly at the edit deadline', EDIT_DEADLINE),
-                row(
-                    'accepts',
-                    'manager',
-                    [BETWEEN],
-                    'exactly at the edit deadline (inclusive)',
-                    EDIT_DEADLINE,
-                ),
+                row('accepts', 'manager', [BETWEEN], 'exactly at the edit deadline (inclusive)', EDIT_DEADLINE),
                 // BUG: a manager needs the permission for the period between the deadlines, but nothing more
                 // than global:manage_memberslist once the edit deadline has passed. Expected: refused, or the
                 // manager is not bound by the period between the deadlines either.
-                row('accepts', 'manager', [], '1 ms after the edit deadline', ms(EDIT_DEADLINE, 1)),
+                row('accepts', 'manager', [], '1 ms after the edit deadline', ms(EDIT_DEADLINE, 1))
             ])('%s', async (name, status, caller, permissions, date) => {
                 mock.mockAll(callers[caller].mocks(permissions));
                 const event = await createAgora();
-                await generator.createMembersList(
-                    { body_id: bodyId, user_id: regularUser.id, members: storedMembers },
-                    event,
-                );
+                await generator.createMembersList({ body_id: bodyId, user_id: regularUser.id, members: storedMembers }, event);
 
                 tk.freeze(date);
                 const res = await upload(event);
@@ -1683,10 +1419,7 @@ describe('Memberslist uploading', () => {
                 if (status === 200) {
                     expect(await membersInDb()).toEqual([['sent']]);
                 } else {
-                    expect(res.body).toEqual({
-                        success: false,
-                        message: 'You are not allowed to edit memberslist.',
-                    });
+                    expect(res.body).toEqual({ success: false, message: 'You are not allowed to edit memberslist.' });
                     expect(await membersInDb()).toEqual([['stored']]);
                 }
             });
@@ -1699,57 +1432,34 @@ describe('Memberslist uploading', () => {
 
             test.each([
                 ['while the submission is open', [], PERIOD_STARTS],
-                [
-                    `with ${LATE_GLOBAL} after the submission deadline`,
-                    [LATE_GLOBAL],
-                    ms(SUBMISSION_DEADLINE, 1),
-                ],
-            ])(
-                'refuses a first members list from the board of another local %s',
-                async (_, permissions, date) => {
-                    mock.mockAll(callers.board.mocks(permissions));
-                    const event = await createAgora();
+                [`with ${LATE_GLOBAL} after the submission deadline`, [LATE_GLOBAL], ms(SUBMISSION_DEADLINE, 1)]
+            ])('refuses a first members list from the board of another local %s', async (_, permissions, date) => {
+                mock.mockAll(callers.board.mocks(permissions));
+                const event = await createAgora();
 
-                    tk.freeze(date);
-                    const res = await upload(event, OTHER_BODY_ID);
+                tk.freeze(date);
+                const res = await upload(event, OTHER_BODY_ID);
 
-                    expect(res.statusCode).toEqual(403);
-                    expect(res.body).toEqual({
-                        success: false,
-                        message: 'You are not allowed to upload memberslist.',
-                    });
-                    expect(await membersInDb()).toEqual([]);
-                },
-            );
+                expect(res.statusCode).toEqual(403);
+                expect(res.body).toEqual({ success: false, message: 'You are not allowed to upload memberslist.' });
+                expect(await membersInDb()).toEqual([]);
+            });
 
             test.each([
                 ['while the submission is open', [], PERIOD_STARTS],
-                [
-                    `with ${LATE_GLOBAL} after the edit deadline`,
-                    [LATE_GLOBAL],
-                    ms(EDIT_DEADLINE, 1),
-                ],
-            ])(
-                'refuses an edit from the board of another local %s',
-                async (_, permissions, date) => {
-                    mock.mockAll(callers.board.mocks(permissions));
-                    const event = await createAgora();
-                    await generator.createMembersList(
-                        { body_id: OTHER_BODY_ID, members: storedMembers },
-                        event,
-                    );
+                [`with ${LATE_GLOBAL} after the edit deadline`, [LATE_GLOBAL], ms(EDIT_DEADLINE, 1)]
+            ])('refuses an edit from the board of another local %s', async (_, permissions, date) => {
+                mock.mockAll(callers.board.mocks(permissions));
+                const event = await createAgora();
+                await generator.createMembersList({ body_id: OTHER_BODY_ID, members: storedMembers }, event);
 
-                    tk.freeze(date);
-                    const res = await upload(event, OTHER_BODY_ID);
+                tk.freeze(date);
+                const res = await upload(event, OTHER_BODY_ID);
 
-                    expect(res.statusCode).toEqual(403);
-                    expect(res.body).toEqual({
-                        success: false,
-                        message: 'You are not allowed to edit memberslist.',
-                    });
-                    expect(await membersInDb()).toEqual([['stored']]);
-                },
-            );
+                expect(res.statusCode).toEqual(403);
+                expect(res.body).toEqual({ success: false, message: 'You are not allowed to edit memberslist.' });
+                expect(await membersInDb()).toEqual([['stored']]);
+            });
         });
     });
 
@@ -1757,44 +1467,29 @@ describe('Memberslist uploading', () => {
         test.each([
             ['nothing', {}],
             ['only the currency', { currency: 'EU' }],
-            [
-                'only the members',
-                { members: [{ first_name: 'Edited', last_name: 'Member', fee: 7, user_id: 1 }] },
-            ],
+            ['only the members', { members: [{ first_name: 'Edited', last_name: 'Member', fee: 7, user_id: 1 }] }]
         ])('with %s changes what it is sent and keeps the rest', async (description, body) => {
             const event = await generator.createEvent({ type: 'agora' });
-            const stored = await generator.createMembersList(
-                { body_id: regularUser.bodies[0].id, currency: 'EU' },
-                event,
-            );
+            const stored = await generator.createMembersList({ body_id: regularUser.bodies[0].id, currency: 'EU' }, event);
 
             const res = await request({
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body,
+                body
             });
 
             expect(res.statusCode).toEqual(200);
             const list = await MembersList.findByPk(stored.id);
             expect(list.currency).toEqual(body.currency || stored.currency);
             // The service adds the fee to AEGEE-Europe of each member.
-            const sent = (members) =>
-                members.map(({ first_name: first, last_name: last, fee }) => ({
-                    first,
-                    last,
-                    fee,
-                }));
+            const sent = (members) => members.map(({ first_name: first, last_name: last, fee }) => ({ first, last, fee }));
             expect(sent(list.members)).toEqual(sent(body.members || stored.members));
         });
 
         test.each([
             ['without members', { currency: 'EU' }, 'members'],
-            [
-                'without a currency',
-                { members: [{ first_name: 'A', last_name: 'Member', fee: 7, user_id: 1 }] },
-                'currency',
-            ],
+            ['without a currency', { members: [{ first_name: 'A', last_name: 'Member', fee: 7, user_id: 1 }] }, 'currency']
         ])('a first members list %s answers 422', async (description, body, field) => {
             const event = await generator.createEvent({ type: 'agora' });
 
@@ -1802,7 +1497,7 @@ describe('Memberslist uploading', () => {
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body,
+                body
             });
 
             expect(res.statusCode).toEqual(422);

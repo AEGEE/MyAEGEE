@@ -9,7 +9,7 @@ const config = require('../../config');
 const unauthorizedMocks = {
     core: { unauthorized: true },
     mainPermissions: { unauthorized: true },
-    approvePermissions: { unauthorized: true },
+    approvePermissions: { unauthorized: true }
 };
 
 // The organizer (user #1) without any global permissions.
@@ -19,10 +19,7 @@ const organizerMocks = { mainPermissions: { noPermissions: true } };
 const strangerMocks = { core: { notSuperadmin: true }, mainPermissions: { noPermissions: true } };
 
 // User #5, not an organizer, who can approve regular events.
-const approverMocks = {
-    core: { notSuperadmin: true },
-    mainPermissions: { permissions: ['global:approve_summeruniversity:regular'] },
-};
+const approverMocks = { core: { notSuperadmin: true }, mainPermissions: { permissions: ['global:approve_summeruniversity:regular'] } };
 
 describe('Events status, publication, periods and deletion', () => {
     let mails;
@@ -48,21 +45,17 @@ describe('Events status, publication, periods and deletion', () => {
         mails = mock.captureMails(mock.mockAll(options).omsMailerStub);
     };
 
-    const put = (event, subpath, body) =>
-        request({
-            path: '/single/' + event.id + subpath,
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'foobar' },
-            body,
-        });
+    const put = (event, subpath, body) => request({
+        path: '/single/' + event.id + subpath,
+        method: 'PUT',
+        headers: { 'X-Auth-Token': 'foobar' },
+        body
+    });
 
     describe('PUT /single/:id/status', () => {
         test('should return 401 if the user is not authenticated', async () => {
             mock.mockAll(unauthorizedMocks);
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first approval' });
 
@@ -70,22 +63,14 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should return 404 if the event does not exist', async () => {
-            const res = await request({
-                path: '/single/1337/status',
-                method: 'PUT',
-                headers: { 'X-Auth-Token': 'foobar' },
-                body: { status: 'first approval' },
-            });
+            const res = await request({ path: '/single/1337/status', method: 'PUT', headers: { 'X-Auth-Token': 'foobar' }, body: { status: 'first approval' } });
 
             expect(res.statusCode).toEqual(404);
         });
 
         test('should return 403 for a user who cannot change the status', async () => {
             mockAndCapture(strangerMocks);
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first approval' });
 
@@ -98,10 +83,7 @@ describe('Events status, publication, periods and deletion', () => {
 
         test('should not allow an organizer to approve their own event', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first approval' });
 
@@ -110,10 +92,7 @@ describe('Events status, publication, periods and deletion', () => {
 
         test('should allow an approver to approve a first submission and notify the organizers', async () => {
             mockAndCapture(approverMocks);
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first approval' });
 
@@ -122,18 +101,13 @@ describe('Events status, publication, periods and deletion', () => {
             expect(res.body.message).toEqual('Successfully changed approval status');
             await event.reload();
             expect(event.status).toEqual('first approval');
-            expect(mails.map((mail) => mail.template)).toEqual([
-                'summeruniversity_status_changed.html',
-            ]);
+            expect(mails.map((mail) => mail.template)).toEqual(['summeruniversity_status_changed.html']);
             expect(mails[0].parameters.old_status).toEqual('first submission');
         });
 
         test('should allow an approver to reject a first submission back to first draft', async () => {
             mockAndCapture(approverMocks);
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first draft' });
 
@@ -153,7 +127,7 @@ describe('Events status, publication, periods and deletion', () => {
             expect(event.status).toEqual('first submission');
             expect(mails.map((mail) => mail.template)).toEqual([
                 'summeruniversity_status_changed.html',
-                'summeruniversity_submitted.html',
+                'summeruniversity_submitted.html'
             ]);
         });
 
@@ -162,7 +136,7 @@ describe('Events status, publication, periods and deletion', () => {
             ['second submission', 'second draft'],
             ['second approval', 'second submission'],
             ['first approval', 'first submission'],
-            ['first approval', 'second submission'],
+            ['first approval', 'second submission']
         ])('should allow an approver to move the event from %s to %s', async (from, to) => {
             mockAndCapture(approverMocks);
             const event = await generator.createEvent({ status: from, published: 'none' });
@@ -176,36 +150,26 @@ describe('Events status, publication, periods and deletion', () => {
 
         test.each([
             ['first approval', 'first submission', 'minimal'],
-            ['second approval', 'second submission', 'full'],
-        ])(
-            'should unpublish the event when an approver moves it back from %s to %s',
-            async (from, to, published) => {
-                mockAndCapture(approverMocks);
-                const event = await generator.createEvent({ status: from, published });
+            ['second approval', 'second submission', 'full']
+        ])('should unpublish the event when an approver moves it back from %s to %s', async (from, to, published) => {
+            mockAndCapture(approverMocks);
+            const event = await generator.createEvent({ status: from, published });
 
-                const res = await put(event, '/status', { status: to });
+            const res = await put(event, '/status', { status: to });
 
-                expect(res.statusCode).toEqual(200);
-                await event.reload();
-                expect(event.status).toEqual(to);
-                expect(event.published).toEqual('none');
+            expect(res.statusCode).toEqual(200);
+            await event.reload();
+            expect(event.status).toEqual(to);
+            expect(event.published).toEqual('none');
 
-                const list = await request({
-                    path: '/',
-                    method: 'GET',
-                    headers: { 'X-Auth-Token': 'foobar' },
-                });
-                expect(list.statusCode).toEqual(200);
-                expect(list.body.data.map((e) => e.id)).not.toContain(event.id);
-            },
-        );
+            const list = await request({ path: '/', method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
+            expect(list.statusCode).toEqual(200);
+            expect(list.body.data.map((e) => e.id)).not.toContain(event.id);
+        });
 
         test('should keep the publication when the event moves forward', async () => {
             mockAndCapture(approverMocks);
-            const event = await generator.createEvent({
-                status: 'first approval',
-                published: 'minimal',
-            });
+            const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
 
             const res = await put(event, '/status', { status: 'second submission' });
 
@@ -216,13 +180,8 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should allow an approver who organizes the event to approve it', async () => {
-            mockAndCapture({
-                mainPermissions: { permissions: ['global:approve_summeruniversity:regular'] },
-            });
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            mockAndCapture({ mainPermissions: { permissions: ['global:approve_summeruniversity:regular'] } });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first approval' });
 
@@ -244,13 +203,10 @@ describe('Events status, publication, periods and deletion', () => {
             ['an unknown status', { status: 'totally approved' }],
             ['an inherited property name', { status: 'constructor' }],
             ['a status that is not a string', { status: 42 }],
-            ['no status', {}],
+            ['no status', {}]
         ])('should return 422 for %s', async (name, body) => {
             mockAndCapture(approverMocks);
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', body);
 
@@ -263,10 +219,7 @@ describe('Events status, publication, periods and deletion', () => {
 
         test('should return 500 and roll back if the mailer fails', async () => {
             mockAndCapture({ ...approverMocks, mailer: { unsuccessfulResponse: true } });
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first approval' });
 
@@ -276,15 +229,8 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should return 403 for an approver of another type', async () => {
-            mockAndCapture({
-                core: { notSuperadmin: true },
-                mainPermissions: { permissions: ['global:approve_summeruniversity:pilot'] },
-            });
-            const event = await generator.createEvent({
-                type: 'regular',
-                status: 'first submission',
-                published: 'none',
-            });
+            mockAndCapture({ core: { notSuperadmin: true }, mainPermissions: { permissions: ['global:approve_summeruniversity:pilot'] } });
+            const event = await generator.createEvent({ type: 'regular', status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first approval' });
 
@@ -296,10 +242,7 @@ describe('Events status, publication, periods and deletion', () => {
 
         test('should not allow an organizer to reject their own first submission', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({
-                status: 'first submission',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first submission', published: 'none' });
 
             const res = await put(event, '/status', { status: 'first draft' });
 
@@ -310,10 +253,7 @@ describe('Events status, publication, periods and deletion', () => {
 
         test('should allow an organizer to submit a first approval for the second round and notify SUCT', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({
-                status: 'first approval',
-                published: 'minimal',
-            });
+            const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
 
             const res = await put(event, '/status', { status: 'second submission' });
 
@@ -323,16 +263,13 @@ describe('Events status, publication, periods and deletion', () => {
             expect(event.published).toEqual('minimal');
             expect(mails.map((mail) => mail.template)).toEqual([
                 'summeruniversity_status_changed.html',
-                'summeruniversity_submitted.html',
+                'summeruniversity_submitted.html'
             ]);
         });
 
         test('should allow an organizer to submit a second draft', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({
-                status: 'second draft',
-                published: 'minimal',
-            });
+            const event = await generator.createEvent({ status: 'second draft', published: 'minimal' });
 
             const res = await put(event, '/status', { status: 'second submission' });
 
@@ -385,10 +322,7 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should return 403 if the user can only manage other types', async () => {
-            mockAndCapture({
-                core: { notSuperadmin: true },
-                mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] },
-            });
+            mockAndCapture({ core: { notSuperadmin: true }, mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] } });
             const event = await generator.createEvent({ type: 'regular' });
 
             const res = await put(event, '/published', { published: 'none' });
@@ -405,25 +339,17 @@ describe('Events status, publication, periods and deletion', () => {
             expect(res.body.message).toEqual('The wanted event publication status is not valid.');
         });
 
-        test.each(['first draft', 'first submission'])(
-            'should not allow a minimal publication for %s',
-            async (status) => {
-                const event = await generator.createEvent({ status, published: 'none' });
+        test.each(['first draft', 'first submission'])('should not allow a minimal publication for %s', async (status) => {
+            const event = await generator.createEvent({ status, published: 'none' });
 
-                const res = await put(event, '/published', { published: 'minimal' });
+            const res = await put(event, '/published', { published: 'minimal' });
 
-                expect(res.statusCode).toEqual(403);
-                expect(res.body.message).toEqual(
-                    'This event status does not allow a minimal publication',
-                );
-            },
-        );
+            expect(res.statusCode).toEqual(403);
+            expect(res.body.message).toEqual('This event status does not allow a minimal publication');
+        });
 
         test('should not allow a full publication before second approval', async () => {
-            const event = await generator.createEvent({
-                status: 'second submission',
-                published: 'minimal',
-            });
+            const event = await generator.createEvent({ status: 'second submission', published: 'minimal' });
 
             const res = await put(event, '/published', { published: 'full' });
 
@@ -432,10 +358,7 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should allow a minimal publication after first approval', async () => {
-            const event = await generator.createEvent({
-                status: 'first approval',
-                published: 'none',
-            });
+            const event = await generator.createEvent({ status: 'first approval', published: 'none' });
 
             const res = await put(event, '/published', { published: 'minimal' });
 
@@ -446,10 +369,7 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should allow a full publication in second approval', async () => {
-            const event = await generator.createEvent({
-                status: 'second approval',
-                published: 'minimal',
-            });
+            const event = await generator.createEvent({ status: 'second approval', published: 'minimal' });
 
             const res = await put(event, '/published', { published: 'full' });
 
@@ -459,10 +379,7 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should always allow unpublishing', async () => {
-            const event = await generator.createEvent({
-                status: 'first draft',
-                published: 'minimal',
-            });
+            const event = await generator.createEvent({ status: 'first draft', published: 'minimal' });
 
             const res = await put(event, '/published', { published: 'none' });
 
@@ -471,25 +388,18 @@ describe('Events status, publication, periods and deletion', () => {
             expect(event.published).toEqual('none');
         });
 
-        test.each(['second draft', 'second submission'])(
-            'should allow a minimal publication for %s',
-            async (status) => {
-                const event = await generator.createEvent({ status, published: 'none' });
+        test.each(['second draft', 'second submission'])('should allow a minimal publication for %s', async (status) => {
+            const event = await generator.createEvent({ status, published: 'none' });
 
-                const res = await put(event, '/published', { published: 'minimal' });
+            const res = await put(event, '/published', { published: 'minimal' });
 
-                expect(res.statusCode).toEqual(200);
-                await event.reload();
-                expect(event.published).toEqual('minimal');
-            },
-        );
+            expect(res.statusCode).toEqual(200);
+            await event.reload();
+            expect(event.published).toEqual('minimal');
+        });
 
         test('should allow publishing a deleted event (the deleted flag is not checked)', async () => {
-            const event = await generator.createEvent({
-                status: 'second approval',
-                published: 'none',
-                deleted: true,
-            });
+            const event = await generator.createEvent({ status: 'second approval', published: 'none', deleted: true });
 
             const res = await put(event, '/published', { published: 'full' });
 
@@ -514,28 +424,19 @@ describe('Events status, publication, periods and deletion', () => {
             mockAndCapture(organizerMocks);
             const event = await generator.createEvent();
 
-            const res = await put(event, '/application_period', {
-                application_ends: generator.daysFromNow(10),
-            });
+            const res = await put(event, '/application_period', { application_ends: generator.daysFromNow(10) });
 
             expect(res.statusCode).toEqual(403);
             expect(res.body.message).toEqual('You are not allowed to set the application period.');
         });
 
         test('should return 403 if the event is not fully published', async () => {
-            const event = await generator.createEvent({
-                status: 'first approval',
-                published: 'minimal',
-            });
+            const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
 
-            const res = await put(event, '/application_period', {
-                application_ends: generator.daysFromNow(10),
-            });
+            const res = await put(event, '/application_period', { application_ends: generator.daysFromNow(10) });
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual(
-                'This event status does not allow changing the application period',
-            );
+            expect(res.body.message).toEqual('This event status does not allow changing the application period');
         });
 
         test('should set the application period', async () => {
@@ -543,66 +444,43 @@ describe('Events status, publication, periods and deletion', () => {
             const applicationStarts = generator.daysFromNow(2);
             const applicationEnds = generator.daysFromNow(12);
 
-            const res = await put(event, '/application_period', {
-                application_starts: applicationStarts,
-                application_ends: applicationEnds,
-            });
+            const res = await put(event, '/application_period', { application_starts: applicationStarts, application_ends: applicationEnds });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.message).toEqual('Successfully changed application period');
-            expect(new Date(res.body.data.application_starts).toISOString()).toEqual(
-                applicationStarts.toISOString(),
-            );
-            expect(new Date(res.body.data.application_ends).toISOString()).toEqual(
-                applicationEnds.toISOString(),
-            );
+            expect(new Date(res.body.data.application_starts).toISOString()).toEqual(applicationStarts.toISOString());
+            expect(new Date(res.body.data.application_ends).toISOString()).toEqual(applicationEnds.toISOString());
             expect(res.body.data.application_status).toEqual('closed');
         });
 
         test('should default the application start to now', async () => {
-            const event = await generator.createEvent({
-                application_starts: generator.daysFromNow(5),
-                application_ends: generator.daysFromNow(10),
-            });
+            const event = await generator.createEvent({ application_starts: generator.daysFromNow(5), application_ends: generator.daysFromNow(10) });
             const before = Date.now();
 
-            const res = await put(event, '/application_period', {
-                application_ends: generator.daysFromNow(20),
-            });
+            const res = await put(event, '/application_period', { application_ends: generator.daysFromNow(20) });
 
             expect(res.statusCode).toEqual(200);
-            expect(new Date(res.body.data.application_starts).getTime()).toBeGreaterThanOrEqual(
-                before - 1000,
-            );
-            expect(new Date(res.body.data.application_starts).getTime()).toBeLessThanOrEqual(
-                Date.now() + 1000,
-            );
+            expect(new Date(res.body.data.application_starts).getTime()).toBeGreaterThanOrEqual(before - 1000);
+            expect(new Date(res.body.data.application_starts).getTime()).toBeLessThanOrEqual(Date.now() + 1000);
             expect(res.body.data.application_status).toEqual('open');
         });
 
         test('should return 422 if the application period ends after the event starts', async () => {
             const event = await generator.createEvent({ starts: generator.daysFromNow(60) });
 
-            const res = await put(event, '/application_period', {
-                application_ends: generator.daysFromNow(70),
-            });
+            const res = await put(event, '/application_period', { application_ends: generator.daysFromNow(70) });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.application_ends).toEqual([
-                'Application period cannot end before or at the same time the event starts.',
-            ]);
+            expect(res.body.errors.application_ends).toEqual(['Application period cannot end before or at the same time the event starts.']);
         });
 
         test.each([
             ['application_starts', 'Event application starts date should be valid.'],
-            ['application_ends', 'Event application end date should be valid.'],
+            ['application_ends', 'Event application end date should be valid.']
         ])('should return 422 if %s is not a date', async (field, message) => {
             const event = await generator.createEvent();
 
-            const res = await put(event, '/application_period', {
-                application_ends: generator.daysFromNow(10),
-                [field]: 'garbage',
-            });
+            const res = await put(event, '/application_period', { application_ends: generator.daysFromNow(10), [field]: 'garbage' });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.errors[field]).toEqual([message]);
@@ -611,10 +489,7 @@ describe('Events status, publication, periods and deletion', () => {
         test('should return 422 if the application period ends before it starts', async () => {
             const event = await generator.createEvent();
 
-            const res = await put(event, '/application_period', {
-                application_starts: generator.daysFromNow(10),
-                application_ends: generator.daysFromNow(5),
-            });
+            const res = await put(event, '/application_period', { application_starts: generator.daysFromNow(10), application_ends: generator.daysFromNow(5) });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body.errors).toHaveProperty('application_starts');
@@ -622,14 +497,9 @@ describe('Events status, publication, periods and deletion', () => {
 
         test('should keep the application end if only the start is given', async () => {
             const applicationEnds = generator.daysFromNow(30);
-            const event = await generator.createEvent({
-                application_starts: generator.daysFromNow(-1),
-                application_ends: applicationEnds,
-            });
+            const event = await generator.createEvent({ application_starts: generator.daysFromNow(-1), application_ends: applicationEnds });
 
-            const res = await put(event, '/application_period', {
-                application_starts: generator.daysFromNow(1),
-            });
+            const res = await put(event, '/application_period', { application_starts: generator.daysFromNow(1) });
 
             expect(res.statusCode).toEqual(200);
             await event.reload();
@@ -646,15 +516,10 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should return 403 if the user can only manage other types', async () => {
-            mockAndCapture({
-                core: { notSuperadmin: true },
-                mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] },
-            });
+            mockAndCapture({ core: { notSuperadmin: true }, mainPermissions: { permissions: ['global:manage_summeruniversity:pilot'] } });
             const event = await generator.createEvent({ type: 'regular' });
 
-            const res = await put(event, '/application_period', {
-                application_ends: generator.daysFromNow(10),
-            });
+            const res = await put(event, '/application_period', { application_ends: generator.daysFromNow(10) });
 
             expect(res.statusCode).toEqual(403);
         });
@@ -662,22 +527,15 @@ describe('Events status, publication, periods and deletion', () => {
         test('should not check the application period against the season', async () => {
             const event = await generator.createEvent({ season: 2026 });
             await Season.update(
-                {
-                    application_period_starts: generator.daysFromNow(-10),
-                    application_period_ends: generator.daysFromNow(1),
-                },
-                { where: { year: 2026 } },
+                { application_period_starts: generator.daysFromNow(-10), application_period_ends: generator.daysFromNow(1) },
+                { where: { year: 2026 } }
             );
 
-            const res = await put(event, '/application_period', {
-                application_ends: generator.daysFromNow(20),
-            });
+            const res = await put(event, '/application_period', { application_ends: generator.daysFromNow(20) });
 
             expect(res.statusCode).toEqual(200);
             await event.reload();
-            expect(event.application_ends.getTime()).toBeGreaterThan(
-                generator.daysFromNow(19).getTime(),
-            );
+            expect(event.application_ends.getTime()).toBeGreaterThan(generator.daysFromNow(19).getTime());
         });
     });
 
@@ -703,17 +561,12 @@ describe('Events status, publication, periods and deletion', () => {
 
         test('should return 403 if the event is not fully published', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({
-                status: 'first approval',
-                published: 'minimal',
-            });
+            const event = await generator.createEvent({ status: 'first approval', published: 'minimal' });
 
             const res = await put(event, '/open_call', { open_call: true });
 
             expect(res.statusCode).toEqual(403);
-            expect(res.body.message).toEqual(
-                'This event publication does not allow changing the open call period',
-            );
+            expect(res.body.message).toEqual('This event publication does not allow changing the open call period');
         });
 
         test('should allow an organizer to open the call', async () => {
@@ -731,11 +584,7 @@ describe('Events status, publication, periods and deletion', () => {
 
         test('should let an organizer change max_participants and open the call after second approval', async () => {
             mockAndCapture(organizerMocks);
-            const event = await generator.createEvent({
-                status: 'second approval',
-                published: 'full',
-                max_participants: 20,
-            });
+            const event = await generator.createEvent({ status: 'second approval', published: 'full', max_participants: 20 });
 
             const res = await put(event, '/open_call', { open_call: true, max_participants: 30 });
 
@@ -748,10 +597,7 @@ describe('Events status, publication, periods and deletion', () => {
         test('should only update open_call if max_participants is not given', async () => {
             const event = await generator.createEvent({ max_participants: 20 });
 
-            const res = await put(event, '/open_call', {
-                open_call: true,
-                name: 'Should be ignored',
-            });
+            const res = await put(event, '/open_call', { open_call: true, name: 'Should be ignored' });
 
             expect(res.statusCode).toEqual(200);
             await event.reload();
@@ -759,17 +605,10 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should update max_participants and recount the accepted participants', async () => {
-            const event = await generator.createEvent({
-                max_participants: 20,
-                accepted_participants: 0,
-            });
+            const event = await generator.createEvent({ max_participants: 20, accepted_participants: 0 });
             await generator.createApplication(event, { user_id: 10, status: 'accepted' });
             await generator.createApplication(event, { user_id: 11, status: 'accepted' });
-            await generator.createApplication(event, {
-                user_id: 12,
-                status: 'accepted',
-                cancelled: true,
-            });
+            await generator.createApplication(event, { user_id: 12, status: 'accepted', cancelled: true });
             await generator.createApplication(event, { user_id: 13, status: 'pending' });
 
             const res = await put(event, '/open_call', { open_call: true, max_participants: 30 });
@@ -789,9 +628,7 @@ describe('Events status, publication, periods and deletion', () => {
             const res = await put(event, '/open_call', { open_call: true, max_participants: 1 });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.open_call).toEqual([
-                'The open call needs a free spot: max_participants should be more than the 1 accepted participants.',
-            ]);
+            expect(res.body.errors.open_call).toEqual(['The open call needs a free spot: max_participants should be more than the 1 accepted participants.']);
             await event.reload();
             expect(event.max_participants).toEqual(5);
             expect(event.open_call).toEqual(false);
@@ -833,10 +670,7 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should keep the open call if there is no max_participants', async () => {
-            const event = await generator.createEvent({
-                max_participants: null,
-                accepted_participants: null,
-            });
+            const event = await generator.createEvent({ max_participants: null, accepted_participants: null });
 
             const res = await put(event, '/open_call', { open_call: true });
 
@@ -861,7 +695,7 @@ describe('Events status, publication, periods and deletion', () => {
             ['the number 1', 1],
             ['the text "false"', 'false'],
             ['the number 0', 0],
-            ['null', null],
+            ['null', null]
         ])('should return 422 and change nothing for open_call as %s', async (_name, value) => {
             const event = await generator.createEvent({ max_participants: 1, open_call: false });
             await generator.createApplication(event, { user_id: 10, status: 'accepted' });
@@ -888,9 +722,7 @@ describe('Events status, publication, periods and deletion', () => {
                 const res = await put(event, '/open_call', { open_call: true });
 
                 expect(res.statusCode).toEqual(503);
-                expect(res.body.message).toEqual(
-                    'Another change to this event is in progress. Please try again.',
-                );
+                expect(res.body.message).toEqual('Another change to this event is in progress. Please try again.');
             } finally {
                 await t.rollback();
                 config.lock_timeout = lockTimeout;
@@ -906,9 +738,7 @@ describe('Events status, publication, periods and deletion', () => {
             const res = await put(event, '/open_call', { open_call: true, max_participants: -1 });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.max_participants).toEqual([
-                'Max amount of participants cannot be negative',
-            ]);
+            expect(res.body.errors.max_participants).toEqual(['Max amount of participants cannot be negative']);
             await event.reload();
             expect(event.max_participants).toEqual(20);
             expect(event.open_call).toEqual(false);
@@ -942,7 +772,7 @@ describe('Events status, publication, periods and deletion', () => {
                 starts: generator.daysFromNow(-2),
                 ends: generator.daysFromNow(5),
                 application_starts: generator.daysFromNow(-20),
-                application_ends: generator.daysFromNow(-10),
+                application_ends: generator.daysFromNow(-10)
             });
 
             const res = await put(event, '/open_call', { open_call: true });
@@ -954,10 +784,7 @@ describe('Events status, publication, periods and deletion', () => {
         });
 
         test('should allow a manager who is not an organizer', async () => {
-            mockAndCapture({
-                core: { notSuperadmin: true },
-                mainPermissions: { permissions: ['global:manage_summeruniversity:regular'] },
-            });
+            mockAndCapture({ core: { notSuperadmin: true }, mainPermissions: { permissions: ['global:manage_summeruniversity:regular'] } });
             const event = await generator.createEvent();
 
             const res = await put(event, '/open_call', { open_call: true });
@@ -973,21 +800,13 @@ describe('Events status, publication, periods and deletion', () => {
             mock.mockAll(unauthorizedMocks);
             const event = await generator.createEvent();
 
-            const res = await request({
-                path: '/single/' + event.id,
-                method: 'DELETE',
-                headers: { 'X-Auth-Token': 'foobar' },
-            });
+            const res = await request({ path: '/single/' + event.id, method: 'DELETE', headers: { 'X-Auth-Token': 'foobar' } });
 
             expect(res.statusCode).toEqual(401);
         });
 
         test('should return 404 if the event does not exist', async () => {
-            const res = await request({
-                path: '/single/1337',
-                method: 'DELETE',
-                headers: { 'X-Auth-Token': 'foobar' },
-            });
+            const res = await request({ path: '/single/1337', method: 'DELETE', headers: { 'X-Auth-Token': 'foobar' } });
 
             expect(res.statusCode).toEqual(404);
         });
@@ -996,11 +815,7 @@ describe('Events status, publication, periods and deletion', () => {
             mockAndCapture(organizerMocks);
             const event = await generator.createEvent();
 
-            const res = await request({
-                path: '/single/' + event.id,
-                method: 'DELETE',
-                headers: { 'X-Auth-Token': 'foobar' },
-            });
+            const res = await request({ path: '/single/' + event.id, method: 'DELETE', headers: { 'X-Auth-Token': 'foobar' } });
 
             expect(res.statusCode).toEqual(403);
             expect(res.body.message).toEqual('You are not permitted to delete this event.');
@@ -1011,11 +826,7 @@ describe('Events status, publication, periods and deletion', () => {
         test('should soft-delete the event for a manager', async () => {
             const event = await generator.createEvent();
 
-            const res = await request({
-                path: '/single/' + event.id,
-                method: 'DELETE',
-                headers: { 'X-Auth-Token': 'foobar' },
-            });
+            const res = await request({ path: '/single/' + event.id, method: 'DELETE', headers: { 'X-Auth-Token': 'foobar' } });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.success).toEqual(true);
@@ -1025,11 +836,7 @@ describe('Events status, publication, periods and deletion', () => {
             expect(dbEvent).not.toEqual(null);
             expect(dbEvent.deleted).toEqual(true);
 
-            const listRes = await request({
-                path: '/',
-                method: 'GET',
-                headers: { 'X-Auth-Token': 'foobar' },
-            });
+            const listRes = await request({ path: '/', method: 'GET', headers: { 'X-Auth-Token': 'foobar' } });
             expect(listRes.body.data).toEqual([]);
         });
     });

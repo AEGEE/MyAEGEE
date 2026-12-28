@@ -21,16 +21,12 @@ describe('Circle membership details', () => {
 
         const circle = await generator.createCircle();
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'view_members',
-            object: 'circle',
-        });
+        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'circle' });
 
         const res = await request({
             path: '/circles/' + circle.id + '/members/2147483647',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -44,16 +40,12 @@ describe('Circle membership details', () => {
         const token = await generator.createAccessToken(user);
         const circle = await generator.createCircle();
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'view_members',
-            object: 'circle',
-        });
+        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'circle' });
 
         const res = await request({
             path: '/circles/' + circle.id + '/members/nan',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(400);
@@ -72,7 +64,7 @@ describe('Circle membership details', () => {
         const res = await request({
             path: '/circles/' + circle.id + '/members/' + membership.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -85,11 +77,7 @@ describe('Circle membership details', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'view_members',
-            object: 'circle',
-        });
+        await generator.createPermission({ scope: 'global', action: 'view_members', object: 'circle' });
 
         const circle = await generator.createCircle();
         const membership = await generator.createCircleMembership(circle, user);
@@ -97,7 +85,7 @@ describe('Circle membership details', () => {
         const res = await request({
             path: '/circles/' + circle.id + '/members/' + membership.id,
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);

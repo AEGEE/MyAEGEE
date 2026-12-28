@@ -1,4 +1,7 @@
-const { Gauge, register } = require('prom-client');
+const {
+    Gauge,
+    register
+} = require('prom-client');
 
 const { Board } = require('../models');
 const helpers = require('./helpers');
@@ -8,15 +11,17 @@ const gaugesList = {
     boardsTotal: new Gauge({
         name: 'network_boards_total',
         help: 'Total amount of boards',
-    }),
+    })
 };
 
 exports.getMetrics = async (req, res) => {
     const [boards] = await Promise.all([
         Board.findAll({
-            attributes: [[sequelize.fn('COUNT', 'id'), 'value']],
-            raw: true,
-        }),
+            attributes: [
+                [sequelize.fn('COUNT', 'id'), 'value']
+            ],
+            raw: true
+        })
     ]);
 
     // setting gauges with real data

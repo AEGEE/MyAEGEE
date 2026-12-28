@@ -19,27 +19,25 @@ exports.addEvent = async (req, res) => {
         const previousAgora = await Event.findOne({
             where: {
                 type: 'agora',
-                status: 'published',
+                status: 'published'
             },
-            order: [['starts', 'DESC']],
+            order: [['starts', 'DESC']]
         });
 
         if (previousAgora) req.body.previous_agora_id = previousAgora.id;
     }
 
-    if (
-        !req.body.application_status_revealed_at &&
-        req.body.participants_list_publish_deadline &&
-        moment(req.body.participants_list_publish_deadline).isValid() &&
-        moment().isSameOrAfter(moment(req.body.participants_list_publish_deadline))
-    ) {
+    if (!req.body.application_status_revealed_at
+        && req.body.participants_list_publish_deadline
+        && moment(req.body.participants_list_publish_deadline).isValid()
+        && moment().isSameOrAfter(moment(req.body.participants_list_publish_deadline))) {
         req.body.application_status_revealed_at = new Date();
     }
 
     const newEvent = await Event.create(req.body);
     return res.json({
         success: true,
-        data: newEvent,
+        data: newEvent
     });
 };
 
@@ -55,14 +53,13 @@ function parseDateFilter(value) {
     return moment(value.slice(0, 10), 'YYYY-MM-DD', true);
 }
 
-const invalidDateMessage = (field) =>
-    `The "${field}" date is invalid, it should be in the YYYY-MM-DD format.`;
+const invalidDateMessage = (field) => `The "${field}" date is invalid, it should be in the YYYY-MM-DD format.`;
 
 exports.listEvents = async (req, res) => {
     const query = {
         where: { status: 'published' },
         order: [['starts', 'DESC']],
-        include: [Image],
+        include: [Image]
     };
 
     // If search is set, searching for event by name or description case-insensitive.
@@ -70,7 +67,7 @@ exports.listEvents = async (req, res) => {
         const pattern = helpers.toLikePattern(req.query.search);
         query.where[Sequelize.Op.or] = [
             { name: { [Sequelize.Op.iLike]: pattern } },
-            { description: { [Sequelize.Op.iLike]: pattern } },
+            { description: { [Sequelize.Op.iLike]: pattern } }
         ];
     }
 
@@ -78,10 +75,7 @@ exports.listEvents = async (req, res) => {
     if (req.query.type) {
         const types = helpers.toList(req.query.type);
         if (!Array.isArray(types) || !types.every((type) => constants.EVENT_TYPES.includes(type))) {
-            return errors.makeBadRequestError(
-                res,
-                `The event type should be one of these: ${constants.EVENT_TYPES.join(', ')}.`,
-            );
+            return errors.makeBadRequestError(res, `The event type should be one of these: ${constants.EVENT_TYPES.join(', ')}.`);
         }
 
         query.where.type = { [Sequelize.Op.in]: types };
@@ -97,9 +91,7 @@ exports.listEvents = async (req, res) => {
             return errors.makeBadRequestError(res, invalidDateMessage('starts'));
         }
 
-        dateQuery.push({
-            starts: { [Sequelize.Op.gte]: notBeforeTheYear1(starts.startOf('day').toDate()) },
-        });
+        dateQuery.push({ starts: { [Sequelize.Op.gte]: notBeforeTheYear1(starts.startOf('day').toDate()) } });
     }
 
     if (req.query.ends) {
@@ -117,7 +109,7 @@ exports.listEvents = async (req, res) => {
 
     return res.json({
         success: true,
-        data: events,
+        data: events
     });
 };
 
@@ -125,7 +117,10 @@ exports.listMostRecentEvents = async (req, res) => {
     const queryObj = {
         where: { status: 'published' },
         group: 'body_id',
-        attributes: ['body_id', [Sequelize.fn('MAX', Sequelize.col('ends')), 'latest_event']],
+        attributes: [
+            'body_id',
+            [Sequelize.fn('MAX', Sequelize.col('ends')), 'latest_event']
+        ]
     };
 
     if (req.query.ends) {
@@ -134,16 +129,14 @@ exports.listMostRecentEvents = async (req, res) => {
             return errors.makeBadRequestError(res, invalidDateMessage('ends'));
         }
 
-        queryObj.where[Sequelize.Op.and] = {
-            ends: { [Sequelize.Op.lte]: ends.endOf('day').toDate() },
-        };
+        queryObj.where[Sequelize.Op.and] = { ends: { [Sequelize.Op.lte]: ends.endOf('day').toDate() } };
     }
 
     const events = await Event.findAll(queryObj);
 
     return res.json({
         success: true,
-        data: events,
+        data: events
     });
 };
 
@@ -154,7 +147,7 @@ exports.displayEvent = async (req, res) => {
 
     return res.json({
         success: true,
-        data: event,
+        data: event
     });
 };
 
@@ -166,24 +159,22 @@ exports.editEvent = async (req, res) => {
     // Only the fields of the event form are saved, anything else in the request is ignored.
     req.body = helpers.whitelistObject(req.body, constants.EVENT_FORM_FIELDS);
 
-    if (
-        !req.event.application_status_revealed_at &&
-        req.event.participants_list_publish_deadline &&
-        moment(req.event.participants_list_publish_deadline).isValid() &&
-        moment().isSameOrAfter(moment(req.event.participants_list_publish_deadline))
-    ) {
+    if (!req.event.application_status_revealed_at
+        && req.event.participants_list_publish_deadline
+        && moment(req.event.participants_list_publish_deadline).isValid()
+        && moment().isSameOrAfter(moment(req.event.participants_list_publish_deadline))) {
         req.body.application_status_revealed_at = new Date();
     }
 
     // returning: the answer has the values as they were stored, not as they were sent.
     const dbResult = await req.event.update(req.body, {
         returning: true,
-        fields: helpers.changedFields(req.event, req.body, constants.EVENT_DATE_FIELDS),
+        fields: helpers.changedFields(req.event, req.body, constants.EVENT_DATE_FIELDS)
     });
 
     return res.json({
         success: true,
-        data: dbResult,
+        data: dbResult
     });
 };
 
@@ -198,7 +189,7 @@ exports.updateEventImage = async (req, res) => {
         await Image.unscoped().destroy({
             where: { id: oldImageId },
             limit: 1,
-            individualHooks: true,
+            individualHooks: true
         });
     } else {
         await req.event.update({ image_id: req.image.id });
@@ -209,7 +200,7 @@ exports.updateEventImage = async (req, res) => {
 
     return res.json({
         success: true,
-        data: event,
+        data: event
     });
 };
 
@@ -219,10 +210,7 @@ exports.changeEventStatus = async (req, res) => {
     }
 
     if (!req.permissions.change_event_status) {
-        return errors.makeForbiddenError(
-            res,
-            'You are not allowed to change status for events of this type.',
-        );
+        return errors.makeForbiddenError(res, 'You are not allowed to change status for events of this type.');
     }
 
     // The publication date is the moment a draft became published.
@@ -235,14 +223,14 @@ exports.changeEventStatus = async (req, res) => {
 
     return res.json({
         success: true,
-        message: 'Event status was changed successfully.',
+        message: 'Event status was changed successfully.'
     });
 };
 
 exports.getApplicationAllFields = async (req, res) => {
     return res.json({
         success: true,
-        data: helpers.getApplicationFields(req.event),
+        data: helpers.getApplicationFields(req.event)
     });
 };
 
@@ -254,14 +242,14 @@ exports.getApplicationIncomingFields = async (req, res) => {
 
     return res.json({
         success: true,
-        data: incomingFields,
+        data: incomingFields
     });
 };
 
 exports.getCandidatesFields = async (req, res) => {
     return res.json({
         success: true,
-        data: constants.CANDIDATE_FIELDS,
+        data: constants.CANDIDATE_FIELDS
     });
 };
 
@@ -272,32 +260,25 @@ exports.listUserAppliedEvents = async (req, res) => {
             '$applications.user_id$': req.user.id,
             [Sequelize.Op.or]: [
                 { status: 'published' },
-                { type: { [Sequelize.Op.in]: helpers.getManagedEventTypes(req.corePermissions) } },
-            ],
+                { type: { [Sequelize.Op.in]: helpers.getManagedEventTypes(req.corePermissions) } }
+            ]
         },
         order: [['starts', 'ASC']],
         select: constants.EVENT_PUBLIC_FIELDS,
         subQuery: false,
-        include: [
-            {
-                model: Application,
-                attributes: ['user_id', 'cancelled', 'status'], // pass along user_id, as well as the status of the application
-                required: true,
-            },
-        ],
+        include: [{
+            model: Application,
+            attributes: ['user_id', 'cancelled', 'status'], // pass along user_id, as well as the status of the application
+            required: true
+        }]
     };
 
     const events = await Event.findAll(queryObj);
 
     for (const event of events) {
-        if (
-            helpers.shouldHideApplicationStatus(event, {
-                change_status: helpers.hasPermission(
-                    req.corePermissions,
-                    'global:manage_applications:' + event.type,
-                ),
-            })
-        ) {
+        if (helpers.shouldHideApplicationStatus(event, {
+            change_status: helpers.hasPermission(req.corePermissions, 'global:manage_applications:' + event.type)
+        })) {
             event.applications[0].status = 'pending';
         }
     }

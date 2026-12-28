@@ -23,10 +23,7 @@ function instrumentExpress(express) {
         while (Array.isArray(first) && first.length) [first] = first;
         const hasPath = typeof first !== 'function';
         const mountPath = hasPath ? args[0] : '/';
-        const handlers = args
-            .slice(hasPath ? 1 : 0)
-            .flat(Infinity)
-            .filter((a) => typeof a === 'function');
+        const handlers = args.slice(hasPath ? 1 : 0).flat(Infinity).filter((a) => typeof a === 'function');
         (this.recordedMounts = this.recordedMounts || []).push({ mountPath, handlers });
         return originalUse.apply(this, args);
     };
@@ -49,9 +46,7 @@ function join(prefix, suffix) {
 
 function toOpenApiPath(expressPath) {
     if (typeof expressPath !== 'string' || /[*?()[\]]|\{|\}/.test(expressPath)) {
-        throw new Error(
-            `Route ${String(expressPath)} uses Express pattern syntax; extend toOpenApiPath() in routes.js`,
-        );
+        throw new Error(`Route ${String(expressPath)} uses Express pattern syntax; extend toOpenApiPath() in routes.js`);
     }
     return expressPath.replace(/:(\w+)/g, '{$1}');
 }
@@ -59,32 +54,23 @@ function toOpenApiPath(expressPath) {
 // A sub-application: app.use(path, subApp) mounts a wrapper named mounted_app, and
 // router.use(subApp) mounts the application function itself.
 function isApplication(handler) {
-    return (
-        handler.name === 'mounted_app' ||
-        (typeof handler.handle === 'function' && typeof handler.set === 'function')
-    );
+    return handler.name === 'mounted_app' || (typeof handler.handle === 'function' && typeof handler.set === 'function');
 }
 
 function isRouter(handler) {
-    return (
-        Boolean(handler.recordedRoutes || handler.recordedMounts) || Array.isArray(handler.stack)
-    );
+    return Boolean(handler.recordedRoutes || handler.recordedMounts) || Array.isArray(handler.stack);
 }
 
 function collect(router, prefix, out) {
     for (const { routePath, route } of router.recordedRoutes || []) {
         if (typeof routePath !== 'string') {
-            throw new Error(
-                `A route under ${prefix || '/'} is registered with ${Array.isArray(routePath) ? 'an array of paths' : 'a regular expression'} ` +
-                    `(${String(routePath)}): routes.js cannot list it; register each path as a string`,
-            );
+            throw new Error(`A route under ${prefix || '/'} is registered with ${Array.isArray(routePath) ? 'an array of paths' : 'a regular expression'} `
+                + `(${String(routePath)}): routes.js cannot list it; register each path as a string`);
         }
         for (const [method, enabled] of Object.entries(route.methods)) {
             // route.all() sets _all; app.all() enables every method Node knows (acl, bind, ...).
             if (method === '_all' || !KNOWN_METHODS.has(method)) {
-                throw new Error(
-                    `all() on ${join(prefix, routePath)}: register each method explicitly`,
-                );
+                throw new Error(`all() on ${join(prefix, routePath)}: register each method explicitly`);
             }
             if (enabled && !IGNORED_METHODS.has(method)) {
                 out.add(`${method.toUpperCase()} ${toOpenApiPath(join(prefix, routePath))}`);
@@ -94,43 +80,28 @@ function collect(router, prefix, out) {
     const mounts = router.recordedMounts || [];
     // Prefixes at which a router is mounted: other handlers there are its middleware
     // (endpointsMetrics.recordMountPath, fetchers), which answer no request themselves.
-    const routerPrefixes = new Set(
-        mounts
-            .filter((m) => typeof m.mountPath === 'string' && m.handlers.some(isRouter))
-            .map((m) => join('/', m.mountPath)),
-    );
+    const routerPrefixes = new Set(mounts.filter((m) => typeof m.mountPath === 'string' && m.handlers.some(isRouter))
+        .map((m) => join('/', m.mountPath)));
     for (const { mountPath, handlers } of mounts) {
         if (typeof mountPath !== 'string') {
-            throw new Error(
-                `use() at ${prefix} with ${Array.isArray(mountPath) ? 'an array of paths' : `a ${typeof mountPath} path`} ` +
-                    `(${String(mountPath)}): routes.js cannot list its routes; mount each path with its own use() call`,
-            );
+            throw new Error(`use() at ${prefix} with ${Array.isArray(mountPath) ? 'an array of paths' : `a ${typeof mountPath} path`} `
+                + `(${String(mountPath)}): routes.js cannot list its routes; mount each path with its own use() call`);
         }
         const mountedAt = join(prefix, mountPath);
         for (const handler of handlers) {
             if (isApplication(handler)) {
-                throw new Error(
-                    `An Express application is mounted at ${mountedAt}: routes.js cannot list its routes; ` +
-                        'mount an express.Router() instead',
-                );
+                throw new Error(`An Express application is mounted at ${mountedAt}: routes.js cannot list its routes; `
+                    + 'mount an express.Router() instead');
             }
             if (handler.recordedRoutes || handler.recordedMounts) {
                 collect(handler, mountedAt, out);
             } else if (isRouter(handler) && handler.stack.length > 0) {
-                throw new Error(
-                    `A router mounted at ${mountedAt} was created before instrumentExpress(): load lib/server.js ` +
-                        'after instrumentExpress(express)',
-                );
-            } else if (
-                !isRouter(handler) &&
-                join('/', mountPath) !== '/' &&
-                !routerPrefixes.has(join('/', mountPath))
-            ) {
-                throw new Error(
-                    `${handler.name || 'An anonymous handler'} is mounted at ${mountedAt} without a router: ` +
-                        'it may answer requests that the route parity test cannot see. Register routes on an express.Router(), ' +
-                        'or mount the handler in the same place as the router it prepares',
-                );
+                throw new Error(`A router mounted at ${mountedAt} was created before instrumentExpress(): load lib/server.js `
+                    + 'after instrumentExpress(express)');
+            } else if (!isRouter(handler) && join('/', mountPath) !== '/' && !routerPrefixes.has(join('/', mountPath))) {
+                throw new Error(`${handler.name || 'An anonymous handler'} is mounted at ${mountedAt} without a router: `
+                    + 'it may answer requests that the route parity test cannot see. Register routes on an express.Router(), '
+                    + 'or mount the handler in the same place as the router it prepares');
             }
         }
     }
@@ -141,10 +112,8 @@ function collect(router, prefix, out) {
 function listExpressRoutes(app) {
     if (!app || !app.router) throw new Error('listExpressRoutes needs an Express 5 app');
     if (!app.router.recordedRoutes && !app.router.recordedMounts) {
-        throw new Error(
-            'No routes were recorded: load lib/server.js after instrumentExpress(express), ' +
-                'with the same express module the service uses',
-        );
+        throw new Error('No routes were recorded: load lib/server.js after instrumentExpress(express), '
+            + 'with the same express module the service uses');
     }
     return [...collect(app.router, '/', new Set())].sort();
 }
@@ -178,7 +147,7 @@ function listOperations(spec) {
                     operationId: op.operationId,
                     auth,
                     statuses: Object.keys(op.responses || {}),
-                    pathParams: (template.match(/\{\w+\}/g) || []).map((p) => p.slice(1, -1)),
+                    pathParams: (template.match(/\{\w+\}/g) || []).map((p) => p.slice(1, -1))
                 });
             }
         }
@@ -186,10 +155,4 @@ function listOperations(spec) {
     return out;
 }
 
-module.exports = {
-    instrumentExpress,
-    listExpressRoutes,
-    listSpecOperations,
-    listOperations,
-    toOpenApiPath,
-};
+module.exports = { instrumentExpress, listExpressRoutes, listSpecOperations, listOperations, toOpenApiPath };

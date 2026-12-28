@@ -376,7 +376,9 @@ export const test = base.extend<{ api: Api; otherAntenna: TestAntenna; contractC
     // A test that compares factories with real answers (support/contract.ts) has to compare
     // every field of them, or say why it can't: a field that was null or an empty list on one
     // side in every comparison of the test fails it here.
-    contractCheck: [async ({}, use, testInfo) => { // eslint-disable-line no-empty-pattern
+    contractCheck: [
+        // eslint-disable-next-line no-empty-pattern
+        async ({}, use, testInfo) => {
         startContractCheck();
         await use();
         if (testInfo.status === testInfo.expectedStatus) {

@@ -22,7 +22,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members/unconfirmed',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -35,18 +35,14 @@ describe('Users list', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'view_unconfirmed',
-            object: 'member',
-        });
+        await generator.createPermission({ scope: 'global', action: 'view_unconfirmed', object: 'member' });
 
         const otherUser = await generator.createUser({ mail_confirmed_at: null });
 
         const res = await request({
             path: '/members/unconfirmed',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -68,24 +64,20 @@ describe('Users list', () => {
         const res = await request({
             path: '/members/unconfirmed',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(403);
         expect(res.body).toEqual({
             success: false,
-            message: 'Permission global:view_unconfirmed:member is required, but not present.',
+            message: 'Permission global:view_unconfirmed:member is required, but not present.'
         });
     });
 
     test('should list the members who are not confirmed, and nobody else', async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({
-            scope: 'global',
-            action: 'view_unconfirmed',
-            object: 'member',
-        });
+        await generator.createPermission({ scope: 'global', action: 'view_unconfirmed', object: 'member' });
 
         await generator.createUser();
         const first = await generator.createUser({ mail_confirmed_at: null });
@@ -94,7 +86,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members/unconfirmed',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -110,26 +102,19 @@ describe('Users list', () => {
     test('should respect the query, the limit and the offset, and count all that match', async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({
-            scope: 'global',
-            action: 'view_unconfirmed',
-            object: 'member',
-        });
+        await generator.createPermission({ scope: 'global', action: 'view_unconfirmed', object: 'member' });
 
         await generator.createUser({ first_name: 'Zzzmatch' });
         await generator.createUser({ first_name: 'Other', mail_confirmed_at: null });
         await generator.createUser({ first_name: 'Zzzmatch', mail_confirmed_at: null });
-        const second = await generator.createUser({
-            last_name: 'Zzzmatch',
-            mail_confirmed_at: null,
-        });
+        const second = await generator.createUser({ last_name: 'Zzzmatch', mail_confirmed_at: null });
         await generator.createUser({ email: 'zzzmatch@example.com', mail_confirmed_at: null });
 
         const res = await request({
             path: '/members/unconfirmed',
             method: 'GET',
             query: { query: 'zzzmatch', limit: 1, offset: 1 },
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -140,11 +125,7 @@ describe('Users list', () => {
     test('should respect the sorting', async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({
-            scope: 'global',
-            action: 'view_unconfirmed',
-            object: 'member',
-        });
+        await generator.createPermission({ scope: 'global', action: 'view_unconfirmed', object: 'member' });
 
         const first = await generator.createUser({ first_name: 'Aaa', mail_confirmed_at: null });
         const second = await generator.createUser({ first_name: 'Bbb', mail_confirmed_at: null });
@@ -153,7 +134,7 @@ describe('Users list', () => {
             path: '/members/unconfirmed',
             method: 'GET',
             query: { sort: 'first_name', direction: 'desc' },
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -163,11 +144,7 @@ describe('Users list', () => {
     test('should not take "unconfirmed" for the username of a member', async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({
-            scope: 'global',
-            action: 'view_unconfirmed',
-            object: 'member',
-        });
+        await generator.createPermission({ scope: 'global', action: 'view_unconfirmed', object: 'member' });
         await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
 
         await generator.createUser({ username: 'unconfirmed' });
@@ -175,7 +152,7 @@ describe('Users list', () => {
         const res = await request({
             path: '/members/unconfirmed',
             method: 'GET',
-            headers: { 'X-Auth-Token': token.value },
+            headers: { 'X-Auth-Token': token.value }
         });
 
         expect(res.statusCode).toEqual(200);

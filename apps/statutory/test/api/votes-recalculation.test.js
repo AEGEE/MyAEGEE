@@ -13,24 +13,21 @@ describe('Votes per antenna/delegate recalculation', () => {
         await generator.clearAll();
 
         const event = await generator.createEvent({ type: 'epm', applications: [] });
-        await generator.createMembersList(
-            {
-                body_id: regularUser.bodies[0].id,
-                members: Array.from(
-                    { length: 175 }, // in theory, 5 votes
-                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
-                ),
-            },
-            event,
-        );
+        await generator.createMembersList({
+            body_id: regularUser.bodies[0].id,
+            members: Array.from(
+                { length: 175 }, // in theory, 5 votes
+                (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
+            )
+        }, event);
 
         await VotesPerAntenna.recalculateVotesForAntenna(regularUser.bodies[0].id, event);
 
         // There should be votes distributed to this delegate
         const votesInDb = await VotesPerAntenna.findAll({
             where: {
-                event_id: event.id,
-            },
+                event_id: event.id
+            }
         });
 
         expect(votesInDb.length).toEqual(0);
@@ -58,14 +55,14 @@ describe('Votes per antenna/delegate recalculation', () => {
                 type: 'agora',
                 applications: [],
                 application_period_starts: moment().subtract(1, 'week').toDate(),
-                application_period_ends: moment().add(1, 'week').toDate(),
+                application_period_ends: moment().add(1, 'week').toDate()
             });
             memberslist = generator.generateMembersList({
                 body_id: regularUser.bodies[0].id,
                 members: Array.from(
                     { length: 175 }, // in theory, 5 votes
-                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
-                ),
+                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
+                )
             });
 
             // to recalculate votes amount for antenna
@@ -73,7 +70,7 @@ describe('Votes per antenna/delegate recalculation', () => {
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: memberslist,
+                body: memberslist
             });
 
             if (res.statusCode !== 200) {
@@ -87,17 +84,14 @@ describe('Votes per antenna/delegate recalculation', () => {
         });
 
         test('should recalculate the votes when a person is marked as registered', async () => {
-            const application = await generator.createApplication(
-                {
-                    user_id: regularUser.id,
-                    participant_type: 'delegate',
-                    participant_order: 1,
-                    body_id: regularUser.bodies[0].id,
-                    cancelled: false,
-                    confirmed: true,
-                },
-                event,
-            );
+            const application = await generator.createApplication({
+                user_id: regularUser.id,
+                participant_type: 'delegate',
+                participant_order: 1,
+                body_id: regularUser.bodies[0].id,
+                cancelled: false,
+                confirmed: true
+            }, event);
             await VotesPerAntenna.recalculateVotesForDelegates(event, regularUser.bodies[0].id);
 
             // There should be votes distributed to this delegate
@@ -105,8 +99,8 @@ describe('Votes per antenna/delegate recalculation', () => {
                 where: {
                     event_id: event.id,
                     body_id: regularUser.bodies[0].id,
-                    user_id: regularUser.id,
-                },
+                    user_id: regularUser.id
+                }
             });
 
             expect(votesInDb.length).toEqual(1);
@@ -116,7 +110,7 @@ describe('Votes per antenna/delegate recalculation', () => {
                 path: '/events/' + event.id + '/applications/' + application.id + '/registered',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { registered: true },
+                body: { registered: true }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -128,26 +122,23 @@ describe('Votes per antenna/delegate recalculation', () => {
                 where: {
                     event_id: event.id,
                     body_id: regularUser.bodies[0].id,
-                    user_id: regularUser.id,
-                },
+                    user_id: regularUser.id
+                }
             });
 
             expect(votesInDbAfterUpdate.length).toEqual(2);
         });
 
         test('should recalculate the votes when a person is marked as departed', async () => {
-            const application = await generator.createApplication(
-                {
-                    user_id: regularUser.id,
-                    participant_type: 'delegate',
-                    participant_order: 1,
-                    body_id: regularUser.bodies[0].id,
-                    cancelled: false,
-                    confirmed: true,
-                    registered: true,
-                },
-                event,
-            );
+            const application = await generator.createApplication({
+                user_id: regularUser.id,
+                participant_type: 'delegate',
+                participant_order: 1,
+                body_id: regularUser.bodies[0].id,
+                cancelled: false,
+                confirmed: true,
+                registered: true
+            }, event);
             await VotesPerAntenna.recalculateVotesForDelegates(event, regularUser.bodies[0].id);
 
             // There should be votes distributed to this delegate
@@ -155,8 +146,8 @@ describe('Votes per antenna/delegate recalculation', () => {
                 where: {
                     event_id: event.id,
                     body_id: regularUser.bodies[0].id,
-                    user_id: regularUser.id,
-                },
+                    user_id: regularUser.id
+                }
             });
 
             expect(votesInDb.length).toEqual(2);
@@ -165,7 +156,7 @@ describe('Votes per antenna/delegate recalculation', () => {
                 path: '/events/' + event.id + '/applications/' + application.id + '/departed',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { departed: true },
+                body: { departed: true }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -177,25 +168,22 @@ describe('Votes per antenna/delegate recalculation', () => {
                 where: {
                     event_id: event.id,
                     body_id: regularUser.bodies[0].id,
-                    user_id: regularUser.id,
-                },
+                    user_id: regularUser.id
+                }
             });
 
             expect(votesInDbAfterUpdate.length).toEqual(1);
         });
 
         test('should recalculate the votes on memberslists upload', async () => {
-            await generator.createApplication(
-                {
-                    user_id: regularUser.id,
-                    participant_type: 'delegate',
-                    participant_order: 1,
-                    body_id: regularUser.bodies[0].id,
-                    cancelled: false,
-                    confirmed: true,
-                },
-                event,
-            );
+            await generator.createApplication({
+                user_id: regularUser.id,
+                participant_type: 'delegate',
+                participant_order: 1,
+                body_id: regularUser.bodies[0].id,
+                cancelled: false,
+                confirmed: true
+            }, event);
             await VotesPerAntenna.recalculateVotesForDelegates(event, regularUser.bodies[0].id);
 
             // There should be votes distributed to this delegate
@@ -203,8 +191,8 @@ describe('Votes per antenna/delegate recalculation', () => {
                 where: {
                     event_id: event.id,
                     body_id: regularUser.bodies[0].id,
-                    user_id: regularUser.id,
-                },
+                    user_id: regularUser.id
+                }
             });
 
             expect(votesInDb.length).toEqual(1);
@@ -214,8 +202,8 @@ describe('Votes per antenna/delegate recalculation', () => {
                 body_id: regularUser.bodies[0].id,
                 members: Array.from(
                     { length: 30 }, // in theory, 2 votes
-                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 }),
-                ),
+                    (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
+                )
             });
 
             // to recalculate votes amount for antenna
@@ -223,7 +211,7 @@ describe('Votes per antenna/delegate recalculation', () => {
                 path: '/events/' + event.id + '/memberslists/' + regularUser.bodies[0].id,
                 method: 'POST',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: memberslist,
+                body: memberslist
             });
 
             if (res.statusCode !== 200) {
@@ -239,8 +227,8 @@ describe('Votes per antenna/delegate recalculation', () => {
                 where: {
                     event_id: event.id,
                     body_id: regularUser.bodies[0].id,
-                    user_id: regularUser.id,
-                },
+                    user_id: regularUser.id
+                }
             });
 
             expect(votesInDbAfterUpdate.length).toEqual(1);
@@ -283,30 +271,25 @@ describe('Votes per antenna/delegate recalculation', () => {
             test(`should distribute votes between ${distribution.delegates} delegates and ${distribution.members} members as ${distribution.votes}`, async () => {
                 // Creating an event and a memberslist.
                 const event = await generator.createEvent({ type: 'agora', applications: [] });
-                await generator.createMembersList(
-                    {
-                        body_id: regularUser.bodies[0].id,
-                        members: Array.from({ length: distribution.members }, (value, index) =>
-                            generator.generateMembersListMember({ user_id: index + 1 }),
-                        ),
-                    },
-                    event,
-                );
+                await generator.createMembersList({
+                    body_id: regularUser.bodies[0].id,
+                    members: Array.from(
+                        { length: distribution.members },
+                        (value, index) => generator.generateMembersListMember({ user_id: index + 1 })
+                    )
+                }, event);
 
                 // Creating applications.
                 for (let index = 0; index < distribution.delegates; index++) {
-                    await generator.createApplication(
-                        {
-                            user_id: index + 1,
-                            body_id: regularUser.bodies[0].id,
-                            participant_type: 'delegate',
-                            participant_order: index + 1,
-                            registered: true,
-                            confirmed: true,
-                            departed: false,
-                        },
-                        event,
-                    );
+                    await generator.createApplication({
+                        user_id: index + 1,
+                        body_id: regularUser.bodies[0].id,
+                        participant_type: 'delegate',
+                        participant_order: index + 1,
+                        registered: true,
+                        confirmed: true,
+                        departed: false
+                    }, event);
                 }
 
                 // Recalculating the votes.
@@ -314,12 +297,8 @@ describe('Votes per antenna/delegate recalculation', () => {
 
                 // And checking how many do we have.
                 const votes = await VotesPerDelegate.findAll({
-                    where: {
-                        event_id: event.id,
-                        body_id: regularUser.bodies[0].id,
-                        type: 'on-event',
-                    },
-                    order: [['user_id', 'ASC']], // Well they have the same user_id as pax_order.
+                    where: { event_id: event.id, body_id: regularUser.bodies[0].id, type: 'on-event' },
+                    order: [['user_id', 'ASC']] // Well they have the same user_id as pax_order.
                 });
 
                 const votesDistribution = votes.map((v) => v.votes);

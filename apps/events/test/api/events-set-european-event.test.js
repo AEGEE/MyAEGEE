@@ -11,7 +11,9 @@ describe('Events set European Event', () => {
 
     beforeEach(async () => {
         event = await generator.createEvent({
-            organizers: [{ first_name: 'test', last_name: 'test', user_id: user.id }],
+            organizers: [
+                { first_name: 'test', last_name: 'test', user_id: user.id },
+            ],
         });
         mock.mockAll();
         await startServer();
@@ -24,13 +26,12 @@ describe('Events set European Event', () => {
         await generator.clearAll();
     });
 
-    const putEuropean = (id, body) =>
-        request({
-            path: '/single/' + id + '/status/european_event',
-            headers: { 'X-Auth-Token': 'foobar' },
-            method: 'PUT',
-            body,
-        });
+    const putEuropean = (id, body) => request({
+        path: '/single/' + id + '/status/european_event',
+        headers: { 'X-Auth-Token': 'foobar' },
+        method: 'PUT',
+        body
+    });
 
     it('should mail the organizers when an event becomes European', async () => {
         const mails = mock.captureMails(mock.mockAll().omsMailerStub);
@@ -134,7 +135,9 @@ describe('Events set European Event', () => {
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
-        expect(res.body.message).toEqual('Successfully changed European Event status');
+        expect(res.body.message).toEqual(
+            'Successfully changed European Event status'
+        );
     });
 
     it('should succeed changing European Event status back to true', async () => {
@@ -153,6 +156,8 @@ describe('Events set European Event', () => {
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
-        expect(res.body.message).toEqual('Successfully changed European Event status');
+        expect(res.body.message).toEqual(
+            'Successfully changed European Event status'
+        );
     });
 });

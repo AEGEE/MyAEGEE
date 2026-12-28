@@ -24,20 +24,14 @@ describe('Database connection', () => {
         jest.restoreAllMocks();
     });
 
-    test.each(['database', 'username', 'password', 'host', 'port'])(
-        'exits with 1 when config.postgres.%s is missing',
-        (field) => {
-            const { logger } = loadIsolated((config) => {
-                delete config.postgres[field];
-            });
+    test.each(['database', 'username', 'password', 'host', 'port'])('exits with 1 when config.postgres.%s is missing', (field) => {
+        const { logger } = loadIsolated((config) => {
+            delete config.postgres[field];
+        });
 
-            expect(logger.error).toHaveBeenCalledWith(
-                { field: 'config.postgres.' + field },
-                'Missing config field',
-            );
-            expect(exit).toHaveBeenCalledWith(1);
-        },
-    );
+        expect(logger.error).toHaveBeenCalledWith({ field: 'config.postgres.' + field }, 'Missing config field');
+        expect(exit).toHaveBeenCalledWith(1);
+    });
 
     test('reads a DECIMAL as a number', () => {
         const { db } = loadIsolated();
@@ -51,10 +45,7 @@ describe('Database connection', () => {
         await db.close();
         await db.authenticate();
 
-        expect(logger.info).toHaveBeenCalledWith(
-            expect.objectContaining({ host: expect.any(String) }),
-            'Connected to PostgreSQL',
-        );
+        expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ host: expect.any(String) }), 'Connected to PostgreSQL');
         expect(exit).not.toHaveBeenCalled();
         await db.close();
     });
@@ -66,10 +57,7 @@ describe('Database connection', () => {
 
         await db.authenticate();
 
-        expect(logger.error).toHaveBeenCalledWith(
-            { err: failure },
-            'Unable to connect to the database',
-        );
+        expect(logger.error).toHaveBeenCalledWith({ err: failure }, 'Unable to connect to the database');
         expect(exit).toHaveBeenCalledWith(1);
         await db.close();
     });

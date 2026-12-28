@@ -18,11 +18,7 @@ describe('API requests', () => {
     });
 
     it('should list and show published events without a token while core is down', async () => {
-        mock.mockAll({
-            core: { netError: true },
-            mainPermissions: { netError: true },
-            approvePermissions: { netError: true },
-        });
+        mock.mockAll({ core: { netError: true }, mainPermissions: { netError: true }, approvePermissions: { netError: true } });
         const event = await generator.createEvent({ status: 'published' });
 
         const list = await request({ path: '/' });
@@ -35,15 +31,9 @@ describe('API requests', () => {
     });
 
     it('should answer 401 without asking core when there is no token', async () => {
-        const { omscoreStub } = mock.mockAll({
-            core: { netError: true },
-            mainPermissions: { netError: true },
-            approvePermissions: { netError: true },
-        });
+        const { omscoreStub } = mock.mockAll({ core: { netError: true }, mainPermissions: { netError: true }, approvePermissions: { netError: true } });
         let coreCalls = 0;
-        omscoreStub.on('request', () => {
-            coreCalls += 1;
-        });
+        omscoreStub.on('request', () => { coreCalls += 1; });
 
         const res = await request({ path: '/mine/organizing' });
 
@@ -68,16 +58,8 @@ describe('API requests', () => {
         callers.asAnonymous();
         const event = await generator.createEvent();
 
-        const unknown = await request({
-            path: '/single/2147483647',
-            method: 'DELETE',
-            headers: { 'X-Auth-Token': 'foobar' },
-        });
-        const known = await request({
-            path: '/single/' + event.id,
-            method: 'DELETE',
-            headers: { 'X-Auth-Token': 'foobar' },
-        });
+        const unknown = await request({ path: '/single/2147483647', method: 'DELETE', headers: { 'X-Auth-Token': 'foobar' } });
+        const known = await request({ path: '/single/' + event.id, method: 'DELETE', headers: { 'X-Auth-Token': 'foobar' } });
 
         expect(unknown.statusCode).toEqual(404);
         expect(known.statusCode).toEqual(401);
@@ -89,12 +71,12 @@ describe('API requests', () => {
         const event = await generator.createEvent({
             questions: [
                 { type: 'checkbox', description: 'test', required: true },
-                { type: 'string', description: 'test', required: true },
-            ],
+                { type: 'string', description: 'test', required: true }
+            ]
         });
         const res = await request({
             path: '/single/' + event.id + '/applications',
-            method: 'GET',
+            method: 'GET'
         });
 
         expect(res.statusCode).toEqual(401);
@@ -107,7 +89,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -120,7 +102,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -133,7 +115,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -146,7 +128,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -159,7 +141,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -172,7 +154,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -185,7 +167,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -198,7 +180,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -211,7 +193,7 @@ describe('API requests', () => {
         const res = await request({
             path: '/',
             method: 'GET',
-            headers: { 'X-Auth-Token': 'blablabla' },
+            headers: { 'X-Auth-Token': 'blablabla' }
         });
 
         expect(res.statusCode).toEqual(500);
@@ -223,7 +205,7 @@ describe('API requests', () => {
             path: '/',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: 'Some random string',
+            body: 'Some random string'
         });
 
         expect(res.statusCode).toEqual(400);
@@ -235,7 +217,7 @@ describe('API requests', () => {
             path: '/nonexistant',
             method: 'GET',
             headers: { 'X-Auth-Token': 'blablabla' },
-            skipOpenApi: 'tests the handler for unknown routes',
+            skipOpenApi: 'tests the handler for unknown routes'
         });
 
         expect(res.statusCode).toEqual(404);

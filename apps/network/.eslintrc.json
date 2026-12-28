@@ -15,6 +15,7 @@
         "no-mixed-operators": "off",
         "nonblock-statement-body-position": "off",
         "operator-linebreak": "off",
+        "quotes": "off",
         "no-underscore-dangle": "off",
         "no-param-reassign": ["error", { "props": false }],
         "no-restricted-syntax": "off",

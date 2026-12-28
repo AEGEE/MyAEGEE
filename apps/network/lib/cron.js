@@ -8,16 +8,17 @@ const logger = require('./logger');
 
 module.exports.sendAllEmails = async () => {
     const today = moment().format('YYYY-MM-DD');
-    const oldestStartDate = moment()
-        .subtract(constants.NEW_BOARD_EMAIL_MAX_AGE_DAYS, 'days')
-        .format('YYYY-MM-DD');
+    const oldestStartDate = moment().subtract(constants.NEW_BOARD_EMAIL_MAX_AGE_DAYS, 'days').format('YYYY-MM-DD');
 
     const unsentBoards = await Board.findAll({
         where: {
             start_date: { [Op.between]: [oldestStartDate, today] },
-            [Op.or]: [{ end_date: { [Op.gte]: today } }, { end_date: null }],
-            new_board_email_sent_at: null,
-        },
+            [Op.or]: [
+                { end_date: { [Op.gte]: today } },
+                { end_date: null }
+            ],
+            new_board_email_sent_at: null
+        }
     });
     for (const board of unsentBoards) {
         try {
@@ -29,12 +30,6 @@ module.exports.sendAllEmails = async () => {
 };
 
 // Started by startServer, so that loading this file (tests, scripts) schedules nothing.
-module.exports.job = new CronJob(
-    '0 10 * * *',
-    async () => {
-        await module.exports.sendAllEmails();
-    },
-    null,
-    false,
-    'Europe/Brussels',
-);
+module.exports.job = new CronJob('0 10 * * *', async () => {
+    await module.exports.sendAllEmails();
+}, null, false, 'Europe/Brussels');

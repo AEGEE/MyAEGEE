@@ -6,10 +6,7 @@ const { PaxLimit } = require('../models');
 
 exports.checkEventType = async (req, res, next) => {
     if (!['agora', 'epm', 'spm'].includes(req.params.event_type)) {
-        return errors.makeBadRequestError(
-            res,
-            'The event type should be one of these: agora, epm, spm.',
-        );
+        return errors.makeBadRequestError(res, 'The event type should be one of these: agora, epm, spm.');
     }
 
     return next();
@@ -28,7 +25,7 @@ exports.listAllLimits = async (req, res) => {
 
     return res.json({
         success: true,
-        data: result,
+        data: result
     });
 };
 
@@ -40,7 +37,7 @@ exports.listAllDefaultLimits = async (req, res) => {
 
     return res.json({
         success: true,
-        data: result,
+        data: result
     });
 };
 
@@ -54,7 +51,7 @@ exports.getSingleLimit = async (req, res) => {
 
     return res.json({
         success: true,
-        data: limit,
+        data: limit
     });
 };
 
@@ -69,9 +66,7 @@ exports.updateLimit = async (req, res) => {
 
     // Without a valid body ID there is nothing to look up; creating the limit then fails its validation.
     let limit = helpers.isNumber(req.body.body_id)
-        ? await PaxLimit.findOne({
-              where: { body_id: req.body.body_id, event_type: req.params.event_type },
-          })
+        ? await PaxLimit.findOne({ where: { body_id: req.body.body_id, event_type: req.params.event_type } })
         : null;
     if (!limit) {
         limit = await PaxLimit.create(req.body);
@@ -82,7 +77,7 @@ exports.updateLimit = async (req, res) => {
 
     return res.json({
         success: true,
-        data: limit,
+        data: limit
     });
 };
 
@@ -97,14 +92,9 @@ exports.deleteSingleLimit = async (req, res) => {
 
     const bodyId = Number(req.params.body_id);
 
-    const affectedRows = await PaxLimit.destroy({
-        where: { body_id: bodyId, event_type: req.params.event_type },
-    });
+    const affectedRows = await PaxLimit.destroy({ where: { body_id: bodyId, event_type: req.params.event_type } });
     if (affectedRows > 0) {
-        return res.json({
-            success: true,
-            message: `The limit for a body ${bodyId} was deleted, using default one now.`,
-        });
+        return res.json({ success: true, message: `The limit for a body ${bodyId} was deleted, using default one now.` });
     }
 
     return errors.makeNotFoundError(res, `There's no limit for body with the ID ${bodyId}.`);

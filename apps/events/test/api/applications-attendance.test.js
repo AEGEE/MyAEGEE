@@ -22,19 +22,16 @@ describe('Applications attendance', () => {
         mock.cleanAll();
     });
 
-    const putAttended = (event, application, attended) =>
-        request({
-            path: '/single/' + event.id + '/applications/' + application.id + '/attended',
-            headers: { 'X-Auth-Token': 'foobar' },
-            method: 'PUT',
-            body: { attended },
-        });
+    const putAttended = (event, application, attended) => request({
+        path: '/single/' + event.id + '/applications/' + application.id + '/attended',
+        headers: { 'X-Auth-Token': 'foobar' },
+        method: 'PUT',
+        body: { attended }
+    });
 
     test('should succeed for an organizer without permissions', async () => {
         callers.asMember();
-        const event = await generator.createEvent({
-            organizers: [callers.organizer(callers.member)],
-        });
+        const event = await generator.createEvent({ organizers: [callers.organizer(callers.member)] });
         const application = await generator.createApplication(event, { confirmed: true });
 
         const res = await putAttended(event, application, true);
@@ -71,7 +68,7 @@ describe('Applications attendance', () => {
             path: '/single/' + event.id + '/applications/' + application.id + '/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true },
+            body: { attended: true }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -90,7 +87,7 @@ describe('Applications attendance', () => {
             path: '/single/' + event.id + '/applications/' + application.id + '/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true },
+            body: { attended: true }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -104,7 +101,7 @@ describe('Applications attendance', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({
-            organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }],
+            organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
         });
         const application = await generator.createApplication(event, { confirmed: true });
 
@@ -112,7 +109,7 @@ describe('Applications attendance', () => {
             path: '/single/' + event.id + '/applications/' + application.id + '/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true },
+            body: { attended: true }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -128,7 +125,7 @@ describe('Applications attendance', () => {
             path: '/single/' + event.id + '/applications/333/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: true },
+            body: { attended: true }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -145,7 +142,7 @@ describe('Applications attendance', () => {
             path: '/single/' + event.id + '/applications/' + application.id + '/attended',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { attended: 'lalala' },
+            body: { attended: 'lalala' }
         });
 
         expect(res.statusCode).toEqual(422);

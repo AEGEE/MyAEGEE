@@ -143,17 +143,9 @@ describe('Unique indexes', () => {
 
     describe('Permissions', () => {
         test('should be unique', async () => {
-            await generator.createPermission({
-                scope: 'global',
-                action: 'action',
-                object: 'object',
-            });
+            await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
             try {
-                await generator.createPermission({
-                    scope: 'global',
-                    action: 'action',
-                    object: 'object',
-                });
+                await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
                 expect(1).toEqual(0);
             } catch (err) {
                 expect(err).toHaveProperty('errors');
@@ -170,17 +162,9 @@ describe('Unique indexes', () => {
         });
 
         test('should be unique case insensitive', async () => {
-            await generator.createPermission({
-                scope: 'global',
-                action: 'action',
-                object: 'object',
-            });
+            await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
             try {
-                await generator.createPermission({
-                    scope: 'global',
-                    action: 'ACTION',
-                    object: 'OBJECT',
-                });
+                await generator.createPermission({ scope: 'global', action: 'ACTION', object: 'OBJECT' });
                 expect(1).toEqual(0);
             } catch (err) {
                 expect(err).toHaveProperty('errors');
@@ -197,17 +181,9 @@ describe('Unique indexes', () => {
         });
 
         test('should be unique with tabs/spaces', async () => {
-            await generator.createPermission({
-                scope: 'global',
-                action: 'action',
-                object: 'object',
-            });
+            await generator.createPermission({ scope: 'global', action: 'action', object: 'object' });
             try {
-                await generator.createPermission({
-                    scope: 'global',
-                    action: '  action  ',
-                    object: '\t\tobject\t\t',
-                });
+                await generator.createPermission({ scope: 'global', action: '  action  ', object: '\t\tobject\t\t' });
                 expect(1).toEqual(0);
             } catch (err) {
                 expect(err).toHaveProperty('errors');

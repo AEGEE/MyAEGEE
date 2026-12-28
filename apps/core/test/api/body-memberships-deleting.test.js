@@ -86,7 +86,10 @@ describe('Body memberships deleting', () => {
             object: 'body',
         });
 
-        const circleMembership = await generator.createCircleMembership(circle, user);
+        const circleMembership = await generator.createCircleMembership(
+            circle,
+            user
+        );
         const membership = await generator.createBodyMembership(body, user);
 
         const res = await request({
@@ -100,7 +103,9 @@ describe('Body memberships deleting', () => {
         expect(res.body).not.toHaveProperty('errors');
         expect(res.body).toHaveProperty('message');
 
-        const membershipFromDb = await CircleMembership.findByPk(circleMembership.id);
+        const membershipFromDb = await CircleMembership.findByPk(
+            circleMembership.id
+        );
         expect(membershipFromDb).toEqual(null);
     });
 
@@ -189,21 +194,16 @@ describe('Body memberships deleting', () => {
 
             const user = await generator.createUser({ superadmin: true });
             token = await generator.createAccessToken(user);
-            await generator.createPermission({
-                scope: 'global',
-                action: 'delete_member',
-                object: 'body',
-            });
+            await generator.createPermission({ scope: 'global', action: 'delete_member', object: 'body' });
 
             body = await generator.createBody();
         });
 
-        const remove = (membership) =>
-            request({
-                path: '/bodies/' + body.id + '/members/' + membership.id,
-                method: 'DELETE',
-                headers: { 'X-Auth-Token': token.value },
-            });
+        const remove = (membership) => request({
+            path: '/bodies/' + body.id + '/members/' + membership.id,
+            method: 'DELETE',
+            headers: { 'X-Auth-Token': token.value },
+        });
 
         test('should be sent when a member is removed from their last body', async () => {
             const member = await generator.createUser({

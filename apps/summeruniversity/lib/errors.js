@@ -9,15 +9,12 @@ exports.makeError = (res, statusCode, err) => {
     if (typeof err === 'string') {
         return res.status(statusCode).json({
             success: false,
-            message: err,
+            message: err
         });
     }
 
     // If the error is SequelizeValidationError or SequelizeUniqueConstraintError, pass the errors details to the user.
-    if (
-        err.name &&
-        ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)
-    ) {
+    if (err.name && ['SequelizeValidationError', 'SequelizeUniqueConstraintError'].includes(err.name)) {
         // Reformat errors.
         return res.status(statusCode).json({
             success: false,
@@ -28,14 +25,14 @@ exports.makeError = (res, statusCode, err) => {
                     acc[val.path] = [val.message];
                 }
                 return acc;
-            }, {}),
+            }, {})
         });
     }
 
     // Otherwise, just pass the error message.
     return res.status(statusCode).json({
         success: false,
-        message: err.message,
+        message: err.message
     });
 };
 

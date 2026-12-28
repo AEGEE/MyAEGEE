@@ -14,8 +14,7 @@ const { canViewImage } = require('./member-picture');
 const uploadFolderName = `${config.media_dir}/headimages`;
 const allowedExtensions = ['.png', '.jpg', '.jpeg'];
 
-const storage = multer.diskStorage({
-    // multers disk storage settings
+const storage = multer.diskStorage({ // multers disk storage settings
     destination(req, file, cb) {
         cb(null, uploadFolderName);
     },
@@ -107,15 +106,11 @@ exports.getImage = async (req, res) => {
 };
 
 // Same rule as for editing the profile: yourself, or with the update:member permission.
-const canChangeImage = (req) =>
-    req.user.id === req.currentUser.id || req.permissions.hasPermission('update:member');
+const canChangeImage = (req) => req.user.id === req.currentUser.id || req.permissions.hasPermission('update:member');
 
 exports.uploadImage = async (req, res) => {
     if (!canChangeImage(req)) {
-        return errors.makeForbiddenError(
-            res,
-            'Permission update:member is required, but not present.',
-        );
+        return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
     }
 
     const oldimg = req.currentUser.image;
@@ -152,16 +147,10 @@ exports.uploadImage = async (req, res) => {
     const type = await fileTypeFromFile(req.file.path);
 
     // file-type reports every JPEG as 'jpg', so compare '.jpeg' uploads as '.jpg'.
-    const originalExtension = path
-        .extname(req.file.originalname)
-        .toLowerCase()
-        .replace(/^\.jpeg$/, '.jpg');
-    const determinedExtension = type && type.ext ? `.${type.ext}` : 'unknown';
+    const originalExtension = path.extname(req.file.originalname).toLowerCase().replace(/^\.jpeg$/, '.jpg');
+    const determinedExtension = (type && type.ext ? `.${type.ext}` : 'unknown');
 
-    if (
-        originalExtension !== determinedExtension ||
-        !allowedExtensions.includes(determinedExtension)
-    ) {
+    if (originalExtension !== determinedExtension || !allowedExtensions.includes(determinedExtension)) {
         await removeFile(req.file.path);
         return errors.makeValidationError(res, 'Malformed file content.');
     }
@@ -174,10 +163,7 @@ exports.uploadImage = async (req, res) => {
         if (err.code) {
             return errors.makeInternalError(res);
         }
-        return errors.makeValidationError(
-            res,
-            'Cannot process this picture. Use a valid PNG or JPEG up to 64 megapixels.',
-        );
+        return errors.makeValidationError(res, 'Cannot process this picture. Use a valid PNG or JPEG up to 64 megapixels.');
     }
 
     try {
@@ -201,10 +187,7 @@ exports.uploadImage = async (req, res) => {
 
 exports.removeImage = async (req, res) => {
     if (!canChangeImage(req)) {
-        return errors.makeForbiddenError(
-            res,
-            'Permission update:member is required, but not present.',
-        );
+        return errors.makeForbiddenError(res, 'Permission update:member is required, but not present.');
     }
 
     if (!req.currentUser.image) {
@@ -213,7 +196,7 @@ exports.removeImage = async (req, res) => {
 
     const oldimg = req.currentUser.image;
     await req.currentUser.update({
-        image: null,
+        image: null
     });
 
     await exports.removePicture(oldimg);
@@ -221,6 +204,6 @@ exports.removeImage = async (req, res) => {
     return res.json({
         success: true,
         message: 'File removed successfully',
-        data: req.currentUser.image,
+        data: req.currentUser.image
     });
 };

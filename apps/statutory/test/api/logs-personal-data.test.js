@@ -22,26 +22,21 @@ describe('Logs of the mass mailer and the background jobs', () => {
     let spies;
 
     // Everything that was logged, as the logger would write it.
-    const logged = () => spies.flatMap((spy) => spy.mock.calls).map((args) => JSON.stringify(args));
+    const logged = () => spies
+        .flatMap((spy) => spy.mock.calls)
+        .map((args) => JSON.stringify(args));
 
-    const loggedFields = (message) =>
-        spies
-            .flatMap((spy) => spy.mock.calls)
-            .filter((args) => args[args.length - 1] === message)
-            .map((args) => args[0]);
+    const loggedFields = (message) => spies
+        .flatMap((spy) => spy.mock.calls)
+        .filter((args) => args[args.length - 1] === message)
+        .map((args) => args[0]);
 
     const expectNothingPersonalLogged = () => {
         const lines = logged();
         expect(lines.length).toBeGreaterThan(0);
 
         for (const line of lines) {
-            for (const marker of [
-                FIRST_NAME,
-                LAST_NAME,
-                POSITION_NAME,
-                PLENARY_NAME,
-                ...mails.map((mail) => mail.notification_email),
-            ]) {
+            for (const marker of [FIRST_NAME, LAST_NAME, POSITION_NAME, PLENARY_NAME, ...mails.map((mail) => mail.notification_email)]) {
                 expect(line).not.toContain(marker);
             }
         }
@@ -73,28 +68,22 @@ describe('Logs of the mass mailer and the background jobs', () => {
     test('should not log the recipients of a mass mail', async () => {
         const event = await generator.createEvent({ type: 'agora', applications: [] });
         for (const userId of [1, 2, 3]) {
-            await generator.createApplication(
-                {
-                    user_id: userId,
-                    body_id: regularUser.bodies[0].id,
-                    first_name: FIRST_NAME,
-                    last_name: LAST_NAME,
-                },
-                event,
-            );
+            await generator.createApplication({
+                user_id: userId,
+                body_id: regularUser.bodies[0].id,
+                first_name: FIRST_NAME,
+                last_name: LAST_NAME
+            }, event);
         }
         // Core does not know this user, which is logged as well.
-        const unknown = await generator.createApplication(
-            { user_id: 1337, first_name: FIRST_NAME, last_name: LAST_NAME },
-            event,
-        );
+        const unknown = await generator.createApplication({ user_id: 1337, first_name: FIRST_NAME, last_name: LAST_NAME }, event);
 
         spyOnLogger();
         const res = await request({
             path: '/events/' + event.id + '/massmailer',
             method: 'POST',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { subject: 'Testing', text: 'Hello {first_name} {last_name}.' },
+            body: { subject: 'Testing', text: 'Hello {first_name} {last_name}.' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -116,18 +105,12 @@ describe('Logs of the mass mailer and the background jobs', () => {
         };
 
         const createPosition = async (status) => {
-            const position = await generator.createPosition(
-                {
-                    name: POSITION_NAME,
-                    starts: moment().subtract(1, 'week').toDate(),
-                    ends: moment().add(1, 'week').toDate(),
-                },
-                event,
-            );
-            await generator.createCandidate(
-                { first_name: FIRST_NAME, last_name: LAST_NAME },
-                position,
-            );
+            const position = await generator.createPosition({
+                name: POSITION_NAME,
+                starts: moment().subtract(1, 'week').toDate(),
+                ends: moment().add(1, 'week').toDate()
+            }, event);
+            await generator.createCandidate({ first_name: FIRST_NAME, last_name: LAST_NAME }, position);
             await Position.update({ status }, { where: { id: position.id }, hooks: false });
             cron.clearAll();
 
@@ -146,11 +129,8 @@ describe('Logs of the mass mailer and the background jobs', () => {
 
             expect((await Position.findByPk(position.id)).status).toEqual('closed');
             expectNothingPersonalLogged();
-            expect(
-                loggedFields(
-                    'Closing applications for position: Successfully closed deadline for position',
-                ),
-            ).toEqual([{ position_id: position.id }]);
+            expect(loggedFields('Closing applications for position: Successfully closed deadline for position'))
+                .toEqual([{ position_id: position.id }]);
         });
 
         test('should log only the id and the status when a position is closed already', async () => {
@@ -160,9 +140,8 @@ describe('Logs of the mass mailer and the background jobs', () => {
             await runJob(cron.JOB_TYPES.CLOSE_POSITION_APPLICATIONS, position.id);
 
             expectNothingPersonalLogged();
-            expect(
-                loggedFields('Closing applications for position: Position status is not open.'),
-            ).toEqual([{ position_id: position.id, status: 'closed' }]);
+            expect(loggedFields('Closing applications for position: Position status is not open.'))
+                .toEqual([{ position_id: position.id, status: 'closed' }]);
         });
 
         test('should log only the id when opening the applications for a position', async () => {
@@ -173,11 +152,8 @@ describe('Logs of the mass mailer and the background jobs', () => {
 
             expect((await Position.findByPk(position.id)).status).toEqual('open');
             expectNothingPersonalLogged();
-            expect(
-                loggedFields(
-                    'Opening applications for position: Successfully opened deadline for position',
-                ),
-            ).toEqual([{ position_id: position.id }]);
+            expect(loggedFields('Opening applications for position: Successfully opened deadline for position'))
+                .toEqual([{ position_id: position.id }]);
         });
 
         test('should log only the id and the status when a position is open already', async () => {
@@ -187,9 +163,8 @@ describe('Logs of the mass mailer and the background jobs', () => {
             await runJob(cron.JOB_TYPES.OPEN_POSITION_APPLICATIONS, position.id);
 
             expectNothingPersonalLogged();
-            expect(
-                loggedFields('Opening applications for position: Position status is not closed.'),
-            ).toEqual([{ position_id: position.id, status: 'open' }]);
+            expect(loggedFields('Opening applications for position: Position status is not closed.'))
+                .toEqual([{ position_id: position.id, status: 'open' }]);
         });
 
         test('should log only the id when closing the attendances of a plenary', async () => {
@@ -200,11 +175,8 @@ describe('Logs of the mass mailer and the background jobs', () => {
             await runJob(cron.JOB_TYPES.CLOSE_ATTENDANCES, plenary.id);
 
             expectNothingPersonalLogged();
-            expect(
-                loggedFields(
-                    'Closing attendances for plenary: Successfully closed attendances for plenary',
-                ),
-            ).toEqual([{ plenary_id: plenary.id }]);
+            expect(loggedFields('Closing attendances for plenary: Successfully closed attendances for plenary'))
+                .toEqual([{ plenary_id: plenary.id }]);
         });
     });
 });

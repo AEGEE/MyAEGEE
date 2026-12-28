@@ -20,11 +20,7 @@ describe('Permissions creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create',
-            object: 'permission',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create', object: 'permission' });
 
         const permission = generator.generatePermission({ scope: '' });
 
@@ -32,7 +28,7 @@ describe('Permissions creating', () => {
             path: '/permissions',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: permission,
+            body: permission
         });
 
         expect(res.statusCode).toEqual(422);
@@ -52,7 +48,7 @@ describe('Permissions creating', () => {
             path: '/permissions',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: permission,
+            body: permission
         });
 
         expect(res.statusCode).toEqual(403);
@@ -65,11 +61,7 @@ describe('Permissions creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create',
-            object: 'permission',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create', object: 'permission' });
 
         const permission = generator.generatePermission();
 
@@ -77,7 +69,7 @@ describe('Permissions creating', () => {
             path: '/permissions',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: permission,
+            body: permission
         });
 
         expect(res.statusCode).toEqual(200);
@@ -91,11 +83,7 @@ describe('Permissions creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create',
-            object: 'permission',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create', object: 'permission' });
 
         const permission = generator.generatePermission({ id: 2147483647, filters: ['name'] });
 
@@ -103,7 +91,7 @@ describe('Permissions creating', () => {
             path: '/permissions',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: permission,
+            body: permission
         });
 
         expect(res.statusCode).toEqual(200);
@@ -112,48 +100,36 @@ describe('Permissions creating', () => {
 
         const permissionFromDb = await Permission.findByPk(res.body.data.id);
         expect(permissionFromDb.filters).toEqual(['name']);
-        expect(permissionFromDb.combined).toEqual(
-            `global:${permission.action}:${permission.object}`,
-        );
+        expect(permissionFromDb.combined).toEqual(`global:${permission.action}:${permission.object}`);
     });
 
     test('should refuse a filter that is longer than its column', async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create',
-            object: 'permission',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create', object: 'permission' });
 
         const res = await request({
             path: '/permissions',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: generator.generatePermission({ filters: ['name', 'a'.repeat(256)] }),
+            body: generator.generatePermission({ filters: ['name', 'a'.repeat(256)] })
         });
 
         expect(res.statusCode).toEqual(422);
-        expect(res.body.errors).toEqual({
-            filters: ['Each filter should be at most 255 characters long.'],
-        });
+        expect(res.body.errors).toEqual({ filters: ['Each filter should be at most 255 characters long.'] });
         expect(await Permission.count()).toEqual(1);
     });
 
     test('should accept a filter of 255 characters', async () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create',
-            object: 'permission',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create', object: 'permission' });
 
         const res = await request({
             path: '/permissions',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: generator.generatePermission({ filters: ['a'.repeat(255)] }),
+            body: generator.generatePermission({ filters: ['a'.repeat(255)] })
         });
 
         expect(res.statusCode).toEqual(200);
@@ -161,43 +137,34 @@ describe('Permissions creating', () => {
     });
 
     describe('with the scope, action and object of an existing permission', () => {
-        const message = "There's already a permission with such scope, action and object.";
+        const message = 'There\'s already a permission with such scope, action and object.';
         let token;
 
         beforeEach(async () => {
             const user = await generator.createUser({ superadmin: true });
             token = await generator.createAccessToken(user);
 
-            await generator.createPermission({
-                scope: 'global',
-                action: 'create',
-                object: 'permission',
-            });
+            await generator.createPermission({ scope: 'global', action: 'create', object: 'permission' });
             await generator.createPermission({ scope: 'global', action: 'view', object: 'member' });
         });
 
         test.each([
             ['written the same', { scope: 'global', action: 'view', object: 'member' }],
-            [
-                'written in another case and with spaces around it',
-                { scope: 'global', action: ' VIEW', object: 'Member ' },
-            ],
+            ['written in another case and with spaces around it', { scope: 'global', action: ' VIEW', object: 'Member ' }]
         ])('should fail if it is %s', async (name, fields) => {
             const res = await request({
                 path: '/permissions',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: generator.generatePermission({ ...fields }),
+                body: generator.generatePermission({ ...fields })
             });
 
             expect(res.statusCode).toEqual(422);
             expect(res.body).toEqual({
                 success: false,
-                errors: { scope: [message], action: [message], object: [message] },
+                errors: { scope: [message], action: [message], object: [message] }
             });
-            expect(await Permission.count({ where: { action: 'view', object: 'member' } })).toEqual(
-                1,
-            );
+            expect(await Permission.count({ where: { action: 'view', object: 'member' } })).toEqual(1);
         });
 
         test('should succeed if only the scope differs', async () => {
@@ -205,18 +172,12 @@ describe('Permissions creating', () => {
                 path: '/permissions',
                 method: 'POST',
                 headers: { 'X-Auth-Token': token.value },
-                body: generator.generatePermission({
-                    scope: 'local',
-                    action: 'view',
-                    object: 'member',
-                }),
+                body: generator.generatePermission({ scope: 'local', action: 'view', object: 'member' })
             });
 
             expect(res.statusCode).toEqual(200);
             expect(res.body.data.combined).toEqual('local:view:member');
-            expect(await Permission.count({ where: { action: 'view', object: 'member' } })).toEqual(
-                2,
-            );
+            expect(await Permission.count({ where: { action: 'view', object: 'member' } })).toEqual(2);
         });
     });
 });

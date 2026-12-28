@@ -11,7 +11,7 @@ const mail = {
     to: RECIPIENT,
     subject: 'Subject',
     template: 'custom.html',
-    parameters: { email_body: 'Hello' },
+    parameters: { email_body: 'Hello' }
 };
 
 describe('Mailer client errors', () => {
@@ -19,8 +19,9 @@ describe('Mailer client errors', () => {
         nock.cleanAll();
     });
 
-    const mockMailer = (status, body) =>
-        nock(`${config.mailer.url}:${config.mailer.port}`).post('/').reply(status, body);
+    const mockMailer = (status, body) => nock(`${config.mailer.url}:${config.mailer.port}`)
+        .post('/')
+        .reply(status, body);
 
     test('should name only the status for an unsuccessful response', async () => {
         mockMailer(422, { success: false, message: `Could not deliver to ${RECIPIENT}` });
@@ -53,9 +54,7 @@ describe('Mailer client errors', () => {
     });
 
     test('should name the template of a mail the mailer could not be reached for', async () => {
-        nock(`${config.mailer.url}:${config.mailer.port}`)
-            .post('/')
-            .replyWithError('connection refused');
+        nock(`${config.mailer.url}:${config.mailer.port}`).post('/').replyWithError('connection refused');
 
         const err = await mailer.sendMail(mail).catch((e) => e);
 

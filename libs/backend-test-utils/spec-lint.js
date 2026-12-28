@@ -22,23 +22,8 @@ const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'patch', 'options', 'trace
 const TODO_REF = '#/components/schemas/Todo';
 // Keywords that describe a schema without constraining it: a schema made of these only
 // accepts any value.
-const ANNOTATIONS = new Set([
-    'title',
-    'description',
-    '$comment',
-    'examples',
-    'example',
-    'default',
-    'deprecated',
-    'readOnly',
-    'writeOnly',
-    'externalDocs',
-    'xml',
-    'discriminator',
-    '$id',
-    '$anchor',
-    '$schema',
-]);
+const ANNOTATIONS = new Set(['title', 'description', '$comment', 'examples', 'example', 'default',
+    'deprecated', 'readOnly', 'writeOnly', 'externalDocs', 'xml', 'discriminator', '$id', '$anchor', '$schema']);
 // Applicators whose subschemas apply to the same value as their parent ("in place").
 const IN_PLACE = ['allOf', 'oneOf', 'anyOf'];
 
@@ -51,9 +36,7 @@ function escapePointer(segment) {
 }
 
 function resolvePointer(spec, ref) {
-    return ref
-        .replace(/^#\//, '')
-        .split('/')
+    return ref.replace(/^#\//, '').split('/')
         .map((s) => s.replace(/~1/g, '/').replace(/~0/g, '~'))
         .reduce((acc, key) => (acc === undefined || acc === null ? undefined : acc[key]), spec);
 }
@@ -64,10 +47,7 @@ function isPlainObject(value) {
 
 function isEmptySchema(schema) {
     if (schema === true) return true;
-    return (
-        isPlainObject(schema) &&
-        Object.keys(schema).every((k) => ANNOTATIONS.has(k) || k.startsWith('x-'))
-    );
+    return isPlainObject(schema) && Object.keys(schema).every((k) => ANNOTATIONS.has(k) || k.startsWith('x-'));
 }
 
 function types(schema) {
@@ -76,12 +56,7 @@ function types(schema) {
 }
 
 // A schema that sets one of these is an object schema even without type: object.
-const OBJECT_KEYWORDS = [
-    'properties',
-    'patternProperties',
-    'additionalProperties',
-    'unevaluatedProperties',
-];
+const OBJECT_KEYWORDS = ['properties', 'patternProperties', 'additionalProperties', 'unevaluatedProperties'];
 
 function closes(value) {
     return value === false || (isPlainObject(value) && !isEmptySchema(value));
@@ -106,9 +81,8 @@ function operations(spec) {
                         op,
                         pointer: `/paths/${escapePointer(template)}/${method}`,
                         // "GET /courses/{course_id}" plus a status, then "(getCourse)"
-                        label: (status) =>
-                            `${method.toUpperCase()} ${template}${status ? ` ${status}` : ''}` +
-                            (op.operationId ? ` (${op.operationId})` : ''),
+                        label: (status) => `${method.toUpperCase()} ${template}${status ? ` ${status}` : ''}`
+                            + (op.operationId ? ` (${op.operationId})` : '')
                     });
                 }
             }
@@ -121,11 +95,7 @@ function followRef(spec, node, pointer) {
     let current = node;
     let currentPointer = pointer;
     const seen = new Set();
-    while (
-        isPlainObject(current) &&
-        typeof current.$ref === 'string' &&
-        current.$ref.startsWith('#')
-    ) {
+    while (isPlainObject(current) && typeof current.$ref === 'string' && current.$ref.startsWith('#')) {
         if (seen.has(current.$ref)) return { node: undefined, pointer: current.$ref.slice(1) };
         seen.add(current.$ref);
         currentPointer = current.$ref.slice(1);
@@ -141,9 +111,7 @@ function propertyNames(spec, schema, seen = new Set()) {
     seen.add(pointer || node);
     return [
         ...Object.keys(node.properties || {}),
-        ...(Array.isArray(node.allOf)
-            ? node.allOf.flatMap((sub) => propertyNames(spec, sub, seen))
-            : []),
+        ...(Array.isArray(node.allOf) ? node.allOf.flatMap((sub) => propertyNames(spec, sub, seen)) : [])
     ];
 }
 
@@ -152,8 +120,7 @@ const PLACEHOLDER_REASON = /^(todo|tbd|fixme|wip|xxx+|temp|later|reason|none|n\/
 function reasonProblem(reason) {
     if (typeof reason !== 'string' || reason.trim() === '') return 'needs a reason';
     const text = reason.trim();
-    if (text.length < 10 || PLACEHOLDER_REASON.test(text))
-        return `needs a real reason, not '${text}': say why in a few words`;
+    if (text.length < 10 || PLACEHOLDER_REASON.test(text)) return `needs a real reason, not '${text}': say why in a few words`;
     return undefined;
 }
 
@@ -166,9 +133,7 @@ function untestedExemptions(spec) {
     for (const { template, method, op, pointer, label } of operations(spec)) {
         for (const [status, response] of Object.entries(op.responses || {})) {
             if (isPlainObject(response) && response['x-untested'] !== undefined) {
-                problems.push(
-                    `${label(status)}: x-untested on a response entry is not allowed; write ${MAP_FORM}`,
-                );
+                problems.push(`${label(status)}: x-untested on a response entry is not allowed; write ${MAP_FORM}`);
             }
         }
         const map = op['x-untested'];
@@ -179,9 +144,7 @@ function untestedExemptions(spec) {
         }
         for (const [status, reason] of Object.entries(map)) {
             if (!(op.responses && Object.prototype.hasOwnProperty.call(op.responses, status))) {
-                problems.push(
-                    `${label()}: x-untested names ${status}, which the operation does not document (${pointer})`,
-                );
+                problems.push(`${label()}: x-untested names ${status}, which the operation does not document (${pointer})`);
             } else if (reasonProblem(reason)) {
                 problems.push(`${label(status)}: x-untested ${reasonProblem(reason)}`);
             } else {
@@ -189,14 +152,10 @@ function untestedExemptions(spec) {
             }
         }
     }
-    for (const [name, response] of Object.entries(
-        (spec.components && spec.components.responses) || {},
-    )) {
+    for (const [name, response] of Object.entries((spec.components && spec.components.responses) || {})) {
         if (isPlainObject(response) && response['x-untested'] !== undefined) {
-            problems.push(
-                `#/components/responses/${name}: x-untested on a shared response would exempt every operation ` +
-                    `that uses it; write ${MAP_FORM} of each one instead`,
-            );
+            problems.push(`#/components/responses/${name}: x-untested on a shared response would exempt every operation `
+                + `that uses it; write ${MAP_FORM} of each one instead`);
         }
     }
     return { exemptions, problems };
@@ -210,22 +169,13 @@ function createSchemaWalker(spec, { allowTodo, report }) {
     function walk(schema, pointer, where, mode) {
         if (schema === false) return;
         if (isPlainObject(schema) && schema.$ref === TODO_REF) {
-            if (!allowTodo)
-                report(
-                    where,
-                    pointer,
-                    'refers to the Todo placeholder; write the real schema (Todo is accepted only by local test runs with OPENAPI_ALLOW_TODO=1)',
-                );
+            if (!allowTodo) report(where, pointer, 'refers to the Todo placeholder; write the real schema (Todo is accepted only by local test runs with OPENAPI_ALLOW_TODO=1)');
             return;
         }
         const reason = freeFormReason(schema);
         if (reason !== undefined) {
             if (reasonProblem(reason)) {
-                report(
-                    where,
-                    pointer,
-                    `x-free-form ${reasonProblem(reason)}, for example x-free-form: 'answers to questions each event defines'`,
-                );
+                report(where, pointer, `x-free-form ${reasonProblem(reason)}, for example x-free-form: 'answers to questions each event defines'`);
             }
             return;
         }
@@ -243,11 +193,7 @@ function createSchemaWalker(spec, { allowTodo, report }) {
         visited.add(key);
 
         if (isEmptySchema(schema)) {
-            report(
-                where,
-                pointer,
-                'empty schema accepts any value; describe the value, or mark it x-free-form: <reason>',
-            );
+            report(where, pointer, 'empty schema accepts any value; describe the value, or mark it x-free-form: <reason>');
             return;
         }
         if (!isPlainObject(schema)) {
@@ -264,45 +210,19 @@ function createSchemaWalker(spec, { allowTodo, report }) {
         if (objectKeywords.length > 0 && !t.includes('object')) {
             // Ajv's strict mode refuses these keywords without the type, but only when a test
             // first compiles the response; this says so when the spec loads.
-            report(
-                where,
-                pointer,
-                `uses ${objectKeywords.join(', ')} without type: object; add the type`,
-            );
-        } else if (
-            mode === 'normal' &&
-            t.length === 0 &&
-            !composed &&
-            schema.const === undefined &&
-            schema.enum === undefined
-        ) {
-            report(
-                where,
-                pointer,
-                'schema has no type (nor allOf, oneOf, anyOf, const or enum); add one, or mark it x-free-form: <reason>',
-            );
+            report(where, pointer, `uses ${objectKeywords.join(', ')} without type: object; add the type`);
+        } else if (mode === 'normal' && t.length === 0 && !composed && schema.const === undefined && schema.enum === undefined) {
+            report(where, pointer, 'schema has no type (nor allOf, oneOf, anyOf, const or enum); add one, or mark it x-free-form: <reason>');
         }
         if (isObject && !closed && mode === 'normal') {
-            const open =
-                schema.additionalProperties === true ||
-                schema.unevaluatedProperties === true ||
-                isEmptySchema(schema.additionalProperties) ||
-                isEmptySchema(schema.unevaluatedProperties);
-            report(
-                where,
-                pointer,
-                open
-                    ? 'object schema is explicitly open; close it, or mark it x-free-form: <reason>'
-                    : 'object schema is not closed; add additionalProperties: false (unevaluatedProperties: false when it uses allOf), ' +
-                          'additionalProperties: <value schema> for a map keyed by id, or x-free-form: <reason>',
-            );
+            const open = schema.additionalProperties === true || schema.unevaluatedProperties === true
+                || isEmptySchema(schema.additionalProperties) || isEmptySchema(schema.unevaluatedProperties);
+            report(where, pointer, open
+                ? 'object schema is explicitly open; close it, or mark it x-free-form: <reason>'
+                : 'object schema is not closed; add additionalProperties: false (unevaluatedProperties: false when it uses allOf), '
+                    + 'additionalProperties: <value schema> for a map keyed by id, or x-free-form: <reason>');
         }
-        if (
-            t.includes('array') &&
-            mode === 'normal' &&
-            schema.items === undefined &&
-            schema.prefixItems === undefined
-        ) {
+        if (t.includes('array') && mode === 'normal' && schema.items === undefined && schema.prefixItems === undefined) {
             report(where, pointer, 'array schema has no items; describe the items');
         }
 
@@ -311,24 +231,17 @@ function createSchemaWalker(spec, { allowTodo, report }) {
         if (Array.isArray(schema.allOf)) {
             const added = (i) => [
                 ...Object.keys(schema.properties || {}),
-                ...schema.allOf.flatMap((sub, j) => (j === i ? [] : propertyNames(spec, sub))),
+                ...schema.allOf.flatMap((sub, j) => (j === i ? [] : propertyNames(spec, sub)))
             ];
             schema.allOf.forEach((sub, i) => {
                 const target = followRef(spec, sub, `${pointer}/allOf/${i}`);
                 const n = target.node;
-                if (
-                    isPlainObject(n) &&
-                    (n.additionalProperties === false || n.unevaluatedProperties === false)
-                ) {
+                if (isPlainObject(n) && (n.additionalProperties === false || n.unevaluatedProperties === false)) {
                     const own = new Set(propertyNames(spec, n));
                     const extra = [...new Set(added(i))].filter((name) => !own.has(name));
                     if (extra.length) {
-                        report(
-                            where,
-                            pointer,
-                            `allOf extends #${target.pointer}, which is closed and so rejects ` +
-                                `${extra.join(', ')}; extend an open fragment instead and close only the leaf`,
-                        );
+                        report(where, pointer, `allOf extends #${target.pointer}, which is closed and so rejects `
+                            + `${extra.join(', ')}; extend an open fragment instead and close only the leaf`);
                     }
                 }
             });
@@ -337,10 +250,7 @@ function createSchemaWalker(spec, { allowTodo, report }) {
         // Subschemas of the same value: fragments when this schema (or its parent) closes it.
         const inPlaceMode = closed || mode === 'fragment' ? 'fragment' : 'normal';
         for (const k of IN_PLACE) {
-            if (Array.isArray(schema[k]))
-                schema[k].forEach((sub, i) =>
-                    walk(sub, `${pointer}/${k}/${i}`, where, inPlaceMode),
-                );
+            if (Array.isArray(schema[k])) schema[k].forEach((sub, i) => walk(sub, `${pointer}/${k}/${i}`, where, inPlaceMode));
         }
         for (const k of ['then', 'else']) {
             if (schema[k] !== undefined) walk(schema[k], `${pointer}/${k}`, where, inPlaceMode);
@@ -349,25 +259,15 @@ function createSchemaWalker(spec, { allowTodo, report }) {
         for (const k of ['properties', 'patternProperties', 'dependentSchemas']) {
             if (isPlainObject(schema[k])) {
                 for (const [name, sub] of Object.entries(schema[k])) {
-                    walk(
-                        sub,
-                        `${pointer}/${k}/${escapePointer(name)}`,
-                        where,
-                        k === 'dependentSchemas' ? inPlaceMode : 'normal',
-                    );
+                    walk(sub, `${pointer}/${k}/${escapePointer(name)}`, where, k === 'dependentSchemas' ? inPlaceMode : 'normal');
                 }
             }
         }
         for (const k of ['additionalProperties', 'unevaluatedProperties']) {
-            if (isPlainObject(schema[k]) && !isEmptySchema(schema[k]))
-                walk(schema[k], `${pointer}/${k}`, where, 'normal');
+            if (isPlainObject(schema[k]) && !isEmptySchema(schema[k])) walk(schema[k], `${pointer}/${k}`, where, 'normal');
         }
-        if (schema.items !== undefined && schema.items !== false)
-            walk(schema.items, `${pointer}/items`, where, 'normal');
-        if (Array.isArray(schema.prefixItems))
-            schema.prefixItems.forEach((sub, i) =>
-                walk(sub, `${pointer}/prefixItems/${i}`, where, 'normal'),
-            );
+        if (schema.items !== undefined && schema.items !== false) walk(schema.items, `${pointer}/items`, where, 'normal');
+        if (Array.isArray(schema.prefixItems)) schema.prefixItems.forEach((sub, i) => walk(sub, `${pointer}/prefixItems/${i}`, where, 'normal'));
     }
 
     return walk;
@@ -395,15 +295,11 @@ function lintSpec(spec, { allowTodo = false } = {}) {
                     `${opPointer}/responses/${escapePointer(status)}`,
                     /^[1-5]xx$/i.test(status) || status === 'default'
                         ? `'${status}' is not allowed: list each status the route returns`
-                        : `'${status}' is not an HTTP status`,
+                        : `'${status}' is not an HTTP status`
                 );
                 continue;
             }
-            const { node: responseDoc, pointer } = followRef(
-                spec,
-                response,
-                `${opPointer}/responses/${status}`,
-            );
+            const { node: responseDoc, pointer } = followRef(spec, response, `${opPointer}/responses/${status}`);
             if (!isPlainObject(responseDoc)) {
                 report(where, pointer, 'response does not resolve to a response object');
                 continue;
@@ -412,11 +308,7 @@ function lintSpec(spec, { allowTodo = false } = {}) {
                 const mediaPointer = `${pointer}/content/${escapePointer(mediaType)}`;
                 if (isJsonMediaType(mediaType)) {
                     if (!isPlainObject(media) || media.schema === undefined) {
-                        report(
-                            where,
-                            mediaPointer,
-                            'a JSON response needs a schema (mark deliberately open JSON x-free-form: <reason>)',
-                        );
+                        report(where, mediaPointer, 'a JSON response needs a schema (mark deliberately open JSON x-free-form: <reason>)');
                     } else {
                         walk(media.schema, `${mediaPointer}/schema`, where, 'normal');
                     }
@@ -433,41 +325,26 @@ function lintSpec(spec, { allowTodo = false } = {}) {
                 node.forEach((item, i) => scan(item, `${pointer}/${i}`));
             } else if (isPlainObject(node)) {
                 if (node.$ref === TODO_REF) todoProblems.push(pointer);
-                for (const [k, v] of Object.entries(node))
-                    scan(v, `${pointer}/${escapePointer(k)}`);
+                for (const [k, v] of Object.entries(node)) scan(v, `${pointer}/${escapePointer(k)}`);
             }
         };
         scan(spec.paths, '/paths');
         for (const pointer of todoProblems) {
-            report(
-                'Todo placeholder',
-                pointer,
-                'refers to the Todo placeholder; write the real schema',
-            );
+            report('Todo placeholder', pointer, 'refers to the Todo placeholder; write the real schema');
         }
-        if (
-            spec.components &&
-            spec.components.schemas &&
-            spec.components.schemas.Todo !== undefined
-        ) {
+        if (spec.components && spec.components.schemas && spec.components.schemas.Todo !== undefined) {
             report(
                 'Todo placeholder',
                 '/components/schemas/Todo',
-                'the placeholder must be gone before the pull request is ready (it is accepted only by local test runs with OPENAPI_ALLOW_TODO=1)',
+                'the placeholder must be gone before the pull request is ready (it is accepted only by local test runs with OPENAPI_ALLOW_TODO=1)'
             );
         }
     }
 
     // The body of the implicit 500 and 400 responses, which the response check compiles.
-    if (!(
-        spec.components &&
-        spec.components.schemas &&
-        isPlainObject(spec.components.schemas.ErrorResponse)
-    )) {
-        problems.push(
-            '#/components/schemas/ErrorResponse: every spec defines the ErrorResponse schema, ' +
-                'the body of the implicit 500 and invalid-JSON 400 responses',
-        );
+    if (!(spec.components && spec.components.schemas && isPlainObject(spec.components.schemas.ErrorResponse))) {
+        problems.push('#/components/schemas/ErrorResponse: every spec defines the ErrorResponse schema, '
+            + 'the body of the implicit 500 and invalid-JSON 400 responses');
     }
 
     problems.push(...untestedExemptions(spec).problems);
@@ -490,10 +367,8 @@ function countMarkers(spec) {
 }
 
 function formatProblems(file, problems) {
-    return (
-        `${file}: ${problems.length} OpenAPI convention problem(s) (docs/testing/backend-openapi.md):\n  ` +
-        problems.join('\n  ')
-    );
+    return `${file}: ${problems.length} OpenAPI convention problem(s) (docs/testing/backend-openapi.md):\n  `
+        + problems.join('\n  ');
 }
 
 // The spec files listed in redocly.yaml apis, relative to the repository root.
@@ -505,10 +380,7 @@ function redoclySpecs(repoRoot, YAML) {
 if (require.main === module) {
     const repoRoot = path.join(__dirname, '..', '..');
     const YAML = createRequire(path.join(repoRoot, 'package.json'))('yaml');
-    const files =
-        process.argv.length > 2
-            ? process.argv.slice(2).map((f) => path.resolve(f))
-            : redoclySpecs(repoRoot, YAML);
+    const files = process.argv.length > 2 ? process.argv.slice(2).map((f) => path.resolve(f)) : redoclySpecs(repoRoot, YAML);
     let failed = false;
     for (const file of files) {
         const spec = YAML.parse(fs.readFileSync(file, 'utf8'));
@@ -526,14 +398,4 @@ if (require.main === module) {
     process.exit(failed ? 1 : 0);
 }
 
-module.exports = {
-    lintSpec,
-    countMarkers,
-    formatProblems,
-    untestedExemptions,
-    isJsonMediaType,
-    operations,
-    redoclySpecs,
-    HTTP_METHODS,
-    TODO_REF,
-};
+module.exports = { lintSpec, countMarkers, formatProblems, untestedExemptions, isJsonMediaType, operations, redoclySpecs, HTTP_METHODS, TODO_REF };

@@ -21,13 +21,12 @@ describe('Events application editing', () => {
         await generator.clearAll();
     });
 
-    const putApplication = (event, id, body) =>
-        request({
-            path: '/single/' + event.id + '/applications/' + id,
-            headers: { 'X-Auth-Token': 'foobar' },
-            method: 'PUT',
-            body,
-        });
+    const putApplication = (event, id, body) => request({
+        path: '/single/' + event.id + '/applications/' + id,
+        headers: { 'X-Auth-Token': 'foobar' },
+        method: 'PUT',
+        body
+    });
 
     it('should return 404 for my application if I did not apply', async () => {
         const event = await generator.createEvent({ status: 'published', questions: [] });
@@ -43,13 +42,9 @@ describe('Events application editing', () => {
             application_starts: moment().subtract(1, 'week').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [],
+            questions: []
         });
-        await generator.createApplication(event, {
-            user_id: user.id,
-            body_id: user.bodies[0].id,
-            answers: [],
-        });
+        await generator.createApplication(event, { user_id: user.id, body_id: user.bodies[0].id, answers: [] });
 
         const res = await putApplication(event, 'me', { body_id: String(user.bodies[0].id) });
 
@@ -63,12 +58,9 @@ describe('Events application editing', () => {
             application_starts: moment().subtract(1, 'week').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            questions: [{ type: 'string', description: 'Why?', required: true }],
+            questions: [{ type: 'string', description: 'Why?', required: true }]
         });
-        const application = await generator.createApplication(event, {
-            user_id: user.id,
-            answers: ['Because'],
-        });
+        const application = await generator.createApplication(event, { user_id: user.id, answers: ['Because'] });
 
         const res = await putApplication(event, 'me', { answers: [] });
 
@@ -79,15 +71,8 @@ describe('Events application editing', () => {
 
     it('should not let an organizer without permissions edit an application once the event is published', async () => {
         callers.asMember();
-        const event = await generator.createEvent({
-            status: 'published',
-            questions: [],
-            organizers: [callers.organizer(callers.member)],
-        });
-        const application = await generator.createApplication(event, {
-            user_id: user.id,
-            answers: [],
-        });
+        const event = await generator.createEvent({ status: 'published', questions: [], organizers: [callers.organizer(callers.member)] });
+        const application = await generator.createApplication(event, { user_id: user.id, answers: [] });
 
         const res = await putApplication(event, application.id, { agreed_to_privacy_policy: true });
 
@@ -96,15 +81,8 @@ describe('Events application editing', () => {
 
     it('should mail the applicant, not the editor, when an organizer edits an application', async () => {
         const mails = mock.captureMails(callers.asMember().omsMailerStub);
-        const event = await generator.createEvent({
-            status: 'draft',
-            questions: [],
-            organizers: [callers.organizer(callers.member)],
-        });
-        const application = await generator.createApplication(event, {
-            user_id: user.id,
-            answers: [],
-        });
+        const event = await generator.createEvent({ status: 'draft', questions: [], organizers: [callers.organizer(callers.member)] });
+        const application = await generator.createApplication(event, { user_id: user.id, answers: [] });
 
         const res = await putApplication(event, application.id, { agreed_to_privacy_policy: true });
 
@@ -116,7 +94,7 @@ describe('Events application editing', () => {
     });
 
     it('should disallow editing your application for events with closed deadline', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true } });
+        mock.mockAll(({ mainPermissions: { noPermissions: true } }));
 
         const event = await generator.createEvent({
             application_starts: moment().subtract(2, 'weeks').toDate(),
@@ -124,13 +102,11 @@ describe('Events application editing', () => {
             status: 'published',
             questions: [],
             applications: [],
-            organizers: [
-                {
-                    user_id: 1337,
-                    first_name: 'first',
-                    last_name: 'second',
-                },
-            ],
+            organizers: [{
+                user_id: 1337,
+                first_name: 'first',
+                last_name: 'second'
+            }]
         });
 
         await generator.createApplication(event, { user_id: user.id });
@@ -139,7 +115,7 @@ describe('Events application editing', () => {
             path: '/single/' + event.id + '/applications/me',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { body_id: user.bodies[0].id },
+            body: { body_id: user.bodies[0].id }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -149,39 +125,35 @@ describe('Events application editing', () => {
     });
 
     it('should not let the applicant edit their application on a deleted event', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true } });
+        mock.mockAll(({ mainPermissions: { noPermissions: true } }));
 
         const event = await generator.createEvent({
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             deleted: true,
-            organizers: [
-                {
-                    user_id: 1234,
-                    first_name: 'test',
-                    last_name: 'test',
-                },
-            ],
-            questions: [
-                {
-                    type: 'number',
-                    description: 'test',
-                    required: true,
-                },
-            ],
+            organizers: [{
+                user_id: 1234,
+                first_name: 'test',
+                last_name: 'test'
+            }],
+            questions: [{
+                type: 'number',
+                description: 'test',
+                required: true
+            }]
         });
         const application = await generator.createApplication(event, {
             user_id: user.id,
             body_id: user.bodies[0].id,
-            answers: [1],
+            answers: [1]
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/me',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { answers: [2] },
+            body: { answers: [2] }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -196,33 +168,29 @@ describe('Events application editing', () => {
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            organizers: [
-                {
-                    user_id: 1234,
-                    first_name: 'test',
-                    last_name: 'test',
-                },
-            ],
-            questions: [
-                {
-                    type: 'number',
-                    description: 'test',
-                    required: true,
-                },
-            ],
+            organizers: [{
+                user_id: 1234,
+                first_name: 'test',
+                last_name: 'test'
+            }],
+            questions: [{
+                type: 'number',
+                description: 'test',
+                required: true
+            }]
         });
 
         const application = await generator.createApplication(event, {
             user_id: 1337,
             body_id: user.bodies[0].id,
-            answers: [1],
+            answers: [1]
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/' + application.id,
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { answers: [2] },
+            body: { answers: [2] }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -235,38 +203,34 @@ describe('Events application editing', () => {
     });
 
     it('should update your application if you do not have global permissions', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true } });
+        mock.mockAll(({ mainPermissions: { noPermissions: true } }));
 
         const event = await generator.createEvent({
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            organizers: [
-                {
-                    user_id: 1234,
-                    first_name: 'test',
-                    last_name: 'test',
-                },
-            ],
-            questions: [
-                {
-                    type: 'number',
-                    description: 'test',
-                    required: true,
-                },
-            ],
+            organizers: [{
+                user_id: 1234,
+                first_name: 'test',
+                last_name: 'test'
+            }],
+            questions: [{
+                type: 'number',
+                description: 'test',
+                required: true
+            }]
         });
         const application = await generator.createApplication(event, {
             user_id: user.id,
             body_id: user.bodies[0].id,
-            answers: [1],
+            answers: [1]
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/me',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { answers: [2] },
+            body: { answers: [2] }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -279,38 +243,34 @@ describe('Events application editing', () => {
     });
 
     it('should update the application body if provided', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true } });
+        mock.mockAll(({ mainPermissions: { noPermissions: true } }));
 
         const event = await generator.createEvent({
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            organizers: [
-                {
-                    user_id: 1234,
-                    first_name: 'test',
-                    last_name: 'test',
-                },
-            ],
-            questions: [
-                {
-                    type: 'number',
-                    description: 'test',
-                    required: true,
-                },
-            ],
+            organizers: [{
+                user_id: 1234,
+                first_name: 'test',
+                last_name: 'test'
+            }],
+            questions: [{
+                type: 'number',
+                description: 'test',
+                required: true
+            }]
         });
         const application = await generator.createApplication(event, {
             user_id: user.id,
             body_id: user.bodies[0].id,
-            answers: [1],
+            answers: [1]
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/me',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { body_id: user.bodies[1].id },
+            body: { body_id: user.bodies[1].id }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -323,39 +283,35 @@ describe('Events application editing', () => {
     });
 
     it('should fail if body_id is not provided, but user is not a member', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true } });
+        mock.mockAll(({ mainPermissions: { noPermissions: true } }));
 
         const event = await generator.createEvent({
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
-            organizers: [
-                {
-                    user_id: 1234,
-                    first_name: 'test',
-                    last_name: 'test',
-                },
-            ],
-            questions: [
-                {
-                    type: 'number',
-                    description: 'test',
-                    required: true,
-                },
-            ],
+            organizers: [{
+                user_id: 1234,
+                first_name: 'test',
+                last_name: 'test'
+            }],
+            questions: [{
+                type: 'number',
+                description: 'test',
+                required: true
+            }]
         });
 
         await generator.createApplication(event, {
             user_id: user.id,
             body_id: user.bodies[0].id,
-            answers: [1],
+            answers: [1]
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/me',
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { body_id: 1337 },
+            body: { body_id: 1337 }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -372,20 +328,20 @@ describe('Events application editing', () => {
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             organizers: [{ user_id: 1234, first_name: 'test', last_name: 'test' }],
-            questions: [],
+            questions: []
         });
 
         const application = await generator.createApplication(event, {
             user_id: 1337,
             body_id: user.bodies[0].id,
-            answers: [],
+            answers: []
         });
 
         const res = await request({
             path: '/single/' + event.id + '/applications/' + application.id,
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { body_id: user.bodies[1].id, answers: [] },
+            body: { body_id: user.bodies[1].id, answers: [] }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -404,13 +360,13 @@ describe('Events application editing', () => {
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             organizers: [{ user_id: 1234, first_name: 'test', last_name: 'test' }],
-            questions: [],
+            questions: []
         });
 
         const application = await generator.createApplication(event, {
             user_id: 1337,
             body_id: user.bodies[0].id,
-            answers: [],
+            answers: []
         });
 
         // The editor is a member of this body, the applicant isn't.
@@ -418,7 +374,7 @@ describe('Events application editing', () => {
             path: '/single/' + event.id + '/applications/' + application.id,
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { body_id: user.bodies[1].id, answers: [] },
+            body: { body_id: user.bodies[1].id, answers: [] }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -427,20 +383,20 @@ describe('Events application editing', () => {
     });
 
     it('should ignore the fields the applicant cannot set when editing their application', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true } });
+        mock.mockAll(({ mainPermissions: { noPermissions: true } }));
 
         const event = await generator.createEvent({
             application_starts: moment().subtract(1, 'weeks').toDate(),
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             organizers: [{ user_id: 1234, first_name: 'test', last_name: 'test' }],
-            questions: [],
+            questions: []
         });
         const application = await generator.createApplication(event, {
             user_id: user.id,
             body_id: user.bodies[0].id,
             body_name: user.bodies[0].name,
-            answers: [],
+            answers: []
         });
 
         const res = await request({
@@ -452,8 +408,8 @@ describe('Events application editing', () => {
                 board_comment: 'Great!',
                 confirmed: true,
                 attended: true,
-                body_name: 'Fake body',
-            },
+                body_name: 'Fake body'
+            }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -475,14 +431,14 @@ describe('Events application editing', () => {
             application_ends: moment().add(1, 'week').toDate(),
             status: 'published',
             organizers: [{ user_id: 1234, first_name: 'test', last_name: 'test' }],
-            questions: [{ type: 'string', description: 'test', required: true }],
+            questions: [{ type: 'string', description: 'test', required: true }]
         });
 
         const application = await generator.createApplication(event, {
             user_id: 1337,
             body_id: user.bodies[0].id,
             body_name: user.bodies[0].name,
-            answers: ['old'],
+            answers: ['old']
         });
 
         // The form sends the whole application back, including the current body (as a string here).
@@ -490,7 +446,7 @@ describe('Events application editing', () => {
             path: '/single/' + event.id + '/applications/' + application.id,
             headers: { 'X-Auth-Token': 'foobar' },
             method: 'PUT',
-            body: { body_id: String(user.bodies[0].id), answers: ['new'] },
+            body: { body_id: String(user.bodies[0].id), answers: ['new'] }
         });
 
         expect(res.statusCode).toEqual(200);

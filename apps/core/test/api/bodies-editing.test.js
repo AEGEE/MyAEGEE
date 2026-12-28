@@ -26,7 +26,7 @@ describe('Bodies editing', () => {
             path: '/bodies/2147483647',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'test@test.io' },
+            body: { email: 'test@test.io' }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -47,7 +47,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { code: null },
+            body: { code: null }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -67,7 +67,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'invalid' },
+            body: { email: 'invalid' }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -88,7 +88,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'test@test.io' },
+            body: { email: 'test@test.io' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -105,7 +105,7 @@ describe('Bodies editing', () => {
         const permission = await generator.createPermission({
             scope: 'local',
             action: 'update',
-            object: 'body',
+            object: 'body'
         });
 
         const body = await generator.createBody();
@@ -118,7 +118,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'test@test.io' },
+            body: { email: 'test@test.io' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -136,7 +136,7 @@ describe('Bodies editing', () => {
             scope: 'local',
             action: 'update',
             object: 'body',
-            filters: ['name'],
+            filters: ['name']
         });
 
         const body = await generator.createBody({ name: 'aaa' });
@@ -149,7 +149,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'test@test.io', name: 'bbb' },
+            body: { email: 'test@test.io', name: 'bbb' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -173,7 +173,7 @@ describe('Bodies editing', () => {
                 path: '/bodies/' + body.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { founded_at: null },
+                body: { founded_at: null }
             });
 
             expect(res.statusCode).toEqual(422);
@@ -184,16 +184,7 @@ describe('Bodies editing', () => {
         });
     }
 
-    for (const type of [
-        'interest group',
-        'working group',
-        'commission',
-        'committee',
-        'project',
-        'partner',
-        'external',
-        'other',
-    ]) {
+    for (const type of ['interest group', 'working group', 'commission', 'committee', 'project', 'partner', 'external', 'other']) {
         test(`should succeed when foundation date is empty on ${type}`, async () => {
             const user = await generator.createUser({ superadmin: true });
             const token = await generator.createAccessToken(user);
@@ -206,7 +197,7 @@ describe('Bodies editing', () => {
                 path: '/bodies/' + body.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { founded_at: null },
+                body: { founded_at: null }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -229,7 +220,7 @@ describe('Bodies editing', () => {
                 path: '/bodies/' + body.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { website },
+                body: { website }
             });
 
             return { res, bodyFromDb: await Body.findByPk(body.id) };
@@ -241,7 +232,7 @@ describe('Bodies editing', () => {
             'data:text/html,<script>alert(1)</script>',
             'https://exa mple.org',
             'java\tscript://%0aalert(1)',
-            'www.aegee-enschede.nl',
+            'www.aegee-enschede.nl'
         ])('should reject %j', async (website) => {
             const { res, bodyFromDb } = await updateWebsite(website);
 
@@ -259,7 +250,7 @@ describe('Bodies editing', () => {
                 scope: 'local',
                 action: 'update',
                 object: 'body',
-                filters: ['description', 'website'],
+                filters: ['description', 'website']
             });
 
             const body = await generator.createBody();
@@ -274,7 +265,7 @@ describe('Bodies editing', () => {
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
                 // The frontend sends the whole body, including the unchanged website.
-                body: { ...body.toJSON(), description: 'New description', name: 'Not allowed' },
+                body: { ...body.toJSON(), description: 'New description', name: 'Not allowed' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -284,15 +275,16 @@ describe('Bodies editing', () => {
             expect(bodyFromDb.name).toEqual(body.name);
         });
 
-        test.each(['https://www.aegee-enschede.nl', '', null])(
-            'should accept %j',
-            async (website) => {
-                const { res, bodyFromDb } = await updateWebsite(website);
+        test.each([
+            'https://www.aegee-enschede.nl',
+            '',
+            null
+        ])('should accept %j', async (website) => {
+            const { res, bodyFromDb } = await updateWebsite(website);
 
-                expect(res.statusCode).toEqual(200);
-                expect(bodyFromDb.website).toEqual(website);
-            },
-        );
+            expect(res.statusCode).toEqual(200);
+            expect(bodyFromDb.website).toEqual(website);
+        });
     });
 
     test('should ignore fields that are not allowed on global permission without filters', async () => {
@@ -307,7 +299,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'test@test.io', status: 'deleted' },
+            body: { email: 'test@test.io', status: 'deleted' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -331,7 +323,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { shadow_circle_id: circle.id },
+            body: { shadow_circle_id: circle.id }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -355,7 +347,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { shadow_circle_id: null },
+            body: { shadow_circle_id: null }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -378,7 +370,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { email: 'test@test.io', shadow_circle_id: circle.id },
+            body: { email: 'test@test.io', shadow_circle_id: circle.id }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -403,7 +395,7 @@ describe('Bodies editing', () => {
                 path: '/bodies/' + body.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { email: 'test@test.io', shadow_circle_id: await shadowCircleId() },
+                body: { email: 'test@test.io', shadow_circle_id: await shadowCircleId() }
             });
 
             const bodyFromDb = await Body.findByPk(body.id);
@@ -415,7 +407,7 @@ describe('Bodies editing', () => {
             expect(res.body.success).toEqual(false);
             expect(res.body).not.toHaveProperty('data');
             expect(res.body.errors).toEqual({
-                shadow_circle_id: ['The shadow circle should be a circle of this body.'],
+                shadow_circle_id: ['The shadow circle should be a circle of this body.']
             });
 
             // Nothing of the request is saved.
@@ -424,22 +416,18 @@ describe('Bodies editing', () => {
         };
 
         test('should refuse a circle of another body', async () => {
-            expectRefused(
-                await setShadowCircle(async () => {
-                    const otherBody = await generator.createBody();
-                    const circle = await generator.createCircle({ body_id: otherBody.id });
-                    return circle.id;
-                }),
-            );
+            expectRefused(await setShadowCircle(async () => {
+                const otherBody = await generator.createBody();
+                const circle = await generator.createCircle({ body_id: otherBody.id });
+                return circle.id;
+            }));
         });
 
         test('should refuse a circle that belongs to no body', async () => {
-            expectRefused(
-                await setShadowCircle(async () => {
-                    const circle = await generator.createCircle();
-                    return circle.id;
-                }),
-            );
+            expectRefused(await setShadowCircle(async () => {
+                const circle = await generator.createCircle();
+                return circle.id;
+            }));
         });
 
         test('should refuse a circle that does not exist', async () => {
@@ -451,7 +439,7 @@ describe('Bodies editing', () => {
             ['a list', [1]],
             ['an object', { id: 1 }],
             ['a boolean', true],
-            ['a fraction', 1.5],
+            ['a fraction', 1.5]
         ])('should refuse %s', async (name, value) => {
             expectRefused(await setShadowCircle(async () => value));
         });
@@ -469,7 +457,7 @@ describe('Bodies editing', () => {
                 path: '/bodies/' + body.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { shadow_circle_id: String(circle.id) },
+                body: { shadow_circle_id: String(circle.id) }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -492,7 +480,7 @@ describe('Bodies editing', () => {
                 path: '/bodies/' + body.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { email: 'test@test.io', shadow_circle_id: freeCircle.id },
+                body: { email: 'test@test.io', shadow_circle_id: freeCircle.id }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -511,7 +499,7 @@ describe('Bodies editing', () => {
                 scope: 'local',
                 action: 'update',
                 object: 'body',
-                filters: ['name'],
+                filters: ['name']
             });
             const boardCircle = await generator.createCircle({ body_id: body.id });
             await generator.createCircleMembership(boardCircle, user);
@@ -523,7 +511,7 @@ describe('Bodies editing', () => {
                 path: '/bodies/' + body.id,
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { name: 'Renamed', shadow_circle_id: freeCircle.id },
+                body: { name: 'Renamed', shadow_circle_id: freeCircle.id }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -548,10 +536,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: {
-                shadow_circle_id: String(otherCircle.id),
-                founded_at: '2001-02-03T10:00:00.000Z',
-            },
+            body: { shadow_circle_id: String(otherCircle.id), founded_at: '2001-02-03T10:00:00.000Z' }
         });
 
         expect(changed.statusCode).toEqual(200);
@@ -564,7 +549,7 @@ describe('Bodies editing', () => {
             path: '/bodies/' + body.id,
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { shadow_circle_id: null },
+            body: { shadow_circle_id: null }
         });
 
         expect(unset.statusCode).toEqual(200);
@@ -577,7 +562,7 @@ describe('Bodies editing', () => {
             code: 'OWN',
             abbreviation: 'AEGEE-Own',
             gsuite_id: 'example-own@aegee.eu',
-            google_group: 'example-own-l@aegee.eu',
+            google_group: 'example-own-l@aegee.eu'
         };
         let token;
         let body;
@@ -591,24 +576,23 @@ describe('Bodies editing', () => {
                 code: 'ABC',
                 abbreviation: 'AEGEE-Somewhere',
                 gsuite_id: 'example-somewhere@aegee.eu',
-                google_group: 'example-somewhere-l@aegee.eu',
+                google_group: 'example-somewhere-l@aegee.eu'
             });
             body = await generator.createBody({ ...own });
         });
 
-        const update = (fields) =>
-            request({
-                path: '/bodies/' + body.id,
-                method: 'PUT',
-                headers: { 'X-Auth-Token': token.value },
-                body: fields,
-            });
+        const update = (fields) => request({
+            path: '/bodies/' + body.id,
+            method: 'PUT',
+            headers: { 'X-Auth-Token': token.value },
+            body: fields
+        });
 
         test.each([
             ['code', 'abc', 'code must be unique'],
             ['abbreviation', 'AEGEE-Somewhere', 'abbreviation must be unique'],
             ['gsuite_id', 'example-Somewhere@AEGEE.eu', 'gsuite_id must be unique'],
-            ['google_group', 'example-Somewhere-L@aegee.eu', 'google_group must be unique'],
+            ['google_group', 'example-Somewhere-L@aegee.eu', 'google_group must be unique']
         ])('should fail for the %s, and keep the body as it was', async (field, value, message) => {
             const res = await update({ [field]: value, name: 'Other name' });
 

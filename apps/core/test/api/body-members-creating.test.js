@@ -20,11 +20,7 @@ describe('Body members creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create_member',
-            object: 'body',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
 
         const body = await generator.createBody();
         const member = generator.generateUser({ first_name: '   ' });
@@ -33,7 +29,7 @@ describe('Body members creating', () => {
             path: '/bodies/' + body.id + '/create-member',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: member,
+            body: member
         });
 
         expect(res.statusCode).toEqual(422);
@@ -47,11 +43,7 @@ describe('Body members creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create_member',
-            object: 'body',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
 
         const body = await generator.createBody();
         const member = generator.generateUser();
@@ -60,7 +52,7 @@ describe('Body members creating', () => {
             path: '/bodies/' + body.id + '/create-member',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: member,
+            body: member
         });
 
         expect(res.statusCode).toEqual(200);
@@ -73,11 +65,7 @@ describe('Body members creating', () => {
         const user = await generator.createUser();
         const token = await generator.createAccessToken(user);
 
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'create_member',
-            object: 'body',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'create_member', object: 'body' });
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
@@ -89,7 +77,7 @@ describe('Body members creating', () => {
             path: '/bodies/' + body.id + '/create-member',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: member,
+            body: member
         });
 
         expect(res.statusCode).toEqual(200);
@@ -109,7 +97,7 @@ describe('Body members creating', () => {
             path: '/bodies/' + body.id + '/create-member',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: member,
+            body: member
         });
 
         expect(res.statusCode).toEqual(403);
@@ -122,11 +110,7 @@ describe('Body members creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create_member',
-            object: 'body',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
 
         const body = await generator.createBody();
         const member = generator.generateUser({ superadmin: true });
@@ -135,7 +119,7 @@ describe('Body members creating', () => {
             path: '/bodies/' + body.id + '/create-member',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: member,
+            body: member
         });
 
         expect(res.statusCode).toEqual(200);
@@ -151,11 +135,7 @@ describe('Body members creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create_member',
-            object: 'body',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
 
         const body = await generator.createBody();
         const member = generator.generateUser({ primary_email: 'gsuite' });
@@ -164,7 +144,7 @@ describe('Body members creating', () => {
             path: '/bodies/' + body.id + '/create-member',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: member,
+            body: member
         });
 
         expect(res.statusCode).toEqual(200);
@@ -179,11 +159,7 @@ describe('Body members creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create_member',
-            object: 'body',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
 
         const body = await generator.createBody();
         const member = generator.generateUser({ superadmin: true });
@@ -192,7 +168,7 @@ describe('Body members creating', () => {
             path: '/bodies/' + body.id + '/create-member',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: member,
+            body: member
         });
 
         expect(res.statusCode).toEqual(200);
@@ -203,8 +179,8 @@ describe('Body members creating', () => {
         const membershipFromDb = await BodyMembership.findOne({
             where: {
                 user_id: res.body.data.user_id,
-                body_id: body.id,
-            },
+                body_id: body.id
+            }
         });
         expect(membershipFromDb).not.toEqual(null);
     });
@@ -213,11 +189,7 @@ describe('Body members creating', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'create_member',
-            object: 'body',
-        });
+        await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
 
         const body = await generator.createBody();
         const member = generator.generateUser({ superadmin: true });
@@ -226,7 +198,7 @@ describe('Body members creating', () => {
             path: '/bodies/' + body.id + '/create-member',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: member,
+            body: member
         });
 
         expect(res.statusCode).toEqual(200);
@@ -241,38 +213,28 @@ describe('Body members creating', () => {
 
     test.each([
         ['email', 'Some.One@Example.com', 'email must be unique'],
-        ['username', 'Some.One', 'username must be unique'],
-    ])(
-        'should fail if somebody has the %s in another case, and create nobody',
-        async (field, value, message) => {
-            const user = await generator.createUser({ superadmin: true });
-            const token = await generator.createAccessToken(user);
+        ['username', 'Some.One', 'username must be unique']
+    ])('should fail if somebody has the %s in another case, and create nobody', async (field, value, message) => {
+        const user = await generator.createUser({ superadmin: true });
+        const token = await generator.createAccessToken(user);
 
-            await generator.createPermission({
-                scope: 'global',
-                action: 'create_member',
-                object: 'body',
-            });
+        await generator.createPermission({ scope: 'global', action: 'create_member', object: 'body' });
 
-            const body = await generator.createBody();
-            const existing = await generator.createUser({
-                email: 'some.one@example.com',
-                username: 'some.one',
-            });
+        const body = await generator.createBody();
+        const existing = await generator.createUser({ email: 'some.one@example.com', username: 'some.one' });
 
-            const res = await request({
-                path: '/bodies/' + body.id + '/create-member',
-                method: 'POST',
-                headers: { 'X-Auth-Token': token.value },
-                body: generator.generateUser({ [field]: value }),
-            });
+        const res = await request({
+            path: '/bodies/' + body.id + '/create-member',
+            method: 'POST',
+            headers: { 'X-Auth-Token': token.value },
+            body: generator.generateUser({ [field]: value })
+        });
 
-            expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({ success: false, errors: { [field]: [message] } });
+        expect(res.statusCode).toEqual(422);
+        expect(res.body).toEqual({ success: false, errors: { [field]: [message] } });
 
-            const users = await User.findAll({ order: [['id', 'ASC']] });
-            expect(users.map((item) => item.id)).toEqual([user.id, existing.id]);
-            expect(await BodyMembership.count()).toEqual(0);
-        },
-    );
+        const users = await User.findAll({ order: [['id', 'ASC']] });
+        expect(users.map((item) => item.id)).toEqual([user.id, existing.id]);
+        expect(await BodyMembership.count()).toEqual(0);
+    });
 });

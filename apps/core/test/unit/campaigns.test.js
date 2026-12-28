@@ -108,16 +108,11 @@ describe('Campaigns testing', () => {
 
     test.each([
         ['empty', ''],
-        ['only spaces', '  \t '],
+        ['only spaces', '  \t ']
     ])('should fail with a description_short that is %s', async (name, value) => {
         await expect(generator.createCampaign({ description_short: value })).rejects.toMatchObject({
             name: 'SequelizeValidationError',
-            errors: [
-                expect.objectContaining({
-                    path: 'description_short',
-                    message: 'Description should be set.',
-                }),
-            ],
+            errors: [expect.objectContaining({ path: 'description_short', message: 'Description should be set.' })]
         });
         expect(await Campaign.count()).toEqual(0);
     });
@@ -133,7 +128,7 @@ describe('Campaigns testing', () => {
 
         await expect(generator.createCampaign({ url: ' SUMMER ' })).rejects.toMatchObject({
             name: 'SequelizeUniqueConstraintError',
-            errors: [expect.objectContaining({ path: 'url', type: 'unique violation' })],
+            errors: [expect.objectContaining({ path: 'url', type: 'unique violation' })]
         });
         expect(await Campaign.count()).toEqual(1);
     });

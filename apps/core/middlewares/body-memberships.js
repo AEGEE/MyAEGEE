@@ -1,4 +1,10 @@
-const { Permission, BodyMembership, CircleMembership, Circle, User } = require('../models');
+const {
+    Permission,
+    BodyMembership,
+    CircleMembership,
+    Circle,
+    User,
+} = require('../models');
 const helpers = require('../lib/helpers');
 const { sequelize, Sequelize } = require('../lib/sequelize');
 const mailer = require('../lib/mailer');
@@ -15,14 +21,17 @@ exports.listAllMemberships = async (req, res) => {
     if (!req.permissions.hasPermission('view_members:body')) {
         return errors.makeForbiddenError(
             res,
-            'Permission view_members:body is required, but not present.',
+            'Permission view_members:body is required, but not present.'
         );
     }
 
     const result = await BodyMembership.findAndCountAll({
         where: {
             body_id: req.currentBody.id,
-            ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.BODY_MEMBERSHIP),
+            ...helpers.filterBy(
+                req.query.query,
+                constants.FIELDS_TO_QUERY.BODY_MEMBERSHIP
+            ),
         },
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, BodyMembership),
@@ -40,12 +49,18 @@ exports.listAllMembershipsWithPermission = async (req, res) => {
     if (!req.permissions.hasPermission('view_members:body')) {
         return errors.makeForbiddenError(
             res,
-            'Permission view_members:body is required, but not present.',
+            'Permission view_members:body is required, but not present.'
         );
     }
 
-    if (!req.query.holds_permission.action || !req.query.holds_permission.object) {
-        return errors.makeBadRequestError(res, 'Action or object is not specified.');
+    if (
+        !req.query.holds_permission.action
+    || !req.query.holds_permission.object
+    ) {
+        return errors.makeBadRequestError(
+            res,
+            'Action or object is not specified.'
+        );
     }
 
     const permission = await Permission.findOne({
@@ -78,7 +93,10 @@ exports.listAllMembershipsWithPermission = async (req, res) => {
         where: {
             body_id: req.currentBody.id,
             user_id: { [Sequelize.Op.in]: holderIds },
-            ...helpers.filterBy(req.query.query, constants.FIELDS_TO_QUERY.BODY_MEMBERSHIP),
+            ...helpers.filterBy(
+                req.query.query,
+                constants.FIELDS_TO_QUERY.BODY_MEMBERSHIP
+            ),
         },
         ...helpers.getPagination(req.query),
         order: helpers.getSorting(req.query, BodyMembership),
@@ -110,7 +128,7 @@ exports.getMembership = async (req, res) => {
     if (!req.permissions.hasPermission('view_members:body')) {
         return errors.makeForbiddenError(
             res,
-            'Permission view_members:body is required, but not present.',
+            'Permission view_members:body is required, but not present.'
         );
     }
 
@@ -124,7 +142,7 @@ exports.createMembership = async (req, res) => {
     if (!req.permissions.hasPermission('add_member:body')) {
         return errors.makeForbiddenError(
             res,
-            'Permission add_member:body is required, but not present.',
+            'Permission add_member:body is required, but not present.'
         );
     }
 
@@ -150,7 +168,7 @@ exports.createMembership = async (req, res) => {
                 user_id: user.id,
                 body_id: req.currentBody.id,
             },
-            { transaction: t },
+            { transaction: t }
         );
 
         if (bodyCount === 0) {
@@ -190,7 +208,7 @@ exports.updateMembership = async (req, res) => {
     if (!req.permissions.hasPermission('update_member:body')) {
         return errors.makeForbiddenError(
             res,
-            'Permission update_member:body is required, but not present.',
+            'Permission update_member:body is required, but not present.'
         );
     }
 
@@ -198,9 +216,7 @@ exports.updateMembership = async (req, res) => {
 
     // Read again, so the answer shows what is stored. Not with reload(): that leaves out
     // the computed fields of the member that comes with the membership.
-    const membership = await BodyMembership.findByPk(req.currentBodyMembership.id, {
-        include: [User.scope('withoutImage')],
-    });
+    const membership = await BodyMembership.findByPk(req.currentBodyMembership.id, { include: [User.scope('withoutImage')] });
 
     return res.json({
         success: true,
@@ -235,11 +251,7 @@ const notifyWorkspaceAdminsIfLastBody = async (userId) => {
             },
         });
     } catch (err) {
-        reportMailFailure(
-            err,
-            'Could not tell the Workspace administrators about a member without a body',
-            { user_id: userId },
-        );
+        reportMailFailure(err, 'Could not tell the Workspace administrators about a member without a body', { user_id: userId });
     }
 };
 
@@ -247,7 +259,7 @@ exports.deleteMembership = async (req, res) => {
     if (!req.permissions.hasPermission('delete_member:body')) {
         return errors.makeForbiddenError(
             res,
-            'Permission delete_member:body is required, but not present.',
+            'Permission delete_member:body is required, but not present.'
         );
     }
 

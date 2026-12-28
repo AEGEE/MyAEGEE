@@ -20,17 +20,13 @@ describe('User superadmin', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'update_superadmin',
-            object: 'member',
-        });
+        await generator.createPermission({ scope: 'global', action: 'update_superadmin', object: 'member' });
 
         const res = await request({
             path: '/members/2147483647/superadmin',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { superadmin: false },
+            body: { superadmin: false }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -43,17 +39,13 @@ describe('User superadmin', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'update_superadmin',
-            object: 'member',
-        });
+        await generator.createPermission({ scope: 'global', action: 'update_superadmin', object: 'member' });
 
         const res = await request({
             path: '/members/' + user.id + '/superadmin',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { superadmin: 'aaa' },
+            body: { superadmin: 'aaa' }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -67,17 +59,13 @@ describe('User superadmin', () => {
         const user = await generator.createUser({ superadmin: true });
         const token = await generator.createAccessToken(user);
 
-        await generator.createPermission({
-            scope: 'global',
-            action: 'update_superadmin',
-            object: 'member',
-        });
+        await generator.createPermission({ scope: 'global', action: 'update_superadmin', object: 'member' });
 
         const res = await request({
             path: '/members/' + user.id + '/superadmin',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { superadmin: false },
+            body: { superadmin: false }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -95,7 +83,7 @@ describe('User superadmin', () => {
             path: '/members/' + user.id + '/superadmin',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { superadmin: true },
+            body: { superadmin: true }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -109,11 +97,7 @@ describe('User superadmin', () => {
         const token = await generator.createAccessToken(user);
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'update_superadmin',
-            object: 'member',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'update_superadmin', object: 'member' });
         const body = await generator.createBody();
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createCircleMembership(circle, user);
@@ -124,7 +108,7 @@ describe('User superadmin', () => {
             path: '/members/' + otherUser.id + '/superadmin',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { superadmin: true },
+            body: { superadmin: true }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -143,7 +127,7 @@ describe('User superadmin', () => {
             path: '/members/' + otherUser.id + '/superadmin',
             method: 'PUT',
             headers: { 'X-Auth-Token': token.value },
-            body: { superadmin: true },
+            body: { superadmin: true }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -155,11 +139,7 @@ describe('User superadmin', () => {
     describe('what is stored', () => {
         const createManager = async () => {
             const manager = await generator.createUser({ superadmin: true });
-            await generator.createPermission({
-                scope: 'global',
-                action: 'update_superadmin',
-                object: 'member',
-            });
+            await generator.createPermission({ scope: 'global', action: 'update_superadmin', object: 'member' });
 
             return generator.createAccessToken(manager);
         };
@@ -173,7 +153,7 @@ describe('User superadmin', () => {
                 path: '/members/' + member.id + '/superadmin',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { superadmin: true },
+                body: { superadmin: true }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -192,7 +172,7 @@ describe('User superadmin', () => {
                 path: '/members/' + member.id + '/superadmin',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { superadmin: false },
+                body: { superadmin: false }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -208,7 +188,7 @@ describe('User superadmin', () => {
                 path: '/members/' + member.id + '/superadmin',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: {},
+                body: {}
             });
 
             expect(res.statusCode).toEqual(200);
@@ -224,7 +204,7 @@ describe('User superadmin', () => {
                 path: '/members/' + member.id + '/superadmin',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { superadmin: true, active: false, first_name: 'Changed' },
+                body: { superadmin: true, active: false, first_name: 'Changed' }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -243,39 +223,32 @@ describe('User superadmin', () => {
                 path: '/members/' + member.id + '/superadmin',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': token.value },
-                body: { superadmin: 'aaa' },
+                body: { superadmin: 'aaa' }
             });
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body).toEqual({
-                success: false,
-                errors: { superadmin: ['Superadmin should be valid.'] },
-            });
+            expect(res.body).toEqual({ success: false, errors: { superadmin: ['Superadmin should be valid.'] } });
             expect((await User.findByPk(member.id)).superadmin).toEqual(false);
         });
 
-        test.each(['themselves', 'another member'])(
-            'should name the permission and change nothing for %s without it',
-            async (who) => {
-                const user = await generator.createUser();
-                const token = await generator.createAccessToken(user);
-                const member = who === 'themselves' ? user : await generator.createUser();
+        test.each(['themselves', 'another member'])('should name the permission and change nothing for %s without it', async (who) => {
+            const user = await generator.createUser();
+            const token = await generator.createAccessToken(user);
+            const member = who === 'themselves' ? user : await generator.createUser();
 
-                const res = await request({
-                    path: '/members/' + member.id + '/superadmin',
-                    method: 'PUT',
-                    headers: { 'X-Auth-Token': token.value },
-                    body: { superadmin: true },
-                });
+            const res = await request({
+                path: '/members/' + member.id + '/superadmin',
+                method: 'PUT',
+                headers: { 'X-Auth-Token': token.value },
+                body: { superadmin: true }
+            });
 
-                expect(res.statusCode).toEqual(403);
-                expect(res.body).toEqual({
-                    success: false,
-                    message:
-                        'Permission global:update_superadmin:member is required, but not present.',
-                });
-                expect((await User.findByPk(member.id)).superadmin).toEqual(false);
-            },
-        );
+            expect(res.statusCode).toEqual(403);
+            expect(res.body).toEqual({
+                success: false,
+                message: 'Permission global:update_superadmin:member is required, but not present.'
+            });
+            expect((await User.findByPk(member.id)).superadmin).toEqual(false);
+        });
     });
 });

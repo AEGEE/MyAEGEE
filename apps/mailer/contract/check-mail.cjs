@@ -13,16 +13,8 @@ const path = require('node:path');
 const MANIFEST_PATH = path.join(__dirname, 'mail-templates.json');
 
 const KNOWN_KEYWORDS = new Set([
-    'type',
-    'properties',
-    'required',
-    'additionalProperties',
-    'items',
-    'enum',
-    'minLength',
-    'minItems',
-    '$ref',
-    'description',
+    'type', 'properties', 'required', 'additionalProperties', 'items', 'enum',
+    'minLength', 'minItems', '$ref', 'description'
 ]);
 
 let cachedManifest;
@@ -77,8 +69,7 @@ function validate(value, schemaOrRef, at, manifest, errors) {
     if (!schema || typeof schema !== 'object') return;
 
     for (const keyword of Object.keys(schema)) {
-        if (!KNOWN_KEYWORDS.has(keyword))
-            throw new Error(`Unsupported schema keyword "${keyword}" at ${at || '(root)'}`);
+        if (!KNOWN_KEYWORDS.has(keyword)) throw new Error(`Unsupported schema keyword "${keyword}" at ${at || '(root)'}`);
     }
 
     const label = at || '(root)';
@@ -86,24 +77,16 @@ function validate(value, schemaOrRef, at, manifest, errors) {
     if (schema.type !== undefined) {
         const types = Array.isArray(schema.type) ? schema.type : [schema.type];
         if (!types.some((type) => typeMatches(value, type))) {
-            errors.push(
-                `${label}: expected ${types.join(' or ')}, got ${value === undefined ? 'nothing' : typeOf(value)}`,
-            );
+            errors.push(`${label}: expected ${types.join(' or ')}, got ${value === undefined ? 'nothing' : typeOf(value)}`);
             return;
         }
     }
 
     if (schema.enum && !schema.enum.some((allowed) => allowed === value)) {
-        errors.push(
-            `${label}: expected one of ${schema.enum.map((v) => JSON.stringify(v)).join(', ')}, got ${JSON.stringify(value)}`,
-        );
+        errors.push(`${label}: expected one of ${schema.enum.map((v) => JSON.stringify(v)).join(', ')}, got ${JSON.stringify(value)}`);
     }
 
-    if (
-        typeof value === 'string' &&
-        typeof schema.minLength === 'number' &&
-        value.length < schema.minLength
-    ) {
+    if (typeof value === 'string' && typeof schema.minLength === 'number' && value.length < schema.minLength) {
         errors.push(`${label}: expected at least ${schema.minLength} character(s)`);
     }
 
@@ -112,9 +95,7 @@ function validate(value, schemaOrRef, at, manifest, errors) {
             errors.push(`${label}: expected at least ${schema.minItems} item(s)`);
         }
         if (schema.items) {
-            value.forEach((item, index) =>
-                validate(item, schema.items, join(at, index), manifest, errors),
-            );
+            value.forEach((item, index) => validate(item, schema.items, join(at, index), manifest, errors));
         }
     }
 
@@ -125,8 +106,7 @@ function validate(value, schemaOrRef, at, manifest, errors) {
         const properties = schema.properties || {};
         for (const [key, child] of Object.entries(value)) {
             if (properties[key]) {
-                if (child !== undefined)
-                    validate(child, properties[key], join(at, key), manifest, errors);
+                if (child !== undefined) validate(child, properties[key], join(at, key), manifest, errors);
             } else if (schema.additionalProperties === false) {
                 errors.push(`${join(at, key)}: not allowed`);
             }
@@ -152,30 +132,19 @@ function checkMail(envelope, manifest = loadManifest()) {
     const template = templateName(sent && sent.template);
     const entry = typeof template === 'string' ? manifest.templates[template] : undefined;
     if (typeof template === 'string' && !entry) {
-        return {
-            ok: false,
-            template,
-            unknownTemplate: true,
-            errors: [`unknown template "${template}"`, ...errors],
-        };
+        return { ok: false, template, unknownTemplate: true, errors: [`unknown template "${template}"`, ...errors] };
     }
 
     if (entry && sent && sent.parameters !== undefined && sent.parameters !== null) {
         if (Array.isArray(sent.parameters)) {
             if (!entry.per_recipient_parameters) {
-                errors.push(
-                    `parameters: template "${template}" takes one parameter object, not a list`,
-                );
+                errors.push(`parameters: template "${template}" takes one parameter object, not a list`);
             } else {
                 const recipients = Array.isArray(sent.to) ? sent.to.length : 1;
                 if (!Array.isArray(sent.to) || sent.parameters.length !== recipients) {
-                    errors.push(
-                        `parameters: ${sent.parameters.length} parameter object(s) for ${recipients} recipient(s); a list needs one per address in "to"`,
-                    );
+                    errors.push(`parameters: ${sent.parameters.length} parameter object(s) for ${recipients} recipient(s); a list needs one per address in "to"`);
                 }
-                sent.parameters.forEach((item, index) =>
-                    validate(item, entry.parameters, `parameters[${index}]`, manifest, errors),
-                );
+                sent.parameters.forEach((item, index) => validate(item, entry.parameters, `parameters[${index}]`, manifest, errors));
             }
         } else {
             validate(sent.parameters, entry.parameters, 'parameters', manifest, errors);
@@ -231,10 +200,9 @@ function prune(value, schemaOrRef, manifest = loadManifest()) {
         const result = {};
         for (const key of schema.required || []) {
             if (value[key] !== undefined) {
-                result[key] =
-                    schema.properties && schema.properties[key]
-                        ? prune(value[key], schema.properties[key], manifest)
-                        : value[key];
+                result[key] = schema.properties && schema.properties[key]
+                    ? prune(value[key], schema.properties[key], manifest)
+                    : value[key];
             }
         }
         return result;
@@ -274,5 +242,5 @@ module.exports = {
     declaredPaths,
     requiredPaths,
     prune,
-    nulls,
+    nulls
 };

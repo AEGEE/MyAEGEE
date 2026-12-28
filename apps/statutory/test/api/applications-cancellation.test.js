@@ -39,7 +39,7 @@ describe('Applications cancellation', () => {
             path: '/events/' + event.id + '/applications/me/cancel',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { cancelled: true },
+            body: { cancelled: true }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -62,7 +62,7 @@ describe('Applications cancellation', () => {
             path: '/events/' + event.id + '/applications/me/cancel',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { cancelled: true },
+            body: { cancelled: true }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -79,7 +79,7 @@ describe('Applications cancellation', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/cancel',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { cancelled: true },
+            body: { cancelled: true }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -100,7 +100,7 @@ describe('Applications cancellation', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/cancel',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { cancelled: true },
+            body: { cancelled: true }
         });
 
         expect(res.statusCode).toEqual(403);
@@ -120,7 +120,7 @@ describe('Applications cancellation', () => {
             path: '/events/' + event.id + '/applications/me/cancel',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { cancelled: true },
+            body: { cancelled: true }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -136,7 +136,7 @@ describe('Applications cancellation', () => {
             path: '/events/' + event.id + '/applications/333/cancel',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { cancelled: true },
+            body: { cancelled: true }
         });
 
         expect(res.statusCode).toEqual(404);
@@ -153,7 +153,7 @@ describe('Applications cancellation', () => {
             path: '/events/' + event.id + '/applications/' + application.id + '/cancel',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { cancelled: 'lalala' },
+            body: { cancelled: 'lalala' }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -166,10 +166,7 @@ describe('Applications cancellation', () => {
         mock.mockAll({ mainPermissions: { noPermissions: true } });
 
         const event = await generator.createEvent({ applications: [] });
-        const application = await generator.createApplication(
-            { user_id: regularUser.id, cancelled: true },
-            event,
-        );
+        const application = await generator.createApplication({ user_id: regularUser.id, cancelled: true }, event);
 
         tk.freeze(moment(event.application_period_starts).add(5, 'minutes').toDate());
 
@@ -177,7 +174,7 @@ describe('Applications cancellation', () => {
             path: '/events/' + event.id + '/applications/me/cancel',
             method: 'PUT',
             headers: { 'X-Auth-Token': 'blablabla' },
-            body: { cancelled: false },
+            body: { cancelled: false }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -190,33 +187,15 @@ describe('Applications cancellation', () => {
     // The applicant may cancel during the application period, both ends included.
     describe('the application period', () => {
         test.each([
-            [
-                'refuses the applicant 1 ms before the period starts',
-                'application_period_starts',
-                -1,
-                403,
-            ],
-            [
-                'lets the applicant cancel exactly when the period starts (inclusive)',
-                'application_period_starts',
-                0,
-                200,
-            ],
-            [
-                'lets the applicant cancel exactly when the period ends (inclusive)',
-                'application_period_ends',
-                0,
-                200,
-            ],
-            ['refuses the applicant 1 ms after the period ends', 'application_period_ends', 1, 403],
+            ['refuses the applicant 1 ms before the period starts', 'application_period_starts', -1, 403],
+            ['lets the applicant cancel exactly when the period starts (inclusive)', 'application_period_starts', 0, 200],
+            ['lets the applicant cancel exactly when the period ends (inclusive)', 'application_period_ends', 0, 200],
+            ['refuses the applicant 1 ms after the period ends', 'application_period_ends', 1, 403]
         ])('%s', async (name, field, offset, status) => {
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
             const event = await generator.createEvent({ applications: [] });
-            const application = await generator.createApplication(
-                { user_id: regularUser.id },
-                event,
-            );
+            const application = await generator.createApplication({ user_id: regularUser.id }, event);
 
             tk.freeze(moment(event[field]).add(offset, 'ms').toDate());
 
@@ -224,7 +203,7 @@ describe('Applications cancellation', () => {
                 path: '/events/' + event.id + '/applications/me/cancel',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { cancelled: true },
+                body: { cancelled: true }
             });
 
             expect(res.statusCode).toEqual(status);
@@ -235,9 +214,7 @@ describe('Applications cancellation', () => {
         });
 
         test('lets those who manage the applications cancel after the period', async () => {
-            mock.mockAll({
-                mainPermissions: { permissions: ['global:manage_applications:agora'] },
-            });
+            mock.mockAll({ mainPermissions: { permissions: ['global:manage_applications:agora'] } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
             const application = await generator.createApplication({ user_id: 2 }, event);
@@ -248,7 +225,7 @@ describe('Applications cancellation', () => {
                 path: '/events/' + event.id + '/applications/' + application.id + '/cancel',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { cancelled: true },
+                body: { cancelled: true }
             });
 
             expect(res.statusCode).toEqual(200);
@@ -263,10 +240,7 @@ describe('Applications cancellation', () => {
             mock.mockAll({ mainPermissions: { permissions: ['global:apply:agora'] } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication(
-                { user_id: regularUser.id },
-                event,
-            );
+            const application = await generator.createApplication({ user_id: regularUser.id }, event);
 
             tk.freeze(moment(event.application_period_ends).add(1, 'ms').toDate());
 
@@ -274,7 +248,7 @@ describe('Applications cancellation', () => {
                 path: '/events/' + event.id + '/applications/me/cancel',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { cancelled: true },
+                body: { cancelled: true }
             });
 
             expect(res.statusCode).toEqual(403);
@@ -284,7 +258,7 @@ describe('Applications cancellation', () => {
         });
     });
 
-    describe("who may cancel somebody else's application", () => {
+    describe('who may cancel somebody else\'s application', () => {
         test.each([
             ['global:manage_applications:agora', 200],
             ['global:manage_applications:epm', 403],
@@ -292,15 +266,12 @@ describe('Applications cancellation', () => {
             ['global:manage_juridical:agora', 403],
             ['global:update_memberslist_status:agora', 403],
             ['global:approve_members:agora', 403],
-            ['global:apply:agora', 403],
+            ['global:apply:agora', 403]
         ])('%s alone answers %i on an Agora', async (permission, status) => {
             mock.mockAll({ mainPermissions: { permissions: [permission] } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication(
-                { user_id: 2, status: 'accepted' },
-                event,
-            );
+            const application = await generator.createApplication({ user_id: 2, status: 'accepted' }, event);
 
             // Within the period, when applicants may cancel their own.
             tk.freeze(moment(event.application_period_starts).add(5, 'minutes').toDate());
@@ -309,7 +280,7 @@ describe('Applications cancellation', () => {
                 path: '/events/' + event.id + '/applications/' + application.id + '/cancel',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { cancelled: true },
+                body: { cancelled: true }
             });
 
             expect(res.statusCode).toEqual(status);
@@ -320,15 +291,12 @@ describe('Applications cancellation', () => {
             expect(applicationFromDb.cancelled).toEqual(status === 200);
         });
 
-        test("should return 403 for a board member of the applicant's body", async () => {
+        test('should return 403 for a board member of the applicant\'s body', async () => {
             // The core mock makes the user a board member of their first body.
             mock.mockAll({ mainPermissions: { noPermissions: true } });
 
             const event = await generator.createEvent({ type: 'agora', applications: [] });
-            const application = await generator.createApplication(
-                { user_id: 2, body_id: regularUser.bodies[0].id },
-                event,
-            );
+            const application = await generator.createApplication({ user_id: 2, body_id: regularUser.bodies[0].id }, event);
 
             tk.freeze(moment(event.application_period_starts).add(5, 'minutes').toDate());
 
@@ -336,7 +304,7 @@ describe('Applications cancellation', () => {
                 path: '/events/' + event.id + '/applications/' + application.id + '/cancel',
                 method: 'PUT',
                 headers: { 'X-Auth-Token': 'blablabla' },
-                body: { cancelled: true },
+                body: { cancelled: true }
             });
 
             expect(res.statusCode).toEqual(403);

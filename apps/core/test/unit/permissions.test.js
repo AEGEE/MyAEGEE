@@ -108,7 +108,7 @@ describe('Permissions testing', () => {
         const data = generator.generatePermission({
             action: '\t    \t\t\tACTION\t\t\t',
             object: '    \t \t   oBjeCt\t\t\t   \t',
-            description: '\t\t\ttest   \t\t',
+            description: '\t\t\ttest   \t\t'
         });
 
         const permission = await Permission.create(data);

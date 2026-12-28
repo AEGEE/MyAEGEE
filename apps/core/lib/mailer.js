@@ -31,10 +31,10 @@ module.exports.sendMail = async (options) => {
                 subject: options.subject,
                 template: options.template,
                 parameters: options.parameters,
-                reply_to: options.reply_to,
+                reply_to: options.reply_to
             },
             fullResponse: true,
-            timeout,
+            timeout
         });
     } catch (err) {
         // A mailer that hangs must not hold the request, and the database transaction around it, for longer.

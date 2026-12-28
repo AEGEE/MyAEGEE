@@ -32,10 +32,7 @@ describe('Join request creating', () => {
     });
 
     test('should succeed if everything is okay', async () => {
-        const user = await generator.createUser({
-            username: 'test',
-            mail_confirmed_at: new Date(),
-        });
+        const user = await generator.createUser({ username: 'test', mail_confirmed_at: new Date() });
         const token = await generator.createAccessToken(user);
 
         const body = await generator.createBody();
@@ -44,7 +41,7 @@ describe('Join request creating', () => {
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -55,10 +52,7 @@ describe('Join request creating', () => {
     });
 
     test('should fail if join request is presented already', async () => {
-        const user = await generator.createUser({
-            username: 'test',
-            mail_confirmed_at: new Date(),
-        });
+        const user = await generator.createUser({ username: 'test', mail_confirmed_at: new Date() });
         const token = await generator.createAccessToken(user);
 
         const body = await generator.createBody();
@@ -69,7 +63,7 @@ describe('Join request creating', () => {
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -81,20 +75,13 @@ describe('Join request creating', () => {
     test('should keep the request if the mail to the board cannot be sent', async () => {
         mock.mockAll({ mailer: { netError: true } });
 
-        const user = await generator.createUser({
-            username: 'test',
-            mail_confirmed_at: new Date(),
-        });
+        const user = await generator.createUser({ username: 'test', mail_confirmed_at: new Date() });
         const token = await generator.createAccessToken(user);
 
         const body = await generator.createBody();
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'process',
-            object: 'join_request',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'process', object: 'join_request' });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createBodyMembership(body, otherUser);
         await generator.createCircleMembership(circle, otherUser);
@@ -104,37 +91,32 @@ describe('Join request creating', () => {
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.success).toEqual(true);
         expect(res.body.data.user_id).toEqual(user.id);
-        expect(await JoinRequest.count({ where: { user_id: user.id, body_id: body.id } })).toEqual(
-            1,
-        );
+        expect(await JoinRequest.count({ where: { user_id: user.id, body_id: body.id } })).toEqual(1);
     });
 
     test('should send mail to body email if no permission', async () => {
-        const user = await generator.createUser({
-            username: 'test',
-            mail_confirmed_at: new Date(),
-        });
+        const user = await generator.createUser({ username: 'test', mail_confirmed_at: new Date() });
         const token = await generator.createAccessToken(user);
 
         const body = await generator.createBody();
 
         const requestMock = mock.mockAll({
             mailer: {
-                body: (b) => b.to.length === 1 && b.to[0] === body.email.toLowerCase(),
-            },
+                body: (b) => b.to.length === 1 && b.to[0] === body.email.toLowerCase()
+            }
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -146,33 +128,26 @@ describe('Join request creating', () => {
     });
 
     test('should send mail to body email if no circles', async () => {
-        const user = await generator.createUser({
-            username: 'test',
-            mail_confirmed_at: new Date(),
-        });
+        const user = await generator.createUser({ username: 'test', mail_confirmed_at: new Date() });
         const token = await generator.createAccessToken(user);
 
         const body = await generator.createBody();
 
         const requestMock = mock.mockAll({
             mailer: {
-                body: (b) => b.to.length === 1 && b.to[0] === body.email.toLowerCase(),
-            },
+                body: (b) => b.to.length === 1 && b.to[0] === body.email.toLowerCase()
+            }
         });
 
         const otherUser = await generator.createUser();
-        await generator.createPermission({
-            scope: 'local',
-            action: 'process',
-            object: 'join_request',
-        });
+        await generator.createPermission({ scope: 'local', action: 'process', object: 'join_request' });
         await generator.createBodyMembership(body, otherUser);
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -184,26 +159,19 @@ describe('Join request creating', () => {
     });
 
     test('should send mail to body email if no members', async () => {
-        const user = await generator.createUser({
-            username: 'test',
-            mail_confirmed_at: new Date(),
-        });
+        const user = await generator.createUser({ username: 'test', mail_confirmed_at: new Date() });
         const token = await generator.createAccessToken(user);
 
         const body = await generator.createBody();
 
         const requestMock = mock.mockAll({
             mailer: {
-                body: (b) => b.to.length === 1 && b.to[0] === body.email.toLowerCase(),
-            },
+                body: (b) => b.to.length === 1 && b.to[0] === body.email.toLowerCase()
+            }
         });
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'process',
-            object: 'join_request',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'process', object: 'join_request' });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createBodyMembership(body, otherUser);
         await generator.createCirclePermission(circle, permission);
@@ -212,7 +180,7 @@ describe('Join request creating', () => {
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -224,20 +192,13 @@ describe('Join request creating', () => {
     });
 
     test('should send mails if there are members', async () => {
-        const user = await generator.createUser({
-            username: 'test',
-            mail_confirmed_at: new Date(),
-        });
+        const user = await generator.createUser({ username: 'test', mail_confirmed_at: new Date() });
         const token = await generator.createAccessToken(user);
 
         const body = await generator.createBody();
 
         const otherUser = await generator.createUser();
-        const permission = await generator.createPermission({
-            scope: 'local',
-            action: 'process',
-            object: 'join_request',
-        });
+        const permission = await generator.createPermission({ scope: 'local', action: 'process', object: 'join_request' });
         const circle = await generator.createCircle({ body_id: body.id });
         await generator.createBodyMembership(body, otherUser);
         await generator.createCircleMembership(circle, otherUser);
@@ -245,18 +206,17 @@ describe('Join request creating', () => {
 
         const requestMock = mock.mockAll({
             mailer: {
-                body: (b) =>
-                    b.to.length === 2 &&
-                    b.to.includes(body.email.toLowerCase()) &&
-                    b.to.includes(otherUser.email.toLowerCase()),
-            },
+                body: (b) => b.to.length === 2
+                    && b.to.includes(body.email.toLowerCase())
+                    && b.to.includes(otherUser.email.toLowerCase())
+            }
         });
 
         const res = await request({
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(200);
@@ -280,7 +240,7 @@ describe('Join request creating', () => {
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -304,7 +264,7 @@ describe('Join request creating', () => {
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(422);
@@ -328,13 +288,11 @@ describe('Join request creating', () => {
             path: '/bodies/' + body.id + '/join-requests',
             method: 'POST',
             headers: { 'X-Auth-Token': token.value },
-            body: { motivation: 'test' },
+            body: { motivation: 'test' }
         });
 
         expect(res.statusCode).toEqual(200);
-        expect(await JoinRequest.count({ where: { body_id: body.id, user_id: user.id } })).toEqual(
-            1,
-        );
+        expect(await JoinRequest.count({ where: { body_id: body.id, user_id: user.id } })).toEqual(1);
     });
 
     describe('mail about the new request', () => {
@@ -349,24 +307,16 @@ describe('Join request creating', () => {
             const user = await generator.createUser({ first_name: 'Some', last_name: 'Applicant' });
             token = await generator.createAccessToken(user);
 
-            body = await generator.createBody({
-                name: 'AEGEE-Somewhere',
-                email: 'board@somewhere.example.com',
-            });
-            permission = await generator.createPermission({
-                scope: 'local',
-                action: 'process',
-                object: 'join_request',
-            });
+            body = await generator.createBody({ name: 'AEGEE-Somewhere', email: 'board@somewhere.example.com' });
+            permission = await generator.createPermission({ scope: 'local', action: 'process', object: 'join_request' });
         });
 
-        const apply = () =>
-            request({
-                path: '/bodies/' + body.id + '/join-requests',
-                method: 'POST',
-                headers: { 'X-Auth-Token': token.value },
-                body: { motivation: 'test' },
-            });
+        const apply = () => request({
+            path: '/bodies/' + body.id + '/join-requests',
+            method: 'POST',
+            headers: { 'X-Auth-Token': token.value },
+            body: { motivation: 'test' }
+        });
 
         // Somebody who is in a circle of a body that has the permission.
         const createProcessor = async (ofBody, circles, options) => {
@@ -394,7 +344,7 @@ describe('Join request creating', () => {
             await createProcessor(body, [secretaries], {
                 email: 'secretary@example.com',
                 gsuite_id: 'example-secretary@aegee.eu',
-                primary_email: 'gsuite',
+                primary_email: 'gsuite'
             });
 
             // A member of the body who does not process join requests.
@@ -403,9 +353,7 @@ describe('Join request creating', () => {
 
             // Somebody who processes the join requests of another body.
             const otherBody = await generator.createBody({ email: 'board@elsewhere.example.com' });
-            await createProcessor(otherBody, [await createCircleWithPermission(otherBody)], {
-                email: 'elsewhere@example.com',
-            });
+            await createProcessor(otherBody, [await createCircleWithPermission(otherBody)], { email: 'elsewhere@example.com' });
 
             const res = await apply();
 
@@ -415,19 +363,15 @@ describe('Join request creating', () => {
             const [mail] = mails;
             expect(mail.to[0]).toEqual('board@somewhere.example.com');
             expect({ ...mail, to: [...mail.to].sort() }).toEqual({
-                to: [
-                    'board@somewhere.example.com',
-                    'example-secretary@aegee.eu',
-                    'president@example.com',
-                ],
+                to: ['board@somewhere.example.com', 'example-secretary@aegee.eu', 'president@example.com'],
                 subject: constants.MAIL_SUBJECTS.NEW_JOIN_REQUEST,
                 template: 'member_joined.html',
                 parameters: {
                     member_firstname: 'Some',
                     member_lastname: 'Applicant',
                     body_name: 'AEGEE-Somewhere',
-                    body_id: body.id,
-                },
+                    body_id: body.id
+                }
             });
         });
 
@@ -435,19 +379,17 @@ describe('Join request creating', () => {
             const res = await apply();
 
             expect(res.statusCode).toEqual(200);
-            expect(mails).toEqual([
-                {
-                    to: ['board@somewhere.example.com'],
-                    subject: constants.MAIL_SUBJECTS.NEW_JOIN_REQUEST,
-                    template: 'member_joined.html',
-                    parameters: {
-                        member_firstname: 'Some',
-                        member_lastname: 'Applicant',
-                        body_name: 'AEGEE-Somewhere',
-                        body_id: body.id,
-                    },
-                },
-            ]);
+            expect(mails).toEqual([{
+                to: ['board@somewhere.example.com'],
+                subject: constants.MAIL_SUBJECTS.NEW_JOIN_REQUEST,
+                template: 'member_joined.html',
+                parameters: {
+                    member_firstname: 'Some',
+                    member_lastname: 'Applicant',
+                    body_name: 'AEGEE-Somewhere',
+                    body_id: body.id
+                }
+            }]);
         });
 
         test('should not be sent for a second request to the same body', async () => {
@@ -459,10 +401,7 @@ describe('Join request creating', () => {
             expect(res.statusCode).toEqual(422);
             expect(res.body).toEqual({
                 success: false,
-                errors: {
-                    body_id: ['body_id must be unique'],
-                    user_id: ['user_id must be unique'],
-                },
+                errors: { body_id: ['body_id must be unique'], user_id: ['user_id must be unique'] }
             });
             expect(mails.length).toEqual(1);
             expect(await JoinRequest.count({ where: { body_id: body.id } })).toEqual(1);

@@ -144,7 +144,9 @@ type BaseWorkerArgs = PlaywrightWorkerArgs & PlaywrightWorkerOptions;
 
 export const coverageFixtures = (suite: Suite): Fixtures<CoverageFixtures, CoverageWorkerFixtures, BaseTestArgs, BaseWorkerArgs> => ({
     // One sum per worker, written when the worker stops: a file per test would be 100 times the data.
-    coverageStore: [async ({}, use, workerInfo) => { // eslint-disable-line no-empty-pattern
+    coverageStore: [
+        // eslint-disable-next-line no-empty-pattern
+        async ({}, use, workerInfo) => {
         const store: RawCoverage = {};
         await use(store);
         if (coverageEnabled && Object.keys(store).length > 0) {
@@ -152,7 +154,9 @@ export const coverageFixtures = (suite: Suite): Fixtures<CoverageFixtures, Cover
         }
     }, { scope: 'worker' }],
 
-    routeVisitStore: [async ({}, use, workerInfo) => { // eslint-disable-line no-empty-pattern
+    routeVisitStore: [
+        // eslint-disable-next-line no-empty-pattern
+        async ({}, use, workerInfo) => {
         const store = new Map<string, Set<string>>();
         await use(store);
         if (coverageEnabled && store.size > 0) {
@@ -212,7 +216,9 @@ export const coverageFixtures = (suite: Suite): Fixtures<CoverageFixtures, Cover
             if (json) addHits(coverageStore, JSON.parse(json) as RawCoverage);
         }
         if (failure) throw failure;
-    }, { auto: true }] : [async ({}, use) => { await use(); }, { auto: true }], // eslint-disable-line no-empty-pattern
+    }, { auto: true }] : [
+        // eslint-disable-next-line no-empty-pattern
+        async ({}, use) => { await use(); }, { auto: true }],
 
     // Which routes the test opened: every address the main frame showed (also the ones the
     // router went to without a page load), for behavioural tests only. The generated smoke
@@ -243,5 +249,7 @@ export const coverageFixtures = (suite: Suite): Fixtures<CoverageFixtures, Cover
             if (!routeVisitStore.has(route)) routeVisitStore.set(route, new Set());
             routeVisitStore.get(route)!.add(testInfo.testId);
         }
-    }, { auto: true }] : [async ({}, use) => { await use(); }, { auto: true }] // eslint-disable-line no-empty-pattern
+    }, { auto: true }] : [
+        // eslint-disable-next-line no-empty-pattern
+        async ({}, use) => { await use(); }, { auto: true }]
 });

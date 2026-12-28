@@ -32,9 +32,7 @@ describe('New board emails', () => {
 
     test('should send unsent boards and mark them as sent', async () => {
         const board = await generator.createBoard({ start_date: daysAgo(0) });
-        const lateBoard = await generator.createBoard({
-            start_date: daysAgo(constants.NEW_BOARD_EMAIL_MAX_AGE_DAYS),
-        });
+        const lateBoard = await generator.createBoard({ start_date: daysAgo(constants.NEW_BOARD_EMAIL_MAX_AGE_DAYS) });
 
         await cron.sendAllEmails();
 
@@ -44,10 +42,7 @@ describe('New board emails', () => {
     });
 
     test('should skip boards that already got the email', async () => {
-        await generator.createBoard({
-            start_date: daysAgo(1),
-            new_board_email_sent_at: new Date(),
-        });
+        await generator.createBoard({ start_date: daysAgo(1), new_board_email_sent_at: new Date() });
 
         await cron.sendAllEmails();
 
@@ -55,16 +50,9 @@ describe('New board emails', () => {
     });
 
     test('should skip boards that start in the future, started too long ago or already ended', async () => {
-        const futureBoard = await generator.createBoard({
-            start_date: moment().add(1, 'day').format('YYYY-MM-DD'),
-        });
-        const oldBoard = await generator.createBoard({
-            start_date: daysAgo(constants.NEW_BOARD_EMAIL_MAX_AGE_DAYS + 1),
-        });
-        const endedBoard = await generator.createBoard({
-            start_date: daysAgo(3),
-            end_date: daysAgo(1),
-        });
+        const futureBoard = await generator.createBoard({ start_date: moment().add(1, 'day').format('YYYY-MM-DD') });
+        const oldBoard = await generator.createBoard({ start_date: daysAgo(constants.NEW_BOARD_EMAIL_MAX_AGE_DAYS + 1) });
+        const endedBoard = await generator.createBoard({ start_date: daysAgo(3), end_date: daysAgo(1) });
 
         await cron.sendAllEmails();
 
@@ -79,12 +67,10 @@ describe('New board emails', () => {
         const failedBoard = await generator.createBoard({ start_date: daysAgo(1) });
         const otherBoard = await generator.createBoard({ start_date: daysAgo(1) });
         const realSendNewBoardEmail = boards.sendNewBoardEmail;
-        const sendNewBoardEmail = jest
-            .spyOn(boards, 'sendNewBoardEmail')
-            .mockImplementation(async (id) => {
-                if (id === failedBoard.id) throw new Error('mailer is down');
-                return realSendNewBoardEmail(id);
-            });
+        const sendNewBoardEmail = jest.spyOn(boards, 'sendNewBoardEmail').mockImplementation(async (id) => {
+            if (id === failedBoard.id) throw new Error('mailer is down');
+            return realSendNewBoardEmail(id);
+        });
 
         await cron.sendAllEmails();
 

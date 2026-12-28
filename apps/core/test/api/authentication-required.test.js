@@ -2,7 +2,12 @@ const { startServer, stopServer } = require('../../lib/server');
 const { request } = require('../scripts/helpers');
 const generator = require('../scripts/generator');
 const mock = require('../scripts/mock');
-const { OPERATIONS, createFixtures, buildPath, snapshot } = require('../scripts/route-table');
+const {
+    OPERATIONS,
+    createFixtures,
+    buildPath,
+    snapshot
+} = require('../scripts/route-table');
 
 // Every operation that openapi.yaml marks as needing a token.
 const operations = OPERATIONS.filter((operation) => operation.auth === 'required');
@@ -27,18 +32,15 @@ describe('Authentication required', () => {
         await stopServer();
     });
 
-    const send = (operation, headers) =>
-        request({
-            path: buildPath(operation, data),
-            method: operation.method,
-            headers,
-            body: operation.body ? operation.body(data) : undefined,
-        });
+    const send = (operation, headers) => request({
+        path: buildPath(operation, data),
+        method: operation.method,
+        headers,
+        body: operation.body ? operation.body(data) : undefined
+    });
 
     test('covers every route but the public ones', () => {
-        const others = OPERATIONS.filter((operation) => operation.auth !== 'required').map(
-            (operation) => operation.title,
-        );
+        const others = OPERATIONS.filter((operation) => operation.auth !== 'required').map((operation) => operation.title);
 
         expect(operations.length).toEqual(88);
         expect(others.sort()).toEqual([
@@ -56,7 +58,7 @@ describe('Authentication required', () => {
             'POST /password_confirm',
             'POST /password_reset',
             'POST /renew',
-            'POST /signup/{campaign_id}',
+            'POST /signup/{campaign_id}'
         ]);
     });
 
@@ -72,7 +74,7 @@ describe('Authentication required', () => {
     describe.each([
         ['GET /my_permissions'],
         ['PUT /bodies/{body_id}'],
-        ['PUT /members/{user_id}/password'],
+        ['PUT /members/{user_id}/password']
     ])('%s', (title) => {
         const operation = operations.find((item) => item.title === title);
 
@@ -85,9 +87,7 @@ describe('Authentication required', () => {
         });
 
         test('answers 401 for a token that is expired', async () => {
-            const expired = await generator.createAccessToken(data.admin, {
-                expires_at: new Date(Date.now() - 1000),
-            });
+            const expired = await generator.createAccessToken(data.admin, { expires_at: new Date(Date.now() - 1000) });
 
             const res = await send(operation, { 'X-Auth-Token': expired.value });
             await expired.destroy();
