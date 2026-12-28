@@ -1071,7 +1071,8 @@ export interface paths {
          * One application
          * @description The application with what the caller may do with it (`permissions`) and the bodies
          *     the applicant could apply from (`editable_bodies`, empty unless the caller may edit
-         *     the application). Three shapes:
+         *     the application; only the body of the application when core does not know the
+         *     applicant any more). Three shapes:
          *
          *     - the whole application, for those who manage applications, those who approve the
          *       members of all bodies and the board of the applicant's body;
@@ -1093,6 +1094,10 @@ export interface paths {
          *
          *     403 is also the answer when the applicant is not a member of the new `body_id`, or
          *     when that body may not send any participants.
+         *
+         *     When core does not know the applicant any more, the name, gender and date of birth
+         *     stay as they are and only the board gets a mail; 404 is the answer to another
+         *     `body_id`.
          */
         put: operations["updateApplication"];
         post?: never;
@@ -2594,7 +2599,7 @@ export interface components {
             body_id: number;
         };
         ApplicationDetailFields: {
-            /** @description The applicant's bodies that may send participants to the event. Empty unless the caller may edit the application. */
+            /** @description The applicant's bodies that may send participants to the event, or only the body of the application when core does not know the applicant any more. Empty unless the caller may edit the application. */
             editable_bodies: components["schemas"]["CoreBody"][];
             permissions: components["schemas"]["ApplicationPermissions"];
         };
