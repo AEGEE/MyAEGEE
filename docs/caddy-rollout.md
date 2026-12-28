@@ -1,12 +1,16 @@
-# Caddy deployment notes
+# Caddy: local gateway and production
 
-This change replaces the gateway on production hosts as well as local installations. Plan a maintenance window and verify each host before switching traffic.
+`gateways/docker/caddy/Caddyfile` is the gateway of the **local** stacks only. The production Caddyfile, and the steps to deploy it, are in the private infrastructure repository (ADR-0003, decided on 2026-12-28). Don't copy the local file to a server: it has routes for development tools, and it doesn't ask for certificates.
 
-- Start production through `helper.sh` or `make`. If `CADDY_SITE_SCHEME` is unset, or set to `CADDY_SITE_SCHEME=`, Caddy keeps automatic HTTPS. Set `CADDY_SITE_SCHEME=http://` only when the host should serve plain HTTP.
-- The default metrics hostname still serves `/metrics` with the same basic auth as the old Traefik dashboard, so the existing Prometheus scrape can stay. Those series are Caddy metrics now, not Traefik metrics.
-- Stop the stack and remove the old helper-created network with `docker network rm OMS` before starting Compose. The network must be unused; do not remove containers or volumes to force it. Compose will recreate the network with its own labels.
-- The default metrics hostname remains `traefik.${BASE_URL}` to preserve the node-exporter, cAdvisor, and `/metrics` scrape targets. If `SUBDOMAIN_METRICS` is changed, update DNS and Prometheus targets together. Update Grafana dashboards that still query Traefik metric names.
-- Caddy configures every site in the Caddyfile on every host, including the shortener. Before enabling automatic HTTPS, ensure those names resolve to that host and can receive certificates, or tailor the Caddyfile to the services running there. Otherwise certificate requests will fail and retry. Do not deploy the shared Caddyfile unchanged across hosts with different DNS ownership.
-- The legacy healthcheck paths are retained for existing monitoring. Migrate the checks to `/api/<service>/healthcheck` and verify their live configuration; provisioning databases may already have been copied to persistent volumes.
-- Caddy does not write Traefik's `/var/log/traefik/` access log. Update log collection and configure Caddy access logging if request logs are required.
-- Confirm the shortener host, credentials, application routes, metrics authentication, certificate issuance and monitoring on each host after rollout.
+## Adding or changing a route
+
+1. Change the local `Caddyfile`. A new Node service only needs `import api <name>`.
+2. Add the route to `scripts/check-gateway.sh` and run it. It needs Docker, but no running stack.
+3. Change `frontend/docker/devserver/proxy.js` in the same way, for the stacks without a gateway.
+4. Open a pull request with the same route in the infrastructure repository. Without it, the route works locally and not on <https://my.aegee.eu>.
+
+Both `/api/<service>` and `/api/<service>/...` have to reach the service, because the frontend uses both. The mailer must stay unreachable except for `GET /api/mailer/healthcheck`: it sends mail for anybody who can reach it.
+
+## Updating an older checkout
+
+The Docker network is now called `myaegee`, and Compose creates it. Before, `helper.sh` used a network `OMS` that was made by hand; Compose 2.x refuses to take that one over. The next `up` moves the containers to the new network and keeps the databases. Afterwards you can remove the old one with `docker network rm OMS`.
