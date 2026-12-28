@@ -227,6 +227,51 @@ describe("Input of the upserts", () => {
     });
   });
 
+  describe("values that no route can take", () => {
+    const createBoard = (fields) =>
+      request({
+        path: "/bodies/34/boards",
+        method: "POST",
+        headers: { "X-Auth-Token": "blablabla" },
+        body: generator.generateBoard({ body_id: 34, ...fields }),
+      });
+
+    test("the character U+0000 answers 400, also inside a list", async () => {
+      for (const fields of [
+        { name: "a\u0000b" },
+        { other_members: [{ function: "a\u0000b", user_id: 5 }] },
+      ]) {
+        const res = await createBoard(fields);
+
+        expect(res.statusCode).toEqual(400);
+        expect(res.body.message).toEqual("The body should not contain the character U+0000.");
+      }
+
+      expect(await Board.count()).toEqual(0);
+    });
+
+    test("a body that is nested too deeply answers 400", async () => {
+      let nested = [];
+      for (let depth = 0; depth < 100; depth++) {
+        nested = [nested];
+      }
+
+      const res = await createBoard({ other_members: nested });
+
+      expect(res.statusCode).toEqual(400);
+      expect(res.body.message).toEqual("The body is nested too deeply.");
+    });
+
+    test("an object that cannot be read as a text answers without an error of JavaScript", async () => {
+      const res = await createBoard({ name: { toString: 1, valueOf: 1 } });
+
+      expect(res.statusCode).toEqual(422);
+      expect(Object.keys(res.body.errors)).toEqual(["name"]);
+      expect(res.body.errors.name).toContain("Name should be a text.");
+      expect(res.body.errors.name.join(" ")).not.toMatch(/cannot convert/i);
+    });
+  });
+
   describe("other write routes", () => {
     test("POST a board should refuse a list as the body with 400", async () => {
       const res = await request({

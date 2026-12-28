@@ -38,6 +38,7 @@ GeneralRouter.get("/healthcheck", middlewares.healthcheck);
 GeneralRouter.get("/metrics", metrics.getMetrics);
 GeneralRouter.get("/metrics/requests", endpointsMetrics.getEndpointMetrics);
 GeneralRouter.use(middlewares.authenticateUser);
+GeneralRouter.use(middlewares.checkBody);
 
 GeneralRouter.get("/boards", boards.listAllBoards);
 GeneralRouter.get("/boards/recents", boards.listMostRecentBoardsElected);

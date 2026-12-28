@@ -112,4 +112,74 @@ describe("Values of the wrong kind", () => {
     expect(await Category.count()).toEqual(1);
     expect((await kind.row.reload()).name).toEqual("Name");
   });
+
+  const getRoutes = async () => {
+    const integration = await generator.createIntegration();
+    const category = await generator.createCategory();
+
+    return [
+      ["POST", "/integrations", generator.generateIntegration()],
+      ["PUT", `/integrations/${integration.id}`, { name: "New" }],
+      ["POST", "/categories", generator.generateCategory()],
+      ["PUT", `/categories/${category.id}`, { name: "New" }],
+    ];
+  };
+
+  test("a list as the body answers 400", async () => {
+    for (const [method, path, body] of await getRoutes()) {
+      for (const list of [[], [1], [body]]) {
+        const res = await send(method, path, list);
+
+        expect(res.statusCode).toEqual(400);
+        expect(res.body).toEqual({ success: false, message: "The body should be an object." });
+      }
+    }
+  });
+
+  test("no body answers like an empty one", async () => {
+    for (const [method, path] of await getRoutes()) {
+      const res = await send(method, path);
+
+      expect(res.statusCode).toEqual(method === "POST" ? 422 : 200);
+    }
+  });
+
+  test("the character U+0000 answers 400, also inside a list of discounts", async () => {
+    const routes = await getRoutes();
+    const discounts = [generator.generateDiscount({ name: "a\u0000b" })];
+
+    for (const [method, path, body] of [
+      ...routes.map((route) => [route[0], route[1], { ...route[2], name: "a\u0000b" }]),
+      ["POST", "/categories", generator.generateCategory({ discounts })],
+      ["POST", `${routes[1][1]}/codes`, ["a\u0000b"]],
+    ]) {
+      const res = await send(method, path, body);
+
+      expect(res.statusCode).toEqual(400);
+      expect(res.body.message).toEqual("The body should not contain the character U+0000.");
+    }
+  });
+
+  test("a body that is nested too deeply answers 400", async () => {
+    let discounts = [];
+    for (let depth = 0; depth < 100; depth++) {
+      discounts = [discounts];
+    }
+
+    const res = await send("POST", "/categories", generator.generateCategory({ discounts }));
+
+    expect(res.statusCode).toEqual(400);
+    expect(res.body.message).toEqual("The body is nested too deeply.");
+  });
+
+  test("an object that cannot be read as a text answers without an error of JavaScript", async () => {
+    const name = { toString: 1, valueOf: 1 };
+
+    const res = await send("POST", "/integrations", generator.generateIntegration({ name }));
+
+    expect(res.statusCode).toEqual(422);
+    expect(Object.keys(res.body.errors)).toEqual(["name"]);
+    expect(res.body.errors.name).toContain("Name should be a text.");
+    expect(res.body.errors.name.join(" ")).not.toMatch(/cannot convert/i);
+  });
 });

@@ -90,6 +90,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/IntegrationResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/ValidationFailed" }
@@ -156,6 +157,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CodeArchiveResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -186,7 +188,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MessageResponse" }
         "400":
-          description: The codes array is missing or empty.
+          description: The codes array is missing or empty, or a code has the character U+0000 in it.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
@@ -267,6 +269,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/IntegrationResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -333,6 +336,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/CategoryResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
         "422": { $ref: "#/components/responses/ValidationFailed" }
@@ -415,7 +419,7 @@ components:
   responses:
     BadRequest:
       {
-        description: "Malformed request, for example a non-numeric ID.",
+        description: "Malformed request, for example a non-numeric ID, or a body that is a list or has the character U+0000 in it.",
         content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
       }
     Unauthorized:
