@@ -25,6 +25,7 @@
 // A .vue file is measured twice: its <script> on the lines of the file, and its template as the
 // render function that Vue compiles it to (views/…/Foo.vue.template.js in the report), where
 // v-if, v-else, v-show and ternaries are branches.
+/* eslint-disable import/max-dependencies -- it puts the parts of the coverage together */
 import fs from "node:fs";
 import path from "node:path";
 
@@ -78,14 +79,21 @@ const SUMMARY_FILE = path.join(COVERAGE_DIR, "summary.md");
 const SHELL = "shell";
 const TEMPLATE_SUFFIX = ".template.js";
 
-class UsageError extends Error {}
+class UsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UsageError";
+  }
+}
 
 // For messages: the path from the repository root, or the whole path of a file outside it.
 const fromRoot = (file: string): string =>
   file.startsWith(root + path.sep) ? path.relative(root, file) : file;
 
 const jsonFiles = (dir: string): string[] => {
-  if (!fs.existsSync(dir)) return [];
+  if (!fs.existsSync(dir)) {
+    return [];
+  }
   return fs
     .readdirSync(dir, { withFileTypes: true, recursive: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
@@ -93,6 +101,8 @@ const jsonFiles = (dir: string): string[] => {
     .sort();
 };
 
+// The caller names the type of what it reads.
+// eslint-disable-next-line typescript/no-unnecessary-type-parameters -- a cast at every call says the same with more words
 const readJson = <T>(file: string): T => JSON.parse(fs.readFileSync(file, "utf8")) as T;
 
 // ---------------------------------------------------------------------------------------------
@@ -129,7 +139,9 @@ const options = (args: string[], names: string[]): Record<string, string[]> => {
   for (const arg of args) {
     if (arg.startsWith("--")) {
       current = values[arg.slice(2)];
-      if (!current) throw new UsageError(`Unknown option ${arg}.`);
+      if (!current) {
+        throw new UsageError(`Unknown option ${arg}.`);
+      }
     } else if (current) {
       current.push(path.resolve(arg));
     } else {
@@ -141,7 +153,9 @@ const options = (args: string[], names: string[]): Record<string, string[]> => {
 
 const merge = async (args: string[]): Promise<void> => {
   const given = options(args, ["raw", "routes", "build"]);
-  if (given.build.length > 1) throw new UsageError("Only one --build directory can be given.");
+  if (given.build.length > 1) {
+    throw new UsageError("Only one --build directory can be given.");
+  }
   const buildDir = given.build[0] ?? BUILD_DIR;
   const rawDirs = given.raw.length > 0 ? given.raw : [RAW_DIR];
   const routeDirs = given.routes.length > 0 ? given.routes : [ROUTES_DIR];
@@ -173,11 +187,14 @@ const merge = async (args: string[]): Promise<void> => {
         unknown.set(file, [...(unknown.get(file) ?? []), fromRoot(rawFile)]);
         continue;
       }
-      if (!hashes.has(file))
+      if (!hashes.has(file)) {
         hashes.set(file, new Map([[built.data.hash, [`${fromRoot(buildDir)} (the build)`]]]));
+      }
       const sources = hashes.get(file)!;
       sources.set(hits.hash, [...(sources.get(hits.hash) ?? []), fromRoot(rawFile)]);
-      if (hits.hash === built.data.hash) addHits(total, { [file]: hits });
+      if (hits.hash === built.data.hash) {
+        addHits(total, { [file]: hits });
+      }
     }
   }
 
@@ -221,7 +238,7 @@ const merge = async (args: string[]): Promise<void> => {
             },
           }
         : {}),
-    } as FileCoverageData);
+    });
   }
   // <script> and .js code goes back to its source lines; the compiled templates have no source map.
   const mapped = await createSourceMapStore().transformCoverage(map);
@@ -339,10 +356,11 @@ const sourcesOf = (map: CoverageMap): Source[] =>
           ? path.relative(RENDER_DIR, file).slice(0, -TEMPLATE_SUFFIX.length)
           : path.relative(SRC, file),
       );
-      if (name.startsWith(".."))
+      if (name.startsWith("..")) {
         throw new UsageError(
           `${file} in ${fromRoot(MERGED_FILE)} is not a file of apps/frontend/src: merge again.`,
         );
+      }
       return { name, template, area: areaOfFile(name), coverage: map.fileCoverageFor(file) };
     });
 
@@ -403,7 +421,7 @@ const numbersOf = (source: Source, exceptions: ExceptionUse[]): Numbers => {
       if (used.length > 0) {
         for (const use of used) {
           use.matched += 1;
-          if (covered < hits.length) use.uncovered += 1;
+          use.uncovered += covered < hits.length ? 1 : 0;
         }
         numbers.exceptedBranches += hits.length;
       } else {
@@ -412,7 +430,7 @@ const numbersOf = (source: Source, exceptions: ExceptionUse[]): Numbers => {
       }
     }
   }
-  const functions = coverage.toSummary().functions;
+  const { functions } = coverage.toSummary();
   numbers.templateFunctions = { covered: functions.covered, total: functions.total };
   return numbers;
 };
@@ -445,10 +463,11 @@ const readAreaConfigs = (
     .filter(
       (file) => !NOT_AREA_FILES.includes(file) && !areas.includes(file.replace(/\.json$/, "")),
     );
-  if (extra.length > 0)
+  if (extra.length > 0) {
     problems.push(
       `${fromRoot(AREA_CONFIG_DIR)} has files for areas that don't exist: ${extra.join(", ")}`,
     );
+  }
 
   for (const area of areas) {
     const file = path.join(AREA_CONFIG_DIR, `${area}.json`);
@@ -468,8 +487,9 @@ const readAreaConfigs = (
       problems.push(`${where} is not valid JSON: ${(error as Error).message}`);
       continue;
     }
-    if (config.gate !== "pending" && config.gate !== "enforced")
+    if (config.gate !== "pending" && config.gate !== "enforced") {
       problems.push(`${where}: "gate" has to be "pending" or "enforced"`);
+    }
     if (!Array.isArray(config.templateExceptions)) {
       problems.push(`${where}: "templateExceptions" has to be a list`);
       continue;
@@ -491,6 +511,7 @@ const readAreaConfigs = (
         config.templateExceptions!.findIndex(
           (other) =>
             other?.file === exception.file &&
+            // eslint-disable-next-line typescript/no-unnecessary-type-conversion -- the JSON file may hold any value here
             squash(String(other?.condition)) === squash(exception.condition),
         ) !== index
       ) {
@@ -516,7 +537,9 @@ const readAreaConfigs = (
 const readThresholds = (): Thresholds => {
   const file = path.join(AREA_CONFIG_DIR, THRESHOLDS_FILE);
   const usage = `${fromRoot(file)} has to give a percentage for ${GATED.map((metric) => `"${metric}"`).join(", ")} and nothing else`;
-  if (!fs.existsSync(file)) throw new UsageError(`${usage}, but the file is missing.`);
+  if (!fs.existsSync(file)) {
+    throw new UsageError(`${usage}, but the file is missing.`);
+  }
   let given: Record<string, unknown>;
   try {
     given = readJson<Record<string, unknown>>(file);
@@ -526,11 +549,13 @@ const readThresholds = (): Thresholds => {
   const valid =
     typeof given === "object" &&
     given !== null &&
-    Object.keys(given).sort().join() === [...GATED].sort().join() &&
+    Object.keys(given).sort().join(",") === [...GATED].sort().join(",") &&
     GATED.every(
       (metric) => typeof given[metric] === "number" && given[metric] >= 0 && given[metric] <= 100,
     );
-  if (!valid) throw new UsageError(`${usage}.`);
+  if (!valid) {
+    throw new UsageError(`${usage}.`);
+  }
   return given as Thresholds;
 };
 
@@ -541,8 +566,9 @@ const checkAgainstBase = (base: string | undefined): string[] => {
   if ("problem" in resolved) {
     // Without a base nothing can be compared. That is fine on a machine without the
     // history of stable, and never in CI, where it would switch the check off for good.
-    if (process.env.CI || base)
+    if (process.env.CI || base) {
       return [`The gate can't be compared with its base: ${resolved.problem}`];
+    }
     console.log(`Changes to the gate itself: not checked, ${resolved.problem}.\n`);
     return [];
   }
@@ -557,16 +583,19 @@ const checkAgainstBase = (base: string | undefined): string[] => {
     `Changes to the gate itself since ${resolved.ref.slice(0, 9)} (${resolved.from}):${lines.length > 0 ? "" : " none that weaken it."}`,
   );
   // At the start of a line, so `grep ^COVERAGE-` finds them in a log.
-  if (lines.length > 0) console.log(lines.join("\n"));
+  if (lines.length > 0) {
+    console.log(lines.join("\n"));
+  }
   console.log("");
   return problems;
 };
 
 const readMerged = (): CoverageMap => {
-  if (!fs.existsSync(MERGED_FILE))
+  if (!fs.existsSync(MERGED_FILE)) {
     throw new UsageError(
       `${fromRoot(MERGED_FILE)} is missing: run \`node scripts/coverage.ts merge\` first.`,
     );
+  }
   return libCoverage.createCoverageMap(readJson<Record<string, FileCoverageData>>(MERGED_FILE));
 };
 
@@ -593,12 +622,13 @@ const measure = (map: CoverageMap): { results: AreaResult[]; problems: string[] 
   for (const { area, exceptions } of results) {
     for (const { exception, matched, uncovered } of exceptions) {
       const where = `${fromRoot(path.join(AREA_CONFIG_DIR, `${area}.json`))}: the exception for \`${exception.condition}\` in ${exception.file}`;
-      if (matched === 0)
+      if (matched === 0) {
         problems.push(
           `${where} matches no v-if, v-show or ternary of that template: remove or update it`,
         );
-      else if (uncovered === 0)
+      } else if (uncovered === 0) {
         problems.push(`${where} is not needed any more, both sides are covered: remove it`);
+      }
     }
   }
   return { results, problems };
@@ -713,19 +743,23 @@ const report = (): void => {
   console.log(
     `\nHTML report: ${fromRoot(path.join(REPORT_DIR, "index.html"))}, per file: ${fromRoot(SUMMARY_FILE)}`,
   );
-  if (problems.length > 0)
+  if (problems.length > 0) {
     console.log(
       `\n\`gate\` will fail on:\n${problems.map((problem) => `- ${problem}`).join("\n")}`,
     );
+  }
 };
 
 // ---------------------------------------------------------------------------------------------
 // gate
 
 const baseOption = (args: string[]): string | undefined => {
-  if (args.length === 0) return undefined;
-  if (args.length !== 2 || args[0] !== "--base")
+  if (args.length === 0) {
+    return undefined;
+  }
+  if (args.length !== 2 || args[0] !== "--base") {
     throw new UsageError("The only option is --base <commit>.");
+  }
   return args[1];
 };
 
@@ -773,7 +807,9 @@ const gate = (args: string[]): void => {
         ? APP_ROUTES.filter((route) => route.area === area && !(visits[route.name]?.length > 0))
         : [];
     const ok = !lines.some((line) => line.below) && unvisited.length === 0;
-    if (!ok) failed.push(area);
+    if (!ok) {
+      failed.push(area);
+    }
 
     console.log(
       `${area}: ${config.gate}${config.gate === "enforced" ? `, ${ok ? "passed" : "FAILED"}` : ""}`,
@@ -790,10 +826,15 @@ const gate = (args: string[]): void => {
     .filter((result) => result.config.gate === "pending")
     .map((result) => result.area);
   console.log(`\nNot enforced yet (pending): ${pending.length > 0 ? pending.join(", ") : "none"}`);
-  if (problems.length > 0)
+  if (problems.length > 0) {
     console.log(`\nProblems:\n${problems.map((problem) => `- ${problem}`).join("\n")}`);
-  if (failed.length > 0) console.log(`\nBelow the gate: ${failed.join(", ")}`);
-  if (failed.length > 0 || problems.length > 0) process.exit(1);
+  }
+  if (failed.length > 0) {
+    console.log(`\nBelow the gate: ${failed.join(", ")}`);
+  }
+  if (failed.length > 0 || problems.length > 0) {
+    process.exit(1);
+  }
   console.log("\nThe coverage gate passed.");
 };
 
@@ -801,16 +842,23 @@ const gate = (args: string[]): void => {
 
 const [command, ...args] = process.argv.slice(2);
 try {
-  if (command === "merge") await merge(args);
-  else if (command === "report" && args.length === 0) report();
-  else if (command === "gate") gate(args);
-  else if (command === "gate-config") gateConfig(args);
-  else
+  if (command === "merge") {
+    await merge(args);
+  } else if (command === "report" && args.length === 0) {
+    report();
+  } else if (command === "gate") {
+    gate(args);
+  } else if (command === "gate-config") {
+    gateConfig(args);
+  } else {
     throw new UsageError(
       "Usage: node scripts/coverage.ts merge [--raw <dir>…] [--routes <dir>…] [--build <dir>] | report | gate [--base <commit>] | gate-config [--base <commit>]",
     );
+  }
 } catch (error) {
-  if (!(error instanceof UsageError)) throw error;
+  if (!(error instanceof UsageError)) {
+    throw error;
+  }
   console.error(error.message);
   process.exit(1);
 }

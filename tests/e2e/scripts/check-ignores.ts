@@ -40,25 +40,34 @@ const lineSpan = (file: ts.SourceFile, start: number, end: number): number =>
 const ignoredLinesAt = (file: ts.SourceFile, commentEnd: number, what: string): number => {
   let covered: ts.Node | undefined;
   const visit = (node: ts.Node): void => {
-    if (node.end <= commentEnd) return;
+    if (node.end <= commentEnd) {
+      return;
+    }
     const start = node.getStart(file);
     // The outermost node that starts first after the comment.
     if (
       node.kind !== ts.SyntaxKind.SourceFile &&
       start >= commentEnd &&
       (!covered || start < covered.getStart(file))
-    )
+    ) {
       covered = node;
-    if (start < commentEnd || node.kind === ts.SyntaxKind.SourceFile) ts.forEachChild(node, visit);
+    }
+    if (start < commentEnd || node.kind === ts.SyntaxKind.SourceFile) {
+      ts.forEachChild(node, visit);
+    }
   };
   visit(file);
-  if (!covered) return 1;
+  if (!covered) {
+    return 1;
+  }
 
   let side: ts.Node | undefined = covered;
-  if (what !== "next" && ts.isIfStatement(covered))
+  if (what !== "next" && ts.isIfStatement(covered)) {
     side = what === "if" ? covered.thenStatement : covered.elseStatement;
-  if (what !== "next" && ts.isConditionalExpression(covered))
+  }
+  if (what !== "next" && ts.isConditionalExpression(covered)) {
     side = what === "if" ? covered.whenTrue : covered.whenFalse;
+  }
   // An `else` that isn't written is one line that never runs.
   return side ? lineSpan(file, side.getStart(file), side.end) : 1;
 };
@@ -72,7 +81,9 @@ export const ignoredCode = (
   isVue: boolean,
 ): { comments: number; lines: number } => {
   const mentions = [...source.matchAll(MENTION)];
-  if (mentions.length === 0) return { comments: 0, lines: 0 };
+  if (mentions.length === 0) {
+    return { comments: 0, lines: 0 };
+  }
 
   // The <script> of a .vue file, at its own offsets: only spans of lines are asked for.
   const script = isVue
@@ -81,7 +92,7 @@ export const ignoredCode = (
         end: source.lastIndexOf("</script>"),
       }
     : { start: 0, end: source.length };
-  const hasScript = !isVue || (source.indexOf("<script") !== -1 && script.end !== -1);
+  const hasScript = !isVue || (source.includes("<script") && script.end !== -1);
   const file = ts.createSourceFile(
     "source.js",
     hasScript ? source.slice(script.start, script.end) : "",
@@ -96,13 +107,14 @@ export const ignoredCode = (
     const inScript = hasScript && mention.index >= script.start && mention.index < script.end;
     // A comment outside the script, or one that never ends, is refused by the check below;
     // it counts as one line here.
-    if (!inScript || close === -1 || close >= script.end) lines += 1;
-    else
-      lines += ignoredLinesAt(
-        file,
-        close + 2 - script.start,
-        source.slice(mention.index).match(/^\w+\s+ignore\s+(\w+)/)?.[1] ?? "next",
-      );
+    lines +=
+      !inScript || close === -1 || close >= script.end
+        ? 1
+        : ignoredLinesAt(
+            file,
+            close + 2 - script.start,
+            /^\w+\s+ignore\s+(\w+)/.exec(source.slice(mention.index))?.[1] ?? "next",
+          );
   }
   return { comments: mentions.length, lines };
 };
@@ -114,7 +126,9 @@ const sourceFiles = (dir: string): string[] =>
     .readdirSync(dir, { withFileTypes: true })
     .flatMap((entry) => {
       const file = path.join(dir, entry.name);
-      if (entry.isDirectory()) return sourceFiles(file);
+      if (entry.isDirectory()) {
+        return sourceFiles(file);
+      }
       return /\.(js|vue)$/.test(entry.name) ? [file] : [];
     })
     .sort();
@@ -127,17 +141,19 @@ const check = (source: string, index: number, isVue: boolean): { text: string; e
     .slice(before.lastIndexOf("\n") + 1, lineEnd === -1 ? undefined : lineEnd)
     .trim();
 
-  const tool = rest.match(/^\w+/)![0];
-  if (tool !== "istanbul")
+  const [tool] = /^\w+/.exec(rest)!;
+  if (tool !== "istanbul") {
     return {
       text: firstLine,
       error: `\`${tool} ignore\` is not used here, write \`/* istanbul ignore next -- <reason> */\``,
     };
-  if (/^istanbul\s+ignore\s+file\b/.test(rest))
+  }
+  if (/^istanbul\s+ignore\s+file\b/.test(rest)) {
     return {
       text: firstLine,
       error: "a whole file can't be ignored, mark the code that can't be tested",
     };
+  }
 
   if (isVue) {
     const script = { start: source.indexOf("<script"), end: source.lastIndexOf("</script>") };
@@ -150,27 +166,32 @@ const check = (source: string, index: number, isVue: boolean): { text: string; e
     }
   }
 
-  if (!/\/\*\s*$/.test(before))
+  if (!/\/\*\s*$/.test(before)) {
     return {
       text: firstLine,
       error:
         "has to be a block comment that starts with it: `/* istanbul ignore next -- <reason> */`",
     };
+  }
 
-  if (!/^istanbul\s+ignore\s+(next|if|else)\b/.test(rest))
+  if (!/^istanbul\s+ignore\s+(next|if|else)\b/.test(rest)) {
     return { text: firstLine, error: "has to say `next`, `if` or `else`" };
-  const allowed = rest.match(ALLOWED);
-  if (!allowed)
+  }
+  const allowed = ALLOWED.exec(rest);
+  if (!allowed) {
     return { text: firstLine, error: "needs a reason: `/* istanbul ignore next -- <reason> */`" };
+  }
 
-  const text = `/* ${allowed[0].replace(/\s+/g, " ")}`;
+  const text = `/* ${allowed[0].replaceAll(/\s+/g, " ")}`;
   const problem = reasonProblem(allowed[2]);
-  if (problem) return { text, error: `the reason ${problem}` };
+  if (problem) {
+    return { text, error: `the reason ${problem}` };
+  }
   return { text };
 };
 
 // Git uses forward slashes even when the working tree is on Windows.
-export const repositoryPath = (file: string): string => file.replace(/\\/g, "/");
+export const repositoryPath = (file: string): string => file.replaceAll("\\", "/");
 
 // Every ignore comment in apps/frontend/src, valid or not.
 export const findIgnoreComments = (): IgnoreComment[] =>
@@ -187,12 +208,16 @@ if (import.meta.main) {
   const comments = findIgnoreComments();
   for (const comment of comments) {
     console.log(`${comment.file}:${comment.line}  ${comment.text}`);
-    if (comment.error) console.log(`  error: ${comment.error}`);
+    if (comment.error) {
+      console.log(`  error: ${comment.error}`);
+    }
   }
 
   const errors = comments.filter((comment) => comment.error).length;
   console.log(
     `${comments.length} coverage ignore comment(s) in apps/frontend/src, ${errors} not allowed.`,
   );
-  if (errors > 0) process.exit(1);
+  if (errors > 0) {
+    process.exit(1);
+  }
 }

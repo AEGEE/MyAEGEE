@@ -1,7 +1,7 @@
 // Managing the resources page (/resources/manage): its sections and their links, in order.
 // Every member can open it; only holders of `global:manage:resources` get the actions, and core
 // checks that permission again on every change.
-import AxeBuilder from "@axe-core/playwright";
+import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
 import { forbidden, ok, unprocessable } from "../support/factories/base.ts";

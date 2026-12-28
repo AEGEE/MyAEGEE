@@ -134,7 +134,7 @@ test.describe("participants of a Summer University", () => {
     api.on(
       "PUT summeruniversity /single/:id/applications/:application_id/status",
       ({ params, body }) => {
-        const status = (body as { status: SuParticipantRow["status"] }).status;
+        const { status } = body as { status: SuParticipantRow["status"] };
         return {
           json: ok(suApplication({ id: Number(params.application_id), status, confirmed: false })),
         };

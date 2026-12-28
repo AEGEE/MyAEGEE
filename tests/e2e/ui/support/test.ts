@@ -126,7 +126,9 @@ const TEARDOWN_MARGIN_MS = 1000;
 // Whether the coverage gate of an area is enforced (ui/support/coverage/<area>.json). An
 // enforced area is finished: its pages may not log errors any more.
 const isEnforced = (area: Area | undefined): boolean => {
-  if (!area) return false;
+  if (!area) {
+    return false;
+  }
   const file = path.join(import.meta.dirname, "coverage", `${area}.json`);
   return (
     fs.existsSync(file) &&
@@ -171,7 +173,7 @@ export const test = base.extend<Options & Fixtures & CoverageFixtures, CoverageW
     ];
     await use({
       cookies: [],
-      origins: localStorage.length ? [{ origin: new URL(baseURL!).origin, localStorage }] : [],
+      origins: localStorage.length > 0 ? [{ origin: new URL(baseURL!).origin, localStorage }] : [],
     });
   },
 
@@ -193,7 +195,9 @@ export const test = base.extend<Options & Fixtures & CoverageFixtures, CoverageW
   api: [
     async ({ context, me, myPermissions, strictApi, now }, use, testInfo) => {
       const api = new ApiMock();
-      if (now) await freezeTime(context, now);
+      if (now) {
+        await freezeTime(context, now);
+      }
 
       // What every page asks for. Nothing has to call them: not every test goes to a page.
       const optional = { optional: "asked by every page, but not every test opens one" };
@@ -231,16 +235,18 @@ export const test = base.extend<Options & Fixtures & CoverageFixtures, CoverageW
       );
       if (!passed) {
         // Shown with the failure in the report, whatever the test's settings are.
-        if (unhandled.length)
+        if (unhandled.length > 0) {
           await testInfo.attach("requests nobody mocked", {
             body: unhandled.join("\n"),
             contentType: "text/plain",
           });
-        if (unused.length)
+        }
+        if (unused.length > 0) {
           await testInfo.attach("handlers no request matched", {
             body: unused.join("\n"),
             contentType: "text/plain",
           });
+        }
       }
       // Also for a test that failed already: a forgotten mock is the usual reason for an
       // assertion that timed out, and this puts the list next to that failure.
@@ -284,11 +290,15 @@ export const test = base.extend<Options & Fixtures & CoverageFixtures, CoverageW
     async ({ context, area, allowedConsoleErrors }, use, testInfo) => {
       const errors: string[] = [];
       context.on("console", (message) => {
-        if (message.type() !== "error") return;
+        if (message.type() !== "error") {
+          return;
+        }
         const text = message.text();
         // The browser's own line for every request that fails or is answered with an error
         // status. Tests mock those on purpose; what the page does with them is what counts.
-        if (text.startsWith("Failed to load resource")) return;
+        if (text.startsWith("Failed to load resource")) {
+          return;
+        }
         errors.push(text);
       });
       await use(errors);
@@ -296,7 +306,9 @@ export const test = base.extend<Options & Fixtures & CoverageFixtures, CoverageW
       const unexpected = errors.filter(
         (text) => !allowedConsoleErrors.some((allowed) => allowed.test(text)),
       );
-      if (!unexpected.length) return;
+      if (unexpected.length === 0) {
+        return;
+      }
       const [directory] = path
         .relative(path.join(import.meta.dirname, ".."), testInfo.file)
         .split(path.sep);
@@ -313,4 +325,4 @@ export const test = base.extend<Options & Fixtures & CoverageFixtures, CoverageW
   ],
 });
 
-export { expect };
+export { expect } from "@playwright/test";

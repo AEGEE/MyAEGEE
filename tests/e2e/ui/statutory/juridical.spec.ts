@@ -460,7 +460,9 @@ test.describe("the juridical commission's page", () => {
       release = resolve;
     });
     api.on("GET statutory /events/:id/applications/juridical", async ({ query }) => {
-      if (query.get("query") !== "Ja") return { json: okList([ALEX, JAN]) };
+      if (query.get("query") !== "Ja") {
+        return { json: okList([ALEX, JAN]) };
+      }
       await released;
       return { status: 500, json: { success: false, message: "Internal server error." } };
     });

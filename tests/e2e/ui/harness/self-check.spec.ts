@@ -43,7 +43,7 @@ interface JsonSuite {
 }
 
 // eslint-disable-next-line no-control-regex -- the colours of Playwright's messages
-const plain = (text: string): string => text.replace(/\u001b\[[0-9;]*m/g, "");
+const plain = (text: string): string => text.replaceAll(/\u001B\[[0-9;]*m/g, "");
 
 let started: Promise<Run> | undefined;
 
@@ -92,8 +92,9 @@ const selfCheck = (): Promise<Run> => {
           }
           (suite.suites ?? []).forEach(collect);
         };
-        if (fs.existsSync(RESULTS))
+        if (fs.existsSync(RESULTS)) {
           collect(JSON.parse(fs.readFileSync(RESULTS, "utf8")) as JsonSuite);
+        }
         const exitCode = error && typeof error.code === "number" ? error.code : 0;
         resolve({ exitCode, output: plain(`${stdout}\n${stderr}`), cases });
       },

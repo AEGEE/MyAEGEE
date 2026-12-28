@@ -52,7 +52,7 @@ test.describe("claiming discount codes", () => {
     const partner = await createIntegration(api, { quota_amount: 2 });
     const shortly = new Date(Date.now() + 5000).toISOString();
     const [expiring] = await addCodes(api, partner, 1, shortly);
-    const expiry = new Date(Date.now() + 86400000).toISOString();
+    const expiry = new Date(Date.now() + 86_400_000).toISOString();
 
     await loginInBrowser(page, api, "admin");
     await page.goto(`/discounts/integrations/${partner.id}/add-codes`);
@@ -61,7 +61,9 @@ test.describe("claiming discount codes", () => {
     ).toBeVisible();
     const localExpiry = await page.evaluate((instant) => {
       const date = new Date(instant);
-      return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+        .toISOString()
+        .slice(0, 16);
     }, expiry);
     await page.getByLabel("Expiry date and time").fill(localExpiry);
     await page.getByLabel("Please enter each code on a separate line").fill("ARCHIVE-ME\nKEEP-ME");
@@ -82,7 +84,7 @@ test.describe("claiming discount codes", () => {
           );
           return res.body.data.map((code) => code.value);
         },
-        { timeout: 10000 },
+        { timeout: 10_000 },
       )
       .toEqual([expiring]);
 

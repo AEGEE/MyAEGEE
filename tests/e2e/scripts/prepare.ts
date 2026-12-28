@@ -21,16 +21,14 @@ if (skipFrontend && frontendOnly) {
   throw new Error("--skip-frontend and --frontend-only together leave nothing to do.");
 }
 
-const run = (
-  command: string,
-  cwd: string,
-  { ignoreErrors = false, extraEnv = {} as Record<string, string> } = {},
-): void => {
+const run = (command: string, cwd: string, { ignoreErrors = false, extraEnv = {} } = {}): void => {
   console.log(`[e2e prepare] ${path.relative(root, cwd) || "."}$ ${command}`);
   try {
     execSync(command, { cwd, env: { ...env, ...extraEnv }, stdio: "inherit" });
-  } catch (err) {
-    if (!ignoreErrors) throw err;
+  } catch (error) {
+    if (!ignoreErrors) {
+      throw error;
+    }
   }
 };
 

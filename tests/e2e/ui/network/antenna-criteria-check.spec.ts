@@ -61,8 +61,9 @@ const cell = async (page: Page, name: string, column: string): Promise<Locator> 
 const CRITERIA = ["C", "BE", "ML", "F", "E", "AA", "DP", "FR"];
 const tags = async (page: Page, name: string): Promise<string[]> => {
   const texts: string[] = [];
-  for (const column of CRITERIA)
+  for (const column of CRITERIA) {
     texts.push(((await (await cell(page, name, column)).textContent()) ?? "").trim());
+  }
   return texts;
 };
 
@@ -595,10 +596,11 @@ test.describe("Antenna Criteria check", () => {
     });
     const names = async (): Promise<string[]> => {
       const result: string[] = [];
-      for (const row of await tableRows(acTable(page)).all())
+      for (const row of await tableRows(acTable(page)).all()) {
         result.push(
           ((await (await cellOf(acTable(page), row, "Body name")).textContent()) ?? "").trim(),
         );
+      }
       return result;
     };
 

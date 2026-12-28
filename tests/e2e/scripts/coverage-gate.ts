@@ -36,11 +36,11 @@ export const GATED_METRICS = ["scriptLines", "scriptBranches", "templateBranches
 export type GatedMetric = (typeof GATED_METRICS)[number];
 export type Thresholds = Record<GatedMetric, number>;
 
-export const squash = (text: string): string => text.replace(/\s+/g, " ").trim();
+export const squash = (text: string): string => text.replaceAll(/\s+/g, " ").trim();
 
 // views/<area>/… belongs to that area, everything else in apps/frontend/src to the shell.
 export const areaOfFile = (name: string): string =>
-  repositoryPath(name).match(/^views\/([^/]+)\//)?.[1] ?? "shell";
+  /^views\/([^/]+)\//.exec(repositoryPath(name))?.[1] ?? "shell";
 
 // ---------------------------------------------------------------------------------------------
 // what the gate is made of, in the working tree or at a commit
@@ -48,9 +48,9 @@ export const areaOfFile = (name: string): string =>
 // The files of a checkout: the working tree, or a commit read through git.
 export interface Tree {
   // The content of a file by its path from the repository root, or undefined without one.
-  read(file: string): string | undefined;
+  read: (file: string) => string | undefined;
   // The names of the files in a directory.
-  list(directory: string): string[];
+  list: (directory: string) => string[];
 }
 
 export interface GateState {
@@ -69,7 +69,9 @@ export interface GateState {
 }
 
 const parse = (text: string | undefined): unknown => {
-  if (text === undefined) return undefined;
+  if (text === undefined) {
+    return undefined;
+  }
   try {
     return JSON.parse(text);
   } catch {
@@ -91,7 +93,9 @@ export const readGateState = (tree: Tree, ignoreFiles: string[]): GateState => {
     .filter((file) => file.endsWith(".json") && !NOT_AREA_FILES.includes(file))
     .sort()) {
     const config = parse(tree.read(`${AREA_CONFIG_PATH}/${name}`));
-    if (!isRecord(config)) continue;
+    if (!isRecord(config)) {
+      continue;
+    }
     const exceptions = Array.isArray(config.templateExceptions) ? config.templateExceptions : [];
     areas[name.replace(/\.json$/, "")] = {
       gate: config.gate === "enforced" ? "enforced" : "pending",
@@ -119,7 +123,9 @@ export const readGateState = (tree: Tree, ignoreFiles: string[]): GateState => {
   const ignores: GateState["ignores"] = {};
   for (const file of ignoreFiles) {
     const ignored = ignoredCode(tree.read(file) ?? "", file.endsWith(".vue"));
-    if (ignored.comments > 0) ignores[file] = ignored;
+    if (ignored.comments > 0) {
+      ignores[file] = ignored;
+    }
   }
 
   return {
@@ -155,9 +161,15 @@ const keyOf = (item: {
   condition?: string;
   metric?: string;
 }): string => {
-  if (item.change === "pending") return `pending ${item.area}`;
-  if (item.change === "exception") return `exception ${item.file} ${squash(item.condition ?? "")}`;
-  if (item.change === "ignore") return `ignore ${item.file}`;
+  if (item.change === "pending") {
+    return `pending ${item.area}`;
+  }
+  if (item.change === "exception") {
+    return `exception ${item.file} ${squash(item.condition ?? "")}`;
+  }
+  if (item.change === "ignore") {
+    return `ignore ${item.file}`;
+  }
   return `threshold ${item.metric}`;
 };
 
@@ -165,23 +177,29 @@ const ignoredText = ({ comments, lines }: { comments: number; lines: number }): 
   `${comments} istanbul ignore comment(s) over ${lines} line(s)`;
 
 export const describe = (downgrade: Downgrade): string => {
-  if (downgrade.change === "pending")
+  if (downgrade.change === "pending") {
     return `the area ${downgrade.area} was enforced and is pending now`;
-  if (downgrade.change === "exception")
+  }
+  if (downgrade.change === "exception") {
     return `new template exception in the enforced area ${downgrade.area}: \`${downgrade.condition}\` in ${downgrade.file}`;
-  if (downgrade.change === "ignore")
+  }
+  if (downgrade.change === "ignore") {
     return `${downgrade.file} (enforced area ${downgrade.area}) has ${ignoredText(downgrade.to)}, it had ${ignoredText(downgrade.from)}`;
+  }
   return `the threshold ${downgrade.metric} is ${downgrade.to === undefined ? "gone" : `${downgrade.to} %`}, it was ${downgrade.from} %`;
 };
 
 // How an entry of downgrades.json for it looks, without the reason.
 const entryFor = (downgrade: Downgrade): string => {
-  if (downgrade.change === "pending")
+  if (downgrade.change === "pending") {
     return `{ "change": "pending", "area": "${downgrade.area}", "reason": "…" }`;
-  if (downgrade.change === "exception")
+  }
+  if (downgrade.change === "exception") {
     return `{ "change": "exception", "file": ${JSON.stringify(downgrade.file)}, "condition": ${JSON.stringify(downgrade.condition)}, "reason": "…" }`;
-  if (downgrade.change === "ignore")
+  }
+  if (downgrade.change === "ignore") {
     return `{ "change": "ignore", "file": "${downgrade.file}", "reason": "…" }`;
+  }
   return `{ "change": "threshold", "metric": "${downgrade.metric}", "reason": "…" }`;
 };
 
@@ -198,8 +216,9 @@ export const findDowngrades = (base: GateState, head: GateState): Comparison => 
   const wasEnforced = (area: string): boolean => base.areas[area]?.gate === "enforced";
 
   for (const area of Object.keys(base.areas).sort()) {
-    if (wasEnforced(area) && head.areas[area]?.gate !== "enforced")
+    if (wasEnforced(area) && head.areas[area]?.gate !== "enforced") {
       downgrades.push({ change: "pending", area });
+    }
   }
 
   for (const [area, { exceptions }] of Object.entries(head.areas).sort(([a], [b]) =>
@@ -211,32 +230,41 @@ export const findDowngrades = (base: GateState, head: GateState): Comparison => 
       ),
     );
     for (const exception of exceptions) {
-      if (before.has(keyOf({ change: "exception", ...exception }))) continue;
-      if (wasEnforced(area)) downgrades.push({ change: "exception", area, ...exception });
-      else
+      if (before.has(keyOf({ change: "exception", ...exception }))) {
+        continue;
+      }
+      if (wasEnforced(area)) {
+        downgrades.push({ change: "exception", area, ...exception });
+      } else {
         added.push(
           `template exception in ${area}: \`${exception.condition}\` in ${exception.file}`,
         );
+      }
     }
   }
 
   for (const [file, to] of Object.entries(head.ignores).sort(([a], [b]) => a.localeCompare(b))) {
     const from = base.ignores[file] ?? { comments: 0, lines: 0 };
     // More comments, or the same number that covers more code than before.
-    if (to.comments <= from.comments && to.lines <= from.lines) continue;
+    if (to.comments <= from.comments && to.lines <= from.lines) {
+      continue;
+    }
     const area = areaOfFile(path.posix.relative(SRC_PATH, file));
-    if (wasEnforced(area)) downgrades.push({ change: "ignore", area, file, from, to });
-    else
+    if (wasEnforced(area)) {
+      downgrades.push({ change: "ignore", area, file, from, to });
+    } else {
       added.push(
         `istanbul ignore comment in ${area}: ${file} has ${ignoredText(to)}, it had ${ignoredText(from)}`,
       );
+    }
   }
 
   for (const metric of GATED_METRICS) {
     const from = base.thresholds?.[metric];
     const to = head.thresholds?.[metric];
-    if (from !== undefined && (to === undefined || to < from))
+    if (from !== undefined && (to === undefined || to < from)) {
       downgrades.push({ change: "threshold", metric, from, to });
+    }
   }
 
   return { downgrades, added };
@@ -265,7 +293,9 @@ const NAMES: Record<AcceptedDowngrade["change"], (keyof AcceptedDowngrade)[]> = 
 export const parseAccepted = (
   text: string | undefined,
 ): { entries: AcceptedDowngrade[]; problems: string[] } => {
-  if (text === undefined) return { entries: [], problems: [] };
+  if (text === undefined) {
+    return { entries: [], problems: [] };
+  }
   const where = `${AREA_CONFIG_PATH}/${DOWNGRADES_FILE}`;
   let list: unknown;
   try {
@@ -273,8 +303,9 @@ export const parseAccepted = (
   } catch (error) {
     return { entries: [], problems: [`${where} is not valid JSON: ${(error as Error).message}`] };
   }
-  if (!Array.isArray(list))
+  if (!Array.isArray(list)) {
     return { entries: [], problems: [`${where} has to be a list of accepted downgrades`] };
+  }
 
   const problems: string[] = [];
   const entries = list.filter((entry: unknown, index): entry is AcceptedDowngrade => {
@@ -292,7 +323,7 @@ export const parseAccepted = (
     const extra = Object.keys(entry).filter((key) => !["change", "reason", ...names].includes(key));
     if (missing.length > 0 || extra.length > 0) {
       problems.push(
-        `${label} ("${entry.change}") takes ${[...names, "reason"].map((name) => `"${name}"`).join(", ")} and nothing else`,
+        `${label} ("${String(entry.change)}") takes ${[...names, "reason"].map((name) => `"${name}"`).join(", ")} and nothing else`,
       );
       return false;
     }
@@ -383,10 +414,11 @@ export const resolveBase = (
   }
 
   const remote = `origin/${DEFAULT_BRANCH}`;
-  if (!commit(remote))
+  if (!commit(remote)) {
     return {
       problem: `${remote} is not there: fetch it (\`git fetch origin ${DEFAULT_BRANCH}\`), or give a commit with --base`,
     };
+  }
   const ref = git(["merge-base", "HEAD", remote])?.trim();
   return ref
     ? { ref, from: `the merge base with ${remote}` }
@@ -409,7 +441,7 @@ export const gitIn =
         maxBuffer: 64 * 1024 * 1024,
       });
     } catch {
-      return undefined;
+      // Git fails for a commit or file that is not there: undefined.
     }
   };
 
@@ -424,10 +456,12 @@ export const workingTree = (root: string): Tree => ({
 
 // A folder move keeps the gate: the merge base still has the old path.
 export const previousPath = (file: string): string | undefined => {
-  if (file === "apps/frontend" || file.startsWith("apps/frontend/"))
+  if (file === "apps/frontend" || file.startsWith("apps/frontend/")) {
     return `frontend${file.slice("apps/frontend".length)}`;
-  if (file === "tests/e2e" || file.startsWith("tests/e2e/"))
+  }
+  if (file === "tests/e2e" || file.startsWith("tests/e2e/")) {
     return `e2e${file.slice("tests/e2e".length)}`;
+  }
   return undefined;
 };
 
@@ -440,13 +474,17 @@ const listed = (git: Git, ref: string, directory: string): string[] =>
 export const commitTree = (git: Git, ref: string): Tree => ({
   read: (file) => {
     const current = git(["show", `${ref}:${file}`]);
-    if (current !== undefined) return current;
+    if (current !== undefined) {
+      return current;
+    }
     const previous = previousPath(file);
     return previous ? git(["show", `${ref}:${previous}`]) : undefined;
   },
   list: (directory) => {
     const current = listed(git, ref, directory);
-    if (current.length > 0) return current;
+    if (current.length > 0) {
+      return current;
+    }
     const previous = previousPath(directory);
     return previous ? listed(git, ref, previous) : current;
   },

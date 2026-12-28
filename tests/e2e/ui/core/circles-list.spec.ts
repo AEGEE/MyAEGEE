@@ -153,8 +153,9 @@ test.describe("circles list", () => {
       if (query.get("query") === "n") {
         return { json: okList([circle({ name: "North Circle" })]), delayMs: 1000 };
       }
-      if (query.get("query") === "ne")
+      if (query.get("query") === "ne") {
         return { json: okList([circle({ name: "Network Commission" })]) };
+      }
       return { json: okList([circle({ name: "IT Committee" })]) };
     });
     await page.goto("/circles");
@@ -214,7 +215,9 @@ test.describe("circles list", () => {
   }) => {
     let failed = false;
     api.on("GET core /circles", () => {
-      if (failed) return { json: okList([circle({ name: "Network Commission" })]) };
+      if (failed) {
+        return { json: okList([circle({ name: "Network Commission" })]) };
+      }
       failed = true;
       return {
         status: 500,

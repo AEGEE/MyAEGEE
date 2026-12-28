@@ -1,11 +1,9 @@
 // Checks the builders the mocked-API suite uses for the dashboard and the events calendar
 // (ui/support/factories/dashboard.ts) against what events, statutory and summeruniversity
 // really answer. See tests/core-contract.spec.ts for how the comparison works.
-import type { Api, Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Api, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
-import type { TestAntenna } from "../support/core-data.ts";
-import { asAdmin, uploadPicture } from "../support/core-data.ts";
+import { asAdmin, uploadPicture, type TestAntenna } from "../support/core-data.ts";
 import {
   appliedEvent,
   appliedStatutoryEvent,
@@ -59,7 +57,7 @@ const appliedSu = async (api: Api, { body, member }: TestAntenna): Promise<numbe
     questions: [{ description: "Why do you want to come?" }],
   });
   expectStatus(created, 201);
-  const id = created.body.data.id;
+  const { id } = created.body.data;
   await uploadPicture(api, "admin", `/api/summeruniversity/single/${id}/upload`);
 
   for (const status of ["first approval", "second submission", "second approval"]) {

@@ -67,12 +67,12 @@ test.describe("e2e stack", () => {
     // permissions, those of its parent (the general other board circle) and those of the
     // general members circle (through their antenna), nothing else.
     const { CIRCLE_PERMISSIONS } = loadSeedPermissions();
-    const allowed = [
+    const allowed = new Set([
       ...CIRCLE_PERMISSIONS.netcomCircle,
       ...CIRCLE_PERMISSIONS.otherBoardCircle,
       ...CIRCLE_PERMISSIONS.membersCircle,
-    ];
-    expect(combined.filter((permission) => !allowed.includes(permission))).toEqual([]);
+    ]);
+    expect(combined.filter((permission) => !allowed.has(permission))).toEqual([]);
 
     // The NetCom tests rely on these.
     expect(combined).toEqual(

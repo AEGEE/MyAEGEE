@@ -1,7 +1,6 @@
 // Checks the builders of ui/support/factories/core-bodies.ts (one body and its members) against
 // what core really answers. See tests/core-contract.spec.ts for how the comparison works.
-import type { Envelope } from "../support/api.ts";
-import { test, expectStatus } from "../support/api.ts";
+import { test, expectStatus, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
 import { asAdmin, fillAntenna } from "../support/core-data.ts";
 import { circle } from "../ui/support/factories/core.ts";

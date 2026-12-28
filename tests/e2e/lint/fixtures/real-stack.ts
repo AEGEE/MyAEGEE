@@ -23,38 +23,38 @@ test.describe('against the real services', () => {
         await expect(page.locator('.title')).toBeVisible();
     });
 
-    // expect-lint: e2e-expect-expect
+    // expect-lint: e2e/e2e-expect-expect
     test('only calls the API', async ({ api }) => {
         await api.createEvent('admin', {});
     });
 
     test('returns early', async ({ api }) => {
         const created = await api.createEvent('admin', {});
-        // expect-lint: e2e-no-early-return
+        // expect-lint: e2e/e2e-no-early-return
         if (!created.url) return;
         expectStatus(await api.call('member', 'GET', `/api/events/single/${created.url}`), 200);
     });
 
     test('asserts under a condition', async ({ api }) => {
         const answer = await api.call('member', 'GET', '/api/events/');
-        // expect-lint: e2e-no-conditional-expect
+        // expect-lint: e2e/e2e-no-conditional-expect
         if (answer.status === 200) expectShape('event', [event()], answer.body);
     });
 
-    // expect-lint: e2e-no-skipped-tests
+    // expect-lint: e2e/e2e-no-skipped-tests
     test.skip('skipped', async ({ api }) => {
         expectStatus(await api.call('member', 'GET', '/api/events/'), 200);
     });
 
     test('checks a constant, with retries of its own', async () => {
-        // expect-lint: e2e-no-run-overrides
+        // expect-lint: e2e/e2e-no-run-overrides
         test.describe.configure({ retries: 3 });
-        // expect-lint: e2e-valid-expect
+        // expect-lint: e2e/e2e-valid-expect
         expect(true).toBe(true);
     });
 
     test('an exception without its reason', async ({ api }) => {
-        // expect-lint: @eslint-community/eslint-comments/require-description
+        // expect-lint: eslint-comments/require-description
         // eslint-disable-next-line no-script-url
         expectStatus(await api.call('member', 'GET', '/api/events/?link=javascript:void(0)'), 200);
     });

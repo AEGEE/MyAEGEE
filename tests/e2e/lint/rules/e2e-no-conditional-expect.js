@@ -1,23 +1,30 @@
 // An assertion that only runs under a condition, or whose failure is caught, lets a test pass
 // without having checked anything.
-const { isAssertion, isFunction, kindOfCallback } = require("../ast.js");
+const { isAssertion, isFunction, kindOfCallback, parentsOf } = require("../ast.js");
 
 const why = (parent, child) => {
   switch (parent.type) {
-    case "IfStatement":
-      return child !== parent.test ? "conditional" : undefined;
-    case "ConditionalExpression":
-      return child !== parent.test ? "conditional" : undefined;
-    case "LogicalExpression":
+    case "IfStatement": {
+      return child === parent.test ? undefined : "conditional";
+    }
+    case "ConditionalExpression": {
+      return child === parent.test ? undefined : "conditional";
+    }
+    case "LogicalExpression": {
       return child === parent.right ? "conditional" : undefined;
-    case "SwitchCase":
-      return child !== parent.test ? "conditional" : undefined;
-    case "CatchClause":
+    }
+    case "SwitchCase": {
+      return child === parent.test ? undefined : "conditional";
+    }
+    case "CatchClause": {
       return "caught";
-    case "TryStatement":
+    }
+    case "TryStatement": {
       return child === parent.block && parent.handler ? "swallowed" : undefined;
-    default:
-      return undefined;
+    }
+    default: {
+      return null;
+    }
   }
 };
 
@@ -37,11 +44,14 @@ module.exports = {
   },
   create: (context) => ({
     CallExpression(node) {
-      if (!isAssertion(node)) return;
-      let child = node;
-      for (let parent = node.parent; parent; child = parent, parent = parent.parent) {
+      if (!isAssertion(node)) {
+        return;
+      }
+      for (const [parent, child] of parentsOf(node)) {
         // A test declared under a condition is e2e-no-skipped-tests's business.
-        if (isFunction(parent) && ["test", "hook"].includes(kindOfCallback(parent))) return;
+        if (isFunction(parent) && ["test", "hook"].includes(kindOfCallback(parent))) {
+          return;
+        }
         const messageId = why(parent, child);
         if (messageId) {
           context.report({ node, messageId });

@@ -16,7 +16,6 @@
   },
   "ignorePatterns": [
     "apps/frontend",
-    "tests/e2e",
     "libs/api-types",
     "libs/backend-test-utils/test/fixtures/openapi.ts",
     "infra",
@@ -97,7 +96,9 @@
     // catching bugs the current services already cover.
     "unicorn/no-array-callback-reference": "off",
     "oxc/no-map-spread": "off",
-    "typescript/no-dynamic-delete": "off"
+    "typescript/no-dynamic-delete": "off",
+    // oxfmt writes hexadecimal digits in lower case, this rule wants them in upper case.
+    "unicorn/number-literal-case": "off"
   },
   "overrides": [
     {

@@ -249,10 +249,14 @@ export interface IcsEvent {
 const icsDate = (instant: string): string =>
   new Date(instant)
     .toISOString()
-    .replace(/[-:]/g, "")
+    .replaceAll(/[-:]/g, "")
     .replace(/\.\d{3}/, "");
 const icsText = (text: string): string =>
-  text.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+  text
+    .replaceAll("\\", String.raw`\\`)
+    .replaceAll("\n", String.raw`\n`)
+    .replaceAll(",", String.raw`\,`)
+    .replaceAll(";", String.raw`\;`);
 
 // The online events calendar as Google Calendar publishes it (`basic.ics`): a VCALENDAR with a
 // VTIMEZONE block first and one VEVENT per event. `{ timezone: false }` leaves the VTIMEZONE out.

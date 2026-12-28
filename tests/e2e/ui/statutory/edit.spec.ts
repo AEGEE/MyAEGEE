@@ -70,8 +70,9 @@ const fillDates = async (page: Page, { memberslist = true } = {}): Promise<void>
   await fillDate(dateField(page, "application_period_starts"), "2027-05-01 10:00");
   await fillDate(dateField(page, "application_period_ends"), "2027-05-31 23:00");
   await fillDate(dateField(page, "board_approve_deadline"), "2027-06-05 12:00");
-  if (memberslist)
+  if (memberslist) {
     await fillDate(dateField(page, "memberslist_submission_deadline"), "2027-06-20 12:00");
+  }
 };
 
 const answerBodies = (api: ApiMock): void => {
@@ -308,7 +309,7 @@ test.describe("creating a statutory event", () => {
 
   // The page names what is missing, one thing at a time, and sends nothing.
   const missing: [string, (page: Page) => Promise<void>, string][] = [
-    ["a question", async () => undefined, "Please set at least 1 application question."],
+    ["a question", async () => {}, "Please set at least 1 application question."],
     [
       "the start",
       async (page) => {
@@ -732,7 +733,7 @@ test.describe("creating a statutory event", () => {
     await expect(page.getByText("x", { exact: true })).not.toHaveAttribute("href", /javascript:/);
     await picture;
     expect(
-      await page.evaluate(() => (window as unknown as { __xss?: number }).__xss),
+      await page.evaluate(() => (globalThis as unknown as { __xss?: number }).__xss),
     ).toBeUndefined();
   });
 });

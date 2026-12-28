@@ -43,4 +43,6 @@ fs.rmSync(media, { recursive: true, force: true });
 fs.rmSync(path.join(root, "apps/core/state/.seed-executed-e2e"), { force: true });
 console.log(`[e2e teardown] slot ${SLOT}: removed ${media}`);
 
-if (failed > 0) process.exit(1);
+if (failed > 0) {
+  process.exit(1);
+}

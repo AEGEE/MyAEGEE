@@ -5,7 +5,7 @@ import zlib from "node:zlib";
 function unzip(file: Buffer): Map<string, Buffer> {
   // The end of the zip's central directory, which lists its files.
   const end = file.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-  if (end < 0) {
+  if (end === -1) {
     throw new Error("unzip: not a zip file.");
   }
 
@@ -30,7 +30,7 @@ function unzip(file: Buffer): Map<string, Buffer> {
 
 const ENTITIES: Record<string, string> = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" };
 const unescapeXml = (text: string): string =>
-  text.replace(/&(lt|gt|quot|apos|amp);/g, (_entity, name: string) => ENTITIES[name]);
+  text.replaceAll(/&(lt|gt|quot|apos|amp);/g, (_entity, name: string) => ENTITIES[name]);
 
 // The rows of the first sheet of a spreadsheet (an .xlsx file), each cell as text. Enough to
 // check the columns and rows of an export without a spreadsheet library.

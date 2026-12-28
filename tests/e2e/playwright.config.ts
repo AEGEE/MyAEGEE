@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, "../..");
 // A busy port stops the run ("already used"): something else, most likely another checkout,
 // runs a stack on this slot, and its services would answer instead of this checkout's.
 // Pick another E2E_SLOT, or set E2E_REUSE=1 to use servers you started yourself.
-const reuseExistingServer = !!process.env.E2E_REUSE;
+const reuseExistingServer = Boolean(process.env.E2E_REUSE);
 
 const service = (name: Service) => ({
   command: "node lib/run.js",
@@ -26,7 +26,7 @@ export default defineConfig({
   // Tests share one database, so run them one at a time.
   workers: 1,
   fullyParallel: false,
-  forbidOnly: !!process.env.CI,
+  forbidOnly: Boolean(process.env.CI),
   // With E2E_COVERAGE=1 a run starts without the coverage files of earlier real-stack runs.
   globalSetup: "./support/coverage-setup.ts",
   metadata: { coverageSuite: "real" },

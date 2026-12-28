@@ -1,6 +1,7 @@
 // Serving the built frontend: used by the real stack's gateway (support/gateway.ts) and by the
 // static server of the mocked-API suite (ui/support/server.ts).
 import fs from "node:fs";
+import type { ServerResponse } from "node:http";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../../..");
@@ -55,7 +56,7 @@ export const isBuildFile = (pathname: string): boolean =>
 // Serves a file of a single page app build; unknown paths get its index.html.
 export const serveStatic = (
   target: { dist: string; pathname: string },
-  res: import("node:http").ServerResponse,
+  res: ServerResponse,
 ): void => {
   // Single page app: unknown paths are handled by the frontend router.
   const file = buildFile(target) ?? path.join(target.dist, "index.html");

@@ -21,43 +21,43 @@ test.describe('assertions under a condition', () => {
     test('with conditions', async ({ page, api }) => {
         await page.goto('/events');
         const webgl = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl'));
-        // expect-lint: e2e-no-conditional-expect
+        // expect-lint: e2e/e2e-no-conditional-expect
         if (webgl) await expect.poll(() => api.callsTo('GET url https://api.maptiler.com/**')).toHaveLength(1);
 
         if (webgl) {
             await page.reload();
         } else {
-            // expect-lint: e2e-no-conditional-expect
+            // expect-lint: e2e/e2e-no-conditional-expect
             await expect(page.getByText('No map')).toBeVisible();
         }
 
-        // expect-lint: e2e-no-conditional-expect
+        // expect-lint: e2e/e2e-no-conditional-expect
         await (webgl ? expect(page.getByText('Map')).toBeVisible() : page.reload());
-        // expect-lint: e2e-no-conditional-expect
+        // expect-lint: e2e/e2e-no-conditional-expect
         if (webgl && (await expect(page.getByText('Map')).toBeVisible())) await page.reload();
-        // expect-lint: e2e-no-conditional-expect
+        // expect-lint: e2e/e2e-no-conditional-expect
         if (!webgl) await expectEmptyTable(page.getByRole('table'));
 
         switch (api.calls.length) {
         case 0:
-            // expect-lint: e2e-no-conditional-expect
+            // expect-lint: e2e/e2e-no-conditional-expect
             expect(api.unhandled).toEqual([]);
             break;
         default:
         }
 
         api.calls.forEach((call) => {
-            // expect-lint: e2e-no-conditional-expect
+            // expect-lint: e2e/e2e-no-conditional-expect
             if (call.method === 'POST') expect(call.body).toBeTruthy();
         });
     });
 
     test('with try and catch', async ({ page }) => {
         try {
-            // expect-lint: e2e-no-conditional-expect
+            // expect-lint: e2e/e2e-no-conditional-expect
             await expect(page.getByText('Saved')).toBeVisible();
         } catch {
-            // expect-lint: e2e-no-conditional-expect
+            // expect-lint: e2e/e2e-no-conditional-expect
             await expect(page.getByText('Not saved')).toBeVisible();
         }
     });

@@ -45,7 +45,9 @@ test("control: a request the page sends after the last assertion counts for its 
   await expect(page).toHaveTitle("MyAEGEE | About MyAEGEE");
   // The test ends here, and the page asks 300 ms later: the handler was not unused.
   await page.evaluate(() => {
-    setTimeout(() => fetch("/api/events/"), 300);
+    setTimeout(() => {
+      void fetch("/api/events/");
+    }, 300);
   });
 });
 
@@ -55,7 +57,9 @@ test("a late request does not hide a handler that no request matched", async ({ 
   await page.goto("/about");
   await expect(page).toHaveTitle("MyAEGEE | About MyAEGEE");
   await page.evaluate(() => {
-    setTimeout(() => fetch("/api/events/"), 300);
+    setTimeout(() => {
+      void fetch("/api/events/");
+    }, 300);
   });
 });
 

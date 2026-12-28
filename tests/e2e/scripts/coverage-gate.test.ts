@@ -73,9 +73,9 @@ const compare = (base: Files, head: Files): ConfigCheck => {
 
 describe("the gate against its base", () => {
   test("working tree paths use git separators on every platform", () => {
-    assert.equal(repositoryPath("apps\\frontend\\src\\views\\events\\Single.vue"), SINGLE);
+    assert.equal(repositoryPath(String.raw`apps\frontend\src\views\events\Single.vue`), SINGLE);
     assert.equal(repositoryPath(SINGLE), SINGLE);
-    assert.equal(areaOfFile("views\\events\\Single.vue"), "events");
+    assert.equal(areaOfFile(String.raw`views\events\Single.vue`), "events");
   });
   test("a folder move still reads the old frontend and e2e paths", () => {
     assert.equal(
@@ -311,7 +311,7 @@ describe("the gate against its base", () => {
         { ...area("events", "enforced") },
         { ...area("events", "enforced"), ...script(SINGLE, body) },
       );
-      return Number(refused.lines[0].match(/over (\d+) line\(s\), it had 0/)![1]);
+      return Number(/over (\d+) line\(s\), it had 0/.exec(refused.lines[0])![1]);
     };
     // A whole component, when the comment stands in front of it.
     assert.equal(linesOf(`${IGNORE}\nexport default {\n  data () {\n    return {}\n  }\n}`), 5);
@@ -524,8 +524,9 @@ describe("reasons", () => {
       "events have no such status in the API",
       "the API cuts the list at 10000 rows",
       `${CONDITION} never happens: events have no such status`,
-    ])
+    ]) {
       assert.equal(reasonProblem(reason, { not: [CONDITION] }), undefined, reason);
+    }
   });
 
   test("one character, a word or two are not", () => {
@@ -538,8 +539,9 @@ describe("reasons", () => {
       "defensive",
       "legacy code path",
       "can not happen",
-    ])
+    ]) {
       assert.match(reasonProblem(reason) ?? "", /needs at least 4 words and 20 characters/, reason);
+    }
   });
 
   test("placeholders are not, however long", () => {

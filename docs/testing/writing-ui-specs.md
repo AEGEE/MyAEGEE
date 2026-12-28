@@ -261,7 +261,7 @@ Allowed: `getByRole` (with `name` when more than one could match), `getByLabel`,
 text that isn't a control, `getByTitle` for icon-only elements with a title. Narrow down with
 `.filter({ hasText })` and containers: `getByRole('row').filter(...)`.
 
-Not allowed in `tests/e2e/ui/` (ESLint stops them): `locator()`, `getByTestId`, `getByPlaceholder`,
+Not allowed in `tests/e2e/ui/` (lint stops them): `locator()`, `getByTestId`, `getByPlaceholder`,
 `getByAltText`, `$`, `$$`, `waitForTimeout`, and reading the app's internals (`__vue__`, the
 store).
 
@@ -282,7 +282,7 @@ a commit of its own (`fix(frontend): ...`), the same way everywhere:
 | Something only shown on one viewport (`is-hidden-mobile`) | Both viewports get a way to the same action, by the same role and name                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 An exception to a lint rule needs its reason on the same line, or lint fails:
-`// eslint-disable-next-line no-restricted-syntax -- <why>`.
+`// eslint-disable-next-line e2e/no-restricted-syntax -- <why>`.
 
 ## Helpers
 
@@ -379,18 +379,18 @@ pass without that (the rules are in `tests/e2e/lint/rules/`, each shown at work 
 | `retries`, serial mode, a time limit of 0, given to Playwright in a spec (`test.use`, `test.describe.configure`, `test.setTimeout`). Data with the same names (`{ retries: 3 }` in an answer of the mock) is fine                                                                                                                  | A test passes alone, in any order, at the first try. `test.slow()` and `test.setTimeout(n)` are fine                                                                                                                                                                |
 | Leaving the harness: `test` or `expect` imported from `@playwright/test` or from another file than `ui/support/test.ts`, `test.extend()`, `test.use()` with a fixture of the harness (`api`, `pageErrors`, `consoleErrors`, `storageState`, `page`, `context`, `layout`), `page.request`, `context.request`, the `request` fixture | See "Fixtures": `test.use()` for the options, the page for the requests, `ui/support/` for what specs share                                                                                                                                                         |
 
-An exception needs its reason on the same line (`// eslint-disable-next-line <rule> -- <why>`), in
+An exception needs its reason on the same line (`// eslint-disable-next-line <rule> -- <why>`, written
+with `eslint-disable`: the rule that asks for the reason does not know `oxlint-disable`), in
 `tests/e2e/ui/` and in `tests/e2e/tests/`, and a disable comment that no longer suppresses anything is an error.
 The same rules, apart from the ones about viewports and the API mock, hold for the real-stack suite.
 
 `pnpm run lint` checks the rules themselves too (`tests/e2e/lint/rules.test.js`): every fixture is
-linted with the real configuration and has to be reported on exactly its marked lines. CI lints
-with `CI=true`, which makes typescript-eslint read files from disk in one run; the test covers
-both ways, so run `CI=true pnpm run lint` when a change to the rules passes locally and fails in CI.
+linted with the real configuration and has to be reported on exactly its marked lines.
 
-The custom rules are loaded with `--rulesdir`, which `pnpm run lint` passes. An editor needs to
-be told too, or it reports "Definition for rule 'e2e-…' not found": in VS Code,
-`"eslint.options": { "rulePaths": ["tests/e2e/lint/rules"] }`.
+Oxlint loads the custom rules as a plugin (`tests/e2e/lint/oxlint-plugin.cjs`) that
+`tests/e2e/.oxlintrc.json` names, so their names start with `e2e/`. An editor with the Oxc extension
+finds that file by itself; the rules that need types, such as the one about a promise nobody waits
+for, are only checked by `pnpm run lint` and on commit unless its `oxc.typeAware` setting is on.
 
 ## The suite checks itself
 

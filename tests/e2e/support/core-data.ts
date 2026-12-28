@@ -36,7 +36,7 @@ export interface Campaign {
 }
 
 const randomLetters = (length: number): string =>
-  Array.from({ length }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("");
+  Array.from({ length }, () => String.fromCodePoint(97 + Math.floor(Math.random() * 26))).join("");
 
 // Calls core as admin and returns `data`, failing the test with the response if the call failed.
 // `path` is core's own path (`/bodies/1`), without `/api/core`.
@@ -55,7 +55,7 @@ async function findGlobalCircle(api: Api, name: string): Promise<Circle> {
   const circles = await asAdmin<Circle[]>(api, "GET", `/circles?query=${encodeURIComponent(name)}`);
   const circle = circles.find((c) => c.name === name && c.body_id === null);
   expect(circle, `circle ${name}`).toBeTruthy();
-  return circle as Circle;
+  return circle!;
 }
 
 // Core refuses a body code another body has, deleted bodies included, and three letters give
@@ -157,9 +157,9 @@ export async function createAntenna(api: Api): Promise<[TestAntenna, Cleanup]> {
 
     const member = (await api.me(username)) as TestMember;
     return [{ body, member }, undo.run];
-  } catch (err) {
+  } catch (error) {
     await undo.run();
-    throw err;
+    throw error;
   }
 }
 
@@ -318,9 +318,9 @@ export async function grantPermission(
       permission_id: permission.id,
     });
     await asAdmin(api, "POST", `/circles/${circle.id}/members`, { user_id: user.id });
-  } catch (err) {
+  } catch (error) {
     await cleanup();
-    throw err;
+    throw error;
   }
 
   return [circle, cleanup];

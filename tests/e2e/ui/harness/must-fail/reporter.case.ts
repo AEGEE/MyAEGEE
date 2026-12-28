@@ -13,7 +13,7 @@ test("passes only on its retry", async ({ page, api }, testInfo) => {
 
 test("skips itself while it runs", async ({ page }) => {
   await page.goto("/about");
-  // eslint-disable-next-line e2e-no-skipped-tests -- the reporter has to catch what lint can't see; this is its test
+  // eslint-disable-next-line e2e/e2e-no-skipped-tests -- the reporter has to catch what lint can't see; this is its test
   test.skip((await page.title()) !== "", "decided at run time");
   await expect(page).toHaveTitle("never checked");
 });

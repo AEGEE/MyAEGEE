@@ -1,6 +1,7 @@
 // Applying for a position of an Agora (/statutory/:id/positions/:position_id/apply) and editing
 // a candidature (/statutory/:id/positions/:position_id/candidates/:candidate_id/edit): the form,
 // what is sent, the candidature's picture, and where the member goes afterwards.
+/* eslint-disable import/max-dependencies -- one import per support file it uses */
 import fs from "node:fs";
 import path from "node:path";
 
@@ -407,7 +408,7 @@ test.describe("applying for a position", () => {
     await expect(page.getByText("x", { exact: true })).not.toHaveAttribute("href", /javascript:/);
     await picture;
     expect(
-      await page.evaluate(() => (window as unknown as { __xss?: number }).__xss),
+      await page.evaluate(() => (globalThis as unknown as { __xss?: number }).__xss),
     ).toBeUndefined();
   });
 

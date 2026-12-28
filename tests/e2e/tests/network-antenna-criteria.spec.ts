@@ -4,8 +4,7 @@
 // assignments and values set by hand from network. This checks that a NetCommie gets a
 // criterion worked out from a real board, and that a value set in the editor is stored.
 // How the page shows each case is covered by the mocked-API specs in ui/network/.
-import { test, expect, expectStatus, loginInBrowser } from "../support/api.ts";
-import type { Envelope } from "../support/api.ts";
+import { test, expect, expectStatus, loginInBrowser, type Envelope } from "../support/api.ts";
 import { createBoard, createPublishedAgora, day } from "../support/network-data.ts";
 import { cellOf, dialog, tableRows, toast } from "../ui/support/shell.ts";
 

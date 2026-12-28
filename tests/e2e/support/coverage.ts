@@ -40,7 +40,9 @@ export const coverageEnabled = process.env.E2E_COVERAGE === "1";
 export const clearSuiteData = (suite: Suite, dirs: string[] = [RAW_DIR, ROUTES_DIR]): number => {
   let removed = 0;
   for (const dir of dirs) {
-    if (!fs.existsSync(dir)) continue;
+    if (!fs.existsSync(dir)) {
+      continue;
+    }
     for (const name of fs.readdirSync(dir)) {
       if (name.startsWith(`${suite}-`) && name.endsWith(".json")) {
         fs.rmSync(path.join(dir, name));
@@ -80,8 +82,12 @@ export const addHits = (into: RawCoverage, from: RawCoverage): void => {
         `Coverage of ${file} comes from two different builds of the frontend (${sum.hash} and ${hits.hash}).`,
       );
     }
-    for (const [id, count] of Object.entries(hits.s)) sum.s[id] = (sum.s[id] ?? 0) + count;
-    for (const [id, count] of Object.entries(hits.f)) sum.f[id] = (sum.f[id] ?? 0) + count;
+    for (const [id, count] of Object.entries(hits.s)) {
+      sum.s[id] = (sum.s[id] ?? 0) + count;
+    }
+    for (const [id, count] of Object.entries(hits.f)) {
+      sum.f[id] = (sum.f[id] ?? 0) + count;
+    }
     for (const [id, counts] of Object.entries(hits.b)) {
       sum.b[id] = counts.map((count, index) => (sum.b[id]?.[index] ?? 0) + count);
     }
@@ -120,7 +126,9 @@ export const APP_ROUTES: AppRoute[] = definitions.map((route) => ({
         .replace(/\/$/, "")
         .split("/")
         .map((segment) =>
-          segment.startsWith(":") ? "[^/]+" : segment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          segment.startsWith(":")
+            ? "[^/]+"
+            : segment.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`),
         )
         .join("/") +
       "/?$",
@@ -134,7 +142,9 @@ export const routeNameFor = (pathname: string): string | undefined =>
   APP_ROUTES.find((route) => route.pattern.test(pathname))?.name;
 
 export interface CoverageFixtures {
+  // eslint-disable-next-line typescript/no-invalid-void-type -- a Playwright fixture without a value
   coverage: void;
+  // eslint-disable-next-line typescript/no-invalid-void-type -- a Playwright fixture without a value
   routeVisits: void;
 }
 
@@ -145,8 +155,8 @@ export interface CoverageWorkerFixtures {
 
 interface PageGlobals {
   __coverage__?: RawCoverage;
-  __e2eCoverage(json: string): Promise<void>;
-  __e2eCoverageSnapshot?(): string | null;
+  __e2eCoverage: (json: string) => Promise<void>;
+  __e2eCoverageSnapshot?: () => string | null;
 }
 
 const STORAGE_KEY = "__e2e_coverage";
@@ -198,36 +208,41 @@ export const coverageFixtures = (
     ? [
         async ({ context, coverageStore }, use) => {
           // What a page hands over arrives while the test runs; a problem with it is reported at the end.
-          let failure: unknown;
+          let failure: Error | undefined;
           await context.exposeFunction("__e2eCoverage", (json: string) => {
             try {
               addHits(coverageStore, JSON.parse(json) as RawCoverage);
             } catch (error) {
-              failure ??= error;
+              failure ??= error as Error;
             }
           });
           await context.addInitScript((storageKey) => {
-            const w = window as unknown as PageGlobals;
+            const w = globalThis as unknown as PageGlobals;
             // Only the counts: the maps and source maps of every file are in the build's baseline.
             w.__e2eCoverageSnapshot = () => {
-              if (!w.__coverage__) return null;
+              if (!w.__coverage__) {
+                return null;
+              }
               const hits: RawCoverage = {};
-              for (const [file, { hash, s, f, b }] of Object.entries(w.__coverage__))
+              for (const [file, { hash, s, f, b }] of Object.entries(w.__coverage__)) {
                 hits[file] = { hash, s, f, b };
+              }
               return JSON.stringify(hits);
             };
             try {
               // A full page load throws the counts away with the page. Keep them in sessionStorage
               // while the page unloads (synchronous, so nothing gets lost) and hand them over from
               // the next page.
-              const pending = window.sessionStorage.getItem(storageKey);
+              const pending = globalThis.sessionStorage.getItem(storageKey);
               if (pending) {
-                window.sessionStorage.removeItem(storageKey);
+                globalThis.sessionStorage.removeItem(storageKey);
                 w.__e2eCoverage(pending).catch(() => {});
               }
-              window.addEventListener("pagehide", () => {
+              globalThis.addEventListener("pagehide", () => {
                 const json = w.__e2eCoverageSnapshot?.();
-                if (json) window.sessionStorage.setItem(storageKey, json);
+                if (json) {
+                  globalThis.sessionStorage.setItem(storageKey, json);
+                }
               });
             } catch {
               // A document without storage (about:blank, a sandboxed frame) has no app code either.
@@ -241,7 +256,7 @@ export const coverageFixtures = (
             const json = await Promise.race([
               page
                 .evaluate(
-                  () => (window as unknown as PageGlobals).__e2eCoverageSnapshot?.() ?? null,
+                  () => (globalThis as unknown as PageGlobals).__e2eCoverageSnapshot?.() ?? null,
                 )
                 .catch(() => null),
               new Promise<null>((resolve) => {
@@ -249,9 +264,13 @@ export const coverageFixtures = (
               }),
             ]);
             clearTimeout(timer);
-            if (json) addHits(coverageStore, JSON.parse(json) as RawCoverage);
+            if (json) {
+              addHits(coverageStore, JSON.parse(json) as RawCoverage);
+            }
           }
-          if (failure) throw failure;
+          if (failure) {
+            throw failure;
+          }
         },
         { auto: true },
       ]
@@ -272,7 +291,9 @@ export const coverageFixtures = (
           const pathnames = new Set<string>();
           const watch = (page: Page): void => {
             page.on("framenavigated", (frame) => {
-              if (frame !== page.mainFrame()) return;
+              if (frame !== page.mainFrame()) {
+                return;
+              }
               try {
                 pathnames.add(new URL(frame.url()).pathname);
               } catch {
@@ -285,13 +306,21 @@ export const coverageFixtures = (
 
           await use();
 
-          if (testInfo.tags.includes("@smoke") || testInfo.tags.includes("@a11y")) return;
+          if (testInfo.tags.includes("@smoke") || testInfo.tags.includes("@a11y")) {
+            return;
+          }
           // The suite's checks of its own helpers borrow pages; they don't test them.
-          if (testInfo.file.split(path.sep).includes("harness")) return;
+          if (testInfo.file.split(path.sep).includes("harness")) {
+            return;
+          }
           for (const pathname of pathnames) {
             const route = routeNameFor(pathname);
-            if (!route) continue;
-            if (!routeVisitStore.has(route)) routeVisitStore.set(route, new Set());
+            if (!route) {
+              continue;
+            }
+            if (!routeVisitStore.has(route)) {
+              routeVisitStore.set(route, new Set());
+            }
             routeVisitStore.get(route)!.add(testInfo.testId);
           }
         },

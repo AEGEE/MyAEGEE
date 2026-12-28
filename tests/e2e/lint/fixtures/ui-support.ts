@@ -14,9 +14,9 @@ export const openSomething = async (page: Page, layout: Layout): Promise<Locator
 };
 
 export const notOnAPhone = (layout: Layout): void => {
-    // expect-lint: e2e-no-skipped-tests
+    // expect-lint: e2e/e2e-no-skipped-tests
     test.skip(layout === 'phone', 'a helper may not skip the tests that call it');
 };
 
-// expect-lint: no-restricted-syntax
+// expect-lint: e2e/no-restricted-syntax
 export const byClass = (page: Page): Locator => page.locator('.table-mobile-sort');

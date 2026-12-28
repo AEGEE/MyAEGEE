@@ -5,8 +5,7 @@
 import { expect } from "@playwright/test";
 
 import type { Api, Envelope, StatutoryEvent } from "./api.ts";
-import type { Cleanup, TestAntenna } from "./core-data.ts";
-import { uploadPicture } from "./core-data.ts";
+import { uploadPicture, type Cleanup, type TestAntenna } from "./core-data.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 const at = (days: number): Date => new Date(Date.now() + days * DAY);

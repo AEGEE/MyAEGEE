@@ -1,0 +1,279 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "node"],
+  "jsPlugins": [
+    {
+      "name": "e2e",
+      "specifier": "./lint/oxlint-plugin.cjs"
+    },
+    {
+      "name": "eslint-comments",
+      "specifier": "@eslint-community/eslint-plugin-eslint-comments"
+    }
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "style": "error",
+    "restriction": "error"
+  },
+  "env": {
+    "node": true
+  },
+  "ignorePatterns": ["lint/fixtures"],
+  "rules": {
+    "import/no-commonjs": "off",
+    "import/unambiguous": "off",
+    "import/no-nodejs-modules": "off",
+    "import/no-relative-parent-imports": "off",
+    "unicorn/prefer-module": "off",
+    "unicorn/prefer-top-level-await": "off",
+    "typescript/no-require-imports": "off",
+    "typescript/no-var-requires": "off",
+    "oxc/no-async-await": "off",
+    "node/no-process-env": "off",
+    "node/exports-style": "off",
+    "import/group-exports": "off",
+    "no-undefined": "off",
+    "oxc/no-rest-spread-properties": "off",
+    "unicorn/no-await-expression-member": "off",
+    "unicorn/no-null": "off",
+    "unicorn/no-process-exit": "off",
+    "unicorn/filename-case": "off",
+    "prefer-template": "off",
+    "no-await-in-loop": "off",
+    "no-continue": "off",
+    "no-plusplus": "off",
+    "sort-keys": "off",
+    "no-magic-numbers": "off",
+    "one-var": "off",
+    "capitalized-comments": "off",
+    "id-length": "off",
+    "max-statements": "off",
+    "max-lines": "off",
+    "max-lines-per-function": "off",
+    "max-params": "off",
+    "no-ternary": "off",
+    "func-style": "off",
+    "no-inline-comments": "off",
+    "init-declarations": "off",
+    "no-implicit-globals": "off",
+    "new-cap": "off",
+    "require-await": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-structured-clone": "off",
+    "unicorn/prefer-number-coercion": "off",
+    "require-unicode-regexp": "off",
+    "prefer-named-capture-group": "off",
+    "unicorn/max-nested-calls": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-for-each": "off",
+    "unicorn/no-array-reduce": "off",
+    "no-warning-comments": "off",
+    "complexity": "off",
+    "import/no-named-export": "off",
+    "oxc/no-optional-chaining": "off",
+    "node/no-top-level-await": "off",
+    "node/no-sync": "off",
+    "unicorn/no-array-callback-reference": "off",
+    "oxc/no-map-spread": "off",
+    "typescript/no-dynamic-delete": "off",
+    "sort-imports": "off",
+    "no-undef": "off",
+    "no-console": "off",
+    "import/exports-last": "off",
+    "import/no-namespace": "off",
+    "import/no-default-export": "off",
+    "import/prefer-default-export": "off",
+    "typescript/explicit-function-return-type": "off",
+    "typescript/explicit-module-boundary-types": "off",
+    "typescript/explicit-member-accessibility": "off",
+    "typescript/no-non-null-assertion": "off",
+    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/strict-boolean-expressions": "off",
+    "typescript/promise-function-async": "off",
+    "typescript/strict-void-return": "off",
+    "typescript/no-confusing-void-expression": "off",
+    "typescript/no-unsafe-member-access": "off",
+    "typescript/no-unsafe-assignment": "off",
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/no-unsafe-call": "off",
+    "typescript/no-unsafe-argument": "off",
+    "typescript/no-unsafe-return": "off",
+    "no-empty-function": "off",
+    "no-underscore-dangle": "off",
+    "import/consistent-type-specifier-style": "off",
+    // The rules of ui/, tests/ and support/ below turn it on.
+    "typescript/no-floating-promises": "off",
+    // `void promise` is how a promise is left alone on purpose.
+    "no-void": ["error", { "allowAsStatement": true }],
+    // An empty string counts as not set.
+    "typescript/prefer-nullish-coalescing": ["error", { "ignorePrimitives": { "string": true } }],
+    // no-useless-undefined asks for `return;` where this one asks for `return undefined;`.
+    "typescript/consistent-return": "off",
+    // oxfmt writes hexadecimal digits in lower case, this rule wants them in upper case.
+    "unicorn/number-literal-case": "off",
+    // It takes the `call` of support/api.ts for Function.prototype.call.
+    "no-useless-call": "off"
+  },
+  "overrides": [
+    {
+      "files": ["ui/**/*.ts"],
+      "rules": {
+        "eslint-comments/require-description": [
+          "error",
+          {
+            "ignore": []
+          }
+        ],
+        "e2e/no-restricted-syntax": [
+          "error",
+          {
+            "selector": "CallExpression[callee.property.name='locator']",
+            "message": "Find elements by role, label or text (getByRole, getByLabel, getByText), not with locator(). If that can't find it, fix the markup."
+          },
+          {
+            "selector": "CallExpression[callee.property.name=/^(getByTestId|getByPlaceholder|getByAltText|\\$|\\$\\$)$/]",
+            "message": "Find elements by role, label or text (getByRole, getByLabel, getByText). If that can't find it, fix the markup."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='waitForTimeout']",
+            "message": "Wait for what the user would see, not for a fixed time."
+          },
+          {
+            "selector": "MemberExpression[property.name=/^(__vue__|\\$store|\\$root|\\$children)$/]",
+            "message": "Don't read the app's internals: a spec may only rely on what a user sees."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='getByRole'][arguments.0.value='navigation'] Property[key.name='name'][value.value='Main menu']",
+            "message": "The sidebar is closed on a phone: get it with openMenu(page, layout) from ui/support/shell.ts."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='getByRole'][arguments.0.value='columnheader']",
+            "message": "Column headers are hidden on a phone: use tableRows(), cellOf() and sortBy() from ui/support/shell.ts."
+          },
+          {
+            "selector": "CallExpression[callee.property.name=/^(newContext|launch|launchPersistentContext)$/], CallExpression[callee.object.name='browser'][callee.property.name='newPage']",
+            "message": "A browser or context of your own has no API mock, no session and none of the suite's checks. Use the test's `page`, or `context.newPage()` for a second one."
+          },
+          {
+            "selector": "MemberExpression[property.name='clock']",
+            "message": "Set the time with freezeTime(page) from ui/support/shell.ts, so every spec agrees on what now is."
+          },
+          {
+            "selector": "ObjectExpression:has(Property[key.name='tag'] Literal[value='@desktop-only']):not(:has(Property[key.name='annotation'] ObjectExpression:has(Property[key.name='type'][value.value='desktop-only']):has(Property[key.name='description'][value.value=/\\S/])))",
+            "message": "A @desktop-only test says why it can't run on a phone: annotation: { type: 'desktop-only', description: '<reason>' }."
+          },
+          {
+            "selector": "Property[key.name='tag'] Literal:not([value=/^@(desktop-only|phone-only)$/])",
+            "message": "Tags are for the projects only: @desktop-only (with a reason) and @phone-only."
+          }
+        ],
+        "e2e/e2e-no-skipped-tests": "error"
+      }
+    },
+    {
+      "files": ["ui/smoke/**/*.ts", "ui/a11y/**/*.ts"],
+      "rules": {
+        "e2e/no-restricted-syntax": [
+          "error",
+          {
+            "selector": "CallExpression[callee.property.name='locator']",
+            "message": "Find elements by role, label or text (getByRole, getByLabel, getByText), not with locator(). If that can't find it, fix the markup."
+          },
+          {
+            "selector": "CallExpression[callee.property.name=/^(getByTestId|getByPlaceholder|getByAltText|\\$|\\$\\$)$/]",
+            "message": "Find elements by role, label or text (getByRole, getByLabel, getByText). If that can't find it, fix the markup."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='waitForTimeout']",
+            "message": "Wait for what the user would see, not for a fixed time."
+          },
+          {
+            "selector": "MemberExpression[property.name=/^(__vue__|\\$store|\\$root|\\$children)$/]",
+            "message": "Don't read the app's internals: a spec may only rely on what a user sees."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='getByRole'][arguments.0.value='navigation'] Property[key.name='name'][value.value='Main menu']",
+            "message": "The sidebar is closed on a phone: get it with openMenu(page, layout) from ui/support/shell.ts."
+          },
+          {
+            "selector": "CallExpression[callee.property.name='getByRole'][arguments.0.value='columnheader']",
+            "message": "Column headers are hidden on a phone: use tableRows(), cellOf() and sortBy() from ui/support/shell.ts."
+          },
+          {
+            "selector": "CallExpression[callee.property.name=/^(newContext|launch|launchPersistentContext)$/], CallExpression[callee.object.name='browser'][callee.property.name='newPage']",
+            "message": "A browser or context of your own has no API mock, no session and none of the suite's checks. Use the test's `page`, or `context.newPage()` for a second one."
+          },
+          {
+            "selector": "MemberExpression[property.name='clock']",
+            "message": "Set the time with freezeTime(page) from ui/support/shell.ts, so every spec agrees on what now is."
+          },
+          {
+            "selector": "ObjectExpression:has(Property[key.name='tag'] Literal[value='@desktop-only']):not(:has(Property[key.name='annotation'] ObjectExpression:has(Property[key.name='type'][value.value='desktop-only']):has(Property[key.name='description'][value.value=/\\S/])))",
+            "message": "A @desktop-only test says why it can't run on a phone: annotation: { type: 'desktop-only', description: '<reason>' }."
+          },
+          {
+            "selector": "Property[key.name='tag'] Literal:not([value=/^@(smoke|a11y)$/])",
+            "message": "The generated tests carry the tag of their run only: @smoke or @a11y."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["ui/**/*.spec.ts"],
+      "rules": {
+        "e2e/e2e-expect-expect": "error",
+        "e2e/e2e-valid-expect": "error",
+        "e2e/e2e-no-conditional-expect": "error",
+        "e2e/e2e-no-early-return": "error",
+        "e2e/e2e-no-skipped-tests": "error",
+        "e2e/e2e-no-run-overrides": "error",
+        "e2e/e2e-no-layout-branch": "error",
+        "e2e/e2e-no-weakened-checks": "error"
+      }
+    },
+    {
+      "files": ["ui/**/*.spec.ts", "ui/**/*.case.ts"],
+      "rules": {
+        "e2e/e2e-no-harness-bypass": "error"
+      }
+    },
+    {
+      "files": ["ui/smoke/**/*.spec.ts", "ui/a11y/**/*.spec.ts"],
+      "rules": {
+        "e2e/e2e-no-weakened-checks": [
+          "error",
+          {
+            "allowStrictApiOff": true
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tests/**/*.spec.ts"],
+      "rules": {
+        "eslint-comments/require-description": [
+          "error",
+          {
+            "ignore": []
+          }
+        ],
+        "e2e/e2e-expect-expect": "error",
+        "e2e/e2e-valid-expect": "error",
+        "e2e/e2e-no-conditional-expect": "error",
+        "e2e/e2e-no-early-return": "error",
+        "e2e/e2e-no-skipped-tests": "error",
+        "e2e/e2e-no-run-overrides": "error"
+      }
+    },
+    {
+      "files": ["ui/**/*.ts", "tests/**/*.ts", "support/**/*.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "error"
+      }
+    }
+  ]
+}

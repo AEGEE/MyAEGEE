@@ -5,8 +5,7 @@
 // The details of these pages are covered by the mocked-API suite in ui/events/.
 import type { Page } from "@playwright/test";
 
-import type { Envelope } from "../support/api.ts";
-import { test, expect, loginInBrowser } from "../support/api.ts";
+import { test, expect, loginInBrowser, type Envelope } from "../support/api.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 

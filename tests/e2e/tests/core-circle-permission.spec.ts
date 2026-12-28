@@ -85,7 +85,9 @@ test.describe("circle permissions", () => {
       ).toBeVisible();
       await expect(unconfirmedLink(memberPage)).toHaveCount(0);
     } finally {
-      if (circleId !== undefined) await asAdmin(api, "DELETE", `/circles/${circleId}`);
+      if (circleId !== undefined) {
+        await asAdmin(api, "DELETE", `/circles/${circleId}`);
+      }
       await memberContext.close();
     }
   });

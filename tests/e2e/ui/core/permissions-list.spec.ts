@@ -138,7 +138,9 @@ test.describe("permissions list", () => {
       if (query.get("query") === "v") {
         return { json: okList([permission("global:vote:agora")]), delayMs: 1000 };
       }
-      if (query.get("query") === "vi") return { json: okList([permission("global:view:member")]) };
+      if (query.get("query") === "vi") {
+        return { json: okList([permission("global:view:member")]) };
+      }
       return { json: okList([permission("global:create:event")]) };
     });
     await page.goto("/permissions");
@@ -208,7 +210,9 @@ test.describe("permissions list", () => {
   }) => {
     let failed = false;
     api.on("GET core /permissions", () => {
-      if (failed) return { json: okList([permission("global:view:member")]) };
+      if (failed) {
+        return { json: okList([permission("global:view:member")]) };
+      }
       failed = true;
       return {
         status: 500,

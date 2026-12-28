@@ -59,7 +59,7 @@ pnpm run test:mocked         # the mocked-API suite, both projects
 
 pnpm run setup               # databases, core's seed and the frontend build
 pnpm test                    # the real-stack suite
-pnpm run lint                # eslint (with the suite's own rules), tsc, and the suite's own checks
+pnpm run lint                # oxlint (with the suite's own rules), tsc, and the suite's own checks
 pnpm run teardown            # drops the databases and the media folder of this E2E_SLOT
 ```
 
@@ -102,9 +102,9 @@ before pushing. Leave the full run to CI.
   five seconds longer to fail: it waits for a request the page may still send.
 - A `GET http://127.0.0.1:…/apii/events` among the "requests nobody mocked" is a request with a
   wrong address: neither `/api/<service>/…`, a file of the build nor a page.
-- CI sets `CI=true`, which changes the run: one retry, four workers, and ESLint reading files
-  from disk in one go. Run a failing command the same way (`CI=true pnpm run lint`,
-  `CI=true pnpm exec playwright test -c playwright.ui.config.ts`) before looking further.
+- CI sets `CI=true`, which changes the run: one retry and four workers. Run a failing
+  command the same way (`CI=true pnpm exec playwright test -c playwright.ui.config.ts`) before
+  looking further.
 - A run that is red although every test is green: the reporter's lines at the end name the test
   that was skipped, or passed only on its retry (`flaky`).
 - A test that passes on `vue` and fails on `vue-mobile` usually used the menu, a table header

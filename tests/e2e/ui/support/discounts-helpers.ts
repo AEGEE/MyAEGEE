@@ -11,9 +11,7 @@ export const pageFadedIn = async (page: Page): Promise<void> => {
         page.evaluate(async () => {
           const transitions = () =>
             document.getAnimations().filter((animation) => animation instanceof CSSTransition);
-          await Promise.all(
-            transitions().map((transition) => transition.finished.catch(() => undefined)),
-          );
+          await Promise.all(transitions().map((transition) => transition.finished.catch(() => {})));
           return transitions().length;
         }),
       { message: "the page has faded in" },

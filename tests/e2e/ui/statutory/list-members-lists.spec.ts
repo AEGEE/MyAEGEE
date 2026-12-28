@@ -163,11 +163,11 @@ test.describe("the members lists of an Agora", () => {
       await page.goto("/statutory/agora-spring/memberslist/list");
       await expect(tableRows(table(page)).nth(0)).toContainText("AEGEE-Utrecht");
 
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await table(page).getByRole("columnheader", { name: "Set fee paid" }).click();
       await expect(tableRows(table(page)).nth(0)).toContainText("AEGEE-Utrecht");
       // A header that sorts does change the order.
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await table(page).getByRole("columnheader", { name: "Body name" }).click();
       await expect(tableRows(table(page)).nth(0)).toContainText("AEGEE-Antenna");
     },

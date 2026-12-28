@@ -59,7 +59,7 @@ const field = (
   page: Page,
   role: "textbox" | "combobox" | "spinbutton" | "checkbox",
   name: string,
-) => page.getByRole(role, { name: new RegExp(`^${name.replace(/[?()]/g, "\\$&")}`) });
+) => page.getByRole(role, { name: new RegExp(`^${name.replaceAll(/[?()]/g, String.raw`\$&`)}`) });
 const saveButton = (page: Page) => page.getByRole("button", { name: "Save application!" });
 
 // The event, and the application (the one being edited, or the one the form leads to once saved).

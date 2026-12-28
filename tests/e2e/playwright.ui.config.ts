@@ -21,7 +21,7 @@ const SELF_CHECK = /harness\/self-check\.spec\.ts$/;
 export default defineConfig({
   testDir: "./ui",
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
+  forbidOnly: Boolean(process.env.CI),
   // With E2E_COVERAGE=1 a run starts without the coverage files of earlier mocked runs.
   globalSetup: "./support/coverage-setup.ts",
   metadata: { coverageSuite: "mocked" },
@@ -74,6 +74,6 @@ export default defineConfig({
     command: `node ui/support/server.ts ${PORTS.mocked}`,
     url: baseURL,
     // A busy port means another checkout runs on this slot (E2E_SLOT): stop, don't test its build.
-    reuseExistingServer: !!process.env.E2E_REUSE,
+    reuseExistingServer: Boolean(process.env.E2E_REUSE),
   },
 });

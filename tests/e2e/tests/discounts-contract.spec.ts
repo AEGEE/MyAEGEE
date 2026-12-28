@@ -1,8 +1,7 @@
 // Checks the builders the mocked-API suite uses for the discounts pages
 // (ui/support/factories/discounts.ts) against what the discounts service really answers. See
 // tests/core-contract.spec.ts for how the comparison works.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Envelope } from "../support/api.ts";
 import { expectShape } from "../support/contract.ts";
 import { addCodes, createCategory, createIntegration } from "../support/discounts-data.ts";
 import {
@@ -43,7 +42,7 @@ test.describe("discounts factories match the real API", () => {
 
   test("an integration, a claimed code and the member's codes", async ({ api, otherAntenna }) => {
     const created = await createIntegration(api);
-    const expiry = new Date(Date.now() + 86400000).toISOString();
+    const expiry = new Date(Date.now() + 86_400_000).toISOString();
     const [toClaim, toArchive] = await addCodes(api, created, 2, expiry);
 
     const archive = await api.call<Envelope<{ count: number }>>(

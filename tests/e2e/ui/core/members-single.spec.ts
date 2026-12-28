@@ -41,7 +41,9 @@ const showMember = (
   path = data.username || String(data.id),
 ) => {
   api.on("GET core /members/:id", ({ params }) => {
-    if (params.id === "me") return { json: ok(me) };
+    if (params.id === "me") {
+      return { json: ok(me) };
+    }
     return params.id === data.username || params.id === String(data.id)
       ? { json: ok(data) }
       : { status: 404, json: notFound("User is not found.") };

@@ -25,7 +25,7 @@ const section = (page: Page, name: string) => page.getByRole("table", { name });
 // The rows of a section, as "<name> <value>".
 const rowsOf = async (page: Page, name: string): Promise<string[]> =>
   (await tableRows(section(page, name)).allInnerTexts()).map((text) =>
-    text.trim().replace(/\s+/g, " "),
+    text.trim().replaceAll(/\s+/g, " "),
   );
 
 const EMPTY: SuStats = {

@@ -16,8 +16,6 @@ import path from "node:path";
 
 import type { FullConfig, FullResult, Reporter, Suite, TestCase } from "@playwright/test/reporter";
 
-const CHECKED_PROJECT = /^vue/;
-
 interface DesktopOnly {
   title: string;
   file: string;
@@ -40,10 +38,12 @@ class NoExpectedFailures implements Reporter {
   }
 
   private check(): { status?: FullResult["status"] } | undefined {
-    if (!this.root) return undefined;
+    if (!this.root) {
+      return undefined;
+    }
     const tests = this.root
       .allTests()
-      .filter((test) => CHECKED_PROJECT.test(test.parent.project()?.name ?? ""));
+      .filter((test) => (test.parent.project()?.name ?? "").startsWith("vue"));
     const title = (test: TestCase): string =>
       `[${test.parent.project()?.name}] ${test.titlePath().slice(3).join(" › ")}`;
     const location = (test: TestCase): string =>
@@ -63,10 +63,11 @@ class NoExpectedFailures implements Reporter {
       path.join(this.outputDir, "desktop-only.json"),
       `${JSON.stringify(desktopOnly, null, 2)}\n`,
     );
-    if (desktopOnly.length) {
+    if (desktopOnly.length > 0) {
       console.log(`\n${desktopOnly.length} test(s) run on the desktop project only:`);
-      for (const test of desktopOnly)
+      for (const test of desktopOnly) {
         console.log(`  ${test.file} ${test.title}: ${test.reason || "(no reason given)"}`);
+      }
     }
 
     const offenders = [
@@ -91,12 +92,16 @@ class NoExpectedFailures implements Reporter {
         .filter((test) => !test.reason.trim())
         .map((test) => `${test.file} ${test.title}: @desktop-only without a reason`),
     ];
-    if (!offenders.length) return undefined;
+    if (offenders.length === 0) {
+      return undefined;
+    }
 
     console.error(
       `\nThe suite has no skipped tests, no expected failures and no tests that pass only on a retry (docs/testing/writing-ui-specs.md), but found ${offenders.length}:`,
     );
-    for (const offender of offenders) console.error(`  ${offender}`);
+    for (const offender of offenders) {
+      console.error(`  ${offender}`);
+    }
     return { status: "failed" };
   }
 

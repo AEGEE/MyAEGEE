@@ -551,7 +551,9 @@ test.describe("circle page", () => {
     test("shows only the members of the last search while typing", async ({ page, api }) => {
       showCircle(api, free(), ["global:add_member:circle", "global:view:member"]);
       api.on("GET core /members", ({ query }) => {
-        if (query.get("query") !== "a") return { json: okList([ALICE]) };
+        if (query.get("query") !== "a") {
+          return { json: okList([ALICE]) };
+        }
         // The answer to the first letter would come last; the page doesn't wait for it.
         return {
           json: okList([memberListItem({ first_name: "Anna", last_name: "Early" })]),

@@ -533,16 +533,15 @@ instructions.
       one PR, drop their ESLint configs, and enable the stable rule groups together
       rather than one group at a time. Leave the `nursery` group off except named
       rules such as `no-undef`.
-- [x] Keep Vue 2 ESLint and e2e custom/type-aware lint until replaced or proven
-      equivalent. Adopt Ox for the later React app. Keep vertical whitespace as a
-      review convention; verify Windows, Linux, editors and CI.
+- [x] Move the end-to-end tests to Oxlint: their own rules as a JS plugin, the rules
+      that need types with tsrs. Keep Vue 2 ESLint until the app is replaced. Adopt Ox
+      for the later React app. Keep vertical whitespace as a review convention; verify
+      Windows, Linux, editors and CI.
 
 Retained ESLint owners and exit conditions:
 
 - `apps/frontend`: Vue 2 template and a11y rules until the Vue app is removed or
   Ox covers those checks; exit when the React app (ADR-0016) replaces it.
-- `tests/e2e`: custom `--rulesdir` rules and type-aware typescript-eslint until
-  those checks move to Ox or an equivalent gate.
 
 Exit: the root Ox commands and backend correctness gate run in local and CI
 workflows; retained ESLint exceptions have explicit owners and exit conditions.

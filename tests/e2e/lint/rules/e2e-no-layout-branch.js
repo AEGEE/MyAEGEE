@@ -2,7 +2,7 @@
 // viewport, the layout or the project to decide what to do or to check is two tests in one, and
 // usually half of it checks nothing. What differs between the viewports lives in the helpers
 // of ui/support/shell.ts, which take `layout` as an argument.
-const { keyName, propertyName, WRAPPERS } = require("../ast.js");
+const { keyName, parentsOf, propertyName, WRAPPERS } = require("../ast.js");
 
 // Fixtures and options that say which project or viewport the test runs on.
 const NAMES = new Set(["layout", "frontend", "isMobile", "viewport", "hasTouch"]);
@@ -41,21 +41,28 @@ const decides = (parent, child) => {
     case "WhileStatement":
     case "DoWhileStatement":
     case "ForStatement":
-    case "SwitchCase":
+    case "SwitchCase": {
       return child === parent.test;
-    case "SwitchStatement":
+    }
+    case "SwitchStatement": {
       return child === parent.discriminant;
-    case "LogicalExpression":
+    }
+    case "LogicalExpression": {
       return child === parent.left;
-    case "BinaryExpression":
+    }
+    case "BinaryExpression": {
       return COMPARISONS.has(parent.operator);
-    case "UnaryExpression":
+    }
+    case "UnaryExpression": {
       return parent.operator === "!";
-    case "MemberExpression":
+    }
+    case "MemberExpression": {
       // { desktop: a, phone: b }[layout]
       return parent.computed && child === parent.property;
-    default:
+    }
+    default: {
       return false;
+    }
   }
 };
 
@@ -81,12 +88,16 @@ module.exports = {
       let compares = false;
       for (;;) {
         const { parent } = read;
-        if (parent.type === "MemberExpression" && parent.object === read) read = parent;
-        else if (parent.type === "CallExpression" && parent.callee === read) {
+        if (parent.type === "MemberExpression" && parent.object === read) {
+          read = parent;
+        } else if (parent.type === "CallExpression" && parent.callee === read) {
           compares ||= COMPARING.has(propertyName(read));
           read = parent;
-        } else if (WRAPPERS.has(parent.type)) read = parent;
-        else break;
+        } else if (WRAPPERS.has(parent.type)) {
+          read = parent;
+        } else {
+          break;
+        }
       }
       const holder = read.parent;
       // A comparison, wherever its answer goes: kept in a variable, or handed on.
@@ -108,15 +119,16 @@ module.exports = {
         context.report({ node, messageId: "alias", data: { name } });
         return;
       }
-      let child = node;
-      for (let parent = node.parent; parent; child = parent, parent = parent.parent) {
+      for (const [parent, child] of parentsOf(node)) {
         if (decides(parent, child)) {
           context.report({ node, messageId: "branch", data: { name } });
           return;
         }
         // The test, the condition of an `if` and the like are parts of statements and
         // are looked at above; anything further up is another statement's business.
-        if (isStatement(parent)) return;
+        if (isStatement(parent)) {
+          return;
+        }
       }
     };
 
@@ -126,41 +138,57 @@ module.exports = {
         const name = keyName(node);
         const value = node.value.type === "AssignmentPattern" ? node.value.left : node.value;
         const renamed = value.type !== "Identifier" || value.name !== name;
-        if ((NAMES.has(name) && renamed) || (PROPERTIES.has(name) && !NAMES.has(name)))
+        if ((NAMES.has(name) && renamed) || (PROPERTIES.has(name) && !NAMES.has(name))) {
           context.report({ node, messageId: "alias", data: { name } });
+        }
       },
       Identifier(node) {
-        if (!NAMES.has(node.name)) return;
+        if (!NAMES.has(node.name)) {
+          return;
+        }
         const { parent } = node;
         // Not a use of the variable: a key, a property name, a parameter, a type, an import.
         if (
           parent.type === "Property" &&
           (parent.parent.type === "ObjectPattern" ||
             (parent.key === node && !parent.computed && !parent.shorthand))
-        )
+        ) {
           return;
-        if (parent.type === "Property" && parent.shorthand && parent.key === node) return;
-        if (parent.type === "MemberExpression" && parent.property === node && !parent.computed)
+        }
+        if (parent.type === "Property" && parent.shorthand && parent.key === node) {
           return;
+        }
+        if (parent.type === "MemberExpression" && parent.property === node && !parent.computed) {
+          return;
+        }
         // `layout as string` and `layout!` are uses; every other TypeScript node is a type.
         if (
           /^Import|^Export/.test(parent.type) ||
-          (/^TS/.test(parent.type) && !/Expression$/.test(parent.type))
-        )
+          (parent.type.startsWith("TS") && !parent.type.endsWith("Expression"))
+        ) {
           return;
-        if (/Function/.test(parent.type) && parent.params.includes(node)) return;
-        if (parent.type === "VariableDeclarator" && parent.id === node) return;
+        }
+        if (/Function/.test(parent.type) && parent.params.includes(node)) {
+          return;
+        }
+        if (parent.type === "VariableDeclarator" && parent.id === node) {
+          return;
+        }
         check(node, node.name);
       },
       MemberExpression(node) {
-        if (!PROPERTIES.has(propertyName(node))) return;
+        if (!PROPERTIES.has(propertyName(node))) {
+          return;
+        }
         // testInfo.project.metadata.layout is one read, reported for `testInfo.project`.
         for (
           let inner = node.object;
           inner && ["MemberExpression", "CallExpression"].includes(inner.type);
           inner = inner.object ?? inner.callee
         ) {
-          if (PROPERTIES.has(propertyName(inner))) return;
+          if (PROPERTIES.has(propertyName(inner))) {
+            return;
+          }
         }
         check(node, context.sourceCode.getText(node));
       },

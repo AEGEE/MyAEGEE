@@ -4,7 +4,7 @@ declare module "istanbul-lib-source-maps" {
 
   export interface MapStore {
     // Moves coverage of generated code to the sources named by each file's `inputSourceMap`.
-    transformCoverage(coverageMap: CoverageMap): Promise<CoverageMap>;
+    transformCoverage: (coverageMap: CoverageMap) => Promise<CoverageMap>;
   }
 
   export function createSourceMapStore(options?: Record<string, unknown>): MapStore;

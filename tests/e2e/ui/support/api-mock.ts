@@ -31,7 +31,7 @@ export const SERVICES = [
 
 // Requests to these hosts reach the suite's own server; everything else is blocked unless a
 // test answers it with `url()`.
-const LOCAL_HOSTS = ["127.0.0.1", "localhost"];
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
 // One part of a multipart/form-data body.
 export interface FormPart {
@@ -107,11 +107,13 @@ export interface RecordedCall extends MockRequest {
 
 const compile = (path: string): { pattern: RegExp; keys: string[] } => {
   const keys: string[] = [];
-  if (path === "*") return { pattern: /^.*$/, keys };
+  if (path === "*") {
+    return { pattern: /^.*$/, keys };
+  }
   const source = path
     .replace(/\/$/, "")
-    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
-    .replace(/:(\w+)/g, (_, key: string) => {
+    .replaceAll(/[.+?^${}()|[\]\\]/g, String.raw`\$&`)
+    .replaceAll(/:(\w+)/g, (_, key: string) => {
       keys.push(key);
       return "([^/]+)";
     });
@@ -123,7 +125,7 @@ const compile = (path: string): { pattern: RegExp; keys: string[] } => {
 const compileGlob = (glob: string): RegExp => {
   const source = glob
     .split("**")
-    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^/]*"))
+    .map((part) => part.replaceAll(/[.+?^${}()|[\]\\]/g, String.raw`\$&`).replaceAll("*", "[^/]*"))
     .join(".*");
   return new RegExp(glob.startsWith("/") ? `^https?://[^/]+${source}(\\?.*)?$` : `^${source}$`);
 };
@@ -140,8 +142,9 @@ const distance = (a: string, b: string): number => {
   let row = Array.from({ length: b.length + 1 }, (_, index) => index);
   for (let i = 1; i <= a.length; i++) {
     const next = [i];
-    for (let j = 1; j <= b.length; j++)
+    for (let j = 1; j <= b.length; j++) {
       next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
     row = next;
   }
   return row[b.length];
@@ -149,7 +152,7 @@ const distance = (a: string, b: string): number => {
 
 // The candidate a typo most likely stands for, if one is near enough.
 const closest = (word: string, candidates: readonly string[]): string | undefined => {
-  const lower = word.toLowerCase().replace(/[^a-z]/g, "");
+  const lower = word.toLowerCase().replaceAll(/[^a-z]/g, "");
   const [best] = candidates
     .map((candidate) => ({ candidate, by: distance(lower, candidate.toLowerCase()) }))
     .sort((a, b) => a.by - b.by);
@@ -163,8 +166,10 @@ const closest = (word: string, candidates: readonly string[]): string | undefine
 export const parseRoute = (
   route: string,
 ): { method: Method | "*"; service: string; path: string } => {
-  if (typeof route !== "string" || route !== route.trim() || route === "")
+  if (typeof route !== "string" || route !== route.trim() || route === "") {
+    // eslint-disable-next-line typescript/no-unnecessary-type-conversion -- the check is there for a value that got past the types
     throw routeError(String(route), "it is empty or has spaces around it.");
+  }
   const parts = route.split(" ");
   if (parts.length !== 3 || parts.some((part) => part === "")) {
     throw routeError(
@@ -191,37 +196,49 @@ export const parseRoute = (
   }
 
   if (service === "url") {
-    if (!/^(\/|https?:\/\/)/.test(path))
+    if (!/^(\/|https?:\/\/)/.test(path)) {
       throw routeError(
         route,
         "a url pattern starts with / (this origin) or with http:// or https:// (another host).",
       );
+    }
     return { method: method as Method | "*", service, path };
   }
-  if (path === "*") return { method: method as Method | "*", service, path };
-  if (!path.startsWith("/"))
+  if (path === "*") {
+    return { method: method as Method | "*", service, path };
+  }
+  if (!path.startsWith("/")) {
     throw routeError(route, `the path "${path}" has to start with a slash.`);
-  if (/^\/api(\/|$)/.test(path))
+  }
+  if (/^\/api(\/|$)/.test(path)) {
     throw routeError(route, "the path is written without the /api/<service> prefix.");
-  if (/[?#]/.test(path))
+  }
+  if (/[?#]/.test(path)) {
     throw routeError(
       route,
       "the path has no query string or hash: every query matches, read it in the responder (`({ query }) => …`) or from the recorded call.",
     );
-  if (path.includes("//")) throw routeError(route, "the path has an empty segment (//).");
-  if (path.includes("*"))
+  }
+  if (path.includes("//")) {
+    throw routeError(route, "the path has an empty segment (//).");
+  }
+  if (path.includes("*")) {
     throw routeError(
       route,
       "a path is either * (everything of the service) or has :parameters; * inside a path matches nothing.",
     );
-  if (/:(?!\w)/.test(path) || /[^/]:\w/.test(path))
+  }
+  if (/:(?!\w)/.test(path) || /[^/]:\w/.test(path)) {
     throw routeError(route, "a :parameter is a whole path segment with a name, like /single/:id.");
+  }
   return { method: method as Method | "*", service, path };
 };
 
 const parseParts = (raw: Buffer, contentType: string): FormPart[] => {
-  const boundary = contentType.match(/boundary=(?:"([^"]+)"|([^;]+))/);
-  if (!boundary) return [];
+  const boundary = /boundary=(?:"([^"]+)"|([^;]+))/.exec(contentType);
+  if (!boundary) {
+    return [];
+  }
   const delimiter = `--${boundary[1] ?? boundary[2]}`;
   // Headers are ASCII and latin1 keeps one character per byte, so file contents can't break the split.
   return raw
@@ -231,13 +248,18 @@ const parseParts = (raw: Buffer, contentType: string): FormPart[] => {
     .map((section) => {
       const [head, ...rest] = section.replace(/^\r\n/, "").split("\r\n\r\n");
       const content = rest.join("\r\n\r\n").replace(/\r\n$/, "");
-      const disposition = head.match(/content-disposition:[^\r\n]*/i)?.[0] ?? "";
-      const filename = disposition.match(/filename="([^"]*)"/)?.[1];
-      const part: FormPart = { name: disposition.match(/\bname="([^"]*)"/)?.[1] ?? "" };
-      const type = head.match(/content-type:\s*([^\r\n]+)/i)?.[1];
-      if (type) part.contentType = type;
-      if (filename !== undefined) part.filename = Buffer.from(filename, "latin1").toString("utf8");
-      else part.value = Buffer.from(content, "latin1").toString("utf8");
+      const disposition = /content-disposition:[^\r\n]*/i.exec(head)?.[0] ?? "";
+      const filename = /filename="([^"]*)"/.exec(disposition)?.[1];
+      const part: FormPart = { name: /\bname="([^"]*)"/.exec(disposition)?.[1] ?? "" };
+      const type = /content-type:\s*([^\r\n]+)/i.exec(head)?.[1];
+      if (type) {
+        part.contentType = type;
+      }
+      if (filename === undefined) {
+        part.value = Buffer.from(content, "latin1").toString("utf8");
+      } else {
+        part.filename = Buffer.from(filename, "latin1").toString("utf8");
+      }
       return part;
     });
 };
@@ -251,7 +273,8 @@ const describeRequest = (
   const headers = request.headers();
   const contentType = headers["content-type"] ?? null;
   const raw = request.postDataBuffer();
-  const multipart = !!raw && !!contentType && contentType.startsWith("multipart/form-data");
+  const multipart =
+    raw !== null && contentType !== null && contentType.startsWith("multipart/form-data");
   let body: unknown;
   if (raw && !multipart) {
     const text = raw.toString("utf8");
@@ -293,14 +316,17 @@ export class ApiMock {
   ): void {
     // The same rule as for a coverage exception (scripts/reason.ts): a sentence, no placeholder.
     const problem =
+      // eslint-disable-next-line typescript/no-unnecessary-type-conversion -- the check is there for a value that got past the types
       options.optional === undefined ? undefined : reasonProblem(String(options.optional));
-    if (problem)
+    if (problem) {
       throw new Error(
         `"${route}": \`optional\` says why no request may match the handler, and "${String(options.optional)}" ${problem}.`,
       );
+    }
     for (const earlier of this.handlers) {
-      if (earlier.route === route && earlier.fallback === this.registeringFallbacks)
+      if (earlier.route === route && earlier.fallback === this.registeringFallbacks) {
         earlier.replaced = true;
+      }
     }
     this.handlers.push({
       route,
@@ -320,11 +346,12 @@ export class ApiMock {
   // `{ optional: '<why the page may not ask>' }` where that is expected.
   on(route: string, respond: Responder, options: HandlerOptions = {}): this {
     const { method, service, path } = parseRoute(route);
-    if (service === "url")
+    if (service === "url") {
       throw routeError(
         route,
         "answer requests outside /api with `api.url(method, glob, respond)`.",
       );
+    }
     this.add(route, method, service, compile(path), respond, options);
     return this;
   }
@@ -382,7 +409,7 @@ export class ApiMock {
   // which is the usual case, this returns at once: only a test that is about to fail waits.
   async stillUnused(timeoutMs: number): Promise<string[]> {
     const deadline = Date.now() + timeoutMs;
-    while (this.unused.length && Date.now() < deadline) {
+    while (this.unused.length > 0 && Date.now() < deadline) {
       await new Promise((resolve) => {
         setTimeout(resolve, 25);
       });
@@ -408,38 +435,39 @@ export class ApiMock {
     // Fonts and map tiles come from the internet; the tests don't need them. A test that
     // needs an answer from another host gives one with `url()`.
     await context.route(
-      (requestUrl) => !LOCAL_HOSTS.includes(requestUrl.hostname),
+      (requestUrl) => !LOCAL_HOSTS.has(requestUrl.hostname),
       (route) => route.abort(),
     );
     // What is left of this origin when the routes below have had their turn (a later route
     // goes first): the pages and the files of the build.
     await context.route(
-      (requestUrl) => LOCAL_HOSTS.includes(requestUrl.hostname),
+      (requestUrl) => LOCAL_HOSTS.has(requestUrl.hostname),
       (route) => this.handleStatic(route),
     );
     await context.route(
       (requestUrl) =>
-        LOCAL_HOSTS.includes(requestUrl.hostname) && requestUrl.pathname.startsWith("/api/"),
+        LOCAL_HOSTS.has(requestUrl.hostname) && requestUrl.pathname.startsWith("/api/"),
       (route) => this.handleApi(route),
     );
     // The gateway's proxies and the services' media files are part of what a page asks for.
     await context.route(
       (requestUrl) =>
-        LOCAL_HOSTS.includes(requestUrl.hostname) &&
-        /^\/(services|media)\//.test(requestUrl.pathname),
+        LOCAL_HOSTS.has(requestUrl.hostname) && /^\/(services|media)\//.test(requestUrl.pathname),
       (route) => this.handleUrl(route, true),
     );
     for (const handler of this.handlers) {
-      if (handler.service === "url")
+      if (handler.service === "url") {
         await context.route(handler.pattern, (route) => this.handleUrl(route, false));
+      }
     }
   }
 
   private routeUrl(pattern: RegExp): void {
     // Handlers added before install() are routed there.
     // Not awaited, so handlers can be chained; the browser gets it before the next navigation.
-    if (this.context)
-      this.context.route(pattern, (route) => this.handleUrl(route, false)).catch(() => undefined);
+    if (this.context) {
+      this.context.route(pattern, (route) => this.handleUrl(route, false)).catch(() => {});
+    }
   }
 
   private find(
@@ -472,7 +500,7 @@ export class ApiMock {
   private async handleApi(route: Route): Promise<void> {
     const request = route.request();
     const url = new URL(request.url());
-    const match = url.pathname.match(/^\/api\/([a-z-]+)(\/.*)?$/);
+    const match = /^\/api\/([a-z-]+)(\/.*)?$/.exec(url.pathname);
     if (!match) {
       await route.fallback();
       return;
@@ -560,10 +588,11 @@ export class ApiMock {
         : handler.respond;
     const status = response.abort ? 0 : (response.status ?? 200);
     this.calls.push({ ...base, params, status, handled: true });
-    if (response.delayMs)
+    if (response.delayMs) {
       await new Promise((resolve) => {
         setTimeout(resolve, response.delayMs);
       });
+    }
     if (response.abort) {
       await route.abort(response.abort);
       return;

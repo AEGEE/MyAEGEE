@@ -340,10 +340,11 @@ export const seedPermissions = (...circleKeys: string[]): Permission[] => {
   const combined = new Set<string>();
   for (const key of circleKeys) {
     const ofCircle = seed.CIRCLE_PERMISSIONS[key];
-    if (!ofCircle)
+    if (!ofCircle) {
       throw new Error(
         `No circle "${key}" in core/scripts/seed-permissions.js (there are: ${Object.keys(seed.CIRCLE_PERMISSIONS).join(", ")})`,
       );
+    }
     ofCircle.filter((item) => item.startsWith("global:")).forEach((item) => combined.add(item));
   }
   return [...combined].map(permission);

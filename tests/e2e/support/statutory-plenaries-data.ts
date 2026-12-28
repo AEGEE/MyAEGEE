@@ -1,8 +1,7 @@
 // Test data for the flows through the plenaries of an Agora, made through the APIs as admin like
 // the helpers of core-data.ts and statutory-applications-data.ts. Each helper that leaves
 // something behind returns a cleanup function.
-import type { Api, StatutoryApplication, StatutoryEvent } from "./api.ts";
-import { expectStatus } from "./api.ts";
+import { expectStatus, type Api, type StatutoryApplication, type StatutoryEvent } from "./api.ts";
 import type { Username } from "./constants.ts";
 import { asAdmin, grantPermission, type Cleanup } from "./core-data.ts";
 
@@ -23,7 +22,9 @@ export async function ensurePermission(
     "GET",
     `/permissions?query=${encodeURIComponent(combined)}`,
   );
-  if (found.some((item) => item.combined === combined)) return async () => {};
+  if (found.some((item) => item.combined === combined)) {
+    return async () => {};
+  }
 
   const [scope, action, object] = combined.split(":");
   const created = await asAdmin<{ id: number }>(api, "POST", "/permissions", {
@@ -49,15 +50,19 @@ export async function makeChair(api: Api, username: Username): Promise<Cleanup> 
         MARK_ATTENDANCE,
         "Mark the attendance of delegates and envoys at the plenaries of Agora",
       ),
+      (await grantPermission(api, username, "global:manage_plenaries:agora"))[1],
+      (await grantPermission(api, username, MARK_ATTENDANCE))[1],
     );
-    steps.push((await grantPermission(api, username, "global:manage_plenaries:agora"))[1]);
-    steps.push((await grantPermission(api, username, MARK_ATTENDANCE))[1]);
-  } catch (err) {
-    for (const step of steps.reverse()) await step();
-    throw err;
+  } catch (error) {
+    for (const step of steps.toReversed()) {
+      await step();
+    }
+    throw error;
   }
   return async () => {
-    for (const step of steps.reverse()) await step();
+    for (const step of steps.toReversed()) {
+      await step();
+    }
   };
 }
 

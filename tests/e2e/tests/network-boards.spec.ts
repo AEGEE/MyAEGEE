@@ -2,8 +2,7 @@
 // body and the board members exist, then looks the members' mail addresses up in core with its
 // own account (the seeded admin) and sends them the welcome mail through the mailer.
 // Network's own tests cover the board rules with core mocked away.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Envelope } from "../support/api.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 const day = (offsetDays: number): string =>
@@ -49,7 +48,7 @@ test.describe("network boards", () => {
           mail.template === "network_board_welcome.html" && [mail.to].flat().includes(member.email),
       );
       expect(welcome).toHaveLength(1);
-      expect([welcome[0].to].flat().sort()).toEqual([boardMember.email, member.email].sort());
+      expect([welcome[0].to ?? []].flat().sort()).toEqual([boardMember.email, member.email].sort());
     } finally {
       expectStatus(
         await api.call("admin", "DELETE", `/api/network/bodies/${body.id}/boards/${board.id}`),

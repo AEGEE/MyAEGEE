@@ -9,7 +9,6 @@ import { after, before, describe, test } from "node:test";
 
 // The mail contract lives with the mailer; its checker has no dependencies, so it is loaded
 // from its place in the repository, as the services' jest suites do.
-// eslint-disable-next-line import/no-relative-packages -- the contract is a file of the mailer, not a dependency
 import { loadManifest } from "../../../apps/mailer/contract/check-mail.cjs";
 import { createFakeMailer, type RefusedMail } from "../support/fake-mailer.ts";
 

@@ -26,7 +26,7 @@ const rowsOf = async (page: Page, name: string): Promise<string[]> =>
       .getByRole("row")
       .filter({ has: page.getByRole("cell") })
       .allInnerTexts()
-  ).map((text) => text.trim().replace(/\s+/g, " "));
+  ).map((text) => text.trim().replaceAll(/\s+/g, " "));
 
 const total = (page: Page, label: string) =>
   page

@@ -1,7 +1,6 @@
 // Checks the builders of factories/core-members.ts (what the member pages get) against the real
 // answers. See tests/core-contract.spec.ts for how the comparison works.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus } from "../support/api.ts";
+import { test, expect, expectStatus, type Envelope } from "../support/api.ts";
 import { PASSWORD } from "../support/constants.ts";
 import { expectShape } from "../support/contract.ts";
 import { asAdmin, createCampaign, fillAntenna } from "../support/core-data.ts";

@@ -7,8 +7,14 @@
 // ui/summeruniversity/, like the details of every page here. The season stays inactive (seasons
 // can't be deleted, and the active one is what every other test's SU list shows): SUCT may give
 // an SU any season, and applying doesn't depend on the active season.
-import type { Envelope, Mail, Member } from "../support/api.ts";
-import { test, expect, loginInBrowser } from "../support/api.ts";
+import {
+  test,
+  expect,
+  loginInBrowser,
+  type Envelope,
+  type Mail,
+  type Member,
+} from "../support/api.ts";
 import {
   asSu,
   createSuEvent,
@@ -26,7 +32,7 @@ test.use({ timezoneId: TIMEZONE });
 
 // A whole minute `days` from now, as the forms can only hold minutes.
 const minuteFromNow = (days: number): Date =>
-  new Date(Math.floor((Date.now() + days * DAY) / 60000) * 60000);
+  new Date(Math.floor((Date.now() + days * DAY) / 60_000) * 60_000);
 
 // A date as a datetime-local input holds it in Brussels: 2027-03-01T10:00.
 const local = (date: Date): string =>
@@ -223,7 +229,7 @@ test.describe("a Summer University from its season to an application", () => {
           { message: `a ${template} mail about application ${application.id}` },
         )
         .toBeTruthy();
-      return found as Mail;
+      return found!;
     };
 
     expect(recipients(await mailOf("summeruniversity_applied.html"))).toEqual([applicant.email]);

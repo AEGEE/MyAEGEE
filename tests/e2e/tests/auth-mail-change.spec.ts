@@ -1,7 +1,13 @@
 // Changing the login email against the real core and the fake mailer: the mail to the new
 // address, confirming it through its link, and the profile with the new address.
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus, loginInBrowser, mailLink } from "../support/api.ts";
+import {
+  test,
+  expect,
+  expectStatus,
+  loginInBrowser,
+  mailLink,
+  type Envelope,
+} from "../support/api.ts";
 import { newAccount } from "../support/auth-data.ts";
 
 test.describe("changing the login email against core", () => {

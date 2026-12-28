@@ -113,7 +113,9 @@ test.describe("the members list of an Agora", () => {
         await expect(missing.getByRole("link", { name: body.name })).toHaveCount(0);
       });
     } finally {
-      for (const cleanup of cleanups.reverse()) await cleanup();
+      for (const cleanup of cleanups.toReversed()) {
+        await cleanup();
+      }
     }
   });
 });

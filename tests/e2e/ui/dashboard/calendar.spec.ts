@@ -230,7 +230,7 @@ test.describe("events calendar", () => {
 
     // Kept by the page as long as it isn't loaded again.
     await page.evaluate(() => {
-      (window as { calendarOpened?: boolean }).calendarOpened = true;
+      (globalThis as { calendarOpened?: boolean }).calendarOpened = true;
     });
     await calendar(page).getByRole("link", { name: "Spring Training" }).click();
 
@@ -246,9 +246,9 @@ test.describe("events calendar", () => {
     await expect(page).toHaveTitle("MyAEGEE | Display single event");
     await expect(details).toBeHidden();
     // In the app: the page is not loaded again, and the app doesn't fetch the member again.
-    expect(await page.evaluate(() => (window as { calendarOpened?: boolean }).calendarOpened)).toBe(
-      true,
-    );
+    expect(
+      await page.evaluate(() => (globalThis as { calendarOpened?: boolean }).calendarOpened),
+    ).toBe(true);
     expect(api.callsTo("GET core /members/me")).toHaveLength(1);
   });
 
@@ -295,7 +295,7 @@ test.describe("events calendar", () => {
     );
     await expect(details.getByRole("button", { name: "Event page" })).toHaveCount(0);
     expect(
-      await page.evaluate(() => (window as { __injected?: boolean }).__injected),
+      await page.evaluate(() => (globalThis as { __injected?: boolean }).__injected),
     ).toBeUndefined();
 
     await details.getByRole("button", { name: "Cancel" }).click();

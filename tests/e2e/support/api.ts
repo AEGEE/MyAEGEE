@@ -183,7 +183,7 @@ export class Api {
     { organizingBody, organizers, ...overrides }: EventOptions = {},
   ): Promise<Record<string, unknown>> {
     const user = await this.me(username);
-    const body = organizingBody || user.bodies[0] || (await this.me("member")).bodies[0];
+    const body = organizingBody ?? user.bodies[0] ?? (await this.me("member")).bodies[0];
     const now = Date.now();
 
     return {
@@ -198,7 +198,7 @@ export class Api {
       fee: 0,
       max_participants: 20,
       organizing_bodies: [{ body_id: body.id }],
-      organizers: organizers || [{ user_id: user.id }],
+      organizers: organizers ?? [{ user_id: user.id }],
       locations: [],
       questions: [],
       meals_per_day: 1,
@@ -363,7 +363,7 @@ export class Api {
         { message: `a ${template} mail to ${to}`, timeout: 10 * 1000 },
       )
       .toBeTruthy();
-    return found as Mail;
+    return found!;
   }
 }
 
@@ -371,11 +371,17 @@ export class Api {
 // (apps/mailer/lib/omsmailer_web/templates/page/) build these from the parameters; the fake mailer
 // doesn't render, so the paths are repeated here for the templates that link somewhere specific.
 const MAIL_LINKS: [RegExp, (parameters: Record<string, unknown>) => unknown][] = [
-  [/^confirm_email\.html$/, (parameters) => `/confirm_signup?token=${parameters.token}`],
-  [/^password_reset\.html$/, (parameters) => `/password_confirm?token=${parameters.token}`],
-  [/^mail_change\.html$/, (parameters) => `/mail-change?token=${parameters.token}`],
-  [/^(member_joined|join_request_updated)\.html$/, (parameters) => `/bodies/${parameters.body_id}`],
-  [/^workspace_(new|deleted)_member\.html$/, (parameters) => `/members/${parameters.user_id}`],
+  [/^confirm_email\.html$/, (parameters) => `/confirm_signup?token=${String(parameters.token)}`],
+  [/^password_reset\.html$/, (parameters) => `/password_confirm?token=${String(parameters.token)}`],
+  [/^mail_change\.html$/, (parameters) => `/mail-change?token=${String(parameters.token)}`],
+  [
+    /^(member_joined|join_request_updated)\.html$/,
+    (parameters) => `/bodies/${String(parameters.body_id)}`,
+  ],
+  [
+    /^workspace_(new|deleted)_member\.html$/,
+    (parameters) => `/members/${String(parameters.user_id)}`,
+  ],
   [
     /^candidate_applied\.html$/,
     (parameters) => `/statutory/${(parameters.position as { event_id: number }).event_id}`,
@@ -415,20 +421,22 @@ export async function loginInBrowser(page: Page, api: Api, username: Username): 
   const { access, refresh } = await api.login(username);
   await page.addInitScript(
     ([accessToken, refreshToken]) => {
-      window.localStorage.setItem("access-token", accessToken);
-      window.localStorage.setItem("refresh-token", refreshToken);
+      globalThis.localStorage.setItem("access-token", accessToken);
+      globalThis.localStorage.setItem("refresh-token", refreshToken);
     },
     [access, refresh],
   );
 }
 
-const LOCAL_HOSTS = ["127.0.0.1", "localhost"];
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
 export const test = base.extend<
   {
     api: Api;
     otherAntenna: TestAntenna;
+    // eslint-disable-next-line typescript/no-invalid-void-type -- a Playwright fixture without a value
     contractCheck: void;
+    // eslint-disable-next-line typescript/no-invalid-void-type -- a Playwright fixture without a value
     mailContract: void;
   } & CoverageFixtures,
   CoverageWorkerFixtures
@@ -440,7 +448,7 @@ export const test = base.extend<
   // and a slow or failing external request would delay the page's load event, so block them.
   context: async ({ context }, use) => {
     await context.route(
-      (requestUrl) => !LOCAL_HOSTS.includes(requestUrl.hostname),
+      (requestUrl) => !LOCAL_HOSTS.has(requestUrl.hostname),
       (route) => route.abort(),
     );
     await use(context);
@@ -504,4 +512,4 @@ export const moveToModule = (module: string, note: string) => ({
 export const expectStatus = (res: ApiResult, status: number): void =>
   expect(res.status, JSON.stringify(res.body)).toBe(status);
 
-export { expect };
+export { expect } from "@playwright/test";

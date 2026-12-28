@@ -330,7 +330,9 @@ test.describe("the incoming team's page", () => {
       release = resolve;
     });
     api.on("GET statutory /events/:id/applications/incoming", async ({ query }) => {
-      if (query.get("query") !== "Ja") return { json: okList([ALEX, JAN]) };
+      if (query.get("query") !== "Ja") {
+        return { json: okList([ALEX, JAN]) };
+      }
       await released;
       return { status: 500, json: { success: false, message: "Internal server error." } };
     });
@@ -388,9 +390,9 @@ test.describe("the incoming team's page", () => {
       await page.goto("/statutory/agora-spring/incoming");
       const table = participants(page);
 
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await table.getByRole("columnheader", { name: "Email" }).click();
-      // eslint-disable-next-line no-restricted-syntax -- clicking a header is what this desktop test is about
+      // eslint-disable-next-line e2e/no-restricted-syntax -- clicking a header is what this desktop test is about
       await table.getByRole("columnheader", { name: "Meals" }).click();
 
       await expect.poll(() => listCalls(api).length).toBe(2);

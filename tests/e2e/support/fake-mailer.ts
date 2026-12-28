@@ -16,7 +16,6 @@ import http from "node:http";
 
 // The mail contract lives with the mailer; its checker has no dependencies, so it is loaded
 // from its place in the repository, as the services' jest suites do.
-// eslint-disable-next-line import/no-relative-packages -- the contract is a file of the mailer, not a dependency
 import { checkMail } from "../../../apps/mailer/contract/check-mail.cjs";
 import { PORTS } from "./constants.ts";
 
@@ -60,7 +59,7 @@ export const answerFor = (mail: unknown): Answer => {
     };
   }
 
-  const errors = requestErrors.length ? requestErrors : result.errors;
+  const errors = requestErrors.length > 0 ? requestErrors : result.errors;
   return {
     status: 422,
     body: { success: false, error: `Mail breaks the contract: ${errors.join("; ")}` },
@@ -128,9 +127,14 @@ export const createFakeMailer = ({
       const [pathname, query] = (req.url ?? "").split("?");
       if (pathname === "/__mails/fail-next" && (req.method === "PUT" || req.method === "DELETE")) {
         const recipient = new URLSearchParams(query).get("to");
-        if (!recipient) return send(res, 400, { success: false, error: "Missing recipient" });
-        if (req.method === "PUT") failNext.add(recipient);
-        else failNext.delete(recipient);
+        if (!recipient) {
+          return send(res, 400, { success: false, error: "Missing recipient" });
+        }
+        if (req.method === "PUT") {
+          failNext.add(recipient);
+        } else {
+          failNext.delete(recipient);
+        }
         return send(res, 200, { success: true });
       }
 

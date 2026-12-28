@@ -136,7 +136,7 @@ const mapLoaded = async (page: Page) => {
 const dragTheMarker = async (page: Page) => {
   const map = page.getByRole("region", { name: "Map" });
   await map.scrollIntoViewIfNeeded();
-  // eslint-disable-next-line no-restricted-syntax -- a Mapbox marker has no role or name; it is only an image on the map
+  // eslint-disable-next-line e2e/no-restricted-syntax -- a Mapbox marker has no role or name; it is only an image on the map
   const marker = map.locator(".mapboxgl-marker");
   await expect(marker).toBeVisible();
   const box = await marker.boundingBox();
@@ -782,7 +782,7 @@ test.describe("Summer University second submission editor", () => {
     expect(
       api
         .callsTo("GET core /members_search")
-        .map((call) => call.query.get("query"))
+        .map((call) => call.query.get("query") ?? "")
         .sort(),
     ).toEqual(["Lo", "Lov"]);
     // Counted at once: a retrying matcher would only wait until a toast has gone.

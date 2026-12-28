@@ -44,17 +44,18 @@ const PARAMS: Record<string, string> = {
 };
 
 const areaOf = (route: RouteDefinition): Area => {
-  const area = route.component.split("/")[0];
-  if (!isArea(area) || area === "shell")
+  const [area] = route.component.split("/");
+  if (!isArea(area) || area === "shell") {
     throw new Error(
       `Route ${route.name}: its component "${route.component}" is in no known area (ui/support/areas.ts)`,
     );
+  }
   return area;
 };
 
 const fill = (route: RouteDefinition, area: Area): string =>
   route.path
-    .replace(
+    .replaceAll(
       /:(\w+)\??/g,
       (_, key: string) => SMOKE[area].params[route.name]?.[key] ?? PARAMS[key] ?? "1",
     )
@@ -85,14 +86,16 @@ for (const [area, data] of Object.entries(SMOKE)) {
   })) {
     for (const name of Object.keys(keys)) {
       const route = ROUTES.find((item) => item.name === name);
-      if (!route)
+      if (!route) {
         throw new Error(
           `ui/support/smoke/${area}.ts: \`${kind}\` has "${name}", which is not a route in frontend/src/router/routes.js`,
         );
-      if (route.area !== area)
+      }
+      if (route.area !== area) {
         throw new Error(
           `ui/support/smoke/${area}.ts: \`${kind}\` has "${name}", which is a route of the area "${route.area}"`,
         );
+      }
     }
   }
 }
@@ -124,5 +127,7 @@ export const expectedAlertOf = (route: AppRoute): RegExp | undefined =>
 // than being logged in.
 export const prepareProfile = (route: AppRoute, me: Member | null): void => {
   const change = SMOKE[route.area].profiles?.[route.name];
-  if (change && me) change(me);
+  if (change && me) {
+    change(me);
+  }
 };

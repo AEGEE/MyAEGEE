@@ -37,16 +37,20 @@ const directories = rest.filter((argument) => !argument.startsWith("--"));
 // Every <frontend>/<page>.json below the directories, however deep (CI collects one
 // directory per shard).
 const findResults = (directory: string): string[] => {
-  if (!fs.existsSync(directory)) return [];
+  if (!fs.existsSync(directory)) {
+    return [];
+  }
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(directory, entry.name);
-    if (entry.isDirectory()) return findResults(file);
+    if (entry.isDirectory()) {
+      return findResults(file);
+    }
     return entry.name.endsWith(".json") && path.basename(directory) === FRONTEND ? [file] : [];
   });
 };
 
 const results = new Map<string, Counts>();
-for (const directory of directories.length ? directories : [RESULTS_DIR]) {
+for (const directory of directories.length > 0 ? directories : [RESULTS_DIR]) {
   for (const file of findResults(path.resolve(directory))) {
     const result = JSON.parse(fs.readFileSync(file, "utf8")) as PageResult;
     results.set(result.route, countsOf(result));
@@ -78,26 +82,32 @@ const checkStale = (): void => {
         continue;
       }
       const found = results.get(key);
-      if (!found) continue;
+      if (!found) {
+        continue;
+      }
       for (const [rule, allowed] of Object.entries(counts)) {
         const now = found[rule] ?? 0;
-        if (now < allowed)
+        if (now < allowed) {
           problems.push(
             `${area}.json: ${key} ${rule} is ${now} now, the baseline still says ${allowed}`,
           );
+        }
       }
     }
   }
   if (flags.has("--complete")) {
     for (const { key } of AXE_PAGES) {
-      if (!results.has(key))
+      if (!results.has(key)) {
         problems.push(`no axe result for ${key}: did every shard of the axe run finish?`);
+      }
     }
   }
 
-  if (problems.length) {
+  if (problems.length > 0) {
     console.error(`The accessibility baseline is out of date (${problems.length}):`);
-    for (const problem of problems) console.error(`  ${problem}`);
+    for (const problem of problems) {
+      console.error(`  ${problem}`);
+    }
     console.error(
       "\nPages got better: lock that in with `pnpm run a11y:lower` in e2e/ after an axe run (`pnpm exec playwright test -c playwright.ui.config.ts --grep @a11y`), and commit the changed files.",
     );
@@ -127,13 +137,14 @@ const lower = (): void => {
         next[key] = Object.fromEntries(
           Object.entries(allowed).map(([rule, count]) => [rule, Math.min(count, found[rule] ?? 0)]),
         );
-        for (const [rule, count] of Object.entries(found)) {
-          if (count > (allowed[rule] ?? 0)) {
-            worse++;
-            console.warn(
-              `not raised: ${key} ${rule} is ${count}, the baseline allows ${allowed[rule] ?? 0}`,
-            );
-          }
+        const raised = Object.entries(found).filter(
+          ([rule, count]) => count > (allowed[rule] ?? 0),
+        );
+        for (const [rule, count] of raised) {
+          worse++;
+          console.warn(
+            `not raised: ${key} ${rule} is ${count}, the baseline allows ${allowed[rule] ?? 0}`,
+          );
         }
       }
     }
@@ -158,9 +169,11 @@ const lower = (): void => {
   }
 };
 
-if (command === "check-stale") checkStale();
-else if (command === "lower") lower();
-else {
+if (command === "check-stale") {
+  checkStale();
+} else if (command === "lower") {
+  lower();
+} else {
   console.error(
     "Usage: node scripts/a11y-baseline.ts check-stale [--complete] [results dir ...] | lower [--reset] [results dir ...]",
   );

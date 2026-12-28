@@ -172,7 +172,9 @@ export const mockAcCheck = (api: ApiMock, data: Partial<AcCheckData> = {}): AcCh
   api.on("GET core /bodies", ({ query }) => ({
     json: ok(query.get("query") === "network commission" ? full.netcomBodies : full.bodies),
   }));
-  if (full.netcommies) api.json("GET core /bodies/:id/members", ok(full.netcommies));
+  if (full.netcommies) {
+    api.json("GET core /bodies/:id/members", ok(full.netcommies));
+  }
   api.json("GET network /netcom", ok(full.assignments));
   api.json("GET network /boards/recents", ok(full.elections));
   api.json("GET statutory /events/:id/memberslists", ok(full.memberslists));
@@ -180,9 +182,12 @@ export const mockAcCheck = (api: ApiMock, data: Partial<AcCheckData> = {}): AcCh
   api.json("GET statutory /recents", ok(full.statutoryEvents));
   api.json("GET summeruniversity /recents", ok(full.summerUniversities));
   api.json("GET network /antennaCriteria/:agora_id", ok(full.criteria));
-  if (full.mailComponents)
+  if (full.mailComponents) {
     api.json("GET network /mailComponent/:agora_id", ok(full.mailComponents));
-  for (const [route, answer] of Object.entries(full.override)) api.on(route, answer);
+  }
+  for (const [route, answer] of Object.entries(full.override)) {
+    api.on(route, answer);
+  }
   return full;
 };
 

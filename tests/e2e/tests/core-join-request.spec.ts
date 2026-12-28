@@ -2,8 +2,7 @@
 // the body, an admin approves on the body's join requests page, and the member is then in the
 // body, in its members list, and holds the permissions of the body's members through its shadow
 // circle. How the pages behave in detail is in the mocked-API suite (ui/core/).
-import type { Envelope } from "../support/api.ts";
-import { test, expect, expectStatus, loginInBrowser } from "../support/api.ts";
+import { test, expect, expectStatus, loginInBrowser, type Envelope } from "../support/api.ts";
 import { asAdmin } from "../support/core-data.ts";
 import { dialog, tableRows, toast } from "../ui/support/shell.ts";
 

@@ -6,6 +6,7 @@
 // One file per area, so an area's specs and smoke data change together and nobody edits a
 // shared list. Each exports `smoke`, `params`, `redirects` and `expectedAlerts`, and `profiles` and
 // `variants` where it needs them; their keys are checked against the router's routes (ui/support/routes.ts).
+/* eslint-disable import/max-dependencies -- one import per area */
 import type { Page } from "@playwright/test";
 
 import { SERVICES, type ApiMock } from "../api-mock.ts";
@@ -74,14 +75,17 @@ export const mockEverything = (
       // Registered first, so everything the areas add takes precedence.
       for (const service of SERVICES) {
         api.on(`GET ${service} *`, { json: okList([], 0) });
-        for (const method of ["POST", "PUT", "PATCH", "DELETE"])
+        for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
           api.on(`${method} ${service} *`, { json: ok({}) });
+        }
       }
       // The gateway's proxies to other sites, and the services' files.
       api.url("*", "/services/**", { json: {} });
       api.url("GET", "/media/**", { status: 404, json: { success: false, message: "Not found" } });
 
-      for (const area of AREAS) SMOKE[area].smoke(api);
+      for (const area of AREAS) {
+        SMOKE[area].smoke(api);
+      }
       variant?.answers?.(api);
     }),
   );

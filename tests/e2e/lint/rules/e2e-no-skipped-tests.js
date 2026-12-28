@@ -10,6 +10,7 @@ const {
   keyName,
   kindOfCall,
   kindOfCallback,
+  parentsOf,
   propertyName,
 } = require("../ast.js");
 
@@ -39,8 +40,9 @@ module.exports = {
     // or `fail` of something else (an answer of the API mock, an option) is not Playwright's.
     MemberExpression(node) {
       const name = propertyName(node);
-      if (MODIFIERS.has(name) && comesFromTest(node.object, context.sourceCode))
+      if (MODIFIERS.has(name) && comesFromTest(node.object, context.sourceCode)) {
         context.report({ node: node.property, messageId: "modifier", data: { name } });
+      }
       // testInfo.expectedStatus = 'failed'
       if (
         name === "expectedStatus" &&
@@ -53,14 +55,20 @@ module.exports = {
     // const { skip } = test, and async ({ page }, { skip }) => …
     "ObjectPattern > Property": (node) => {
       const name = keyName(node);
-      if (!MODIFIERS.has(name)) return;
+      if (!MODIFIERS.has(name)) {
+        return;
+      }
       const pattern = node.parent;
       const owner = pattern.parent;
       const fromTest =
         owner.type === "VariableDeclarator"
-          ? owner.id === pattern && !!owner.init && comesFromTest(owner.init, context.sourceCode)
+          ? owner.id === pattern &&
+            Boolean(owner.init) &&
+            comesFromTest(owner.init, context.sourceCode)
           : isFunction(owner) && isInfoParameter(owner, pattern);
-      if (fromTest) context.report({ node: node.key, messageId: "modifier", data: { name } });
+      if (fromTest) {
+        context.report({ node: node.key, messageId: "modifier", data: { name } });
+      }
     },
     // test('…', { annotation: { type: 'skip' } }, …) and annotation: [{ type: 'fixme' }]
     'Property[key.name="annotation"] ObjectExpression > Property': (node) => {
@@ -68,17 +76,21 @@ module.exports = {
         keyName(node) !== "type" ||
         node.value.type !== "Literal" ||
         !["skip", "fixme", "fail"].includes(node.value.value)
-      )
+      ) {
         return;
+      }
       context.report({ node, messageId: "annotation", data: { name: node.value.value } });
     },
     // if (condition) test(…), condition && test.describe(…), condition ? test(…) : undefined
     CallExpression(node) {
-      if (!["test", "describe"].includes(kindOfCall(node)) || !callbackOf(node)) return;
-      let child = node;
-      for (let parent = node.parent; parent; child = parent, parent = parent.parent) {
+      if (!["test", "describe"].includes(kindOfCall(node)) || !callbackOf(node)) {
+        return;
+      }
+      for (const [parent, child] of parentsOf(node)) {
         // Inside a describe() that is itself under a condition: that one is reported.
-        if (isFunction(parent) && kindOfCallback(parent) === "describe") return;
+        if (isFunction(parent) && kindOfCallback(parent) === "describe") {
+          return;
+        }
         const conditional =
           ((parent.type === "IfStatement" || parent.type === "ConditionalExpression") &&
             child !== parent.test) ||

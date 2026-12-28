@@ -16,17 +16,19 @@ const literalText = (pattern) => {
     if (char === "\\") {
       // \d, \w, \s, \b, a backreference, \cJ, \x41, \u0041, \u{1F600}, \p{Letter} and
       // \k<name> are no text of a message; any other escaped character is that character.
-      const [escape] = pattern
+      const [escaped] = pattern
         .slice(index)
         .match(
           /^\\(?:[pPu]\{[^}]*\}|k<[^>]*>|u[0-9A-Fa-f]{4}|x[0-9A-Fa-f]{2}|c[A-Za-z]|[\s\S])/,
         ) ?? ["\\"];
-      index += escape.length - 1;
-      text += /^\\[A-Za-z0-9]/.test(escape) ? " " : escape.slice(1);
+      index += escaped.length - 1;
+      text += /^\\[A-Za-z0-9]/.test(escaped) ? " " : escaped.slice(1);
     } else if (char === "[") {
       // A character class, up to its closing bracket.
       for (index += 1; index < pattern.length && pattern[index] !== "]"; index++) {
-        if (pattern[index] === "\\") index += 1;
+        if (pattern[index] === "\\") {
+          index += 1;
+        }
       }
       text += " ";
     } else if (char === "{" && /^\{\d*,?\d*\}/.test(pattern.slice(index))) {
@@ -40,14 +42,18 @@ const literalText = (pattern) => {
 };
 
 const problemWith = (element) => {
-  if (!element || element.type !== "Literal" || !element.regex) return "notLiteral";
+  if (!element || element.type !== "Literal" || !element.regex) {
+    return "notLiteral";
+  }
   let regex;
   try {
-    regex = new RegExp(element.regex.pattern, element.regex.flags.replace(/[gy]/g, ""));
+    regex = new RegExp(element.regex.pattern, element.regex.flags.replaceAll(/[gy]/g, ""));
   } catch {
-    return undefined;
+    return;
   }
-  if (PROBES.some((probe) => regex.test(probe))) return "catchAll";
+  if (PROBES.some((probe) => regex.test(probe))) {
+    return "catchAll";
+  }
   return /[A-Za-z0-9]{3}/.test(literalText(element.regex.pattern)) ? undefined : "noText";
 };
 
@@ -76,7 +82,7 @@ module.exports = {
     },
   },
   create(context) {
-    const { allowStrictApiOff = false } = context.options[0] || {};
+    const { allowStrictApiOff = false } = context.options[0] ?? {};
     return {
       "ObjectExpression > Property": (node) => {
         const name = keyName(node);
@@ -87,14 +93,18 @@ module.exports = {
         ) {
           context.report({ node, messageId: "strictApi" });
         }
-        if (name !== "allowedConsoleErrors") return;
+        if (name !== "allowedConsoleErrors") {
+          return;
+        }
         if (node.value.type !== "ArrayExpression") {
           context.report({ node: node.value, messageId: "notLiteral" });
           return;
         }
         for (const element of node.value.elements) {
           const messageId = problemWith(element);
-          if (messageId) context.report({ node: element || node.value, messageId });
+          if (messageId) {
+            context.report({ node: element ?? node.value, messageId });
+          }
         }
       },
     };

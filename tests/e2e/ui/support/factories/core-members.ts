@@ -12,12 +12,18 @@ export interface MemberListItem extends MembershipUser {
 }
 
 // What `GET core /members/:id` adds to the user's own fields; a row of the lists has none of it.
-const RELATIONS = ["primary_body", "bodies", "circles", "join_requests", "event_application_ban"];
+const RELATIONS = new Set([
+  "primary_body",
+  "bodies",
+  "circles",
+  "join_requests",
+  "event_application_ban",
+]);
 
 export const memberListItem = (overrides: Partial<MemberListItem> = {}): MemberListItem => {
   const full = member({ ...(overrides.id === undefined ? {} : { id: overrides.id }), bodies: [] });
   const own = Object.fromEntries(
-    Object.entries(full).filter(([key]) => !RELATIONS.includes(key)),
+    Object.entries(full).filter(([key]) => !RELATIONS.has(key)),
   ) as Omit<MemberListItem, "gsuite_id" | "campaign_id" | "last_logged_in" | "last_active">;
   return {
     ...own,
