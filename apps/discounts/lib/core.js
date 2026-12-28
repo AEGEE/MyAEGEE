@@ -1,31 +1,31 @@
-const { request } = require('./http');
+const { request } = require("./http");
 
-const config = require('../config');
+const config = require("../config");
 
 module.exports.getMyProfile = async (req) => {
-    const myProfileBody = await request({
-        url: config.core.url + ':' + config.core.port + '/members/me',
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-Auth-Token': req.headers['x-auth-token'],
-            'X-Service': 'discounts'
-        },
-    });
+  const myProfileBody = await request({
+    url: config.core.url + ":" + config.core.port + "/members/me",
+    method: "GET",
+    headers: {
+      "X-Requested-With": "XMLHttpRequest",
+      "X-Auth-Token": req.headers["x-auth-token"],
+      "X-Service": "discounts",
+    },
+  });
 
-    return myProfileBody;
+  return myProfileBody;
 };
 
 module.exports.getMyPermissions = async (req) => {
-    const permissionsBody = await request({
-        url: config.core.url + ':' + config.core.port + '/my_permissions',
-        method: 'GET',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-Auth-Token': req.headers['x-auth-token'],
-            'X-Service': 'discounts'
-        },
-    });
+  const permissionsBody = await request({
+    url: config.core.url + ":" + config.core.port + "/my_permissions",
+    method: "GET",
+    headers: {
+      "X-Requested-With": "XMLHttpRequest",
+      "X-Auth-Token": req.headers["x-auth-token"],
+      "X-Service": "discounts",
+    },
+  });
 
-    return permissionsBody;
+  return permissionsBody;
 };

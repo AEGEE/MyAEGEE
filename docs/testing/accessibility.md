@@ -35,11 +35,11 @@ has an entry of its own, `<route>@<variant>`:
 
 A page that isn't in its area's file has no violations and must keep none.
 
-| When | What happens |
-|---|---|
-| A page breaks a rule on more elements than its baseline allows, or a rule that isn't in its baseline | Its axe test fails, and says which rule, how many elements and where |
-| A page breaks a rule on fewer elements than its baseline says | The tests pass, but CI's `frontend-coverage` job fails until the baseline is lowered, so the improvement can't be lost again |
-| A route or variant is removed or moves to another area | CI fails until its entry is removed (the lowering command does that) |
+| When                                                                                                 | What happens                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| A page breaks a rule on more elements than its baseline allows, or a rule that isn't in its baseline | Its axe test fails, and says which rule, how many elements and where                                                         |
+| A page breaks a rule on fewer elements than its baseline says                                        | The tests pass, but CI's `frontend-coverage` job fails until the baseline is lowered, so the improvement can't be lost again |
+| A route or variant is removed or moves to another area                                               | CI fails until its entry is removed (the lowering command does that)                                                         |
 
 ## After fixing markup
 

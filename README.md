@@ -1,7 +1,9 @@
 # AEGEE-Europe's Online Membership System
+
 ## `MyAEGEE`
 
 ## Description
+
 The repository for the ["Online Membership System" (OMS)](https://github.com/AEGEE/MyAEGEE), an open-source intranet project of the student/youth association [AEGEE-Europe](http://aegee.org/).
 
 It makes use of docker, and docker-compose.
@@ -9,6 +11,7 @@ It makes use of docker, and docker-compose.
 [Read more about the project](https://myaegee.atlassian.net/wiki/spaces/GENERAL/overview)
 
 A short perspective: the educational value of this project. Head to [roadmap.sh](https://roadmap.sh) and see all you could learn thanks to this project (almost everything, short of blockchain):
+
 1. [software architecture](https://roadmap.sh/software-architect)
 1. [devops](https://roadmap.sh/devops)
 1. [backend](https://roadmap.sh/backend)
@@ -135,6 +138,7 @@ File polling is enabled by default for Docker Desktop; set `FRONTEND_POLLING=fal
 without hosts-file edits on current systems.
 
 ## Configuration file
+
 Everything related to the behaviour of the app is defined in the top-most `.env` file. Most important parameters are:
 
 `ENABLED_SERVICES`: telling which parts of the system are enabled
@@ -149,13 +153,13 @@ Everything related to the behaviour of the app is defined in the top-most `.env`
 
 After the stack is up, open the app in the browser. There is no HTTPS for local development.
 
-| Service | URL | Description |
-|---|---|---|
-| The app (MyAEGEE) | http://my.localhost | What you're here for |
-| Caddy metrics | http://traefik.localhost/metrics | Caddy metrics, basic auth |
-| Portainer | http://portainer.localhost | Visual docker manager |
-| pgAdmin | http://pgadmin.localhost | Database admin |
-| API docs | http://apidocs.localhost | OpenAPI files |
+| Service           | URL                              | Description               |
+| ----------------- | -------------------------------- | ------------------------- |
+| The app (MyAEGEE) | http://my.localhost              | What you're here for      |
+| Caddy metrics     | http://traefik.localhost/metrics | Caddy metrics, basic auth |
+| Portainer         | http://portainer.localhost       | Visual docker manager     |
+| pgAdmin           | http://pgadmin.localhost         | Database admin            |
+| API docs          | http://apidocs.localhost         | OpenAPI files             |
 
 See [default credentials](#default-credentials) of MyAEGEE's fresh install.
 
@@ -163,14 +167,14 @@ See [default credentials](#default-credentials) of MyAEGEE's fresh install.
 
 Caddy routes these names when the matching stack is running:
 
-| Subdomain | What | Container |
-|---|---|---|
-| my | MyAEGEE | frontend |
-| portal | AEGEE portal | portal |
+| Subdomain | What                                    | Container |
+| --------- | --------------------------------------- | --------- |
+| my        | MyAEGEE                                 | frontend  |
+| portal    | AEGEE portal                            | portal    |
 | portainer | Container management (development only) | portainer |
-| pgadmin | Database admin (development only) | pgadmin |
-| apidocs | OpenAPI UI (development only) | swagger |
-| traefik | Caddy metrics | caddy |
+| pgadmin   | Database admin (development only)       | pgadmin   |
+| apidocs   | OpenAPI UI (development only)           | swagger   |
+| traefik   | Caddy metrics                           | caddy     |
 
 You can customise these subdomains by editing the `.env` file.
 
@@ -178,17 +182,17 @@ You can customise these subdomains by editing the `.env` file.
 
 `Makefile` wraps `helper.sh` on the host:
 
-| Command | What |
-|---|---|
-| make bootstrap | (`init`, `build`, `start`) in this order |
-| make init | Initialise secrets and `.env` |
-| make build | Build the containers registered in the `.env` file |
-| make start | Run the containers registered in the `.env` file |
-| make monitor | Follow logs |
-| make live_refresh | Rebuild and restart |
-| make stop/restart | Stop or restart all containers |
+| Command           | What                                                          |
+| ----------------- | ------------------------------------------------------------- |
+| make bootstrap    | (`init`, `build`, `start`) in this order                      |
+| make init         | Initialise secrets and `.env`                                 |
+| make build        | Build the containers registered in the `.env` file            |
+| make start        | Run the containers registered in the `.env` file              |
+| make monitor      | Follow logs                                                   |
+| make live_refresh | Rebuild and restart                                           |
+| make stop/restart | Stop or restart all containers                                |
 | make hard_restart | Delete the containers **and the databases**, then start again |
-| make bump | Updates the submodules |
+| make bump         | Updates the submodules                                        |
 
 In development (`MYAEGEE_ENV=development`) the containers don't restart by themselves: they don't come back after a reboot, so run `make start` when you want to work on MyAEGEE. A container that fails stays down; check why with `./helper.sh --monitor <service>`, then `make start` again.
 
@@ -205,20 +209,25 @@ To execute a command on a container:
 ```
 
 ## Contribute
+
 [You can read more about contributing on our confluence.](https://myaegee.atlassian.net/wiki/spaces/GENERAL/overview)
 
 ## Issue tracker
+
 [We use JIRA as our preferred issue tracker.](https://myaegee.atlassian.net/projects/MEMB/issues)
 
 ## Licence
+
 Apache License 2.0, see LICENSE.txt for more information.
 
 # Moving parts
 
 ### .env
+
 The file contains variables such as the base url and where each app is reachable.
 
 List of defined variables:
+
 - base url
 - subdomain urls
 - activated services
@@ -232,6 +241,7 @@ List of defined variables:
 To drop a service, remove it from `ENABLED_SERVICES` and stop its containers. To add one, append its name to `ENABLED_SERVICES` and run `make start`.
 
 ### Compose files
+
 App stacks live under `apps/<service>/docker/`. Shared local infra lives under `infra/`: Caddy and the portal in `infra/gateways/`, compose-only stacks in `infra/compose/stacks/`, and the shared nginx image in `infra/docker/nginx-static/`.
 
 # Troubleshooting
@@ -262,10 +272,12 @@ You can use `5ecr3t` for a password reset token (for a member with email `passwo
 
 A couple of options
 
-1) Enable `dev-tools` for pgAdmin. From there you can delete the db
-  - Configure pgAdmin on first login: specify the host, username, password.
-    - Username and password of the database is NOT the same username and password of pgAdmin. Find everything in `.env` or `current-config.yml`.
-    - Use the Compose service name as hostname (for example `postgres-core`).
+1. Enable `dev-tools` for pgAdmin. From there you can delete the db
 
-2) Use Portainer to delete the service and db, then `make start` to fix everything.
-  - The service must be deleted or restarted because it runs the migrations and therefore fills the DB with the important data. If you delete only the db, the service will expect the db to be filled with data, causing errors
+- Configure pgAdmin on first login: specify the host, username, password.
+  - Username and password of the database is NOT the same username and password of pgAdmin. Find everything in `.env` or `current-config.yml`.
+  - Use the Compose service name as hostname (for example `postgres-core`).
+
+2. Use Portainer to delete the service and db, then `make start` to fix everything.
+
+- The service must be deleted or restarted because it runs the migrations and therefore fills the DB with the important data. If you delete only the db, the service will expect the db to be filled with data, causing errors

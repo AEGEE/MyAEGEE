@@ -3,8 +3,8 @@
   "version": "0.0.0-development",
   "description": "The internal mailer module of my.aegee.eu",
   "keywords": [],
-  "author": "Nico Westerbeck",
   "license": "ISC",
+  "author": "Nico Westerbeck",
   "scripts": {
     "semantic-release": "semantic-release"
   }

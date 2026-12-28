@@ -1,5 +1,5 @@
 // Answers for the pages of the area `shell` in the smoke and accessibility runs (see index.ts).
-import type { ApiMock } from '../api-mock.ts';
+import type { ApiMock } from "../api-mock.ts";
 
 // Nothing yet: the shell asks for nothing beyond what every test already answers.
 export const smoke: (api: ApiMock) => void = () => {};

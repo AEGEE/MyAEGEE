@@ -57,16 +57,16 @@ No Docker images or Caddy are involved:
 - `support/gateway.ts` serves the frontend build and proxies `/api/<service>/` to the services.
 - Playwright starts all of these itself (`webServer` in `playwright.config.ts`).
 
-| Process | Port |
-|---|---|
-| gateway (frontend + `/api`) | 18080 |
-| core | 18084 |
-| events | 18085 |
-| summeruniversity | 18086 |
-| statutory | 18087 |
-| network | 18088 |
-| discounts | 18089 |
-| fake mailer | 18090 |
+| Process                                        | Port  |
+| ---------------------------------------------- | ----- |
+| gateway (frontend + `/api`)                    | 18080 |
+| core                                           | 18084 |
+| events                                         | 18085 |
+| summeruniversity                               | 18086 |
+| statutory                                      | 18087 |
+| network                                        | 18088 |
+| discounts                                      | 18089 |
+| fake mailer                                    | 18090 |
 | fake currency conversion rates (for statutory) | 18091 |
 
 `E2E_SLOT=n` (0 to 9) moves all ports by `n * 1000` and gives the databases and media folders a
@@ -92,14 +92,14 @@ services' validation and hooks.
 
 Shared helpers, so a test file rarely needs its own setup code:
 
-| Helper | Where | What |
-|---|---|---|
-| `USERS` | `support/constants.ts` | The seeded users the tests log in as |
-| `asAdmin`, `createAntenna`, `createCircle`, `createCampaign`, `grantPermission` | `support/core-data.ts` | Core data made through the API as admin, each with a cleanup. `grantPermission(api, username, 'global:create:summeruniversity')` gives a user a permission through a new circle |
-| `fillAntenna`, `uploadPicture` | `support/core-data.ts` | Give the antenna of `createAntenna` and its member a value for every optional field (details, a picture, a primary body, a join request, an application ban), and upload a picture to a service, so a contract check has something to compare |
-| `api.waitForMail({ to, template })`, `mailLink(mail)` | `support/api.ts` | The mail the fake mailer received, and the frontend path its link leads to. Filter by your own address; never clear the mails of other tests |
-| `api.expectRefusedMail(template)` | `support/api.ts` | For a test that sends a mail breaking the contract on purpose: the refused mail with the answer, and the `mailContract` fixture lets it pass |
-| `expectShape(name, factoryObject, realAnswer, { gaps, ignore })` | `support/contract.ts` | The contract check of a factory. `gaps` and `ignore` map a path (`$.email`) to the reason it stays uncompared |
+| Helper                                                                          | Where                  | What                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `USERS`                                                                         | `support/constants.ts` | The seeded users the tests log in as                                                                                                                                                                                                          |
+| `asAdmin`, `createAntenna`, `createCircle`, `createCampaign`, `grantPermission` | `support/core-data.ts` | Core data made through the API as admin, each with a cleanup. `grantPermission(api, username, 'global:create:summeruniversity')` gives a user a permission through a new circle                                                               |
+| `fillAntenna`, `uploadPicture`                                                  | `support/core-data.ts` | Give the antenna of `createAntenna` and its member a value for every optional field (details, a picture, a primary body, a join request, an application ban), and upload a picture to a service, so a contract check has something to compare |
+| `api.waitForMail({ to, template })`, `mailLink(mail)`                           | `support/api.ts`       | The mail the fake mailer received, and the frontend path its link leads to. Filter by your own address; never clear the mails of other tests                                                                                                  |
+| `api.expectRefusedMail(template)`                                               | `support/api.ts`       | For a test that sends a mail breaking the contract on purpose: the refused mail with the answer, and the `mailContract` fixture lets it pass                                                                                                  |
+| `expectShape(name, factoryObject, realAnswer, { gaps, ignore })`                | `support/contract.ts`  | The contract check of a factory. `gaps` and `ignore` map a path (`$.email`) to the reason it stays uncompared                                                                                                                                 |
 
 Helpers for one area go in `support/<area>-data.ts`, so `api.ts` and `constants.ts` stay as they are.
 

@@ -3,7 +3,7 @@
 openapi: 3.1.1
 info:
   title: MyAEGEE summeruniversity
-  version: '1'
+  version: "1"
   description: |
     Summer Universities: their submission and approval, publication, seasons and the
     applications to them.
@@ -12,7 +12,7 @@ info:
     permissions with the caller's `X-Auth-Token`. Routes marked as public also answer without
     a valid token, with fewer fields. Errors are `{success: false, message}`, or
     `{success: false, errors: {<field>: [<message>]}}` for validation errors.
-  license: {name: ISC, identifier: ISC}
+  license: { name: ISC, identifier: ISC }
 servers:
   - url: /api/summeruniversity
 security:
@@ -37,11 +37,11 @@ paths:
       x-permission: none
       security: []
       responses:
-        '200':
+        "200":
           description: The service is up.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/HealthcheckResponse'}
+              schema: { $ref: "#/components/schemas/HealthcheckResponse" }
   /metrics:
     get:
       operationId: getMetrics
@@ -50,11 +50,11 @@ paths:
       x-permission: none (the gateway asks for basic authentication)
       security: []
       responses:
-        '200':
+        "200":
           description: Metrics in the Prometheus text format.
           content:
             text/plain:
-              schema: {type: string}
+              schema: { type: string }
   /metrics/requests:
     get:
       operationId: getRequestMetrics
@@ -63,11 +63,11 @@ paths:
       x-permission: none (the gateway asks for basic authentication)
       security: []
       responses:
-        '200':
+        "200":
           description: Metrics in the Prometheus text format.
           content:
             text/plain:
-              schema: {type: string}
+              schema: { type: string }
   /:
     get:
       operationId: listEvents
@@ -77,29 +77,29 @@ paths:
         publication level (`EventFull` or `EventMinimal`), whoever asks.
       tags: [events]
       x-permission: none (public)
-      security: [{}, {XAuthToken: []}]
+      security: [{}, { XAuthToken: [] }]
       parameters:
-        - $ref: '#/components/parameters/Search'
-        - $ref: '#/components/parameters/TypeFilter'
-        - $ref: '#/components/parameters/SeasonFilter'
-        - $ref: '#/components/parameters/StartsFilter'
-        - $ref: '#/components/parameters/EndsFilter'
-        - $ref: '#/components/parameters/Offset'
-        - $ref: '#/components/parameters/Limit'
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/TypeFilter"
+        - $ref: "#/components/parameters/SeasonFilter"
+        - $ref: "#/components/parameters/StartsFilter"
+        - $ref: "#/components/parameters/EndsFilter"
+        - $ref: "#/components/parameters/Offset"
+        - $ref: "#/components/parameters/Limit"
         - name: application_status
           in: query
           description: open or closed, or both as an array. Applied after offset and limit.
           schema:
             oneOf:
-              - {type: string, enum: [open, closed]}
-              - {type: array, items: {type: string, enum: [open, closed]}}
+              - { type: string, enum: [open, closed] }
+              - { type: array, items: { type: string, enum: [open, closed] } }
       responses:
-        '200':
+        "200":
           description: The published Summer Universities, earliest start first.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/PublicEventListResponse'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/PublicEventListResponse" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
     post:
       operationId: createEvent
       summary: Submit a new Summer University
@@ -111,19 +111,19 @@ paths:
       tags: [events]
       x-permission: create:summeruniversity
       requestBody:
-        $ref: '#/components/requestBodies/EventInput'
+        $ref: "#/components/requestBodies/EventInput"
       responses:
-        '201':
+        "201":
           description: The created Summer University.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/EventCreatedResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/EventCreatedResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
   /mine/organizing:
     get:
       operationId: listOrganizedEvents
@@ -131,21 +131,21 @@ paths:
       tags: [events]
       x-permission: authenticated
       parameters:
-        - $ref: '#/components/parameters/Search'
-        - $ref: '#/components/parameters/TypeFilter'
-        - $ref: '#/components/parameters/SeasonFilter'
-        - $ref: '#/components/parameters/StartsFilter'
-        - $ref: '#/components/parameters/EndsFilter'
-        - $ref: '#/components/parameters/Offset'
-        - $ref: '#/components/parameters/Limit'
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/TypeFilter"
+        - $ref: "#/components/parameters/SeasonFilter"
+        - $ref: "#/components/parameters/StartsFilter"
+        - $ref: "#/components/parameters/EndsFilter"
+        - $ref: "#/components/parameters/Offset"
+        - $ref: "#/components/parameters/Limit"
       responses:
-        '200':
+        "200":
           description: The caller's Summer Universities that are not deleted, earliest start first.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/EventListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/EventListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /mine/participating:
     get:
       operationId: listParticipatingEvents
@@ -153,21 +153,21 @@ paths:
       tags: [events]
       x-permission: authenticated
       parameters:
-        - $ref: '#/components/parameters/Search'
-        - $ref: '#/components/parameters/TypeFilter'
-        - $ref: '#/components/parameters/SeasonFilter'
-        - $ref: '#/components/parameters/StartsFilter'
-        - $ref: '#/components/parameters/EndsFilter'
-        - $ref: '#/components/parameters/Offset'
-        - $ref: '#/components/parameters/Limit'
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/TypeFilter"
+        - $ref: "#/components/parameters/SeasonFilter"
+        - $ref: "#/components/parameters/StartsFilter"
+        - $ref: "#/components/parameters/EndsFilter"
+        - $ref: "#/components/parameters/Offset"
+        - $ref: "#/components/parameters/Limit"
       responses:
-        '200':
+        "200":
           description: The Summer Universities that are not deleted, with the status of the caller's application.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/EventWithOwnApplicationListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/EventWithOwnApplicationListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /mine/approvable:
     get:
       operationId: listApprovableEvents
@@ -175,38 +175,38 @@ paths:
       tags: [events]
       x-permission: authenticated; lists the types the caller holds approve_summeruniversity:<type> for
       responses:
-        '200':
+        "200":
           description: Every Summer University of those types that is not deleted.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/EventListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
+              schema: { $ref: "#/components/schemas/EventListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
   /boardview/{body_id}:
     parameters:
       - name: body_id
         in: path
         required: true
-        schema: {type: integer}
+        schema: { type: integer }
     get:
       operationId: listBodyApplications
       summary: List the applications of a body's members
       tags: [applications]
       x-permission: approve_members:summeruniversity in the body (board), or global:approve_members:summeruniversity
       responses:
-        '200':
+        "200":
           description: The applications from the body, each with its Summer University.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationWithEventListResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+              schema: { $ref: "#/components/schemas/ApplicationWithEventListResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /applications/future/{user_id}:
     parameters:
       - name: user_id
         in: path
         required: true
-        schema: {type: integer}
+        schema: { type: integer }
     get:
       operationId: listFutureApplications
       summary: List a member's applications to Summer Universities that have not started
@@ -214,14 +214,14 @@ paths:
       tags: [applications]
       x-permission: global:update_application_ban:member, or manage_summeruniversity of any type
       responses:
-        '200':
+        "200":
           description: The applications, earliest start first.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/FutureApplicationListResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+              schema: { $ref: "#/components/schemas/FutureApplicationListResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /applications:
     get:
       operationId: getApplicationStats
@@ -232,16 +232,16 @@ paths:
         - name: season
           in: query
           description: A four-digit year; without it, every season counts.
-          schema: {type: string, pattern: '^[0-9]{4}$'}
+          schema: { type: string, pattern: "^[0-9]{4}$" }
       responses:
-        '200':
+        "200":
           description: The counts.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/StatsResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+              schema: { $ref: "#/components/schemas/StatsResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /applications/export:
     get:
       operationId: exportApplicationStats
@@ -253,19 +253,19 @@ paths:
           in: query
           required: true
           description: A four-digit year.
-          schema: {type: string, pattern: '^[0-9]{4}$'}
+          schema: { type: string, pattern: "^[0-9]{4}$" }
       responses:
-        '200':
+        "200":
           description: 'One sheet, "By body": the body and its number of applicants, most applicants first.'
           headers:
             Content-Disposition:
               description: attachment; filename=su_stats_by_body_<season>.xlsx
-              schema: {type: string}
+              schema: { type: string }
           content:
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
   /recents:
     get:
       operationId: listRecentEvents
@@ -276,28 +276,28 @@ paths:
         - name: ends
           in: query
           description: Only Summer Universities that end on or before this day (YYYY-MM-DD, or an ISO 8601 timestamp, read by its day; from the year 1000).
-          schema: {type: string, format: date}
+          schema: { type: string, format: date }
       responses:
-        '200':
+        "200":
           description: One item per distinct list of organizing bodies, over the fully published Summer Universities that are not deleted.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/RecentEventListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/RecentEventListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /seasons:
     get:
       operationId: listSeasons
       summary: List the seasons
       tags: [seasons]
       x-permission: none (public)
-      security: [{}, {XAuthToken: []}]
+      security: [{}, { XAuthToken: [] }]
       responses:
-        '200':
+        "200":
           description: The seasons, newest first.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/SeasonListResponse'}
+              schema: { $ref: "#/components/schemas/SeasonListResponse" }
     post:
       operationId: createSeason
       summary: Create a season
@@ -308,36 +308,36 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/SeasonCreateInput'}
+            schema: { $ref: "#/components/schemas/SeasonCreateInput" }
       responses:
-        '201':
+        "201":
           description: The created season.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/SeasonMessageResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/SeasonMessageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
   /seasons/active:
     get:
       operationId: getActiveSeason
       summary: The active season
       tags: [seasons]
       x-permission: none (public)
-      security: [{}, {XAuthToken: []}]
+      security: [{}, { XAuthToken: [] }]
       responses:
-        '200':
+        "200":
           description: The active season.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/SeasonResponse'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/SeasonResponse" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /seasons/{year}:
     parameters:
-      - $ref: '#/components/parameters/Year'
+      - $ref: "#/components/parameters/Year"
     put:
       operationId: updateSeason
       summary: Change a season's name and dates
@@ -348,23 +348,23 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/SeasonUpdateInput'}
+            schema: { $ref: "#/components/schemas/SeasonUpdateInput" }
       responses:
-        '200':
+        "200":
           description: The changed season.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/SeasonMessageResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/SeasonMessageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
   /seasons/{year}/active:
     parameters:
-      - $ref: '#/components/parameters/Year'
+      - $ref: "#/components/parameters/Year"
     put:
       operationId: activateSeason
       summary: Make a season the active one
@@ -372,17 +372,17 @@ paths:
       tags: [seasons]
       x-permission: global:manage_seasons:summeruniversity
       responses:
-        '200':
+        "200":
           description: The season, now active.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/SeasonMessageResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/SeasonMessageResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /single/{event_id}:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     get:
       operationId: getEvent
       summary: One Summer University
@@ -393,15 +393,15 @@ paths:
         `apply` and `see_own_application` are only there for a logged-in caller.
       tags: [events]
       x-permission: none (public) for a published Summer University that is not deleted; otherwise its organizers, and approvers of its type
-      security: [{}, {XAuthToken: []}]
+      security: [{}, { XAuthToken: [] }]
       responses:
-        '200':
+        "200":
           description: The Summer University and the caller's permissions on it.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/EventDetailsResponse'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/EventDetailsResponse" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
     put:
       operationId: updateEvent
       summary: Edit a Summer University
@@ -412,20 +412,20 @@ paths:
       tags: [events]
       x-permission: organizer while the status is not second approval, or manage_summeruniversity:<type>
       requestBody:
-        $ref: '#/components/requestBodies/EventInput'
+        $ref: "#/components/requestBodies/EventInput"
       responses:
-        '200':
+        "200":
           description: The changed Summer University.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/EventResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/EventResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
     delete:
       operationId: deleteEvent
       summary: Delete a Summer University
@@ -433,17 +433,17 @@ paths:
       tags: [events]
       x-permission: manage_summeruniversity:<type>
       responses:
-        '200':
+        "200":
           description: Deleted.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MessageResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /single/{event_id}/status:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     put:
       operationId: setEventStatus
       summary: Move a Summer University to another status
@@ -460,23 +460,23 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/EventStatusInput'}
+            schema: { $ref: "#/components/schemas/EventStatusInput" }
       responses:
-        '200':
+        "200":
           description: Changed.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MessageResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
   /single/{event_id}/upload:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     post:
       operationId: uploadEventImage
       summary: Upload the head image of a Summer University
@@ -491,20 +491,20 @@ paths:
               type: object
               required: [head_image]
               properties:
-                head_image: {type: string, contentMediaType: application/octet-stream}
+                head_image: { type: string, contentMediaType: application/octet-stream }
       responses:
-        '200':
+        "200":
           description: Uploaded; `data` is the new image's file name.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ImageUploadResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
+              schema: { $ref: "#/components/schemas/ImageUploadResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
   /single/{event_id}/published:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     put:
       operationId: setEventPublished
       summary: Set the publication level of a Summer University
@@ -515,22 +515,22 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/EventPublishedInput'}
+            schema: { $ref: "#/components/schemas/EventPublishedInput" }
       responses:
-        '200':
+        "200":
           description: Changed.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MessageResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
   /single/{event_id}/application_period:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     put:
       operationId: setEventApplicationPeriod
       summary: Set the application period of a Summer University
@@ -541,23 +541,23 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ApplicationPeriodInput'}
+            schema: { $ref: "#/components/schemas/ApplicationPeriodInput" }
       responses:
-        '200':
+        "200":
           description: The changed Summer University.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/EventMessageResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/EventMessageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
   /single/{event_id}/open_call:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     put:
       operationId: setEventOpenCall
       summary: Open or close the open call of a Summer University
@@ -572,38 +572,38 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/OpenCallInput'}
+            schema: { $ref: "#/components/schemas/OpenCallInput" }
       responses:
-        '200':
+        "200":
           description: Changed.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/MessageResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
-        '503': {$ref: '#/components/responses/EventBusy'}
+              schema: { $ref: "#/components/schemas/MessageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
+        "503": { $ref: "#/components/responses/EventBusy" }
   /single/{event_id}/applications:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     get:
       operationId: listEventApplications
       summary: List the applications to a Summer University
       tags: [applications]
       x-permission: organizer or manage_summeruniversity:<type>
       responses:
-        '200':
+        "200":
           description: The applications, oldest first.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationListResponse'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/ApplicationListResponse" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
     post:
       operationId: createApplication
       summary: Apply to a Summer University
@@ -614,23 +614,23 @@ paths:
       tags: [applications]
       x-permission: apply:summeruniversity while applications are open, the Summer University is fully published, and the caller has no other active application in the season and no active ban
       requestBody:
-        $ref: '#/components/requestBodies/ApplicationInput'
+        $ref: "#/components/requestBodies/ApplicationInput"
       responses:
-        '200':
+        "200":
           description: The created application.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationMessageResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/ApplicationMessageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
   /single/{event_id}/applications/export:
     parameters:
-      - $ref: '#/components/parameters/EventId'
+      - $ref: "#/components/parameters/EventId"
     get:
       operationId: exportEventApplications
       summary: Export the applications to a Summer University as a spreadsheet
@@ -638,21 +638,21 @@ paths:
       tags: [applications]
       x-permission: organizer or manage_summeruniversity:<type>
       responses:
-        '200':
+        "200":
           description: 'One sheet, "Participants": the application fields, then one column per question.'
           headers:
             Content-Disposition:
               description: 'attachment; filename="participants_<event name>_<timestamp>.xlsx", with filename*=UTF-8''''… added for a name outside latin1'
-              schema: {type: string}
+              schema: { type: string }
           content:
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
   /single/{event_id}/applications/{application_id}:
     parameters:
-      - $ref: '#/components/parameters/EventId'
-      - $ref: '#/components/parameters/ApplicationId'
+      - $ref: "#/components/parameters/EventId"
+      - $ref: "#/components/parameters/ApplicationId"
     get:
       operationId: getApplication
       summary: One application
@@ -660,15 +660,15 @@ paths:
       tags: [applications]
       x-permission: the applicant, an organizer or manage_summeruniversity:<type>, the board of the application's body or global:approve_members:summeruniversity, or anyone who may edit the Summer University
       responses:
-        '200':
+        "200":
           description: The application and the caller's permissions.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationDetailsResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+              schema: { $ref: "#/components/schemas/ApplicationDetailsResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
     put:
       operationId: updateApplication
       summary: Edit an application
@@ -676,24 +676,24 @@ paths:
       tags: [applications]
       x-permission: the applicant while they may apply, or anyone who may edit the Summer University
       requestBody:
-        $ref: '#/components/requestBodies/ApplicationInput'
+        $ref: "#/components/requestBodies/ApplicationInput"
       responses:
-        '200':
+        "200":
           description: The changed application.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationWithUserMessageResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/ApplicationWithUserMessageResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
   /single/{event_id}/applications/{application_id}/attended:
     parameters:
-      - $ref: '#/components/parameters/EventId'
-      - $ref: '#/components/parameters/ApplicationId'
+      - $ref: "#/components/parameters/EventId"
+      - $ref: "#/components/parameters/ApplicationId"
     put:
       operationId: setApplicationAttended
       summary: Mark an applicant as attended or not
@@ -704,25 +704,25 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/AttendedInput'}
+            schema: { $ref: "#/components/schemas/AttendedInput" }
       responses:
-        '200':
+        "200":
           description: The changed application.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationWithUserResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
-        '503': {$ref: '#/components/responses/EventBusy'}
+              schema: { $ref: "#/components/schemas/ApplicationWithUserResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
+        "503": { $ref: "#/components/responses/EventBusy" }
   /single/{event_id}/applications/{application_id}/cancelled:
     parameters:
-      - $ref: '#/components/parameters/EventId'
-      - $ref: '#/components/parameters/ApplicationId'
+      - $ref: "#/components/parameters/EventId"
+      - $ref: "#/components/parameters/ApplicationId"
     put:
       operationId: setApplicationCancelled
       summary: Cancel an application, or take the cancellation back
@@ -733,25 +733,25 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/CancelledInput'}
+            schema: { $ref: "#/components/schemas/CancelledInput" }
       responses:
-        '200':
+        "200":
           description: The changed application.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationForCallerResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
-        '503': {$ref: '#/components/responses/EventBusy'}
+              schema: { $ref: "#/components/schemas/ApplicationForCallerResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
+        "503": { $ref: "#/components/responses/EventBusy" }
   /single/{event_id}/applications/{application_id}/confirmed:
     parameters:
-      - $ref: '#/components/parameters/EventId'
-      - $ref: '#/components/parameters/ApplicationId'
+      - $ref: "#/components/parameters/EventId"
+      - $ref: "#/components/parameters/ApplicationId"
     put:
       operationId: setApplicationConfirmed
       summary: Mark an applicant as confirmed or not
@@ -762,25 +762,25 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ConfirmedInput'}
+            schema: { $ref: "#/components/schemas/ConfirmedInput" }
       responses:
-        '200':
+        "200":
           description: The changed application.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationWithUserResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
-        '503': {$ref: '#/components/responses/EventBusy'}
+              schema: { $ref: "#/components/schemas/ApplicationWithUserResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
+        "503": { $ref: "#/components/responses/EventBusy" }
   /single/{event_id}/applications/{application_id}/status:
     parameters:
-      - $ref: '#/components/parameters/EventId'
-      - $ref: '#/components/parameters/ApplicationId'
+      - $ref: "#/components/parameters/EventId"
+      - $ref: "#/components/parameters/ApplicationId"
     put:
       operationId: setApplicationStatus
       summary: Accept or reject an application
@@ -791,25 +791,25 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ApplicationStatusInput'}
+            schema: { $ref: "#/components/schemas/ApplicationStatusInput" }
       responses:
-        '200':
+        "200":
           description: The changed application.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationWithUserResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
-        '503': {$ref: '#/components/responses/EventBusy'}
+              schema: { $ref: "#/components/schemas/ApplicationWithUserResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
+        "503": { $ref: "#/components/responses/EventBusy" }
   /single/{event_id}/applications/{application_id}/comment:
     parameters:
-      - $ref: '#/components/parameters/EventId'
-      - $ref: '#/components/parameters/ApplicationId'
+      - $ref: "#/components/parameters/EventId"
+      - $ref: "#/components/parameters/ApplicationId"
     put:
       operationId: setApplicationComment
       summary: Set the board comment of an application
@@ -819,20 +819,20 @@ paths:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/BoardCommentInput'}
+            schema: { $ref: "#/components/schemas/BoardCommentInput" }
       responses:
-        '200':
+        "200":
           description: The changed application.
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApplicationWithUserResponse'}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/ValidationFailed'}
-        '413': {$ref: '#/components/responses/BodyTooLarge'}
-        '415': {$ref: '#/components/responses/BodyUnsupported'}
+              schema: { $ref: "#/components/schemas/ApplicationWithUserResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "413": { $ref: "#/components/responses/BodyTooLarge" }
+        "415": { $ref: "#/components/responses/BodyUnsupported" }
 components:
   securitySchemes:
     XAuthToken:
@@ -841,86 +841,153 @@ components:
       name: X-Auth-Token
       description: Access token issued by core. Other services check it against core on every request.
   parameters:
-    Limit: {name: limit, in: query, description: 'Ignored when it is not a whole number from 1 to 2147483647.', schema: {type: integer, minimum: 1, maximum: 2147483647}}
-    Offset: {name: offset, in: query, description: 'Ignored when it is not a whole number from 0 to 2147483647.', schema: {type: integer, minimum: 0, maximum: 2147483647}}
-    Search: {name: search, in: query, description: Part of the name or description (case-insensitive)., schema: {type: string}}
+    Limit:
+      {
+        name: limit,
+        in: query,
+        description: "Ignored when it is not a whole number from 1 to 2147483647.",
+        schema: { type: integer, minimum: 1, maximum: 2147483647 },
+      }
+    Offset:
+      {
+        name: offset,
+        in: query,
+        description: "Ignored when it is not a whole number from 0 to 2147483647.",
+        schema: { type: integer, minimum: 0, maximum: 2147483647 },
+      }
+    Search:
+      {
+        name: search,
+        in: query,
+        description: Part of the name or description (case-insensitive).,
+        schema: { type: string },
+      }
     TypeFilter:
       name: type
       in: query
       description: One type, or several as an array (type[]=regular&type[]=pilot).
       schema:
         oneOf:
-          - {$ref: '#/components/schemas/EventType'}
-          - {type: array, items: {$ref: '#/components/schemas/EventType'}}
-    SeasonFilter: {name: season, in: query, description: The year of the season., schema: {type: integer}}
-    StartsFilter: {name: starts, in: query, description: "Only Summer Universities that start on or after this day (YYYY-MM-DD, or an ISO 8601 timestamp, read by its day; from the year 1000).", schema: {type: string, format: date}}
-    EndsFilter: {name: ends, in: query, description: "Only Summer Universities that end on or before this day (YYYY-MM-DD, or an ISO 8601 timestamp, read by its day; from the year 1000).", schema: {type: string, format: date}}
+          - { $ref: "#/components/schemas/EventType" }
+          - { type: array, items: { $ref: "#/components/schemas/EventType" } }
+    SeasonFilter:
+      { name: season, in: query, description: The year of the season., schema: { type: integer } }
+    StartsFilter:
+      {
+        name: starts,
+        in: query,
+        description: "Only Summer Universities that start on or after this day (YYYY-MM-DD, or an ISO 8601 timestamp, read by its day; from the year 1000).",
+        schema: { type: string, format: date },
+      }
+    EndsFilter:
+      {
+        name: ends,
+        in: query,
+        description: "Only Summer Universities that end on or before this day (YYYY-MM-DD, or an ISO 8601 timestamp, read by its day; from the year 1000).",
+        schema: { type: string, format: date },
+      }
     EventId:
       name: event_id
       in: path
       required: true
       description: The id of the Summer University, or its url (Express routes both through this path).
-      schema: {type: [integer, string]}
+      schema: { type: [integer, string] }
     ApplicationId:
       name: application_id
       in: path
       required: true
       description: The id of the application, or `me` for the caller's own (Express routes both through this path).
-      schema: {type: [integer, string]}
+      schema: { type: [integer, string] }
     Year:
       name: year
       in: path
       required: true
       description: The year of the season.
-      schema: {type: integer}
+      schema: { type: integer }
   requestBodies:
     EventInput:
       required: true
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/EventInput'}
+          schema: { $ref: "#/components/schemas/EventInput" }
     ApplicationInput:
       required: true
       content:
         application/json:
-          schema: {$ref: '#/components/schemas/ApplicationInput'}
+          schema: { $ref: "#/components/schemas/ApplicationInput" }
   responses:
-    BadRequest: {description: 'Malformed request, for example a non-numeric ID, or a JSON body that is not an object ("The body should be an object."), contains U+0000 ("The body should not contain the character U+0000."), is nested more than 64 levels deep ("The body is nested too deeply."), is not JSON ("Invalid JSON.") or cannot be decompressed ("The request body could not be read.").', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    BodyTooLarge: {description: 'The body is larger than 1 MB ("The request body could not be read.").', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    BodyUnsupported: {description: 'The body is in another charset than UTF-8 or in an unknown encoding ("The request body could not be read.").', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    Unauthorized: {description: 'No token, or the token was rejected.', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    Forbidden: {description: 'Authenticated but not allowed (see x-permission).', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    NotFound: {description: 'A resource in the path does not exist.', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    ValidationFailed: {description: 'Validation failed.', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
-    EventBusy: {description: 'Another change of the Summer University held it for longer than config.lock_timeout ms ("Another change to this event is in progress. Please try again."). Nothing changed.', content: {application/json: {schema: {$ref: '#/components/schemas/ErrorResponse'}}}}
+    BadRequest:
+      {
+        description: 'Malformed request, for example a non-numeric ID, or a JSON body that is not an object ("The body should be an object."), contains U+0000 ("The body should not contain the character U+0000."), is nested more than 64 levels deep ("The body is nested too deeply."), is not JSON ("Invalid JSON.") or cannot be decompressed ("The request body could not be read.").',
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    BodyTooLarge:
+      {
+        description: 'The body is larger than 1 MB ("The request body could not be read.").',
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    BodyUnsupported:
+      {
+        description: 'The body is in another charset than UTF-8 or in an unknown encoding ("The request body could not be read.").',
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    Unauthorized:
+      {
+        description: "No token, or the token was rejected.",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    Forbidden:
+      {
+        description: "Authenticated but not allowed (see x-permission).",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    NotFound:
+      {
+        description: "A resource in the path does not exist.",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    ValidationFailed:
+      {
+        description: "Validation failed.",
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
+    EventBusy:
+      {
+        description: 'Another change of the Summer University held it for longer than config.lock_timeout ms ("Another change to this event is in progress. Please try again."). Nothing changed.',
+        content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } },
+      }
   schemas:
     ErrorResponse:
       oneOf:
-        - $ref: '#/components/schemas/ErrorWithMessage'
-        - $ref: '#/components/schemas/ErrorWithFields'
+        - $ref: "#/components/schemas/ErrorWithMessage"
+        - $ref: "#/components/schemas/ErrorWithFields"
     ErrorWithMessage:
       type: object
       required: [success, message]
       properties:
-        success: {const: false}
-        message: {type: string}
+        success: { const: false }
+        message: { type: string }
       additionalProperties: false
     ErrorWithFields:
       type: object
       required: [success, errors]
       properties:
-        success: {const: false}
-        message: {type: string, description: 'The field messages joined. Sent by the checks of the handlers, not by model validation.'}
+        success: { const: false }
+        message:
+          {
+            type: string,
+            description: "The field messages joined. Sent by the checks of the handlers, not by model validation.",
+          }
         errors:
           type: object
-          additionalProperties: {type: array, items: {type: string}}
+          additionalProperties: { type: array, items: { type: string } }
       additionalProperties: false
     MessageResponse:
       type: object
       required: [success, message]
       properties:
-        success: {const: true}
-        message: {type: string}
+        success: { const: true }
+        message: { type: string }
       additionalProperties: false
     Decimal:
       description: Sequelize DECIMAL. A string when read from Postgres, the input value right after create or update.
@@ -930,85 +997,117 @@ components:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
+        success: { const: true }
         data:
           type: object
           required: [name, description, version]
           properties:
-            name: {type: string}
-            description: {type: string}
-            version: {type: string}
+            name: { type: string }
+            description: { type: string }
+            version: { type: string }
           additionalProperties: false
       additionalProperties: false
-    EventType: {type: string, enum: [regular, pilot]}
-    EventStatus: {type: string, enum: [first draft, first submission, first approval, second draft, second submission, second approval]}
-    EventPublished: {type: string, enum: [none, minimal, full]}
+    EventType: { type: string, enum: [regular, pilot] }
+    EventStatus:
+      {
+        type: string,
+        enum:
+          [
+            first draft,
+            first submission,
+            first approval,
+            second draft,
+            second submission,
+            second approval,
+          ],
+      }
+    EventPublished: { type: string, enum: [none, minimal, full] }
     EventThemeCategory:
       type: string
-      enum: [arts_creativity, sustainability, local_culture, sports, social_equity, political_activism, mental_health, leisure, personal_development, volunteering]
+      enum:
+        [
+          arts_creativity,
+          sustainability,
+          local_culture,
+          sports,
+          social_equity,
+          political_activism,
+          mental_health,
+          leisure,
+          personal_development,
+          volunteering,
+        ]
     BodyRef:
       description: An organizing or cooperation body, with its name from core when it was saved.
       type: object
       required: [body_id, body_name]
       properties:
-        body_id: {type: integer}
-        body_name: {type: string}
+        body_id: { type: integer }
+        body_name: { type: string }
       additionalProperties: false
     Location:
       type: object
       required: [name]
       properties:
-        name: {type: string}
+        name: { type: string }
         position:
           type: object
           required: [lat, lng]
           properties:
-            lat: {type: number}
-            lng: {type: number}
+            lat: { type: number }
+            lng: { type: number }
           additionalProperties: false
-        description: {type: string}
-        start: {type: [boolean, string], description: 'Whether the Summer University starts here: true or false, or the text "true" or "false", which the edit forms used to send.'}
-        end: {type: [boolean, string], description: 'Whether the Summer University ends here: true or false, or the text "true" or "false", which the edit forms used to send.'}
+        description: { type: string }
+        start:
+          {
+            type: [boolean, string],
+            description: 'Whether the Summer University starts here: true or false, or the text "true" or "false", which the edit forms used to send.',
+          }
+        end:
+          {
+            type: [boolean, string],
+            description: 'Whether the Summer University ends here: true or false, or the text "true" or "false", which the edit forms used to send.',
+          }
       additionalProperties: false
     Organizer:
       type: object
       required: [user_id, role]
       properties:
-        user_id: {type: integer}
-        body_id: {type: integer}
-        role: {type: string}
+        user_id: { type: integer }
+        body_id: { type: integer }
+        role: { type: string }
       additionalProperties: false
     SocialMedium:
       type: object
       required: [description]
       properties:
-        name: {type: string, description: The platform; the frontend leaves it empty.}
-        description: {type: string, description: 'The link, http:// or https://.'}
+        name: { type: string, description: The platform; the frontend leaves it empty. }
+        description: { type: string, description: "The link, http:// or https://." }
       additionalProperties: false
     Question:
       type: object
       required: [description]
       properties:
-        name: {type: string, description: The frontend leaves it empty.}
-        description: {type: string, description: The question.}
-        required: {type: boolean, description: Whether the frontend asks for an answer.}
+        name: { type: string, description: The frontend leaves it empty. }
+        description: { type: string, description: The question. }
+        required: { type: boolean, description: Whether the frontend asks for an answer. }
       additionalProperties: false
     SocialMediumInput:
       description: A social media entry as sent. Keys other than name and description are dropped.
       type: object
       required: [description]
       properties:
-        name: {type: string}
-        description: {type: string}
+        name: { type: string }
+        description: { type: string }
       additionalProperties: true
     QuestionInput:
       description: A question as sent. Keys other than name, description and required are dropped.
       type: object
       required: [description]
       properties:
-        name: {type: string}
-        description: {type: string}
-        required: {type: boolean}
+        name: { type: string }
+        description: { type: string }
+        required: { type: boolean }
       additionalProperties: true
     Answer:
       description: The answer to the question at the same place in the Summer University's questions.
@@ -1018,608 +1117,998 @@ components:
     LearningObjective:
       x-free-form: no code reads or checks the entries of the list; the frontend sends {name, description}
     Event:
-      description: 'Every column of a Summer University, as organizers, managers and approvers of its type see it.'
+      description: "Every column of a Summer University, as organizers, managers and approvers of its type see it."
       type: object
-      required: [id, name, url, season, image, photos, video, description, email, website, social_media, application_starts, application_ends, starts, ends, fee, optional_fee, organizing_bodies, cooperation, locations, type, theme_category, theme, theme_implementation, learning_objectives, status, published, deleted, organizers, trainers, questions, pax_description, pax_confirmation, max_participants, accepted_participants, available_spots, application_status, open_call, budget, programme_suct, programme, activities_list, optional_programme, course_level, courses, accommodation_type, special_equipment, university_support, cancellation_rules, additional_regulation, agreed_to_su_terms, created_at, updated_at]
+      required:
+        [
+          id,
+          name,
+          url,
+          season,
+          image,
+          photos,
+          video,
+          description,
+          email,
+          website,
+          social_media,
+          application_starts,
+          application_ends,
+          starts,
+          ends,
+          fee,
+          optional_fee,
+          organizing_bodies,
+          cooperation,
+          locations,
+          type,
+          theme_category,
+          theme,
+          theme_implementation,
+          learning_objectives,
+          status,
+          published,
+          deleted,
+          organizers,
+          trainers,
+          questions,
+          pax_description,
+          pax_confirmation,
+          max_participants,
+          accepted_participants,
+          available_spots,
+          application_status,
+          open_call,
+          budget,
+          programme_suct,
+          programme,
+          activities_list,
+          optional_programme,
+          course_level,
+          courses,
+          accommodation_type,
+          special_equipment,
+          university_support,
+          cancellation_rules,
+          additional_regulation,
+          agreed_to_su_terms,
+          created_at,
+          updated_at,
+        ]
       properties:
-        id: {type: integer}
-        name: {type: string}
-        url: {type: [string, 'null']}
-        season: {type: [integer, 'null'], description: The year of the season the Summer University belongs to.}
-        image: {type: [string, 'null'], description: File name of the head image under /media/summeruniversity/headimages.}
-        photos: {type: [array, 'null'], items: {$ref: '#/components/schemas/Photo'}}
-        video: {type: [string, 'null']}
-        description: {type: string}
-        email: {type: string}
-        website: {type: [string, 'null']}
-        social_media: {type: [array, 'null'], items: {$ref: '#/components/schemas/SocialMedium'}}
-        application_starts: {type: [string, 'null'], format: date-time}
-        application_ends: {type: [string, 'null'], format: date-time}
-        starts: {type: string, format: date-time}
-        ends: {type: string, format: date-time}
-        fee: {$ref: '#/components/schemas/Decimal'}
-        optional_fee: {oneOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]}
-        organizing_bodies: {type: array, items: {$ref: '#/components/schemas/BodyRef'}}
-        cooperation: {type: [array, 'null'], items: {$ref: '#/components/schemas/BodyRef'}}
-        locations: {type: array, items: {$ref: '#/components/schemas/Location'}}
-        type: {$ref: '#/components/schemas/EventType'}
-        theme_category: {$ref: '#/components/schemas/EventThemeCategory'}
-        theme: {type: string}
-        theme_implementation: {type: string}
-        learning_objectives: {type: [array, 'null'], items: {$ref: '#/components/schemas/LearningObjective'}}
-        status: {$ref: '#/components/schemas/EventStatus'}
-        published: {$ref: '#/components/schemas/EventPublished'}
-        deleted: {type: boolean}
-        organizers: {type: array, items: {$ref: '#/components/schemas/Organizer'}}
-        trainers: {type: [string, 'null']}
-        questions: {type: [array, 'null'], items: {$ref: '#/components/schemas/Question'}}
-        pax_description: {type: [string, 'null']}
-        pax_confirmation: {type: [string, 'null'], enum: [no_confirmation, payment, ticket, payment_or_ticket, payment_and_ticket, null]}
-        max_participants: {type: [integer, 'null']}
-        accepted_participants: {type: [integer, 'null']}
-        available_spots: {type: integer, description: 'max_participants minus accepted_participants (computed; negative when more are accepted than there are spots, 0 without a maximum).'}
-        application_status: {type: string, enum: [open, closed], description: 'Computed: open within the application period, or while the open call is on.'}
-        open_call: {type: [boolean, 'null']}
-        budget: {type: [string, 'null']}
-        programme_suct: {type: string}
-        programme: {type: [string, 'null']}
-        activities_list: {type: [string, 'null']}
-        optional_programme: {type: [string, 'null']}
-        course_level: {type: [string, 'null'], enum: [beginner, intermediate, advanced, null]}
-        courses: {type: [string, 'null']}
-        accommodation_type: {type: string}
-        special_equipment: {type: [string, 'null']}
-        university_support: {type: [boolean, 'null']}
-        cancellation_rules: {type: [string, 'null']}
-        additional_regulation: {type: [string, 'null']}
-        agreed_to_su_terms: {type: boolean}
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
+        id: { type: integer }
+        name: { type: string }
+        url: { type: [string, "null"] }
+        season:
+          {
+            type: [integer, "null"],
+            description: The year of the season the Summer University belongs to.,
+          }
+        image:
+          {
+            type: [string, "null"],
+            description: File name of the head image under /media/summeruniversity/headimages.,
+          }
+        photos: { type: [array, "null"], items: { $ref: "#/components/schemas/Photo" } }
+        video: { type: [string, "null"] }
+        description: { type: string }
+        email: { type: string }
+        website: { type: [string, "null"] }
+        social_media:
+          { type: [array, "null"], items: { $ref: "#/components/schemas/SocialMedium" } }
+        application_starts: { type: [string, "null"], format: date-time }
+        application_ends: { type: [string, "null"], format: date-time }
+        starts: { type: string, format: date-time }
+        ends: { type: string, format: date-time }
+        fee: { $ref: "#/components/schemas/Decimal" }
+        optional_fee: { oneOf: [{ $ref: "#/components/schemas/Decimal" }, { type: "null" }] }
+        organizing_bodies: { type: array, items: { $ref: "#/components/schemas/BodyRef" } }
+        cooperation: { type: [array, "null"], items: { $ref: "#/components/schemas/BodyRef" } }
+        locations: { type: array, items: { $ref: "#/components/schemas/Location" } }
+        type: { $ref: "#/components/schemas/EventType" }
+        theme_category: { $ref: "#/components/schemas/EventThemeCategory" }
+        theme: { type: string }
+        theme_implementation: { type: string }
+        learning_objectives:
+          { type: [array, "null"], items: { $ref: "#/components/schemas/LearningObjective" } }
+        status: { $ref: "#/components/schemas/EventStatus" }
+        published: { $ref: "#/components/schemas/EventPublished" }
+        deleted: { type: boolean }
+        organizers: { type: array, items: { $ref: "#/components/schemas/Organizer" } }
+        trainers: { type: [string, "null"] }
+        questions: { type: [array, "null"], items: { $ref: "#/components/schemas/Question" } }
+        pax_description: { type: [string, "null"] }
+        pax_confirmation:
+          {
+            type: [string, "null"],
+            enum: [no_confirmation, payment, ticket, payment_or_ticket, payment_and_ticket, null],
+          }
+        max_participants: { type: [integer, "null"] }
+        accepted_participants: { type: [integer, "null"] }
+        available_spots:
+          {
+            type: integer,
+            description: "max_participants minus accepted_participants (computed; negative when more are accepted than there are spots, 0 without a maximum).",
+          }
+        application_status:
+          {
+            type: string,
+            enum: [open, closed],
+            description: "Computed: open within the application period, or while the open call is on.",
+          }
+        open_call: { type: [boolean, "null"] }
+        budget: { type: [string, "null"] }
+        programme_suct: { type: string }
+        programme: { type: [string, "null"] }
+        activities_list: { type: [string, "null"] }
+        optional_programme: { type: [string, "null"] }
+        course_level: { type: [string, "null"], enum: [beginner, intermediate, advanced, null] }
+        courses: { type: [string, "null"] }
+        accommodation_type: { type: string }
+        special_equipment: { type: [string, "null"] }
+        university_support: { type: [boolean, "null"] }
+        cancellation_rules: { type: [string, "null"] }
+        additional_regulation: { type: [string, "null"] }
+        agreed_to_su_terms: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
       additionalProperties: false
     EventFull:
-      description: 'The public fields of a fully published Summer University (lib/constants.js EVENT_FULL_FIELDS).'
+      description: "The public fields of a fully published Summer University (lib/constants.js EVENT_FULL_FIELDS)."
       type: object
-      required: [id, name, url, season, image, photos, video, description, email, website, social_media, starts, ends, fee, organizing_bodies, locations, type, theme_category, theme, trainers, pax_description, pax_confirmation, questions, max_participants, accepted_participants, available_spots, open_call, accommodation_type, activities_list, course_level, courses, special_equipment, university_support, optional_fee, optional_programme, cancellation_rules, additional_regulation, application_status, published, application_starts, application_ends, created_at, updated_at]
+      required:
+        [
+          id,
+          name,
+          url,
+          season,
+          image,
+          photos,
+          video,
+          description,
+          email,
+          website,
+          social_media,
+          starts,
+          ends,
+          fee,
+          organizing_bodies,
+          locations,
+          type,
+          theme_category,
+          theme,
+          trainers,
+          pax_description,
+          pax_confirmation,
+          questions,
+          max_participants,
+          accepted_participants,
+          available_spots,
+          open_call,
+          accommodation_type,
+          activities_list,
+          course_level,
+          courses,
+          special_equipment,
+          university_support,
+          optional_fee,
+          optional_programme,
+          cancellation_rules,
+          additional_regulation,
+          application_status,
+          published,
+          application_starts,
+          application_ends,
+          created_at,
+          updated_at,
+        ]
       properties:
-        id: {type: integer}
-        name: {type: string}
-        url: {type: [string, 'null']}
-        season: {type: [integer, 'null'], description: The year of the season the Summer University belongs to.}
-        image: {type: [string, 'null'], description: File name of the head image under /media/summeruniversity/headimages.}
-        photos: {type: [array, 'null'], items: {$ref: '#/components/schemas/Photo'}}
-        video: {type: [string, 'null']}
-        description: {type: string}
-        email: {type: string}
-        website: {type: [string, 'null']}
-        social_media: {type: [array, 'null'], items: {$ref: '#/components/schemas/SocialMedium'}}
-        starts: {type: string, format: date-time}
-        ends: {type: string, format: date-time}
-        fee: {$ref: '#/components/schemas/Decimal'}
-        organizing_bodies: {type: array, items: {$ref: '#/components/schemas/BodyRef'}}
-        locations: {type: array, items: {$ref: '#/components/schemas/Location'}}
-        type: {$ref: '#/components/schemas/EventType'}
-        theme_category: {$ref: '#/components/schemas/EventThemeCategory'}
-        theme: {type: string}
-        trainers: {type: [string, 'null']}
-        pax_description: {type: [string, 'null']}
-        pax_confirmation: {type: [string, 'null'], enum: [no_confirmation, payment, ticket, payment_or_ticket, payment_and_ticket, null]}
-        questions: {type: [array, 'null'], items: {$ref: '#/components/schemas/Question'}}
-        max_participants: {type: [integer, 'null']}
-        accepted_participants: {type: [integer, 'null']}
-        available_spots: {type: integer, description: 'max_participants minus accepted_participants (computed; negative when more are accepted than there are spots, 0 without a maximum).'}
-        open_call: {type: [boolean, 'null']}
-        accommodation_type: {type: string}
-        activities_list: {type: [string, 'null']}
-        course_level: {type: [string, 'null'], enum: [beginner, intermediate, advanced, null]}
-        courses: {type: [string, 'null']}
-        special_equipment: {type: [string, 'null']}
-        university_support: {type: [boolean, 'null']}
-        optional_fee: {oneOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]}
-        optional_programme: {type: [string, 'null']}
-        cancellation_rules: {type: [string, 'null']}
-        additional_regulation: {type: [string, 'null']}
-        application_status: {type: string, enum: [open, closed], description: 'Computed: open within the application period, or while the open call is on.'}
-        published: {$ref: '#/components/schemas/EventPublished'}
-        application_starts: {type: [string, 'null'], format: date-time}
-        application_ends: {type: [string, 'null'], format: date-time}
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
+        id: { type: integer }
+        name: { type: string }
+        url: { type: [string, "null"] }
+        season:
+          {
+            type: [integer, "null"],
+            description: The year of the season the Summer University belongs to.,
+          }
+        image:
+          {
+            type: [string, "null"],
+            description: File name of the head image under /media/summeruniversity/headimages.,
+          }
+        photos: { type: [array, "null"], items: { $ref: "#/components/schemas/Photo" } }
+        video: { type: [string, "null"] }
+        description: { type: string }
+        email: { type: string }
+        website: { type: [string, "null"] }
+        social_media:
+          { type: [array, "null"], items: { $ref: "#/components/schemas/SocialMedium" } }
+        starts: { type: string, format: date-time }
+        ends: { type: string, format: date-time }
+        fee: { $ref: "#/components/schemas/Decimal" }
+        organizing_bodies: { type: array, items: { $ref: "#/components/schemas/BodyRef" } }
+        locations: { type: array, items: { $ref: "#/components/schemas/Location" } }
+        type: { $ref: "#/components/schemas/EventType" }
+        theme_category: { $ref: "#/components/schemas/EventThemeCategory" }
+        theme: { type: string }
+        trainers: { type: [string, "null"] }
+        pax_description: { type: [string, "null"] }
+        pax_confirmation:
+          {
+            type: [string, "null"],
+            enum: [no_confirmation, payment, ticket, payment_or_ticket, payment_and_ticket, null],
+          }
+        questions: { type: [array, "null"], items: { $ref: "#/components/schemas/Question" } }
+        max_participants: { type: [integer, "null"] }
+        accepted_participants: { type: [integer, "null"] }
+        available_spots:
+          {
+            type: integer,
+            description: "max_participants minus accepted_participants (computed; negative when more are accepted than there are spots, 0 without a maximum).",
+          }
+        open_call: { type: [boolean, "null"] }
+        accommodation_type: { type: string }
+        activities_list: { type: [string, "null"] }
+        course_level: { type: [string, "null"], enum: [beginner, intermediate, advanced, null] }
+        courses: { type: [string, "null"] }
+        special_equipment: { type: [string, "null"] }
+        university_support: { type: [boolean, "null"] }
+        optional_fee: { oneOf: [{ $ref: "#/components/schemas/Decimal" }, { type: "null" }] }
+        optional_programme: { type: [string, "null"] }
+        cancellation_rules: { type: [string, "null"] }
+        additional_regulation: { type: [string, "null"] }
+        application_status:
+          {
+            type: string,
+            enum: [open, closed],
+            description: "Computed: open within the application period, or while the open call is on.",
+          }
+        published: { $ref: "#/components/schemas/EventPublished" }
+        application_starts: { type: [string, "null"], format: date-time }
+        application_ends: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
       additionalProperties: false
     EventMinimal:
-      description: 'The public fields of a Summer University published as minimal (lib/constants.js EVENT_MINIMAL_FIELDS).'
+      description: "The public fields of a Summer University published as minimal (lib/constants.js EVENT_MINIMAL_FIELDS)."
       type: object
-      required: [id, name, url, season, image, description, email, starts, ends, fee, organizing_bodies, locations, type, theme_category, theme, max_participants, accommodation_type, optional_fee, optional_programme, published, application_status, created_at, updated_at]
+      required:
+        [
+          id,
+          name,
+          url,
+          season,
+          image,
+          description,
+          email,
+          starts,
+          ends,
+          fee,
+          organizing_bodies,
+          locations,
+          type,
+          theme_category,
+          theme,
+          max_participants,
+          accommodation_type,
+          optional_fee,
+          optional_programme,
+          published,
+          application_status,
+          created_at,
+          updated_at,
+        ]
       properties:
-        id: {type: integer}
-        name: {type: string}
-        url: {type: [string, 'null']}
-        season: {type: [integer, 'null'], description: The year of the season the Summer University belongs to.}
-        image: {type: [string, 'null'], description: File name of the head image under /media/summeruniversity/headimages.}
-        description: {type: string}
-        email: {type: string}
-        starts: {type: string, format: date-time}
-        ends: {type: string, format: date-time}
-        fee: {$ref: '#/components/schemas/Decimal'}
-        organizing_bodies: {type: array, items: {$ref: '#/components/schemas/BodyRef'}}
-        locations: {type: array, items: {$ref: '#/components/schemas/Location'}}
-        type: {$ref: '#/components/schemas/EventType'}
-        theme_category: {$ref: '#/components/schemas/EventThemeCategory'}
-        theme: {type: string}
-        max_participants: {type: [integer, 'null']}
-        accommodation_type: {type: string}
-        optional_fee: {oneOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]}
-        optional_programme: {type: [string, 'null']}
-        published: {$ref: '#/components/schemas/EventPublished'}
-        application_status: {type: string, enum: [open, closed], description: 'Computed: open within the application period, or while the open call is on.'}
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
+        id: { type: integer }
+        name: { type: string }
+        url: { type: [string, "null"] }
+        season:
+          {
+            type: [integer, "null"],
+            description: The year of the season the Summer University belongs to.,
+          }
+        image:
+          {
+            type: [string, "null"],
+            description: File name of the head image under /media/summeruniversity/headimages.,
+          }
+        description: { type: string }
+        email: { type: string }
+        starts: { type: string, format: date-time }
+        ends: { type: string, format: date-time }
+        fee: { $ref: "#/components/schemas/Decimal" }
+        organizing_bodies: { type: array, items: { $ref: "#/components/schemas/BodyRef" } }
+        locations: { type: array, items: { $ref: "#/components/schemas/Location" } }
+        type: { $ref: "#/components/schemas/EventType" }
+        theme_category: { $ref: "#/components/schemas/EventThemeCategory" }
+        theme: { type: string }
+        max_participants: { type: [integer, "null"] }
+        accommodation_type: { type: string }
+        optional_fee: { oneOf: [{ $ref: "#/components/schemas/Decimal" }, { type: "null" }] }
+        optional_programme: { type: [string, "null"] }
+        published: { $ref: "#/components/schemas/EventPublished" }
+        application_status:
+          {
+            type: string,
+            enum: [open, closed],
+            description: "Computed: open within the application period, or while the open call is on.",
+          }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
       additionalProperties: false
     BoardviewEvent:
-      description: 'What a board sees of a Summer University in the board view: the minimal fields without the computed application status, and the questions.'
+      description: "What a board sees of a Summer University in the board view: the minimal fields without the computed application status, and the questions."
       type: object
-      required: [id, name, url, season, image, description, email, starts, ends, fee, organizing_bodies, locations, type, theme_category, theme, max_participants, accommodation_type, optional_fee, optional_programme, published, created_at, updated_at, questions]
+      required:
+        [
+          id,
+          name,
+          url,
+          season,
+          image,
+          description,
+          email,
+          starts,
+          ends,
+          fee,
+          organizing_bodies,
+          locations,
+          type,
+          theme_category,
+          theme,
+          max_participants,
+          accommodation_type,
+          optional_fee,
+          optional_programme,
+          published,
+          created_at,
+          updated_at,
+          questions,
+        ]
       properties:
-        id: {type: integer}
-        name: {type: string}
-        url: {type: [string, 'null']}
-        season: {type: [integer, 'null'], description: The year of the season the Summer University belongs to.}
-        image: {type: [string, 'null'], description: File name of the head image under /media/summeruniversity/headimages.}
-        description: {type: string}
-        email: {type: string}
-        starts: {type: string, format: date-time}
-        ends: {type: string, format: date-time}
-        fee: {$ref: '#/components/schemas/Decimal'}
-        organizing_bodies: {type: array, items: {$ref: '#/components/schemas/BodyRef'}}
-        locations: {type: array, items: {$ref: '#/components/schemas/Location'}}
-        type: {$ref: '#/components/schemas/EventType'}
-        theme_category: {$ref: '#/components/schemas/EventThemeCategory'}
-        theme: {type: string}
-        max_participants: {type: [integer, 'null']}
-        accommodation_type: {type: string}
-        optional_fee: {oneOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]}
-        optional_programme: {type: [string, 'null']}
-        published: {$ref: '#/components/schemas/EventPublished'}
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
-        questions: {type: [array, 'null'], items: {$ref: '#/components/schemas/Question'}}
+        id: { type: integer }
+        name: { type: string }
+        url: { type: [string, "null"] }
+        season:
+          {
+            type: [integer, "null"],
+            description: The year of the season the Summer University belongs to.,
+          }
+        image:
+          {
+            type: [string, "null"],
+            description: File name of the head image under /media/summeruniversity/headimages.,
+          }
+        description: { type: string }
+        email: { type: string }
+        starts: { type: string, format: date-time }
+        ends: { type: string, format: date-time }
+        fee: { $ref: "#/components/schemas/Decimal" }
+        organizing_bodies: { type: array, items: { $ref: "#/components/schemas/BodyRef" } }
+        locations: { type: array, items: { $ref: "#/components/schemas/Location" } }
+        type: { $ref: "#/components/schemas/EventType" }
+        theme_category: { $ref: "#/components/schemas/EventThemeCategory" }
+        theme: { type: string }
+        max_participants: { type: [integer, "null"] }
+        accommodation_type: { type: string }
+        optional_fee: { oneOf: [{ $ref: "#/components/schemas/Decimal" }, { type: "null" }] }
+        optional_programme: { type: [string, "null"] }
+        published: { $ref: "#/components/schemas/EventPublished" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        questions: { type: [array, "null"], items: { $ref: "#/components/schemas/Question" } }
       additionalProperties: false
     EventWithOwnApplication:
-      description: 'The minimal fields of a Summer University and the caller''s own application to it.'
+      description: "The minimal fields of a Summer University and the caller's own application to it."
       type: object
-      required: [id, name, url, season, image, description, email, starts, ends, fee, organizing_bodies, locations, type, theme_category, theme, max_participants, accommodation_type, optional_fee, optional_programme, published, application_status, created_at, updated_at, applications]
+      required:
+        [
+          id,
+          name,
+          url,
+          season,
+          image,
+          description,
+          email,
+          starts,
+          ends,
+          fee,
+          organizing_bodies,
+          locations,
+          type,
+          theme_category,
+          theme,
+          max_participants,
+          accommodation_type,
+          optional_fee,
+          optional_programme,
+          published,
+          application_status,
+          created_at,
+          updated_at,
+          applications,
+        ]
       properties:
-        id: {type: integer}
-        name: {type: string}
-        url: {type: [string, 'null']}
-        season: {type: [integer, 'null'], description: The year of the season the Summer University belongs to.}
-        image: {type: [string, 'null'], description: File name of the head image under /media/summeruniversity/headimages.}
-        description: {type: string}
-        email: {type: string}
-        starts: {type: string, format: date-time}
-        ends: {type: string, format: date-time}
-        fee: {$ref: '#/components/schemas/Decimal'}
-        organizing_bodies: {type: array, items: {$ref: '#/components/schemas/BodyRef'}}
-        locations: {type: array, items: {$ref: '#/components/schemas/Location'}}
-        type: {$ref: '#/components/schemas/EventType'}
-        theme_category: {$ref: '#/components/schemas/EventThemeCategory'}
-        theme: {type: string}
-        max_participants: {type: [integer, 'null']}
-        accommodation_type: {type: string}
-        optional_fee: {oneOf: [{$ref: '#/components/schemas/Decimal'}, {type: 'null'}]}
-        optional_programme: {type: [string, 'null']}
-        published: {$ref: '#/components/schemas/EventPublished'}
-        application_status: {type: string, enum: [open, closed], description: 'Computed: open within the application period, or while the open call is on.'}
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
-        applications: {type: array, items: {$ref: '#/components/schemas/OwnApplicationStatus'}}
+        id: { type: integer }
+        name: { type: string }
+        url: { type: [string, "null"] }
+        season:
+          {
+            type: [integer, "null"],
+            description: The year of the season the Summer University belongs to.,
+          }
+        image:
+          {
+            type: [string, "null"],
+            description: File name of the head image under /media/summeruniversity/headimages.,
+          }
+        description: { type: string }
+        email: { type: string }
+        starts: { type: string, format: date-time }
+        ends: { type: string, format: date-time }
+        fee: { $ref: "#/components/schemas/Decimal" }
+        organizing_bodies: { type: array, items: { $ref: "#/components/schemas/BodyRef" } }
+        locations: { type: array, items: { $ref: "#/components/schemas/Location" } }
+        type: { $ref: "#/components/schemas/EventType" }
+        theme_category: { $ref: "#/components/schemas/EventThemeCategory" }
+        theme: { type: string }
+        max_participants: { type: [integer, "null"] }
+        accommodation_type: { type: string }
+        optional_fee: { oneOf: [{ $ref: "#/components/schemas/Decimal" }, { type: "null" }] }
+        optional_programme: { type: [string, "null"] }
+        published: { $ref: "#/components/schemas/EventPublished" }
+        application_status:
+          {
+            type: string,
+            enum: [open, closed],
+            description: "Computed: open within the application period, or while the open call is on.",
+          }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        applications: { type: array, items: { $ref: "#/components/schemas/OwnApplicationStatus" } }
       additionalProperties: false
     OwnApplicationStatus:
       type: object
       required: [user_id, status]
       properties:
-        user_id: {type: integer}
-        status: {type: string, enum: [pending, accepted, rejected]}
+        user_id: { type: integer }
+        status: { type: string, enum: [pending, accepted, rejected] }
       additionalProperties: false
     PublicEvent:
       oneOf:
-        - $ref: '#/components/schemas/EventFull'
-        - $ref: '#/components/schemas/EventMinimal'
+        - $ref: "#/components/schemas/EventFull"
+        - $ref: "#/components/schemas/EventMinimal"
     EventListMeta:
       description: The offset and limit that were applied, if any.
       type: object
       properties:
-        offset: {type: integer}
-        limit: {type: integer}
+        offset: { type: integer }
+        limit: { type: integer }
       additionalProperties: false
     PublicEventListResponse:
       type: object
       required: [success, data, meta]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/PublicEvent'}}
-        meta: {$ref: '#/components/schemas/EventListMeta'}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/PublicEvent" } }
+        meta: { $ref: "#/components/schemas/EventListMeta" }
       additionalProperties: false
     EventListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/Event'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/Event" } }
       additionalProperties: false
     EventWithOwnApplicationListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/EventWithOwnApplication'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/EventWithOwnApplication" } }
       additionalProperties: false
     EventResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {$ref: '#/components/schemas/Event'}
+        success: { const: true }
+        data: { $ref: "#/components/schemas/Event" }
       additionalProperties: false
     EventCreatedResponse:
       type: object
       required: [success, message, data]
       properties:
-        success: {const: true}
-        message: {type: string}
-        data: {$ref: '#/components/schemas/Event'}
+        success: { const: true }
+        message: { type: string }
+        data: { $ref: "#/components/schemas/Event" }
       additionalProperties: false
     EventMessageResponse:
       type: object
       required: [success, message, data]
       properties:
-        success: {const: true}
-        message: {type: string}
-        data: {$ref: '#/components/schemas/Event'}
+        success: { const: true }
+        message: { type: string }
+        data: { $ref: "#/components/schemas/Event" }
       additionalProperties: false
     EventDetailsResponse:
       type: object
       required: [success, data, permissions]
       properties:
-        success: {const: true}
+        success: { const: true }
         data:
           oneOf:
-            - $ref: '#/components/schemas/Event'
-            - $ref: '#/components/schemas/EventFull'
-            - $ref: '#/components/schemas/EventMinimal'
-        permissions: {$ref: '#/components/schemas/EventPermissions'}
+            - $ref: "#/components/schemas/Event"
+            - $ref: "#/components/schemas/EventFull"
+            - $ref: "#/components/schemas/EventMinimal"
+        permissions: { $ref: "#/components/schemas/EventPermissions" }
       additionalProperties: false
     RecentEvent:
       type: object
       required: [organizing_bodies, latest_event]
       properties:
-        organizing_bodies: {type: array, items: {$ref: '#/components/schemas/BodyRef'}}
-        latest_event: {type: string, format: date-time, description: The end of the latest Summer University of these bodies.}
+        organizing_bodies: { type: array, items: { $ref: "#/components/schemas/BodyRef" } }
+        latest_event:
+          {
+            type: string,
+            format: date-time,
+            description: The end of the latest Summer University of these bodies.,
+          }
       additionalProperties: false
     RecentEventListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/RecentEvent'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/RecentEvent" } }
       additionalProperties: false
     ImageUploadResponse:
       type: object
       required: [success, message, data]
       properties:
-        success: {const: true}
-        message: {type: string}
-        data: {type: string, description: The file name of the new image.}
+        success: { const: true }
+        message: { type: string }
+        data: { type: string, description: The file name of the new image. }
       additionalProperties: false
     PermissionsPerType:
       type: object
       required: [regular, pilot]
       properties:
-        regular: {type: boolean}
-        pilot: {type: boolean}
+        regular: { type: boolean }
+        pilot: { type: boolean }
       additionalProperties: false
     PermissionsPerBody:
       description: Keyed by the ids of the caller's bodies.
       type: object
-      additionalProperties: {type: boolean}
+      additionalProperties: { type: boolean }
     BoardviewPermissions:
       description: global, and one key per id of the caller's bodies.
       type: object
       required: [global]
       properties:
-        global: {type: boolean}
-      additionalProperties: {type: boolean}
+        global: { type: boolean }
+      additionalProperties: { type: boolean }
     StatusPermissions:
       type: object
-      required: [first_draft, first_approval, first_submission, second_draft, second_approval, second_submission]
+      required:
+        [
+          first_draft,
+          first_approval,
+          first_submission,
+          second_draft,
+          second_approval,
+          second_submission,
+        ]
       properties:
-        first_draft: {type: boolean}
-        first_approval: {type: boolean}
-        first_submission: {type: boolean}
-        second_draft: {type: boolean}
-        second_approval: {type: boolean}
-        second_submission: {type: boolean}
+        first_draft: { type: boolean }
+        first_approval: { type: boolean }
+        first_submission: { type: boolean }
+        second_draft: { type: boolean }
+        second_approval: { type: boolean }
+        second_submission: { type: boolean }
       additionalProperties: false
     EventPermissionFields:
       description: What the caller may do with a Summer University. Shared by the event and application permissions.
       type: object
       properties:
-        approve_summeruniversity: {$ref: '#/components/schemas/PermissionsPerType'}
-        manage_summeruniversity: {$ref: '#/components/schemas/PermissionsPerType'}
-        apply_general: {type: boolean}
-        create_summeruniversity: {type: boolean}
-        manage_seasons: {type: boolean}
-        edit_su_type: {type: boolean}
-        edit_su_fee: {type: boolean}
-        set_board_comment: {$ref: '#/components/schemas/PermissionsPerBody'}
-        see_boardview: {$ref: '#/components/schemas/BoardviewPermissions'}
-        see_summeruniversity: {type: boolean}
-        edit_summeruniversity: {type: boolean}
-        delete_summeruniversity: {type: boolean}
-        apply: {type: boolean, description: Only for a logged-in caller.}
-        see_own_application: {type: boolean, description: Only for a logged-in caller.}
-        list_applications: {type: boolean}
-        approve_participants: {type: boolean}
-        set_participants_cancelled: {type: boolean}
-        set_participants_attended: {type: boolean}
-        set_participants_confirmed: {type: boolean}
-        edit_summeruniversity_open_call: {type: boolean}
-        export_pax: {type: boolean}
-        change_status: {$ref: '#/components/schemas/StatusPermissions'}
+        approve_summeruniversity: { $ref: "#/components/schemas/PermissionsPerType" }
+        manage_summeruniversity: { $ref: "#/components/schemas/PermissionsPerType" }
+        apply_general: { type: boolean }
+        create_summeruniversity: { type: boolean }
+        manage_seasons: { type: boolean }
+        edit_su_type: { type: boolean }
+        edit_su_fee: { type: boolean }
+        set_board_comment: { $ref: "#/components/schemas/PermissionsPerBody" }
+        see_boardview: { $ref: "#/components/schemas/BoardviewPermissions" }
+        see_summeruniversity: { type: boolean }
+        edit_summeruniversity: { type: boolean }
+        delete_summeruniversity: { type: boolean }
+        apply: { type: boolean, description: Only for a logged-in caller. }
+        see_own_application: { type: boolean, description: Only for a logged-in caller. }
+        list_applications: { type: boolean }
+        approve_participants: { type: boolean }
+        set_participants_cancelled: { type: boolean }
+        set_participants_attended: { type: boolean }
+        set_participants_confirmed: { type: boolean }
+        edit_summeruniversity_open_call: { type: boolean }
+        export_pax: { type: boolean }
+        change_status: { $ref: "#/components/schemas/StatusPermissions" }
     EventPermissions:
       type: object
       allOf:
-        - $ref: '#/components/schemas/EventPermissionFields'
-      required: [approve_summeruniversity, manage_summeruniversity, apply_general, create_summeruniversity, manage_seasons, edit_su_type, edit_su_fee, set_board_comment, see_boardview, see_summeruniversity, edit_summeruniversity, delete_summeruniversity, list_applications, approve_participants, set_participants_cancelled, set_participants_attended, set_participants_confirmed, edit_summeruniversity_open_call, export_pax, change_status]
+        - $ref: "#/components/schemas/EventPermissionFields"
+      required:
+        [
+          approve_summeruniversity,
+          manage_summeruniversity,
+          apply_general,
+          create_summeruniversity,
+          manage_seasons,
+          edit_su_type,
+          edit_su_fee,
+          set_board_comment,
+          see_boardview,
+          see_summeruniversity,
+          edit_summeruniversity,
+          delete_summeruniversity,
+          list_applications,
+          approve_participants,
+          set_participants_cancelled,
+          set_participants_attended,
+          set_participants_confirmed,
+          edit_summeruniversity_open_call,
+          export_pax,
+          change_status,
+        ]
       unevaluatedProperties: false
     ApplicationPermissions:
       type: object
       allOf:
-        - $ref: '#/components/schemas/EventPermissionFields'
-      required: [approve_summeruniversity, manage_summeruniversity, apply_general, create_summeruniversity, manage_seasons, edit_su_type, edit_su_fee, set_board_comment, see_boardview, see_summeruniversity, edit_summeruniversity, delete_summeruniversity, apply, see_own_application, list_applications, approve_participants, set_participants_cancelled, set_participants_attended, set_participants_confirmed, edit_summeruniversity_open_call, export_pax, change_status, view_application, edit_application, set_application_cancelled]
+        - $ref: "#/components/schemas/EventPermissionFields"
+      required:
+        [
+          approve_summeruniversity,
+          manage_summeruniversity,
+          apply_general,
+          create_summeruniversity,
+          manage_seasons,
+          edit_su_type,
+          edit_su_fee,
+          set_board_comment,
+          see_boardview,
+          see_summeruniversity,
+          edit_summeruniversity,
+          delete_summeruniversity,
+          apply,
+          see_own_application,
+          list_applications,
+          approve_participants,
+          set_participants_cancelled,
+          set_participants_attended,
+          set_participants_confirmed,
+          edit_summeruniversity_open_call,
+          export_pax,
+          change_status,
+          view_application,
+          edit_application,
+          set_application_cancelled,
+        ]
       properties:
-        view_application: {type: boolean}
-        edit_application: {type: boolean}
-        set_application_cancelled: {type: boolean}
+        view_application: { type: boolean }
+        edit_application: { type: boolean }
+        set_application_cancelled: { type: boolean }
       unevaluatedProperties: false
     ApplicationFields:
       description: The columns of an application but the board comment, shared by the variants below.
       type: object
-      required: [id, user_id, event_id, first_name, last_name, nationality, travelling_from, visa_required, visa_place_of_birth, visa_passport_number, visa_passport_issue_date, visa_passport_expiration_date, visa_passport_issue_authority, visa_embassy, visa_street_and_house, visa_postal_code, visa_city, visa_country, body_id, body_name, status, confirmed, attended, cancelled, aegee_experience, ideal_su, motivation, answers, meals, allergies, agreed_to_privacy_policy, agreed_to_su_terms, created_at, updated_at]
+      required:
+        [
+          id,
+          user_id,
+          event_id,
+          first_name,
+          last_name,
+          nationality,
+          travelling_from,
+          visa_required,
+          visa_place_of_birth,
+          visa_passport_number,
+          visa_passport_issue_date,
+          visa_passport_expiration_date,
+          visa_passport_issue_authority,
+          visa_embassy,
+          visa_street_and_house,
+          visa_postal_code,
+          visa_city,
+          visa_country,
+          body_id,
+          body_name,
+          status,
+          confirmed,
+          attended,
+          cancelled,
+          aegee_experience,
+          ideal_su,
+          motivation,
+          answers,
+          meals,
+          allergies,
+          agreed_to_privacy_policy,
+          agreed_to_su_terms,
+          created_at,
+          updated_at,
+        ]
       properties:
-        id: {type: integer}
-        user_id: {type: integer}
-        event_id: {type: integer}
-        first_name: {type: string}
-        last_name: {type: string}
-        nationality: {type: string}
-        travelling_from: {type: string}
-        visa_required: {type: boolean}
-        visa_place_of_birth: {type: [string, 'null']}
-        visa_passport_number: {type: [string, 'null']}
-        visa_passport_issue_date: {type: [string, 'null']}
-        visa_passport_expiration_date: {type: [string, 'null']}
-        visa_passport_issue_authority: {type: [string, 'null']}
-        visa_embassy: {type: [string, 'null']}
-        visa_street_and_house: {type: [string, 'null']}
-        visa_postal_code: {type: [string, 'null']}
-        visa_city: {type: [string, 'null']}
-        visa_country: {type: [string, 'null']}
-        body_id: {type: integer}
-        body_name: {type: string}
-        status: {type: string, enum: [pending, accepted, rejected]}
-        confirmed: {type: boolean}
-        attended: {type: boolean}
-        cancelled: {type: boolean}
-        aegee_experience: {type: string}
-        ideal_su: {type: string}
-        motivation: {type: string}
-        answers: {type: array, items: {$ref: '#/components/schemas/Answer'}}
-        meals: {type: string}
-        allergies: {type: [string, 'null']}
-        agreed_to_privacy_policy: {type: boolean}
-        agreed_to_su_terms: {type: boolean}
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
+        id: { type: integer }
+        user_id: { type: integer }
+        event_id: { type: integer }
+        first_name: { type: string }
+        last_name: { type: string }
+        nationality: { type: string }
+        travelling_from: { type: string }
+        visa_required: { type: boolean }
+        visa_place_of_birth: { type: [string, "null"] }
+        visa_passport_number: { type: [string, "null"] }
+        visa_passport_issue_date: { type: [string, "null"] }
+        visa_passport_expiration_date: { type: [string, "null"] }
+        visa_passport_issue_authority: { type: [string, "null"] }
+        visa_embassy: { type: [string, "null"] }
+        visa_street_and_house: { type: [string, "null"] }
+        visa_postal_code: { type: [string, "null"] }
+        visa_city: { type: [string, "null"] }
+        visa_country: { type: [string, "null"] }
+        body_id: { type: integer }
+        body_name: { type: string }
+        status: { type: string, enum: [pending, accepted, rejected] }
+        confirmed: { type: boolean }
+        attended: { type: boolean }
+        cancelled: { type: boolean }
+        aegee_experience: { type: string }
+        ideal_su: { type: string }
+        motivation: { type: string }
+        answers: { type: array, items: { $ref: "#/components/schemas/Answer" } }
+        meals: { type: string }
+        allergies: { type: [string, "null"] }
+        agreed_to_privacy_policy: { type: boolean }
+        agreed_to_su_terms: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
     ApplicantFields:
       description: The applicant's details from core, which most application responses add.
       type: object
       required: [gender, date_of_birth, notification_email]
       properties:
-        gender: {type: [string, 'null'], description: From the applicant's core profile.}
-        date_of_birth: {type: [string, 'null'], format: date, description: From the applicant's core profile.}
-        notification_email: {type: [string, 'null'], description: From the applicant's core profile.}
+        gender: { type: [string, "null"], description: From the applicant's core profile. }
+        date_of_birth:
+          { type: [string, "null"], format: date, description: From the applicant's core profile. }
+        notification_email:
+          { type: [string, "null"], description: From the applicant's core profile. }
     BoardComment:
       description: |
         The board's comment on the applicant. Left out of the answers the applicant gets about
         their own application (the ForApplicant variants), unless they may also list the
         applications of the Summer University or set board comments for the application's body.
-      type: [string, 'null']
+      type: [string, "null"]
     Application:
       description: An application as organizers, managers and boards get it.
       type: object
       allOf:
-        - $ref: '#/components/schemas/ApplicationFields'
+        - $ref: "#/components/schemas/ApplicationFields"
       required: [board_comment]
       properties:
-        board_comment: {$ref: '#/components/schemas/BoardComment'}
+        board_comment: { $ref: "#/components/schemas/BoardComment" }
       unevaluatedProperties: false
     ApplicationForApplicant:
       description: An application as its applicant gets it, without the board comment.
       type: object
       allOf:
-        - $ref: '#/components/schemas/ApplicationFields'
+        - $ref: "#/components/schemas/ApplicationFields"
       unevaluatedProperties: false
     ApplicationWithUser:
       description: An application with the applicant's gender, date of birth and notification email from core, as organizers, managers and boards get it.
       type: object
       allOf:
-        - $ref: '#/components/schemas/ApplicationFields'
-        - $ref: '#/components/schemas/ApplicantFields'
+        - $ref: "#/components/schemas/ApplicationFields"
+        - $ref: "#/components/schemas/ApplicantFields"
       required: [board_comment]
       properties:
-        board_comment: {$ref: '#/components/schemas/BoardComment'}
+        board_comment: { $ref: "#/components/schemas/BoardComment" }
       unevaluatedProperties: false
     ApplicationWithUserForApplicant:
       description: An application with the applicant's gender, date of birth and notification email from core, as its applicant gets it, without the board comment.
       type: object
       allOf:
-        - $ref: '#/components/schemas/ApplicationFields'
-        - $ref: '#/components/schemas/ApplicantFields'
+        - $ref: "#/components/schemas/ApplicationFields"
+        - $ref: "#/components/schemas/ApplicantFields"
       unevaluatedProperties: false
     ApplicationWithEvent:
-      description: 'An application with what a board needs of the Summer University it belongs to.'
+      description: "An application with what a board needs of the Summer University it belongs to."
       type: object
       allOf:
-        - $ref: '#/components/schemas/ApplicationFields'
+        - $ref: "#/components/schemas/ApplicationFields"
       required: [board_comment, event]
       properties:
-        board_comment: {$ref: '#/components/schemas/BoardComment'}
-        event: {$ref: '#/components/schemas/BoardviewEvent'}
+        board_comment: { $ref: "#/components/schemas/BoardComment" }
+        event: { $ref: "#/components/schemas/BoardviewEvent" }
       unevaluatedProperties: false
     ApplicationListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/Application'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/Application" } }
       additionalProperties: false
     ApplicationWithEventListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/ApplicationWithEvent'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/ApplicationWithEvent" } }
       additionalProperties: false
     ApplicationMessageResponse:
       type: object
       required: [success, message, data]
       properties:
-        success: {const: true}
-        message: {type: string}
+        success: { const: true }
+        message: { type: string }
         data:
           description: The applicant gets ApplicationForApplicant, unless they may see the board comment.
           anyOf:
-            - $ref: '#/components/schemas/Application'
-            - $ref: '#/components/schemas/ApplicationForApplicant'
+            - $ref: "#/components/schemas/Application"
+            - $ref: "#/components/schemas/ApplicationForApplicant"
       additionalProperties: false
     ApplicationWithUserMessageResponse:
       type: object
       required: [success, message, data]
       properties:
-        success: {const: true}
-        message: {type: string}
-        data: {$ref: '#/components/schemas/ApplicationWithUserForCaller'}
+        success: { const: true }
+        message: { type: string }
+        data: { $ref: "#/components/schemas/ApplicationWithUserForCaller" }
       additionalProperties: false
     ApplicationWithUserResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {$ref: '#/components/schemas/ApplicationWithUser'}
+        success: { const: true }
+        data: { $ref: "#/components/schemas/ApplicationWithUser" }
       additionalProperties: false
     ApplicationForCallerResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {$ref: '#/components/schemas/ApplicationWithUserForCaller'}
+        success: { const: true }
+        data: { $ref: "#/components/schemas/ApplicationWithUserForCaller" }
       additionalProperties: false
     ApplicationWithUserForCaller:
       description: The applicant gets ApplicationWithUserForApplicant, unless they may see the board comment; everyone else ApplicationWithUser.
       anyOf:
-        - $ref: '#/components/schemas/ApplicationWithUser'
-        - $ref: '#/components/schemas/ApplicationWithUserForApplicant'
+        - $ref: "#/components/schemas/ApplicationWithUser"
+        - $ref: "#/components/schemas/ApplicationWithUserForApplicant"
     ApplicationDetailsResponse:
       type: object
       required: [success, data, permissions]
       properties:
-        success: {const: true}
-        data: {$ref: '#/components/schemas/ApplicationWithUserForCaller'}
-        permissions: {$ref: '#/components/schemas/ApplicationPermissions'}
+        success: { const: true }
+        data: { $ref: "#/components/schemas/ApplicationWithUserForCaller" }
+        permissions: { $ref: "#/components/schemas/ApplicationPermissions" }
       additionalProperties: false
     FutureApplication:
       type: object
-      required: [service, application_id, application_status, event_id, event_name, event_type, event_starts]
+      required:
+        [
+          service,
+          application_id,
+          application_status,
+          event_id,
+          event_name,
+          event_type,
+          event_starts,
+        ]
       properties:
-        service: {const: summeruniversity}
-        application_id: {type: integer}
-        application_status: {type: string, enum: [pending, accepted]}
-        event_id: {type: integer}
-        event_name: {type: string}
-        event_type: {$ref: '#/components/schemas/EventType'}
-        event_starts: {type: string, format: date-time}
+        service: { const: summeruniversity }
+        application_id: { type: integer }
+        application_status: { type: string, enum: [pending, accepted] }
+        event_id: { type: integer }
+        event_name: { type: string }
+        event_type: { $ref: "#/components/schemas/EventType" }
+        event_starts: { type: string, format: date-time }
       additionalProperties: false
     FutureApplicationListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/FutureApplication'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/FutureApplication" } }
       additionalProperties: false
     StatsCount:
       type: object
       required: [type, value]
       properties:
-        type: {type: string}
-        value: {type: integer, minimum: 0}
+        type: { type: string }
+        value: { type: integer, minimum: 0 }
       additionalProperties: false
     StatusCount:
       type: object
       required: [type, value]
       properties:
-        type: {type: string, enum: [total_applications, total_members, confirmed]}
-        value: {type: integer, minimum: 0}
+        type: { type: string, enum: [total_applications, total_members, confirmed] }
+        value: { type: integer, minimum: 0 }
       additionalProperties: false
     StatsResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
+        success: { const: true }
         data:
           type: object
           required: [by_event, by_body, by_nationality, by_status]
           properties:
-            by_event: {type: array, description: Applications per Summer University (type is its name)., items: {$ref: '#/components/schemas/StatsCount'}}
-            by_body: {type: array, description: Applicants per body (type is the body name; an applicant counts once)., items: {$ref: '#/components/schemas/StatsCount'}}
-            by_nationality: {type: array, description: Applicants per nationality (an applicant counts once)., items: {$ref: '#/components/schemas/StatsCount'}}
-            by_status: {type: array, items: {$ref: '#/components/schemas/StatusCount'}}
+            by_event:
+              {
+                type: array,
+                description: Applications per Summer University (type is its name).,
+                items: { $ref: "#/components/schemas/StatsCount" },
+              }
+            by_body:
+              {
+                type: array,
+                description: Applicants per body (type is the body name; an applicant counts once).,
+                items: { $ref: "#/components/schemas/StatsCount" },
+              }
+            by_nationality:
+              {
+                type: array,
+                description: Applicants per nationality (an applicant counts once).,
+                items: { $ref: "#/components/schemas/StatsCount" },
+              }
+            by_status: { type: array, items: { $ref: "#/components/schemas/StatusCount" } }
           additionalProperties: false
       additionalProperties: false
     Season:
       type: object
-      required: [id, year, name, active, event_submission_deadline, application_period_starts, application_period_ends, created_at, updated_at]
+      required:
+        [
+          id,
+          year,
+          name,
+          active,
+          event_submission_deadline,
+          application_period_starts,
+          application_period_ends,
+          created_at,
+          updated_at,
+        ]
       properties:
-        id: {type: integer}
-        year: {type: integer}
-        name: {type: string}
-        active: {type: boolean}
-        event_submission_deadline: {type: [string, 'null'], format: date-time}
-        application_period_starts: {type: [string, 'null'], format: date-time}
-        application_period_ends: {type: [string, 'null'], format: date-time}
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
+        id: { type: integer }
+        year: { type: integer }
+        name: { type: string }
+        active: { type: boolean }
+        event_submission_deadline: { type: [string, "null"], format: date-time }
+        application_period_starts: { type: [string, "null"], format: date-time }
+        application_period_ends: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
       additionalProperties: false
     SeasonResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {$ref: '#/components/schemas/Season'}
+        success: { const: true }
+        data: { $ref: "#/components/schemas/Season" }
       additionalProperties: false
     SeasonMessageResponse:
       type: object
       required: [success, message, data]
       properties:
-        success: {const: true}
-        message: {type: string}
-        data: {$ref: '#/components/schemas/Season'}
+        success: { const: true }
+        message: { type: string }
+        data: { $ref: "#/components/schemas/Season" }
       additionalProperties: false
     SeasonListResponse:
       type: object
       required: [success, data]
       properties:
-        success: {const: true}
-        data: {type: array, items: {$ref: '#/components/schemas/Season'}}
+        success: { const: true }
+        data: { type: array, items: { $ref: "#/components/schemas/Season" } }
       additionalProperties: false
     EventInput:
       description: |
@@ -1628,135 +2117,145 @@ components:
         ignored unless the caller manages the type.
       type: object
       properties:
-        name: {type: string, maxLength: 255}
-        url: {type: [string, 'null'], maxLength: 255}
-        season: {type: [integer, string, 'null'], pattern: '^-?[0-9]+$', minimum: -2147483648, maximum: 2147483647}
-        description: {type: string}
-        email: {type: string, maxLength: 255}
-        video: {type: [string, 'null'], maxLength: 255}
-        website: {type: [string, 'null'], maxLength: 255}
-        budget: {type: [string, 'null'], maxLength: 255}
-        programme_suct: {type: string, maxLength: 255}
-        accommodation_type: {type: string, maxLength: 255}
-        starts: {$ref: '#/components/schemas/DateInput'}
-        ends: {$ref: '#/components/schemas/DateInput'}
-        fee: {$ref: '#/components/schemas/DecimalInput'}
-        optional_fee: {oneOf: [{$ref: '#/components/schemas/DecimalInput'}, {type: 'null'}]}
-        type: {type: string}
-        organizing_bodies: {type: array}
-        cooperation: {type: [array, 'null']}
-        organizers: {type: array}
-        questions: {type: [array, 'null'], items: {$ref: '#/components/schemas/QuestionInput'}}
-        social_media: {type: [array, 'null'], items: {$ref: '#/components/schemas/SocialMediumInput'}}
-        photos: {type: [array, 'null']}
-        learning_objectives: {type: [array, 'null']}
-        max_participants: {type: [integer, string, 'null'], pattern: '^[0-9]+$', minimum: 0, maximum: 2147483647}
-        university_support: {type: [boolean, 'null']}
-        theme: {type: string}
-        theme_implementation: {type: string}
-        trainers: {type: [string, 'null']}
-        pax_description: {type: [string, 'null']}
-        programme: {type: [string, 'null']}
-        activities_list: {type: [string, 'null']}
-        optional_programme: {type: [string, 'null']}
-        courses: {type: [string, 'null']}
-        special_equipment: {type: [string, 'null']}
-        cancellation_rules: {type: [string, 'null']}
-        additional_regulation: {type: [string, 'null']}
+        name: { type: string, maxLength: 255 }
+        url: { type: [string, "null"], maxLength: 255 }
+        season:
+          {
+            type: [integer, string, "null"],
+            pattern: "^-?[0-9]+$",
+            minimum: -2147483648,
+            maximum: 2147483647,
+          }
+        description: { type: string }
+        email: { type: string, maxLength: 255 }
+        video: { type: [string, "null"], maxLength: 255 }
+        website: { type: [string, "null"], maxLength: 255 }
+        budget: { type: [string, "null"], maxLength: 255 }
+        programme_suct: { type: string, maxLength: 255 }
+        accommodation_type: { type: string, maxLength: 255 }
+        starts: { $ref: "#/components/schemas/DateInput" }
+        ends: { $ref: "#/components/schemas/DateInput" }
+        fee: { $ref: "#/components/schemas/DecimalInput" }
+        optional_fee: { oneOf: [{ $ref: "#/components/schemas/DecimalInput" }, { type: "null" }] }
+        type: { type: string }
+        organizing_bodies: { type: array }
+        cooperation: { type: [array, "null"] }
+        organizers: { type: array }
+        questions: { type: [array, "null"], items: { $ref: "#/components/schemas/QuestionInput" } }
+        social_media:
+          { type: [array, "null"], items: { $ref: "#/components/schemas/SocialMediumInput" } }
+        photos: { type: [array, "null"] }
+        learning_objectives: { type: [array, "null"] }
+        max_participants:
+          { type: [integer, string, "null"], pattern: "^[0-9]+$", minimum: 0, maximum: 2147483647 }
+        university_support: { type: [boolean, "null"] }
+        theme: { type: string }
+        theme_implementation: { type: string }
+        trainers: { type: [string, "null"] }
+        pax_description: { type: [string, "null"] }
+        programme: { type: [string, "null"] }
+        activities_list: { type: [string, "null"] }
+        optional_programme: { type: [string, "null"] }
+        courses: { type: [string, "null"] }
+        special_equipment: { type: [string, "null"] }
+        cancellation_rules: { type: [string, "null"] }
+        additional_regulation: { type: [string, "null"] }
       additionalProperties: true
     ApplicationInput:
       description: The applicant's answers. Other fields (status, board_comment and so on) are ignored.
       type: object
       properties:
-        body_id: {type: [integer, string]}
-        nationality: {type: string, maxLength: 255}
-        travelling_from: {type: string, maxLength: 255}
-        visa_required: {type: boolean}
-        visa_place_of_birth: {type: [string, 'null'], maxLength: 255}
-        visa_passport_number: {type: [string, 'null'], maxLength: 255}
-        visa_passport_issue_date: {type: [string, 'null'], maxLength: 255}
-        visa_passport_expiration_date: {type: [string, 'null'], maxLength: 255}
-        visa_passport_issue_authority: {type: [string, 'null'], maxLength: 255}
-        visa_embassy: {type: [string, 'null'], maxLength: 255}
-        visa_street_and_house: {type: [string, 'null'], maxLength: 255}
-        visa_postal_code: {type: [string, 'null'], maxLength: 255}
-        visa_city: {type: [string, 'null'], maxLength: 255}
-        visa_country: {type: [string, 'null'], maxLength: 255}
-        aegee_experience: {type: string}
-        ideal_su: {type: string}
-        motivation: {type: string}
-        answers: {type: array, items: {type: string}}
-        meals: {type: string, maxLength: 255}
-        allergies: {type: [string, 'null']}
-        agreed_to_privacy_policy: {type: boolean}
-        agreed_to_su_terms: {type: boolean}
+        body_id: { type: [integer, string] }
+        nationality: { type: string, maxLength: 255 }
+        travelling_from: { type: string, maxLength: 255 }
+        visa_required: { type: boolean }
+        visa_place_of_birth: { type: [string, "null"], maxLength: 255 }
+        visa_passport_number: { type: [string, "null"], maxLength: 255 }
+        visa_passport_issue_date: { type: [string, "null"], maxLength: 255 }
+        visa_passport_expiration_date: { type: [string, "null"], maxLength: 255 }
+        visa_passport_issue_authority: { type: [string, "null"], maxLength: 255 }
+        visa_embassy: { type: [string, "null"], maxLength: 255 }
+        visa_street_and_house: { type: [string, "null"], maxLength: 255 }
+        visa_postal_code: { type: [string, "null"], maxLength: 255 }
+        visa_city: { type: [string, "null"], maxLength: 255 }
+        visa_country: { type: [string, "null"], maxLength: 255 }
+        aegee_experience: { type: string }
+        ideal_su: { type: string }
+        motivation: { type: string }
+        answers: { type: array, items: { type: string } }
+        meals: { type: string, maxLength: 255 }
+        allergies: { type: [string, "null"] }
+        agreed_to_privacy_policy: { type: boolean }
+        agreed_to_su_terms: { type: boolean }
       additionalProperties: true
     SeasonCreateInput:
       type: object
       properties:
-        year: {type: [integer, string], pattern: '^[0-9]+$', minimum: 2000, maximum: 2147483647}
-        name: {type: string, maxLength: 255}
-        event_submission_deadline: {$ref: '#/components/schemas/NullableDateInput'}
-        application_period_starts: {$ref: '#/components/schemas/NullableDateInput'}
-        application_period_ends: {$ref: '#/components/schemas/NullableDateInput'}
+        year: { type: [integer, string], pattern: "^[0-9]+$", minimum: 2000, maximum: 2147483647 }
+        name: { type: string, maxLength: 255 }
+        event_submission_deadline: { $ref: "#/components/schemas/NullableDateInput" }
+        application_period_starts: { $ref: "#/components/schemas/NullableDateInput" }
+        application_period_ends: { $ref: "#/components/schemas/NullableDateInput" }
       additionalProperties: true
     SeasonUpdateInput:
       description: The year and the active flag are ignored.
       type: object
       properties:
-        name: {type: string, maxLength: 255}
-        event_submission_deadline: {$ref: '#/components/schemas/NullableDateInput'}
-        application_period_starts: {$ref: '#/components/schemas/NullableDateInput'}
-        application_period_ends: {$ref: '#/components/schemas/NullableDateInput'}
+        name: { type: string, maxLength: 255 }
+        event_submission_deadline: { $ref: "#/components/schemas/NullableDateInput" }
+        application_period_starts: { $ref: "#/components/schemas/NullableDateInput" }
+        application_period_ends: { $ref: "#/components/schemas/NullableDateInput" }
       additionalProperties: true
     EventStatusInput:
       type: object
       required: [status]
       properties:
-        status: {$ref: '#/components/schemas/EventStatus'}
+        status: { $ref: "#/components/schemas/EventStatus" }
       additionalProperties: true
     EventPublishedInput:
       type: object
       required: [published]
       properties:
-        published: {$ref: '#/components/schemas/EventPublished'}
+        published: { $ref: "#/components/schemas/EventPublished" }
       additionalProperties: true
     ApplicationPeriodInput:
       type: object
       properties:
-        application_starts: {$ref: '#/components/schemas/DateInput', description: Defaults to now.}
-        application_ends: {$ref: '#/components/schemas/NullableDateInput'}
+        application_starts:
+          { $ref: "#/components/schemas/DateInput", description: Defaults to now. }
+        application_ends: { $ref: "#/components/schemas/NullableDateInput" }
       additionalProperties: true
     OpenCallInput:
       type: object
       required: [open_call]
       properties:
-        open_call: {type: boolean}
-        max_participants: {type: [integer, string, 'null'], pattern: '^[0-9]+$', minimum: 0, maximum: 2147483647}
+        open_call: { type: boolean }
+        max_participants:
+          { type: [integer, string, "null"], pattern: "^[0-9]+$", minimum: 0, maximum: 2147483647 }
       additionalProperties: true
     AttendedInput:
       type: object
       required: [attended]
       properties:
-        attended: {type: boolean}
+        attended: { type: boolean }
       additionalProperties: true
     CancelledInput:
       type: object
       required: [cancelled]
       properties:
-        cancelled: {type: boolean}
+        cancelled: { type: boolean }
       additionalProperties: true
     ConfirmedInput:
       type: object
       required: [confirmed]
       properties:
-        confirmed: {type: boolean}
+        confirmed: { type: boolean }
       additionalProperties: true
     ApplicationStatusInput:
       type: object
       required: [status]
       properties:
-        status: {type: string, enum: [pending, accepted, rejected]}
+        status: { type: string, enum: [pending, accepted, rejected] }
       additionalProperties: true
     DecimalInput:
       description: |
@@ -1767,7 +2266,7 @@ components:
       type: [number, string]
       pattern: '^[+-]?([0-9]+|[0-9]*\.[0-9]+)([eE][+-]?[0-9]+)?$'
     DateInput:
-      description: 'A day (2027-07-01), an ISO 8601 timestamp (2027-07-01T10:30:00.000Z, with or without seconds, decimals and an offset such as +02:00 or +0200, as the events service takes them), or whole milliseconds since 1970-01-01T00:00:00.000Z, within the years 0001-9999.'
+      description: "A day (2027-07-01), an ISO 8601 timestamp (2027-07-01T10:30:00.000Z, with or without seconds, decimals and an offset such as +02:00 or +0200, as the events service takes them), or whole milliseconds since 1970-01-01T00:00:00.000Z, within the years 0001-9999."
       anyOf:
         - type: string
           pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$'
@@ -1776,11 +2275,11 @@ components:
           maximum: 253402300799999
     NullableDateInput:
       anyOf:
-        - $ref: '#/components/schemas/DateInput'
-        - type: 'null'
+        - $ref: "#/components/schemas/DateInput"
+        - type: "null"
     BoardCommentInput:
       type: object
       required: [board_comment]
       properties:
-        board_comment: {type: [string, 'null']}
+        board_comment: { type: [string, "null"] }
       additionalProperties: true

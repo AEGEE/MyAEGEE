@@ -14,13 +14,13 @@ The runtime is already Docker. The VM layer mostly exists to paper over “works
 
 ## Options
 
-| Option | Upside | Downside |
-| --- | --- | --- |
-| Keep Vagrant as the blessed path | Matches old docs | Heavy; Windows pain; dual maintenance |
-| Document WSL-only scripts | Closer to Linux guest | Still not “just Docker”; another OS to learn |
-| Devcontainers in VS Code/Cursor only | Nice for some editors | Excludes people not using that editor |
-| **Docker Compose on the host (Docker Desktop / Engine)** | Same on Win/macOS/Linux | Must fix Traefik/modern Engine quirks |
-| “Run Node processes only, mock the rest” | Fastest for pure API work | Diverges from real wiring; easy to miss integration bugs |
+| Option                                                   | Upside                    | Downside                                                 |
+| -------------------------------------------------------- | ------------------------- | -------------------------------------------------------- |
+| Keep Vagrant as the blessed path                         | Matches old docs          | Heavy; Windows pain; dual maintenance                    |
+| Document WSL-only scripts                                | Closer to Linux guest     | Still not “just Docker”; another OS to learn             |
+| Devcontainers in VS Code/Cursor only                     | Nice for some editors     | Excludes people not using that editor                    |
+| **Docker Compose on the host (Docker Desktop / Engine)** | Same on Win/macOS/Linux   | Must fix Traefik/modern Engine quirks                    |
+| “Run Node processes only, mock the rest”                 | Fastest for pure API work | Diverges from real wiring; easy to miss integration bugs |
 
 ## What I propose
 
@@ -44,10 +44,12 @@ I propose **Docker Compose as the supported local path.** Root compose entrypoin
 **Accepted with change:** **hybrid** local path (Compose for deps/edge + apps on the host when useful). **No Vagrant** as the default. Edge proxy **Caddy**.
 
 Deciding factors ([#2309](https://github.com/AEGEE/MyAEGEE/pull/2309)):
+
 - WikiRik: Compose-on-host is a good compromise and can grow into devcontainers; not Compose-only as the only story; agree to drop Vagrant default and move edge with ADR-0003.
 - linuxbandit: host processes historically made support harder, but AI softens that; “Node only / mock the rest” is too weak for real integration.
 
 Consequences of this decision:
+
 - Docs teach Compose + optional host apps, not `vagrant up`.
 - Contributors get a fast edit loop without giving up real Postgres/Caddy wiring.
 - Traefik leave / Caddy cutover pairs with ADR-0003.

@@ -420,7 +420,7 @@ jobs:
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
+    parallelism: 1 # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
     resource_class: large
     steps:
       - checkout
@@ -681,7 +681,7 @@ jobs:
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
+    parallelism: 1 # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
     resource_class: large
     steps:
       - checkout
@@ -1469,7 +1469,7 @@ jobs:
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
+    parallelism: 1 # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
     resource_class: large
     steps:
       - checkout
@@ -1992,7 +1992,7 @@ jobs:
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
-    parallelism: 1  # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
+    parallelism: 1 # the suite takes seconds; unsharded (docs/testing/backend-openapi.md)
     resource_class: large
     steps:
       - checkout
@@ -2471,7 +2471,17 @@ workflows:
       - node-image-platforms:
           matrix:
             parameters:
-              app: [core, discounts, events, network, statutory, summeruniversity, frontend, frontend-devserver]
+              app:
+                [
+                  core,
+                  discounts,
+                  events,
+                  network,
+                  statutory,
+                  summeruniversity,
+                  frontend,
+                  frontend-devserver,
+                ]
           filters:
             branches:
               ignore: stable

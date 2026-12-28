@@ -1,153 +1,157 @@
-const { startServer, stopServer } = require('../../lib/server');
-const { request } = require('../scripts/helpers');
-const mock = require('../scripts/mock-core-registry');
-const generator = require('../scripts/generator');
-const callers = require('../scripts/callers');
+const { startServer, stopServer } = require("../../lib/server");
+const { request } = require("../scripts/helpers");
+const mock = require("../scripts/mock-core-registry");
+const generator = require("../scripts/generator");
+const callers = require("../scripts/callers");
 
-describe('Applications confirmation', () => {
-    beforeAll(async () => {
-        await startServer();
+describe("Applications confirmation", () => {
+  beforeAll(async () => {
+    await startServer();
+  });
+
+  afterAll(async () => {
+    await stopServer();
+  });
+
+  beforeEach(async () => {
+    mock.mockAll();
+  });
+
+  afterEach(async () => {
+    await generator.clearAll();
+    mock.cleanAll();
+  });
+
+  const putConfirmed = (event, application, confirmed) =>
+    request({
+      path: "/single/" + event.id + "/applications/" + application.id + "/confirmed",
+      headers: { "X-Auth-Token": "foobar" },
+      method: "PUT",
+      body: { confirmed },
     });
 
-    afterAll(async () => {
-        await stopServer();
+  test("should succeed for an organizer without permissions", async () => {
+    callers.asMember();
+    const event = await generator.createEvent({ organizers: [callers.organizer(callers.member)] });
+    const application = await generator.createApplication(event);
+
+    const res = await putConfirmed(event, application, true);
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.data.confirmed).toEqual(true);
+  });
+
+  test("should return 403 for a manager of another event type", async () => {
+    callers.asMember(["global:manage_event:nwm"]);
+    const event = await generator.createEvent({ type: "training" });
+    const application = await generator.createApplication(event);
+
+    const res = await putConfirmed(event, application, true);
+
+    expect(res.statusCode).toEqual(403);
+  });
+
+  test("should confirm an application that is not accepted", async () => {
+    const event = await generator.createEvent();
+    const application = await generator.createApplication(event, { status: "rejected" });
+
+    const res = await putConfirmed(event, application, true);
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.data.confirmed).toEqual(true);
+    expect(res.body.data.status).toEqual("rejected");
+  });
+
+  test("should succeed when the permissions are okay", async () => {
+    const event = await generator.createEvent();
+    const application = await generator.createApplication(event);
+
+    const res = await request({
+      path: "/single/" + event.id + "/applications/" + application.id + "/confirmed",
+      method: "PUT",
+      headers: { "X-Auth-Token": "blablabla" },
+      body: { confirmed: true },
     });
 
-    beforeEach(async () => {
-        mock.mockAll();
+    expect(res.statusCode).toEqual(200);
+    expect(res.body.success).toEqual(true);
+    expect(res.body).not.toHaveProperty("errors");
+    expect(res.body).toHaveProperty("data");
+    expect(res.body.data.id).toEqual(application.id);
+    expect(res.body.data.confirmed).toEqual(true);
+  });
+
+  test("should return 403 when user does not have permissions", async () => {
+    mock.mockAll({ mainPermissions: { noPermissions: true } });
+
+    const event = await generator.createEvent({
+      organizers: [{ user_id: 1337, first_name: "test", last_name: "test" }],
+    });
+    const application = await generator.createApplication(event);
+
+    const res = await request({
+      path: "/single/" + event.id + "/applications/" + application.id + "/confirmed",
+      method: "PUT",
+      headers: { "X-Auth-Token": "blablabla" },
+      body: { confirmed: true },
     });
 
-    afterEach(async () => {
-        await generator.clearAll();
-        mock.cleanAll();
+    expect(res.statusCode).toEqual(403);
+    expect(res.body.success).toEqual(false);
+    expect(res.body).not.toHaveProperty("data");
+    expect(res.body).toHaveProperty("message");
+  });
+
+  test("should return 404 if the application is not found", async () => {
+    const event = await generator.createEvent({ applications: [] });
+
+    const res = await request({
+      path: "/single/" + event.id + "/applications/333/confirmed",
+      method: "PUT",
+      headers: { "X-Auth-Token": "blablabla" },
+      body: { confirmed: true },
     });
 
-    const putConfirmed = (event, application, confirmed) => request({
-        path: '/single/' + event.id + '/applications/' + application.id + '/confirmed',
-        headers: { 'X-Auth-Token': 'foobar' },
-        method: 'PUT',
-        body: { confirmed }
+    expect(res.statusCode).toEqual(404);
+    expect(res.body.success).toEqual(false);
+    expect(res.body).toHaveProperty("message");
+    expect(res.body).not.toHaveProperty("data");
+  });
+
+  test("should return 422 if confirmed is invalid", async () => {
+    const event = await generator.createEvent();
+    const application = await generator.createApplication(event);
+
+    const res = await request({
+      path: "/single/" + event.id + "/applications/" + application.id + "/confirmed",
+      method: "PUT",
+      headers: { "X-Auth-Token": "blablabla" },
+      body: { confirmed: "lalala" },
     });
 
-    test('should succeed for an organizer without permissions', async () => {
-        callers.asMember();
-        const event = await generator.createEvent({ organizers: [callers.organizer(callers.member)] });
-        const application = await generator.createApplication(event);
+    expect(res.statusCode).toEqual(422);
+    expect(res.body.success).toEqual(false);
+    expect(res.body).toHaveProperty("errors");
+    expect(res.body).not.toHaveProperty("data");
+  });
 
-        const res = await putConfirmed(event, application, true);
-
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.data.confirmed).toEqual(true);
+  test("should return 422 on unsetting confirmed if attended is true", async () => {
+    const event = await generator.createEvent();
+    const application = await generator.createApplication(event, {
+      confirmed: true,
+      attended: true,
     });
 
-    test('should return 403 for a manager of another event type', async () => {
-        callers.asMember(['global:manage_event:nwm']);
-        const event = await generator.createEvent({ type: 'training' });
-        const application = await generator.createApplication(event);
-
-        const res = await putConfirmed(event, application, true);
-
-        expect(res.statusCode).toEqual(403);
+    const res = await request({
+      path: "/single/" + event.id + "/applications/" + application.id + "/confirmed",
+      method: "PUT",
+      headers: { "X-Auth-Token": "blablabla" },
+      body: { confirmed: false },
     });
 
-    test('should confirm an application that is not accepted', async () => {
-        const event = await generator.createEvent();
-        const application = await generator.createApplication(event, { status: 'rejected' });
-
-        const res = await putConfirmed(event, application, true);
-
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.data.confirmed).toEqual(true);
-        expect(res.body.data.status).toEqual('rejected');
-    });
-
-    test('should succeed when the permissions are okay', async () => {
-        const event = await generator.createEvent();
-        const application = await generator.createApplication(event);
-
-        const res = await request({
-            path: '/single/' + event.id + '/applications/' + application.id + '/confirmed',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: true }
-        });
-
-        expect(res.statusCode).toEqual(200);
-        expect(res.body.success).toEqual(true);
-        expect(res.body).not.toHaveProperty('errors');
-        expect(res.body).toHaveProperty('data');
-        expect(res.body.data.id).toEqual(application.id);
-        expect(res.body.data.confirmed).toEqual(true);
-    });
-
-    test('should return 403 when user does not have permissions', async () => {
-        mock.mockAll({ mainPermissions: { noPermissions: true } });
-
-        const event = await generator.createEvent({
-            organizers: [{ user_id: 1337, first_name: 'test', last_name: 'test' }]
-        });
-        const application = await generator.createApplication(event);
-
-        const res = await request({
-            path: '/single/' + event.id + '/applications/' + application.id + '/confirmed',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: true }
-        });
-
-        expect(res.statusCode).toEqual(403);
-        expect(res.body.success).toEqual(false);
-        expect(res.body).not.toHaveProperty('data');
-        expect(res.body).toHaveProperty('message');
-    });
-
-    test('should return 404 if the application is not found', async () => {
-        const event = await generator.createEvent({ applications: [] });
-
-        const res = await request({
-            path: '/single/' + event.id + '/applications/333/confirmed',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: true }
-        });
-
-        expect(res.statusCode).toEqual(404);
-        expect(res.body.success).toEqual(false);
-        expect(res.body).toHaveProperty('message');
-        expect(res.body).not.toHaveProperty('data');
-    });
-
-    test('should return 422 if confirmed is invalid', async () => {
-        const event = await generator.createEvent();
-        const application = await generator.createApplication(event);
-
-        const res = await request({
-            path: '/single/' + event.id + '/applications/' + application.id + '/confirmed',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: 'lalala' }
-        });
-
-        expect(res.statusCode).toEqual(422);
-        expect(res.body.success).toEqual(false);
-        expect(res.body).toHaveProperty('errors');
-        expect(res.body).not.toHaveProperty('data');
-    });
-
-    test('should return 422 on unsetting confirmed if attended is true', async () => {
-        const event = await generator.createEvent();
-        const application = await generator.createApplication(event, { confirmed: true, attended: true });
-
-        const res = await request({
-            path: '/single/' + event.id + '/applications/' + application.id + '/confirmed',
-            method: 'PUT',
-            headers: { 'X-Auth-Token': 'blablabla' },
-            body: { confirmed: false }
-        });
-
-        expect(res.statusCode).toEqual(422);
-        expect(res.body.success).toEqual(false);
-        expect(res.body).toHaveProperty('errors');
-        expect(res.body).not.toHaveProperty('data');
-    });
+    expect(res.statusCode).toEqual(422);
+    expect(res.body.success).toEqual(false);
+    expect(res.body).toHaveProperty("errors");
+    expect(res.body).not.toHaveProperty("data");
+  });
 });

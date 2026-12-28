@@ -1,29 +1,30 @@
-const { authenticate, close } = require('../lib/sequelize');
-const logger = require('../lib/logger');
+const { authenticate, close } = require("../lib/sequelize");
+const logger = require("../lib/logger");
 const {
-    User,
-    Body,
-    Circle,
-    Permission,
-    CircleMembership,
-    CirclePermission,
-    BodyMembership,
-    Campaign,
-    Payment,
-    MailChange,
-    JoinRequest,
-    AccessToken,
-    RefreshToken,
-    MailConfirmation
-} = require('../models');
+  User,
+  Body,
+  Circle,
+  Permission,
+  CircleMembership,
+  CirclePermission,
+  BodyMembership,
+  Campaign,
+  Payment,
+  MailChange,
+  JoinRequest,
+  AccessToken,
+  RefreshToken,
+  MailConfirmation,
+} = require("../models");
 
-if (process.env.NODE_ENV === 'production') {
-    logger.error('Not clearing db in production.');
-    process.exit(0);
+if (process.env.NODE_ENV === "production") {
+  logger.error("Not clearing db in production.");
+  process.exit(0);
 }
 
-authenticate().then(async () => {
-    logger.info('[clear         ]: DB connected');
+authenticate()
+  .then(async () => {
+    logger.info("[clear         ]: DB connected");
 
     await MailChange.destroy({ where: {}, truncate: { cascade: true } });
     await Payment.destroy({ where: {}, truncate: { cascade: true } });
@@ -41,7 +42,8 @@ authenticate().then(async () => {
     await Campaign.destroy({ where: {}, truncate: { cascade: true } });
 
     await close();
-}).catch((err) => {
+  })
+  .catch((err) => {
     logger.error(`[clear         ]: DB clearing error: ${err}`);
     process.exit(1);
-});
+  });

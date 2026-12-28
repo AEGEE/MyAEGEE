@@ -19,7 +19,7 @@ on:
     # The branches below must be a subset of the branches above
     branches: [stable]
   schedule:
-    - cron: '24 5 * * 5'
+    - cron: "24 5 * * 5"
 
 jobs:
   analyze:
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ['javascript']
+        language: ["javascript"]
         # CodeQL supports [ 'cpp', 'csharp', 'go', 'java', 'javascript', 'python' ]
         # Learn more...
         # https://docs.github.com/en/github/finding-security-vulnerabilities-and-errors-in-your-code/configuring-code-scanning#overriding-automatic-language-detection
