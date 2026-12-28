@@ -3,7 +3,12 @@
 # TODO: are all commands idempotent??? (do i want them to be?)
 
 include .env
-export $(shell sed 's/=.*//' .env)
+export $(shell sed 's/=.*//' .env 2>/dev/null)
+
+# Make runs this when .env is missing, and then starts again with the new file.
+# It must never overwrite your settings, also not with `make -B`.
+.env:
+	@[ -e .env ] || { echo '[MyAEGEE] Creating .env from .env.example' >&2; cp .env.example .env; }
 
 .PHONY: default init build start bootstrap refresh live_refresh list debug config monitor stop down restart hard_restart \
         nuke_dev clean_docker_dangling_images clean_docker_images clean prune rebuild_frontend rebuild_core \

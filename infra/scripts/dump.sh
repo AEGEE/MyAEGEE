@@ -52,8 +52,9 @@ cd "${backup_dir}"
 
 error=0
 
-#shellcheck disable=SC2046
-export $(grep -v '^#' ${MAIN_DIR}/.env | xargs -d '\n')
+# shellcheck source=infra/scripts/load-env.sh
+. "${SCRIPT_DIR}/load-env.sh"
+load_env "${MAIN_DIR}/.env"
 
 ## BACKING UP
 

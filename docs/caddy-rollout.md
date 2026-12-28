@@ -15,6 +15,8 @@ Both `/api/<service>` and `/api/<service>/...` have to reach the service, becaus
 
 The Docker network is now called `myaegee`, and Compose creates it. Before, `helper.sh` used a network `OMS` that was made by hand; Compose 2.x refuses to take that one over. The next `up` moves the containers to the new network and keeps the databases. Afterwards you can remove the old one with `docker network rm OMS`.
 
+Caddy now only listens on `127.0.0.1`. Other devices, such as your phone, can't open the local stack any more.
+
 The portal, the password manager and the survey tool are gone. If you have used them:
 
 - Delete `infra/gateways/docker/portal/`, which git may leave behind. If you ran the password manager, also move or delete `pass-manager/docker/bw-data/`: git no longer ignores it, so don't commit it.

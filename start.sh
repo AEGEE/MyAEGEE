@@ -16,6 +16,12 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 
+# The published images have no frontend dev server.
+if $fast && $notraefik; then
+  echo '[Start script] ##### use --fast or --no-traefik, not both'
+  exit 1
+fi
+
 check_etc_hosts () {
   # shellcheck disable=SC2143
   if grep -qF "my.${2}" /etc/hosts ; then
@@ -64,15 +70,17 @@ set_env_var () {
 
 # --reset: remove the containers and volumes (databases, uploads) of the Docker
 # stack on this machine. The source code, secrets/ and .init stay.
+# Ask before anything changes, also .env.
+if $reset && [ -t 0 ]; then
+  read -r -p '[Start script] ##### --reset deletes the containers and volumes (databases, uploads) of the Docker stack. Continue? [y/N] ' answer
+  case "${answer}" in
+    [yY]*) ;;
+    *) echo '[Start script] ##### not resetting'; exit 1 ;;
+  esac
+fi
+
 reset_host_stack () {
   if $reset; then
-    if [ -t 0 ]; then
-      read -r -p '[Start script] ##### --reset deletes the containers and volumes (databases, uploads) of the Docker stack. Continue? [y/N] ' answer
-      case "${answer}" in
-        [yY]*) ;;
-        *) echo '[Start script] ##### not resetting'; exit 1 ;;
-      esac
-    fi
     echo '[Start script] ##### --reset: removing the Docker stack and its volumes'
     "${DIR}"/helper.sh --nuke || { echo '[Start script] ##### --reset failed, not starting'; exit 1; }
   fi
@@ -81,6 +89,7 @@ reset_host_stack () {
 if ( $notraefik ); then
   # Everything runs on the host; the frontend dev server replaces Caddy.
   set_env_var MYAEGEE_GATEWAY devserver
+  set_env_var MYAEGEE_ENV development
   reset_host_stack
   make bootstrap || exit 1
   echo "[Start script] ##### MyAEGEE is starting on http://localhost:${FRONTEND_PORT:-8083} (the first start installs the frontend's dependencies, follow it with: ./helper.sh --monitor frontend)"
@@ -88,8 +97,11 @@ else
   check_etc_hosts "127.0.0.1" "localhost"
   set_env_var BASE_URL localhost
   set_env_var MYAEGEE_GATEWAY caddy
-  if ( $fast ); then
-    edit_env 's/development/production/'
+  # Always set it, so that a start without --fast leaves production mode again.
+  if $fast; then
+    set_env_var MYAEGEE_ENV production
+  else
+    set_env_var MYAEGEE_ENV development
   fi
   reset_host_stack
   make bootstrap || exit 1

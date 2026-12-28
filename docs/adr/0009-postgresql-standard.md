@@ -4,7 +4,7 @@
 - Date: 2026-11-18
 - Proposed by: me (for team review)
 - Accepted: 2026-12-02
-- Amended: 2026-12-06, pin the exact patch; YOURLS removed; "TypeORM" corrected to Drizzle; 2026-12-28, pass-manager removed.
+- Amended: 2026-12-06, pin the exact patch; YOURLS removed; "TypeORM" corrected to Drizzle; 2026-12-28, pass-manager removed; the versions in use corrected.
 
 ## Context
 
@@ -25,7 +25,7 @@ For a volunteer org, **one relational database product** (with a current major) 
 ## What I propose
 
 1. **PostgreSQL is the only RDBMS** for first-party apps and for infra we actively maintain.
-2. Standardize service images on **Postgres 18** (currently `postgres:18.7`, same as CI) as stacks are touched. The same major across apps.
+2. Standardize service images on **Postgres 18** as stacks are touched. CI already uses `18.7`; the compose files of the services still use `postgres:10.21`. The same major across apps.
 3. Migrate **pass-manager** to Postgres (Vaultwarden supports it).
 4. **url-shortener / YOURLS**: keep as a **temporary exception**, and keep it **out of the default Compose stack** until we replace it or find a Postgres-friendly shortener.
 5. I propose we do not add new MySQL/MariaDB services under `infra/`.
@@ -39,7 +39,7 @@ For a volunteer org, **one relational database product** (with a current major) 
 
 ## Consequences / tradeoffs
 
-- Image major bumps need smoke tests. Postgres 18 images keep data under `/var/lib/postgresql`, so compose volumes mount there. Existing local volumes from older majors must be recreated (`docker compose down -v`).
+- Image major bumps need smoke tests. Postgres 18 images keep data under `/var/lib/postgresql`, so the compose volumes have to mount there after the bump. Existing local volumes from older majors must be recreated (`docker compose down -v`).
 - The YOURLS url-shortener stack was removed from the repository.
 - Short-term infra PR churn.
 
@@ -61,7 +61,7 @@ Consequences of this decision:
 
 ## Related sources
 
-- Per-service Postgres compose services (`postgres:18.7`)
+- Per-service Postgres compose services (`apps/*/docker/docker-compose.yml`)
 - ADR-0008
 
 ## Open questions for the team

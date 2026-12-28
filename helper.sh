@@ -83,6 +83,7 @@ compose_wrapper ()
     services=( ${service_string//:/ } )
     # shellcheck disable=SC2207
     command=( $(compose_binary) --project-directory "${DIR}" -f "${DIR}/infra/compose/base.yml" )
+    # Messages go to stderr: the output of `config` is saved as YAML.
     for s in "${services[@]}"; do
         # Without Caddy there is nothing for the gateways to do.
         if [[ "${MYAEGEE_GATEWAY}" == "devserver" && "${s}" == "gateways" ]]; then
@@ -103,7 +104,7 @@ compose_wrapper ()
               fi
             fi
         else
-            echo -e "[MyAEGEE] WARNING: No docker file found for ${s} (full path ${compose_file})"
+            echo -e "[MyAEGEE] WARNING: No docker file found for ${s} (full path ${compose_file})" >&2
         fi
     done
     # The frontend dev server mounts a volume on apps/frontend/node_modules. Create
@@ -113,7 +114,7 @@ compose_wrapper ()
     fi
     command+=( "${@}" )
     if ( $verbose ); then
-        echo -e "\n[MyAEGEE] Full command:\n${command[*]}\n"
+        echo -e "\n[MyAEGEE] Full command:\n${command[*]}\n" >&2
     fi
     "${command[@]}"
     return $?

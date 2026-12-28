@@ -22,11 +22,18 @@ A short perspective: the educational value of this project. Head to [roadmap.sh]
 
 # Installation
 
+Get the code first, then choose one of the three ways below:
+
+```bash
+git clone https://github.com/AEGEE/MyAEGEE.git
+cd MyAEGEE
+```
+
 ## Docker-only stack with Caddy
 
 The root `compose.yaml` starts published application images behind Caddy. Copy `.env.example` to `.env`, then run `docker compose up -d` and open <http://my.localhost>. The application images come from the registry; use the development workflow below for local source changes. See [Caddy notes](docs/caddy-rollout.md), also when you update an older checkout. Compose interpolates dollar signs in `.env` values: escape literal dollar signs as `$$` for this direct Compose workflow.
 
-Portainer, pgAdmin and the API docs are not started by default, because Portainer controls Docker and Caddy listens on every network interface. Add them only on a network you trust:
+Portainer, pgAdmin and the API docs are not started by default, because MyAEGEE runs without them and Portainer can control everything in Docker. Caddy only listens on your own computer (`127.0.0.1`), so others on your network can't open them. To add them:
 
 ```bash
 docker compose -f compose.yaml -f infra/compose/stacks/compose.dev-tools.yml up -d
@@ -42,8 +49,6 @@ The launcher treats `.env` values literally, including dollar signs; variables
 already set in PowerShell take precedence.
 
 ```powershell
-git clone https://github.com/AEGEE/MyAEGEE.git
-cd MyAEGEE
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\windows-dev.ps1
 ```
 
@@ -130,8 +135,13 @@ installs its dependencies. Use `./helper.sh --monitor frontend` for logs and
 `make start`, `make stop`, or `make rebuild_core` for the development stack.
 File polling is enabled by default for Docker Desktop; set `FRONTEND_POLLING=false` in `.env` to use native file events.
 
-`./start.sh` starts the Caddy stack on the host. `*.localhost` names resolve
-without hosts-file edits on current systems.
+`./start.sh` starts the stack behind Caddy instead, at <http://my.localhost>. The first
+time it asks for your password, to add the local names to `/etc/hosts`. On macOS with Docker Desktop 4.88 or older, turn on
+"Allow privileged port mapping" in the settings, because Caddy uses port 80.
+
+- `--no-traefik`: starts the frontend dev server with hot reload instead of Caddy, see above.
+- `--fast`: uses the published images instead of building them. This is production mode, which doesn't create the [example users](#default-credentials). The next `./start.sh` without `--fast` goes back to development mode. You can't combine it with `--no-traefik`.
+- `--reset`: asks for confirmation, then deletes the containers and volumes (databases, uploads) of the Docker stack before starting. Your code, `.env` and `secrets/` stay.
 
 ## Configuration file
 
@@ -139,7 +149,7 @@ Everything related to the behaviour of the app is defined in the top-most `.env`
 
 `ENABLED_SERVICES`: telling which parts of the system are enabled
 
-`MYAEGEE_ENV`: telling in which mode the system is run
+`MYAEGEE_ENV`: telling in which mode the system is run. `./start.sh` sets it to `development`, or to `production` with `--fast`
 
 `SUBDOMAIN_*`: telling how to access a specific service
 
@@ -180,7 +190,7 @@ You can customise these subdomains by editing the `.env` file.
 | Command           | What                                                          |
 | ----------------- | ------------------------------------------------------------- |
 | make bootstrap    | (`init`, `build`, `start`) in this order                      |
-| make init         | Initialise secrets and `.env`                                 |
+| make init         | The first time: create `.env` and the missing secrets         |
 | make build        | Build the containers registered in the `.env` file            |
 | make start        | Run the containers registered in the `.env` file              |
 | make monitor      | Follow logs                                                   |
@@ -259,7 +269,7 @@ From the [core readme](./apps/core/README.md): there are test users. All users h
 
 You can use `5ecr3t` for a password reset token (for a member with email `password-reset@example.com`) and `5ecr3t` for a mail confirmation (for a member with email `not-confirmed@example.com`).
 
-**NOTICE** if you use the `--fast` mode of `start.sh`, then core does NOT provision in production mode, so you will be fast in bootstrapping but without users to play with. This should not be an issue for you if you are interested in only the infrastructure work; if you however need a user, you can register yourself.
+**NOTICE** `./start.sh --fast` runs in production mode, which doesn't create these users.
 
 ## How to reset the database and recreate
 
