@@ -4,9 +4,6 @@
     "source.fixAll.oxc": "always"
   },
   "editor.defaultFormatter": "oxc.oxc-vscode",
-  "oxc.disableNestedConfig": true,
-  "oxc.fmt.configPath": ".oxfmtrc.json",
-  "oxc.fmt.disableNestedConfig": true,
   "[javascript]": {
     "editor.defaultFormatter": "oxc.oxc-vscode"
   },

@@ -1,34 +1,38 @@
 const path = require("node:path");
 
-const quote = (files) => files.map((file) => JSON.stringify(file)).join(" ");
+const E2E = "tests/e2e";
+const FRONTEND = "apps/frontend";
 
-const chunk = (files, size = 40) => {
-  const groups = [];
+// One command per 40 files, so that the command line does not get too long.
+const run = (command, files, size = 40) => {
+  const commands = [];
   for (let i = 0; i < files.length; i += size) {
-    groups.push(files.slice(i, i + size));
+    const group = files.slice(i, i + size).map((file) => JSON.stringify(file));
+    commands.push(`${command} ${group.join(" ")}`);
   }
-  return groups;
+  return commands;
 };
 
-const ox = (files) =>
-  chunk(files).flatMap((group) => [`oxfmt ${quote(group)}`, `oxlint ${quote(group)}`]);
+// Every staged file goes to oxfmt, which skips what it does not support or what .oxfmtrc.json
+// ignores. The linters only report: some of their fixes change what the code does. The commands
+// run one after the other, so that a linter reads what oxfmt wrote.
+const commandsFor = (staged) => {
+  const files = staged.map((file) => path.relative(__dirname, file).replaceAll("\\", "/"));
+  const code = files.filter((file) => /\.[cm]?[jt]s$/.test(file));
+  const inside = (folder) => (file) => file.startsWith(`${folder}/`);
 
-module.exports = {
-  "apps/{core,discounts,events,network,statutory,summeruniversity}/**/*.{js,cjs}": ox,
-  "libs/backend-test-utils/**/*.js": ox,
-  "scripts/**/*.cjs": ox,
-  "apps/mailer/contract/**/*.{js,cjs}": ox,
-  "lint-staged.config.cjs": ox,
-  "apps/frontend/**/*.{js,vue}": (files) =>
-    chunk(files).map(
-      (group) => `pnpm --dir apps/frontend exec eslint --ext .js,.vue ${quote(group)}`,
-    ),
-  "tests/e2e/**/*.{js,ts}": (files) => {
-    const e2eRoot = path.join(process.cwd(), "tests", "e2e");
-    const rel = files.map((file) => path.relative(e2eRoot, file));
-    return chunk(rel).map(
-      (group) =>
-        `pnpm --dir tests/e2e exec eslint --rulesdir lint/rules --ext .ts,.js ${quote(group)}`,
-    );
-  },
+  const e2e = code.filter(inside(E2E)).map((file) => path.posix.relative(E2E, file));
+  const frontend = files
+    .filter((file) => inside(FRONTEND)(file) && /\.(js|vue)$/.test(file))
+    .map((file) => path.posix.relative(FRONTEND, file));
+  const backend = code.filter((file) => !inside(E2E)(file) && !inside(FRONTEND)(file));
+
+  return [
+    ...run("oxfmt --no-error-on-unmatched-pattern", files),
+    ...run("oxlint --no-error-on-unmatched-pattern", backend),
+    ...run(`pnpm --dir ${E2E} exec oxlint --type-aware --no-error-on-unmatched-pattern`, e2e),
+    ...run(`pnpm --dir ${FRONTEND} exec eslint --ext .js,.vue`, frontend),
+  ];
 };
+
+module.exports = commandsFor;
