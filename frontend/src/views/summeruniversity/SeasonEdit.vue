@@ -21,7 +21,7 @@
 
         <div class="content">
           <p>These dates open and close everything by themselves. You can change them at any time, for example to give late organisers more time.
-            Without a first submission start only SUCT can submit Summer Universities. Any other date you leave empty holds nothing back.</p>
+            Without a first submission start only SUCT can submit Summer Universities. Applications need both a start and an end. Any other date you leave empty holds nothing back.</p>
         </div>
 
         <fieldset v-for="period in periods" v-bind:key="period.title" class="field">
@@ -82,7 +82,7 @@ const PERIODS = [
   {
     title: 'Applications',
     help: 'For all the fully published Summer Universities, except those SUCT gave an application period of their own.',
-    orders: ['applicationPeriodOrder', 'applicationAfterPublication'],
+    orders: ['applicationPeriodComplete', 'applicationPeriodOrder', 'applicationAfterPublication'],
     fields: { application_period_starts: 'Application period starts', application_period_ends: 'Application period ends' }
   }
 ]

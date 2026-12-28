@@ -72,8 +72,8 @@ describe('Season schedule', () => {
             ['no period at all', { ...NO_PERIOD, published: 'full' }, null, null, null, 'closed'],
             ['a period that has not started', { application_starts: future, application_ends: future, published: 'full' }, null, future, future, 'closed'],
             ['no applications before the full publication', { ...NO_PERIOD, published: 'full' }, { ...SEASON, full_publication_starts: future }, past, future, 'closed'],
-            ['an open call outside the period', { ...NO_PERIOD, published: 'full', open_call: true }, {}, undefined, undefined, 'open'],
-            ['no open call before the full publication', { ...NO_PERIOD, published: 'minimal', open_call: true }, {}, undefined, undefined, 'closed']
+            ['an open call outside the period', { ...NO_PERIOD, published: 'full', open_call: true }, {}, null, null, 'open'],
+            ['no open call before the full publication', { ...NO_PERIOD, published: 'minimal', open_call: true }, {}, null, null, 'closed']
         ])('%s', (name, event, season, starts, ends, status) => {
             expect(schedule.scheduledFields(event, season)).toMatchObject({ application_starts: starts, application_ends: ends, application_status: status });
         });

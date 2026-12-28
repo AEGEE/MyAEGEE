@@ -376,6 +376,16 @@ test.describe('Summer University page', () => {
         expect(api.callsTo('PUT summeruniversity /single/:id/open_call')).toEqual([]);
     });
 
+    test('there is no "Start open call" while the season holds the SU back', async ({ page, api }) => {
+        showSu(api, suEvent({ url: 'mountains', max_participants: 25, current_publication: 'minimal', locations: [] }), suOrganizerPermissions());
+        api.json('GET summeruniversity /seasons', ok([suSeason()]));
+
+        await page.goto('/summeruniversity/mountains');
+
+        await expect(page.getByText('SUCT has prepared the publication of this event')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Start open call' })).toHaveCount(0);
+    });
+
     test('there is no "Start open call" when no spots are left', async ({ page, api }) => {
         showSu(api, suEvent({ url: 'mountains', max_participants: 25, accepted_participants: 25, available_spots: 0, locations: [] }), suOrganizerPermissions());
 
@@ -548,6 +558,11 @@ test.describe('Summer University page', () => {
         await page.goto('/summeruniversity/mountains');
         await expect(page.getByText('Your event has its first approval. You cannot edit it until the second submission starts.')).toBeVisible();
         await expect(page.getByText('That is on 2027-03-01 12:00 (your local time).')).toBeVisible();
+
+        status = 'first submission';
+        await page.reload();
+        await expect(page.getByText('The first submission has ended, so you cannot edit this event now.')).toBeVisible();
+        await expect(page.getByText('You can again in the second submission, if your event gets its first approval.')).toBeVisible();
 
         status = 'second submission';
         await page.reload();

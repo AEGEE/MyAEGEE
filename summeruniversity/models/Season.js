@@ -93,7 +93,18 @@ const Season = sequelize.define(
                     throw new Error('The full publication cannot be before the minimal publication.');
                 }
             },
-            applicationAfterPublication: isAfter('application_period_ends', 'full_publication_starts', 'The application period cannot end before or at the same time as the full publication: nobody could apply.'),
+            applicationPeriodComplete() {
+                if (Boolean(this.application_period_starts) !== Boolean(this.application_period_ends)) {
+                    throw new Error('The application period needs both a start and an end.');
+                }
+            },
+            // Without a date for the full publication, everything is shown from the minimal one.
+            applicationAfterPublication() {
+                const publication = this.full_publication_starts || this.minimal_publication_starts;
+                if (areDates(publication, this.application_period_ends) && moment(this.application_period_ends).isSameOrBefore(publication)) {
+                    throw new Error('The application period cannot end before or at the same time as the publication: nobody could apply.');
+                }
+            },
             applicationPeriodOrder: isAfter('application_period_ends', 'application_period_starts', 'Application period cannot end before or at the same time it starts.')
         }
     }

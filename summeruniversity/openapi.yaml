@@ -410,7 +410,8 @@ paths:
       description: |
         When an organizer saves a Summer University in `first draft`, that submits it (`first
         submission`); in `first approval` or `second draft`, it submits it for the second round
-        (`second submission`). When somebody else saves it, its status stays the same.
+        (`second submission`). When a manager of the type saves it, its status stays the same, also
+        if they are an organizer.
         Only managers of the type may change the season. Organizers and SUCT get a mail.
         The season's dates lock the organizers out: of a first submission after the first submission
         ends, of a first approval until the second submission starts, and of a second submission
@@ -1048,7 +1049,7 @@ components:
         social_media: {type: [array, 'null'], items: {$ref: '#/components/schemas/SocialMedium'}}
         application_starts: {type: [string, 'null'], format: date-time, description: 'Its own application period, or that of its season if it has none.'}
         application_ends: {type: [string, 'null'], format: date-time}
-        has_own_application_period: {type: boolean, description: 'Whether the application period is its own. Otherwise it is that of its season, ending before the Summer University starts.'}
+        has_own_application_period: {type: boolean, description: 'Whether the application period is its own. Otherwise it is that of its season, ending before the Summer University starts (null if there is none).'}
         starts: {type: string, format: date-time}
         ends: {type: string, format: date-time}
         fee: {$ref: '#/components/schemas/Decimal'}

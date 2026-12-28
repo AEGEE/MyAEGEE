@@ -126,14 +126,14 @@ describe('Season schedule', () => {
             expect(res.body.data.status).toEqual('first submission');
         });
 
-        test('should not submit an early edit of SUCT on their own event', async () => {
-            await generator.updateSeason({ second_submission_starts: daysFromNow(1) });
-            const event = await generator.createEvent({ status: 'first approval', published: 'none' });
+        // SUCT has to be an organizer to submit for a late local.
+        test.each(['first draft', 'first approval', 'second draft'])('should not submit a %s when SUCT edits it as organizer', async (status) => {
+            const event = await generator.createEvent({ status, published: 'none' });
             mock.mockAll(suctMocks);
 
             const res = await call('PUT', `/single/${event.id}`, { name: 'After' });
 
-            expect(res.body.data).toMatchObject({ name: 'After', status: 'first approval' });
+            expect(res.body.data).toMatchObject({ name: 'After', status });
         });
 
         test('should not let organizers start the second submission early, but should let SUCT', async () => {
@@ -300,6 +300,16 @@ describe('Season schedule', () => {
             expect(res.statusCode).toEqual(403);
         });
 
+        test('should give no period when the event starts before that of the season', async () => {
+            await generator.updateSeason({ application_period_starts: daysFromNow(5), application_period_ends: daysFromNow(10) });
+            const event = await generator.createEvent({ ...NO_PERIOD, starts: daysFromNow(3) });
+            mock.mockAll(organizerMocks);
+
+            const res = await call('GET', `/single/${event.id}`);
+
+            expect(res.body.data).toMatchObject({ application_status: 'closed', application_starts: null, application_ends: null });
+        });
+
         test('should let SUCT go back to the period of the season', async () => {
             await generator.updateSeason({ application_period_starts: starts, application_period_ends: ends });
             const event = await generator.createEvent({ application_starts: daysFromNow(-10), application_ends: daysFromNow(-5) });
@@ -337,12 +347,26 @@ describe('Season schedule', () => {
             expect(res.body.data[0]).toMatchObject({ application_status: 'open', published: 'full' });
             expect(res.body.data[0]).not.toHaveProperty('open_call');
         });
+
+        test('should give applicants the current publication', async () => {
+            await generator.updateSeason({ full_publication_starts: daysFromNow(1) });
+            const event = await generator.createEvent();
+            await generator.createApplication(event, { user_id: 1 });
+            mock.mockAll(organizerMocks);
+
+            const res = await call('GET', '/mine/participating');
+
+            expect(res.body.data[0]).toMatchObject({ application_status: 'closed', published: 'minimal' });
+        });
     });
 
     test.each([
         ['firstSubmissionOrder', { first_submission_starts: daysFromNow(2), first_submission_ends: daysFromNow(1) }, 'The first submission cannot end before or at the same time it starts.'],
         ['secondSubmissionOrder', { second_submission_starts: daysFromNow(2), second_submission_ends: daysFromNow(1) }, 'The second submission cannot end before or at the same time it starts.'],
-        ['applicationAfterPublication', { full_publication_starts: daysFromNow(2), application_period_ends: daysFromNow(1) }, 'The application period cannot end before or at the same time as the full publication: nobody could apply.'],
+        ['applicationPeriodComplete', { application_period_starts: daysFromNow(1) }, 'The application period needs both a start and an end.'],
+        ['applicationPeriodComplete', { application_period_ends: daysFromNow(1) }, 'The application period needs both a start and an end.'],
+        ['applicationAfterPublication', { full_publication_starts: daysFromNow(3), application_period_starts: daysFromNow(1), application_period_ends: daysFromNow(2) }, 'The application period cannot end before or at the same time as the publication: nobody could apply.'],
+        ['applicationAfterPublication', { minimal_publication_starts: daysFromNow(3), application_period_starts: daysFromNow(1), application_period_ends: daysFromNow(2) }, 'The application period cannot end before or at the same time as the publication: nobody could apply.'],
         ['publicationOrder', { minimal_publication_starts: daysFromNow(2), full_publication_starts: daysFromNow(1) }, 'The full publication cannot be before the minimal publication.']
     ])('should refuse a season with dates out of order (%s)', async (name, dates, message) => {
         mock.mockAll({ mainPermissions: { permissions: ['global:manage_seasons:summeruniversity'] } });

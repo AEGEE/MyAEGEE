@@ -541,9 +541,11 @@ exports.editEvent = async (req, res) => {
     }
 
     // Organizers submit their event by saving it. When SUCT changes something in it, it stays
-    // where it is: the organizers may still be working on it.
+    // where it is: the organizers may still be working on it. That is also so when SUCT is listed
+    // as organizer; it can submit the event by changing its status.
     const isSubmitting = oldStatus in SUBMITTED_STATUS
         && helpers.isOrganizer(event, req.user)
+        && !canManageTypes(req.permissions, [event.type])
         && schedule.isEditingOpen(event, req.season);
     if (isSubmitting) {
         data.status = SUBMITTED_STATUS[oldStatus];

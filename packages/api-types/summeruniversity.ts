@@ -334,7 +334,8 @@ export interface paths {
          * Edit a Summer University
          * @description When an organizer saves a Summer University in `first draft`, that submits it (`first
          *     submission`); in `first approval` or `second draft`, it submits it for the second round
-         *     (`second submission`). When somebody else saves it, its status stays the same.
+         *     (`second submission`). When a manager of the type saves it, its status stays the same, also
+         *     if they are an organizer.
          *     Only managers of the type may change the season. Organizers and SUCT get a mail.
          *     The season's dates lock the organizers out: of a first submission after the first submission
          *     ends, of a first approval until the second submission starts, and of a second submission
@@ -802,7 +803,7 @@ export interface components {
             application_starts: string | null;
             /** Format: date-time */
             application_ends: string | null;
-            /** @description Whether the application period is its own. Otherwise it is that of its season, ending before the Summer University starts. */
+            /** @description Whether the application period is its own. Otherwise it is that of its season, ending before the Summer University starts (null if there is none). */
             has_own_application_period: boolean;
             /** Format: date-time */
             starts: string;

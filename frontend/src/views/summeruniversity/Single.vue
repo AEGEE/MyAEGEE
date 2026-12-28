@@ -66,6 +66,7 @@
             class="field is-grouped"
             v-if="
               can.edit_summeruniversity_open_call
+                && event.current_publication === 'full'
                 && event.open_call !== true
                 && event.available_spots !== 0
             "
@@ -462,6 +463,10 @@
             <p v-if="event.status === 'first approval'">
               <strong>Your event has its first approval. You cannot edit it until the second submission starts.</strong>
               <span v-if="season && season.second_submission_starts">That is on {{ season.second_submission_starts | datetime }} (your local time).</span>
+            </p>
+            <p v-else-if="event.status === 'first submission'">
+              <strong>The first submission has ended, so you cannot edit this event now.</strong>
+              You can again in the second submission, if your event gets its first approval.
             </p>
             <p v-else><strong>The submission has ended, so you cannot edit this event any more.</strong></p>
             <p>If something has to change now, please contact <a href="mailto:suct@aegee.eu">SUCT</a>.</p>

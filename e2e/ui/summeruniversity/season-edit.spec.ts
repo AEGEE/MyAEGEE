@@ -177,7 +177,8 @@ test.describe('Summer University season editor', () => {
             firstSubmissionOrder: ['The first submission cannot end before or at the same time it starts.'],
             secondSubmissionOrder: ['The second submission cannot end before or at the same time it starts.'],
             publicationOrder: ['The full publication cannot be before the minimal publication.'],
-            applicationAfterPublication: ['The application period cannot end before or at the same time as the full publication: nobody could apply.']
+            applicationPeriodComplete: ['The application period needs both a start and an end.'],
+            applicationAfterPublication: ['The application period cannot end before or at the same time as the publication: nobody could apply.']
         };
         api.on('POST summeruniversity /seasons', { status: 422, json: validationError(errors) });
         await page.goto('/summeruniversity/seasons/new');
@@ -191,6 +192,7 @@ test.describe('Summer University season editor', () => {
         await expect(page.getByRole('group', { name: 'Second submission' })).toContainText(errors.secondSubmissionOrder[0]);
         await expect(page.getByRole('group', { name: 'Publication' })).toContainText(errors.publicationOrder[0]);
         await expect(page.getByRole('group', { name: 'Applications' })).toContainText(errors.applicationAfterPublication[0]);
+        await expect(page.getByRole('group', { name: 'Applications' })).toContainText(errors.applicationPeriodComplete[0]);
     });
 
     test('an application period that ends before it starts says why', async ({ page, api }) => {

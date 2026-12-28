@@ -2,7 +2,8 @@
 // then on submissions, editing, publication and applications open and close by themselves.
 //
 // A season's date that is not set holds nothing back, except the start of the first submission:
-// without it nobody but SUCT can submit a Summer University. `season` is null for a Summer
+// without it nobody but SUCT can submit a Summer University. The application period has both
+// dates or none; without them only a period of its own opens a Summer University. `season` is null for a Summer
 // University without a (known) season, which works like a season without dates.
 const isReached = (date) => !date || new Date(date) <= new Date();
 const isOver = (date) => Boolean(date) && new Date(date) < new Date();
@@ -48,17 +49,21 @@ exports.unreleasedYears = (seasons, publication) => seasons
 
 const hasOwnPeriod = (event) => Boolean(event.application_starts || event.application_ends);
 
-// Applications have to end before the event starts. A period of its own is validated to do so,
-// that of the season ends a minute before the start.
-const endBeforeStart = (ends, event) => {
+// The application period of the season for this event. Applications have to end before the event
+// starts, so it ends at least a minute before that. There is none if the event starts too early.
+const seasonPeriod = (event, { application_period_starts: starts, application_period_ends: ends }) => {
     const last = new Date(new Date(event.starts).getTime() - 60 * 1000);
-    return ends && new Date(ends) > last ? last : ends;
+    if (!starts || !ends || new Date(starts) >= last) {
+        return { application_starts: null, application_ends: null };
+    }
+
+    return { application_starts: starts, application_ends: new Date(ends) > last ? last : ends };
 };
 
 // A Summer University's own application period, or that of its season if it has none.
 const applicationPeriod = (event, season) => (hasOwnPeriod(event) || !season
     ? { application_starts: event.application_starts, application_ends: event.application_ends }
-    : { application_starts: season.application_period_starts, application_ends: endBeforeStart(season.application_period_ends, event) });
+    : seasonPeriod(event, season));
 
 // Applications need the full publication, as the questions are part of it.
 const applicationStatus = (event, season) => {
