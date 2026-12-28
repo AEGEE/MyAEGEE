@@ -3,6 +3,9 @@
 #   cp .env.example .env
 #   docker compose up -d --build
 #
+# Portainer, pgAdmin and the API docs are not part of this: Portainer controls
+# Docker, and Caddy listens on every network interface. To add them, see the README.
+#
 # App:  http://my.localhost
 # Login: admin@example.com / 5ecr3t5ecr3t
 
@@ -29,9 +32,7 @@ include:
     project_directory: .
   - path: mailer/docker/docker-compose.yml
     project_directory: .
-  - path: dev-tools/docker/docker-compose.yml
-    project_directory: .
 
 networks:
   default:
-    name: OMS
+    name: myaegee
