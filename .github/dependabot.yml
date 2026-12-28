@@ -107,8 +107,7 @@ updates:
       - "/network/docker/network"
       - "/statutory/docker/statutory"
       - "/summeruniversity/docker/summeruniversity"
-      - "/gateways/docker/portal"
-      - "/monitor/docker/logstash"
+      - "/infra/gateways/docker/portal"
       - "/dispatcher/docker"
     # Base images are pinned by digest. Bump each image in all Dockerfiles in one
     # PR (node:26-alpine alone is used by eight of them) instead of one per directory.
@@ -128,7 +127,7 @@ updates:
   # versions are mainline releases. It has its own entry so this ignore doesn't also
   # hold back the frontend image, which runs mainline nginx.
   - package-ecosystem: "docker"
-    directory: "/docker/nginx-static"
+    directory: "/infra/docker/nginx-static"
     ignore:
       - dependency-name: "nginx"
         versions: [">= 1.31, < 1.32", ">= 1.33, < 1.34"]
@@ -150,21 +149,16 @@ updates:
         update-types: ["version-update:semver-major"]
     directories:
       - "/core/docker"
-      - "/dev-tools/docker"
       - "/discounts/docker"
       - "/dispatcher/docker"
       - "/events/docker"
       - "/frontend/docker"
-      - "/gateways/docker"
+      - "/infra/compose/stacks"
+      - "/infra/gateways/docker"
       - "/mailer/docker"
-      - "/monitor-agents/docker"
-      - "/monitor/docker"
       - "/network/docker"
-      - "/pass-manager/docker"
       - "/statutory/docker"
       - "/summeruniversity/docker"
-      - "/survey/docker"
-      - "/url-shortener/docker"
     schedule:
       interval: "weekly"
       day: "friday"

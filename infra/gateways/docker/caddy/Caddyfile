@@ -1,0 +1,111 @@
+# Local development only. Production has its own Caddyfile in the private
+# infrastructure repository (docs/adr/0003-deployment-architecture.md): a new
+# route has to be added there too.
+{
+	metrics
+}
+
+# The API of one service, for example `import api core`. The matcher needs both
+# paths: the frontend calls the bare /api/events, and /api/events/* does not
+# match that. scripts/check-gateway.sh tests this.
+(api) {
+	handle /api/{args[0]}/metrics* {
+		basic_auth {
+			admin {env.METRICS_CREDENTIALS}
+		}
+		uri strip_prefix /api/{args[0]}
+		reverse_proxy {args[0]}:8084
+	}
+	@{args[0]} path /api/{args[0]} /api/{args[0]}/*
+	handle @{args[0]} {
+		uri strip_prefix /api/{args[0]}
+		reverse_proxy {args[0]}:8084
+	}
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_FRONTEND}{$BASE_URL} {
+	import api core
+	import api events
+	import api statutory
+	import api network
+	import api summeruniversity
+	import api discounts
+
+	@mailer_health {
+		method GET
+		path /api/mailer/healthcheck
+	}
+	handle @mailer_health {
+		uri strip_prefix /api/mailer
+		reverse_proxy mailer:4000
+	}
+
+	handle_path /media/core/* {
+		reverse_proxy core-static:80
+	}
+	handle_path /media/events/* {
+		reverse_proxy events-static:80
+	}
+	handle_path /media/statutory/* {
+		reverse_proxy statutory-static:80
+	}
+	handle_path /media/summeruniversity/* {
+		reverse_proxy summeruniversity-static:80
+	}
+
+	handle_path /services/jira-cors/* {
+		reverse_proxy https://myaegee.atlassian.net {
+			header_up Host myaegee.atlassian.net
+		}
+	}
+	handle_path /services/calendar-cors/* {
+		reverse_proxy https://calendar.google.com {
+			header_up Host calendar.google.com
+		}
+	}
+	handle_path /services/dockerhub/* {
+		reverse_proxy https://hub.docker.com {
+			header_up Host hub.docker.com
+		}
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_PORTAL}{$BASE_URL} {
+	reverse_proxy portal:80
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_PORTAINER}{$BASE_URL} {
+	reverse_proxy portainer:9000
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_PGADMIN}{$BASE_URL} {
+	basic_auth {
+		admin {env.PW_TRAEFIK}
+	}
+	reverse_proxy pgadmin:5050
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_APIDOCS}{$BASE_URL} {
+	reverse_proxy swagger:8080
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_RABBITMQ}{$BASE_URL} {
+	reverse_proxy rabbit:15672
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_MAILPIT}{$BASE_URL} {
+	reverse_proxy mailpit:8025
+}
+
+{$CADDY_SITE_SCHEME}{$SUBDOMAIN_METRICS}{$BASE_URL} {
+	handle /metrics {
+		basic_auth {
+			admin {env.PW_TRAEFIK}
+		}
+		metrics
+	}
+}

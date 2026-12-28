@@ -13,9 +13,6 @@ secrets/
 **/dist
 **/.eslintcache
 *.md
-Vagrantfile
-Vagrantfile.windows
 Makefile
 helper.sh
 start.sh
-run_as_win_administrator.bat

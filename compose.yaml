@@ -12,9 +12,9 @@
 name: myaegee
 
 include:
-  - path: base-docker-compose.yml
+  - path: infra/compose/base.yml
     project_directory: .
-  - path: gateways/docker/docker-compose.yml
+  - path: infra/gateways/docker/docker-compose.yml
     project_directory: .
   - path: frontend/docker/docker-compose.yml
     project_directory: .

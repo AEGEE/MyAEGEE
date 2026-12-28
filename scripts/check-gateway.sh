@@ -5,7 +5,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-caddyfile="${root}/gateways/docker/caddy/Caddyfile"
+caddyfile="${root}/infra/gateways/docker/caddy/Caddyfile"
 image="${CADDY_IMAGE:-caddy:2-alpine}"
 name="myaegee-check-gateway-$$"
 
@@ -41,12 +41,10 @@ credentials='$2a$04$bgN1ID30TgZpRK2L5V3qDuXKVt7RX3sZATyQlO6JPZQAAnfJuY1lS'
 # in CI, Docker runs on another machine, which doesn't have the checkout.
 docker run -d --name "${name}" --network none "${hosts[@]}" \
     -e "BACKENDS=${backends}" -e "METRICS_CREDENTIALS=${credentials}" -e "PW_TRAEFIK=${credentials}" \
-    -e CADDY_SITE_SCHEME=http:// -e BASE_URL=localhost:8000 -e SHORTENER_DOMAIN=myaeg.localhost:8000 \
+    -e CADDY_SITE_SCHEME=http:// -e BASE_URL=localhost:8000 \
     -e SUBDOMAIN_FRONTEND=my. -e SUBDOMAIN_PORTAL=portal. -e SUBDOMAIN_PORTAINER=portainer. \
-    -e SUBDOMAIN_PGADMIN=pgadmin. -e SUBDOMAIN_APIDOCS=apidocs. -e SUBDOMAIN_GRAFANA=grafana. \
-    -e SUBDOMAIN_PROMETHEUS=prom. -e SUBDOMAIN_STATPING=ping. -e SUBDOMAIN_BITWARDEN=pass. \
-    -e SUBDOMAIN_SURVEY=survey. -e SUBDOMAIN_RABBITMQ=rabbit. -e SUBDOMAIN_MAILPIT=mailpit. \
-    -e SUBDOMAIN_METRICS=traefik. -e SUBDOMAIN_SHORTENER=a. \
+    -e SUBDOMAIN_PGADMIN=pgadmin. -e SUBDOMAIN_APIDOCS=apidocs. -e SUBDOMAIN_RABBITMQ=rabbit. \
+    -e SUBDOMAIN_MAILPIT=mailpit. -e SUBDOMAIN_METRICS=traefik. \
     -e "GATEWAY=$(cat "${caddyfile}")" "${image}" \
     sh -c 'printf "%s" "${GATEWAY}" > /etc/caddy/Caddyfile && printf "%s" "${BACKENDS}" > /tmp/backends && caddy start --config /tmp/backends --adapter caddyfile && exec caddy run --config /etc/caddy/Caddyfile' >/dev/null
 

@@ -1,6 +1,6 @@
 # Caddy: local gateway and production
 
-`gateways/docker/caddy/Caddyfile` is the gateway of the **local** stacks only. The production Caddyfile, and the steps to deploy it, are in the private infrastructure repository (ADR-0003, decided on 2026-12-28). Don't copy the local file to a server: it has routes for development tools, and it doesn't ask for certificates.
+`infra/gateways/docker/caddy/Caddyfile` is the gateway of the **local** stacks only. The production Caddyfile, and the steps to deploy it, are in the private infrastructure repository (ADR-0003, decided on 2026-12-28). Don't copy the local file to a server: it has routes for development tools, and it doesn't ask for certificates.
 
 ## Adding or changing a route
 

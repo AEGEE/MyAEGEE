@@ -42,10 +42,16 @@ if ($env:ENABLED_SERVICES) { $serviceValue = $env:ENABLED_SERVICES }
 elseif ($serviceLine) { $serviceValue = (($serviceLine -split '=', 2)[1] -replace '\s+#.*$', '').Trim().Trim('"').Trim("'") }
 else { throw 'Set ENABLED_SERVICES in .env.' }
 $enabled = $serviceValue -split ':'
-$compose = @('compose', '--project-name', $ProjectName, '--env-file', $envPath, '-f', (Join-Path $root 'base-docker-compose.yml'))
+$compose = @('compose', '--project-name', $ProjectName, '--project-directory', $root, '--env-file', $envPath, '-f', (Join-Path $root 'infra/compose/base.yml'))
 foreach ($service in $enabled) {
     if (-not $service -or $service -eq 'gateways') { continue }
     if ($service -notmatch '^[a-z][a-z0-9-]*$') { throw "Invalid service name in ENABLED_SERVICES: $service" }
+    if ($service -in @('dev-tools', 'pass-manager', 'survey')) {
+        $base = Join-Path $root "infra/compose/stacks/compose.$service.yml"
+        if (-not (Test-Path -LiteralPath $base)) { throw "Missing Compose file for $service." }
+        $compose += @('-f', $base)
+        continue
+    }
     $dir = Join-Path $root "$service/docker"
     $base = Join-Path $dir 'docker-compose.yml'
     $dev = Join-Path $dir 'docker-compose.dev.yml'
@@ -62,6 +68,13 @@ if ($PSBoundParameters.ContainsKey('Port')) { $env:FRONTEND_PORT = [string]$Port
 $portLine = $envLines | Where-Object { $_ -match '^\s*FRONTEND_PORT\s*=' } | Select-Object -Last 1
 $displayPort = if ($env:FRONTEND_PORT) { $env:FRONTEND_PORT } elseif ($portLine) { (($portLine -split '=', 2)[1]).Trim() } else { '8083' }
 if ($Action -in @('up', 'build')) {
+    $portal = Join-Path $root 'infra/gateways/docker/portal/files/index.php'
+    & git -C $root submodule sync -- infra/gateways/docker/portal/files
+    if ($LASTEXITCODE -ne 0) { throw 'Could not sync the portal submodule.' }
+    if (-not (Test-Path -LiteralPath $portal)) {
+        & git -C $root submodule update --init -- infra/gateways/docker/portal/files
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $portal)) { throw 'Could not initialize the portal submodule.' }
+    }
     $secrets = Join-Path $root 'secrets'
     New-Item -ItemType Directory -Force -Path $secrets, (Join-Path $root 'frontend/node_modules') | Out-Null
     $defaults = @{ jwt_key = '5ecr3t'; sendgrid_key = '5ecr3t'; mail_user = 'aegee'; mail_password = '5ecr3t'; 'core-db_password' = '5ecr3t' }
