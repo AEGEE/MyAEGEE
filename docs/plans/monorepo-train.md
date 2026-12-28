@@ -565,8 +565,7 @@ behavior change, with type checks and the existing coverage gates green.
 
 ### Phase 10 - Discounts Express 5 and Zod contract (ADR-0002, ADR-0010)
 
-- [ ] Upgrade discounts to Express 5 in a focused compatibility PR; audit async
-  errors, routing, middleware and validation; retain existing API contracts.
+- [x] Upgrade discounts to Express 5. All six services already run it.
 - [ ] Adopt Zod as the contract source and generate OpenAPI/types as ADR-0010
   requires. Review behavior-changing validation separately with explicit API
   compatibility, error-response and client tests.
@@ -578,7 +577,7 @@ unreviewed API changes. Its later Drizzle pilot follows ADR-0008/0012 separately
 
 ### Phase 11 - Remaining backend migration waves (ADR-0002, ADR-0011)
 
-- [ ] Apply the proven Vitest, ESM, TypeScript, Express 5 and Zod steps to core,
+- [ ] Apply the proven Vitest, ESM, TypeScript and Zod steps to core,
   events, network, statutory and summeruniversity one service and step per PR.
 - [ ] Preserve each service's coverage, API and release gates; verify shared
   package consumers, Windows/Linux development and image compatibility each wave.
