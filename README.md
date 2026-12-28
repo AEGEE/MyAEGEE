@@ -185,8 +185,9 @@ You can customise these subdomains by editing the `.env` file.
 | make build | Build the containers registered in the `.env` file |
 | make start | Run the containers registered in the `.env` file |
 | make monitor | Follow logs |
-| make live-refresh | Rebuild and restart |
-| make stop/restart/hard-restart | Stop or restart containers |
+| make live_refresh | Rebuild and restart |
+| make stop/restart | Stop or restart all containers |
+| make hard_restart | Delete the containers **and the databases**, then start again |
 | make bump | Updates the submodules |
 
 In development (`MYAEGEE_ENV=development`) the containers don't restart by themselves: they don't come back after a reboot, so run `make start` when you want to work on MyAEGEE. A container that fails stays down; check why with `./helper.sh --monitor <service>`, then `make start` again.
