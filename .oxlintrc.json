@@ -29,7 +29,7 @@
   "rules": {
     "no-undef": "error",
     "no-param-reassign": ["error", { "props": false }],
-    "import-js/no-unresolved": ["error", { "ignore": ["^file-type$"] }],
+    "import-js/no-unresolved": ["error", { "commonjs": true, "ignore": ["^file-type$"] }],
     "import-js/no-extraneous-dependencies": ["error", { "devDependencies": false }],
     // CommonJS until the ESM migration (phase 8).
     "import/no-commonjs": "off",
