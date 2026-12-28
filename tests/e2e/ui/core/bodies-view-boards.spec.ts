@@ -41,6 +41,14 @@ const answer = (api: ApiMock, { boards = [current(), previous()], permissions = 
 
 const boardCard = (page: Page, header: string | RegExp) => page.getByRole('button', { name: header });
 
+// Opens a card and waits until it has slid open: the buttons in it move until then, and a click
+// on a button that moves away is lost.
+const openCard = async (page: Page, header: string | RegExp): Promise<void> => {
+    await boardCard(page, header).click();
+    // eslint-disable-next-line no-restricted-syntax -- only this class says that the card is still opening
+    await expect(page.locator('.slide-enter-active')).toHaveCount(0);
+};
+
 test.describe('the boards of a body', () => {
     test('lists the boards, newest first, and opens one to show its people', async ({ page, api }) => {
         answer(api);
@@ -106,7 +114,7 @@ test.describe('the boards of a body', () => {
 
             await page.goto('/bodies/1/boards');
             await expect(page.getByRole('button', { name: 'Add board' })).toBeVisible();
-            await boardCard(page, 'Board 2027 (2027-01-01 - 2027-12-31)').click();
+            await openCard(page, 'Board 2027 (2027-01-01 - 2027-12-31)');
 
             await expect(page.getByRole('button', { name: 'Edit board' }).first()).toBeVisible();
         });
@@ -129,7 +137,7 @@ test.describe('the boards of a body', () => {
 test.describe('editing a board', () => {
     const openEdit = async (page: Page): Promise<void> => {
         await page.goto('/bodies/1/boards');
-        await boardCard(page, 'Board 2027 (2027-01-01 - 2027-12-31)').click();
+        await openCard(page, 'Board 2027 (2027-01-01 - 2027-12-31)');
         await page.getByRole('button', { name: 'Edit board' }).first().click();
     };
 
@@ -204,7 +212,7 @@ test.describe('editing a board', () => {
         api.on('DELETE network /bodies/:id/boards/:board_id', { status: 404, json: notFound('The board is not found.') });
 
         await page.goto('/bodies/1/boards');
-        await boardCard(page, /^2027-01-01 -\s*$/).click();
+        await openCard(page, /^2027-01-01 -\s*$/);
         await page.getByRole('button', { name: 'Edit board' }).click();
         await dialog(page, 'Edit board').getByRole('button', { name: 'Delete board' }).click();
         // A board without a name or end is named by the start of its term.
