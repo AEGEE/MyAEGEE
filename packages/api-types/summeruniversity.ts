@@ -1322,7 +1322,10 @@ export interface components {
         /**
          * @description The fields of a Summer University. id, image, status, deleted, published, the application
          *     period, open_call, the participant counters and the timestamps are ignored; season is
-         *     ignored unless the caller manages the type.
+         *     ignored unless the caller manages the type. Exactly one location is the starting city and
+         *     exactly one the ending city, and there are 2 to 5 learning objectives. Unless the caller
+         *     manages the type, the organizers include a content_manager, a treasurer, an
+         *     incoming_responsible and at least as many main_coordinators as there are organizing bodies.
          */
         EventInput: {
             name?: string;

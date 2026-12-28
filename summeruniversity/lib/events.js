@@ -237,7 +237,7 @@ const checkRoles = (organizers, organizingBodies) => {
         .map(([, name, count]) => `${count} ${name}${count > 1 ? 's' : ''}`);
 
     return missing.length > 0
-        ? `These organisers are missing: at least ${missing.join(', ')}. Every organising body needs its own main organiser.`
+        ? `These organisers are missing: at least ${missing.join(', ')}. There should be a main organiser for every organising body.`
         : null;
 };
 

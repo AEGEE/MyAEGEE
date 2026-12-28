@@ -127,7 +127,7 @@ describe('Events organizers', () => {
             const res = await createEvent(generator.generateEventBody({ organizers }));
 
             expect(res.statusCode).toEqual(422);
-            expect(res.body.errors.organizers).toEqual(['These organisers are missing: at least 1 content manager, 1 incoming responsible. Every organising body needs its own main organiser.']);
+            expect(res.body.errors.organizers).toEqual(['These organisers are missing: at least 1 content manager, 1 incoming responsible. There should be a main organiser for every organising body.']);
             expect(await Event.count()).toEqual(0);
         });
 
@@ -139,7 +139,7 @@ describe('Events organizers', () => {
             const refused = await createEvent(generator.generateEventBody({ organizing_bodies: organizingBodies, organizers }));
 
             expect(refused.statusCode).toEqual(422);
-            expect(refused.body.errors.organizers).toEqual(['These organisers are missing: at least 2 main organisers. Every organising body needs its own main organiser.']);
+            expect(refused.body.errors.organizers).toEqual(['These organisers are missing: at least 2 main organisers. There should be a main organiser for every organising body.']);
 
             mock.mockAll(creatorMocks());
             const accepted = await createEvent(generator.generateEventBody({
