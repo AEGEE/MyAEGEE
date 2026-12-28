@@ -36,8 +36,8 @@ Out of scope (separate trains):
 - Vue 2 -> React (ADR-0016).
 - Prod/ITC infrastructure (ADR-0003).
 - Replacing semantic-release with release-please (ADR-0014); keep existing release wiring working until that train.
-- The date rules (ADR-0013), the cookie session and service accounts (ADR-0015) and
-  the mail library (ADR-0017). They are accepted, but not scheduled yet.
+- The date rules (ADR-0013), the cookie session and the internal endpoints with a key
+  per service (ADR-0015), and the mail library (ADR-0017). They are accepted, but not scheduled yet.
 
 ## Current state
 
@@ -50,8 +50,9 @@ Phases 0–7 were merged into `stable` on 2026-12-28 (#2500, #2506, #2508, #2509
   tests in `tests/e2e/`, and local infrastructure in `infra/`. The dispatcher and
   Vagrant are deleted.
 - `libs/api-types` (`@myaegee/api-types`) and `libs/backend-test-utils`
-  (`@myaegee/backend-test-utils`) are workspace packages. No service has a production
-  dependency on a shared library yet.
+  (`@myaegee/backend-test-utils`) are workspace packages. No service imports a shared
+  library in production yet; the images only copy `workspace-task.js` for the database
+  commands.
 - The six Node APIs share `infra/docker/node-service/Dockerfile`; the frontend and
   the mailer have their own images. CI builds the images for both CPU architectures.
 - Oxlint checks the backends, the shared helpers and the browser tests. The Vue app
@@ -405,7 +406,7 @@ Recommendation: pilot one Node app, then move the rest in two batches.
   - Add both to `pnpm-workspace.yaml` via `libs/*`.
   - Replace path references (`libs/backend-test-utils/...`) with package
     imports or `pnpm --filter` commands.
-- [x] Leave future capability libs (`shared`, `http-client`, `db`, `mailing`,
+- [x] Leave future capability libs (`shared`, `http-client`, `db`, `mail`,
       `core-client`) as placeholders only when they have an owner and first consumer.
       Do not create empty packages just to match the ADR tree.
 - [x] Add `dist/` ignores for new libs. Neither new lib emits `dist/`, so no
@@ -575,11 +576,14 @@ behavior change, with type checks and the existing coverage gates green.
       (point 9) lists what the tool must keep; `zod-openapi` is the starting point.
       Record the choice in ADR-0010.
 - [ ] Put the validation middleware and the helper for the 422 response in the shared
-      library (ADR-0010, point 7). It is the first library that a service needs in
+      library (ADR-0010, point 7). It is the first library that a service imports in
       production, so check that the shared Dockerfile brings it into the image (ADR-0006).
 - [ ] Make Zod the contract source and generate the committed `openapi.yaml` and the
       types from it. The conversion PR proves that the contract stayed the same, or
       lists and explains every difference (ADR-0010, point 4).
+- [ ] Keep the request schemas in a contract module without server-side imports, and
+      publish it as a workspace library, so that forms can use the same rules and messages
+      (ADR-0010, point 8).
 - [ ] Turn on runtime validation in the same PR, in place of the hand-written shape
       checks. That PR lists which requests are now accepted or rejected differently
       (ADR-0010, point 5).

@@ -159,17 +159,23 @@ On 2026-12-28 the services moved to `apps/`, `packages/` to `libs/` and `e2e/` t
 from before it:
 
 1. Run `pnpm install --frozen-lockfile` in the root of the repository.
-2. Remove what stays behind in the old folders, such as `core/node_modules` and
-   `frontend/dist`. The ignore rules for it moved along, so Git now shows it as untracked
-   and `git add -A` would commit it. Look first at what would go:
+2. Look at what stays behind in the old folders, also in the root of the repository. The
+   ignore rules for these files moved along, so Git now shows them as untracked and
+   `git add -A` would commit them. This lists them, without `node_modules`:
 
    ```sh
-   git clean -ndx core discounts events frontend mailer network statutory summeruniversity dispatcher e2e packages
+   git ls-files --others --exclude=node_modules/ -- core discounts events frontend mailer network statutory summeruniversity dispatcher e2e packages gateways
    ```
 
-   Save the files you want to keep: `frontend/.env.local`, for example, belongs in
-   `apps/frontend/` now. Then run the same command with `-fdx` instead of `-ndx`. It
-   deletes the files for good.
+3. Save the files you want to keep. For example, `frontend/.env.local` belongs in
+   `apps/frontend/` now.
+4. Delete the rest. **This removes everything in the list for good**, and the old
+   `node_modules` too. The double `f` is for the old portal, which is a Git repository
+   of its own:
+
+   ```sh
+   git clean -ffdx core discounts events frontend mailer network statutory summeruniversity dispatcher e2e packages gateways
+   ```
 
 The local Docker network changed as well, see the
 [Caddy notes](docs/caddy-rollout.md#updating-an-older-checkout).
