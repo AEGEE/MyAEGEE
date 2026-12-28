@@ -5,7 +5,7 @@ set -eu
 app=${1:?Usage: check-node-image.sh SERVICE}
 case "$app" in
     core|discounts|events|network|statutory|summeruniversity)
-        dockerfile="apps/$app/docker/$app/Dockerfile"
+        dockerfile=infra/docker/node-service/Dockerfile
         target=""
         ;;
     frontend)
@@ -38,6 +38,10 @@ docker buildx inspect "$builder" --bootstrap
 set -- --provenance=false --sbom=false \
     --build-arg PACKAGE_VERSION=0.0.0-ci -f "$dockerfile"
 if [ -n "$target" ]; then set -- "$@" --target "$target"; fi
+case "$app" in
+    frontend|frontend-devserver) ;;
+    *) set -- "$@" --build-arg "APP=$app" ;;
+esac
 docker buildx build --builder "$builder" "$@" --platform linux/amd64,linux/arm64 \
     --output "type=oci,dest=$archive" .
 

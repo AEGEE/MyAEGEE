@@ -98,18 +98,13 @@ updates:
   # Docker images across all modules
   - package-ecosystem: "docker"
     directories:
-      - "/apps/core/docker/core"
-      - "/apps/discounts/docker/discounts"
-      - "/apps/events/docker/events"
+      - "/infra/docker/node-service"
       - "/apps/frontend/docker"
       - "/apps/mailer/docker/mailer"
       - "/apps/mailer/docker/mail_transfer_agent"
-      - "/apps/network/docker/network"
-      - "/apps/statutory/docker/statutory"
-      - "/apps/summeruniversity/docker/summeruniversity"
       - "/infra/gateways/docker/portal"
     # Base images are pinned by digest. Bump each image in all Dockerfiles in one
-    # PR (node:26-alpine alone is used by eight of them) instead of one per directory.
+    # PR instead of one per directory.
     groups:
       base-images:
         group-by: dependency-name
