@@ -136,10 +136,11 @@ installs its dependencies. Use `./helper.sh --monitor frontend` for logs and
 File polling is enabled by default for Docker Desktop; set `FRONTEND_POLLING=false` in `.env` to use native file events.
 
 `./start.sh` starts the stack behind Caddy instead, at <http://my.localhost>. The first
-time it asks for your password, to add the local names to `/etc/hosts`.
+time it asks for your password, to add the local names to `/etc/hosts`. On macOS with Docker Desktop 4.88 or older, turn on
+"Allow privileged port mapping" in the settings, because Caddy uses port 80.
 
 - `--no-traefik`: starts the frontend dev server with hot reload instead of Caddy, see above.
-- `--fast`: uses the published images instead of building them. This is production mode, so there are no [example users](#default-credentials). The next start without `--fast` goes back to development mode. You can't combine it with `--no-traefik`.
+- `--fast`: uses the published images instead of building them. This is production mode, which doesn't create the [example users](#default-credentials). The next `./start.sh` without `--fast` goes back to development mode. You can't combine it with `--no-traefik`.
 - `--reset`: asks for confirmation, then deletes the containers and volumes (databases, uploads) of the Docker stack before starting. Your code, `.env` and `secrets/` stay.
 
 ## Configuration file

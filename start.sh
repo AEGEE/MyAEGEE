@@ -70,15 +70,17 @@ set_env_var () {
 
 # --reset: remove the containers and volumes (databases, uploads) of the Docker
 # stack on this machine. The source code, secrets/ and .init stay.
+# Ask before anything changes, also .env.
+if $reset && [ -t 0 ]; then
+  read -r -p '[Start script] ##### --reset deletes the containers and volumes (databases, uploads) of the Docker stack. Continue? [y/N] ' answer
+  case "${answer}" in
+    [yY]*) ;;
+    *) echo '[Start script] ##### not resetting'; exit 1 ;;
+  esac
+fi
+
 reset_host_stack () {
   if $reset; then
-    if [ -t 0 ]; then
-      read -r -p '[Start script] ##### --reset deletes the containers and volumes (databases, uploads) of the Docker stack. Continue? [y/N] ' answer
-      case "${answer}" in
-        [yY]*) ;;
-        *) echo '[Start script] ##### not resetting'; exit 1 ;;
-      esac
-    fi
     echo '[Start script] ##### --reset: removing the Docker stack and its volumes'
     "${DIR}"/helper.sh --nuke || { echo '[Start script] ##### --reset failed, not starting'; exit 1; }
   fi
