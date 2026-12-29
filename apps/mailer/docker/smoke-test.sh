@@ -69,7 +69,7 @@ build_image "$MTA_IMAGE" docker/mail_transfer_agent/Dockerfile
 
 docker network create "$NETWORK" >/dev/null
 docker volume create "$CERTS_VOLUME" >/dev/null
-docker run --rm -v "$CERTS_VOLUME":/certs alpine:3.24 sh -c \
+docker run --rm -v "$CERTS_VOLUME":/certs alpine:3.25 sh -c \
     'apk add --no-cache openssl >/dev/null && openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=mailpit -keyout /certs/key.pem -out /certs/cert.pem 2>/dev/null'
 
 docker run -d --name "$MAILPIT" --network "$NETWORK" -v "$CERTS_VOLUME":/certs:ro \
