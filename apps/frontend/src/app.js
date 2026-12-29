@@ -115,7 +115,9 @@ const nameDialog = (dialog) => {
 for (const method of ['alert', 'confirm', 'prompt']) {
   withDefaults(Vue.prototype.$buefy.dialog, method, { ariaRole: 'alertdialog', ariaModal: true }, nameDialog)
 }
-withDefaults(Vue.prototype.$buefy.modal, 'open', { ariaRole: 'dialog', ariaModal: true })
+// Every modal has its own close button in its title bar, so Buefy's, in the corner of the
+// screen, is left out (it is the 'x' of canCancel). Escape and a click outside still close them.
+withDefaults(Vue.prototype.$buefy.modal, 'open', { ariaRole: 'dialog', ariaModal: true, canCancel: ['escape', 'outside'] })
 Vue.use(Vue2TouchEvents)
 Vue.use(VTooltip)
 Vue.component('select-or-custom', SelectOrCustom)
