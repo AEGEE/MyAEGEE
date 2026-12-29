@@ -95,7 +95,8 @@ This monorepo uses **independent versioning** with `semantic-release-monorepo` -
 1. Create feature branch from `stable`
 2. Make changes with properly scoped commits
 3. Push and create Pull Request
-4. After PR approval and merge, CI automatically:
+4. After approval, click **Merge when ready** to add the PR to the [merge queue](#merge-queue)
+5. After the merge, CI automatically:
    - Determines affected modules based on the files each commit changes
    - Runs semantic-release for each affected module
    - Creates version tags (e.g., `core@1.40.2`)
@@ -103,6 +104,16 @@ This monorepo uses **independent versioning** with `semantic-release-monorepo` -
    - Creates GitHub releases, with the release notes
 
 **Where the version lives:** in the release tags. Releases don't commit to `stable` (the per-module release jobs run at the same time and would race each other pushing), so each module's `package.json` keeps the placeholder version `0.0.0-development`. The Docker build writes the real version into the image's `package.json`, which the healthcheck and Bugsnag report: the release, such as `1.40.2`, or for a build without a release the last release and the commit, such as `1.40.2-g61b6c72` (`.circleci/package-version.sh`). The release notes are on [GitHub releases](https://github.com/AEGEE/MyAEGEE/releases); there are no CHANGELOG files.
+
+### Merge queue
+
+`stable` has a merge queue, so you don't have to update your branch when `stable` has moved on. Only resolve conflicts.
+
+1. Click **Merge when ready** on the PR, or run `gh pr merge <number>`. You can do that before the approval and the checks are there: the PR then joins the queue when it has both.
+2. GitHub makes a temporary branch, `gh-readonly-queue/stable/...`, with the newest `stable`, the PRs that are ahead in the queue and your PR. CircleCI runs the required checks on it.
+3. When they pass, the queue squash-merges your PR.
+
+If a check fails there, the PR leaves the queue and its timeline says why. If the failure has nothing to do with your PR, add it to the queue again.
 
 ### Release bot credentials
 

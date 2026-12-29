@@ -2369,9 +2369,11 @@ workflows:
                   frontend,
                   frontend-devserver,
                 ]
+          # Slow and not a required check. It already ran on the pull request, so the
+          # temporary branches of the merge queue skip it.
           filters:
             branches:
-              ignore: stable
+              ignore: [stable, /gh-readonly-queue\/.*/]
   gateway:
     jobs:
       - gateway
