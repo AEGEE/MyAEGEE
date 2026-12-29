@@ -1,37 +1,27 @@
 # Frontend
 
-[![Maintainability](https://api.codeclimate.com/v1/badges/fab731e5b48ec139320b/maintainability)](https://codeclimate.com/github/AEGEE/frontend/maintainability)
-
-This repository contains the united frontend for MyAEGEE (aka "the new frontend for AEGEE", aka <https://my.aegee.eu>), written in Vue.
+The frontend of MyAEGEE (<https://my.aegee.eu>), written in Vue.
 
 ## Technologies used
 
-- Node.js >= 5
-- NPM >= 3
-- Webpack
-- [Bulma](https://bulma.io/)
-- [Buefy](https://buefy.github.io/#/)
-- [Vue.js JS framework](https://vuejs.org/)
+- [Vue 2](https://v2.vuejs.org/) with Vue CLI (webpack)
+- [Bulma](https://bulma.io/) and [Buefy](https://buefy.org/)
+- Node.js and pnpm to build it, in the versions of the root [`package.json`](../../package.json)
 
 ## Development
 
-The official way to run this project is to get the copy of [MyAEGEE project](https://github.com/AEGEE/MyAEGEE), which contains all of the repositories, including this one. See `MyAEGEE`'s README for the instructions for installation.
+Run the frontend as part of the development stack: `./start.sh --no-traefik` on Linux and macOS, or `scripts/windows-dev.ps1` on Windows. The [README of the repository](../../README.md#installation) has the details.
 
-## Local development
+The frontend is then at <http://localhost:8083>. Its container runs the Vue CLI dev server on your checkout, so a change in `src/` shows up in the browser without a rebuild. The dev server also passes the API requests on to the other containers ([docker/devserver/proxy.js](docker/devserver/proxy.js)). `pnpm run serve` outside Docker shows the pages too, but it can't reach the API.
 
-To save time/access debug, do the following on your local machine:
+`./start.sh` without that option builds the frontend into an nginx image, so you have to rebuild it to see a change (`make rebuild_frontend`). The root `compose.yaml` runs the published image, without your changes.
 
-- `pnpm install` (from the repository root)
-- `pnpm run serve` (in this folder)
+These commands run on your own machine, in this folder, after `pnpm install` in the root of the repository:
 
-This will run a process which builds the frontend once the files are saved. The server would be accessible at `http://localhost:8081`, but that doesn't matter, as the `dist` folder is mounted to a container in a dev mode, so all the changes would be reflected at `http://localhost`.
+- `pnpm run lint`: ESLint, the same as in CI
+- `pnpm run build`: the production build, in `dist/`
 
-Additionally, you can do the following:
-
-- `pnpm add -g @vue/cli`
-- `vue ui`
-
-That'll open the Vue CLI UI at `http://localhost:8000` which you can use to manage your project, run tasks, analyze webpack bundle size etc.
+The tests are browser tests in `tests/e2e/`, see [docs/testing](../../docs/testing/README.md).
 
 ## Maintainers
 

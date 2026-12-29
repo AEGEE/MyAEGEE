@@ -1,8 +1,5 @@
 # Network module
 
-![CircleCI](https://img.shields.io/circleci/build/github/AEGEE/network)
-![Codecov branch for stable](https://img.shields.io/codecov/c/github/AEGEE/network.svg)
-
 ## General
 
 The network module of MyAEGEE is responsible for the network history and network status.

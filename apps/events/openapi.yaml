@@ -1188,7 +1188,7 @@ components:
           {
             type: [string, "null"],
             maxLength: 255,
-            description: "Letters, digits and dashes, not only digits; stored in lower case.",
+            description: "Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused.",
           }
         description: { type: string }
         application_starts: { $ref: "#/components/schemas/DateInput" }
@@ -1245,10 +1245,22 @@ components:
             type: [integer, string, "null"],
             description: "A whole number up to 2147483647, or a string of digits.",
           }
-        budget: { type: [string, "null"] }
-        programme: { type: [string, "null"] }
+        budget:
+          {
+            type: [string, "null"],
+            description: "An http or https address, stored without spaces around it; a blank one is stored as null.",
+          }
+        programme:
+          {
+            type: [string, "null"],
+            description: "An http or https address, stored without spaces around it; a blank one is stored as null.",
+          }
         optional_programme: { type: [string, "null"] }
-        link_info_travel_country: { type: [string, "null"] }
+        link_info_travel_country:
+          {
+            type: [string, "null"],
+            description: "An http or https address, stored without spaces around it; a blank one is stored as null.",
+          }
         meals_per_day: { type: [integer, string, "null"] }
         vegetarian: { type: boolean }
         accommodation_type:

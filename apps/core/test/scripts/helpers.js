@@ -13,8 +13,8 @@ const checkContract = createRequestHook({ serviceRoot: path.join(__dirname, ".."
 // text a test sent with rawBody.
 //
 // options.skipRequestCheck: '<reason>' leaves out only the check of the request body, for the
-// sweeps that send what a client should not send: the server takes some of it (a number where
-// a text belongs is stored as a text), which the request check would report. The response is
+// sweeps that send what a client should not send: the server takes some of it (a wrong
+// value in a field that the route does not read), which the request check would report. The response is
 // still checked. A skip without a reason throws.
 const checkResponse = (options, fetchOptions, result) => {
   if (

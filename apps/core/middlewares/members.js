@@ -555,7 +555,7 @@ exports.setPrimaryBody = async (req, res) => {
     return errors.makeForbiddenError(res, "Permission update:member is required, but not present.");
   }
 
-  if (req.body.primary_body_id) {
+  if (req.body.primary_body_id !== null && req.body.primary_body_id !== undefined) {
     const bodyId = helpers.parseId(req.body.primary_body_id);
     if (!bodyId) {
       return errors.makeBadRequestError(res, "The body ID is not valid.");

@@ -8,7 +8,7 @@ import type { Page } from "@playwright/test";
 import { ok } from "../support/factories/base.ts";
 import { dockerTags, githubRelease, healthcheck } from "../support/factories/static.ts";
 import type { ApiMock, MockResponse } from "../support/api-mock.ts";
-import { cellOf, openAccountMenu, tableRows } from "../support/shell.ts";
+import { cellOf, openAccountMenu, stopTime, tableRows } from "../support/shell.ts";
 import { test, expect } from "../support/test.ts";
 
 const FRONTEND_VERSION = (
@@ -41,10 +41,8 @@ const row = (page: Page, name: string) =>
 const cell = async (page: Page, name: string, column: string) =>
   cellOf(table(page), row(page, name), column);
 
-// A healthcheck takes a moment, as it does over the network: the page shows the time it took.
 const healthy = (name: string, version = "1.4.2"): MockResponse => ({
   json: ok(healthcheck({ name, version })),
-  delayMs: 5,
 });
 
 // Every row healthy, GitHub without releases and Docker Hub without tags; a test changes what it is about.
@@ -125,6 +123,19 @@ test.describe("status page", () => {
     }
   });
 
+  test("a round trip of less than a millisecond is shown as 0 ms", async ({ page, api }) => {
+    await stopTime(page);
+    answerAll(api);
+    api.on("GET mailer /healthcheck", { status: 502, json: { success: false } });
+
+    await page.goto("/status/");
+
+    await expect(await cell(page, "core", "Is alive?")).toHaveText("Yes");
+    await expect(await cell(page, "core", "Round-trip time")).toHaveText("0 ms.");
+    await expect(await cell(page, "mailer", "Is alive?")).toHaveText("No");
+    await expect(await cell(page, "mailer", "Round-trip time")).toHaveText("0 ms.");
+  });
+
   test("the frontend row asks the site itself, and says so when it doesn't answer", async ({
     page,
     api,
@@ -151,9 +162,8 @@ test.describe("status page", () => {
     api.on("GET mailer /healthcheck", {
       status: 502,
       json: { success: false, message: "Bad gateway" },
-      delayMs: 5,
     });
-    api.on("GET discounts /healthcheck", { json: { success: true }, delayMs: 5 });
+    api.on("GET discounts /healthcheck", { json: { success: true } });
 
     await page.goto("/status/");
 

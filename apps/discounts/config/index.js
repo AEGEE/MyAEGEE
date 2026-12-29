@@ -34,7 +34,7 @@ const config = {
     bugsnagKey: process.env.BUGSNAG_KEY || "",
   },
   development: {},
-  // End-to-end tests: services run as plain Node processes on localhost (see e2e/README.md).
+  // End-to-end tests: services run as plain Node processes on localhost (see tests/e2e/README.md).
   e2e: {
     port: Number(process.env.E2E_PORT) || 18_089,
     postgres: {

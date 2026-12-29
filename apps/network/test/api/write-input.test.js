@@ -167,6 +167,111 @@ describe("Input of the upserts", () => {
     });
   });
 
+  // Without a check, Postgres stores `true` and 5 as the texts "true" and "5".
+  describe("values that are not a text", () => {
+    const WRONG_TEXTS = [true, false, 5, 0, ["text"], { a: 1 }];
+
+    test.each([
+      ["mailComponent", "text", "Text should be a text."],
+      ["antennaCriteria", "comment", "Comment should be a text."],
+    ])("PUT %s should refuse a %s that is not a text with 422", async (name, field, message) => {
+      const route = routes[name];
+
+      for (const value of WRONG_TEXTS) {
+        const res = await put(route, { ...route.valid(), [field]: value });
+
+        expect(res.statusCode).toEqual(422);
+        expect(Object.keys(res.body.errors)).toEqual([field]);
+        expect(res.body.errors[field]).toContain(message);
+      }
+
+      expect(await route.model.count()).toEqual(0);
+    });
+
+    test("PUT antennaCriteria should still accept an empty comment and none", async () => {
+      for (const comment of ["", null, undefined]) {
+        const res = await put(routes.antennaCriteria, {
+          ...routes.antennaCriteria.valid(),
+          comment,
+        });
+
+        expect(res.statusCode).toEqual(200);
+      }
+    });
+
+    test.each([
+      ["name", "Name should be a text."],
+      ["message", "Message should be a text."],
+    ])("a board should refuse a %s that is not a text with 422", async (field, message) => {
+      const board = await generator.createBoard({ body_id: 34, [field]: "some text" });
+
+      for (const value of WRONG_TEXTS) {
+        for (const route of [
+          { method: "POST", path: "/bodies/34/boards" },
+          { method: "PUT", path: "/bodies/34/boards/" + board.id },
+        ]) {
+          const res = await request({
+            ...route,
+            headers: { "X-Auth-Token": "blablabla" },
+            body: generator.generateBoard({ body_id: 34, [field]: value }),
+          });
+
+          expect(res.statusCode).toEqual(422);
+          expect(Object.keys(res.body.errors)).toEqual([field]);
+          expect(res.body.errors[field]).toContain(message);
+        }
+      }
+
+      expect(await Board.count()).toEqual(1);
+      expect((await Board.findByPk(board.id))[field]).toEqual("some text");
+    });
+  });
+
+  describe("values that no route can take", () => {
+    const createBoard = (fields) =>
+      request({
+        path: "/bodies/34/boards",
+        method: "POST",
+        headers: { "X-Auth-Token": "blablabla" },
+        body: generator.generateBoard({ body_id: 34, ...fields }),
+      });
+
+    test("the character U+0000 answers 400, also inside a list", async () => {
+      for (const fields of [
+        { name: "a\u0000b" },
+        { other_members: [{ function: "a\u0000b", user_id: 5 }] },
+      ]) {
+        const res = await createBoard(fields);
+
+        expect(res.statusCode).toEqual(400);
+        expect(res.body.message).toEqual("The body should not contain the character U+0000.");
+      }
+
+      expect(await Board.count()).toEqual(0);
+    });
+
+    test("a body that is nested too deeply answers 400", async () => {
+      let nested = [];
+      for (let depth = 0; depth < 100; depth++) {
+        nested = [nested];
+      }
+
+      const res = await createBoard({ other_members: nested });
+
+      expect(res.statusCode).toEqual(400);
+      expect(res.body.message).toEqual("The body is nested too deeply.");
+    });
+
+    test("an object that cannot be read as a text answers without an error of JavaScript", async () => {
+      const res = await createBoard({ name: { toString: 1, valueOf: 1 } });
+
+      expect(res.statusCode).toEqual(422);
+      expect(Object.keys(res.body.errors)).toEqual(["name"]);
+      expect(res.body.errors.name).toContain("Name should be a text.");
+      expect(res.body.errors.name.join(" ")).not.toMatch(/cannot convert/i);
+    });
+  });
+
   describe("other write routes", () => {
     test("POST a board should refuse a list as the body with 400", async () => {
       const res = await request({

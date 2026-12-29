@@ -3,7 +3,7 @@
 // and the Network Commission body; the `otherAntenna` member is in neither.
 // Events looks organizers up in core with its own service account, which these tests cover
 // against the real core. The organizer rules themselves and the notification recipients are
-// covered by events' own tests in events/test/api.
+// covered by events' own tests in apps/events/test/api.
 import { test, expect, expectStatus, loginInBrowser } from "../support/api.ts";
 
 test.describe("NetCom and NWMs", () => {

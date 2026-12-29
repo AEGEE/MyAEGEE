@@ -61,9 +61,10 @@ describe("Payments testing", () => {
       expect(1).toEqual(0);
     } catch (error) {
       expect(error).toHaveProperty("errors");
-      expect(error.errors.length).toEqual(1);
-      expect(error.errors[0].type).toEqual("string violation");
-      expect(error.errors[0].path).toEqual("currency");
+      expect(error.errors.map(({ path, message }) => [path, message])).toEqual([
+        ["currency", "currency cannot be an array or an object"],
+        ["currency", "Currency should be a text."],
+      ]);
     }
   });
 

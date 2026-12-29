@@ -742,7 +742,7 @@ export interface components {
         DecimalInput: number | string | null;
         EventInputFields: {
             name?: string;
-            /** @description Letters, digits and dashes, not only digits; stored in lower case. */
+            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused. */
             url?: string | null;
             description?: string;
             application_starts?: components["schemas"]["DateInput"];
@@ -777,9 +777,12 @@ export interface components {
             }[];
             /** @description A whole number up to 2147483647, or a string of digits. */
             max_participants?: number | string | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             budget?: string | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             programme?: string | null;
             optional_programme?: string | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             link_info_travel_country?: string | null;
             meals_per_day?: number | string | null;
             vegetarian?: boolean;

@@ -334,6 +334,8 @@ describe("Events creation", () => {
       "Event URL should only contain numbers, letters and dashes.",
     ],
     ["url", { url: "1234" }, "Event URL should have at least 1 letter."],
+    ["url", { url: "Stats" }, 'Event URL cannot be "stats": MyAEGEE uses that address itself.'],
+    ["programme_suct", { programme_suct: "  " }, "The programme for SUCT should be set."],
     [
       "ends",
       { starts: generator.daysFromNow(70), ends: generator.daysFromNow(60) },
@@ -579,6 +581,26 @@ describe("Events creation", () => {
     expect(res.statusCode).toEqual(201);
     const event = await Event.findByPk(res.body.data.id);
     expect(event.social_media).toEqual(socialMedia);
+  });
+
+  test("should store links without spaces around them, and a blank one as null", async () => {
+    const res = await createEvent(
+      generator.generateEventBody({
+        website: " https://www.aegee.org ",
+        budget: "   ",
+        programme_suct: " https://www.aegee.org/programme",
+        social_media: [{ name: "", description: " https://www.instagram.com/aegee " }],
+      }),
+    );
+
+    expect(res.statusCode).toEqual(201);
+    const event = await Event.findByPk(res.body.data.id);
+    expect(event.website).toEqual("https://www.aegee.org");
+    expect(event.budget).toEqual(null);
+    expect(event.programme_suct).toEqual("https://www.aegee.org/programme");
+    expect(event.social_media).toEqual([
+      { name: "", description: "https://www.instagram.com/aegee" },
+    ]);
   });
 
   test("should return 422 if the url is already taken", async () => {
