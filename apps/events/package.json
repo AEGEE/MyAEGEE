@@ -49,7 +49,7 @@
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
     "@myaegee/backend-test-utils": "workspace:*",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1",
     "istanbul-lib-coverage": "^3.2.2",
     "jest": "^30.5.2",
