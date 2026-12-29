@@ -15,12 +15,16 @@ const locks = require("./locks");
 
 // The bodies of the applicant that may send participants to the event, each with only
 // the keys the application form needs, not everything core sends about a body.
-async function getEditableBodiesForUser(req, user) {
+// Of an applicant who no longer exists only the body of the application is known.
+async function getEditableBodies(req, user) {
+  const bodies = user
+    ? user.bodies
+    : (await core.getBodies(req)).filter((body) => body.id === req.application.body_id);
   const limits = await Promise.all(
-    user.bodies.map((body) => PaxLimit.fetchOrUseDefaultForBody(body, req.event.type)),
+    bodies.map((body) => PaxLimit.fetchOrUseDefaultForBody(body, req.event.type)),
   );
 
-  return user.bodies
+  return bodies
     .filter((body) => {
       const limit = limits.find((item) => item.body_id === body.id);
       return limit && limit.hasAnyLimits();
@@ -517,7 +521,7 @@ exports.getApplication = async (req, res) => {
         ? req.user
         : await core.getMember(req, req.application.user_id);
 
-    application.editable_bodies = await getEditableBodiesForUser(req, user);
+    application.editable_bodies = await getEditableBodies(req, user);
   }
 
   application.permissions = req.permissions;
@@ -534,10 +538,15 @@ exports.updateApplication = async (req, res) => {
   }
 
   const user = await core.getMember(req, req.application.user_id);
-  const requestedBody = req.body.body_id
-    ? user.bodies.find((body) => req.body.body_id === body.id)
-    : null;
-  if (req.body.body_id && !helpers.isMemberOf(user, req.body.body_id)) {
+  // An applicant who no longer exists: the application can still be edited, but not moved to
+  // another body, as there is no telling whether they were a member of it.
+  if (!user && req.body.body_id && req.body.body_id !== req.application.body_id) {
+    return errors.makeNotFoundError(res, "The applicant could not be found.");
+  }
+
+  const requestedBody =
+    user && req.body.body_id ? user.bodies.find((body) => req.body.body_id === body.id) : null;
+  if (user && req.body.body_id && !helpers.isMemberOf(user, req.body.body_id)) {
     return errors.makeForbiddenError(
       res,
       "You cannot apply on behalf of the body you are not a member of.",
@@ -558,13 +567,13 @@ exports.updateApplication = async (req, res) => {
   const fields = helpers.whitelistObject(req.body, constants.APPLICATION_FORM_FIELDS);
 
   // Some fields are filled in from the user/body automatically.
-  fields.first_name = user.first_name;
-  fields.last_name = user.last_name;
-  fields.gender = user.gender;
-  fields.date_of_birth = user.date_of_birth;
-  if (fields.body_id) {
-    // Shouldn't crash, if the person is not a member of a body,
-    // it will be caught by helpers.isMemberOf() above.
+  if (user) {
+    fields.first_name = user.first_name;
+    fields.last_name = user.last_name;
+    fields.gender = user.gender;
+    fields.date_of_birth = user.date_of_birth;
+  }
+  if (requestedBody) {
     fields.body_name = requestedBody.name;
   }
 
@@ -597,22 +606,24 @@ exports.updateApplication = async (req, res) => {
   const ids = { application_id: req.application.id, event_id: req.event.id };
   // Both at once: a mailer that does not answer delays the answer by one timeout, not two.
   await Promise.all([
-    mailer.sendMailAfterSave(
-      {
-        template: "statutory_edited.html",
-        ids,
-      },
-      () =>
-        mailer.sendMail({
-          to: user.notification_email,
-          subject: `Your application for ${req.event.name} was updated`,
+    // An applicant who no longer exists has no address.
+    user &&
+      mailer.sendMailAfterSave(
+        {
           template: "statutory_edited.html",
-          parameters: {
-            application: req.application,
-            event: req.event,
-          },
-        }),
-    ),
+          ids,
+        },
+        () =>
+          mailer.sendMail({
+            to: user.notification_email,
+            subject: `Your application for ${req.event.name} was updated`,
+            template: "statutory_edited.html",
+            parameters: {
+              application: req.application,
+              event: req.event,
+            },
+          }),
+      ),
     mailer.sendMailAfterSave(
       {
         template: "statutory_board_edited.html",

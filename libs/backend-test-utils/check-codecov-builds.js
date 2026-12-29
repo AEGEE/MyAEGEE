@@ -8,7 +8,8 @@
 // the sum of `parallelism` (default 1) over the CircleCI jobs with a codecov/upload step,
 // counted once per workflow they run in, and these rules keep it reachable but never early:
 //   - A job entry that `requires` other jobs only runs when those passed. Its upload must have
-//     a carryforward flag: when the job does not run, the carried-forward copy stands in for
+//     a carryforward flag: when the job does not run, or stops before its upload
+//     (frontend-coverage without frontend changes), the carried-forward copy stands in for
 //     it, and when it runs, its upload replaces the copy instead of adding one more. Without
 //     carryforward, counting it would leave Codecov waiting forever after a failed job in front
 //     of it, and not counting it would let it fill the place of a service shard that is not in

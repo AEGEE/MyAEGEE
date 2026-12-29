@@ -18,14 +18,14 @@ Today:
 
 ## Options
 
-**When migrations run**
+### When migrations run
 
 | Option                                                         | Upside                                                                   | Downside                                                                                                                        |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | At container start (today)                                     | Simple                                                                   | App user needs rights to change the schema; two containers starting together race; an older image can't start after a migration |
 | **A separate step in the deploy, under its own database user** | The running app can't change the schema; migrations run once, on purpose | One more step in the deploy routine                                                                                             |
 
-**Rollback rule**
+### Rollback rule
 
 | Option                                                                   | Upside                                           | Downside                                |
 | ------------------------------------------------------------------------ | ------------------------------------------------ | --------------------------------------- |

@@ -524,7 +524,7 @@ describe("Positions listing", () => {
       },
     );
 
-    describe.each([["/all"], ["/approved"]])("on %s when core fails", (route) => {
+    describe("on /all when core fails", () => {
       test.each([
         ["is not reachable for the login of the service", { login: { netError: true } }],
         ["refuses the login of the service", { login: { unsuccessfulResponse: true } }],
@@ -535,7 +535,7 @@ describe("Positions listing", () => {
         const event = await generator.createEvent({ type: "agora", applications: [] });
         await createPositionWithCandidates(event);
 
-        const res = await get(event, route);
+        const res = await get(event, "/all");
 
         expect(res.statusCode).toEqual(500);
         expect(res.body.success).toEqual(false);
@@ -547,11 +547,51 @@ describe("Positions listing", () => {
         const event = await generator.createEvent({ type: "agora", applications: [] });
         const position = await generator.createPosition({}, event);
 
-        const res = await get(event, route);
+        const res = await get(event, "/all");
 
         expect(res.statusCode).toEqual(200);
         expect(res.body.data.map((p) => [p.id, p.candidates])).toEqual([[position.id, []]]);
       });
+    });
+
+    test("lists on /all a candidate who no longer exists without a mail address", async () => {
+      const { coreMemberStub } = mock.mockAll({ member: { notFound: true } });
+      const requested = [];
+      coreMemberStub.on("request", ({ url }) => requested.push(new URL(url).pathname));
+      const event = await generator.createEvent({ type: "agora", applications: [] });
+      await createPositionWithCandidates(event);
+
+      const res = await get(event, "/all");
+
+      expect(res.statusCode).toEqual(200);
+      const [{ candidates }] = res.body.data;
+      expect(candidates.map((candidate) => candidate.first_name).sort()).toEqual([
+        "Approved",
+        "Pending",
+        "Rejected",
+      ]);
+      for (const candidate of candidates) {
+        expect(candidate).not.toHaveProperty("notification_email");
+      }
+      expect(requested.sort()).toEqual(["/members/2", "/members/3", "/members/4"]);
+    });
+
+    test.each([
+      ["a candidate no longer exists", { member: { notFound: true } }],
+      ["core does not give the candidates", { login: { netError: true } }],
+    ])("lists the candidates on /approved when %s", async (description, coreMocks) => {
+      mock.mockAll(coreMocks);
+      const event = await generator.createEvent({ type: "agora", applications: [] });
+      await createPositionWithCandidates(event);
+
+      const res = await get(event, "/approved");
+
+      expect(res.statusCode).toEqual(200);
+      const [{ candidates }] = res.body.data;
+      expect(candidates.map((candidate) => candidate.first_name).sort()).toEqual([
+        "Approved",
+        "Pending",
+      ]);
     });
   });
 

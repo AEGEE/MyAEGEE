@@ -16,7 +16,7 @@ How it works today:
 
 ## Options
 
-**Who handles login**
+### Who handles login
 
 | Option                                                     | Upside                                                                      | Downside                                                   |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -24,7 +24,7 @@ How it works today:
 | core becomes an OpenID Connect provider                    | "Log in with MyAEGEE" for other tools; services check signed tokens locally | More work now                                              |
 | A dedicated identity server (Keycloak, Authentik, Zitadel) | Login security off the shelf                                                | One more system for volunteers to run, back up and upgrade |
 
-**Calls between services**
+### Calls between services
 
 | Option                                           | Upside                                                                                                                              | Downside                                                                                        |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ How it works today:
 | **Internal endpoints plus a key per service**    | Services get exactly the data they need and no permission model; the endpoints become the module interfaces in the modular monolith | A few more routes to describe and test                                                          |
 | Signed service tokens                            | Groundwork for OpenID Connect                                                                                                       | Heavy to build now                                                                              |
 
-**Where permissions are defined**
+### Where permissions are defined
 
 | Option                                         | Upside                                                 | Downside                                      |
 | ---------------------------------------------- | ------------------------------------------------------ | --------------------------------------------- |

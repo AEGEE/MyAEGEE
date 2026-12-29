@@ -570,7 +570,7 @@ Every documented response needs a test that produces it: documenting a 403 oblig
 In CI each shard writes its hits to a file, and after all shards finish:
 
 ```sh
-pnpm --filter @myaegee/backend-test-utils unexercised -- apps/<service> <hits files…>
+node libs/backend-test-utils/unexercised.js apps/<service> <hits files…>
 ```
 
 lists every documented `(operation, status)` that no test produced and exits 1:
@@ -604,7 +604,7 @@ from an earlier local run can never hide a response that no test produces any mo
   shards and checks the merged report:
 
   ```sh
-  pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/<service> --expect <parallelism> <coverage-*.json>
+  node libs/backend-test-utils/check-coverage.js apps/<service> --expect <parallelism> <coverage-*.json>
   ```
 
   `--expect` makes a lost shard fail the check instead of passing it with partial data.
@@ -620,12 +620,10 @@ from an earlier local run can never hide a response that no test produces any mo
   ```
 
   The `openapi` CI job runs
-  `pnpm --filter @myaegee/backend-test-utils check-coverage-lowered -- apps/core apps/statutory apps/events apps/summeruniversity apps/network apps/discounts apps/mailer`,
+  `node libs/backend-test-utils/check-coverage-lowered.js apps/core apps/statutory apps/events apps/summeruniversity apps/network apps/discounts apps/mailer`,
   which compares each service's four numbers with the merge base of the branch and
   `origin/stable`, and does the same for the mailer's `minimum_coverage` in
-  `apps/mailer/coveralls.json`. A folder move still compares the old root path
-  when the merge base does not have `apps/<service>/` yet. A lower or removed
-  number without the trailer fails:
+  `apps/mailer/coveralls.json`. A lower or removed number without the trailer fails:
   `apps/<service>: this branch lowers the coverage ratchet in apps/<service>/package.json: branches 80 -> 79.5.`
   The trailer covers only that branch's commits, so the next pull request starts without it.
 
@@ -681,8 +679,8 @@ A new `<service>-coverage` job goes directly after it and joins the same workflo
         override-ci-command: pnpm install --frozen-lockfile
     - attach_workspace:
         at: ~/shard
-    - run: pnpm --filter @myaegee/backend-test-utils check-coverage -- apps/<service> --expect <parallelism> ~/shard/coverage-*.json
-    - run: pnpm --filter @myaegee/backend-test-utils unexercised -- apps/<service> ~/shard/openapi-hits-*.txt
+    - run: node libs/backend-test-utils/check-coverage.js apps/<service> --expect <parallelism> ~/shard/coverage-*.json
+    - run: node libs/backend-test-utils/unexercised.js apps/<service> ~/shard/openapi-hits-*.txt
     - run:
         name: Every coverage ignore has a reason
         command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/<service>/lib apps/<service>/models"
@@ -733,7 +731,7 @@ DB_PORT=5432 DB_USERNAME=postgres pnpm run test:ci
   other. Two runs of the same service also need separate databases (separate Postgres
   instances), because each run drops and recreates `<service>-testing`.
 - `OPENAPI_HITS_FILE=/tmp/hits.txt pnpm run test:ci`, then
-  `pnpm --filter @myaegee/backend-test-utils unexercised -- apps/<service> /tmp/hits.txt` from the root,
+  `node libs/backend-test-utils/unexercised.js apps/<service> /tmp/hits.txt` from the root,
   shows the untested responses before CI does. The run starts the file afresh, so run the
   whole suite: hits from a run of one test file replace those of the last full run.
 - `OPENAPI_ALLOW_TODO=1` accepts the `Todo` placeholder while a spec is being built (CI never

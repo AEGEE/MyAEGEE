@@ -263,7 +263,10 @@ describe("Bodies editing", () => {
       });
 
       const body = await generator.createBody();
-      await body.update({ website: "javascript:alert(1)" }, { validate: false }); // oxlint-disable-line no-script-url
+      await Body.sequelize.query("UPDATE bodies SET website = :website WHERE id = :id", {
+        replacements: { website: "Instagram: @example ", id: body.id },
+      });
+      await body.reload();
       const circle = await generator.createCircle({ body_id: body.id });
       await generator.createBodyMembership(body, user);
       await generator.createCircleMembership(circle, user);
@@ -282,13 +285,20 @@ describe("Bodies editing", () => {
       const bodyFromDb = await Body.findByPk(body.id);
       expect(bodyFromDb.description).toEqual("New description");
       expect(bodyFromDb.name).toEqual(body.name);
+      expect(bodyFromDb.website).toEqual("Instagram: @example ");
     });
 
-    test.each(["https://www.aegee-enschede.nl", "", null])("should accept %j", async (website) => {
+    test.each([
+      ["https://www.aegee-enschede.nl", "https://www.aegee-enschede.nl"],
+      [" https://www.aegee-enschede.nl ", "https://www.aegee-enschede.nl"],
+      ["", null],
+      ["   ", null],
+      [null, null],
+    ])("should store %j as %j", async (website, stored) => {
       const { res, bodyFromDb } = await updateWebsite(website);
 
       expect(res.statusCode).toEqual(200);
-      expect(bodyFromDb.website).toEqual(website);
+      expect(bodyFromDb.website).toEqual(stored);
     });
   });
 

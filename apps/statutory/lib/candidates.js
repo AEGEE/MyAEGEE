@@ -140,6 +140,10 @@ exports.editCandidature = async (req, res) => {
       req.candidate.user_id === req.user.id
         ? req.user
         : await core.fetchApplicationUser(req.candidate.user_id);
+    if (!candidateUser) {
+      return errors.makeNotFoundError(res, "The candidate could not be found.");
+    }
+
     const body = (candidateUser.bodies || []).find(
       (candidateBody) => candidateBody.id === Number(candidate.body_id),
     );

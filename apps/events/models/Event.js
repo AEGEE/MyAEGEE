@@ -1,7 +1,8 @@
 const moment = require("moment");
 
 const { Sequelize, sequelize } = require("../lib/sequelize");
-const { isWebLink } = require("../lib/links");
+const { isWebLink, linkSetter } = require("../lib/links");
+const { RESERVED_EVENT_URLS } = require("../lib/constants");
 const {
   INT4_MAX,
   isOneOf,
@@ -37,6 +38,10 @@ const Event = sequelize.define(
     url: {
       type: Sequelize.STRING,
       allowNull: true,
+      // Not in a hook: a second assignment would make previous("url") the value that was sent.
+      set(value) {
+        this.setDataValue("url", typeof value === "string" ? value.toLowerCase().trim() : value);
+      },
       validate: {
         len: { args: [0, 255], msg: "Event URL should be at most 255 characters long." },
         isText: isText("Event URL should be a text."),
@@ -51,6 +56,15 @@ const Event = sequelize.define(
 
           if (/^[0-9-]+$/.test(value)) {
             throw new Error("Event URL cannot contain numbers only.");
+          }
+        },
+        isNotReserved(value) {
+          // An event that already has such a URL can keep it.
+          if (
+            RESERVED_EVENT_URLS.includes(value) &&
+            this.previous("url")?.toLowerCase() !== value
+          ) {
+            throw new Error(`Event URL cannot be "${value}": MyAEGEE uses that address itself.`);
           }
         },
       },
@@ -443,11 +457,13 @@ const Event = sequelize.define(
     budget: {
       type: Sequelize.TEXT,
       allowNull: true,
+      set: linkSetter("budget"),
       validate: { isWebLink },
     },
     programme: {
       type: Sequelize.TEXT,
       allowNull: true,
+      set: linkSetter("programme"),
       validate: { isWebLink },
     },
     optional_programme: {
@@ -460,6 +476,7 @@ const Event = sequelize.define(
     link_info_travel_country: {
       type: Sequelize.TEXT, // some links can reach 255 chars
       allowNull: true,
+      set: linkSetter("link_info_travel_country"),
       validate: { isWebLink },
     },
     meals_per_day: {
@@ -546,11 +563,7 @@ const Event = sequelize.define(
           return;
         }
 
-        if (typeof this.budget !== "string") {
-          throw new TypeError('Budget should be a string when the event status is not "draft".');
-        }
-
-        if (this.budget.trim().length === 0) {
+        if (!this.budget) {
           throw new Error('Budget cannot be empty when the event status is not "draft".');
         }
       },
@@ -559,11 +572,7 @@ const Event = sequelize.define(
           return;
         }
 
-        if (typeof this.programme !== "string") {
-          throw new TypeError('Programme should be a string when the event status is not "draft".');
-        }
-
-        if (this.programme.trim().length === 0) {
+        if (!this.programme) {
           throw new Error('Programme cannot be empty when the event status is not "draft".');
         }
       },
@@ -590,11 +599,6 @@ Event.beforeValidate((event, options) => {
 });
 
 Event.beforeValidate(async (event) => {
-  // skipping these fields if they are unset, will catch it later.
-  if (typeof event.url === "string") {
-    event.url = event.url.toLowerCase().trim();
-  }
-
   if (event.method === "in person") {
     if (event.fee === null || event.fee === undefined) {
       event.fee = 0;

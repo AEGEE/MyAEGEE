@@ -394,6 +394,14 @@ exports.mockCoreMember = (options) => {
       .reply(500, { success: false, message: "Some error" });
   }
 
+  // A member core doesn't know, such as one that was deleted.
+  if (options.notFound) {
+    return nock(`${config.core.url}:${config.core.port}`)
+      .persist()
+      .get(/\/members\/[0-9].*/)
+      .reply(404, { success: false, message: "User is not found." });
+  }
+
   return nock(`${config.core.url}:${config.core.port}`)
     .persist()
     .get(/\/members\/[0-9].*/)

@@ -155,7 +155,7 @@ export const appliedStatutoryEvent = (
 export type SummerUniversityType = "regular" | "pilot";
 
 // A Summer University with the fields that are public once it is published
-// (EVENT_MINIMAL_FIELDS in summeruniversity/lib/constants.js): what `GET summeruniversity /`
+// (EVENT_MINIMAL_FIELDS in apps/summeruniversity/lib/constants.js): what `GET summeruniversity /`
 // lists for most of them.
 export interface DashboardSummerUniversity {
   id: number;

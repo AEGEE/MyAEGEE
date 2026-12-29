@@ -1931,7 +1931,7 @@ export interface components {
             /** @description An ISO date (1990-01-31). Required for antennae, contact antennae and contacts. */
             founded_at?: string | null;
             country?: string | null;
-            /** @description An http or https address. */
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             website?: string | null;
             /** @description At most 255 characters after trimming. */
             gsuite_id?: string | null;

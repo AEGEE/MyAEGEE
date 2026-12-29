@@ -11,4 +11,4 @@ Files that specs of the mocked-API suite upload or give as a download, one folde
 - A file whose content doesn't matter needs no fixture: give `setInputFiles()` a buffer
   (`{ name: 'head.png', mimeType: 'image/png', buffer }`), as `tests/e2e/ui/harness/api-mock.spec.ts` does.
 
-See [docs/testing/writing-ui-specs.md](../../../docs/testing/writing-ui-specs.md).
+See [docs/testing/writing-ui-specs.md](../../../../docs/testing/writing-ui-specs.md).

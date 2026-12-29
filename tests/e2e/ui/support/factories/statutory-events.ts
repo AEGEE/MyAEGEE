@@ -90,7 +90,7 @@ export interface StatutoryEvent extends StatutoryEventSummary {
 
 type PerBody = Record<string, boolean> & { global: boolean };
 
-// The `permissions` of an event (statutory/lib/helpers.js, getPermissions and
+// The `permissions` of an event (apps/statutory/lib/helpers.js, getPermissions and
 // getEventPermissions). Every key is always there; the per-body ones have `global` plus one key
 // per body of the viewer.
 export interface StatutoryEventPermissions {

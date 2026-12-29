@@ -1,0 +1,13 @@
+# The Markdown rules of `pnpm run lint:md`, the commit hook, CI and editors. All default rules
+# are on, except the ones below.
+gitignore: true
+globs:
+  - "**/*.md"
+config:
+  # oxfmt doesn't wrap text.
+  line-length: false
+  # oxfmt uses * for a list that directly follows another list.
+  ul-style: false
+  # A changelog has the same headings under every version.
+  no-duplicate-heading:
+    siblings_only: true
