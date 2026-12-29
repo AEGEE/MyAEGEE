@@ -36,10 +36,8 @@ for (const route of ROUTES) {
       });
 
       await page.goto(route.url);
-      // For visitors who aren't logged in, the Vue router skips setting the title of public
-      // pages (app.js, the catch() of beforeEach), so they keep the default one.
       const redirect = redirectOf(route);
-      const title = redirect?.title ?? (route.auth ? `MyAEGEE | ${route.label}` : /^MyAEGEE \| /);
+      const title = redirect?.title ?? `MyAEGEE | ${route.label}`;
       // Some pages load a large chunk first (editors, maps); give them time on a busy machine.
       await expect(page).toHaveTitle(title, { timeout: 10_000 });
       await page.waitForLoadState("networkidle");

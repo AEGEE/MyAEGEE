@@ -196,7 +196,7 @@ function install(
 }
 
 // For a test that sends an invalid mail on purpose (prefer fixing the route), in the test:
-//   require('../../../apps/mailer/contract/jest-hook.cjs').allowViolations();
+//   require('../../../mailer/contract/jest-hook.cjs').allowViolations();
 function allowViolations() {
   if (!active) {
     throw new Error("mail contract hook: not installed in this test file");
@@ -206,7 +206,7 @@ function allowViolations() {
 
 // For a test file that mocks the mail client and has a reason for the hook to check no mail
 // in it, at the top of the file (after the requires):
-//   require('../../../apps/mailer/contract/jest-hook.cjs').allowUncheckedMails('<reason>');
+//   require('../../../mailer/contract/jest-hook.cjs').allowUncheckedMails('<reason>');
 function allowUncheckedMails(reason) {
   if (!active) {
     throw new Error("mail contract hook: not installed in this test file");

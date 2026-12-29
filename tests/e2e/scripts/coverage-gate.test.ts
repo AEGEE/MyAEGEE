@@ -7,7 +7,6 @@ import {
   AREA_CONFIG_PATH,
   areaOfFile,
   compareWithBase,
-  previousPath,
   resolveBase,
   type ConfigCheck,
   type Git,
@@ -76,14 +75,6 @@ describe("the gate against its base", () => {
     assert.equal(repositoryPath(String.raw`apps\frontend\src\views\events\Single.vue`), SINGLE);
     assert.equal(repositoryPath(SINGLE), SINGLE);
     assert.equal(areaOfFile(String.raw`views\events\Single.vue`), "events");
-  });
-  test("a folder move still reads the old frontend and e2e paths", () => {
-    assert.equal(
-      previousPath("apps/frontend/src/views/events/Single.vue"),
-      "frontend/src/views/events/Single.vue",
-    );
-    assert.equal(previousPath("tests/e2e/ui/support/coverage"), "e2e/ui/support/coverage");
-    assert.equal(previousPath("apps/core/package.json"), undefined);
   });
   test("nothing changed: nothing to say", () => {
     const files = {

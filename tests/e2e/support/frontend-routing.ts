@@ -10,7 +10,7 @@ const root = path.resolve(import.meta.dirname, "../../..");
 export const VUE_DIST = path.join(root, "tests/e2e/.frontend-dist");
 
 // Paths that the frontend's own web server answers with a file of another name
-// (frontend/docker/frontend-nginx/sites/default.conf). The status page asks for this one.
+// (apps/frontend/docker/frontend-nginx/sites/default.conf). The status page asks for this one.
 const ALIASES: Record<string, string> = { "/healthcheck": "/status.json" };
 
 // Where a path is served from: the build directory and the path inside it. There is one
@@ -64,7 +64,7 @@ export const serveStatic = (
   if (!fs.existsSync(file)) {
     res.writeHead(503);
     res.end(
-      `The frontend in ${path.relative(root, target.dist)} is not built, run \`pnpm run setup\` in e2e/.`,
+      `The frontend in ${path.relative(root, target.dist)} is not built, run \`pnpm run setup\` in tests/e2e/.`,
     );
     return;
   }

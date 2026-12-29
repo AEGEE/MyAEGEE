@@ -333,7 +333,7 @@ export const permission = (combined: string): Permission => {
 const seed = loadSeedPermissions();
 
 // What `GET core /my_permissions` answers for a member of these circles of the seed
-// (core/scripts/seed-permissions.js: 'membersCircle', 'boardCircle', 'adminCircle', ...).
+// (apps/core/scripts/seed-permissions.js: 'membersCircle', 'boardCircle', 'adminCircle', ...).
 // Like core, it leaves out the circles' local permissions: those only count inside a body or
 // circle, and the frontend asks for them per object (permissionsFor() in ui/support/shell.ts).
 export const seedPermissions = (...circleKeys: string[]): Permission[] => {
@@ -342,7 +342,7 @@ export const seedPermissions = (...circleKeys: string[]): Permission[] => {
     const ofCircle = seed.CIRCLE_PERMISSIONS[key];
     if (!ofCircle) {
       throw new Error(
-        `No circle "${key}" in core/scripts/seed-permissions.js (there are: ${Object.keys(seed.CIRCLE_PERMISSIONS).join(", ")})`,
+        `No circle "${key}" in apps/core/scripts/seed-permissions.js (there are: ${Object.keys(seed.CIRCLE_PERMISSIONS).join(", ")})`,
       );
     }
     ofCircle.filter((item) => item.startsWith("global:")).forEach((item) => combined.add(item));

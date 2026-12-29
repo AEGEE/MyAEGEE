@@ -16,10 +16,10 @@
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "db:create": "sequelize db:create",
-    "db:setup": "node ../../libs/backend-test-utils/workspace-task.js setup",
+    "db:setup": "node ../../scripts/workspace-task.js setup",
     "db:migrate": "sequelize db:migrate",
     "test": "pnpm run test:ci",
-    "test:ci": "node ../../libs/backend-test-utils/workspace-task.js test --runInBand",
+    "test:ci": "node ../../scripts/workspace-task.js test --runInBand",
     "semantic-release": "semantic-release"
   },
   "dependencies": {

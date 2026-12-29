@@ -46,8 +46,8 @@ docker buildx build --builder "$builder" "$@" --platform linux/amd64,linux/arm64
     --output "type=oci,dest=$archive" .
 
 for arch in amd64 arm64; do
-    # The docker-container builder cannot --load into the local daemon.
-    docker buildx build "$@" --platform "linux/$arch" --load --tag "$image:$arch" .
+    # Same builder, so this loads the image that was just built instead of building it again.
+    docker buildx build --builder "$builder" "$@" --platform "linux/$arch" --load --tag "$image:$arch" .
     case "$app" in
         frontend)
             docker run --rm --platform "linux/$arch" --entrypoint sh "$image:$arch" \
@@ -59,7 +59,7 @@ for arch in amd64 arm64; do
             ;;
         *)
             docker run --rm --platform "linux/$arch" --entrypoint node "$image:$arch" \
-                -e "require('pg'); require('sequelize'); require('fs').accessSync('/usr/libs/backend-test-utils/workspace-task.js'); if (require('./package.json').version !== '0.0.0-ci') process.exit(1)"
+                -e "require('pg'); require('sequelize'); require('fs').accessSync('/usr/scripts/workspace-task.js'); if (require('./package.json').version !== '0.0.0-ci') process.exit(1)"
             if [ "$app" = core ]; then
                 docker run --rm --platform "linux/$arch" --entrypoint node "$image:$arch" \
                     -e "require('bcrypt'); require('sharp')"
