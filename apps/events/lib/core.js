@@ -73,24 +73,35 @@ const fetchUser = async (user, adminToken) => {
 
 // Fetches an applicant with the service account. Pass `adminToken` (from getAdminToken)
 // when fetching several applicants, so that the service logs in only once.
+// Returns null when core doesn't know the applicant, such as a deleted member.
 const fetchApplicationUser = async (user, adminToken) => {
   const token = adminToken || (await getAdminToken());
 
   // Fetching user
-  const userResponse = await makeRequest({
+  const { statusCode, body } = await makeRequest({
     url: config.core.url + ":" + config.core.port + "/members/" + user,
     token,
+    fullResponse: true,
   });
 
-  if (typeof userResponse !== "object") {
-    throw new TypeError("Malformed response when fetching user: " + userResponse);
+  if (!body || typeof body !== "object") {
+    throw new TypeError("Malformed response when fetching user: " + body);
   }
 
-  if (!userResponse.success) {
-    throw new Error("Error fetching user: " + JSON.stringify(userResponse));
+  if (statusCode === 404) {
+    return null;
   }
 
-  return userResponse.data;
+  if (!body.success) {
+    throw new Error("Error fetching user: " + JSON.stringify(body));
+  }
+
+  // Not null: that would mean that core doesn't know the applicant.
+  if (!body.data) {
+    throw new TypeError("Malformed response when fetching user: " + JSON.stringify(body));
+  }
+
+  return body.data;
 };
 
 // Returns { body_id, body_name }, or null if core does not know or does not show the body.

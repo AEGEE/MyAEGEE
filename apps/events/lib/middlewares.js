@@ -222,7 +222,10 @@ exports.fetchSingleApplication = async (req, res, next) => {
 
   const user = await core.fetchApplicationUser(application.user_id);
 
-  application.dataValues.notification_email = user.notification_email;
+  // Null when the applicant was deleted from core; their application can still be managed.
+  if (user) {
+    application.dataValues.notification_email = user.notification_email;
+  }
 
   req.application = application;
   req.applicant = user;

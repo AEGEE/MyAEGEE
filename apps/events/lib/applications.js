@@ -180,17 +180,24 @@ exports.updateApplication = async (req, res) => {
   }
 
   // The application can also be edited by organizers and event managers, so the
-  // applicant's details come from the applicant, not from whoever is editing.
+  // applicant's details come from the applicant, not from whoever is editing. They stay as
+  // they are when the applicant was deleted from core.
   const { applicant } = req;
   const application = helpers.whitelistObject(req.body, APPLICATION_FIELDS);
-  application.first_name = applicant.first_name;
-  application.last_name = applicant.last_name;
+  if (applicant) {
+    application.first_name = applicant.first_name;
+    application.last_name = applicant.last_name;
+  }
 
   // Only a new body is checked: the applicant may have left the body they applied with.
   if (
     application.body_id !== undefined &&
     Number(application.body_id) !== req.application.body_id
   ) {
+    if (!applicant) {
+      return errors.makeNotFoundError(res, "The applicant could not be found.");
+    }
+
     const applicantBody = applicant.bodies.find((body) => body.id === Number(application.body_id));
     if (!applicantBody) {
       return errors.makeForbiddenError(res, "The applicant is not a member of this body.");
@@ -205,15 +212,17 @@ exports.updateApplication = async (req, res) => {
     await req.application.update(application, { transaction: t });
 
     // Sending the mail to the applicant.
-    await mailer.sendMail({
-      to: applicant.notification_email,
-      subject: `Your application for ${req.event.name} was updated`,
-      template: "events_edited.html",
-      parameters: {
-        application: req.application,
-        event: req.event,
-      },
-    });
+    if (applicant) {
+      await mailer.sendMail({
+        to: applicant.notification_email,
+        subject: `Your application for ${req.event.name} was updated`,
+        template: "events_edited.html",
+        parameters: {
+          application: req.application,
+          event: req.event,
+        },
+      });
+    }
   });
 
   await reloadApplication(req.application);
@@ -324,7 +333,10 @@ exports.exportAll = async (req, res) => {
     applications.map(async (application) => {
       const user = await core.fetchApplicationUser(application.user_id, adminToken);
 
-      application.dataValues.notification_email = user.notification_email;
+      // Someone who was deleted from core is exported without an address.
+      if (user) {
+        application.dataValues.notification_email = user.notification_email;
+      }
 
       return application;
     }),
