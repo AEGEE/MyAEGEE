@@ -130,6 +130,10 @@
 
           <h2>Microservices</h2>
 
+          <div class="content">
+            <p>The code of all microservices is in one repository: <a href="https://github.com/AEGEE/MyAEGEE">AEGEE/MyAEGEE</a>.</p>
+          </div>
+
           <table class="table is-bordered is-striped is-narrow is-fullwidth">
             <thead>
               <tr>
@@ -140,33 +144,43 @@
 
             <tbody>
               <tr>
-                <td><a href="https://github.com/AEGEE/core">core</a></td>
+                <td><a href="https://github.com/AEGEE/MyAEGEE/tree/stable/apps/core">core</a></td>
                 <td>Bodies, memberships, permissions management, registration.</td>
               </tr>
 
               <tr>
-                <td><a href="https://github.com/AEGEE/statutory">statutory</a></td>
+                <td><a href="https://github.com/AEGEE/MyAEGEE/tree/stable/apps/statutory">statutory</a></td>
                 <td>Agora and EPM applications, candidatures, proposals, motions, votings.</td>
               </tr>
 
               <tr>
-                <td><a href="https://github.com/AEGEE/events">events</a></td>
+                <td><a href="https://github.com/AEGEE/MyAEGEE/tree/stable/apps/events">events</a></td>
                 <td>Events (not statutory and SU) and their application procedure.</td>
               </tr>
 
               <tr>
-                <td><a href="https://github.com/AEGEE/mailer">mailer</a></td>
+                <td><a href="https://github.com/AEGEE/MyAEGEE/tree/stable/apps/summeruniversity">summeruniversity</a></td>
+                <td>Summer Universities and their application procedure.</td>
+              </tr>
+
+              <tr>
+                <td><a href="https://github.com/AEGEE/MyAEGEE/tree/stable/apps/mailer">mailer</a></td>
                 <td>Internal mailer (every email sent from our system is going through it).</td>
               </tr>
 
               <tr>
-                <td><a href="https://github.com/AEGEE/discounts">discounts</a></td>
+                <td><a href="https://github.com/AEGEE/MyAEGEE/tree/stable/apps/discounts">discounts</a></td>
                 <td>Discount code storage and retrieval.</td>
               </tr>
 
               <tr>
-                <td><a href="https://github.com/AEGEE/network">network</a></td>
+                <td><a href="https://github.com/AEGEE/MyAEGEE/tree/stable/apps/network">network</a></td>
                 <td>Network history and status.</td>
+              </tr>
+
+              <tr>
+                <td><a href="https://github.com/AEGEE/MyAEGEE/tree/stable/apps/frontend">frontend</a></td>
+                <td>The website you are looking at now.</td>
               </tr>
             </tbody>
           </table>
