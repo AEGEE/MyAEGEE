@@ -197,6 +197,35 @@ exports.mockCoreMember = (options) => {
       .reply(500, { success: false, message: "Some error" });
   }
 
+  // Core doesn't know the members with these ids (they were deleted), but does know all others.
+  if (options.notFound) {
+    return nock(`${config.core.url}:${config.core.port}`)
+      .persist()
+      .get(/\/members\/[0-9].*/)
+      .reply((mockRequest) => {
+        const id = Number(new URL(mockRequest.url).pathname.split("/")[2]);
+        return options.notFound.includes(id)
+          ? [404, { success: false, message: "User is not found." }]
+          : [200, { success: true, data: { ...regularUser, id } }];
+      });
+  }
+
+  // A successful answer without the member in it.
+  if (options.noData) {
+    return nock(`${config.core.url}:${config.core.port}`)
+      .persist()
+      .get(/\/members\/[0-9].*/)
+      .reply(200, { success: true, data: null });
+  }
+
+  // An answer without a body, which can't tell whether the member exists.
+  if (options.emptyNotFound) {
+    return nock(`${config.core.url}:${config.core.port}`)
+      .persist()
+      .get(/\/members\/[0-9].*/)
+      .reply(404, "");
+  }
+
   // Members with the requested id and their own name, who are only members of `options.bodies`.
   // Only answers requests made with the service account token from mockCoreLogin.
   if (Array.isArray(options.bodies)) {

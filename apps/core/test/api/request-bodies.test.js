@@ -1,6 +1,7 @@
 const { default: nock } = require("nock");
 
 const { startServer, stopServer } = require("../../lib/server");
+const { sequelize } = require("../../lib/sequelize");
 const login = require("../../middlewares/login");
 const { rateLimitStore } = require("../../middlewares/bug-report");
 const config = require("../../config");
@@ -25,9 +26,8 @@ describe("Request bodies", () => {
     });
 
   // For the sweeps that send whatever a client should not send. The server takes some of it
-  // (a number where a text belongs is stored as a text), which the request check of the
-  // OpenAPI file would report: that file says what a client should send. The response is
-  // still checked.
+  // (a wrong value in a field that the route does not read), which the request check of the
+  // OpenAPI file would report: that file says what a client should send. The response is still checked.
   const sendUnusual = (route, body) =>
     request({
       path: route.path(data),
@@ -285,29 +285,176 @@ describe("Request bodies", () => {
     });
   });
 
-  // The server takes a number where a text belongs and stores it as a text. The answer
-  // shows what is stored, not what was sent.
-  describe("a number where a text belongs", () => {
-    test.each(ROUTES.filter((route) => !route.multipart))(
-      "$title answers with what is stored",
-      async (route) => {
-        const valid = route.body(data);
-        const wrong = [];
+  // A value of the wrong kind is never stored as something else: `true` is no text, and 1 or
+  // "true" is no yes. Tried in every field that takes a text, or a yes or no, of every route.
+  describe("a value of the wrong kind", () => {
+    // The last one cannot be read as a text: the validators of Sequelize run into a TypeError.
+    const WRONG_TEXTS = [5, 0, true, false, ["abc"], { a: 1 }, { toString: 1, valueOf: 1 }];
+    // Fields that the fixtures have, but that the route does not take.
+    const IGNORED_FIELDS = {
+      "POST /signup/:campaign_id": ["primary_email"],
+      "POST /bodies/:body_id/create-member": ["primary_email", "password"],
+    };
+    const WRONG_BOOLEANS = ["true", "false", "yes", "", 1, 0, [true], { a: 1 }];
 
-        for (const field of Object.keys(valid).filter((key) => typeof valid[key] === "string")) {
-          const res = await sendUnusual(route, { ...route.body(data), [field]: 5 });
-          const answered =
-            res.statusCode === 200 && res.body.data ? res.body.data[field] : undefined;
+    // Answers with the values that were taken, and those that got an answer with an error of
+    // JavaScript in it.
+    const sendWrongValues = async (route) => {
+      const valid = route.body(data);
+      const wrong = [];
 
-          if (answered !== undefined && typeof answered !== "string") {
-            wrong.push({ field, answered });
+      const ignored = IGNORED_FIELDS[route.title] || [];
+      for (const field of Object.keys(valid).filter((name) => !ignored.includes(name))) {
+        const kinds = {
+          string: [...WRONG_TEXTS, [valid[field]]],
+          boolean: WRONG_BOOLEANS,
+        };
+
+        for (const value of kinds[typeof valid[field]] || []) {
+          const res = await sendUnusual(route, { ...route.body(data), [field]: value });
+          const answer = JSON.stringify(res.body);
+
+          if (
+            res.statusCode < 400 ||
+            res.statusCode >= 500 ||
+            /is not a function|is not iterable|cannot (read|convert)|call stack/i.test(answer)
+          ) {
+            wrong.push({ field, value, status: res.statusCode, answer });
           }
         }
+      }
 
-        expect(wrong).toEqual([]);
+      return wrong;
+    };
+
+    test.each(ROUTES.filter((route) => !route.multipart))(
+      "$title refuses it with a readable answer",
+      async (route) => {
+        expect(await sendWrongValues(route)).toEqual([]);
       },
     );
 
+    const route = (title) => ROUTES.find((item) => item.title === title);
+
+    test.each([
+      ["PUT /members/:user_id", "phone", true, "Phone should be a text."],
+      ["POST /signup/:campaign_id", "email", true, "Email should be a text."],
+      ["POST /bodies", "type", ["antenna"], "Type should be a text."],
+      ["PUT /bodies/:body_id/status", "status", ["deleted"], "Status should be a text."],
+      ["POST /permissions", "scope", ["global"], "Scope should be a text."],
+      ["POST /bodies/:body_id/payments", "amount", [10], "Amount should be a number."],
+      ["PUT /bodies/:body_id", "pays_fees", "true", "Pays fees should be true or false."],
+      ["PUT /members/:user_id/active", "active", 0, "Active should be valid."],
+    ])("%s answers 422 for %s: %j", async (title, field, value, message) => {
+      const res = await sendUnusual(route(title), {
+        ...route(title).body(data),
+        [field]: value,
+      });
+
+      expect(res.statusCode).toEqual(422);
+      expect(res.body).toEqual({
+        success: false,
+        errors: { [field]: expect.arrayContaining([message]) },
+      });
+    });
+
+    // What the forms send for a field that is left empty, and an amount as a text.
+    test.each([
+      ["PUT /members/:user_id", "phone", ""],
+      ["PUT /members/:user_id", "about_me", null],
+      ["PUT /bodies/:body_id", "postal_address", ""],
+      ["PUT /bodies/:body_id", "country", null],
+      ["PUT /circles/:circle_id/members/:membership_id", "position", null],
+      ["POST /bodies/:body_id/payments", "invoice_name", ""],
+      ["POST /bodies/:body_id/payments", "amount", 12.5],
+      ["POST /bodies/:body_id/payments", "amount", "12.50"],
+      ["PUT /campaigns/:campaign_id", "active", false],
+    ])("%s still accepts %s: %j", async (title, field, value) => {
+      const res = await send(route(title), { ...route(title).body(data), [field]: value });
+
+      expect(res.statusCode).toEqual(200);
+    });
+
+    // The first cannot be read back, and Postgres refuses the others.
+    test.each([
+      ["400 digits", "1".repeat(400)],
+      ["17,000 decimals", `0.${"1".repeat(17_000)}`],
+      ["an exponent", "1e-20000"],
+    ])("POST /bodies/:body_id/payments refuses an amount with %s", async (description, amount) => {
+      const payments = route("POST /bodies/:body_id/payments");
+
+      const res = await sendUnusual(payments, { ...payments.body(data), amount });
+
+      expect(res.statusCode).toEqual(422);
+      expect(res.body).toEqual({
+        success: false,
+        errors: {
+          amount: ["Amount should have at most 10 digits before the decimal point and 4 after it."],
+        },
+      });
+    });
+
+    test("a list nested 10,000 levels deep answers without an error of JavaScript", async () => {
+      const circles = route("POST /circles");
+      const deep = "[".repeat(10_000) + "]".repeat(10_000);
+
+      const res = await request({
+        path: circles.path(data),
+        method: circles.method,
+        headers: { "X-Auth-Token": data.token.value },
+        rawBody: JSON.stringify({ ...circles.body(data), name: "DEEP" }).replace('"DEEP"', deep),
+        skipRequestCheck: "the test sends a value a client should not send",
+      });
+
+      expect(res.statusCode).toEqual(422);
+      expect(res.body.errors.name).toContain("Name should be a text.");
+      expect(JSON.stringify(res.body)).not.toMatch(/call stack/i);
+    });
+
+    // An amount like this one was stored before there was a limit.
+    test("PUT /bodies/:body_id/payments/:payment_id still saves a payment with an old amount", async () => {
+      await sequelize.query("UPDATE payments SET amount = 50000000000 WHERE id = :id", {
+        replacements: { id: data.payment.id },
+      });
+
+      const res = await send(route("PUT /bodies/:body_id/payments/:payment_id"), {
+        comment: "New",
+      });
+
+      expect(res.statusCode).toEqual(200);
+      expect(res.body.data).toEqual(
+        expect.objectContaining({ comment: "New", amount: 50_000_000_000 }),
+      );
+    });
+
+    test("PUT /bodies/:body_id/payments/:payment_id still compares a new start with the end", async () => {
+      const res = await send(route("PUT /bodies/:body_id/payments/:payment_id"), {
+        starts: "2999-01-01",
+      });
+
+      expect(res.statusCode).toEqual(422);
+      expect(res.body).toEqual({
+        success: false,
+        errors: { expires: ["Expiration date should be after the start date."] },
+      });
+    });
+
+    // Such values were stored before there was a check for them.
+    test("PUT /members/:user_id still saves a member with an old value that was no text", async () => {
+      await sequelize.query("UPDATE users SET phone = 'true', address = '5' WHERE id = :id", {
+        replacements: { id: data.member.id },
+      });
+
+      const res = await send(route("PUT /members/:user_id"), { first_name: "New" });
+
+      expect(res.statusCode).toEqual(200);
+      expect(res.body.data).toEqual(
+        expect.objectContaining({ first_name: "New", phone: "true", address: "5" }),
+      );
+    });
+  });
+
+  describe("the answer to a changed membership", () => {
     test("PUT /bodies/:body_id/members/:membership_id still answers with the member and their computed fields", async () => {
       const route = ROUTES.find(
         (item) => item.title === "PUT /bodies/:body_id/members/:membership_id",

@@ -1,3 +1,8 @@
+// A validator that ran into an error of JavaScript itself, on a value it cannot read, gives a
+// message that is not for the user.
+const getMessage = (item) =>
+  item.original instanceof TypeError ? "The value is not valid." : item.message;
+
 exports.makeError = (res, statusCode, err) => {
   // 4 cases:
   // 1) 'err' is a string
@@ -23,9 +28,9 @@ exports.makeError = (res, statusCode, err) => {
       success: false,
       errors: err.errors.reduce((acc, val) => {
         if (val.path in acc) {
-          acc[val.path].push(val.message);
+          acc[val.path].push(getMessage(val));
         } else {
-          acc[val.path] = [val.message];
+          acc[val.path] = [getMessage(val)];
         }
         return acc;
       }, {}),

@@ -36,10 +36,11 @@ GeneralRouter.get("/healthcheck", middlewares.healthcheck);
 GeneralRouter.get("/metrics", metrics.getMetrics);
 GeneralRouter.get("/metrics/requests", endpointsMetrics.getEndpointMetrics);
 GeneralRouter.use(middlewares.authenticateUser);
+GeneralRouter.use(middlewares.checkBody);
 
 // integrations and codes
 GeneralRouter.get("/integrations", integrations.listAllIntegrations);
-GeneralRouter.post("/integrations", integrations.createIntegration);
+GeneralRouter.post("/integrations", middlewares.requireObjectBody, integrations.createIntegration);
 GeneralRouter.get(
   "/integrations/:integration_id/codes",
   codeManagement.requireManager,
@@ -69,6 +70,7 @@ GeneralRouter.get(
 );
 GeneralRouter.put(
   "/integrations/:integration_id",
+  middlewares.requireObjectBody,
   integrations.findIntegration,
   integrations.updateIntegration,
 );
@@ -82,9 +84,14 @@ GeneralRouter.get("/codes/mine", integrations.getMyCodes);
 
 // categories and discounts (for listing to members)
 GeneralRouter.get("/categories", categories.listAllCategories);
-GeneralRouter.post("/categories", categories.createCategory);
+GeneralRouter.post("/categories", middlewares.requireObjectBody, categories.createCategory);
 GeneralRouter.get("/categories/:category_id", categories.findCategory, categories.getCategory);
-GeneralRouter.put("/categories/:category_id", categories.findCategory, categories.updateCategory);
+GeneralRouter.put(
+  "/categories/:category_id",
+  middlewares.requireObjectBody,
+  categories.findCategory,
+  categories.updateCategory,
+);
 GeneralRouter.delete(
   "/categories/:category_id",
   categories.findCategory,

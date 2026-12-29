@@ -401,7 +401,7 @@ export interface paths {
         };
         /**
          * Export the applications to an event as a spreadsheet
-         * @description One row per application with the applicant's notification email (from core) and one column per question. The file is called `stats.xlsx`.
+         * @description One row per application with the applicant's notification email (from core, empty when core does not know the applicant any more) and one column per question. The file is called `stats.xlsx`.
          */
         get: operations["exportEventApplications"];
         put?: never;
@@ -430,7 +430,7 @@ export interface paths {
         };
         /**
          * One application
-         * @description The application with the applicant's notification email from core.
+         * @description The application with the applicant's notification email from core, or without it when core does not know the applicant any more.
          */
         get: operations["getApplication"];
         /**
@@ -438,6 +438,9 @@ export interface paths {
          * @description Changes `body_id`, `answers` or `agreed_to_privacy_policy` and mails the applicant (also
          *     when someone else edits). Names come from core again. A new body must be one of the
          *     applicant's bodies; the applicant may keep a body they have left.
+         *
+         *     When core does not know the applicant any more, the names stay as they are and no mail is
+         *     sent; 404 is the answer to another `body_id`.
          */
         put: operations["updateApplication"];
         post?: never;
@@ -739,7 +742,7 @@ export interface components {
         DecimalInput: number | string | null;
         EventInputFields: {
             name?: string;
-            /** @description Letters, digits and dashes, not only digits; stored in lower case. */
+            /** @description Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused. */
             url?: string | null;
             description?: string;
             application_starts?: components["schemas"]["DateInput"];
@@ -774,9 +777,12 @@ export interface components {
             }[];
             /** @description A whole number up to 2147483647, or a string of digits. */
             max_participants?: number | string | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             budget?: string | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             programme?: string | null;
             optional_programme?: string | null;
+            /** @description An http or https address, stored without spaces around it; a blank one is stored as null. */
             link_info_travel_country?: string | null;
             meals_per_day?: number | string | null;
             vegetarian?: boolean;
@@ -845,16 +851,18 @@ export interface components {
         ApplicationForApplicant: {
             body_id?: number;
         } & components["schemas"]["ApplicationFields"];
+        /** @description The applicant's notification email from core. Left out when core does not know the applicant any more. */
+        ApplicantEmail: string;
         /** @description An application with the applicant's notification email from core, as organizers, managers and boards get it. */
         ApplicationWithEmail: {
             body_id?: number;
-            notification_email: string;
+            notification_email?: components["schemas"]["ApplicantEmail"];
             board_comment?: components["schemas"]["BoardComment"];
         } & components["schemas"]["ApplicationFields"];
         /** @description An application with the applicant's notification email from core, as its applicant gets it, without the board comment. */
         ApplicationWithEmailForApplicant: {
             body_id?: number;
-            notification_email: string;
+            notification_email?: components["schemas"]["ApplicantEmail"];
         } & components["schemas"]["ApplicationFields"];
         ApplicationWithEvent: {
             body_id?: number;
@@ -966,7 +974,7 @@ export interface components {
             /** @constant */
             success: true;
             message: string;
-            /** @description The created application has no notification email; an edited one has. The applicant gets a ForApplicant variant, unless they may see the board comment. */
+            /** @description The created application has no notification email; an edited one has, unless core does not know the applicant any more. The applicant gets a ForApplicant variant, unless they may see the board comment. */
             data: components["schemas"]["Application"] | components["schemas"]["ApplicationWithEmail"] | components["schemas"]["ApplicationForApplicant"] | components["schemas"]["ApplicationWithEmailForApplicant"];
         };
     };

@@ -69,6 +69,39 @@ exports.authenticateUser = async (req, res, next) => {
   return next();
 };
 
+// The deepest nesting a body may have: an object or list in the body is one level.
+const BODY_DEPTH_MAX = 64;
+
+// The message for the first value of the body that no route can take, or null. Postgres refuses
+// U+0000 in a JSON column, and a deeply nested body can make the validation run out of stack.
+// The body is walked with a stack of its own, so that no nesting can overflow this check.
+const findBodyProblem = (body) => {
+  const stack = [[body, 1]];
+  while (stack.length > 0) {
+    const [value, depth] = stack.pop();
+    if (typeof value === "string" && value.includes("\u0000")) {
+      return "The body should not contain the character U+0000.";
+    }
+
+    if (typeof value === "object" && value !== null) {
+      if (depth > BODY_DEPTH_MAX) {
+        return "The body is nested too deeply.";
+      }
+
+      for (const [key, item] of Object.entries(value)) {
+        stack.push([key, depth], [item, depth + 1]);
+      }
+    }
+  }
+
+  return null;
+};
+
+exports.checkBody = (req, res, next) => {
+  const problem = findBodyProblem(req.body);
+  return problem ? errors.makeBadRequestError(res, problem) : next();
+};
+
 exports.healthcheck = (req, res) =>
   res.json({
     success: true,

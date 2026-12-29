@@ -8,7 +8,7 @@ import type { Page } from "@playwright/test";
 import { VUE_DIST } from "../../support/frontend-routing.ts";
 import type { ApiMock } from "./api-mock.ts";
 
-// frontend/src/credentials.js
+// apps/frontend/src/credentials.js
 const STYLE_URL = "https://api.maptiler.com/maps/basic/style.json*";
 
 export const mockMap = (api: ApiMock): void => {

@@ -1,4 +1,15 @@
 module.exports = {
+  // The frontend's own pages next to the page of an event (/summeruniversity/<url>): an event
+  // with one of these URLs could not be opened.
+  RESERVED_EVENT_URLS: [
+    "boardview",
+    "change_status",
+    "new",
+    "organizing",
+    "participating",
+    "seasons",
+    "stats",
+  ],
   EVENT_MINIMAL_FIELDS: [
     "id",
     "name",

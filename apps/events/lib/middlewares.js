@@ -172,7 +172,7 @@ exports.ensureAuthorized = async (req, res, next) => {
 exports.fetchSingleEvent = async (req, res, next) => {
   // A whole number within the range of the id column is an id, anything else a URL
   // (URLs cannot be numbers only). Other numbers such as 1.5 or Infinity match no event.
-  // URLs are stored in lower case (see the model's beforeValidate hook).
+  // URLs are stored in lower case (see the model).
   let findObject = { url: req.params.event_id.toLowerCase() };
   if (helpers.isNumber(req.params.event_id)) {
     findObject = {
@@ -222,7 +222,10 @@ exports.fetchSingleApplication = async (req, res, next) => {
 
   const user = await core.fetchApplicationUser(application.user_id);
 
-  application.dataValues.notification_email = user.notification_email;
+  // Null when the applicant was deleted from core; their application can still be managed.
+  if (user) {
+    application.dataValues.notification_email = user.notification_email;
+  }
 
   req.application = application;
   req.applicant = user;

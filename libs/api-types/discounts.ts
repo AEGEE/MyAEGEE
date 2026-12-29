@@ -320,7 +320,7 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** @description A whole number from 1, or a string of digits, which is stored as a number. */
+        /** @description A whole number from 1 to 2147483647, or a string of digits, which is stored as a number. */
         QuotaAmountInput: number | string;
         IntegrationResponse: {
             /** @constant */
@@ -458,7 +458,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description Malformed request, for example a non-numeric ID. */
+        /** @description Malformed request, for example a non-numeric ID, or a body that is a list or has the character U+0000 in it. */
         BadRequest: {
             headers: {
                 [name: string]: unknown;
@@ -623,6 +623,7 @@ export interface operations {
                     "application/json": components["schemas"]["IntegrationResponse"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationFailed"];
@@ -694,7 +695,7 @@ export interface operations {
                     "application/json": components["schemas"]["MessageResponse"];
                 };
             };
-            /** @description The codes array is missing or empty. */
+            /** @description The codes array is missing or empty, or a code has the character U+0000 in it. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -738,6 +739,7 @@ export interface operations {
                     "application/json": components["schemas"]["CodeArchiveResponse"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -849,6 +851,7 @@ export interface operations {
                     "application/json": components["schemas"]["IntegrationResponse"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
@@ -958,6 +961,7 @@ export interface operations {
                     "application/json": components["schemas"]["CategoryResponse"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["ValidationFailed"];

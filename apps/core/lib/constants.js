@@ -157,6 +157,6 @@ module.exports = {
   },
   RESTRICTED_EMAILS: ["aegee.org", "aegee.eu"],
   LISTSERV_LISTS: ["AEGEE-L", "AEGEENEWS-L", "ANNOUNCE-L", "AEGEE-EVENT-L"],
-  // Must match THEMES in frontend/src/views/resources/helpers.js.
+  // Must match THEMES in apps/frontend/src/views/resources/helpers.js.
   RESOURCE_THEMES: ["blue", "blue-dark", "purple", "red", "grey", "yellow", "green"],
 };

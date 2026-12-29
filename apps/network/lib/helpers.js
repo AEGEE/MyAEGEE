@@ -1,5 +1,7 @@
 const moment = require("moment");
 
+const { Sequelize } = require("./sequelize");
+
 // The largest Postgres INTEGER, which is the type of the IDs.
 const MAX_ID = 2_147_483_647;
 exports.MAX_ID = MAX_ID;
@@ -57,6 +59,30 @@ exports.oneOf = (values, message) =>
       throw new Error(message);
     }
   };
+
+// Gives every text column of a model a validator for a text: without it, Postgres stores `true`
+// and 5 as the texts "true" and "5". Called for all models in models/index.js, so a new column
+// gets one as well.
+exports.addTextValidators = (model) => {
+  for (const [field, attribute] of Object.entries(model.rawAttributes)) {
+    if (!(attribute.type instanceof Sequelize.STRING || attribute.type instanceof Sequelize.TEXT)) {
+      continue;
+    }
+
+    const label = field.charAt(0).toUpperCase() + field.slice(1).replaceAll("_", " ");
+    attribute.validate = {
+      // Null is left to allowNull.
+      isText(value) {
+        if (value !== null && value !== undefined && typeof value !== "string") {
+          throw new Error(`${label} should be a text.`);
+        }
+      },
+      ...attribute.validate,
+    };
+  }
+
+  model.refreshAttributes();
+};
 
 // A JSON object, not a list.
 exports.isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);

@@ -512,7 +512,7 @@ paths:
       description: |
         Only the fields of the application form are stored; the name, gender and date of
         birth come from the caller's core profile. The applicant and the board of the body
-        get a mail; when a mail fails, the application is not stored.
+        get a mail afterwards; the application stays when a mail fails.
 
         403 has several causes, each with its own message: the event is a draft, the
         application period is closed, the caller is banned from applying, the caller is not
@@ -1110,7 +1110,9 @@ paths:
       description: |
         The application with what the caller may do with it (`permissions`) and the bodies
         the applicant could apply from (`editable_bodies`, empty unless the caller may edit
-        the application). Three shapes:
+        the application). When core does not know the applicant any more, that is the body
+        of the application, or none when core does not list that body either or it may not
+        send any participants. Three shapes:
 
         - the whole application, for those who manage applications, those who approve the
           members of all bodies and the board of the applicant's body;
@@ -1140,10 +1142,14 @@ paths:
         Only the fields of the application form are stored; the name, gender and date of
         birth are refreshed from the applicant's core profile. A new body clears the
         participant type, order and board comment. The applicant and the board of the body
-        get a mail; when a mail fails, nothing is changed.
+        get a mail afterwards; the edit stays when a mail fails.
 
         403 is also the answer when the applicant is not a member of the new `body_id`, or
         when that body may not send any participants.
+
+        When core does not know the applicant any more, the name, gender, date of birth and
+        body name stay as they are and only the board gets a mail; 404 is the answer to
+        another `body_id`.
       tags: [applications]
       x-permission: "the applicant while the application is not accepted and the application period is open (or with global:apply:<type>), or global:manage_applications:<type>"
       requestBody:
@@ -1879,7 +1885,8 @@ paths:
       summary: Edit a candidature
       description: |
         Only the fields a candidate fills in are stored. 403 is also the answer when the
-        candidate is not a member of a new `body_id`.
+        candidate is not a member of a new `body_id`, and 404 when `body_id` changes and
+        core does not know the candidate any more.
       tags: [candidates]
       x-permission: "the candidate while the candidature is pending, or global:manage_candidates:agora"
       requestBody:
@@ -2783,7 +2790,13 @@ components:
         - fee
       properties:
         name: { type: string, minLength: 1, maxLength: 255 }
-        url: { type: string, pattern: "^[a-zA-Z0-9-]+$", maxLength: 255 }
+        url:
+          {
+            type: string,
+            pattern: "^[a-zA-Z0-9-]+$",
+            maxLength: 255,
+            description: "Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused, and so are `latest`, `latest-agora`, `latest-epm` and `latest-spm`.",
+          }
         description: { type: string, minLength: 1 }
         type: { $ref: "#/components/schemas/EventType" }
         body_id: { $ref: "#/components/schemas/IntegerInput" }
@@ -2807,7 +2820,12 @@ components:
           { oneOf: [{ $ref: "#/components/schemas/DateInput" }, { type: "null" }] }
         updated_booklet_publication_deadline:
           { oneOf: [{ $ref: "#/components/schemas/DateInput" }, { type: "null" }] }
-        booklet_folder: { type: [string, "null"], maxLength: 255 }
+        booklet_folder:
+          {
+            type: [string, "null"],
+            maxLength: 255,
+            description: "An http or https address, stored without spaces around it; a blank one is stored as null.",
+          }
         locations: { type: array, items: { $ref: "#/components/schemas/EventLocationInput" } }
         questions:
           { type: array, minItems: 1, items: { $ref: "#/components/schemas/EventQuestionInput" } }
@@ -2818,7 +2836,13 @@ components:
       type: object
       properties:
         name: { type: string, minLength: 1, maxLength: 255 }
-        url: { type: string, pattern: "^[a-zA-Z0-9-]+$", maxLength: 255 }
+        url:
+          {
+            type: string,
+            pattern: "^[a-zA-Z0-9-]+$",
+            maxLength: 255,
+            description: "Letters, digits and dashes, not only digits; stored in lower case. A fixed page next to the event pages, such as `new`, is refused, and so are `latest`, `latest-agora`, `latest-epm` and `latest-spm`.",
+          }
         description: { type: string, minLength: 1 }
         body_id: { $ref: "#/components/schemas/IntegerInput" }
         starts: { $ref: "#/components/schemas/DateInput" }
@@ -2839,7 +2863,12 @@ components:
           { oneOf: [{ $ref: "#/components/schemas/DateInput" }, { type: "null" }] }
         updated_booklet_publication_deadline:
           { oneOf: [{ $ref: "#/components/schemas/DateInput" }, { type: "null" }] }
-        booklet_folder: { type: [string, "null"], maxLength: 255 }
+        booklet_folder:
+          {
+            type: [string, "null"],
+            maxLength: 255,
+            description: "An http or https address, stored without spaces around it; a blank one is stored as null.",
+          }
         locations: { type: array, items: { $ref: "#/components/schemas/EventLocationInput" } }
         questions:
           { type: array, minItems: 1, items: { $ref: "#/components/schemas/EventQuestionInput" } }
@@ -3356,7 +3385,7 @@ components:
       required: [editable_bodies, permissions]
       properties:
         editable_bodies:
-          description: The applicant's bodies that may send participants to the event. Empty unless the caller may edit the application.
+          description: The applicant's bodies that may send participants to the event. When core does not know the applicant any more, at most the body of the application. Empty unless the caller may edit the application.
           type: array
           items: { $ref: "#/components/schemas/CoreBody" }
         permissions: { $ref: "#/components/schemas/ApplicationPermissions" }
@@ -4249,7 +4278,7 @@ components:
       properties:
         email: { type: [string, "null"] }
         notification_email:
-          description: The candidate's notification address in core.
+          description: The candidate's notification address in core. Left out when core does not know the member any more.
           type: string
         image:
           oneOf:

@@ -20,7 +20,7 @@
             </thead>
             <tbody>
               <tr v-for="(value, service) in statuses" v-bind:key="service">
-                <td>{{ value.name || service }}</td>
+                <td>{{ service }}</td>
                 <td>{{ value.version }}</td>
                 <td>{{ value.latestVersion }}</td>
                 <td>{{ value.latestTag }}</td>
@@ -28,7 +28,7 @@
                   <a :href="value.releasesUrl" target="_blank" rel="noopener noreferrer">View releases</a>
                 </td>
                 <td v-else>-</td>
-                <td v-if="value.roundTrip">{{ value.roundTrip }} ms.</td>
+                <td v-if="value.roundTrip !== null">{{ value.roundTrip }} ms.</td>
                 <td v-else>-</td>
                 <td>
                   <span class="tag is-small" :class="calculateClassForService(value.isAlive)">{{ value.isAlive | beautify }}</span>

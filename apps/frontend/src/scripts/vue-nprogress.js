@@ -74,35 +74,22 @@ function install (Vue, options = {}) {
       np.requestEnded = increase
 
       if (applyOnHttp) {
-        const http = Vue.http
         const axios = Vue.axios
 
-        if (http) {
-          http.interceptors.push((request, next) => {
-            const showProgressBar = getShowProgressBar(request, applyOnHttp)
-            if (showProgressBar) initProgress()
+        axios.interceptors.request.use((request) => {
+          const showProgressBar = getShowProgressBar(request, applyOnHttp)
+          if (request && !Object.prototype.hasOwnProperty.call(request, 'showProgressBar')) request.showProgressBar = applyOnHttp
+          if (showProgressBar) initProgress()
+          return request
+        }, (error) => Promise.reject(error))
 
-            next(response => {
-              if (!showProgressBar) return response
-              increase()
-            })
-          })
-        } else if (axios) {
-          axios.interceptors.request.use((request) => {
-            const showProgressBar = getShowProgressBar(request, applyOnHttp)
-            if (request && !Object.prototype.hasOwnProperty.call(request, 'showProgressBar')) request.showProgressBar = applyOnHttp
-            if (showProgressBar) initProgress()
-            return request
-          }, (error) => Promise.reject(error))
-
-          axios.interceptors.response.use((response) => {
-            if (response && response.config && response.config.showProgressBar) increase()
-            return response
-          }, (error) => {
-            if ((error.config && error.config.showProgressBar) || axios.isCancel(error)) increase()
-            return Promise.reject(error)
-          })
-        }
+        axios.interceptors.response.use((response) => {
+          if (response && response.config && response.config.showProgressBar) increase()
+          return response
+        }, (error) => {
+          if ((error.config && error.config.showProgressBar) || axios.isCancel(error)) increase()
+          return Promise.reject(error)
+        })
       }
 
       const router = applyOnRouter && this.$options.router

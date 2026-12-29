@@ -1,5 +1,5 @@
 const validators = require("../../lib/validators");
-const { Sequelize } = require("../../lib/sequelize");
+const { Sequelize, sequelize } = require("../../lib/sequelize");
 const { User } = require("../../models");
 
 const MESSAGE = "The value is not valid.";
@@ -8,6 +8,9 @@ describe("Validators", () => {
   describe.each([
     ["isBoolean", validators.isBoolean(MESSAGE)],
     ["isDate", validators.isDate(MESSAGE)],
+    ["isText", validators.isText(MESSAGE)],
+    ["isWholeNumber", validators.isWholeNumber(MESSAGE)],
+    ["isNumber", validators.isNumber("Amount")],
     ["isListOfTexts", validators.isListOfTexts(MESSAGE)],
     ["isOneOf", validators.isOneOf(["antenna", "contact"], MESSAGE)],
   ])("%s", (name, validator) => {
@@ -104,6 +107,133 @@ describe("Validators", () => {
       ["false", false],
     ])("should refuse %s with the given message", (description, value) => {
       expect(() => isOneOf(value)).toThrow(new Error(MESSAGE));
+    });
+  });
+
+  describe("isWholeNumber", () => {
+    const isWholeNumber = validators.isWholeNumber(MESSAGE);
+
+    test.each([0, 5, -5, 2_147_483_647, "5", "-5"])("should accept %j", (value) => {
+      expect(() => isWholeNumber(value)).not.toThrow();
+    });
+
+    test.each([1.5, 2_147_483_648, "2147483648", "1.5", "abc", "", true, [5], {}])(
+      "should refuse %j with the given message",
+      (value) => {
+        expect(() => isWholeNumber(value)).toThrow(new Error(MESSAGE));
+      },
+    );
+  });
+
+  describe("isNumber", () => {
+    const isNumber = validators.isNumber("Amount");
+
+    // Whether a text is a number is for `isDecimal` to judge.
+    test.each([0, 12.5, -5, "12.50", "+5", ".5", 9_999_999_999, "0.1234", "abc", "", " "])(
+      "should accept %j",
+      (value) => {
+        expect(() => isNumber(value)).not.toThrow();
+      },
+    );
+
+    test.each([true, [10], {}])("should refuse %j, which is not a number", (value) => {
+      expect(() => isNumber(value)).toThrow(new Error("Amount should be a number."));
+    });
+
+    test.each([10_000_000_000, 1e300, 0.12345, "1e-20000", "1".repeat(400)])(
+      "should refuse %j, which has too many digits",
+      (value) => {
+        expect(() => isNumber(value)).toThrow(
+          new Error(
+            "Amount should have at most 10 digits before the decimal point and 4 after it.",
+          ),
+        );
+      },
+    );
+  });
+
+  describe("addTypeValidators", () => {
+    // A model that is not in the database: only its validation runs.
+    const makeModel = (attributes) => {
+      const model = sequelize.define("typed", attributes, { timestamps: false });
+      validators.addTypeValidators(model);
+      return model;
+    };
+
+    afterEach(() => {
+      sequelize.modelManager.removeModel(sequelize.models.typed);
+    });
+
+    const getMessages = async (model, values) => {
+      try {
+        await model.build(values).validate();
+        return [];
+      } catch (error) {
+        return error.errors.map(({ message }) => message);
+      }
+    };
+
+    test.each([
+      ["a STRING", Sequelize.STRING, true, "abc", "should be a text."],
+      ["a TEXT", Sequelize.TEXT, 5, "5", "should be a text."],
+      ["an ENUM", Sequelize.ENUM("a", "b"), ["a"], "a", "should be a text."],
+      ["a BOOLEAN", Sequelize.BOOLEAN, "true", true, "should be true or false."],
+      ["a BOOLEAN", Sequelize.BOOLEAN, 0, false, "should be true or false."],
+      ["an INTEGER", Sequelize.INTEGER, [5], 5, "should be a whole number."],
+      ["a DECIMAL", Sequelize.DECIMAL, [5], "5.5", "should be a number."],
+      ["a DATE", Sequelize.DATE, 5, "2020-01-31T10:00:00Z", "should be a valid date."],
+      ["a DATEONLY", Sequelize.DATEONLY, true, "2020-01-31", "should be a valid date."],
+      [
+        "a list of texts",
+        Sequelize.ARRAY(Sequelize.STRING),
+        [5],
+        ["a"],
+        "should be a list of texts.",
+      ],
+    ])("should check %s column", async (description, type, wrong, right, message) => {
+      const model = makeModel({ some_field: { type } });
+
+      expect(await getMessages(model, { some_field: wrong })).toEqual([`Some field ${message}`]);
+      expect(await getMessages(model, { some_field: right })).toEqual([]);
+      expect(await getMessages(model, { some_field: null })).toEqual([]);
+      expect(await getMessages(model, {})).toEqual([]);
+    });
+
+    test("should keep the validator and the setter that a column has already", async () => {
+      const model = makeModel({
+        active: {
+          type: Sequelize.BOOLEAN,
+          set(value) {
+            this.setDataValue("active", value === "on" ? true : value);
+          },
+          validate: { isBoolean: validators.isBoolean("Active should be valid.") },
+        },
+      });
+
+      expect(await getMessages(model, { active: "on" })).toEqual([]);
+      expect(await getMessages(model, { active: "true" })).toEqual(["Active should be valid."]);
+    });
+
+    test("should leave out the columns that Sequelize fills in, which stay read-only", () => {
+      const model = sequelize.define("typed", {}, { createdAt: "created_at", updatedAt: false });
+      validators.addTypeValidators(model);
+
+      const row = model.build({ created_at: new Date("2020-01-01") }, { isNewRecord: false });
+      row.set({ created_at: new Date("1990-01-01") });
+
+      expect(row.changed("created_at")).toEqual(false);
+    });
+
+    test("should leave out a field that has no column", () => {
+      const model = makeModel({ computed: { type: Sequelize.VIRTUAL } });
+
+      expect(model.rawAttributes.computed.validate).toBeUndefined();
+    });
+
+    test("should refuse a column of a type that has no validator", () => {
+      expect(() => makeModel({ data: { type: Sequelize.JSONB } })).toThrow(
+        new Error("There is no validator for the type of the column data."),
+      );
     });
   });
 

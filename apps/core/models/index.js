@@ -132,6 +132,7 @@ const models = {
 };
 
 for (const model of Object.values(models)) {
+  validators.addTypeValidators(model);
   validators.addLengthValidators(model);
 }
 

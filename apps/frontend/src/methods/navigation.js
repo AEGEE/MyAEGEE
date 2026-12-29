@@ -13,6 +13,10 @@ export const ignoreNavigationFailure = (error) => {
   }
 }
 
-// Where to go after logging in: the page in `?to=`, or the dashboard. A `to` given more than once
-// is no page to go to.
-export const afterLogin = (query) => (typeof query.to === 'string' && query.to ? query.to : '/dashboard')
+// A path on this site: one slash first. A browser reads `//` and `/\` as the start of another
+// site's address, and leaves out tabs and newlines before it does.
+const PATH_ON_THIS_SITE = /^\/(?![/\\])[^\\\p{Cc}]*$/u
+
+// Where to go after logging in: the page in `?to=`, or the dashboard when that is no path on this
+// site. Neither is a `to` given more than once, which comes as a list.
+export const afterLogin = ({ to }) => (typeof to === 'string' && PATH_ON_THIS_SITE.test(to) ? to : '/dashboard')

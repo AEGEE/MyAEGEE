@@ -20,14 +20,18 @@ We use [Conventional Commits](https://www.conventionalcommits.org/) with MANDATO
 
 - `core`, `events`, `frontend`, `discounts`
 - `network`, `statutory`, `summeruniversity`, `mailer`
+- `e2e` - the browser tests in `tests/e2e/`
 
 **Infrastructure scopes** (use for CI/Docker/root-level changes):
 
 - `ci` - CircleCI configuration
 - `docker` - Docker compose or Dockerfiles
-- `deps` - Root-level dependencies
+- `infra` - Local infrastructure and operational scripts in `infra/`
+- `deps` - Dependencies
+- `deps-dev` - Development dependencies
 - `monorepo` - Monorepo-wide changes
 - `docs` - Documentation
+- `readme` - README files
 
 ### Examples
 
@@ -149,6 +153,35 @@ Windows PowerShell or Linux/macOS Docker workflow. The PowerShell launcher needs
 no Bash, Make or WSL shell. Docker Desktop can use a non-WSL backend where the
 host supports it.
 
+### Updating an older checkout
+
+On 2026-12-28 the services moved to `apps/`, `packages/` to `libs/` and `e2e/` to
+`tests/e2e/`, and npm was replaced by pnpm. After you pull that change into a checkout
+from before it:
+
+1. Run `pnpm install --frozen-lockfile` in the root of the repository.
+2. Look at what stays behind in the old folders, also in the root of the repository. The
+   ignore rules for these files moved along, so Git now shows them as untracked and
+   `git add -A` would commit them. This lists them, without `node_modules`:
+
+   ```sh
+   git ls-files --others --exclude=node_modules/ -- core discounts events frontend mailer network statutory summeruniversity dispatcher e2e packages gateways
+   ```
+
+3. Save the files you want to keep. For example, `frontend/.env.local` belongs in
+   `apps/frontend/` now.
+4. Delete the rest. **This removes everything in the list for good**, and the old
+   `node_modules` too. The double `f` is for the old portal, which is a Git repository
+   of its own:
+
+   ```sh
+   git clean -ffdx core discounts events frontend mailer network statutory summeruniversity dispatcher e2e packages gateways
+   ```
+
+The local Docker stack changed as well: the network has a new name, and the portal, the
+password manager and the survey tool are gone. The
+[Caddy notes](docs/caddy-rollout.md#updating-an-older-checkout) say what to do.
+
 ### Where code goes
 
 - `apps/<service>/`: deployable APIs, frontend and mailer; keep a feature with its owning app.
@@ -166,7 +199,8 @@ pnpm run format:check
 pnpm lint
 pnpm run openapi:check
 pnpm --filter frontend run build
-pnpm run test:backend
+pnpm run test:backend        # all backend services
+pnpm run test:backend core   # one service, or several: core events
 ```
 
 `pnpm lint` runs Oxlint on everything but the end-to-end tests, then markdownlint, then
@@ -174,6 +208,7 @@ ESLint on the frontend, then the checks of the end-to-end tests (Oxlint with the
 rules and types, and more). Formatting is `pnpm run format` / `pnpm run format:check`.
 
 Backend tests recreate test databases; use a dedicated local PostgreSQL server.
+[Testing MyAEGEE](docs/testing/README.md) says which kind of test a change needs.
 See [testing instructions](docs/testing/running.md) for setup, Windows commands,
 and the real-stack and mocked browser suites in `tests/e2e/`.
 

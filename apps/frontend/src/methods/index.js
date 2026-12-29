@@ -66,6 +66,5 @@ export default {
     // Otherwise, return error message.
     return this.showDanger(`${message}: ${error.message}`)
   },
-  sluggify,
-  escapeHtml
+  sluggify
 }

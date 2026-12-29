@@ -29,7 +29,8 @@ const MailChange = sequelize.define(
         notNull: { msg: "New email should be set." },
         isEmail: { msg: "New email should be valid." },
         isValid(value) {
-          if (helpers.isRestrictedEmail(value)) {
+          // Other types are caught by isText.
+          if (typeof value === "string" && helpers.isRestrictedEmail(value)) {
             throw new Error(
               "Email can not be in one of the following domains: " +
                 constants.RESTRICTED_EMAILS.join(", ").trim() +

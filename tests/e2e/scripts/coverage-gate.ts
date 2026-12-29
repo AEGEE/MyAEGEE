@@ -454,40 +454,13 @@ export const workingTree = (root: string): Tree => ({
     fs.existsSync(path.join(root, directory)) ? fs.readdirSync(path.join(root, directory)) : [],
 });
 
-// A folder move keeps the gate: the merge base still has the old path.
-export const previousPath = (file: string): string | undefined => {
-  if (file === "apps/frontend" || file.startsWith("apps/frontend/")) {
-    return `frontend${file.slice("apps/frontend".length)}`;
-  }
-  if (file === "tests/e2e" || file.startsWith("tests/e2e/")) {
-    return `e2e${file.slice("tests/e2e".length)}`;
-  }
-  return undefined;
-};
-
-const listed = (git: Git, ref: string, directory: string): string[] =>
-  (git(["ls-tree", "--name-only", ref, `${directory}/`]) ?? "")
-    .split("\n")
-    .filter((line) => line !== "")
-    .map((line) => path.posix.basename(line));
-
 export const commitTree = (git: Git, ref: string): Tree => ({
-  read: (file) => {
-    const current = git(["show", `${ref}:${file}`]);
-    if (current !== undefined) {
-      return current;
-    }
-    const previous = previousPath(file);
-    return previous ? git(["show", `${ref}:${previous}`]) : undefined;
-  },
-  list: (directory) => {
-    const current = listed(git, ref, directory);
-    if (current.length > 0) {
-      return current;
-    }
-    const previous = previousPath(directory);
-    return previous ? listed(git, ref, previous) : current;
-  },
+  read: (file) => git(["show", `${ref}:${file}`]),
+  list: (directory) =>
+    (git(["ls-tree", "--name-only", ref, `${directory}/`]) ?? "")
+      .split("\n")
+      .filter((line) => line !== "")
+      .map((line) => path.posix.basename(line)),
 });
 
 export interface ConfigCheck {

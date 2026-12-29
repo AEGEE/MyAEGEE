@@ -1,5 +1,5 @@
 const { Sequelize, sequelize } = require("../lib/sequelize");
-const { isWebLink } = require("../lib/links");
+const { isWebLink, linkSetter } = require("../lib/links");
 const validators = require("../lib/validators");
 
 const Body = sequelize.define(
@@ -146,6 +146,7 @@ const Body = sequelize.define(
     website: {
       type: Sequelize.STRING,
       allowNull: true,
+      set: linkSetter("website"),
       validate: { isWebLink },
     },
     gsuite_id: {

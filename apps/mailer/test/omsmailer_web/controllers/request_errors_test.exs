@@ -63,6 +63,44 @@ defmodule OmsmailerWeb.RequestErrorsTest do
     assert_no_emails_delivered()
   end
 
+  @not_texts [true, 42, 1.5, %{address: "test@aegee.org"}]
+
+  test "an address that is not a text answers 422 and sends nothing", %{conn: conn} do
+    for field <- [:to, :cc, :bcc], value <- @not_texts, sent <- [value, [value], ["test@aegee.org", value], [["test@aegee.org"]]] do
+      conn = post_json(conn, Map.put(@valid, field, sent))
+
+      assert json_response(conn, 422) == %{
+               "success" => false,
+               "error" => "#{String.capitalize(to_string(field))} must be an address or a list of addresses"
+             }
+    end
+
+    assert_no_emails_delivered()
+  end
+
+  test "a sender, reply-to address or subject that is not a text answers 422 and sends nothing", %{conn: conn} do
+    for {field, name} <- [from: "From", reply_to: "Reply_to", subject: "Subject"], value <- @not_texts ++ [["text"], []] do
+      conn = post_json(conn, Map.put(@valid, field, value))
+
+      assert json_response(conn, 422) == %{"success" => false, "error" => "#{name} must be a string"}
+    end
+
+    assert_no_emails_delivered()
+  end
+
+  test "a request with null or empty optional fields is still sent", %{conn: conn} do
+    for fields <- [
+          %{from: nil, cc: nil, bcc: nil, reply_to: nil},
+          %{cc: "", bcc: "", reply_to: ""},
+          %{cc: [], bcc: []},
+          %{from: "sender@aegee.org", cc: "copy@aegee.org", bcc: ["copy@aegee.org"], reply_to: "reply@aegee.org"}
+        ] do
+      conn = post_json(conn, Map.merge(@valid, fields))
+
+      assert json_response(conn, 200) == %{"success" => true}
+    end
+  end
+
   test "a valid request is still sent", %{conn: conn} do
     conn = post_json(conn, @valid)
 

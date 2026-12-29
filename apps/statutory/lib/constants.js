@@ -1,4 +1,16 @@
 module.exports = {
+  // The frontend's own pages next to the page of an event (/statutory/<url>): an event
+  // with one of these URLs could not be opened.
+  // The "latest" ones stand for the latest published event (see fetchEvent in middlewares.js).
+  RESERVED_EVENT_URLS: [
+    "latest",
+    "latest-agora",
+    "latest-epm",
+    "latest-spm",
+    "limits",
+    "new",
+    "tasks",
+  ],
   CURRENT_USER_PREFIX: "me",
   EVENT_TYPES: ["agora", "epm", "spm"],
   ALLOWED_NETWORK_LIST_FIELDS: [
