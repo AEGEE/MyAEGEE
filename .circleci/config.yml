@@ -115,7 +115,7 @@ jobs:
     # Lints the services' OpenAPI files, checks the generated types in libs/api-types,
     # and tests and lints the shared helpers (docs/testing/backend-openapi.md).
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     steps:
       - checkout
       # One root install: the lockfile resolves core's ajv, yaml, express and
@@ -156,7 +156,7 @@ jobs:
             node libs/backend-test-utils/check-coverage-lowered.js apps/core apps/statutory apps/events apps/summeruniversity apps/network apps/discounts apps/mailer
   core-test:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -195,7 +195,7 @@ jobs:
     # The shards of core-test together: the coverage ratchet of apps/core/package.json, and every
     # response that apps/core/openapi.yaml documents has a test (docs/testing/backend-openapi.md).
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     steps:
       - checkout
       - node/install-pnpm:
@@ -215,7 +215,7 @@ jobs:
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/core/lib apps/core/models apps/core/middlewares"
   core-db-recreate:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -245,7 +245,7 @@ jobs:
       - run: docker-compose --project-directory . -f apps/core/docker/docker-compose.yml -f apps/core/docker/docker-compose.dev.yml build --no-cache core
   core-audit:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -297,7 +297,7 @@ jobs:
             }
   core-docker-build-and-push:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -413,7 +413,7 @@ jobs:
             }
   discounts-test:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -449,7 +449,7 @@ jobs:
           path: ~/reports
   discounts-coverage:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     steps:
       - checkout
       - node/install-pnpm:
@@ -478,7 +478,7 @@ jobs:
       - run: docker-compose --project-directory . -f apps/discounts/docker/docker-compose.yml -f apps/discounts/docker/docker-compose.dev.yml build --no-cache discounts
   discounts-audit:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -530,7 +530,7 @@ jobs:
             }
   discounts-docker-build-and-push:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -646,7 +646,7 @@ jobs:
             }
   events-test:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -682,7 +682,7 @@ jobs:
           path: ~/reports
   events-coverage:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     steps:
       - checkout
       - node/install-pnpm:
@@ -702,7 +702,7 @@ jobs:
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/events/lib apps/events/models"
   events-db-recreate:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -732,7 +732,7 @@ jobs:
       - run: docker-compose --project-directory . -f apps/events/docker/docker-compose.yml -f apps/events/docker/docker-compose.dev.yml build --no-cache events
   events-audit:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -784,7 +784,7 @@ jobs:
             }
   events-docker-build-and-push:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -909,7 +909,7 @@ jobs:
       - run: docker-compose --project-directory . -f apps/frontend/docker/docker-compose.yml -f apps/frontend/docker/docker-compose.dev.yml build --no-cache frontend
   oxlint:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -929,7 +929,7 @@ jobs:
           command: pnpm run lint:md
   oxfmt:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -946,7 +946,7 @@ jobs:
           command: pnpm run format:check
   frontend-eslint:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -969,7 +969,7 @@ jobs:
           path: ~/reports
   frontend-audit:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -1021,7 +1021,7 @@ jobs:
             }
   frontend-docker-build-and-push:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -1155,7 +1155,7 @@ jobs:
           command: |
             docker run --rm -v "$PWD":/app -w /app \
               -e MIX_ENV -e SMTP_USER -e SMTP_NAME -e SMTP_PASSWORD -e SMTP_HOST \
-              elixir:1.20-alpine@sha256:a2f0fe1bfd8a2f9cc91d913f4a12e6430e27e618720f753a514e2fff3d35f5a7 sh -c '
+              elixir:1.20-alpine@sha256:fe198b3efe7cd206a4489d1ec043d6691bf4b95f59993714343dedf32b8bb86c sh -c '
                 apk add --no-cache git make gcc g++ &&
                 mix local.hex --force &&
                 mix local.rebar --force &&
@@ -1169,7 +1169,7 @@ jobs:
     # sets of the mailer, and the template names the services send.
     # No dependencies, so no install.
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     steps:
       - checkout
       - run:
@@ -1201,7 +1201,7 @@ jobs:
       - run: docker-compose --project-directory . -f apps/mailer/docker/docker-compose.yml -f apps/mailer/docker/docker-compose.dev.yml build --no-cache mailer
   mailer-docker-build-and-push:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     environment:
       MIX_ENV: test
       SMTP_USER: mailer@aegee.eu
@@ -1346,7 +1346,7 @@ jobs:
             printf '%s\n' "$DOCKER_PASSWORD" | docker login --username "$DOCKER_LOGIN" --password-stdin
             # TODO: re-enable provenance and sbom once Docker has been updated
             docker buildx build --provenance=false --sbom=false --platform linux/amd64,linux/arm64 \
-              --tag aegee/nginx-static:1.30.7 \
+              --tag aegee/nginx-static:1.30.9 \
               --tag aegee/nginx-static:stable \
               --tag aegee/nginx-static:latest \
               -f infra/docker/nginx-static/Dockerfile \
@@ -1360,7 +1360,7 @@ jobs:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": ":white_check_mark: The Docker image for nginx-static with tags `1.30.7`, `stable` and `latest` has been pushed to Dockerhub."
+                    "text": ":white_check_mark: The Docker image for nginx-static with tags `1.30.9`, `stable` and `latest` has been pushed to Dockerhub."
                   }
                 },
                 {
@@ -1433,7 +1433,7 @@ jobs:
             }
   network-test:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -1469,7 +1469,7 @@ jobs:
           path: ~/reports
   network-coverage:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     steps:
       - checkout
       - node/install-pnpm:
@@ -1498,7 +1498,7 @@ jobs:
       - run: docker-compose --project-directory . -f apps/network/docker/docker-compose.yml -f apps/network/docker/docker-compose.dev.yml build --no-cache network
   network-audit:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -1550,7 +1550,7 @@ jobs:
             }
   network-docker-build-and-push:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -1666,7 +1666,7 @@ jobs:
             }
   statutory-test:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -1703,7 +1703,7 @@ jobs:
           path: ~/reports
   statutory-coverage:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     steps:
       - checkout
       - node/install-pnpm:
@@ -1732,7 +1732,7 @@ jobs:
       - run: docker-compose --project-directory . -f apps/statutory/docker/docker-compose.yml -f apps/statutory/docker/docker-compose.dev.yml build --no-cache statutory
   statutory-audit:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -1784,7 +1784,7 @@ jobs:
             }
   statutory-docker-build-and-push:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -1900,7 +1900,7 @@ jobs:
             }
   summeruniversity-test:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -1936,7 +1936,7 @@ jobs:
           path: ~/reports
   summeruniversity-coverage:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     steps:
       - checkout
       - node/install-pnpm:
@@ -1956,7 +1956,7 @@ jobs:
           command: "! grep -rnE 'istanbul ignore (next|if|else|file) *(\\*/|$)' apps/summeruniversity/lib apps/summeruniversity/models"
   summeruniversity-db-recreate:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: config.test.postgres.password
@@ -1986,7 +1986,7 @@ jobs:
       - run: docker-compose --project-directory . -f apps/summeruniversity/docker/docker-compose.yml -f apps/summeruniversity/docker/docker-compose.dev.yml build --no-cache summeruniversity
   summeruniversity-audit:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -2038,7 +2038,7 @@ jobs:
             }
   summeruniversity-docker-build-and-push:
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     steps:
       - checkout
@@ -2158,7 +2158,7 @@ jobs:
     # viewport, split over the containers; each container builds the instrumented frontend
     # and hands its coverage and axe results to frontend-coverage. See docs/testing/running.md.
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: large
     # Enough for the suite as it is. The plan for the complete suite is 8.
     parallelism: 8
@@ -2230,7 +2230,7 @@ jobs:
     # tests/e2e/README.md). Each container has its own Postgres and stack, and every test makes its
     # own data, so the containers can each take a share of the tests.
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
       - image: cimg/postgres:18.7
         environment:
           POSTGRES_PASSWORD: 5ecr3t
@@ -2311,7 +2311,7 @@ jobs:
     # reports it to Codecov and checks the gate per area and the axe baseline.
     # See docs/testing/coverage.md and docs/testing/accessibility.md.
     docker:
-      - image: cimg/node:26.13.1
+      - image: cimg/node:26.15.1
     resource_class: medium
     steps:
       - checkout

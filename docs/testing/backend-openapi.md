@@ -668,7 +668,7 @@ A new `<service>-coverage` job goes directly after it and joins the same workflo
 ```yaml
 <service>-coverage:
   docker:
-    - image: cimg/node:26.13.1
+    - image: cimg/node:26.15.1
   steps:
     - checkout
     - node/install-pnpm:

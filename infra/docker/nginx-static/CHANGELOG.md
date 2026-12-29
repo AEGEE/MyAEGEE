@@ -1,5 +1,12 @@
 # Changelog - aegee/nginx-static
 
+## [1.30.9] - 2026-12-29
+
+### Changed
+
+- Updated from nginx 1.30.8 to nginx 1.30.9 (security release)
+- Tags: `1.30.9`, `stable`, `latest`
+
 ## [1.30.7] - 2026-11-22
 
 ### Changed
