@@ -73,12 +73,6 @@ updates:
       # TypeScript 8 still shows up.
       - dependency-name: "typescript"
         versions: [">=7, <8"]
-      # The preset v10 needs conventional-changelog-writer 9+, but the latest stable
-      # @semantic-release/release-notes-generator (14) still uses writer 8, so
-      # release notes fail to render. Only v10 is ignored: drop this rule once
-      # release-notes-generator 15 is stable (its major PR will show up) and bump both.
-      - dependency-name: "conventional-changelog-conventionalcommits"
-        versions: [">=10, <11"]
     schedule:
       interval: "weekly"
       day: "friday"
