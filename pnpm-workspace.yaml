@@ -21,6 +21,13 @@ strictPeerDependencies: false
 
 overrides:
   openapi-typescript>typescript: ~6.0.3
+  # Security fixes for packages that pin or cap a vulnerable version. Remove an entry when
+  # the package before the ">" is gone or asks for the fixed version itself.
+  # mapbox-gl and its geojson-rewind only use minimist in command line scripts.
+  mapbox-gl>minimist: ^0.2.4
+  sharkdown>minimist: ^0.2.4
+  # sockjs is part of the frontend's development server (webpack-dev-server 4).
+  sockjs>websocket-driver: ^0.8.3
 
 allowBuilds:
   "@parcel/watcher": true
