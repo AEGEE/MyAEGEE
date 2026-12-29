@@ -418,9 +418,6 @@ importers:
       nock:
         specifier: ^15.0.7
         version: 15.0.7(supports-color@10.2.2)
-      rimraf:
-        specifier: ^6.1.4
-        version: 6.1.6
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
