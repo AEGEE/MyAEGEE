@@ -320,6 +320,10 @@ describe("Applications status changes", () => {
 
   describe("PUT /status", () => {
     test("should allow an organizer to accept an application and notify the applicant", async () => {
+      // Another address than the organizer who accepts them.
+      const member = { ...coreUser, id: 5, notification_email: "applicant@example.com" };
+      mockAndCapture({ ...organizerMocks, member: { data: member } });
+
       const res = await put("/status", { status: "accepted" });
 
       expect(res.statusCode).toEqual(200);
@@ -334,7 +338,7 @@ describe("Applications status changes", () => {
       expect(mails.map((mail) => mail.template)).toEqual([
         "summeruniversity_application_status_updated.html",
       ]);
-      expect(mails[0].to).toEqual(coreUser.notification_email);
+      expect(mails[0].to).toEqual("applicant@example.com");
     });
 
     test("should allow rejecting an application", async () => {
