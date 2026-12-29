@@ -4,6 +4,7 @@ const { startServer, stopServer } = require("../../lib/server");
 const { request } = require("../scripts/helpers");
 const mock = require("../scripts/mock-core-registry");
 const generator = require("../scripts/generator");
+const { Event } = require("../../models");
 const user = require("../assets/oms-core-valid.json").data;
 
 // The organizer (user #1) without any global permissions.
@@ -63,6 +64,34 @@ describe("Events editing", () => {
     });
 
     expect(res.statusCode).toEqual(404);
+  });
+
+  test("should let an event keep a url that is the address of another page", async () => {
+    const event = await generator.createEvent();
+    await Event.sequelize.query("UPDATE events SET url = :url WHERE id = :id", {
+      replacements: { url: "Seasons", id: event.id },
+    });
+
+    const res = await editEvent(event, { url: "seasons", name: "Changed" });
+
+    expect(res.statusCode).toEqual(200);
+    await event.reload();
+    expect(event.name).toEqual("Changed");
+    expect(event.url).toEqual("seasons");
+  });
+
+  test("should not block other edits when a stored link is not a link", async () => {
+    const event = await generator.createEvent();
+    await Event.sequelize.query("UPDATE events SET website = :link WHERE id = :id", {
+      replacements: { link: "To be announced ", id: event.id },
+    });
+
+    const res = await editEvent(event, { website: "To be announced ", name: "Changed" });
+
+    expect(res.statusCode).toEqual(200);
+    await event.reload();
+    expect(event.name).toEqual("Changed");
+    expect(event.website).toEqual("To be announced ");
   });
 
   test("should return 403 for a user who is neither an organizer nor a manager", async () => {

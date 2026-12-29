@@ -12,9 +12,7 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "build-and-refresh": "pnpm run build && pnpm run refresh",
     "lint": "eslint --ext .js,.vue .",
-    "refresh": "chmod 775 -R dist && ../../helper.sh --docker -- restart frontend",
     "semantic-release": "semantic-release"
   },
   "dependencies": {

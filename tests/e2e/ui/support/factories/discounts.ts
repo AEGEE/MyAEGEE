@@ -6,7 +6,7 @@ import { id, iso } from "./base.ts";
 
 // One partner description of a category, as managers type it in. `icon` is a Font Awesome
 // name without the `fa-` prefix; the page only shows icons registered in
-// frontend/src/fontawesome.js ('bus', 'bed', 'utensils', ...).
+// apps/frontend/src/fontawesome.js ('bus', 'bed', 'utensils', ...).
 export interface Discount {
   name: string;
   icon: string;

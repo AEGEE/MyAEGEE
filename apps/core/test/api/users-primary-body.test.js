@@ -195,6 +195,9 @@ describe("User primary body setting", () => {
     ["a fraction", 1.5],
     ["a negative number", -1],
     ["true", true],
+    ["false", false],
+    ["zero", 0],
+    ["an empty text", ""],
   ])("should answer 400 if the body id is %s", async (name, value) => {
     const user = await generator.createUser();
     const token = await generator.createAccessToken(user);

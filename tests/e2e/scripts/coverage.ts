@@ -163,7 +163,7 @@ const merge = async (args: string[]): Promise<void> => {
   const baseline = readBaseline(buildDir);
   if (baseline.length === 0) {
     throw new UsageError(
-      `No baseline in ${fromRoot(buildDir)}: build the instrumented frontend first (\`pnpm run setup\` in e2e/).`,
+      `No baseline in ${fromRoot(buildDir)}: build the instrumented frontend first (\`pnpm run setup\` in tests/e2e/).`,
     );
   }
   const rawFiles = rawDirs.flatMap(jsonFiles);

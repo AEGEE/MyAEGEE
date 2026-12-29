@@ -31,7 +31,7 @@
               <h2 id="dashboard-upcoming" class="title">Upcoming events you've applied to</h2>
               <div class="content" v-show="events.future.length > 0">
                 <ul class="link-list">
-                  <li v-for="event in events.future" v-bind:key="event.id">
+                  <li v-for="event in events.future" v-bind:key="eventKey(event)">
                     <router-link :to="{ name: 'oms.statutory.view', params: { id: event.url || event.id } }" v-if="constants.STATUTORY_TYPES_NAMES[event.type]">
                       {{ event.name }} - {{ event.starts | date }}
                     </router-link>
@@ -53,7 +53,7 @@
               <h2 id="dashboard-past" class="title">Past events you've applied to</h2>
               <div class="content" v-show="events.past.length > 0">
                 <ul class="link-list">
-                  <li v-for="event in events.past" v-bind:key="event.id">
+                  <li v-for="event in events.past" v-bind:key="eventKey(event)">
                     <router-link :to="{ name: 'oms.statutory.view', params: { id: event.url || event.id } }" v-if="constants.STATUTORY_TYPES_NAMES[event.type]">
                       {{ event.name }}
                     </router-link>
@@ -205,6 +205,10 @@ export default {
     }
   },
   methods: {
+    // The events come from three services, which each count their ids from 1; no type is in two of them.
+    eventKey (event) {
+      return event.type + '-' + event.id
+    },
     bodyClass (body) {
       return {
         bold: Boolean(this.user.primary_body) && body.name === this.user.primary_body.name,
