@@ -151,7 +151,7 @@ describe("Body membership editing", () => {
     expect(res.statusCode).toEqual(422);
     expect(res.body).toEqual({
       success: false,
-      errors: { comment: ["comment cannot be an array or an object"] },
+      errors: { comment: ["comment cannot be an array or an object", "Comment should be a text."] },
     });
 
     const membershipFromDb = await BodyMembership.findByPk(membership.id);

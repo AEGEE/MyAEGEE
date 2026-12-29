@@ -166,7 +166,9 @@ describe("Circle membership editing", () => {
     expect(res.statusCode).toEqual(422);
     expect(res.body).toEqual({
       success: false,
-      errors: { position: ["position cannot be an array or an object"] },
+      errors: {
+        position: ["position cannot be an array or an object", "Position should be a text."],
+      },
     });
 
     const membershipFromDb = await CircleMembership.findByPk(membership.id);

@@ -3744,7 +3744,11 @@ components:
       properties:
         starts: { type: string, description: An ISO date (2026-01-31). }
         expires: { type: string, description: An ISO date (2026-01-31) after `starts`. }
-        amount: { type: [string, number], description: Not negative. }
+        amount:
+          {
+            type: [string, number],
+            description: "Not negative, with at most 10 digits before the decimal point and 4 after it.",
+          }
         currency: { type: string, description: "At most 255 characters after trimming." }
         comment: { type: [string, "null"] }
         invoice_name: { type: [string, "null"] }

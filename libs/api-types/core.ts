@@ -2064,7 +2064,7 @@ export interface components {
             starts?: string;
             /** @description An ISO date (2026-01-31) after `starts`. */
             expires?: string;
-            /** @description Not negative. */
+            /** @description Not negative, with at most 10 digits before the decimal point and 4 after it. */
             amount?: string | number;
             /** @description At most 255 characters after trimming. */
             currency?: string;

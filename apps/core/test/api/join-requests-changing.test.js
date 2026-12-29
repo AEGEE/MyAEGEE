@@ -141,29 +141,18 @@ describe("Changing your own join request", () => {
       expect(mails).toEqual([]);
     });
 
-    test("is stored as a text when it is a number", async () => {
+    test.each([
+      ["a list", ["New"]],
+      ["a number", 5],
+      ["true", true],
+    ])("answers 422 for a motivation that is %s", async (description, motivation) => {
       const joinRequest = await generator.createJoinRequest(body, applicant, { motivation: "Old" });
 
       const res = await request({
         path: `/bodies/${body.id}/join-requests/${joinRequest.id}`,
         method: "PUT",
         headers: { "X-Auth-Token": token.value },
-        body: { motivation: 5 },
-        skipRequestCheck: "a client should send a text",
-      });
-
-      expect(res.statusCode).toEqual(200);
-      expect(res.body.data.motivation).toEqual("5");
-    });
-
-    test("answers 422 for a motivation that is not a text", async () => {
-      const joinRequest = await generator.createJoinRequest(body, applicant, { motivation: "Old" });
-
-      const res = await request({
-        path: `/bodies/${body.id}/join-requests/${joinRequest.id}`,
-        method: "PUT",
-        headers: { "X-Auth-Token": token.value },
-        body: { motivation: ["New"] },
+        body: { motivation },
         skipRequestCheck: "a client should send a text",
       });
 

@@ -285,7 +285,7 @@ exports.generatePayment = (body, user, options = {}) => {
     options.expires = faker.date.future();
   }
   if (notSet(options.amount)) {
-    options.amount = faker.number.int({ min: 1 });
+    options.amount = faker.number.int({ min: 1, max: 1000 });
   }
   if (notSet(options.currency)) {
     options.currency = faker.string.alphanumeric(3);
