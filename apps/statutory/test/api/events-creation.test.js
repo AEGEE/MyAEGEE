@@ -1511,6 +1511,8 @@ describe("Events creation", () => {
         { booklet_folder: "ftp://example.org/booklet" },
       ],
       ["a booklet folder that is not a link", "booklet_folder", { booklet_folder: "not a url" }],
+      ["the address of another page as the url", "url", { url: "Limits" }],
+      ["the alias of the latest Agora as the url", "url", { url: "latest-agora" }],
     ])("should refuse an event with %s", async (description, field, values) => {
       const res = await request({
         path: "/",
