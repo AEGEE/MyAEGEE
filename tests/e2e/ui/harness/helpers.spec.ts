@@ -1,6 +1,8 @@
 // The helpers of ui/support/shell.ts against real pages, on both viewports. These are the
 // suite's own checks: when one fails, a helper no longer matches how the app (or Buefy)
 // renders, and every spec that uses it is about to fail the same way.
+import type { Locator, Page } from "@playwright/test";
+
 import type { ApiMock } from "../support/api-mock.ts";
 import { FIXED_NOW, ok } from "../support/factories/base.ts";
 import { application, event, organizerPermissions } from "../support/factories/events.ts";
@@ -149,7 +151,8 @@ test.describe("empty tables", () => {
 });
 
 test.describe("dialogs", () => {
-  test("a modal opened from code is a dialog", async ({ page, api }) => {
+  // Opens the view of an application on the participants page.
+  const openModal = async (page: Page, api: ApiMock): Promise<Locator> => {
     showParticipants(api);
     api.json(
       "GET events /single/:id/applications/:application_id",
@@ -165,9 +168,34 @@ test.describe("dialogs", () => {
 
     const modal = dialog(page).filter({ hasText: "View participant" });
     await expect(modal).toBeVisible();
-    await expect(modal).toHaveAttribute("aria-modal", "true");
     await expect(modal.getByText("alex@example.com")).toBeVisible();
+    return modal;
+  };
+
+  test("a modal opened from code is a dialog", async ({ page, api }) => {
+    const modal = await openModal(page, api);
+    await expect(modal).toHaveAttribute("aria-modal", "true");
     await modal.getByRole("button", { name: "close" }).click();
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
+  test("a modal has one close button, its own", async ({ page, api }) => {
+    const modal = await openModal(page, api);
+    // Also the hidden ones: Buefy only shows its own button after the opening animation.
+    const buttons = modal.getByRole("button", { includeHidden: true });
+    await expect(buttons).toHaveCount(1);
+    await expect(buttons).toHaveAccessibleName("close");
+  });
+
+  test("a modal closes with Escape", async ({ page, api }) => {
+    await openModal(page, api);
+    await page.keyboard.press("Escape");
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
+  test("a modal closes with a click outside it", async ({ page, api }) => {
+    await openModal(page, api);
+    await page.mouse.click(5, 5);
     await expect(dialog(page)).toHaveCount(0);
   });
 
@@ -196,6 +224,8 @@ test.describe("dialogs", () => {
     await expect(dialog(page, "Deleting an event")).toHaveCount(1);
     await expect(dialog(page, "Another dialog")).toHaveCount(0);
 
+    // These two close it: there is no close button.
+    await expect(confirmation.getByRole("button")).toHaveText(["Cancel", "Delete event"]);
     await confirmation.getByRole("button", { name: "Cancel" }).click();
     await expect(dialog(page)).toHaveCount(0);
   });

@@ -172,7 +172,7 @@ export const sortBy = async (
     return;
   }
 
-  // eslint-disable-next-line e2e/no-restricted-syntax -- Buefy's mobile sort control has no name, and it is next to the table, not in it
+  // eslint-disable-next-line e2e/no-restricted-syntax -- Buefy's mobile sort control is next to the table, not in it
   const control = table
     .locator(
       'xpath=ancestor::*[contains(concat(" ", normalize-space(@class), " "), " b-table ")][1]',

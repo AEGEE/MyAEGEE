@@ -570,8 +570,8 @@ importers:
         specifier: ^1.23.0
         version: 1.23.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
       buefy:
-        specifier: ^0.9.29
-        version: 0.9.29(vue@2.7.16)
+        specifier: ^0.9.37
+        version: 0.9.37(vue@2.7.16)
       bulma:
         specifier: ^0.9.4
         version: 0.9.4
@@ -3683,9 +3683,9 @@ packages:
   bser@2.1.2:
     resolution: {integrity: sha512-V2o8YS2EhrKMO9AumnkK0ynynfFlsajpYupwq7S46H5mhcanwxDkNTw3K67wPIcKTH1ffkA4vhMOtAc7gRmPZw==}
 
-  buefy@0.9.29:
-    resolution: {integrity: sha512-iJutB/ezTQcxqcKvKz129DzomMjNRGdy23lJBtoFQBG//2NveTcPkN/VRUF70z2WH3JB/5nmVeoxr8QOPcs42w==}
-    engines: {node: '>= 4.0.0', npm: '>= 3.0.0'}
+  buefy@0.9.37:
+    resolution: {integrity: sha512-6/rRnoOFzHRS2+ePQ/idm/K6MSQj/GuDxwKZYdFIuJ5UdhlsNQWWTN0mvOhFBjOgVX/nqv/jXlypx0eKzd1+XQ==}
+    engines: {node: '>= 20.0.0', npm: '>= 9.0.0'}
     peerDependencies:
       vue: ^2.6.11
 
@@ -12067,7 +12067,7 @@ snapshots:
     dependencies:
       node-int64: 0.4.0
 
-  buefy@0.9.29(vue@2.7.16):
+  buefy@0.9.37(vue@2.7.16):
     dependencies:
       bulma: 0.9.4
       vue: 2.7.16
