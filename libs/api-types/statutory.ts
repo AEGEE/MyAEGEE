@@ -442,7 +442,7 @@ export interface paths {
          * Apply to an event
          * @description Only the fields of the application form are stored; the name, gender and date of
          *     birth come from the caller's core profile. The applicant and the board of the body
-         *     get a mail; when a mail fails, the application is not stored.
+         *     get a mail afterwards; the application stays when a mail fails.
          *
          *     403 has several causes, each with its own message: the event is a draft, the
          *     application period is closed, the caller is banned from applying, the caller is not
@@ -1071,7 +1071,9 @@ export interface paths {
          * One application
          * @description The application with what the caller may do with it (`permissions`) and the bodies
          *     the applicant could apply from (`editable_bodies`, empty unless the caller may edit
-         *     the application). Three shapes:
+         *     the application). When core does not know the applicant any more, that is the body
+         *     of the application, or none when core does not list that body either or it may not
+         *     send any participants. Three shapes:
          *
          *     - the whole application, for those who manage applications, those who approve the
          *       members of all bodies and the board of the applicant's body;
@@ -1089,10 +1091,14 @@ export interface paths {
          * @description Only the fields of the application form are stored; the name, gender and date of
          *     birth are refreshed from the applicant's core profile. A new body clears the
          *     participant type, order and board comment. The applicant and the board of the body
-         *     get a mail; when a mail fails, nothing is changed.
+         *     get a mail afterwards; the edit stays when a mail fails.
          *
          *     403 is also the answer when the applicant is not a member of the new `body_id`, or
          *     when that body may not send any participants.
+         *
+         *     When core does not know the applicant any more, the name, gender, date of birth and
+         *     body name stay as they are and only the board gets a mail; 404 is the answer to
+         *     another `body_id`.
          */
         put: operations["updateApplication"];
         post?: never;
@@ -1763,7 +1769,8 @@ export interface paths {
         /**
          * Edit a candidature
          * @description Only the fields a candidate fills in are stored. 403 is also the answer when the
-         *     candidate is not a member of a new `body_id`.
+         *     candidate is not a member of a new `body_id`, and 404 when `body_id` changes and
+         *     core does not know the candidate any more.
          */
         put: operations["updateCandidature"];
         post?: never;
@@ -2594,7 +2601,7 @@ export interface components {
             body_id: number;
         };
         ApplicationDetailFields: {
-            /** @description The applicant's bodies that may send participants to the event. Empty unless the caller may edit the application. */
+            /** @description The applicant's bodies that may send participants to the event. When core does not know the applicant any more, at most the body of the application. Empty unless the caller may edit the application. */
             editable_bodies: components["schemas"]["CoreBody"][];
             permissions: components["schemas"]["ApplicationPermissions"];
         };
@@ -3121,7 +3128,7 @@ export interface components {
         /** @description A candidature for those who manage candidatures. */
         CandidateWithNotificationEmail: {
             email: string | null;
-            /** @description The candidate's notification address in core. */
+            /** @description The candidate's notification address in core. Left out when core does not know the member any more. */
             notification_email?: string;
             image: components["schemas"]["Image"] | null;
         } & (components["schemas"]["CandidateFields"] & components["schemas"]["CandidateBodyId"]);

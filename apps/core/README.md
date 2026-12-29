@@ -1,8 +1,5 @@
 # core
 
-![CircleCI](https://img.shields.io/circleci/build/github/AEGEE/core)
-![Codecov branch for stable](https://img.shields.io/codecov/c/github/AEGEE/core.svg)
-
 Another implementation of oms-core, the main part of MyAEGEE, this time in JS.
 
 ## Technologies used
@@ -23,7 +20,7 @@ Another implementation of oms-core, the main part of MyAEGEE, this time in JS.
 - `lib/` - pretty much the rest.
 - `lib/server.js` - the list of endpoints and the actual server startup
 - `lib/cron.js` - background tasks and a wrapper to run them
-- `lib/permission-manager.js` - a class which is used to calculate permissions-related things
+- `lib/permissions-manager.js` - a class which is used to calculate permissions-related things
 
 ## Member pictures
 
@@ -40,7 +37,7 @@ in `headimages` and serves a metadata-free WebP stored alongside it with an extr
 conversion or database migration is needed. A missing or unreadable image leaves the
 logo in place.
 
-## How do I...
+## How do I
 
 - **...run tests?**
 - Just run `pnpm test` in the local folder. Do not forget to have a working Node.js installation and run `pnpm install` from the repository root before running tests. Also you need to have Postgres DB working on localhost (either use Docker image and expose it, or on Mac use Postgres.app)
@@ -50,8 +47,6 @@ logo in place.
 - Use Oxlint by running `pnpm run lint`. You can automatically fix some errors by running `pnpm run lint:fix`. Format with root `pnpm run format`.
 - **...check if my deps are vulnerable?**
 - Run `pnpm audit`.
-- **...have a CLI for playing with models/objects?**
-- Run `pnpm run cli`. You probably want to do it inside a container, with oms-docker you can do it this way: `./helper.sh --execute core bash`, then run `npm run cli` there (the runtime image has no pnpm).
 - **...contribute to this repo?**
 - Contributions are always welcome! Just contact somebody from maintainers, we'll help you figuring things out.
 

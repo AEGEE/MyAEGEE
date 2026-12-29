@@ -1,4 +1,4 @@
-// The routes of the Vue app (frontend/src/router/routes.js), with example values for their
+// The routes of the Vue app (apps/frontend/src/router/routes.js), with example values for their
 // parameters, for the smoke and accessibility runs over every page. The list is read from the
 // router's own file, so a new route shows up in both runs by itself.
 import { createRequire } from "node:module";
@@ -24,7 +24,7 @@ export interface AppRoute {
   label: string;
   auth: boolean;
   component: string;
-  // The directory of frontend/src/views/ the route's view is in.
+  // The directory of apps/frontend/src/views/ the route's view is in.
   area: Area;
 }
 
@@ -88,7 +88,7 @@ for (const [area, data] of Object.entries(SMOKE)) {
       const route = ROUTES.find((item) => item.name === name);
       if (!route) {
         throw new Error(
-          `ui/support/smoke/${area}.ts: \`${kind}\` has "${name}", which is not a route in frontend/src/router/routes.js`,
+          `ui/support/smoke/${area}.ts: \`${kind}\` has "${name}", which is not a route in apps/frontend/src/router/routes.js`,
         );
       }
       if (route.area !== area) {

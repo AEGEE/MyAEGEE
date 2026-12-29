@@ -5,22 +5,13 @@ updates:
     schedule:
       interval: weekly
 
-  # Git submodules
-  - package-ecosystem: "gitsubmodule"
-    directory: "/"
-    schedule:
-      interval: daily
-    open-pull-requests-limit: 99
-    reviewers:
-      - "WikiRik"
-
   # NPM dependencies across all workspaces. Dependabot reads the pnpm workspace
   # and its single root lockfile; per-app directories would each need their own
   # lockfile, which the workspace no longer has.
   - package-ecosystem: "npm"
     directory: "/"
     # Every PR runs the full CI, so keep the number of PRs down:
-    # - minor and patch updates: one PR per workspace
+    # - minor and patch updates: one PR for all workspaces
     # - major updates: one PR per package across all workspaces (e.g. express 4 -> 5)
     # Security updates are not grouped (groups only apply to version updates).
     groups:
@@ -102,7 +93,6 @@ updates:
       - "/apps/frontend/docker"
       - "/apps/mailer/docker/mailer"
       - "/apps/mailer/docker/mail_transfer_agent"
-      - "/infra/gateways/docker/portal"
     # Base images are pinned by digest. Bump each image in all Dockerfiles in one
     # PR instead of one per directory.
     groups:
@@ -139,8 +129,6 @@ updates:
     ignore:
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "mariadb"
-        update-types: ["version-update:semver-major"]
     directories:
       - "/apps/core/docker"
       - "/apps/discounts/docker"
@@ -152,23 +140,6 @@ updates:
       - "/apps/network/docker"
       - "/apps/statutory/docker"
       - "/apps/summeruniversity/docker"
-    schedule:
-      interval: "weekly"
-      day: "friday"
-    open-pull-requests-limit: 99
-    reviewers:
-      - "WikiRik"
-
-  # GitHub Actions across all modules
-  - package-ecosystem: "github-actions"
-    directories:
-      - "/apps/core"
-      - "/apps/discounts"
-      - "/apps/events"
-      - "/apps/frontend"
-      - "/apps/network"
-      - "/apps/statutory"
-      - "/apps/summeruniversity"
     schedule:
       interval: "weekly"
       day: "friday"

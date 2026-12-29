@@ -27,13 +27,29 @@ const makeRequest = (options) => {
   return request(requestOptions);
 };
 
+// Returns the member, or null if core does not know them (any more). Every other answer is an
+// error: core may only be out of reach.
 const getMember = async (req, id) => {
-  const user = await makeRequest({
+  const response = await makeRequest({
     url: config.core.url + ":" + config.core.port + "/members/" + id,
     token: req.headers["x-auth-token"],
+    fullResponse: true,
   });
+  const { body } = response;
 
-  return user.data;
+  if (!body || typeof body !== "object") {
+    throw new Error("Malformed response when fetching member: " + body);
+  }
+
+  if (response.statusCode === 404) {
+    return null;
+  }
+
+  if (!body.success) {
+    throw new Error("Error fetching member: " + JSON.stringify(body));
+  }
+
+  return body.data;
 };
 
 // Returns the notification emails core gives for these users: [{ id, notification_email }].
@@ -185,6 +201,8 @@ const getBodyUsersForPermission = async (permission, bodyId) => {
   return membersResponse.data;
 };
 
+// Returns the member, fetched as the service itself, or null if core does not know them (any
+// more). Every other answer is an error: core may only be out of reach.
 const fetchApplicationUser = async (user) => {
   // Getting access and refresh token.
   const authRequest = await makeRequest({
@@ -205,13 +223,19 @@ const fetchApplicationUser = async (user) => {
   }
 
   // Fetching user
-  const userResponse = await makeRequest({
+  const response = await makeRequest({
     url: config.core.url + ":" + config.core.port + "/members/" + user,
     token: authRequest.access_token,
+    fullResponse: true,
   });
+  const { body: userResponse } = response;
 
-  if (typeof userResponse !== "object") {
+  if (!userResponse || typeof userResponse !== "object") {
     throw new TypeError("Malformed response when fetching user: " + userResponse);
+  }
+
+  if (response.statusCode === 404) {
+    return null;
   }
 
   if (!userResponse.success) {

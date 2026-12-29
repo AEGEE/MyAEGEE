@@ -1,5 +1,3 @@
-version: "3.4"
-
 services:
   ### container administration helper Container #######################################
   # This is not meant to use in prod! only in local env for newbies

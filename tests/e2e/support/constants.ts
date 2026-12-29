@@ -50,7 +50,7 @@ export const serviceEnv = (service: Service): Record<string, string> => ({
 
 export const PASSWORD = "5ecr3t5ecr3t";
 
-// Usernames from core/scripts/seed.js that the tests use.
+// Usernames from apps/core/scripts/seed.js that the tests use.
 export const USERS = {
   admin: "admin",
   member: "member",
