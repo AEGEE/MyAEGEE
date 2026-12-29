@@ -27,8 +27,10 @@ updates:
     # of these packages needs Vue 3 (or, for mapbox-gl, breaks the Vue 2-only
     # vue-mapbox wrapper), so Dependabot would keep reopening PRs we can't merge.
     ignore:
+      # vue uses "versions" because "update-types" doesn't stop security updates: the open
+      # alert for Vue 2 is only fixed in Vue 3. Can go when the frontend no longer uses Vue 2.
       - dependency-name: "vue"
-        update-types: ["version-update:semver-major"]
+        versions: [">=3"]
       - dependency-name: "vue-router"
         update-types: ["version-update:semver-major"]
       - dependency-name: "vuex"
@@ -41,6 +43,14 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@fortawesome/vue-fontawesome"
         update-types: ["version-update:semver-major"]
+      # Buefy 0.9 (the Vue 2 version) depends on exactly bulma 0.9.4. Can go together with
+      # Buefy 0.9.
+      - dependency-name: "bulma"
+        versions: [">=1"]
+      # Bulma 0.9.4 uses the color function red(), which Sass 2 removed. Can go together
+      # with Bulma 0.9.
+      - dependency-name: "sass"
+        versions: [">=2"]
       # vue-mapbox 0.4 needs mapbox-gl ^0.53, so 0.54 is already too new.
       - dependency-name: "mapbox-gl"
         versions: [">=0.54"]

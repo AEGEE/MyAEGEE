@@ -29,12 +29,11 @@ module.exports.sendAllEmails = async () => {
 };
 
 // Started by startServer, so that loading this file (tests, scripts) schedules nothing.
-module.exports.job = new CronJob(
-  "0 10 * * *",
-  async () => {
+module.exports.job = CronJob.from({
+  cronTime: "0 10 * * *",
+  onTick: async () => {
     await module.exports.sendAllEmails();
   },
-  null,
-  false,
-  "Europe/Brussels",
-);
+  start: false,
+  timeZone: "Europe/Brussels",
+});
