@@ -47,6 +47,26 @@ defmodule OmsmailerWeb.RenderErrorsTest do
     assert_no_emails_delivered()
   end
 
+  test "a value of another type than the template needs answers 422", %{conn: conn} do
+    for {template, parameters} <- [
+          {"custom.html", %{email_body: true}},
+          {"custom.html", %{email_body: 5}},
+          {"custom.html", %{email_body: %{text: "Hello"}}},
+          {"events_applied.html", %{event: true, application: %{first_name: "Ada"}}},
+          {"events_applied.html", %{event: 5, application: ["Ada"]}},
+          {"events_applied.html", %{event: "Event", application: "Ada"}},
+          {"network_new_board.html", %{board: @board, body_name: "AEGEE-Delft", positions: [true]}},
+          {"network_new_board.html", %{board: @board, body_name: "AEGEE-Delft", positions: ["Ada"]}},
+          {"network_new_board.html", %{board: 5, body_name: "AEGEE-Delft", positions: @positions}}
+        ] do
+      conn = post_mail(conn, template, parameters)
+
+      assert json_response(conn, 422)["error"] =~ "Could not render #{template}"
+    end
+
+    assert_no_emails_delivered()
+  end
+
   test "the error names neither the parameter values nor the recipients", %{conn: conn} do
     conn = post_mail(conn, "confirm_email.html", %{name: %{passport: "X1234567"}, surname: "Lovelace", token: "abc"})
 
